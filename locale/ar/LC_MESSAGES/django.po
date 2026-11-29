@@ -1,0 +1,5594 @@
+# Financee interface translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Financee\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+
+#: accountsReports/views.py:13 accountsReports/views.py:54
+#: accountsReports/views.py:109 accountsReports/views.py:150
+#: accountsReports/views.py:176 accountsReports/views.py:215
+#: accountsReports/views.py:257 accountsReports/views.py:284
+#: accountsReports/views.py:314 accountsReports/views.py:340
+#: accountsReports/views.py:381 accountsReports/views.py:415
+#: accountsReports/views.py:451 accountsReports/views.py:488
+#: accountsReports/views.py:524 accountsReports/views.py:561
+#: accountsReports/views.py:588 accountsReports/views.py:728
+#: accountsReports/views.py:775 month_close/views.py:25
+#: opening_stock/views.py:27 owner_equity/views.py:16 sales_reports/views.py:68
+#: set_opening/views.py:16
+msgid "Access Denied!"
+msgstr "تم رفض الوصول."
+
+#: accountsReports/views.py:27 accountsReports/views.py:68
+msgid "Missing required parameters."
+msgstr "المعلمات المطلوبة مفقود"
+
+#: accountsReports/views.py:33 accountsReports/views.py:74
+#: accountsReports/views.py:128 accountsReports/views.py:359
+#: accountsReports/views.py:742 accountsReports/views.py:791
+#: contra/views.py:241
+msgid "Invalid date format. Use YYYY-MM-DD."
+msgstr "التاريخ غير صالح؛ استخدم YYYY-MM-DD"
+
+#: accountsReports/views.py:44 accountsReports/views.py:100
+#: accountsReports/views.py:139 accountsReports/views.py:167
+#: accountsReports/views.py:205 accountsReports/views.py:244
+#: accountsReports/views.py:274 accountsReports/views.py:303
+#: accountsReports/views.py:331 accountsReports/views.py:372
+#: accountsReports/views.py:406 accountsReports/views.py:578
+#: accountsReports/views.py:605 accountsReports/views.py:755
+#: accountsReports/views.py:807
+#, python-format
+msgid "Database error: %(value0)s"
+msgstr "خطأ في قاعدة البيانات: %(value0)s"
+
+#: accountsReports/views.py:46 accountsReports/views.py:102
+#: accountsReports/views.py:141 accountsReports/views.py:169
+#: accountsReports/views.py:208 accountsReports/views.py:247
+#: accountsReports/views.py:276 accountsReports/views.py:305
+#: accountsReports/views.py:333 accountsReports/views.py:374
+#: accountsReports/views.py:408 accountsReports/views.py:580
+#: accountsReports/views.py:607 accountsReports/views.py:757
+#: accountsReports/views.py:809
+#, python-format
+msgid "Unexpected error: %(value0)s"
+msgstr "خطأ غير متوقع: %(value0)s"
+
+#: accountsReports/views.py:48 accountsReports/views.py:104
+#: accountsReports/views.py:143 accountsReports/views.py:171
+#: accountsReports/views.py:210 accountsReports/views.py:249
+#: accountsReports/views.py:278 accountsReports/views.py:307
+#: accountsReports/views.py:335 accountsReports/views.py:376
+#: accountsReports/views.py:410 accountsReports/views.py:446
+#: accountsReports/views.py:482 accountsReports/views.py:519
+#: accountsReports/views.py:555 accountsReports/views.py:582
+#: accountsReports/views.py:609 accountsReports/views.py:759
+#: accountsReports/views.py:811
+msgid "Method not allowed"
+msgstr "الطريقة غير مسموحة"
+
+#: accountsReports/views.py:122
+msgid "Missing required date parameters."
+msgstr "معلمات التاريخ المطلوبة مفقودة"
+
+#: accountsReports/views.py:393
+msgid "Item name is required"
+msgstr "اسم الصنف مطلوب"
+
+#: accountsReports/views.py:427 accountsReports/views.py:463
+#: accountsReports/views.py:500 accountsReports/views.py:536
+msgid "Serial is required"
+msgstr "الرقم التسلسلي مطلوب"
+
+#: accountsReports/views.py:750 accountsReports/views.py:802
+msgid "No data found."
+msgstr "لم يتم العثور على البيانات"
+
+#: activity/access.py:24
+msgid "Sign in again."
+msgstr "سجّل الدخول مجددًا"
+
+#: activity/access.py:25
+msgid "Team activity is unavailable for this account."
+msgstr "نشاط الفريق غير متاح لهذا الحساب"
+
+#: activity/access.py:30 spotlight/views.py:39
+msgid "Your session changed. Reload this page."
+msgstr "تغيّرت جلستك؛ أعد تحميل الصفحة"
+
+#: activity/views.py:90
+msgid "Your session has ended. Sign in again."
+msgstr "انتهت جلستك؛ سجّل الدخول مجددًا"
+
+#: activity/views.py:92
+msgid "You do not have permission to view team activity."
+msgstr "لا تملك صلاحية العرض: نشاط الفريق"
+
+#: activity/views.py:110
+msgid "You do not have permission to view Team Activity!"
+msgstr "لا تملك صلاحية العرض: نشاط الفريق"
+
+#: activity/views.py:142 activity/views.py:192
+msgid "Pick a user."
+msgstr "اختر مستخدمًا"
+
+#: activity/views.py:149 activity/views.py:151
+msgid "Pick a year."
+msgstr "اختر سنة"
+
+#: activity/views.py:196
+msgid "Pick a day."
+msgstr "اختر يومًا"
+
+#: activity/views.py:279
+msgid "Pick 7, 30 or 90 days."
+msgstr "اختر 7 أو 30 أو 90 يومًا"
+
+#: attachments/utils.py:87
+msgid "Unsupported document type."
+msgstr "نوع مستند غير مدعوم"
+
+#: attachments/utils.py:113
+msgid "Image attachment must be JPG, PNG, WEBP, or GIF."
+msgstr "يجب أن تكون الصورة JPG أو PNG أو WEBP أو GIF"
+
+#: attachments/utils.py:115
+msgid "Image attachment must be 10 MB or smaller."
+msgstr "يجب ألا يتجاوز مرفق الصورة 10 MB"
+
+#: attachments/utils.py:118
+msgid "PDF attachment must be a PDF file."
+msgstr "يجب أن يكون المرفق ملف PDF"
+
+#: attachments/utils.py:120
+msgid "PDF attachment must be 20 MB or smaller."
+msgstr "يجب ألا يتجاوز PDF حجم 20 MB"
+
+#: attachments/utils.py:122
+msgid "Unsupported attachment type."
+msgstr "نوع مرفق غير مدعوم"
+
+#: attachments/utils.py:135
+msgid "Document attachments are not enabled for your company."
+msgstr "المرفقات غير مفعّلة لشركتك"
+
+#: attachments/utils.py:137
+msgid "Only one image attachment is allowed."
+msgstr "يُسمح بمرفق صورة واحد فقط"
+
+#: attachments/utils.py:139
+msgid "Only one PDF attachment is allowed."
+msgstr "يُسمح بمرفق PDF واحد فقط"
+
+#: attachments/utils.py:231
+msgid "Cannot attach files to a missing document."
+msgstr "لا يمكن إرفاق ملفات بمستند غير موجود"
+
+#: attachments/views.py:38 attachments/views.py:64 financee/security.py:61
+#: opening_stock/views.py:106 opening_stock/views.py:187
+msgid "Access denied."
+msgstr "تم رفض الوصول."
+
+#: attachments/views.py:40
+msgid "Document not found."
+msgstr "لم يتم العثور على المستند"
+
+#: authentication/views.py:22
+msgid "Please enter both username and password."
+msgstr "أدخل اسم المستخدم وكلمة المرور"
+
+#: authentication/views.py:34
+#, python-format
+msgid "Welcome back, %(value0)s!"
+msgstr "مرحبًا بعودتك: %(value0)s"
+
+#: authentication/views.py:40
+msgid "Invalid username or password."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة"
+
+#: authentication/views.py:43
+msgid "Login failed. Please try again."
+msgstr "فشل تسجيل الدخول. حاول مجددًا"
+
+#: authentication/views.py:54
+msgid "Logout failed. Please try again."
+msgstr "فشل تسجيل الخروج. حاول مجددًا"
+
+#: contra/views.py:18
+msgid "You do not have permission to view contra entries."
+msgstr "لا تملك صلاحية العرض: قيود التحويل الداخلي"
+
+#: contra/views.py:47
+msgid "Please choose both a From and a To party."
+msgstr "اختر الجهتين المرسلة والمستلمة"
+
+#: contra/views.py:51
+msgid "From and To party cannot be the same."
+msgstr "لا يمكن تطابق الجهة المرسلة والمستلمة"
+
+#: contra/views.py:57 payments/views.py:701 receipts/views.py:703
+msgid "Amount must be greater than Zero."
+msgstr "يجب أن يكون المبلغ أكبر من صفر"
+
+#: contra/views.py:60 payments/views.py:705 receipts/views.py:707
+msgid "Invalid amount. Please enter a valid number."
+msgstr "المبلغ غير صالح؛ أدخل عددًا صالحًا أكبر من صفر"
+
+#: contra/views.py:66
+msgid "Date cannot be in the future."
+msgstr "لا يمكن أن يكون التاريخ في المستقبل"
+
+#: contra/views.py:70
+msgid "Invalid date. Please use YYYY-MM-DD format."
+msgstr "التاريخ غير صالح؛ استخدم YYYY-MM-DD"
+
+#: contra/views.py:81 contra/views.py:84
+#, python-format
+msgid "No such party exists with name '%(value0)s'!"
+msgstr "لا توجد جهة باسم %(value0)s"
+
+#: contra/views.py:97
+msgid "You do not have permission to make or update contra entries."
+msgstr "لا صلاحية لإنشاء التحويلات أو تعديلها"
+
+#: contra/views.py:102
+msgid "You do not have permission to create contra entries."
+msgstr "لا تملك صلاحية الإنشاء: قيود التحويل الداخلي"
+
+#: contra/views.py:109
+#, python-format
+msgid "Transfer recorded: %(value0)s from %(value1)s to %(value2)s."
+msgstr "تحويل مسجّل: %(value0)s من %(value1)s إلى %(value2)s"
+
+#: contra/views.py:115 contra/views.py:129
+#, python-format
+msgid "An unexpected error occurred. %(value0)s"
+msgstr "حدث خطأ غير متوقع: %(value0)s"
+
+#: contra/views.py:118
+msgid "You do not have permission to update contra entries."
+msgstr "لا تملك صلاحية التحديث: قيود التحويل الداخلي"
+
+#: contra/views.py:123
+#, python-format
+msgid "Transfer updated: %(value0)s from %(value1)s to %(value2)s."
+msgstr "تحويل محدّث: %(value0)s من %(value1)s إلى %(value2)s"
+
+#: contra/views.py:133 contra/views.py:138
+msgid "Navigate to a contra entry first to delete it."
+msgstr "اختر قيد تحويل داخلي أولًا"
+
+#: contra/views.py:142 contra/views.py:145
+msgid "You do not have permission to delete contra entries."
+msgstr "لا تملك صلاحية الحذف: قيود التحويل الداخلي"
+
+#: contra/views.py:151
+msgid "Contra entry deleted successfully."
+msgstr "نجحت عملية تم حذف قيد تحويل داخلي"
+
+#: contra/views.py:155
+msgid "Unable to delete this contra entry! Try again."
+msgstr "تعذّر الحذف: قيد تحويل داخلي. حاول مجددًا"
+
+#: contra/views.py:172
+msgid "No contra entries found."
+msgstr "لم يتم العثور على قيود التحويل الداخلي"
+
+#: contra/views.py:177
+msgid "Invalid last contra data"
+msgstr "بيانات آخر قيد تحويل داخلي غير صالح"
+
+#: contra/views.py:181 contra/views.py:190 contra/views.py:199
+#: payments/views.py:848 payments/views.py:865 payments/views.py:880
+#: receipts/views.py:850 receipts/views.py:867 receipts/views.py:882
+msgid "Invalid current_id."
+msgstr "current_id غير صالح"
+
+#: contra/views.py:185
+msgid "No previous contra found."
+msgstr "لم يتم العثور على قيد تحويل داخلي السابق"
+
+#: contra/views.py:194
+msgid "No next contra found."
+msgstr "لم يتم العثور على قيد تحويل داخلي التالي"
+
+#: contra/views.py:203
+msgid "No contra found."
+msgstr "لم يتم العثور على قيد تحويل داخلي"
+
+#: contra/views.py:205 contra/views.py:269 payments/views.py:892
+#: payments/views.py:1021 receipts/views.py:894 receipts/views.py:1024
+msgid "Database error."
+msgstr "خطأ في قاعدة البيانات"
+
+#: contra/views.py:211
+msgid "Invalid contra data format."
+msgstr "تنسيق بيانات قيد تحويل داخلي غير صالح"
+
+#: contra/views.py:234 payments/views.py:942 receipts/views.py:944
+msgid "Missing date range"
+msgstr "النطاق الزمني مفقود"
+
+#: contra/views.py:239
+msgid "Dates can't be in the future"
+msgstr "لا يمكن أن يكون التاريخ في المستقبل"
+
+#: contra/views.py:259 parties/views.py:532 parties/views.py:672
+#: parties/views.py:714 payments/views.py:1004 purchase/views.py:714
+#: receipts/views.py:1007 sale/views.py:98
+msgid "Party name is required."
+msgstr "اسم جهة التعامل مطلوب"
+
+#: draft/views.py:43 draft/views.py:135
+msgid "Draft invoices are currently switched off."
+msgstr "مسودات الفواتير متوقفة حاليًا"
+
+#: draft/views.py:111
+#, python-format
+msgid "%(value0)s must be a whole number."
+msgstr "يجب أن يكون %(value0)s عددًا صحيحًا"
+
+#: draft/views.py:113
+#, python-format
+msgid "%(value0)s must be greater than zero."
+msgstr "يجب أن يكون %(value0)s أكبر من صفر"
+
+#: draft/views.py:151
+msgid "You do not have permission to view Draft Invoices!"
+msgstr "لا تملك صلاحية العرض: مسودات الفواتير"
+
+#: draft/views.py:162
+msgid "You do not have permission to confirm Draft Invoices!"
+msgstr "لا تملك صلاحية التأكيد: مسودات الفواتير"
+
+#: draft/views.py:170
+msgid "You do not have permission to view Confirmed Draft Returns!"
+msgstr "لا تملك صلاحية العرض: مرتجعات المسودات المؤكدة"
+
+#: draft/views.py:178
+msgid "You do not have permission to open the Pending Drafts Report!"
+msgstr "لا صلاحية لعرض تقرير المسودات المعلقة"
+
+#: draft/views.py:215 draft/views.py:581
+msgid "Please select a customer."
+msgstr "اختر العميل"
+
+#: draft/views.py:217 user_settings/database_messages.py:37
+msgid "Draft date is required."
+msgstr "تاريخ المسودة مطلوب"
+
+#: draft/views.py:219
+msgid "At least one item is required."
+msgstr "يلزم صنف واحد على الأقل"
+
+#: draft/views.py:229 purchase/views.py:875 purchase/views.py:984
+#: sale/views.py:267 sale/views.py:368
+#, python-format
+msgid "Party '%(value0)s' not found in Parties."
+msgstr "لم يتم العثور على جهة التعامل %(value0)s"
+
+#: draft/views.py:252
+#, python-format
+msgid "Draft invoice #%(value0)s saved."
+msgstr "تم حفظ مسودة فاتورة #%(value0)s"
+
+#: draft/views.py:253
+#, python-format
+msgid "Draft invoice #%(value0)s updated."
+msgstr "تم تحديث مسودة فاتورة #%(value0)s"
+
+#: draft/views.py:258
+msgid "Failed to save the draft invoice, try again!"
+msgstr "تعذّر الحفظ: مسودة فاتورة. حاول مجددًا"
+
+#: draft/views.py:286
+msgid "Draft invoice deleted."
+msgstr "تم حذف مسودة فاتورة"
+
+#: draft/views.py:290
+msgid "Failed to delete the draft invoice, try again!"
+msgstr "تعذّر الحذف: مسودة فاتورة. حاول مجددًا"
+
+#: draft/views.py:309
+msgid "Select at least one serial number to release."
+msgstr "اختر رقمًا واحدًا على الأقل لتحريره"
+
+#: draft/views.py:317
+#, python-format
+msgid "%(value0)s serial(s) released."
+msgstr "تم تحرير %(value0)s أرقام تسلسلية"
+
+#: draft/views.py:321
+msgid "Failed to release the serial numbers, try again!"
+msgstr "تعذّر التحرير: الأرقام التسلسلية. حاول مجددًا"
+
+#: draft/views.py:340
+#, python-format
+msgid "Draft cancelled; %(value0)s serial(s) released."
+msgstr "أُلغيت المسودة؛ حُرّر %(value0)s أرقام تسلسلية"
+
+#: draft/views.py:344
+msgid "Failed to cancel the draft invoice, try again!"
+msgstr "تعذّر الإلغاء: مسودة فاتورة. حاول مجددًا"
+
+#: draft/views.py:375 user_settings/database_messages.py:88
+msgid "Select at least one serial number to convert into a sale invoice."
+msgstr "اختر رقمًا واحدًا على الأقل للتحويل لفاتورة بيع"
+
+#: draft/views.py:377 user_settings/database_messages.py:84
+msgid "Sale date is required."
+msgstr "تاريخ البيع مطلوب"
+
+#: draft/views.py:386
+#, python-format
+msgid "Sale invoice %(value0)s created from this draft."
+msgstr "أُنشئت فاتورة البيع %(value0)s من هذه المسودة"
+
+#: draft/views.py:390
+msgid "Failed to convert the draft invoice, try again!"
+msgstr "تعذّر التحويل: مسودة فاتورة. حاول مجددًا"
+
+#: draft/views.py:414 draft/views.py:655
+msgid "Unknown navigation direction."
+msgstr "اتجاه تنقل غير معروف"
+
+#: draft/views.py:436
+msgid "Failed to load the draft invoice, try again!"
+msgstr "تعذّر التحميل: مسودة فاتورة. حاول مجددًا"
+
+#: draft/views.py:458
+msgid "Failed to load draft invoices, try again!"
+msgstr "تعذّر التحميل: مسودات الفواتير. حاول مجددًا"
+
+#: draft/views.py:474 draft/views.py:720 sale/views.py:593 sale/views.py:597
+msgid "Serial number is required."
+msgstr "الرقم التسلسلي مطلوب"
+
+#: draft/views.py:484 draft/views.py:733 sale/views.py:613
+#, python-format
+msgid "Serial '%(value0)s' not found."
+msgstr "لم يتم العثور على تسلسل %(value0)s"
+
+#: draft/views.py:493
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is already reserved for \"%(value1)s\" on draft "
+"invoice #%(value2)s."
+msgstr "تسلسل %(value0)s: محجوز بالفعل لـ %(value1)s في المسودة #%(value2)s"
+
+#: draft/views.py:498
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not available in stock, so it cannot be reserved. "
+"It may already be sold or returned to the vendor."
+msgstr "تسلسل %(value0)s: غير متاح بالمخزون ولا يمكن حجزه؛ ربما بيع أو أُعيد للمورد"
+
+#: draft/views.py:510 draft/views.py:763 sale/views.py:610
+#, python-format
+msgid "Invalid serial number '%(value0)s'."
+msgstr "الرقم التسلسلي: %(value0)s غير صالح"
+
+#: draft/views.py:537
+msgid "Failed to build the pending drafts report."
+msgstr "تعذّر الإنشاء: تقرير المسودات المعلقة"
+
+#: draft/views.py:576 user_settings/database_messages.py:19
+msgid "At least one serial number is required."
+msgstr "يلزم رقم تسلسلي واحد على الأقل"
+
+#: draft/views.py:579 user_settings/database_messages.py:80
+msgid "Return date is required."
+msgstr "تاريخ المرتجع مطلوب"
+
+#: draft/views.py:606
+#, python-format
+#| msgid "Confirmed Draft Return"
+msgid "Confirmed draft return #%(value0)s saved."
+msgstr "تم حفظ مرتجع مسودة مؤكدة #%(value0)s"
+
+#: draft/views.py:607
+#, python-format
+#| msgid "Confirmed Draft Return"
+msgid "Confirmed draft return #%(value0)s updated."
+msgstr "تم تحديث مرتجع مسودة مؤكدة #%(value0)s"
+
+#: draft/views.py:612
+msgid "Failed to save the confirmed draft return, try again!"
+msgstr "تعذّر الحفظ: مرتجع مسودة مؤكدة. حاول مجددًا"
+
+#: draft/views.py:632
+msgid "Confirmed draft return deleted."
+msgstr "تم حذف مرتجع مسودة مؤكدة"
+
+#: draft/views.py:636
+msgid "Failed to delete the confirmed draft return, try again!"
+msgstr "تعذّر الحذف: مرتجع مسودة مؤكدة. حاول مجددًا"
+
+#: draft/views.py:678
+msgid "Failed to load the confirmed draft return, try again!"
+msgstr "تعذّر التحميل: مرتجع مسودة مؤكدة. حاول مجددًا"
+
+#: draft/views.py:700
+msgid "Failed to load confirmed draft returns, try again!"
+msgstr "تعذّر التحميل: مرتجعات المسودات المؤكدة. حاول مجددًا"
+
+#: draft/views.py:740
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Use Release Serials "
+"on the Draft Invoices screen instead."
+msgstr "تسلسل %(value0)s: محجوز في المسودة #%(value1)s لـ %(value2)s وليس مباعًا؛ استخدم تحرير الأرقام من شاشة المسودة"
+
+#: draft/views.py:745
+#, python-format
+msgid "Serial \"%(value0)s\" is not currently sold, so it cannot be returned."
+msgstr "تسلسل %(value0)s: ليس مباعًا حاليًا، لذا لا يمكن إرجاعه"
+
+#: draft/views.py:750
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on an ordinary sale invoice, not from a "
+"draft. Use the Sale Return screen to return it."
+msgstr "تسلسل %(value0)s: بيع بفاتورة عادية لا من مسودة؛ استخدم شاشة مرتجع المبيعات"
+
+#: financee/security.py:68
+msgid "No active company is assigned to this user."
+msgstr "لا توجد شركة نشطة لهذا المستخدم"
+
+#: financee/security.py:77
+msgid ""
+"Your company's subscription payment is overdue and access has been "
+"temporarily suspended. Access will resume as soon as the payment is "
+"received. Please contact your service provider."
+msgstr "تأخر دفع اشتراك الشركة فعُلّق الوصول مؤقتًا. يُستأنف عند استلام الدفع؛ تواصل مع مزود الخدمة"
+
+#: financee/security.py:98
+msgid "This feature is not enabled for your company."
+msgstr "هذه الميزة غير مفعّلة لشركتك"
+
+#: financee/security.py:185 financee/security.py:213
+msgid "Too many requests. Try again shortly."
+msgstr "طلبات كثيرة؛ حاول بعد قليل"
+
+#: items/views.py:500 items/views.py:550
+msgid "You do not have permission to Add New Items!"
+msgstr "لا تملك صلاحية الإنشاء: الأصناف جديد"
+
+#: items/views.py:513 items/views.py:628 items/views.py:672
+msgid "Item name is required."
+msgstr "اسم الصنف مطلوب"
+
+#: items/views.py:523
+#, python-format
+msgid "Item with the name '%(value0)s' already exists!"
+msgstr "صنف %(value0)s: موجود بالفعل"
+
+#: items/views.py:543 items/views.py:711
+msgid "You do not have permission to create items."
+msgstr "لا تملك صلاحية الإنشاء: الأصناف"
+
+#: items/views.py:556
+#, python-format
+msgid "Item '%(value0)s' added successfully!"
+msgstr "صنف %(value0)s: نجحت عملية تمت الإضافة"
+
+#: items/views.py:561 items/views.py:717
+#, python-format
+msgid "Item '%(value0)s' already exists!"
+msgstr "صنف %(value0)s: موجود بالفعل"
+
+#: items/views.py:610
+msgid "No item selected to update. Please search and select an item first."
+msgstr "ابحث عن صنف وحدده قبل التعديل"
+
+#: items/views.py:616 items/views.py:698
+msgid "You do not have permission to update items."
+msgstr "لا تملك صلاحية التحديث: الأصناف"
+
+#: items/views.py:622
+msgid "You do not have permission to Update Items!"
+msgstr "لا تملك صلاحية التحديث: الأصناف"
+
+#: items/views.py:647
+#, python-format
+msgid "Item '%(value0)s' updated successfully!"
+msgstr "صنف %(value0)s: تم التحديث بنجاح"
+
+#: items/views.py:652 parties/views.py:694
+#, python-format
+msgid "An unexpected error occurred! %(value0)s"
+msgstr "حدث خطأ غير متوقع: %(value0)s"
+
+#: items/views.py:701
+#, python-format
+msgid "Item '%(value0)s' Updated successfully!"
+msgstr "صنف %(value0)s: تم التحديث بنجاح"
+
+#: items/views.py:704 parties/views.py:748
+#, python-format
+msgid "An Unexpected Error Occured! %(value0)s"
+msgstr "حدث خطأ غير متوقع: %(value0)s"
+
+#: items/views.py:714
+#, python-format
+msgid "Item '%(value0)s' Added successfully!"
+msgstr "صنف %(value0)s: نجحت عملية تمت الإضافة"
+
+#: items/views.py:743 items/views.py:756
+msgid "You do not have permission to view Items!"
+msgstr "لا تملك صلاحية العرض: الأصناف"
+
+#: month_close/views.py:45
+msgid "year and month are required"
+msgstr "السنة والشهر الصحيحان مطلوبان"
+
+#: month_close/views.py:55 month_close/views.py:76 opening_stock/views.py:47
+#: opening_stock/views.py:123 opening_stock/views.py:198
+#: owner_equity/views.py:53 owner_equity/views.py:102 set_opening/views.py:43
+msgid "POST required"
+msgstr "طلب POST مطلوب"
+
+#: month_close/views.py:57
+msgid "You do not have permission to close periods."
+msgstr "لا صلاحية لإقفال الفترات"
+
+#: month_close/views.py:63 month_close/views.py:84
+msgid "Valid 'year' and 'month' are required."
+msgstr "السنة والشهر الصحيحان مطلوبان"
+
+#: month_close/views.py:78 opening_stock/views.py:156 owner_equity/views.py:104
+#: purchase/views.py:1279
+msgid "Permission denied."
+msgstr "الإذن مرفوض"
+
+#: opening_stock/views.py:49
+msgid "You do not have permission to add opening stock."
+msgstr "لا تملك صلاحية الإنشاء: المخزون الافتتاحي"
+
+#: opening_stock/views.py:54
+msgid "Invalid request data."
+msgstr "بيانات الطلب غير صالح"
+
+#: opening_stock/views.py:59
+msgid "Add at least one item with serials."
+msgstr "أضف صنفًا واحدًا على الأقل مع الأرقام"
+
+#: opening_stock/views.py:77
+msgid "Opening-stock data is invalid."
+msgstr "بيانات المخزون الافتتاحي غير صالحة"
+
+#: opening_stock/views.py:110 opening_stock/views.py:129
+msgid "Invalid id."
+msgstr "المعرّف غير صالح"
+
+#: opening_stock/views.py:115
+msgid "Opening stock entry not found."
+msgstr "قيد المخزون الافتتاحي غير موجود"
+
+#: opening_stock/views.py:125
+msgid "You do not have permission to delete opening stock."
+msgstr "لا تملك صلاحية الحذف: المخزون الافتتاحي"
+
+#: opening_stock/views.py:139
+msgid "Opening stock cannot be reversed after its quantity has been consumed."
+msgstr "لا يمكن عكس مخزون افتتاحي استُهلكت كميته"
+
+#: opening_stock/views.py:158 purchase/views.py:1282 sale/views.py:707
+msgid "POST required."
+msgstr "طلب POST مطلوب"
+
+#: opening_stock/views.py:162 purchase/views.py:1287 sale/views.py:713
+msgid "Invalid JSON."
+msgstr "JSON الطلب غير صالح"
+
+#: opening_stock/views.py:165 purchase/views.py:1293
+msgid "'serials' must be a list."
+msgstr "يجب أن تكون serials قائمة"
+
+#: opening_stock/views.py:200
+msgid "You do not have permission to reclassify."
+msgstr "لا تملك صلاحية إعادة التصنيف:"
+
+#: owner_equity/views.py:56
+msgid "You do not have permission to manage owner equity."
+msgstr "لا تملك صلاحية الإدارة: حقوق الملكية"
+
+#: owner_equity/views.py:67
+msgid "direction must be withdrawal or injection."
+msgstr "يجب أن تكون direction إما withdrawal أو injection"
+
+#: owner_equity/views.py:72 set_opening/views.py:59
+msgid "A valid 'amount' is required."
+msgstr "قيمة amount صالحة مطلوبة"
+
+#: owner_equity/views.py:74
+msgid "Amount must be greater than 0."
+msgstr "يجب أن يكون المبلغ أكبر من صفر"
+
+#: owner_equity/views.py:110
+msgid "A valid 'txn_id' is required."
+msgstr "معرّف txn_id صالح مطلوب"
+
+#: parties/views.py:519 parties/views.py:569
+msgid "You do not have permission to Add New Parties!"
+msgstr "لا تملك صلاحية الإنشاء: جهات التعامل جديد"
+
+#: parties/views.py:542
+#, python-format
+msgid "Party with the name '%(value0)s' already exists!"
+msgstr "جهة التعامل %(value0)s: موجود بالفعل"
+
+#: parties/views.py:562 parties/views.py:754
+msgid "You do not have permission to Add Parties."
+msgstr "لا تملك صلاحية الإنشاء: جهات التعامل"
+
+#: parties/views.py:575 parties/views.py:759
+#, python-format
+msgid "Party '%(value0)s' created successfully!"
+msgstr "جهة التعامل %(value0)s: نجحت عملية تم الإنشاء"
+
+#: parties/views.py:580 parties/views.py:762
+#, python-format
+msgid "Party '%(value0)s' already exists!"
+msgstr "جهة التعامل %(value0)s: موجود بالفعل"
+
+#: parties/views.py:654
+msgid "No party selected to update. Please search and select a party first."
+msgstr "ابحث عن جهة وحددها قبل التعديل"
+
+#: parties/views.py:660 parties/views.py:737
+msgid "You do not have permission to Update Parties."
+msgstr "لا تملك صلاحية التحديث: جهات التعامل"
+
+#: parties/views.py:666 parties/views.py:740
+msgid "You do not have permission to Update Parties!"
+msgstr "لا تملك صلاحية التحديث: جهات التعامل"
+
+#: parties/views.py:689
+#, python-format
+msgid "Party '%(value0)s' updated successfully!"
+msgstr "جهة التعامل %(value0)s: تم التحديث بنجاح"
+
+#: parties/views.py:745
+#, python-format
+msgid "Updated '%(value0)s' Sucessfully!"
+msgstr "تم تحديث %(value0)s بنجاح"
+
+#: parties/views.py:771 parties/views.py:783
+msgid "You do not have permission to view Parties!"
+msgstr "لا تملك صلاحية العرض: جهات التعامل"
+
+#: payments/views.py:666
+msgid "You do not have permission to view payments."
+msgstr "لا تملك صلاحية العرض: المدفوعات"
+
+#: payments/views.py:694 receipts/views.py:696
+msgid "Please Enter a party Name!"
+msgstr "أدخل اسم جهة التعامل"
+
+#: payments/views.py:715
+msgid "Payment date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ دفعة في المستقبل"
+
+#: payments/views.py:722 payments/views.py:959 purchase/views.py:751
+#: purchase/views.py:1224 purchaseReturn/views.py:792
+#: purchaseReturn/views.py:1100 receipts/views.py:724 receipts/views.py:961
+#: sale/views.py:135 sale/views.py:824 saleReturn/views.py:787
+#: saleReturn/views.py:1104
+msgid "Invalid date. Please enter a valid date in YYYY-MM-DD format."
+msgstr "التاريخ غير صالح؛ استخدم YYYY-MM-DD"
+
+#: payments/views.py:745 payments/views.py:768
+msgid "You do not have permission to Make or Update payments."
+msgstr "لا صلاحية لإنشاء المدفوعات أو تعديلها"
+
+#: payments/views.py:750
+msgid "You do not have permission to Create payments."
+msgstr "لا تملك صلاحية الإنشاء: المدفوعات"
+
+#: payments/views.py:757
+#, python-format
+msgid "Transaction completed: %(value0)s paid to %(value1)s."
+msgstr "اكتمل: دُفع %(value0)s إلى %(value1)s"
+
+#: payments/views.py:763 payments/views.py:784 receipts/views.py:765
+#: receipts/views.py:786
+#, python-format
+msgid "An Unexpected Error occured Please Try Again! %(value0)s"
+msgstr "خطأ غير متوقع. حاول مجددًا: %(value0)s"
+
+#: payments/views.py:773
+msgid "You do not have permission to Update payments."
+msgstr "لا تملك صلاحية التحديث: المدفوعات"
+
+#: payments/views.py:778
+#, python-format
+msgid "Transaction Updated: %(value0)s paid to %(value1)s."
+msgstr "تحديث: دُفع %(value0)s إلى %(value1)s"
+
+#: payments/views.py:786 receipts/views.py:788
+#, python-format
+msgid "No such Party exists with name '%(value0)s'!"
+msgstr "لا توجد جهة باسم %(value0)s"
+
+#: payments/views.py:792 payments/views.py:798
+msgid "Navigate to Payment first which you want to delete"
+msgstr "اختر دفعة أولًا"
+
+#: payments/views.py:804 payments/views.py:809
+msgid "You do not have permission to Delete payments."
+msgstr "لا تملك صلاحية الحذف: المدفوعات"
+
+#: payments/views.py:815
+msgid "Payment delete Sucessfully."
+msgstr "تم حذف دفعة"
+
+#: payments/views.py:819
+msgid "Unable to delete this Payment! Try Again.."
+msgstr "تعذّر الحذف: دفعة. حاول مجددًا"
+
+#: payments/views.py:837
+msgid "No payments found."
+msgstr "لم يتم العثور على المدفوعات"
+
+#: payments/views.py:843
+msgid "Invalid last payment data"
+msgstr "بيانات آخر دفعة غير صالح"
+
+#: payments/views.py:857
+msgid "No previous payment found."
+msgstr "لم يتم العثور على دفعة السابق"
+
+#: payments/views.py:873
+msgid "No next payment found."
+msgstr "لم يتم العثور على دفعة التالي"
+
+#: payments/views.py:888
+msgid "No payment found."
+msgstr "لم يتم العثور على دفعة"
+
+#: payments/views.py:898
+msgid "Invalid payment data format."
+msgstr "تنسيق بيانات دفعة غير صالح"
+
+#: payments/views.py:910
+msgid "No payment data found."
+msgstr "لم يتم العثور على بيانات دفعة"
+
+#: payments/views.py:918 payments/views.py:980
+msgid "Failed to parse payment data."
+msgstr "بيانات تعذّر تحليل البيانات: دفعة"
+
+#: payments/views.py:926 receipts/views.py:928
+msgid "Database error occurred."
+msgstr "خطأ في قاعدة البيانات"
+
+#: payments/views.py:931 receipts/views.py:933 tenancy/middleware.py:156
+#: tenancy/middleware.py:173
+msgid "An unexpected error occurred."
+msgstr "حدث خطأ غير متوقع."
+
+#: payments/views.py:952 purchase/views.py:1217 purchaseReturn/views.py:1093
+#: receipts/views.py:954 sale/views.py:817 saleReturn/views.py:1097
+msgid "Dates can't be in Future"
+msgstr "لا يمكن أن يكون التاريخ في المستقبل"
+
+#: purchase/views.py:690
+msgid "You do not have permission to View Purchase Invoices."
+msgstr "لا تملك صلاحية العرض: فواتير المشتريات"
+
+#: purchase/views.py:701 purchaseReturn/views.py:756 sale/views.py:85
+#: saleReturn/views.py:751
+msgid "Invalid JSON"
+msgstr "JSON الطلب غير صالح"
+
+#: purchase/views.py:717 sale/views.py:101
+msgid "Date name is required."
+msgstr "التاريخ مطلوب"
+
+#: purchase/views.py:720
+msgid "Atlest one item is required to make a Purchase"
+msgstr "يلزم صنف واحد على الأقل من أجل شراء"
+
+#: purchase/views.py:731 purchaseReturn/views.py:774 sale/views.py:115
+#: saleReturn/views.py:769
+#, python-format
+msgid "Party with '%(value0)s' Not exists!"
+msgstr "جهة التعامل %(value0)s: غير موجود"
+
+#: purchase/views.py:733
+msgid ""
+"Cash accounts can't be selected here. Choose Purchase Type = Cash Purchase "
+"instead."
+msgstr "لا يمكن اختيار حساب نقدي هنا؛ اختر نوع الشراء: شراء نقدي"
+
+#: purchase/views.py:736 purchaseReturn/views.py:777 sale/views.py:120
+#: saleReturn/views.py:772
+msgid "Invalid Party-Name"
+msgstr "اسم جهة التعامل غير صالح"
+
+#: purchase/views.py:745
+msgid "Purchase date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ شراء في المستقبل"
+
+#: purchase/views.py:769 sale/views.py:156
+#, python-format
+msgid "Item with '%(value0)s' Not exists!"
+msgstr "صنف %(value0)s: غير موجود"
+
+#: purchase/views.py:772 sale/views.py:159
+msgid "Invalid Item-name"
+msgstr "اسم الصنف غير صالح"
+
+#: purchase/views.py:778 purchase/views.py:781 sale/views.py:165
+#: sale/views.py:168
+msgid "Invalid Quantity"
+msgstr "الكمية غير صالح"
+
+#: purchase/views.py:787 purchase/views.py:790 sale/views.py:204
+#: sale/views.py:228
+msgid "Invalid Price"
+msgstr "السعر غير صالح"
+
+#: purchase/views.py:821
+#, python-format
+msgid "Comment for serial '%(value0)s' is too long (max 500 characters)."
+msgstr "ملاحظة الرقم %(value0)s طويلة؛ الحد الأقصى 500 حرف"
+
+#: purchase/views.py:835
+#, python-format
+msgid "The Serial '%(value0)s' already exists in Stock!"
+msgstr "تسلسل %(value0)s: موجود بالفعل بالمخزون"
+
+#: purchase/views.py:840 sale/views.py:198 sale/views.py:232
+msgid "Invalid Serial Number!"
+msgstr "الرقم التسلسلي غير صالح"
+
+#: purchase/views.py:845 sale/views.py:236
+msgid "Unexpected Error Please try again!"
+msgstr "خطأ غير متوقع؛ حاول مجددًا"
+
+#: purchase/views.py:853
+msgid "You do not have permission to Purchase"
+msgstr "ليست لديك صلاحية: شراء"
+
+#: purchase/views.py:860
+msgid "You do not have permission to Create Purchase"
+msgstr "لا تملك صلاحية الإنشاء: شراء"
+
+#: purchase/views.py:880 purchase/views.py:990
+msgid ""
+"That is a cash account. Choose 'Cash Purchase' as the Purchase Type for cash "
+"purchases."
+msgstr "هذا حساب نقدي؛ اختر شراء نقدي كنوع الشراء"
+
+#: purchase/views.py:902
+msgid "Purchase Successfull"
+msgstr "نجحت عملية شراء"
+
+#: purchase/views.py:906
+#, python-format
+msgid "Failed to make Purchase, try again! %(value0)s"
+msgstr "تعذّر الإنشاء: شراء. حاول مجددًا %(value0)s"
+
+#: purchase/views.py:957
+msgid "Update Failed Try Again!"
+msgstr "تحديث فشل. حاول مجددًا"
+
+#: purchase/views.py:962 purchase/views.py:969
+msgid "You do not have permission to Update Purchase"
+msgstr "لا تملك صلاحية التحديث: شراء"
+
+#: purchase/views.py:974
+msgid "Purchase attachments saved successfully."
+msgstr "تم حفظ مرفقات شراء"
+
+#: purchase/views.py:1013 sale/views.py:397
+msgid "Update Successfull"
+msgstr "نجحت عملية تحديث"
+
+#: purchase/views.py:1019
+msgid "Failed to Update Purchase, try again!"
+msgstr "تعذّر التحديث: شراء. حاول مجددًا"
+
+#: purchase/views.py:1024 sale/views.py:408
+msgid "Invalid request data!"
+msgstr "بيانات الطلب غير صالح"
+
+#: purchase/views.py:1029
+msgid "Navigate to Purchase Invoice first!"
+msgstr "اختر فاتورة شراء أولًا"
+
+#: purchase/views.py:1065
+msgid "Failed to Delete Purchase, try again!"
+msgstr "تعذّر الحذف: شراء. حاول مجددًا"
+
+#: purchase/views.py:1072 purchase/views.py:1079
+msgid "You do not have permission to Delete Purchase"
+msgstr "لا تملك صلاحية الحذف: شراء"
+
+#: purchase/views.py:1085 purchaseReturn/views.py:922 sale/views.py:461
+#: saleReturn/views.py:917
+msgid "Deleted Successfully"
+msgstr "تم الحذف بنجاح"
+
+#: purchase/views.py:1087
+msgid "Unable to delete this Purchase! Try Again.."
+msgstr "تعذّر الحذف: شراء. حاول مجددًا"
+
+#: purchase/views.py:1112
+msgid "No Last Purchase!"
+msgstr "لا يوجد آخر شراء"
+
+#: purchase/views.py:1120
+msgid "Invalid Last Purchase data!"
+msgstr "بيانات آخر شراء غير صالح"
+
+#: purchase/views.py:1123 purchase/views.py:1141
+msgid "Data base Connection Error While getting Previous Purchase!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب شراء"
+
+#: purchase/views.py:1129
+msgid "Invalid Previous Purchase ID!"
+msgstr "معرّف شراء السابق غير صالح"
+
+#: purchase/views.py:1138
+msgid "No Previous Purchase Found"
+msgstr "لم يتم العثور على شراء السابق"
+
+#: purchase/views.py:1147 purchase/views.py:1157
+msgid "No Next Purchase Found"
+msgstr "لم يتم العثور على شراء التالي"
+
+#: purchase/views.py:1160 purchase/views.py:1181
+msgid "Data base Connection Error While getting Next Purchase!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب شراء"
+
+#: purchase/views.py:1168 purchase/views.py:1178
+msgid "No Purchase Found"
+msgstr "لم يتم العثور على شراء"
+
+#: purchase/views.py:1186 purchaseReturn/views.py:1062 sale/views.py:559
+#: saleReturn/views.py:1066
+msgid "Data base Error!"
+msgstr "خطأ في قاعدة البيانات"
+
+#: purchase/views.py:1193 purchase/views.py:1260
+msgid "Invalid purchase data format."
+msgstr "تنسيق بيانات شراء غير صالح"
+
+#: purchase/views.py:1232
+msgid "No Purchase Invoices found in the given date range!"
+msgstr "لا يوجد فواتير المشتريات لهذا الاختيار"
+
+#: purchase/views.py:1235 purchase/views.py:1248
+msgid "Unable fetch Purchase Invoices, Check your Internet Connection!"
+msgstr "تعذّر تحميل فواتير المشتريات؛ تحقق من الإنترنت"
+
+#: purchase/views.py:1245
+msgid "No Purchase Invoices found"
+msgstr "لم يتم العثور على فواتير المشتريات"
+
+#: purchase/views.py:1256 purchaseReturn/views.py:1132 sale/views.py:856
+#: saleReturn/views.py:1136
+msgid "Unexpected Error Occured, Please Try again!"
+msgstr "خطأ غير متوقع؛ حاول مجددًا"
+
+#: purchaseReturn/views.py:745
+msgid "You do not have permission to View Purchase Return"
+msgstr "لا تملك صلاحية العرض: مرتجع مشتريات"
+
+#: purchaseReturn/views.py:786
+msgid "Purchase Return date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ مرتجع مشتريات في المستقبل"
+
+#: purchaseReturn/views.py:812 purchaseReturn/views.py:822
+#: purchaseReturn/views.py:951 purchaseReturn/views.py:963
+#, python-format
+msgid "The Serial '%(value0)s' does not exists in stock!"
+msgstr "تسلسل %(value0)s: غير موجود بالمخزون"
+
+#: purchaseReturn/views.py:820
+#, python-format
+msgid ""
+"The serial number '%(value0)s' was purchased from %(value1)s, not from "
+"%(value2)s."
+msgstr "الرقم %(value0)s اشتُري من %(value1)s وليس %(value2)s"
+
+#: purchaseReturn/views.py:825 saleReturn/views.py:820
+msgid "Invalid Serial Data!"
+msgstr "بيانات تسلسل غير صالح"
+
+#: purchaseReturn/views.py:834
+msgid "You do not have permission to Purchase Return"
+msgstr "ليست لديك صلاحية: مرتجع مشتريات"
+
+#: purchaseReturn/views.py:841
+msgid "You do not have permission to Create Purchase Return"
+msgstr "لا تملك صلاحية الإنشاء: مرتجع مشتريات"
+
+#: purchaseReturn/views.py:853
+msgid "Purchase Return Sucessfull"
+msgstr "نجحت عملية مرتجع مشتريات"
+
+#: purchaseReturn/views.py:864 purchaseReturn/views.py:871
+msgid "You do not have permission to Update Purchase Return"
+msgstr "لا تملك صلاحية التحديث: مرتجع مشتريات"
+
+#: purchaseReturn/views.py:876
+msgid "Purchase return attachments saved successfully."
+msgstr "تم حفظ مرفقات مرتجع مشتريات"
+
+#: purchaseReturn/views.py:886
+msgid "Purchase-Return Updated Sucessfully"
+msgstr "تم تحديث مرتجع مشتريات"
+
+#: purchaseReturn/views.py:903 saleReturn/views.py:898
+msgid "Navigate to Return Invoice first"
+msgstr "اختر فاتورة المرتجع أولًا"
+
+#: purchaseReturn/views.py:909 purchaseReturn/views.py:916
+msgid "You do not have permission to Delete Purchase Return"
+msgstr "لا تملك صلاحية الحذف: مرتجع مشتريات"
+
+#: purchaseReturn/views.py:941 saleReturn/views.py:936
+msgid "Invalid Serial Number"
+msgstr "الرقم التسلسلي غير صالح"
+
+#: purchaseReturn/views.py:956 sale/views.py:633
+#, python-format
+msgid ""
+"Serial '%(value0)s' is reserved for \"%(value1)s\" on draft invoice "
+"#%(value2)s. Release it from that draft first, or convert that draft instead."
+msgstr "تسلسل %(value0)s: محجوز لـ %(value1)s في المسودة #%(value2)s. حرّره أولًا أو حوّل المسودة"
+
+#: purchaseReturn/views.py:988
+msgid "No Last Purchase Return!"
+msgstr "لا يوجد آخر مرتجع مشتريات"
+
+#: purchaseReturn/views.py:996
+msgid "Invalid Last Purchase-Return data!"
+msgstr "بيانات آخر مرتجع مشتريات غير صالح"
+
+#: purchaseReturn/views.py:999 purchaseReturn/views.py:1017
+msgid "Data base Connection Error While getting Previous Purchase-Return!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب مرتجع مشتريات"
+
+#: purchaseReturn/views.py:1005
+msgid "Invalid Previous Purchase-Return ID!"
+msgstr "معرّف مرتجع مشتريات السابق غير صالح"
+
+#: purchaseReturn/views.py:1014
+msgid "No Previous Purchase-Return Found"
+msgstr "لم يتم العثور على مرتجع مشتريات السابق"
+
+#: purchaseReturn/views.py:1023 purchaseReturn/views.py:1033
+msgid "No Next Purchase-Return Found"
+msgstr "لم يتم العثور على مرتجع مشتريات التالي"
+
+#: purchaseReturn/views.py:1036 purchaseReturn/views.py:1057
+msgid "Data base Connection Error While getting Next Purchase-Return!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب مرتجع مشتريات"
+
+#: purchaseReturn/views.py:1044 purchaseReturn/views.py:1054
+msgid "No Purchase-Return Found"
+msgstr "لم يتم العثور على مرتجع مشتريات"
+
+#: purchaseReturn/views.py:1069 purchaseReturn/views.py:1136
+msgid "Invalid purchase-return data format."
+msgstr "تنسيق بيانات مرتجع مشتريات غير صالح"
+
+#: purchaseReturn/views.py:1108
+msgid "No Purchase-Return Invoices found in the given date range!"
+msgstr "لا يوجد فواتير مرتجعات المشتريات لهذا الاختيار"
+
+#: purchaseReturn/views.py:1111 purchaseReturn/views.py:1124
+msgid "Unable fetch Purchase-Return Invoices, Check your Internet Connection!"
+msgstr "تعذّر تحميل فواتير مرتجعات المشتريات؛ تحقق من الإنترنت"
+
+#: purchaseReturn/views.py:1121
+msgid "No Purchase-Return Invoices found"
+msgstr "لم يتم العثور على فواتير مرتجعات المشتريات"
+
+#: receipts/views.py:667
+msgid "You do not have permission to view receipts."
+msgstr "لا تملك صلاحية العرض: المقبوضات"
+
+#: receipts/views.py:717
+msgid "Receipt date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ قبض في المستقبل"
+
+#: receipts/views.py:747 receipts/views.py:770
+msgid "You do not have permission to Make or Update Receipts."
+msgstr "لا صلاحية لإنشاء المقبوضات أو تعديلها"
+
+#: receipts/views.py:752
+msgid "You do not have permission to Create receipts."
+msgstr "لا تملك صلاحية الإنشاء: المقبوضات"
+
+#: receipts/views.py:759
+#, python-format
+msgid "Transaction completed: %(value0)s received from %(value1)s."
+msgstr "اكتمل: قُبض %(value0)s من %(value1)s"
+
+#: receipts/views.py:775
+msgid "You do not have permission to Update receipts."
+msgstr "لا تملك صلاحية التحديث: المقبوضات"
+
+#: receipts/views.py:780
+#, python-format
+msgid "Transaction Updated: %(value0)s received from %(value1)s."
+msgstr "تحديث: قُبض %(value0)s من %(value1)s"
+
+#: receipts/views.py:793 receipts/views.py:799
+msgid "Navigate to Receipt first which you want to delete"
+msgstr "اختر قبض أولًا"
+
+#: receipts/views.py:805
+msgid "You do not have permission to Delete Receipts."
+msgstr "لا تملك صلاحية الحذف: المقبوضات"
+
+#: receipts/views.py:810
+msgid "You do not have permission to Delete receipt."
+msgstr "لا تملك صلاحية الحذف: قبض"
+
+#: receipts/views.py:816
+msgid "Receipt delete Sucessfully."
+msgstr "تم حذف قبض"
+
+#: receipts/views.py:820
+msgid "Unable to delete this Receipt! Try Again.."
+msgstr "تعذّر الحذف: قبض. حاول مجددًا"
+
+#: receipts/views.py:839
+msgid "No Receipts found."
+msgstr "لم يتم العثور على المقبوضات"
+
+#: receipts/views.py:845
+msgid "Invalid last Receipt data"
+msgstr "بيانات آخر قبض غير صالح"
+
+#: receipts/views.py:859
+msgid "No previous receipt found."
+msgstr "لم يتم العثور على قبض السابق"
+
+#: receipts/views.py:875
+msgid "No next receipt found."
+msgstr "لم يتم العثور على قبض التالي"
+
+#: receipts/views.py:890
+msgid "No receipt found."
+msgstr "لم يتم العثور على قبض"
+
+#: receipts/views.py:900
+msgid "Invalid receipt data format."
+msgstr "تنسيق بيانات قبض غير صالح"
+
+#: receipts/views.py:912
+msgid "No receipt data found."
+msgstr "لم يتم العثور على بيانات قبض"
+
+#: receipts/views.py:920 receipts/views.py:982
+msgid "Failed to parse receipt data."
+msgstr "بيانات تعذّر تحليل البيانات: قبض"
+
+#: reportmailer/views.py:25
+msgid "An active company membership is required."
+msgstr "عضوية شركة نشطة مطلوبة"
+
+#: reportmailer/views.py:27
+msgid "Company report delivery is unavailable."
+msgstr "إرسال تقارير الشركة غير متاح"
+
+#: reportmailer/views.py:29
+msgid "Report Email and Sale-wise Profit permissions are required."
+msgstr "يلزم إذنا بريد التقارير والربح حسب البيع"
+
+#: reportmailer/views.py:37
+msgid "The report email operation could not be completed."
+msgstr "تعذّر إكمال عملية بريد التقارير"
+
+#: reportmailer/views.py:42
+msgid "Request is too large."
+msgstr "الطلب كبير جدًا"
+
+#: reportmailer/views.py:44
+msgid "Malformed JSON request."
+msgstr "JSON الطلب غير صالح"
+
+#: reportmailer/views.py:45
+msgid "A JSON object is required."
+msgstr "كائن JSON مطلوب"
+
+#: reportmailer/views.py:50
+msgid "Enter a valid email address."
+msgstr "أدخل بريدًا إلكترونيًا صالحًا"
+
+#: reportmailer/views.py:53
+msgid "Use an ASCII mailbox address."
+msgstr "استخدم عنوان بريد بأحرف ASCII"
+
+#: reportmailer/views.py:60 reportmailer/views.py:106 reportmailer/views.py:108
+#, python-format
+msgid "Invalid %(value0)s."
+msgstr "%(value0)s غير صالح"
+
+#: reportmailer/views.py:66
+#, python-format
+msgid "%(value0)s must be true or false."
+msgstr "يجب أن تكون قيمة %(value0)s إما true أو false"
+
+#: reportmailer/views.py:101
+msgid "This SMTP provider is not enabled by the service operator."
+msgstr "مزود SMTP هذا غير مفعّل لدى المشغّل"
+
+#: reportmailer/views.py:103
+msgid "Use a valid business time zone, such as Asia/Karachi."
+msgstr "استخدم منطقة صالحة مثل Asia/Karachi"
+
+#: reportmailer/views.py:112 user_settings/database_messages.py:129
+msgid "Use port 587 with TLS, or port 465 with implicit TLS."
+msgstr "استخدم 587 مع TLS أو 465 مع TLS الضمني"
+
+#: reportmailer/views.py:115
+msgid "Invalid app password."
+msgstr "كلمة مرور التطبيق غير صالح"
+
+#: reportmailer/views.py:119
+msgid "Sending mailbox saved."
+msgstr "تم حفظ صندوق الإرسال"
+
+#: reportmailer/views.py:142
+msgid "Recipient list updated."
+msgstr "تم تحديث قائمة المستلمين"
+
+#: reportmailer/views.py:156
+msgid "Use YYYY-MM-DD for the business day."
+msgstr "استخدم YYYY-MM-DD ليوم العمل"
+
+#: reportmailer/views.py:177
+msgid ""
+"Only the current scheduled business day can be re-armed. Use Send now for "
+"older reports."
+msgstr "يمكن إعادة تجهيز يوم العمل الحالي فقط؛ استخدم إرسال الآن للتقارير القديمة"
+
+#: reportmailer/views.py:181
+msgid "Day re-armed; delivery waits for the configured time and authorization."
+msgstr "أُعيد تجهيز اليوم؛ ينتظر الإرسال الوقت المحدد والتفويض"
+
+#: sale/views.py:74
+msgid "You do not have permission to View Sale Invoices."
+msgstr "لا تملك صلاحية العرض: فواتير المبيعات"
+
+#: sale/views.py:104
+msgid "Atlest one item is required to make a Sale"
+msgstr "يلزم صنف واحد على الأقل من أجل بيع"
+
+#: sale/views.py:117
+msgid ""
+"Cash accounts can't be selected here. Choose Sale Type = Cash Sale instead."
+msgstr "لا يمكن اختيار حساب نقدي هنا؛ اختر نوع البيع: بيع نقدي"
+
+#: sale/views.py:129
+msgid "Sale date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ بيع في المستقبل"
+
+#: sale/views.py:186
+#, python-format
+msgid "The Serial '%(value0)s' not exists in Stock!"
+msgstr "تسلسل %(value0)s: غير موجود بالمخزون"
+
+#: sale/views.py:195
+#, python-format
+msgid ""
+"The serial '%(value0)s' does not belong to %(value1)s; it belongs to "
+"%(value2)s."
+msgstr "الرقم %(value0)s لا يتبع %(value1)s بل %(value2)s"
+
+#: sale/views.py:215
+msgid ""
+"The selling price is equal to the buying price. Do you want to continue?"
+msgstr "سعر البيع يساوي الشراء؛ هل تتابع؟"
+
+#: sale/views.py:221
+msgid ""
+"The selling price is less than the buying price. Do you want to continue?"
+msgstr "سعر البيع أقل من الشراء؛ هل تتابع؟"
+
+#: sale/views.py:224
+msgid "Invalid price from database."
+msgstr "سعر غير صالح من قاعدة البيانات"
+
+#: sale/views.py:244
+msgid "You do not have permission to Sale"
+msgstr "ليست لديك صلاحية: بيع"
+
+#: sale/views.py:251
+msgid "You do not have permission to Create Sale"
+msgstr "لا تملك صلاحية الإنشاء: بيع"
+
+#: sale/views.py:272 sale/views.py:374
+msgid ""
+"That is a cash account. Choose 'Cash Sale' as the Sale Type for cash sales."
+msgstr "هذا حساب نقدي؛ اختر بيع نقدي كنوع البيع"
+
+#: sale/views.py:297
+msgid "Sale Successfull"
+msgstr "نجحت عملية بيع"
+
+#: sale/views.py:302
+msgid "Failed to make Sale, try again!"
+msgstr "تعذّر الإنشاء: بيع. حاول مجددًا"
+
+#: sale/views.py:340
+#, python-format
+msgid "Unable to update sale: %(value0)s"
+msgstr "تعذّر التحديث: بيع: %(value0)s"
+
+#: sale/views.py:346 sale/views.py:353
+msgid "You do not have permission to Update Sale"
+msgstr "لا تملك صلاحية التحديث: بيع"
+
+#: sale/views.py:358
+msgid "Sale attachments saved successfully."
+msgstr "تم حفظ مرفقات بيع"
+
+#: sale/views.py:403
+msgid "Failed to Update Sale, try again!"
+msgstr "تعذّر التحديث: بيع. حاول مجددًا"
+
+#: sale/views.py:413
+msgid "Navigate to Sale Invoice first!"
+msgstr "اختر فاتورة بيع أولًا"
+
+#: sale/views.py:441
+msgid "Failed to Delete Sale, try again!"
+msgstr "تعذّر الحذف: بيع. حاول مجددًا"
+
+#: sale/views.py:448 sale/views.py:455
+msgid "You do not have permission to Delete Sale"
+msgstr "لا تملك صلاحية الحذف: بيع"
+
+#: sale/views.py:463
+msgid "Unable to delete this Sale! Try Again.."
+msgstr "تعذّر الحذف: بيع. حاول مجددًا"
+
+#: sale/views.py:485
+msgid "No Last Sale!"
+msgstr "لا يوجد آخر بيع"
+
+#: sale/views.py:493
+msgid "Invalid Last Sale data!"
+msgstr "بيانات آخر بيع غير صالح"
+
+#: sale/views.py:496 sale/views.py:514
+msgid "Data base Connection Error While getting Previous Sale!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب بيع"
+
+#: sale/views.py:502
+msgid "Invalid Previous Sale ID!"
+msgstr "معرّف بيع السابق غير صالح"
+
+#: sale/views.py:511
+msgid "No Previous Sale Found"
+msgstr "لم يتم العثور على بيع السابق"
+
+#: sale/views.py:520 sale/views.py:530
+msgid "No Next Sale Found"
+msgstr "لم يتم العثور على بيع التالي"
+
+#: sale/views.py:533
+msgid "Data base Connection Error While getting Next Sale!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب بيع"
+
+#: sale/views.py:541 sale/views.py:551
+msgid "No Sale Found"
+msgstr "لم يتم العثور على بيع"
+
+#: sale/views.py:554
+msgid "Data base Connection Error While getting Sale!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب بيع"
+
+#: sale/views.py:566 sale/views.py:860
+msgid "Invalid sale data format."
+msgstr "تنسيق بيانات بيع غير صالح"
+
+#: sale/views.py:621
+#, python-format
+msgid "Serial '%(value0)s' is not in stock (already sold or never received)."
+msgstr "تسلسل %(value0)s: غير موجود بالمخزون؛ بيع سابقًا أو لم يُستلم"
+
+#: sale/views.py:640
+#, python-format
+msgid "Serial '%(value0)s' has no linked item."
+msgstr "تسلسل %(value0)s: لا يرتبط بأي صنف"
+
+#: sale/views.py:665 sale/views.py:703
+msgid "You do not have permission to view sales."
+msgstr "لا تملك صلاحية العرض: المبيعات"
+
+#: sale/views.py:722
+msgid "Field 'raw' must be a string."
+msgstr "يجب أن يكون raw نصًا"
+
+#: sale/views.py:736
+msgid "Provide 'raw' text or a 'serials' list."
+msgstr "قدّم نص raw أو قائمة serials"
+
+#: sale/views.py:742
+msgid "No serial numbers were provided."
+msgstr "لم تُقدّم أرقام تسلسلية"
+
+#: sale/views.py:832
+msgid "No Sale Invoices found in the given date range!"
+msgstr "لا يوجد فواتير المبيعات لهذا الاختيار"
+
+#: sale/views.py:835 sale/views.py:848
+msgid "Unable fetch Sale Invoices, Check your Internet Connection!"
+msgstr "تعذّر تحميل فواتير المبيعات؛ تحقق من الإنترنت"
+
+#: sale/views.py:845
+msgid "No Sale Invoices found"
+msgstr "لم يتم العثور على فواتير المبيعات"
+
+#: saleReturn/views.py:740
+msgid "You do not have permission to View Sale Return"
+msgstr "لا تملك صلاحية العرض: مرتجع مبيعات"
+
+#: saleReturn/views.py:781
+msgid "Sale Return date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ مرتجع مبيعات في المستقبل"
+
+#: saleReturn/views.py:807 saleReturn/views.py:956
+#, python-format
+msgid "The Serial '%(value0)s' already exists in stock!"
+msgstr "تسلسل %(value0)s: موجود بالفعل بالمخزون"
+
+#: saleReturn/views.py:815
+#, python-format
+msgid ""
+"The serial number '%(value0)s' was sold to %(value1)s, not to %(value2)s."
+msgstr "الرقم %(value0)s بيع إلى %(value1)s وليس %(value2)s"
+
+#: saleReturn/views.py:817 saleReturn/views.py:967
+#, python-format
+msgid "The Serial '%(value0)s' is Invalid!"
+msgstr "تسلسل %(value0)s: غير صالح"
+
+#: saleReturn/views.py:829
+msgid "You do not have permission to Sale Return"
+msgstr "ليست لديك صلاحية: مرتجع مبيعات"
+
+#: saleReturn/views.py:836
+msgid "You do not have permission to Create Sale Return"
+msgstr "لا تملك صلاحية الإنشاء: مرتجع مبيعات"
+
+#: saleReturn/views.py:848
+msgid "Sale Return Sucessfull"
+msgstr "نجحت عملية مرتجع مبيعات"
+
+#: saleReturn/views.py:859 saleReturn/views.py:866
+msgid "You do not have permission to Update Sale Return"
+msgstr "لا تملك صلاحية التحديث: مرتجع مبيعات"
+
+#: saleReturn/views.py:871
+msgid "Sale return attachments saved successfully."
+msgstr "تم حفظ مرفقات مرتجع مبيعات"
+
+#: saleReturn/views.py:881
+msgid "Sale-Return Updated Sucessfully"
+msgstr "تم تحديث مرتجع مبيعات"
+
+#: saleReturn/views.py:904 saleReturn/views.py:911
+msgid "You do not have permission to Delete Sale Return"
+msgstr "لا تملك صلاحية الحذف: مرتجع مبيعات"
+
+#: saleReturn/views.py:953
+#, python-format
+msgid ""
+"Serial '%(value0)s' is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Use Release Serials "
+"on the Draft Invoices screen instead."
+msgstr "تسلسل %(value0)s: محجوز في المسودة #%(value1)s لـ %(value2)s وليس مباعًا؛ استخدم تحرير الأرقام من شاشة المسودة"
+
+#: saleReturn/views.py:961
+#, python-format
+msgid ""
+"Serial '%(value0)s' was sold on draft-based invoice #%(value1)s. Use the "
+"Confirmed Draft Return screen to return it."
+msgstr "تسلسل %(value0)s: بيع بفاتورة المسودة #%(value1)s؛ استخدم شاشة مرتجع المسودة المؤكدة"
+
+#: saleReturn/views.py:992
+msgid "No Last Sale-Return!"
+msgstr "لا يوجد آخر مرتجع مبيعات"
+
+#: saleReturn/views.py:1000
+msgid "Invalid Last Sale-Return data!"
+msgstr "بيانات آخر مرتجع مبيعات غير صالح"
+
+#: saleReturn/views.py:1003 saleReturn/views.py:1021
+msgid "Data base Connection Error While getting Previous Sale-Return!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب مرتجع مبيعات"
+
+#: saleReturn/views.py:1009
+msgid "Invalid Previous Sale-Return ID!"
+msgstr "معرّف مرتجع مبيعات السابق غير صالح"
+
+#: saleReturn/views.py:1018
+msgid "No Previous Sale-Return Found"
+msgstr "لم يتم العثور على مرتجع مبيعات السابق"
+
+#: saleReturn/views.py:1027 saleReturn/views.py:1037
+msgid "No Next Sale-Return Found"
+msgstr "لم يتم العثور على مرتجع مبيعات التالي"
+
+#: saleReturn/views.py:1040 saleReturn/views.py:1061
+msgid "Data base Connection Error While getting Next Sale-Return!"
+msgstr "خطأ اتصال قاعدة البيانات عند جلب مرتجع مبيعات"
+
+#: saleReturn/views.py:1048 saleReturn/views.py:1058
+msgid "No Sale-Return Found"
+msgstr "لم يتم العثور على مرتجع مبيعات"
+
+#: saleReturn/views.py:1073 saleReturn/views.py:1140
+msgid "Invalid sale-return data format."
+msgstr "تنسيق بيانات مرتجع مبيعات غير صالح"
+
+#: saleReturn/views.py:1112
+msgid "No Sale-Return Invoices found in the given date range!"
+msgstr "لا يوجد فواتير مرتجعات المبيعات لهذا الاختيار"
+
+#: saleReturn/views.py:1115 saleReturn/views.py:1128
+msgid "Unable fetch Sale-Return Invoices, Check your Internet Connection!"
+msgstr "تعذّر تحميل فواتير مرتجعات المبيعات؛ تحقق من الإنترنت"
+
+#: saleReturn/views.py:1125
+msgid "No Sale-Return Invoices found"
+msgstr "لم يتم العثور على فواتير مرتجعات المبيعات"
+
+#: sales_reports/views.py:52
+msgid "You do not have permission to view this report."
+msgstr "لا تملك صلاحية العرض: تقرير"
+
+#: sales_reports/views.py:56
+msgid "Valid 'from' and 'to' dates (YYYY-MM-DD) are required."
+msgstr "يلزم تاريخا from وto صالحان بصيغة YYYY-MM-DD"
+
+#: set_opening/views.py:46
+msgid "You do not have permission to set opening values."
+msgstr "لا صلاحية لتعيين القيم الافتتاحية"
+
+#: set_opening/views.py:61
+msgid "Opening cash cannot be negative."
+msgstr "لا يمكن أن يكون النقد الافتتاحي سالبًا"
+
+#: spotlight/policy.py:38
+msgid "Sale"
+msgstr "بيع"
+
+#: spotlight/policy.py:39 templates/home_templtes/home_template.html:687
+msgid "Purchase"
+msgstr "شراء"
+
+#: spotlight/policy.py:40 templates/home_templtes/home_template.html:689
+msgid "Payment"
+msgstr "دفعة"
+
+#: spotlight/policy.py:41 templates/home_templtes/home_template.html:688
+msgid "Receipt"
+msgstr "قبض"
+
+#: spotlight/policy.py:42 templates/base/base.html:162
+#: templates/contra_templates/contra.html:4
+#: templates/contra_templates/contra.html:24
+msgid "Contra Entry"
+msgstr "قيد تحويل داخلي"
+
+#: spotlight/policy.py:43 templates/base/base.html:167
+#: templates/sale_return_templates/sale_return_template.html:4
+#: templates/sale_return_templates/sale_return_template.html:150
+msgid "Sale Return"
+msgstr "مرتجع مبيعات"
+
+#: spotlight/policy.py:44 templates/base/base.html:172
+#: templates/purchase_return_templates/purchase_return_template.html:4
+#: templates/purchase_return_templates/purchase_return_template.html:150
+msgid "Purchase Return"
+msgstr "مرتجع مشتريات"
+
+#: spotlight/policy.py:45 templates/draft_templates/convert_template.html:61
+#: templates/draft_templates/draft_template.html:4
+#: templates/draft_templates/draft_template.html:55
+msgid "Draft Invoice"
+msgstr "مسودة فاتورة"
+
+#: spotlight/policy.py:46 templates/base/base.html:136
+#: templates/draft_templates/draft_return_template.html:4
+#: templates/draft_templates/draft_return_template.html:42
+msgid "Confirmed Draft Return"
+msgstr "مرتجع مسودة مؤكدة"
+
+#: spotlight/policy.py:49 templates/base/base.html:182
+#: templates/home_templtes/home_template.html:351
+#: templates/parties_templates/parties.html:4
+#: templates/parties_templates/parties.html:28
+msgid "Parties"
+msgstr "جهات التعامل"
+
+#: spotlight/policy.py:50 templates/base/base.html:177
+#: templates/items_templates/items.html:4
+#: templates/items_templates/items.html:135
+#: templates/opening_stock_templates/opening_stock_template.html:81
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Items"
+msgstr "الأصناف"
+
+#: spotlight/policy.py:53 templates/base/base.html:239
+#: templates/settings_templates/settings.html:3
+#: templates/settings_templates/settings.html:11
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: spotlight/policy.py:54 templates/base/base.html:116
+#: templates/home_templtes/home_template.html:4
+#: templates/home_templtes/home_template.html:280
+msgid "Dashboard"
+msgstr "لوحة المعلومات"
+
+#: spotlight/policy.py:56 templates/home_templtes/quick_actions.html:18
+#: templates/parties_templates/parties.html:40
+#: templates/parties_templates/parties.html:57
+msgid "Add Party"
+msgstr "إضافة جهة التعامل"
+
+#: spotlight/policy.py:57 templates/home_templtes/quick_actions.html:27
+#: templates/items_templates/add_new_item.html:12
+#: templates/items_templates/items.html:147
+#: templates/items_templates/items.html:165
+#: templates/items_templates/items.html:198
+#: templates/opening_stock_templates/opening_stock_template.html:83
+msgid "Add Item"
+msgstr "إضافة صنف"
+
+#: spotlight/policy.py:58 templates/base/base.html:131
+#: templates/draft_templates/convert_template.html:4
+#: templates/draft_templates/convert_template.html:35
+msgid "Confirm Draft"
+msgstr "تأكيد المسودة"
+
+#: spotlight/policy.py:59 templates/base/base.html:141
+#: templates/draft_templates/pending_report_template.html:4
+msgid "Pending Drafts"
+msgstr "المسودات المعلقة"
+
+#: spotlight/policy.py:60 templates/base/base.html:225
+#: templates/opening_stock_templates/opening_stock_template.html:4
+#: templates/opening_stock_templates/opening_stock_template.html:41
+#: templates/opening_stock_templates/opening_stock_template.html:136
+msgid "Opening Stock"
+msgstr "المخزون الافتتاحي"
+
+#: spotlight/policy.py:61
+#: templates/set_opening_templates/set_opening_template.html:31
+msgid "Opening Cash"
+msgstr "النقد الافتتاحي"
+
+#: spotlight/policy.py:62 templates/base/base.html:207
+#: templates/month_close_templates/month_close_template.html:53
+#: templates/owner_equity_templates/owner_equity_template.html:4
+#: templates/owner_equity_templates/owner_equity_template.html:19
+msgid "Owner Equity"
+msgstr "حقوق الملكية"
+
+#: spotlight/policy.py:63 templates/base/base.html:212
+#: templates/month_close_templates/month_close_template.html:4
+#: templates/month_close_templates/month_close_template.html:18
+msgid "Month-End Close"
+msgstr "إقفال نهاية الشهر"
+
+#: spotlight/policy.py:64 templates/activity_templates/team_activity.html:4
+#: templates/activity_templates/team_activity.html:22
+#: templates/base/base.html:229
+msgid "Team Activity"
+msgstr "نشاط الفريق"
+
+#: spotlight/policy.py:65 templates/base/base.html:232
+#: templates/report_email_templates/report_email.html:4
+#: templates/report_email_templates/report_email.html:22
+msgid "Report Email"
+msgstr "البريد الإلكتروني للتقارير"
+
+#: spotlight/policy.py:70
+#: templates/display_report_templates/accounts_reports_template.html:41
+msgid "Party Ledger"
+msgstr "دفتر جهة التعامل"
+
+#: spotlight/policy.py:71
+#: templates/display_report_templates/accounts_reports_template.html:35
+msgid "Detailed Ledger"
+msgstr "دفتر الأستاذ التفصيلي"
+
+#: spotlight/policy.py:72
+#: templates/display_report_templates/accounts_reports_template.html:47
+#: templates/home_templtes/home_template.html:57
+msgid "Cash Ledger"
+msgstr "دفتر النقدية"
+
+#: spotlight/policy.py:73
+#: templates/display_report_templates/accounts_reports_template.html:53
+msgid "Trial Balance"
+msgstr "ميزان المراجعة"
+
+#: spotlight/policy.py:74 templates/home_templtes/home_template.html:134
+#: templates/home_templtes/home_template.html:379
+msgid "Accounts Receivable"
+msgstr "الحسابات المدينة"
+
+#: spotlight/policy.py:75 templates/home_templtes/home_template.html:161
+#: templates/home_templtes/home_template.html:388
+msgid "Accounts Payable"
+msgstr "الحسابات الدائنة"
+
+#: spotlight/policy.py:76
+#: templates/display_report_templates/stock_reports_template.html:35
+msgid "Stock Report"
+msgstr "تقرير المخزون"
+
+#: spotlight/policy.py:77
+#: templates/display_report_templates/stock_reports_template.html:41
+msgid "Stock Serial Wise"
+msgstr "المخزون حسب التسلسل"
+
+#: spotlight/policy.py:78
+msgid "Stock Worth"
+msgstr "قيمة المخزون"
+
+#: spotlight/policy.py:79
+#: templates/display_report_templates/stock_reports_template.html:71
+msgid "Item History"
+msgstr "سجل الصنف"
+
+#: spotlight/policy.py:80
+#: templates/display_report_templates/stock_reports_template.html:77
+msgid "Item Detail"
+msgstr "تفاصيل الصنف"
+
+#: spotlight/policy.py:81
+#: templates/display_report_templates/stock_reports_template.html:47
+msgid "Serial Ledger"
+msgstr "دفتر الأرقام التسلسلية"
+
+#: spotlight/policy.py:82
+#: templates/display_report_templates/stock_reports_template.html:59
+msgid "Serial Ledger Purchase"
+msgstr "دفتر تسلسل المشتريات"
+
+#: spotlight/policy.py:83
+#: templates/display_report_templates/stock_reports_template.html:65
+msgid "Serial Ledger Sale"
+msgstr "دفتر تسلسل المبيعات"
+
+#: spotlight/policy.py:84
+#: templates/display_report_templates/stock_reports_template.html:53
+msgid "Serial Ledger Sold Flag"
+msgstr "دفتر التسلسل — حالة البيع"
+
+#: spotlight/policy.py:85
+#: templates/display_report_templates/stock_reports_template.html:89
+msgid "Item Last Purchase"
+msgstr "آخر شراء للصنف"
+
+#: spotlight/policy.py:86
+#: templates/display_report_templates/stock_reports_template.html:95
+msgid "Items Last Sale"
+msgstr "آخر بيع للصنف"
+
+#: spotlight/policy.py:87
+#: templates/display_report_templates/monthly_reports_template.html:22
+#: templates/display_report_templates/monthly_reports_template.html:36
+msgid "Company Position"
+msgstr "المركز المالي للشركة"
+
+#: spotlight/policy.py:88
+#: templates/display_report_templates/monthly_reports_template.html:22
+#: templates/display_report_templates/monthly_reports_template.html:42
+msgid "Income Statement"
+msgstr "قائمة الدخل"
+
+#: spotlight/policy.py:94
+#: templates/sales_reports_templates/sales_reports_template.html:32
+msgid "Sales Summary"
+msgstr "ملخص المبيعات"
+
+#: spotlight/policy.py:95
+#: templates/sales_reports_templates/sales_reports_template.html:34
+msgid "Product Profitability"
+msgstr "ربحية المنتجات"
+
+#: spotlight/policy.py:96
+#: templates/sales_reports_templates/sales_reports_template.html:36
+msgid "Customer Profitability"
+msgstr "ربحية العملاء"
+
+#: spotlight/policy.py:97
+#: templates/sales_reports_templates/sales_reports_template.html:38
+msgid "Sales by Product"
+msgstr "المبيعات حسب المنتج"
+
+#: spotlight/policy.py:98
+#: templates/sales_reports_templates/sales_reports_template.html:40
+msgid "Sales by Customer"
+msgstr "المبيعات حسب العميل"
+
+#: spotlight/policy.py:99
+#: templates/sales_reports_templates/sales_reports_template.html:42
+msgid "Sale-wise Profit"
+msgstr "الربح حسب عملية البيع"
+
+#: spotlight/policy.py:100
+msgid "Sales Trend"
+msgstr "اتجاه المبيعات"
+
+#: spotlight/policy.py:101
+#: templates/sales_reports_templates/sales_reports_template.html:46
+msgid "Invoice Register"
+msgstr "سجل الفواتير"
+
+#: spotlight/policy.py:108
+msgid "New sale"
+msgstr "بيع جديد"
+
+#: spotlight/policy.py:109
+msgid "New purchase"
+msgstr "شراء جديد"
+
+#: spotlight/policy.py:110
+msgid "New payment"
+msgstr "دفعة جديد"
+
+#: spotlight/policy.py:111
+msgid "New receipt"
+msgstr "قبض جديد"
+
+#: spotlight/policy.py:112
+msgid "New draft"
+msgstr "مسودة جديد"
+
+#: spotlight/views.py:34
+msgid "Sign in again to search."
+msgstr "سجّل الدخول مجددًا للبحث"
+
+#: spotlight/views.py:36
+msgid "Search is unavailable for this company."
+msgstr "البحث غير متاح لهذه الشركة"
+
+#: spotlight/views.py:50
+msgid "Search took too long. Try a more specific query."
+msgstr "استغرق البحث طويلًا؛ حدّد بحثك أكثر"
+
+#: spotlight/views.py:67 spotlight/views.py:197
+msgid "Pages & reports"
+msgstr "الصفحات والتقارير"
+
+#: spotlight/views.py:84
+#: templates/opening_stock_templates/opening_stock_template.html:125
+msgid "In stock"
+msgstr "متوفر بالمخزون"
+
+#: spotlight/views.py:84
+msgid "Out of stock"
+msgstr "غير متوفر بالمخزون"
+
+#: spotlight/views.py:88
+msgid "Sold"
+msgstr "مباع"
+
+#: spotlight/views.py:90
+msgid "Returned to vendor"
+msgstr "أُعيد إلى المورد"
+
+#: spotlight/views.py:94 templates/home_templtes/home_template.html:590
+msgid "Reserved"
+msgstr "محجوز"
+
+#: spotlight/views.py:179 spotlight/views.py:231
+msgid "Quick actions"
+msgstr "إجراءات سريعة"
+
+#: spotlight/views.py:188
+msgid "Invalid result offset."
+msgstr "موضع النتائج غير صالح"
+
+#: spotlight/views.py:192
+msgid "Unknown result group."
+msgstr "مجموعة نتائج غير معروفة"
+
+#: spotlight/views.py:216
+#: templates/draft_templates/draft_return_template.html:156
+msgid "Serials"
+msgstr "الأرقام التسلسلية"
+
+#: spotlight/views.py:249
+msgid "Recently opened"
+msgstr "فُتحت مؤخرًا"
+
+#: spotlight/views.py:259
+msgid "This page is unavailable."
+msgstr "هذه الصفحة غير متاحة"
+
+#: spotlight/views.py:264
+msgid "This action is unavailable."
+msgstr "هذا الإجراء غير متاح"
+
+#: spotlight/views.py:267
+msgid "This record is unavailable."
+msgstr "هذا السجل غير متاح"
+
+#: spotlight/views.py:271
+msgid "This record is no longer available."
+msgstr "هذا السجل غير متاح"
+
+#: templates/activity_templates/team_activity.html:25
+msgid "· Work actions and sessions are shown separately."
+msgstr "إجراءات العمل والجلسات تُعرض منفصلة"
+
+#: templates/activity_templates/team_activity.html:28
+#: templates/activity_templates/team_activity.html:102
+msgid "User"
+msgstr "المستخدم"
+
+#: templates/activity_templates/team_activity.html:32
+msgid "Period"
+msgstr "الفترة"
+
+#: templates/activity_templates/team_activity.html:39
+#: templates/draft_templates/draft_template.html:143
+#: templates/opening_stock_templates/opening_stock_template.html:92
+#: templates/sale_templates/sale_template.html:140
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: templates/activity_templates/team_activity.html:40
+msgid "Active days"
+msgstr "أيام النشاط"
+
+#: templates/activity_templates/team_activity.html:41
+msgid "Current streak"
+msgstr "سلسلة النشاط الحالية"
+
+#: templates/activity_templates/team_activity.html:42
+msgid "Longest streak"
+msgstr "أطول سلسلة نشاط"
+
+#: templates/activity_templates/team_activity.html:43
+msgid "Per active day"
+msgstr "لكل يوم نشط"
+
+#: templates/activity_templates/team_activity.html:44
+#: templates/activity_templates/team_activity.html:103
+msgid "Last activity"
+msgstr "آخر نشاط"
+
+#: templates/activity_templates/team_activity.html:45
+#: templates/activity_templates/team_activity.html:103
+msgid "Last sign-in"
+msgstr "آخر تسجيل دخول"
+
+#: templates/activity_templates/team_activity.html:49
+msgid "Activity by day"
+msgstr "النشاط حسب اليوم"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Mon"
+msgstr "الإثنين"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Wed"
+msgstr "الأربعاء"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Fri"
+msgstr "الجمعة"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Sun"
+msgstr "الأحد"
+
+#: templates/activity_templates/team_activity.html:55
+msgid ""
+"One square a day; the arrow keys move from day to day, Home and End go to "
+"the first and last"
+msgstr "مربع لكل يوم؛ الأسهم للتنقل وHome وEnd لأول وآخر يوم"
+
+#: templates/activity_templates/team_activity.html:60
+msgid ""
+"Days before this log began come from the old Entry By data and are "
+"approximate."
+msgstr "الأيام السابقة لبدء هذا السجل مأخوذة من بيانات المُدخل القديمة وهي تقريبية"
+
+#: templates/activity_templates/team_activity.html:61
+msgid "Less"
+msgstr "ناقص"
+
+#: templates/activity_templates/team_activity.html:63
+msgid "More"
+msgstr "المزيد"
+
+#: templates/activity_templates/team_activity.html:63
+msgid "25 · 26+ actions"
+msgstr "25 · 26+ إجراء"
+
+#: templates/activity_templates/team_activity.html:69
+msgid "The day"
+msgstr "اليوم"
+
+#: templates/activity_templates/team_activity.html:76
+msgid "Pick a square to see that day."
+msgstr "اختر مربعًا لعرض اليوم"
+
+#: templates/activity_templates/team_activity.html:82
+msgid "What the work was"
+msgstr "نوع العمل"
+
+#: templates/activity_templates/team_activity.html:86
+msgid "When it was done"
+msgstr "وقت التنفيذ"
+
+#: templates/activity_templates/team_activity.html:93
+msgid "The team"
+msgstr "الفريق"
+
+#: templates/activity_templates/team_activity.html:102
+#: templates/activity_templates/team_activity.html:117
+msgid "7 days"
+msgstr "7 أيام"
+
+#: templates/activity_templates/team_activity.html:102
+#: templates/activity_templates/team_activity.html:118
+msgid "30 days"
+msgstr "30 أيام"
+
+#: templates/activity_templates/team_activity.html:103
+msgid "Days worked (30)"
+msgstr "أيام العمل (30)"
+
+#: templates/activity_templates/team_activity.html:104
+msgid "Last 12 weeks"
+msgstr "آخر 12 أسابيع"
+
+#: templates/activity_templates/team_activity.html:113
+msgid "Watch list"
+msgstr "قائمة المراقبة"
+
+#: templates/activity_templates/team_activity.html:115
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+msgid "Last"
+msgstr "الأخير"
+
+#: templates/activity_templates/team_activity.html:119
+msgid "90 days"
+msgstr "90 أيام"
+
+#: templates/activity_templates/team_activity.html:125
+msgid ""
+"Every deletion; edits to documents dated more than 30 days before; work "
+"before 09:00; three or more failed sign-ins within ten minutes. From live "
+"history only."
+msgstr "كل حذف، وتعديل مستندات أقدم من 30 يومًا، وعمل قبل 09:00، وثلاث محاولات دخول فاشلة خلال عشر دقائق؛ من السجل المباشر فقط"
+
+#: templates/activity_templates/team_activity.html:126
+msgid "Show"
+msgstr "عرض"
+
+#: templates/activity_templates/team_activity.html:127
+#: templates/home_templtes/home_template.html:107
+#: templates/home_templtes/home_template.html:685
+msgid "All"
+msgstr "الكل"
+
+#: templates/activity_templates/team_activity.html:128
+msgid "Deletions"
+msgstr "عمليات الحذف"
+
+#: templates/activity_templates/team_activity.html:129
+msgid "Old documents edited"
+msgstr "تعديل مستندات قديمة"
+
+#: templates/activity_templates/team_activity.html:130
+msgid "Before opening time"
+msgstr "قبل وقت بدء العمل"
+
+#: templates/activity_templates/team_activity.html:131
+msgid "Failed sign-ins"
+msgstr "محاولات الدخول الفاشلة"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "When"
+msgstr "متى"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "Who"
+msgstr "من"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "What happened"
+msgstr "ماذا حدث"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "Detail"
+msgstr "التفاصيل"
+
+#: templates/admin/index.html:70
+msgid "Recent actions"
+msgstr "الإجراءات الأخيرة"
+
+#: templates/admin/index.html:71
+msgid "My actions"
+msgstr "إجراءاتي"
+
+#: templates/admin/index.html:75
+msgid "None available"
+msgstr "لا شيء متاح"
+
+#: templates/admin/index.html:82
+msgid "Unknown content"
+msgstr "محتوى غير معروف"
+
+#: templates/admin/user_activity.html:9
+#: templates/admin/user_activity_detail.html:9 templates/base/base.html:116
+#: templates/home_templtes/home_template.html:4
+msgid "Home"
+msgstr "الرئيسية"
+
+#: templates/authentication_templates/login_template.html:9
+msgid "Login | Financee"
+msgstr "تسجيل الدخول — Financee"
+
+#: templates/authentication_templates/login_template.html:47
+msgid "Sign in to your account"
+msgstr "سجّل الدخول إلى حسابك"
+
+#: templates/authentication_templates/login_template.html:57
+msgid "Username"
+msgstr "اسم المستخدم"
+
+#: templates/authentication_templates/login_template.html:60
+msgid "Enter your username"
+msgstr "أدخل اسم المستخدم"
+
+#: templates/authentication_templates/login_template.html:66
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: templates/authentication_templates/login_template.html:70
+msgid "Enter your password"
+msgstr "أدخل كلمة المرور"
+
+#: templates/authentication_templates/login_template.html:72
+msgid "Toggle password visibility"
+msgstr "إظهار أو إخفاء كلمة المرور"
+
+#: templates/authentication_templates/login_template.html:72
+msgid "Show / hide password"
+msgstr "إظهار / إخفاء كلمة المرور"
+
+#: templates/authentication_templates/login_template.html:80
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
+#: templates/authentication_templates/login_template.html:85
+msgid "All rights reserved"
+msgstr "جميع الحقوق محفوظة"
+
+#: templates/base/base.html:101
+msgid "Search..."
+msgstr "بحث…"
+
+#: templates/base/base.html:109 templates/base/base.html:366
+#: templates/base/base.html:368 templates/base/base.html:371
+msgid "Search everything"
+msgstr "البحث في كل شيء"
+
+#: templates/base/base.html:109
+msgid "⌘ / Ctrl K"
+msgstr "⌘ / Ctrl K"
+
+#: templates/base/base.html:120 templates/home_templtes/home_template.html:299
+#: templates/home_templtes/home_template.html:686
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Sales"
+msgstr "المبيعات"
+
+#: templates/base/base.html:126
+#: templates/draft_templates/convert_template.html:23
+#: templates/draft_templates/draft_return_template.html:81
+#: templates/home_templtes/home_template.html:561
+msgid "Draft Invoices"
+msgstr "مسودات الفواتير"
+
+#: templates/base/base.html:147
+msgid "Purchases"
+msgstr "المشتريات"
+
+#: templates/base/base.html:152 templates/payments_templates/payment.html:4
+#: templates/payments_templates/payment.html:23
+msgid "Payments"
+msgstr "المدفوعات"
+
+#: templates/base/base.html:157 templates/receipts_templates/receipt.html:4
+#: templates/receipts_templates/receipt.html:23
+msgid "Receipts"
+msgstr "المقبوضات"
+
+#: templates/base/base.html:187
+#: templates/display_report_templates/accounts_reports_template.html:4
+#: templates/display_report_templates/accounts_reports_template.html:20
+msgid "Accounts Reports"
+msgstr "تقارير الحسابات"
+
+#: templates/base/base.html:192
+#: templates/display_report_templates/stock_reports_template.html:4
+#: templates/display_report_templates/stock_reports_template.html:20
+msgid "Stock Reports"
+msgstr "تقارير المخزون"
+
+#: templates/base/base.html:197
+#: templates/display_report_templates/monthly_reports_template.html:4
+#: templates/display_report_templates/monthly_reports_template.html:21
+msgid "Monthly Reports"
+msgstr "التقارير الشهرية"
+
+#: templates/base/base.html:202
+#: templates/set_opening_templates/set_opening_template.html:4
+#: templates/set_opening_templates/set_opening_template.html:19
+msgid "Set Opening"
+msgstr "تعيين الرصيد الافتتاحي"
+
+#: templates/base/base.html:219
+#: templates/sales_reports_templates/sales_reports_template.html:4
+#: templates/sales_reports_templates/sales_reports_template.html:19
+msgid "Sales Reports"
+msgstr "تقارير المبيعات"
+
+#: templates/base/base.html:248
+msgid "Dark Mode"
+msgstr "الوضع الداكن"
+
+#: templates/base/base.html:251
+#: templates/tenancy_templates/subscription_suspended.html:49
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+#: templates/base/base.html:268
+msgid "Your subscription expired on"
+msgstr "انتهى اشتراكك في"
+
+#: templates/base/base.html:268
+msgid ". Access will be suspended on"
+msgstr "سيُعلّق الوصول بتاريخ"
+
+#: templates/base/base.html:268
+msgid "— please arrange the renewal payment."
+msgstr "يرجى سداد التجديد"
+
+#: templates/base/base.html:270
+msgid "Your subscription expires on"
+msgstr "ينتهي اشتراكك في"
+
+#: templates/base/base.html:271
+msgid "day"
+msgstr "أيام"
+
+#: templates/base/base.html:271
+msgid "left). Please arrange the renewal payment to avoid interruption."
+msgstr "متبقية). سدّد التجديد لتجنب الانقطاع"
+
+#: templates/base/base.html:274
+msgid "Dismiss"
+msgstr "تجاهل"
+
+#: templates/base/base.html:371
+msgid "Search names, serials, documents, pages…"
+msgstr "ابحث عن أسماء أو أرقام أو مستندات أو صفحات"
+
+#: templates/base/base.html:372
+msgid "Close search"
+msgstr "إغلاق بحث…"
+
+#: templates/base/base.html:372
+msgid "Esc"
+msgstr "ESC"
+
+#: templates/base/base.html:374
+msgid "Search results"
+msgstr "نتائج البحث"
+
+#: templates/base/base.html:375
+msgid "↑ ↓ Navigate · Enter Open · Esc Close"
+msgstr "↑ ↓ تنقل · Enter فتح · Esc إغلاق"
+
+#: templates/base/base.html:375
+msgid "Clear recent records"
+msgstr "مسح السجلات الحديثة"
+
+#: templates/components/document_attachments.html:6
+msgid "Attachments"
+msgstr "المرفقات"
+
+#: templates/components/document_attachments.html:8
+msgid "Image and PDF"
+msgstr "صورة وPDF"
+
+#: templates/components/document_attachments.html:16
+msgid "Image"
+msgstr "صورة"
+
+#: templates/components/document_attachments.html:17
+#: templates/components/document_attachments.html:35
+msgid "No new file selected"
+msgstr "لم يتم تحديد الملف المرفق جديد"
+
+#: templates/components/document_attachments.html:23
+#: templates/components/document_attachments.html:41
+msgid "Choose"
+msgstr "اختر"
+
+#: templates/components/document_attachments.html:26
+msgid "No image attached"
+msgstr "لا يوجد صورة مرفق"
+
+#: templates/components/document_attachments.html:44
+msgid "No PDF attached"
+msgstr "لا يوجد PDF مرفق"
+
+#: templates/contra_templates/contra.html:25
+#: templates/payments_templates/payment.html:24
+#: templates/receipts_templates/receipt.html:24
+msgid "Last modified by"
+msgstr "آخر تعديل بواسطة"
+
+#: templates/contra_templates/contra.html:33
+msgid "View last 20 contra entries"
+msgstr "عرض آخر 20 تحويلًا"
+
+#: templates/contra_templates/contra.html:34
+#: templates/payments_templates/payment.html:35
+#: templates/receipts_templates/receipt.html:35
+msgid "History"
+msgstr "السجل"
+
+#: templates/contra_templates/contra.html:36
+msgid "Filter by date range"
+msgstr "تصفية النطاق الزمني"
+
+#: templates/contra_templates/contra.html:37
+#: templates/payments_templates/payment.html:39
+#: templates/receipts_templates/receipt.html:39
+msgid "Date-Wise"
+msgstr "حسب التاريخ"
+
+#: templates/contra_templates/contra.html:39
+msgid "Start a new contra entry (Ctrl+N)"
+msgstr "قيد تحويل جديد (Ctrl+N)"
+
+#: templates/contra_templates/contra.html:40
+#: templates/contra_templates/contra.html:145
+#: templates/payments_templates/payment.html:43
+#: templates/payments_templates/payment.html:164
+#: templates/receipts_templates/receipt.html:44
+#: templates/receipts_templates/receipt.html:166
+msgid "New"
+msgstr "جديد"
+
+#: templates/contra_templates/contra.html:51
+#: templates/payments_templates/payment.html:56
+#: templates/receipts_templates/receipt.html:57
+msgid "New Entry"
+msgstr "قيد جديد"
+
+#: templates/contra_templates/contra.html:54
+#: templates/payments_templates/payment.html:61
+#: templates/receipts_templates/receipt.html:62
+msgid "Alt"
+msgstr "ALT"
+
+#: templates/contra_templates/contra.html:54
+#: templates/payments_templates/payment.html:61
+#: templates/receipts_templates/receipt.html:62
+msgid "browse records"
+msgstr "استعراض السجلات"
+
+#: templates/contra_templates/contra.html:54
+msgid "Ctrl"
+msgstr "CTRL"
+
+#: templates/contra_templates/contra.html:54
+msgid "N"
+msgstr "N"
+
+#: templates/contra_templates/contra.html:54
+msgid "new"
+msgstr "جديد"
+
+#: templates/contra_templates/contra.html:66
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:589
+#: templates/opening_stock_templates/opening_stock_template.html:124
+#: templates/owner_equity_templates/owner_equity_template.html:63
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Date"
+msgstr "التاريخ"
+
+#: templates/contra_templates/contra.html:73
+#: templates/owner_equity_templates/owner_equity_template.html:59
+#: templates/owner_equity_templates/owner_equity_template.html:97
+#: templates/parties_templates/add_new_party.html:100
+#: templates/parties_templates/update_party.html:154
+#: templates/payments_templates/payment.html:100
+#: templates/receipts_templates/receipt.html:101
+msgid "Amount"
+msgstr "المبلغ"
+
+#: templates/contra_templates/contra.html:85
+msgid "From Party"
+msgstr "الجهة المرسلة"
+
+#: templates/contra_templates/contra.html:85
+msgid "(balance decreases)"
+msgstr "ينخفض الرصيد"
+
+#: templates/contra_templates/contra.html:88
+msgid "Receive from…"
+msgstr "القبض من"
+
+#: templates/contra_templates/contra.html:100
+msgid "To Party"
+msgstr "الجهة المستلمة"
+
+#: templates/contra_templates/contra.html:100
+msgid "(balance increases)"
+msgstr "يزداد الرصيد"
+
+#: templates/contra_templates/contra.html:103
+msgid "Pay to…"
+msgstr "الدفع إلى"
+
+#: templates/contra_templates/contra.html:115
+#: templates/draft_templates/draft_return_template.html:114
+#: templates/draft_templates/draft_template.html:113
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:720
+#: templates/payments_templates/payment.html:121
+#: templates/purchase_return_templates/purchase_return_template.html:213
+#: templates/purchase_templates/purchasing_template.html:170
+#: templates/receipts_templates/receipt.html:122
+#: templates/sale_return_templates/sale_return_template.html:213
+#: templates/sale_templates/sale_template.html:105
+msgid "Description"
+msgstr "الوصف"
+
+#: templates/contra_templates/contra.html:115
+#: templates/draft_templates/draft_return_template.html:114
+#: templates/draft_templates/draft_template.html:113
+#: templates/items_templates/add_new_item.html:28
+#: templates/items_templates/add_new_item.html:32
+#: templates/items_templates/add_new_item.html:36
+#: templates/items_templates/add_new_item.html:40
+#: templates/items_templates/items.html:181
+#: templates/items_templates/items.html:185
+#: templates/items_templates/items.html:189
+#: templates/items_templates/items.html:193
+#: templates/items_templates/items.html:250
+#: templates/items_templates/items.html:254
+#: templates/items_templates/items.html:258
+#: templates/items_templates/items.html:262
+#: templates/items_templates/update_item.html:54
+#: templates/items_templates/update_item.html:57
+#: templates/items_templates/update_item.html:61
+#: templates/items_templates/update_item.html:65
+#: templates/parties_templates/parties.html:75
+#: templates/parties_templates/parties.html:79
+#: templates/parties_templates/parties.html:143
+#: templates/parties_templates/parties.html:147
+#: templates/payments_templates/payment.html:121
+#: templates/purchase_return_templates/purchase_return_template.html:213
+#: templates/purchase_templates/purchasing_template.html:170
+#: templates/receipts_templates/receipt.html:122
+#: templates/sale_return_templates/sale_return_template.html:213
+#: templates/sale_templates/sale_template.html:105
+msgid "(optional)"
+msgstr "اختياري"
+
+#: templates/contra_templates/contra.html:118
+msgid "Add a note or reference for this transfer…"
+msgstr "أضف ملاحظة أو مرجعًا لـ تحويل…"
+
+#: templates/contra_templates/contra.html:127
+msgid "Save Contra"
+msgstr "حفظ قيد تحويل داخلي"
+
+#: templates/contra_templates/contra.html:130
+#: templates/draft_templates/draft_return_template.html:169
+#: templates/draft_templates/draft_template.html:191
+#: templates/payments_templates/payment.html:142
+#: templates/purchase_return_templates/purchase_return_template.html:275
+#: templates/purchase_templates/purchasing_template.html:236
+#: templates/receipts_templates/receipt.html:144
+#: templates/sale_return_templates/sale_return_template.html:275
+#: templates/sale_templates/sale_template.html:177
+msgid "Delete"
+msgstr "حذف"
+
+#: templates/contra_templates/contra.html:141
+#: templates/payments_templates/payment.html:158
+#: templates/receipts_templates/receipt.html:160
+msgid "Previous record (Alt+←)"
+msgstr "السجل السابق (Alt)"
+
+#: templates/contra_templates/contra.html:142
+#: templates/draft_templates/draft_return_template.html:52
+#: templates/draft_templates/draft_template.html:66
+#: templates/payments_templates/payment.html:160
+#: templates/purchase_return_templates/purchase_return_template.html:160
+#: templates/purchase_templates/purchasing_template.html:123
+#: templates/receipts_templates/receipt.html:162
+#: templates/sale_return_templates/sale_return_template.html:160
+#: templates/sale_templates/sale_template.html:52
+msgid "Previous"
+msgstr "السابق"
+
+#: templates/contra_templates/contra.html:147
+#: templates/payments_templates/payment.html:168
+#: templates/receipts_templates/receipt.html:170
+msgid "Next record (Alt+→)"
+msgstr "السجل التالي (Alt)"
+
+#: templates/contra_templates/contra.html:148
+#: templates/draft_templates/draft_return_template.html:55
+#: templates/draft_templates/draft_template.html:69
+#: templates/payments_templates/payment.html:169
+#: templates/purchase_return_templates/purchase_return_template.html:163
+#: templates/purchase_templates/purchasing_template.html:126
+#: templates/receipts_templates/receipt.html:171
+#: templates/sale_return_templates/sale_return_template.html:163
+#: templates/sale_templates/sale_template.html:55
+msgid "Next"
+msgstr "التالي"
+
+#: templates/display_report_templates/accounts_reports_template.html:21
+msgid "Ledgers, balances, receivables"
+msgstr "دفاتر وأرصدة وذمم مدينة"
+
+#: templates/display_report_templates/accounts_reports_template.html:21
+msgid "payables"
+msgstr "مستحق الدفع"
+
+#: templates/display_report_templates/accounts_reports_template.html:29
+#: templates/display_report_templates/monthly_reports_template.html:30
+#: templates/sales_reports_templates/sales_reports_template.html:28
+msgid "Reports"
+msgstr "تقرير"
+
+#: templates/display_report_templates/accounts_reports_template.html:59
+#: templates/home_templtes/home_template.html:374
+msgid "Receivable"
+msgstr "مستحق القبض"
+
+#: templates/display_report_templates/accounts_reports_template.html:65
+#: templates/home_templtes/home_template.html:374
+msgid "Payable"
+msgstr "مستحق الدفع"
+
+#: templates/display_report_templates/accounts_reports_template.html:80
+msgid "Select a party and date range, then click"
+msgstr "حدد الجهة والنطاق الزمني ثم انقر"
+
+#: templates/display_report_templates/accounts_reports_template.html:80
+msgid "Generate Ledger"
+msgstr "إنشاء دفتر الأستاذ"
+
+#: templates/display_report_templates/accounts_reports_template.html:107
+#: templates/display_report_templates/stock_reports_template.html:128
+msgid "Select a report to view results"
+msgstr "اختر تقريرًا لعرض النتائج"
+
+#: templates/display_report_templates/monthly_reports_template.html:58
+msgid "Select a report from the left panel"
+msgstr "اختر تقريرًا لعرض النتائج"
+
+#: templates/display_report_templates/stock_reports_template.html:21
+msgid "Item history, serial ledger, stock worth"
+msgstr "سجل الصنف ودفتر التسلسل وقيمة المخزون"
+
+#: templates/display_report_templates/stock_reports_template.html:21
+msgid "more"
+msgstr "المزيد"
+
+#: templates/display_report_templates/stock_reports_template.html:29
+msgid "Stock"
+msgstr "المخزون"
+
+#: templates/display_report_templates/stock_reports_template.html:83
+msgid "Stock Worth Report"
+msgstr "تقرير قيمة المخزون"
+
+#: templates/draft_templates/convert_template.html:17
+msgid "Choose a Draft"
+msgstr "اختر مسودة"
+
+#: templates/draft_templates/convert_template.html:38
+#: templates/draft_templates/draft_return_template.html:90
+#: templates/draft_templates/draft_template.html:90
+#: templates/home_templtes/home_template.html:102
+#: templates/home_templtes/home_template.html:222
+#: templates/home_templtes/home_template.html:589
+#: templates/home_templtes/home_template.html:621
+msgid "Customer"
+msgstr "العميل"
+
+#: templates/draft_templates/convert_template.html:53
+msgid "Tick the serials you are invoicing"
+msgstr "حدد الأرقام التي تفوترها الآن"
+
+#: templates/draft_templates/convert_template.html:53
+msgid "now"
+msgstr "الآن"
+
+#: templates/draft_templates/convert_template.html:53
+msgid ""
+"and set the agreed rate. This raises a real sale invoice: stock goes out, "
+"the journal posts and the customer's balance moves. Anything left unticked "
+"stays reserved for the next tranche."
+msgstr "وحدد السعر المتفق عليه؛ تُصدر فاتورة فعلية ويخرج المخزون ويُسجّل القيد ويتغير رصيد العميل. يبقى غير المحدد محجوزًا للدفعة التالية"
+
+#: templates/draft_templates/convert_template.html:73
+msgid "Search by draft number or customer…"
+msgstr "ابحث برقم المسودة أو العميل"
+
+#: templates/draft_templates/convert_template.html:79
+#: templates/sale_templates/sale_template.html:97
+msgid "Sale Date"
+msgstr "تاريخ البيع"
+
+#: templates/draft_templates/convert_template.html:96
+msgid "Price this tranche"
+msgstr "تسعير هذه الدفعة"
+
+#: templates/draft_templates/convert_template.html:100
+msgid "Select All"
+msgstr "تحديد الكل"
+
+#: templates/draft_templates/convert_template.html:103
+msgid "Clear"
+msgstr "مسح"
+
+#: templates/draft_templates/convert_template.html:110
+msgid "One rate per item line, exactly as a sale invoice works. A rate is"
+msgstr "سعر واحد لكل بند كما في فاتورة البيع. السعر"
+
+#: templates/draft_templates/convert_template.html:111
+msgid "required"
+msgstr "مطلوب"
+
+#: templates/draft_templates/convert_template.html:111
+msgid "here — the draft's expected rate was only ever an expectation."
+msgstr "هنا؛ كان سعر المسودة تقديريًا فقط"
+
+#: templates/draft_templates/convert_template.html:117
+msgid "Choose a draft to begin."
+msgstr "اختر مسودة للبدء"
+
+#: templates/draft_templates/convert_template.html:126
+msgid "Invoicing Now"
+msgstr "جارٍ إصدار الفاتورة"
+
+#: templates/draft_templates/convert_template.html:130
+msgid "Staying Reserved"
+msgstr "يبقى محجوزًا"
+
+#: templates/draft_templates/convert_template.html:134
+msgid "Invoice Amount ("
+msgstr "مبلغ الفاتورة"
+
+#: templates/draft_templates/convert_template.html:140
+msgid "Raise Sale Invoice"
+msgstr "إصدار فاتورة بيع"
+
+#: templates/draft_templates/draft_return_template.html:23
+#: templates/purchase_return_templates/purchase_return_template.html:127
+#: templates/sale_return_templates/sale_return_template.html:127
+msgid "Return History"
+msgstr "سجل المرتجعات"
+
+#: templates/draft_templates/draft_return_template.html:26
+#: templates/draft_templates/draft_template.html:32
+#: templates/purchase_return_templates/purchase_return_template.html:130
+#: templates/purchase_templates/purchasing_template.html:93
+#: templates/sale_return_templates/sale_return_template.html:130
+#: templates/sale_templates/sale_template.html:22
+msgid "By Date Range"
+msgstr "حسب النطاق الزمني"
+
+#: templates/draft_templates/draft_return_template.html:31
+msgid "New Return"
+msgstr "مرتجع جديد"
+
+#: templates/draft_templates/draft_return_template.html:44
+#: templates/draft_templates/draft_template.html:58
+msgid "Entry By"
+msgstr "أُدخل بواسطة"
+
+#: templates/draft_templates/draft_return_template.html:68
+msgid "This returns goods that were"
+msgstr "يُرجع هذا البضائع التي كانت"
+
+#: templates/draft_templates/draft_return_template.html:68
+msgid "confirmed out of a draft"
+msgstr "مؤكدة من مسودة"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid "priced, invoiced and delivered"
+msgstr "مسعّرة ومفوترة ومسلّمة"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid ""
+"and are now coming back. Serials sold on an ordinary sale belong on the Sale "
+"Return screen. Returned units go back to"
+msgstr "وتعود الآن؛ استخدم مرتجع المبيعات للفاتورة العادية. تعود الوحدات إلى"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid "free stock"
+msgstr "المخزون غير المحجوز"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid ", not back to their reservation."
+msgstr "وليس إلى حجزها السابق"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "Still"
+msgstr "لا يزال"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "reserved"
+msgstr "محجوز"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "and not yet confirmed? There is nothing to return"
+msgstr "ولم تُؤكّد بعد؟ لا شيء لإرجاعه"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "a draft raises no invoice and moves no stock. Open the draft on"
+msgstr "لا تُصدر المسودة فاتورة ولا تحرّك المخزون؛ افتحها في"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "and use"
+msgstr "واستخدم"
+
+#: templates/draft_templates/draft_return_template.html:82
+#: templates/draft_templates/draft_template.html:185
+msgid "Release Serials"
+msgstr "تحرير الأرقام التسلسلية"
+
+#: templates/draft_templates/draft_return_template.html:82
+msgid "to put the unit back into free stock."
+msgstr "لإعادة الوحدة للمخزون الحر"
+
+#: templates/draft_templates/draft_return_template.html:98
+msgid "Fills from the first serial…"
+msgstr "يُملأ من أول رقم"
+
+#: templates/draft_templates/draft_return_template.html:101
+#: templates/purchase_return_templates/purchase_return_template.html:205
+#: templates/sale_return_templates/sale_return_template.html:205
+msgid "Return Date"
+msgstr "تاريخ المرتجع"
+
+#: templates/draft_templates/draft_return_template.html:117
+#: templates/purchase_return_templates/purchase_return_template.html:216
+#: templates/sale_return_templates/sale_return_template.html:216
+msgid "Add a note for this return…"
+msgstr "أضف ملاحظة أو مرجعًا لـ مرتجع…"
+
+#: templates/draft_templates/draft_return_template.html:125
+#: templates/purchase_return_templates/purchase_return_template.html:229
+#: templates/sale_return_templates/sale_return_template.html:229
+msgid "Serial Numbers to Return"
+msgstr "الأرقام المطلوب إرجاعها"
+
+#: templates/draft_templates/draft_return_template.html:129
+#: templates/purchase_return_templates/purchase_return_template.html:233
+#: templates/sale_return_templates/sale_return_template.html:233
+msgid "Add Serial"
+msgstr "إضافة تسلسل"
+
+#: templates/draft_templates/draft_return_template.html:135
+#: templates/purchase_return_templates/purchase_return_template.html:240
+#: templates/sale_return_templates/sale_return_template.html:240
+msgid "Serial Number"
+msgstr "الرقم التسلسلي"
+
+#: templates/draft_templates/draft_return_template.html:136
+#: templates/items_templates/items.html:173
+#: templates/items_templates/items.html:242
+#: templates/items_templates/items.html:306
+#: templates/opening_stock_templates/opening_stock_template.html:88
+#: templates/purchase_return_templates/purchase_return_template.html:241
+#: templates/purchase_templates/purchasing_template.html:192
+#: templates/sale_return_templates/sale_return_template.html:241
+msgid "Item Name"
+msgstr "اسم الصنف"
+
+#: templates/draft_templates/draft_return_template.html:137
+msgid "Sold Price"
+msgstr "سعر البيع الفعلي"
+
+#: templates/draft_templates/draft_return_template.html:138
+msgid "From Draft"
+msgstr "من المسودة"
+
+#: templates/draft_templates/draft_return_template.html:144
+msgid ""
+"Enter a serial — the item, its sold price and the draft it came from fill "
+"automatically from the original sale."
+msgstr "أدخل الرقم؛ يُملأ الصنف وسعره ومسودته تلقائيًا من البيع الأصلي"
+
+#: templates/draft_templates/draft_return_template.html:160
+msgid "Return Amount ("
+msgstr "مبلغ المرتجع"
+
+#: templates/draft_templates/draft_return_template.html:166
+#: templates/purchase_return_templates/purchase_return_template.html:272
+#: templates/sale_return_templates/sale_return_template.html:272
+msgid "Save Return"
+msgstr "حفظ مرتجع"
+
+#: templates/draft_templates/draft_template.html:29
+msgid "Draft History"
+msgstr "سجل المسودات"
+
+#: templates/draft_templates/draft_template.html:38
+msgid "Download this draft as a Proforma Invoice"
+msgstr "تنزيل المسودة كفاتورة أولية"
+
+#: templates/draft_templates/draft_template.html:39
+msgid "Proforma PDF"
+msgstr "PDF الفاتورة الأولية"
+
+#: templates/draft_templates/draft_template.html:43
+msgid "New Draft"
+msgstr "مسودة جديد"
+
+#: templates/draft_templates/draft_template.html:57
+msgid "Open"
+msgstr "فتح"
+
+#: templates/draft_templates/draft_template.html:82
+msgid "A draft"
+msgstr "مسودة"
+
+#: templates/draft_templates/draft_template.html:82
+msgid "reserves"
+msgstr "الحجوزات"
+
+#: templates/draft_templates/draft_template.html:82
+msgid ""
+"these serial numbers for this customer. Nothing leaves stock, no invoice is "
+"raised and no balance moves until you confirm the rate and convert it."
+msgstr "تُحجز هذه الأرقام للعميل؛ لا مخزون يخرج ولا فاتورة أو رصيد يتغير حتى تأكيد السعر والتحويل"
+
+#: templates/draft_templates/draft_template.html:100
+#: templates/sale_return_templates/sale_return_template.html:196
+msgid "Search customer name…"
+msgstr "ابحث باسم العميل"
+
+#: templates/draft_templates/draft_template.html:106
+msgid "Draft Date"
+msgstr "تاريخ المسودة"
+
+#: templates/draft_templates/draft_template.html:116
+msgid "Add a note for this draft…"
+msgstr "أضف ملاحظة أو مرجعًا لـ مسودة…"
+
+#: templates/draft_templates/draft_template.html:124
+msgid "Reserved Items"
+msgstr "الأصناف المحجوزة"
+
+#: templates/draft_templates/draft_template.html:128
+#: templates/purchase_templates/purchasing_template.html:207
+#: templates/sale_templates/sale_template.html:125
+msgid "Add Item Row"
+msgstr "إضافة صف صنف"
+
+#: templates/draft_templates/draft_template.html:131
+#: templates/sale_templates/sale_template.html:127
+msgid "Paste multiple serials from Excel or CSV"
+msgstr "الصق عدة أرقام من Excel أو CSV"
+
+#: templates/draft_templates/draft_template.html:132
+#: templates/sale_templates/sale_template.html:128
+msgid "Bulk Paste Serials"
+msgstr "لصق الأرقام التسلسلية جماعيًا"
+
+#: templates/draft_templates/draft_template.html:138
+#: templates/sale_templates/sale_template.html:135
+msgid "Item Name (auto-filled)"
+msgstr "اسم الصنف (تلقائي)"
+
+#: templates/draft_templates/draft_template.html:139
+msgid "Expected Rate"
+msgstr "السعر المتوقع"
+
+#: templates/draft_templates/draft_template.html:140
+#: templates/opening_stock_templates/opening_stock_template.html:90
+#: templates/purchase_templates/purchasing_template.html:194
+#: templates/sale_templates/sale_template.html:137
+msgid "Qty"
+msgstr "الكمية"
+
+#: templates/draft_templates/draft_template.html:142
+#: templates/sale_templates/sale_template.html:139
+msgid "Serial Numbers"
+msgstr "الأرقام التسلسلية"
+
+#: templates/draft_templates/draft_template.html:148
+msgid "Enter a serial number — the item name fills automatically. The"
+msgstr "أدخل الرقم؛ يُملأ اسم الصنف تلقائيًا."
+
+#: templates/draft_templates/draft_template.html:149
+msgid "Expected Rate is optional"
+msgstr "السعر المتوقع اختياري"
+
+#: templates/draft_templates/draft_template.html:149
+msgid ""
+": leave it blank until the price is agreed, and set the final rate when you "
+"convert."
+msgstr "اتركه فارغًا حتى الاتفاق على السعر وحدد السعر النهائي عند التحويل"
+
+#: templates/draft_templates/draft_template.html:161
+msgid "Reserved Units"
+msgstr "الوحدات المحجوزة"
+
+#: templates/draft_templates/draft_template.html:165
+msgid "Unpriced Lines"
+msgstr "بنود غير مسعّرة"
+
+#: templates/draft_templates/draft_template.html:176
+msgid "Indicative Value ("
+msgstr "القيمة التقديرية"
+
+#: templates/draft_templates/draft_template.html:182
+msgid "Save Draft"
+msgstr "حفظ مسودة"
+
+#: templates/draft_templates/draft_template.html:188
+msgid "Cancel Draft"
+msgstr "إلغاء مسودة"
+
+#: templates/draft_templates/pending_report_template.html:22
+msgid "Pending Draft Invoices"
+msgstr "مسودات الفواتير المعلقة"
+
+#: templates/draft_templates/pending_report_template.html:23
+msgid "Stock reserved for customers on drafts not yet converted or released"
+msgstr "مخزون للعملاء في مسودات لم تُحوّل أو تُحرّر بعد"
+
+#: templates/draft_templates/pending_report_template.html:33
+msgid ""
+"Every draft with serials still reserved. These goods are held for a customer "
+"and cannot be sold to anyone else until the draft is converted or released."
+msgstr "كل مسودة تحتفظ بأرقام محجوزة؛ لا يمكن بيعها لغير عميلها حتى التحويل أو التحرير"
+
+#: templates/draft_templates/pending_report_template.html:39
+#: templates/sales_reports_templates/sales_reports_template.html:62
+msgid "From"
+msgstr "من"
+
+#: templates/draft_templates/pending_report_template.html:43
+#: templates/sales_reports_templates/sales_reports_template.html:66
+msgid "To"
+msgstr "إلى"
+
+#: templates/draft_templates/pending_report_template.html:47
+#: templates/sales_reports_templates/sales_reports_template.html:82
+msgid "Generate"
+msgstr "إنشاء"
+
+#: templates/draft_templates/pending_report_template.html:50
+msgid "All Open Drafts"
+msgstr "جميع المسودات المفتوحة"
+
+#: templates/home_templtes/home_template.html:34
+msgid "Smart Alerts"
+msgstr "تنبيهات ذكية"
+
+#: templates/home_templtes/home_template.html:42
+msgid "Don't show again today"
+msgstr "لا تعرض مجددًا اليوم"
+
+#: templates/home_templtes/home_template.html:44
+msgid "Got it"
+msgstr "حسنًا"
+
+#: templates/home_templtes/home_template.html:61
+#: templates/home_templtes/home_template.html:454
+msgid "to"
+msgstr "إلى"
+
+#: templates/home_templtes/home_template.html:63
+msgid "Load"
+msgstr "تحميل"
+
+#: templates/home_templtes/home_template.html:65
+#: templates/home_templtes/home_template.html:112
+#: templates/home_templtes/home_template.html:139
+#: templates/home_templtes/home_template.html:166
+#: templates/home_templtes/home_template.html:194
+#: templates/home_templtes/home_template.html:227
+#: templates/home_templtes/home_template.html:254
+#: templates/home_templtes/home_template.html:423
+#: templates/purchase_return_templates/purchase_return_template.html:136
+#: templates/purchase_templates/purchasing_template.html:98
+#: templates/purchase_templates/purchasing_template.html:99
+#: templates/sale_return_templates/sale_return_template.html:136
+#: templates/sale_templates/sale_template.html:28
+msgid "Download PDF"
+msgstr "تنزيل PDF"
+
+#: templates/home_templtes/home_template.html:75
+msgid "Journal #"
+msgstr "دفتر اليومية"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/home_templtes/home_template.html:147
+#: templates/home_templtes/home_template.html:174
+#: templates/home_templtes/home_template.html:262
+#: templates/home_templtes/home_template.html:668
+#: templates/parties_templates/parties.html:199
+#: templates/parties_templates/update_party.html:26
+msgid "Party"
+msgstr "جهة التعامل"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/parties_templates/add_new_party.html:113
+#: templates/parties_templates/parties.html:89
+#: templates/parties_templates/parties.html:157
+#: templates/parties_templates/update_party.html:167
+msgid "Debit"
+msgstr "مدين"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/parties_templates/add_new_party.html:114
+#: templates/parties_templates/parties.html:90
+#: templates/parties_templates/parties.html:158
+#: templates/parties_templates/update_party.html:168
+msgid "Credit"
+msgstr "دائن"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:147
+#: templates/home_templtes/home_template.html:174
+#: templates/home_templtes/home_template.html:262
+#: templates/home_templtes/home_template.html:668
+msgid "Balance"
+msgstr "الرصيد"
+
+#: templates/home_templtes/home_template.html:78
+msgid "Select a date range and click Load"
+msgstr "اختر نطاقًا وانقر تحميل"
+
+#: templates/home_templtes/home_template.html:96
+#: templates/home_templtes/home_template.html:356
+msgid "Party Balances"
+msgstr "أرصدة جهات التعامل"
+
+#: templates/home_templtes/home_template.html:99
+#: templates/home_templtes/home_template.html:137
+#: templates/home_templtes/home_template.html:164
+#: templates/home_templtes/home_template.html:252
+msgid "Search party…"
+msgstr "البحث عن جهة التعامل"
+
+#: templates/home_templtes/home_template.html:101
+#: templates/home_templtes/home_template.html:221
+msgid "All Types"
+msgstr "جميع الأنواع"
+
+#: templates/home_templtes/home_template.html:103
+#: templates/home_templtes/home_template.html:223
+#: templates/home_templtes/home_template.html:639
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Vendor"
+msgstr "المورد"
+
+#: templates/home_templtes/home_template.html:104
+#: templates/home_templtes/home_template.html:224
+#: templates/parties_templates/add_new_party.html:61
+#: templates/parties_templates/parties.html:70
+#: templates/parties_templates/parties.html:138
+#: templates/parties_templates/update_party.html:114
+msgid "Both"
+msgstr "كلاهما"
+
+#: templates/home_templtes/home_template.html:108
+msgid "Debit (Dr)"
+msgstr "مدين"
+
+#: templates/home_templtes/home_template.html:109
+msgid "Credit (Cr)"
+msgstr "دائن"
+
+#: templates/home_templtes/home_template.html:120
+#: templates/home_templtes/home_template.html:235
+#: templates/owner_equity_templates/owner_equity_template.html:48
+#: templates/owner_equity_templates/owner_equity_template.html:97
+#: templates/parties_templates/add_new_party.html:100
+#: templates/parties_templates/parties.html:200
+#: templates/parties_templates/update_party.html:154
+msgid "Type"
+msgstr "النوع"
+
+#: templates/home_templtes/home_template.html:120
+msgid "Net Balance"
+msgstr "صافي الرصيد"
+
+#: templates/home_templtes/home_template.html:188
+#: templates/items_templates/items.html:153
+#: templates/items_templates/items.html:286
+msgid "All Items"
+msgstr "جميع الأصناف"
+
+#: templates/home_templtes/home_template.html:191
+msgid "Search item or category…"
+msgstr "ابحث عن صنف أو فئة"
+
+#: templates/home_templtes/home_template.html:192
+msgid "All Categories"
+msgstr "جميع الفئات"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+msgid "Item"
+msgstr "صنف"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+#: templates/home_templtes/home_template.html:720
+#: templates/items_templates/items.html:189
+#: templates/items_templates/items.html:258
+#: templates/items_templates/items.html:310
+msgid "Category"
+msgstr "الفئة"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/items_templates/items.html:193
+#: templates/items_templates/items.html:262
+#: templates/items_templates/items.html:311
+msgid "Brand"
+msgstr "العلامة التجارية"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/items_templates/items.html:177
+#: templates/items_templates/items.html:246
+#: templates/items_templates/items.html:307
+msgid "Sale Price"
+msgstr "سعر البيع"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Units"
+msgstr "وحدات"
+
+#: templates/home_templtes/home_template.html:216
+#: templates/home_templtes/home_template.html:365
+#: templates/parties_templates/parties.html:46
+#: templates/parties_templates/parties.html:180
+msgid "All Parties"
+msgstr "جميع جهات التعامل"
+
+#: templates/home_templtes/home_template.html:219
+msgid "Search name or contact…"
+msgstr "ابحث بالاسم أو الاتصال"
+
+#: templates/home_templtes/home_template.html:235
+msgid "Name"
+msgstr "الاسم"
+
+#: templates/home_templtes/home_template.html:235
+#: templates/parties_templates/parties.html:201
+msgid "Contact"
+msgstr "معلومات الاتصال"
+
+#: templates/home_templtes/home_template.html:249
+msgid "Expense Party Balances"
+msgstr "أرصدة جهات المصروفات"
+
+#: templates/home_templtes/home_template.html:287
+msgid "View Alerts"
+msgstr "عرض التنبيهات"
+
+#: templates/home_templtes/home_template.html:292
+msgid "Finance"
+msgstr "المالية"
+
+#: templates/home_templtes/home_template.html:292
+msgid "Inventory"
+msgstr "المخزون"
+
+#: templates/home_templtes/home_template.html:293
+msgid "Refresh All"
+msgstr "تحديث"
+
+#: templates/home_templtes/home_template.html:299
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Profit"
+msgstr "الربح"
+
+#: templates/home_templtes/home_template.html:305
+msgid "Sales Today"
+msgstr "مبيعات اليوم"
+
+#: templates/home_templtes/home_template.html:312
+msgid "Profit Today"
+msgstr "ربح اليوم"
+
+#: templates/home_templtes/home_template.html:314
+msgid "Gross margin (sold − cost)"
+msgstr "الهامش الإجمالي (البيع − التكلفة)"
+
+#: templates/home_templtes/home_template.html:321
+msgid "Stock Units"
+msgstr "وحدات المخزون"
+
+#: templates/home_templtes/home_template.html:329
+msgid "Click to view cash ledger"
+msgstr "انقر لعرض دفتر النقدية"
+
+#: templates/home_templtes/home_template.html:335
+msgid "Cash Balance"
+msgstr "الرصيد النقدي"
+
+#: templates/home_templtes/home_template.html:338
+msgid "Click to view ledger"
+msgstr "انقر لعرض دفتر الأستاذ"
+
+#: templates/home_templtes/home_template.html:340
+msgid "Cash in hand"
+msgstr "النقد في الصندوق"
+
+#: templates/home_templtes/home_template.html:351
+msgid "Balances"
+msgstr "الأرصدة"
+
+#: templates/home_templtes/home_template.html:358
+msgid "Total parties with balance"
+msgstr "عدد الجهات ذات الرصيد"
+
+#: templates/home_templtes/home_template.html:367
+msgid "Customers, vendors"
+msgstr "العملاء والموردون"
+
+#: templates/home_templtes/home_template.html:367
+msgid "both"
+msgstr "كلاهما"
+
+#: templates/home_templtes/home_template.html:381
+#: templates/home_templtes/home_template.html:390
+msgid "Click to view detail"
+msgstr "انقر لعرض التفاصيل"
+
+#: templates/home_templtes/home_template.html:399
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Expenses"
+msgstr "المصروفات"
+
+#: templates/home_templtes/home_template.html:405
+msgid "Expense Parties"
+msgstr "جهات المصروفات"
+
+#: templates/home_templtes/home_template.html:407
+msgid "Click to view balances"
+msgstr "انقر لعرض الأرصدة"
+
+#: templates/home_templtes/home_template.html:415
+msgid "Expense Tracking"
+msgstr "متابعة المصروفات"
+
+#: templates/home_templtes/home_template.html:418
+#: templates/home_templtes/home_template.html:450
+#: templates/home_templtes/home_template.html:610
+#: templates/home_templtes/home_template.html:708
+msgid "MTD"
+msgstr "من بداية الشهر حتى اليوم"
+
+#: templates/home_templtes/home_template.html:419
+#: templates/home_templtes/home_template.html:451
+#: templates/home_templtes/home_template.html:611
+#: templates/home_templtes/home_template.html:709
+msgid "YTD"
+msgstr "من بداية السنة حتى اليوم"
+
+#: templates/home_templtes/home_template.html:420
+#: templates/home_templtes/home_template.html:449
+#: templates/home_templtes/home_template.html:508
+#: templates/home_templtes/home_template.html:531
+#: templates/home_templtes/home_template.html:710
+msgid "30D"
+msgstr "30 أيام"
+
+#: templates/home_templtes/home_template.html:429
+msgid "Today"
+msgstr "اليوم"
+
+#: templates/home_templtes/home_template.html:430
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#: templates/home_templtes/home_template.html:431
+msgid "This Year"
+msgstr "هذه السنة"
+
+#: templates/home_templtes/home_template.html:442
+#: templates/home_templtes/home_template.html:445
+#: templates/home_templtes/home_template.html:520
+msgid "Revenue"
+msgstr "الإيرادات"
+
+#: templates/home_templtes/home_template.html:442
+#: templates/home_templtes/home_template.html:445
+msgid "Profit Trend"
+msgstr "اتجاه الربح"
+
+#: templates/home_templtes/home_template.html:448
+#: templates/home_templtes/home_template.html:509
+msgid "7D"
+msgstr "7 أيام"
+
+#: templates/home_templtes/home_template.html:453
+msgid "From date"
+msgstr "تاريخ البداية"
+
+#: templates/home_templtes/home_template.html:455
+msgid "To date"
+msgstr "تاريخ النهاية"
+
+#: templates/home_templtes/home_template.html:456
+msgid "Apply"
+msgstr "تطبيق"
+
+#: templates/home_templtes/home_template.html:458
+msgid "Download Report PDF"
+msgstr "تنزيل PDF التقرير"
+
+#: templates/home_templtes/home_template.html:464
+msgid "Total Revenue"
+msgstr "إجمالي الإيرادات"
+
+#: templates/home_templtes/home_template.html:465
+msgid "Total Profit"
+msgstr "إجمالي الربح"
+
+#: templates/home_templtes/home_template.html:466
+msgid "Avg Daily Revenue"
+msgstr "متوسط الإيراد اليومي"
+
+#: templates/home_templtes/home_template.html:467
+msgid "Peak Day"
+msgstr "يوم الذروة"
+
+#: templates/home_templtes/home_template.html:478
+msgid "Stock Overview"
+msgstr "نظرة عامة على المخزون"
+
+#: templates/home_templtes/home_template.html:482
+msgid "Low Stock Items"
+msgstr "أصناف منخفضة المخزون"
+
+#: templates/home_templtes/home_template.html:485
+msgid "Under 5"
+msgstr "أقل من 5"
+
+#: templates/home_templtes/home_template.html:485
+msgid "Under 10"
+msgstr "أقل من 10"
+
+#: templates/home_templtes/home_template.html:486
+msgid "Under 3"
+msgstr "أقل من 3"
+
+#: templates/home_templtes/home_template.html:486
+msgid "Out of Stock"
+msgstr "غير متوفر بالمخزون"
+
+#: templates/home_templtes/home_template.html:494
+msgid "Search…"
+msgstr "بحث…"
+
+#: templates/home_templtes/home_template.html:497
+#: templates/purchase_return_templates/purchase_return_template.html:242
+#: templates/sale_return_templates/sale_return_template.html:242
+msgid "Price"
+msgstr "السعر"
+
+#: templates/home_templtes/home_template.html:505
+msgid "Fast Moving Items"
+msgstr "الأصناف سريعة الحركة"
+
+#: templates/home_templtes/home_template.html:510
+#: templates/home_templtes/home_template.html:533
+msgid "90D"
+msgstr "90 أيام"
+
+#: templates/home_templtes/home_template.html:528
+msgid "Stale Stock"
+msgstr "مخزون راكد"
+
+#: templates/home_templtes/home_template.html:532
+msgid "60D"
+msgstr "60 أيام"
+
+#: templates/home_templtes/home_template.html:543
+msgid "Last Sold"
+msgstr "آخر بيع"
+
+#: templates/home_templtes/home_template.html:543
+#: templates/home_templtes/home_template.html:668
+msgid "Age"
+msgstr "العمر"
+
+#: templates/home_templtes/home_template.html:565
+msgid "Stock Reserved on Drafts"
+msgstr "مخزون محجوز بالمسودات"
+
+#: templates/home_templtes/home_template.html:570
+msgid "Open Drafts"
+msgstr "المسودات المفتوحة"
+
+#: templates/home_templtes/home_template.html:574
+msgid "Units Reserved"
+msgstr "الوحدات المحجوزة"
+
+#: templates/home_templtes/home_template.html:578
+msgid "Ageing"
+msgstr "العمر"
+
+#: templates/home_templtes/home_template.html:582
+msgid "Oldest (days)"
+msgstr "الأقدم (أيام)"
+
+#: templates/home_templtes/home_template.html:589
+msgid "Draft #"
+msgstr "مسودة"
+
+#: templates/home_templtes/home_template.html:590
+msgid "Days Open"
+msgstr "أيام البقاء مفتوحًا"
+
+#: templates/home_templtes/home_template.html:602
+#: templates/home_templtes/home_template.html:606
+msgid "Top Customers"
+msgstr "أفضل العملاء"
+
+#: templates/home_templtes/home_template.html:602
+msgid "Vendors"
+msgstr "الموردون"
+
+#: templates/home_templtes/home_template.html:609
+msgid "All Time"
+msgstr "كل الفترات"
+
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+msgid "Invoices"
+msgstr "الفواتير"
+
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+#: templates/home_templtes/home_template.html:720
+msgid "Total"
+msgstr "الإجمالي"
+
+#: templates/home_templtes/home_template.html:629
+msgid "Top Vendors"
+msgstr "أفضل الموردين"
+
+#: templates/home_templtes/home_template.html:650
+msgid "Receivables Aging"
+msgstr "أعمار الذمم المدينة"
+
+#: templates/home_templtes/home_template.html:653
+msgid "Receivables by Age"
+msgstr "أعمار الذمم المدينة"
+
+#: templates/home_templtes/home_template.html:662
+msgid "Overdue (60+ days)"
+msgstr "متأخر أكثر من 60 يومًا"
+
+#: templates/home_templtes/home_template.html:663
+msgid "Medium Risk (30-60 d)"
+msgstr "مخاطر متوسطة (30–60 يومًا)"
+
+#: templates/home_templtes/home_template.html:664
+msgid "Fresh ("
+msgstr "جديد"
+
+#: templates/home_templtes/home_template.html:664
+msgid "30 days)"
+msgstr "30 أيام"
+
+#: templates/home_templtes/home_template.html:668
+msgid "Last Activity"
+msgstr "آخر نشاط"
+
+#: templates/home_templtes/home_template.html:682
+msgid "Recent Transactions"
+msgstr "الحركات الأخيرة"
+
+#: templates/home_templtes/home_template.html:697
+msgid "Search party or type…"
+msgstr "ابحث عن جهة أو نوع"
+
+#: templates/home_templtes/home_template.html:705
+msgid "Top Expense Descriptions"
+msgstr "أهم أوصاف المصروفات"
+
+#: templates/home_templtes/home_template.html:740
+msgid "Welcome"
+msgstr "مرحبًا بعودتك"
+
+#: templates/home_templtes/quick_actions.html:9
+msgid "Quick Actions"
+msgstr "إجراءات سريعة"
+
+#: templates/home_templtes/quick_actions.html:12
+msgid "New Sale"
+msgstr "بيع جديد"
+
+#: templates/home_templtes/quick_actions.html:15
+msgid "New Purchase"
+msgstr "شراء جديد"
+
+#: templates/home_templtes/quick_actions.html:21
+msgid "New Payment"
+msgstr "دفعة جديد"
+
+#: templates/home_templtes/quick_actions.html:24
+msgid "New Receipt"
+msgstr "قبض جديد"
+
+#: templates/home_templtes/quick_actions.html:30
+msgid "View Items"
+msgstr "عرض الأصناف"
+
+#: templates/home_templtes/quick_actions.html:31
+msgid "View Parties"
+msgstr "عرض جهات التعامل"
+
+#: templates/items_templates/add_new_item.html:4
+msgid "Add New Item"
+msgstr "إضافة صنف جديد"
+
+#: templates/items_templates/add_new_item.html:19
+#: templates/items_templates/update_item.html:18
+#: templates/items_templates/update_item.html:46
+msgid "Item Name:"
+msgstr "اسم الصنف"
+
+#: templates/items_templates/add_new_item.html:20
+#: templates/items_templates/items.html:174
+#: templates/items_templates/update_item.html:19
+msgid "Enter item name"
+msgstr "أدخل اسم الصنف"
+
+#: templates/items_templates/add_new_item.html:24
+#: templates/items_templates/update_item.html:50
+msgid "Sale Price:"
+msgstr "سعر البيع"
+
+#: templates/items_templates/add_new_item.html:25
+#: templates/items_templates/items.html:178
+msgid "Enter price"
+msgstr "أدخل السعر"
+
+#: templates/items_templates/add_new_item.html:28
+#: templates/items_templates/update_item.html:54
+msgid "Storage:"
+msgstr "التخزين"
+
+#: templates/items_templates/add_new_item.html:29
+#: templates/items_templates/items.html:182
+msgid "e.g. Warehouse A"
+msgstr "مثلًا warehouse a"
+
+#: templates/items_templates/add_new_item.html:32
+#: templates/items_templates/update_item.html:57
+msgid "Item Code:"
+msgstr "رمز الصنف"
+
+#: templates/items_templates/add_new_item.html:33
+msgid "Enter unique item code"
+msgstr "أدخل رمز صنف فريد"
+
+#: templates/items_templates/add_new_item.html:36
+#: templates/items_templates/update_item.html:61
+msgid "Category:"
+msgstr "الفئة"
+
+#: templates/items_templates/add_new_item.html:37
+#: templates/items_templates/items.html:190
+msgid "e.g. Electronics"
+msgstr "مثلًا إلكترونيات"
+
+#: templates/items_templates/add_new_item.html:40
+#: templates/items_templates/update_item.html:65
+msgid "Brand:"
+msgstr "العلامة التجارية"
+
+#: templates/items_templates/add_new_item.html:41
+#: templates/items_templates/items.html:194
+msgid "e.g. Samsung"
+msgstr "مثلًا samsung"
+
+#: templates/items_templates/add_new_item.html:45
+#: templates/items_templates/update_item.html:69
+msgid "Submit"
+msgstr "إرسال"
+
+#: templates/items_templates/items.html:136
+#: templates/parties_templates/parties.html:29
+msgid "Add, update"
+msgstr "إضافة تحديث"
+
+#: templates/items_templates/items.html:136
+msgid "browse your item catalogue"
+msgstr "استعرض فهرس الأصناف"
+
+#: templates/items_templates/items.html:144
+#: templates/parties_templates/parties.html:37
+msgid "Manage"
+msgstr "إدارة"
+
+#: templates/items_templates/items.html:150
+#: templates/items_templates/items.html:210
+msgid "Update Item"
+msgstr "تحديث صنف"
+
+#: templates/items_templates/items.html:167
+msgid "Register a new item in the catalogue."
+msgstr "أضف صنفًا جديدًا للفهرس"
+
+#: templates/items_templates/items.html:181
+#: templates/items_templates/items.html:250
+#: templates/items_templates/items.html:308
+msgid "Storage"
+msgstr "التخزين"
+
+#: templates/items_templates/items.html:185
+#: templates/items_templates/items.html:254
+msgid "Item Code"
+msgstr "رمز الصنف"
+
+#: templates/items_templates/items.html:186
+msgid "Unique item code"
+msgstr "رمز صنف فريد"
+
+#: templates/items_templates/items.html:212
+msgid "Search an existing item, then edit its details."
+msgstr "ابحث عن صنف ثم عدّل تفاصيله"
+
+#: templates/items_templates/items.html:216
+#: templates/items_templates/update_item.html:13
+msgid "Search Item"
+msgstr "البحث عن صنف"
+
+#: templates/items_templates/items.html:217
+msgid "Type item name…"
+msgstr "اكتب اسم الصنف"
+
+#: templates/items_templates/items.html:223
+#: templates/items_templates/update_item.html:22
+#: templates/parties_templates/parties.html:116
+#: templates/parties_templates/update_party.html:58
+msgid "Search"
+msgstr "بحث…"
+
+#: templates/items_templates/items.html:230
+#: templates/items_templates/update_item.html:29
+msgid "Edit Item"
+msgstr "تحرير صنف"
+
+#: templates/items_templates/items.html:234
+#: templates/items_templates/update_item.html:34
+#: templates/parties_templates/parties.html:124
+#: templates/parties_templates/update_party.html:75
+msgid "Added by:"
+msgstr "أُدخل بواسطة"
+
+#: templates/items_templates/items.html:267
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+#: templates/items_templates/items.html:276
+msgid "Search for an item above to edit its details."
+msgstr "ابحث عن صنف ثم عدّل تفاصيله"
+
+#: templates/items_templates/items.html:288
+msgid "Full catalogue — who added each item and when."
+msgstr "الفهرس الكامل: من أضاف كل صنف ومتى"
+
+#: templates/items_templates/items.html:293
+#: templates/parties_templates/parties.html:186
+msgid "Filter table…"
+msgstr "تصفية الجدول"
+
+#: templates/items_templates/items.html:297
+#: templates/opening_stock_templates/opening_stock_template.html:119
+#: templates/parties_templates/parties.html:190
+#: templates/report_email_templates/report_email.html:216
+msgid "Refresh"
+msgstr "تحديث"
+
+#: templates/items_templates/items.html:309
+msgid "Code"
+msgstr "الرمز"
+
+#: templates/items_templates/items.html:312
+#: templates/parties_templates/parties.html:205
+msgid "Added / Updated By"
+msgstr "أُضيف / عُدّل بواسطة"
+
+#: templates/items_templates/items.html:313
+msgid "Added On"
+msgstr "تاريخ الإدخال"
+
+#: templates/items_templates/items.html:314
+msgid "Last Updated"
+msgstr "آخر تحديث"
+
+#: templates/items_templates/items.html:318
+msgid "Loading items…"
+msgstr "جارٍ تحميل الأصناف…"
+
+#: templates/items_templates/update_item.html:6
+msgid "Add / Edit Item"
+msgstr "إضافة تحرير صنف"
+
+#: templates/items_templates/update_item.html:26
+msgid "Item not found in database."
+msgstr "الصنف غير موجود بقاعدة البيانات"
+
+#: templates/items_templates/update_item.html:29
+msgid "Select Item First"
+msgstr "اختر الصنف أولًا"
+
+#: templates/month_close_templates/month_close_template.html:19
+msgid "Record each month's earned profit into Retained Earnings"
+msgstr "سجّل ربح كل شهر في الأرباح المحتجزة"
+
+#: templates/month_close_templates/month_close_template.html:29
+msgid "Profit Recognised"
+msgstr "الربح المعترف به"
+
+#: templates/month_close_templates/month_close_template.html:33
+msgid "Retained Earnings Balance"
+msgstr "رصيد الأرباح المحتجزة"
+
+#: templates/month_close_templates/month_close_template.html:41
+msgid "Open months (not yet closed)"
+msgstr "أشهر مفتوحة (لم تُقفل بعد)"
+
+#: templates/month_close_templates/month_close_template.html:44
+#: templates/month_close_templates/month_close_template.html:70
+#: templates/sales_reports_templates/sales_reports_template.html:74
+msgid "Month"
+msgstr "شهر"
+
+#: templates/month_close_templates/month_close_template.html:44
+msgid "Earned profit (preview)"
+msgstr "الربح المحقق (معاينة)"
+
+#: templates/month_close_templates/month_close_template.html:46
+msgid "Nothing to close"
+msgstr "لا يوجد شيء من أجل الإقفال"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Closing a month posts"
+msgstr "يسجّل إقفال الشهر"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Debit Sales Revenue / Credit Cost of Goods Sold"
+msgstr "مدين: إيراد المبيعات / دائن: تكلفة البضاعة المباعة"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "and moves the earned profit (Sales − COGS − Expenses) into"
+msgstr "وينقل الربح (المبيعات − تكلفة البضاعة − المصروفات) إلى"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Retained Earnings"
+msgstr "الأرباح المحتجزة"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid ""
+"— no cash is involved, and your Net Position is unchanged. Withdraw "
+"accumulated profit any time from the"
+msgstr "لا نقد ولا تغيير في صافي المركز؛ اسحب الربح المتراكم من"
+
+#: templates/month_close_templates/month_close_template.html:53
+msgid "page (choose Retained Earnings)."
+msgstr "الصفحة (اختر الأرباح المحتجزة)"
+
+#: templates/month_close_templates/month_close_template.html:58
+msgid "Closed months"
+msgstr "الأشهر المقفلة"
+
+#: templates/month_close_templates/month_close_template.html:70
+msgid "COGS"
+msgstr "تكلفة البضاعة المباعة"
+
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Closed on"
+msgstr "تاريخ الإقفال"
+
+#: templates/month_close_templates/month_close_template.html:72
+msgid "No months closed yet"
+msgstr "لم يُقفل أي شهر بعد"
+
+#: templates/opening_stock_templates/opening_stock_template.html:42
+msgid ""
+"Load the stock you already hold at go-live — serial-tracked, costed, and "
+"with no vendor payable."
+msgstr "أدخل مخزون البداية مع التسلسل والتكلفة، دون إنشاء مستحقات للمورد"
+
+#: templates/opening_stock_templates/opening_stock_template.html:48
+msgid "Opening Balance Equity"
+msgstr "حقوق الرصيد الافتتاحي"
+
+#: templates/opening_stock_templates/opening_stock_template.html:54
+msgid "Reclassify to Capital"
+msgstr "إعادة التصنيف إلى رأس المال"
+
+#: templates/opening_stock_templates/opening_stock_template.html:67
+msgid "Reference vendor"
+msgstr "المورد المرجعي"
+
+#: templates/opening_stock_templates/opening_stock_template.html:67
+msgid "(optional — no payable)"
+msgstr "اختياري — دون مستحقات دفع"
+
+#: templates/opening_stock_templates/opening_stock_template.html:69
+#: templates/purchase_return_templates/purchase_return_template.html:196
+#: templates/purchase_templates/purchasing_template.html:155
+msgid "Search vendor name…"
+msgstr "ابحث باسم المورد"
+
+#: templates/opening_stock_templates/opening_stock_template.html:75
+msgid "As-of date"
+msgstr "حتى تاريخ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:89
+msgid "Unit Cost"
+msgstr "تكلفة الوحدة"
+
+#: templates/opening_stock_templates/opening_stock_template.html:91
+msgid "Serials + Comments"
+msgstr "الأرقام التسلسلية والملاحظات"
+
+#: templates/opening_stock_templates/opening_stock_template.html:97
+msgid "Select an item, then add serials. Use \\"
+msgstr "اختر الصنف ثم أضف الأرقام. استخدم"
+
+#: templates/opening_stock_templates/opening_stock_template.html:105
+#: templates/purchase_templates/purchasing_template.html:219
+#: templates/sale_templates/sale_template.html:160
+msgid "Total Items"
+msgstr "إجمالي الأصناف"
+
+#: templates/opening_stock_templates/opening_stock_template.html:106
+msgid "Total Units"
+msgstr "إجمالي وحدات"
+
+#: templates/opening_stock_templates/opening_stock_template.html:107
+msgid "Total Cost"
+msgstr "إجمالي التكلفة"
+
+#: templates/opening_stock_templates/opening_stock_template.html:110
+msgid "Save Opening Stock"
+msgstr "حفظ المخزون الافتتاحي"
+
+#: templates/opening_stock_templates/opening_stock_template.html:118
+msgid "Opening Stock Loads"
+msgstr "تحميلات المخزون الافتتاحي"
+
+#: templates/opening_stock_templates/opening_stock_template.html:125
+msgid "Total cost"
+msgstr "إجمالي التكلفة"
+
+#: templates/opening_stock_templates/opening_stock_template.html:127
+#: templates/report_email_templates/report_email.html:33
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#: templates/owner_equity_templates/owner_equity_template.html:20
+msgid "Owner withdrawals"
+msgstr "سحوبات المالك"
+
+#: templates/owner_equity_templates/owner_equity_template.html:20
+msgid "capital injections"
+msgstr "رأس المال المضاف"
+
+#: templates/owner_equity_templates/owner_equity_template.html:32
+msgid "Capital Injected"
+msgstr "رأس المال المضاف"
+
+#: templates/owner_equity_templates/owner_equity_template.html:36
+msgid "Withdrawn"
+msgstr "المبلغ المسحوب"
+
+#: templates/owner_equity_templates/owner_equity_template.html:40
+msgid "Net Contributed"
+msgstr "صافي المساهمات"
+
+#: templates/owner_equity_templates/owner_equity_template.html:50
+msgid "Withdrawal (owner takes money out)"
+msgstr "سحب (يأخذ المالك مالًا)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:51
+msgid "Capital injection (owner puts money in)"
+msgstr "إضافة رأس مال (يودع المالك مالًا)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:55
+msgid "Capital account"
+msgstr "حساب رأس المال"
+
+#: templates/owner_equity_templates/owner_equity_template.html:67
+msgid "Note (optional)"
+msgstr "ملاحظة (اختيارية)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:68
+msgid "e.g. monthly drawing"
+msgstr "مثلًا سحب شهري"
+
+#: templates/owner_equity_templates/owner_equity_template.html:71
+msgid "Record"
+msgstr "السجل"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "A withdrawal posts"
+msgstr "يُسجّل السحب"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "Debit Owner's Capital / Credit Cash"
+msgstr "مدين: رأس مال المالك / دائن: النقد"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "; a capital injection posts"
+msgstr "تسجّل إضافة رأس المال"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "Debit Cash / Credit Owner's Capital"
+msgstr "مدين: النقد / دائن: رأس مال المالك"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid ""
+". No cash is invented and no party is involved, so the Company Position's "
+"Net Position moves by exactly this amount."
+msgstr "لا يُنشأ نقد ولا تدخل أي جهة تعامل، لذلك يتغير صافي المركز المالي بمقدار هذا المبلغ فقط"
+
+#: templates/owner_equity_templates/owner_equity_template.html:80
+msgid "Recent owner-equity entries"
+msgstr "قيود حقوق الملكية الأخيرة"
+
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Account"
+msgstr "حساب"
+
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Note"
+msgstr "ملاحظة (اختيارية)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:100
+msgid "No entries yet"
+msgstr "لا يوجد القيود لهذا الاختيار"
+
+#: templates/parties_templates/add_new_party.html:8
+msgid "Add New Party"
+msgstr "إضافة جهة التعامل جديد"
+
+#: templates/parties_templates/add_new_party.html:24
+#: templates/parties_templates/update_party.html:24
+msgid "Party Management"
+msgstr "إدارة جهات التعامل"
+
+#: templates/parties_templates/add_new_party.html:26
+msgid "Add"
+msgstr "إضافة"
+
+#: templates/parties_templates/add_new_party.html:26
+msgid "New Party"
+msgstr "جهة التعامل جديد"
+
+#: templates/parties_templates/add_new_party.html:27
+msgid "Register a new customer, supplier, or expense account"
+msgstr "سجّل عميلًا أو موردًا أو حساب مصروف جديدًا"
+
+#: templates/parties_templates/add_new_party.html:38
+#: templates/parties_templates/update_party.html:90
+msgid "Party Identity"
+msgstr "هوية جهة التعامل"
+
+#: templates/parties_templates/add_new_party.html:43
+#: templates/parties_templates/parties.html:64
+#: templates/parties_templates/parties.html:132
+#: templates/parties_templates/update_party.html:45
+#: templates/parties_templates/update_party.html:95
+#: templates/payments_templates/payment.html:83
+#: templates/receipts_templates/receipt.html:84
+msgid "Party Name"
+msgstr "اسم جهة التعامل"
+
+#: templates/parties_templates/add_new_party.html:49
+#: templates/parties_templates/parties.html:65
+#: templates/parties_templates/update_party.html:102
+msgid "e.g. AHMED TRADERS"
+msgstr "مثلًا ahmed traders"
+
+#: templates/parties_templates/add_new_party.html:57
+#: templates/parties_templates/parties.html:68
+#: templates/parties_templates/parties.html:136
+#: templates/parties_templates/update_party.html:110
+msgid "Party Type"
+msgstr "نوع جهة التعامل"
+
+#: templates/parties_templates/add_new_party.html:62
+#: templates/parties_templates/parties.html:71
+#: templates/parties_templates/parties.html:139
+#: templates/parties_templates/update_party.html:115
+msgid "Expense"
+msgstr "مصروف"
+
+#: templates/parties_templates/add_new_party.html:70
+#: templates/parties_templates/parties.html:75
+#: templates/parties_templates/parties.html:143
+#: templates/parties_templates/update_party.html:123
+msgid "Contact Info"
+msgstr "معلومات الاتصال"
+
+#: templates/parties_templates/add_new_party.html:76
+#: templates/parties_templates/parties.html:76
+#: templates/parties_templates/update_party.html:130
+msgid "e.g. 0300-1234567"
+msgstr "مثلًا 0300 1234567"
+
+#: templates/parties_templates/add_new_party.html:83
+#: templates/parties_templates/parties.html:79
+#: templates/parties_templates/parties.html:147
+#: templates/parties_templates/parties.html:202
+#: templates/parties_templates/update_party.html:137
+msgid "Address"
+msgstr "العنوان"
+
+#: templates/parties_templates/add_new_party.html:89
+#: templates/parties_templates/parties.html:80
+#: templates/parties_templates/update_party.html:143
+msgid "Street, City, Country…"
+msgstr "الشارع، المدينة، البلد"
+
+#: templates/parties_templates/add_new_party.html:95
+#: templates/parties_templates/parties.html:83
+#: templates/parties_templates/parties.html:151
+#: templates/parties_templates/parties.html:203
+#: templates/parties_templates/update_party.html:149
+msgid "Opening Balance"
+msgstr "الرصيد الافتتاحي"
+
+#: templates/parties_templates/add_new_party.html:123
+#: templates/parties_templates/parties.html:95
+#: templates/parties_templates/update_party.html:177
+msgid "Save Party"
+msgstr "حفظ جهة التعامل"
+
+#: templates/parties_templates/parties.html:29
+msgid "browse customers, suppliers"
+msgstr "استعراض العملاء والموردين"
+
+#: templates/parties_templates/parties.html:29
+msgid "expense accounts"
+msgstr "حسابات المصروفات"
+
+#: templates/parties_templates/parties.html:43
+#: templates/parties_templates/parties.html:105
+#: templates/parties_templates/parties.html:163
+#: templates/parties_templates/update_party.html:177
+msgid "Update Party"
+msgstr "تحديث جهة التعامل"
+
+#: templates/parties_templates/parties.html:58
+msgid "Register a new customer, supplier, or expense account."
+msgstr "سجّل عميلًا أو موردًا أو حساب مصروف جديدًا"
+
+#: templates/parties_templates/parties.html:87
+#: templates/parties_templates/parties.html:155
+msgid "Balance Type"
+msgstr "نوع الرصيد"
+
+#: templates/parties_templates/parties.html:106
+msgid "Search an existing party, then edit its details."
+msgstr "ابحث عن جهة ثم عدّل تفاصيلها"
+
+#: templates/parties_templates/parties.html:110
+#: templates/parties_templates/update_party.html:39
+msgid "Search Party"
+msgstr "البحث عن جهة التعامل"
+
+#: templates/parties_templates/parties.html:111
+msgid "Type party name…"
+msgstr "اكتب اسم جهة التعامل"
+
+#: templates/parties_templates/parties.html:121
+msgid "Edit Party"
+msgstr "تحرير جهة التعامل"
+
+#: templates/parties_templates/parties.html:171
+msgid "Search for a party above to edit its details."
+msgstr "ابحث عن جهة ثم عدّل تفاصيلها"
+
+#: templates/parties_templates/parties.html:181
+msgid "Full directory — who added each party and when."
+msgstr "الدليل الكامل: من أضاف كل جهة ومتى"
+
+#: templates/parties_templates/parties.html:204
+msgid "Bal. Type"
+msgstr "نوع الرصيد"
+
+#: templates/parties_templates/parties.html:206
+msgid "Created On"
+msgstr "تاريخ الإنشاء"
+
+#: templates/parties_templates/parties.html:207
+msgid "Action"
+msgstr "الإجراءات"
+
+#: templates/parties_templates/parties.html:211
+msgid "Loading parties…"
+msgstr "جارٍ تحميل جهات التعامل…"
+
+#: templates/parties_templates/update_party.html:8
+msgid "Update / Add Party"
+msgstr "تحديث إضافة جهة التعامل"
+
+#: templates/parties_templates/update_party.html:26
+msgid "Edit"
+msgstr "تعديل"
+
+#: templates/parties_templates/update_party.html:26
+msgid "Update"
+msgstr "تحديث"
+
+#: templates/parties_templates/update_party.html:27
+msgid "Search for an existing party or add a new one below"
+msgstr "ابحث عن جهة أو أضف واحدة أدناه"
+
+#: templates/parties_templates/update_party.html:33
+msgid "No party found matching your search. Try a different name."
+msgstr "لم توجد جهة؛ جرّب اسمًا آخر"
+
+#: templates/parties_templates/update_party.html:51
+msgid "Start typing a party name…"
+msgstr "ابدأ بكتابة اسم الجهة"
+
+#: templates/parties_templates/update_party.html:70
+msgid "Editing:"
+msgstr "تحرير السجل"
+
+#: templates/payments_templates/payment.html:33
+msgid "View last 20 payments"
+msgstr "عرض آخر 20 دفعة"
+
+#: templates/payments_templates/payment.html:37
+msgid "Filter payments by date range"
+msgstr "تصفية المدفوعات"
+
+#: templates/payments_templates/payment.html:41
+msgid "Start a new payment entry (Ctrl+N)"
+msgstr "دفعة جديدة (Ctrl+N)"
+
+#: templates/payments_templates/payment.html:59
+#: templates/receipts_templates/receipt.html:60
+msgid "navigate fields"
+msgstr "التنقل بين الحقول"
+
+#: templates/payments_templates/payment.html:60
+#: templates/receipts_templates/receipt.html:61
+msgid "Enter"
+msgstr "ENTER"
+
+#: templates/payments_templates/payment.html:60
+#: templates/receipts_templates/receipt.html:61
+msgid "next field"
+msgstr "الحقل التالي"
+
+#: templates/payments_templates/payment.html:74
+msgid "Payment Date"
+msgstr "تاريخ الدفع"
+
+#: templates/payments_templates/payment.html:86
+#: templates/receipts_templates/receipt.html:87
+msgid "Type to search party…"
+msgstr "اكتب للبحث عن جهة"
+
+#: templates/payments_templates/payment.html:111
+msgid "Payment Method"
+msgstr "طريقة الدفع"
+
+#: templates/payments_templates/payment.html:124
+msgid "Add a note or reference for this payment…"
+msgstr "أضف ملاحظة أو مرجعًا لـ دفعة…"
+
+#: templates/payments_templates/payment.html:136
+msgid "Save Payment"
+msgstr "حفظ دفعة"
+
+#: templates/purchase_return_templates/purchase_return_template.html:135
+#: templates/sale_return_templates/sale_return_template.html:135
+msgid "Download current return as PDF"
+msgstr "تنزيل المرتجع الحالي بصيغة PDF"
+
+#: templates/purchase_return_templates/purchase_return_template.html:174
+#: templates/sale_return_templates/sale_return_template.html:174
+msgid "Return Type"
+msgstr "نوع المرتجع"
+
+#: templates/purchase_return_templates/purchase_return_template.html:177
+msgid "Credit Purchase Return"
+msgstr "مرتجع شراء آجل"
+
+#: templates/purchase_return_templates/purchase_return_template.html:180
+msgid "Cash Purchase Return"
+msgstr "مرتجع شراء نقدي"
+
+#: templates/purchase_return_templates/purchase_return_template.html:182
+#: templates/sale_return_templates/sale_return_template.html:182
+msgid "● Cash"
+msgstr "نقد"
+
+#: templates/purchase_return_templates/purchase_return_template.html:189
+#: templates/purchase_templates/purchasing_template.html:152
+msgid "Vendor / Party"
+msgstr "المورد / جهة التعامل"
+
+#: templates/purchase_return_templates/purchase_return_template.html:248
+msgid ""
+"Enter a serial number — item name and price will fill automatically from the "
+"original purchase."
+msgstr "أدخل الرقم؛ يُملأ الاسم والسعر تلقائيًا من الشراء الأصلي"
+
+#: templates/purchase_return_templates/purchase_return_template.html:262
+#: templates/sale_return_templates/sale_return_template.html:262
+msgid "Total Serials"
+msgstr "إجمالي الأرقام التسلسلية"
+
+#: templates/purchase_return_templates/purchase_return_template.html:266
+#: templates/sale_return_templates/sale_return_template.html:266
+msgid "Return Amount"
+msgstr "مبلغ المرتجع"
+
+#: templates/purchase_templates/purchasing_template.html:4
+#: templates/purchase_templates/purchasing_template.html:113
+msgid "Purchase Invoice"
+msgstr "فاتورة شراء"
+
+#: templates/purchase_templates/purchasing_template.html:90
+msgid "Purchase History"
+msgstr "سجل المشتريات"
+
+#: templates/purchase_templates/purchasing_template.html:137
+msgid "Purchase Type"
+msgstr "نوع الشراء"
+
+#: templates/purchase_templates/purchasing_template.html:140
+msgid "Credit Purchase"
+msgstr "شراء آجل"
+
+#: templates/purchase_templates/purchasing_template.html:143
+msgid "Cash Purchase"
+msgstr "شراء نقدي"
+
+#: templates/purchase_templates/purchasing_template.html:145
+#: templates/sale_templates/sale_template.html:74
+msgid "● Paid (Cash)"
+msgstr "مدفوع (نقد)"
+
+#: templates/purchase_templates/purchasing_template.html:162
+msgid "Purchase Date"
+msgstr "تاريخ الشراء"
+
+#: templates/purchase_templates/purchasing_template.html:173
+#: templates/sale_templates/sale_template.html:108
+msgid "Add a note for this invoice…"
+msgstr "أضف ملاحظة أو مرجعًا لـ فاتورة…"
+
+#: templates/purchase_templates/purchasing_template.html:186
+#: templates/sale_templates/sale_template.html:121
+msgid "Line Items"
+msgstr "بنود الفاتورة"
+
+#: templates/purchase_templates/purchasing_template.html:193
+#: templates/sale_templates/sale_template.html:136
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#: templates/purchase_templates/purchasing_template.html:200
+msgid "Select item name first, then add serials. Use \\"
+msgstr "اختر الصنف ثم أضف الأرقام. استخدم"
+
+#: templates/purchase_templates/purchasing_template.html:223
+#: templates/sale_templates/sale_template.html:164
+msgid "Total Qty"
+msgstr "إجمالي الكمية"
+
+#: templates/purchase_templates/purchasing_template.html:227
+#: templates/sale_templates/sale_template.html:168
+msgid "Invoice Amount"
+msgstr "مبلغ الفاتورة"
+
+#: templates/purchase_templates/purchasing_template.html:233
+msgid "Save Purchase"
+msgstr "حفظ شراء"
+
+#: templates/receipts_templates/receipt.html:33
+msgid "View last 20 receipts"
+msgstr "عرض آخر 20 قبضًا"
+
+#: templates/receipts_templates/receipt.html:37
+msgid "Filter receipts by date range"
+msgstr "تصفية المقبوضات"
+
+#: templates/receipts_templates/receipt.html:41
+msgid "Start a new receipt entry (Ctrl+N)"
+msgstr "قبض جديد (Ctrl+N)"
+
+#: templates/receipts_templates/receipt.html:75
+msgid "Receipt Date"
+msgstr "تاريخ القبض"
+
+#: templates/receipts_templates/receipt.html:112
+msgid "Receipt Method"
+msgstr "طريقة القبض"
+
+#: templates/receipts_templates/receipt.html:125
+msgid "Add a note or reference for this receipt…"
+msgstr "أضف ملاحظة أو مرجعًا لـ قبض…"
+
+#: templates/receipts_templates/receipt.html:138
+msgid "Save Receipt"
+msgstr "حفظ قبض"
+
+#: templates/report_email_templates/report_email.html:16
+msgid ""
+"Local review: all report mail is captured in the local inbox. No external "
+"SMTP delivery."
+msgstr "مراجعة محلية: كل التقارير في الصندوق المحلي؛ لا إرسال SMTP خارجي"
+
+#: templates/report_email_templates/report_email.html:23
+msgid "· Sale-wise Profit in"
+msgstr "الربح حسب البيع في"
+
+#: templates/report_email_templates/report_email.html:35
+msgid "Checking the delivery schedule…"
+msgstr "جارٍ التحقق من جدول الإرسال…"
+
+#: templates/report_email_templates/report_email.html:37
+msgid "Let the schedule send it again"
+msgstr "دع الجدول يرسله مجددًا"
+
+#: templates/report_email_templates/report_email.html:41
+msgid "Next delivery in"
+msgstr "الإرسال التالي خلال"
+
+#: templates/report_email_templates/report_email.html:48
+msgid "Report Email sections"
+msgstr "أقسام بريد التقارير"
+
+#: templates/report_email_templates/report_email.html:51
+msgid "Sending mailbox"
+msgstr "صندوق بريد الإرسال"
+
+#: templates/report_email_templates/report_email.html:55
+msgid "Recipients"
+msgstr "المستلمون"
+
+#: templates/report_email_templates/report_email.html:60
+msgid "Delivery log"
+msgstr "سجل الإرسال"
+
+#: templates/report_email_templates/report_email.html:69
+msgid "The mailbox reports are sent from"
+msgstr "صندوق الشركة الذي تُرسل منه التقارير"
+
+#: templates/report_email_templates/report_email.html:73
+msgid "Daily delivery on"
+msgstr "الإرسال اليومي مفعّل"
+
+#: templates/report_email_templates/report_email.html:79
+msgid "Sending address"
+msgstr "عنوان الإرسال"
+
+#: templates/report_email_templates/report_email.html:80
+msgid "reports@yourcompany.com"
+msgstr "reports@yourcompany.com"
+
+#: templates/report_email_templates/report_email.html:81
+msgid "The company mailbox the report is sent"
+msgstr "صندوق الشركة الذي تُرسل منه التقارير"
+
+#: templates/report_email_templates/report_email.html:81
+msgid "from"
+msgstr "من"
+
+#: templates/report_email_templates/report_email.html:81
+msgid ". One only."
+msgstr "واحد فقط"
+
+#: templates/report_email_templates/report_email.html:85
+msgid "Display name"
+msgstr "اسم العرض"
+
+#: templates/report_email_templates/report_email.html:86
+msgid "Financee Reports"
+msgstr "تقارير Financee"
+
+#: templates/report_email_templates/report_email.html:87
+msgid "What recipients see in the From line."
+msgstr "ما يراه المستلم في سطر المرسل"
+
+#: templates/report_email_templates/report_email.html:91
+msgid "App password"
+msgstr "كلمة مرور التطبيق"
+
+#: templates/report_email_templates/report_email.html:93
+msgid "Enter the 16-character app password"
+msgstr "أدخل كلمة مرور التطبيق المكونة من 16 حرفًا"
+
+#: templates/report_email_templates/report_email.html:95
+msgid "Show the app password"
+msgstr "إظهار كلمة مرور التطبيق"
+
+#: templates/report_email_templates/report_email.html:99
+msgid "For Gmail this is an"
+msgstr "في Gmail تكون هذه"
+
+#: templates/report_email_templates/report_email.html:99
+msgid "app password"
+msgstr "كلمة مرور التطبيق"
+
+#: templates/report_email_templates/report_email.html:99
+msgid ", not the account password."
+msgstr "وليس كلمة مرور الحساب"
+
+#: templates/report_email_templates/report_email.html:104
+msgid "Send at"
+msgstr "وقت الإرسال"
+
+#: templates/report_email_templates/report_email.html:106
+msgid "Every day, in the time zone beside it."
+msgstr "كل يوم حسب المنطقة الزمنية المجاورة"
+
+#: templates/report_email_templates/report_email.html:110
+msgid "Business time zone"
+msgstr "المنطقة الزمنية للعمل"
+
+#: templates/report_email_templates/report_email.html:111
+msgid "Asia/Karachi"
+msgstr "Asia/Karachi"
+
+#: templates/report_email_templates/report_email.html:113
+msgid "Decides which day counts as “yesterday”."
+msgstr "يحدد اليوم الذي يُعدّ أمس"
+
+#: templates/report_email_templates/report_email.html:115
+msgid "Clear stored app password when saving"
+msgstr "مسح كلمة مرور التطبيق المخزنة عند الحفظ"
+
+#: templates/report_email_templates/report_email.html:122
+msgid "Mail server"
+msgstr "خادم البريد"
+
+#: templates/report_email_templates/report_email.html:123
+msgid "smtp.gmail.com : 587 · TLS"
+msgstr "smtp.gmail.com : 587 · TLS"
+
+#: templates/report_email_templates/report_email.html:128
+msgid "SMTP server"
+msgstr "خادم SMTP"
+
+#: templates/report_email_templates/report_email.html:129
+msgid "smtp.gmail.com"
+msgstr "smtp.gmail.com"
+
+#: templates/report_email_templates/report_email.html:133
+msgid "Port"
+msgstr "المنفذ"
+
+#: templates/report_email_templates/report_email.html:140
+msgid "Use TLS"
+msgstr "استخدام TLS"
+
+#: templates/report_email_templates/report_email.html:142
+msgid "TLS on port 587; uncheck only for implicit TLS on port 465."
+msgstr "TLS على 587؛ ألغِ التحديد فقط لـTLS الضمني على 465"
+
+#: templates/report_email_templates/report_email.html:151
+msgid "Send test email"
+msgstr "إرسال بريد تجريبي"
+
+#: templates/report_email_templates/report_email.html:154
+msgid "Save mailbox"
+msgstr "حفظ صندوق البريد"
+
+#: templates/report_email_templates/report_email.html:162
+msgid "Send a report by hand"
+msgstr "أرسل تقريرًا يدويًا"
+
+#: templates/report_email_templates/report_email.html:166
+msgid "Business day"
+msgstr "يوم العمل"
+
+#: templates/report_email_templates/report_email.html:168
+msgid "Leave empty for yesterday."
+msgstr "اتركه فارغًا لاختيار أمس"
+
+#: templates/report_email_templates/report_email.html:171
+msgid "Send now"
+msgstr "إرسال الآن"
+
+#: templates/report_email_templates/report_email.html:175
+msgid ""
+"A manual send is logged separately, so re-sending a day by hand never stops "
+"that day's scheduled delivery from going out."
+msgstr "يُسجّل الإرسال اليدوي منفصلًا ولا يوقف الإرسال المجدول لذلك اليوم"
+
+#: templates/report_email_templates/report_email.html:184
+msgid "Who receives the report"
+msgstr "من يستلم التقرير"
+
+#: templates/report_email_templates/report_email.html:189
+msgid "Email address"
+msgstr "عنوان البريد الإلكتروني"
+
+#: templates/report_email_templates/report_email.html:190
+msgid "owner@yourcompany.com"
+msgstr "owner@yourcompany.com"
+
+#: templates/report_email_templates/report_email.html:193
+msgid "Label"
+msgstr "التسمية"
+
+#: templates/report_email_templates/report_email.html:193
+msgid "optional"
+msgstr "اختياري"
+
+#: templates/report_email_templates/report_email.html:194
+msgid "Owner"
+msgstr "المالك"
+
+#: templates/report_email_templates/report_email.html:197
+msgid "Add recipient"
+msgstr "إضافة المستلم"
+
+#: templates/report_email_templates/report_email.html:204
+msgid ""
+"No recipients yet. Add at least one and the daily report has somewhere to go."
+msgstr "لا مستلمين؛ أضف واحدًا على الأقل للتقرير اليومي"
+
+#: templates/report_email_templates/report_email.html:214
+msgid "Every delivery attempt"
+msgstr "كل محاولة إرسال"
+
+#: templates/report_email_templates/report_email.html:219
+msgid ""
+"Unknown means SMTP may have accepted the message. Check the inbox before re-"
+"arming. Superseded rows remain as history."
+msgstr "غير معروف يعني احتمال قبول SMTP للرسالة؛ تحقق من الوارد قبل إعادة التجهيز. تبقى الصفوف المستبدلة كسجل"
+
+#: templates/report_email_templates/report_email.html:224
+msgid "Loading the delivery log…"
+msgstr "جارٍ تحميل سجل الإرسال…"
+
+#: templates/report_email_templates/report_email.html:228
+msgid "Newer"
+msgstr "أحدث"
+
+#: templates/report_email_templates/report_email.html:228
+msgid "Older"
+msgstr "أقدم"
+
+#: templates/sale_return_templates/sale_return_template.html:177
+msgid "Credit Sale Return"
+msgstr "مرتجع بيع آجل"
+
+#: templates/sale_return_templates/sale_return_template.html:180
+msgid "Cash Sale Return"
+msgstr "مرتجع بيع نقدي"
+
+#: templates/sale_return_templates/sale_return_template.html:189
+#: templates/sale_templates/sale_template.html:81
+msgid "Customer / Party"
+msgstr "العميل / جهة التعامل"
+
+#: templates/sale_return_templates/sale_return_template.html:248
+msgid ""
+"Enter a serial number — item name and price will fill automatically from the "
+"original sale."
+msgstr "أدخل الرقم؛ يُملأ الاسم والسعر تلقائيًا من البيع الأصلي"
+
+#: templates/sale_templates/sale_template.html:4
+#: templates/sale_templates/sale_template.html:42
+msgid "Sale Invoice"
+msgstr "فاتورة بيع"
+
+#: templates/sale_templates/sale_template.html:19
+msgid "Sale History"
+msgstr "سجل المبيعات"
+
+#: templates/sale_templates/sale_template.html:27
+msgid "Download current invoice as PDF"
+msgstr "تنزيل الفاتورة الحالية بصيغة PDF"
+
+#: templates/sale_templates/sale_template.html:66
+msgid "Sale Type"
+msgstr "نوع البيع"
+
+#: templates/sale_templates/sale_template.html:69
+msgid "Credit Sale"
+msgstr "بيع آجل"
+
+#: templates/sale_templates/sale_template.html:72
+msgid "Cash Sale"
+msgstr "بيع نقدي"
+
+#: templates/sale_templates/sale_template.html:88
+msgid "Search party name…"
+msgstr "البحث عن اسم جهة التعامل"
+
+#: templates/sale_templates/sale_template.html:146
+msgid ""
+"Enter a serial number — item name fills automatically. Paste multiple "
+"serials at once from Excel."
+msgstr "أدخل الرقم لملء اسم الصنف تلقائيًا؛ الصق عدة أرقام من Excel"
+
+#: templates/sale_templates/sale_template.html:174
+msgid "Save Sale"
+msgstr "حفظ بيع"
+
+#: templates/sales_reports_templates/sales_reports_template.html:20
+msgid "Summary, profitability, trends"
+msgstr "ملخص وربحية واتجاهات"
+
+#: templates/sales_reports_templates/sales_reports_template.html:20
+msgid "registers"
+msgstr "السجلات"
+
+#: templates/sales_reports_templates/sales_reports_template.html:44
+msgid "Sales Trend Dashboard"
+msgstr "اتجاه المبيعات"
+
+#: templates/sales_reports_templates/sales_reports_template.html:55
+msgid "Select a report"
+msgstr "اختر تقرير"
+
+#: templates/sales_reports_templates/sales_reports_template.html:70
+msgid "Group by"
+msgstr "تجميع حسب"
+
+#: templates/sales_reports_templates/sales_reports_template.html:72
+msgid "Day"
+msgstr "أيام"
+
+#: templates/sales_reports_templates/sales_reports_template.html:73
+msgid "Week"
+msgstr "أسبوع"
+
+#: templates/sales_reports_templates/sales_reports_template.html:78
+msgid "This month"
+msgstr "هذا الشهر"
+
+#: templates/sales_reports_templates/sales_reports_template.html:79
+msgid "Last month"
+msgstr "الشهر الماضي"
+
+#: templates/sales_reports_templates/sales_reports_template.html:80
+msgid "This year"
+msgstr "هذه السنة"
+
+#: templates/sales_reports_templates/sales_reports_template.html:115
+msgid "Pick a report on the left, choose a date range, and hit Generate."
+msgstr "اختر تقريرًا ونطاقًا زمنيًا ثم انقر إنشاء"
+
+#: templates/set_opening_templates/set_opening_template.html:20
+msgid "Opening balances"
+msgstr "الرصيد الافتتاحي"
+
+#: templates/set_opening_templates/set_opening_template.html:20
+msgid "starting positions"
+msgstr "الأرصدة الابتدائية"
+
+#: templates/set_opening_templates/set_opening_template.html:28
+msgid "Opening"
+msgstr "افتتاحي"
+
+#: templates/set_opening_templates/set_opening_template.html:44
+msgid "Current opening cash in hand:"
+msgstr "النقد الافتتاحي الحالي بالصندوق"
+
+#: templates/set_opening_templates/set_opening_template.html:50
+msgid "Opening Cash in Hand"
+msgstr "النقد الافتتاحي بالصندوق"
+
+#: templates/set_opening_templates/set_opening_template.html:54
+msgid "Save"
+msgstr "حفظ"
+
+#: templates/set_opening_templates/set_opening_template.html:60
+msgid ""
+"This records the company's starting cash position. It posts a balanced "
+"opening entry and updates the cash balance everywhere. Re-saving updates the "
+"same entry (it does not add up)."
+msgstr "يسجّل نقد البداية بقيد متوازن ويحدّث الرصيد في كل مكان؛ إعادة الحفظ تعدّل القيد نفسه ولا تضيف المبلغ"
+
+#: templates/settings_templates/settings.html:10
+msgid "YOUR WORKSPACE"
+msgstr "مساحة عملك"
+
+#: templates/settings_templates/settings.html:12
+msgid "Make Financee feel right for you."
+msgstr "خصّص Financee بما يناسبك."
+
+#: templates/settings_templates/settings.html:17
+msgid "Appearance"
+msgstr "المظهر"
+
+#: templates/settings_templates/settings.html:17
+msgid "Choose a comfortable theme for your workspace."
+msgstr "اختر مظهرًا مريحًا لمساحة عملك."
+
+#: templates/settings_templates/settings.html:20
+msgid "Color theme"
+msgstr "ألوان المظهر"
+
+#: templates/settings_templates/settings.html:24
+msgid "Dark"
+msgstr "داكن"
+
+#: templates/settings_templates/settings.html:25
+msgid "A softer view in low light."
+msgstr "عرض مريح في الإضاءة المنخفضة."
+
+#: templates/settings_templates/settings.html:30
+msgid "Light"
+msgstr "فاتح"
+
+#: templates/settings_templates/settings.html:31
+msgid "A bright, clear workspace."
+msgstr "مساحة عمل مشرقة وواضحة."
+
+#: templates/settings_templates/settings.html:39
+msgid "Language"
+msgstr "اللغة"
+
+#: templates/settings_templates/settings.html:39
+msgid "Choose the language used throughout Financee."
+msgstr "اختر اللغة المستخدمة في جميع أنحاء Financee."
+
+#: templates/settings_templates/settings.html:43
+msgid "Display language"
+msgstr "لغة العرض"
+
+#: templates/settings_templates/settings.html:52
+msgid "Save language"
+msgstr "حفظ اللغة"
+
+#: templates/settings_templates/settings.html:54
+msgid ""
+"Language changes apply after saving. Your business data stays as entered."
+msgstr "تُطبّق تغييرات اللغة بعد الحفظ. تبقى بيانات عملك كما أُدخلت."
+
+#: templates/settings_templates/settings.html:58
+msgid "Display preferences are saved in this browser."
+msgstr "تُحفظ تفضيلات العرض في هذا المتصفح."
+
+#: templates/tenancy_templates/subscription_suspended.html:9
+msgid "Account Suspended — Financee"
+msgstr "الحساب معلّق — Financee"
+
+#: templates/tenancy_templates/subscription_suspended.html:39
+msgid "Account Suspended"
+msgstr "الحساب معلّق"
+
+#: templates/tenancy_templates/subscription_suspended.html:45
+msgid ""
+"If the payment has already been made, please allow a short time for it to be "
+"confirmed, or contact your service provider directly."
+msgstr "إن تم الدفع، انتظر قليلًا لتأكيده أو تواصل مباشرة مع مزود الخدمة"
+
+#: user_settings/database_messages.py:9
+#, python-format
+msgid "\"%(value0)s\" is already on the recipient list."
+msgstr "%(value0)s: موجود بالفعل في قائمة المستلمين"
+
+#: user_settings/database_messages.py:10
+#, python-format
+msgid "\"%(value0)s\" is not a valid email address."
+msgstr "%(value0)s: ليس عنوان بريد إلكتروني صالحًا"
+
+#: user_settings/database_messages.py:11
+#, python-format
+msgid ""
+"A blank serial number was submitted for item \"%(value0)s\". Please remove "
+"empty serial entries."
+msgstr "أُرسل رقم تسلسلي فارغ للصنف %(value0)s؛ أزل الإدخالات الفارغة"
+
+#: user_settings/database_messages.py:12
+msgid "A delivery is in progress. Refresh before re-arming."
+msgstr "هناك إرسال جارٍ. حدّث الصفحة قبل إعادة التجهيز"
+
+#: user_settings/database_messages.py:13
+#, python-format
+msgid ""
+"A final rate is required for item \"%(value0)s\" before it can be invoiced. "
+"The rate on a draft is only an expectation."
+msgstr "يلزم سعر نهائي للصنف %(value0)s لإصدار الفاتورة؛ سعر المسودة تقديري فقط"
+
+#: user_settings/database_messages.py:14
+msgid "A recipient email address is required."
+msgstr "عنوان بريد المستلم مطلوب"
+
+#: user_settings/database_messages.py:15
+msgid "A recipient must be identified before it can be changed."
+msgstr "يجب تحديد المستلم قبل تعديله"
+
+#: user_settings/database_messages.py:16
+msgid "A sending email address is required."
+msgstr "عنوان بريد الإرسال مطلوب"
+
+#: user_settings/database_messages.py:17
+msgid "At least one item is required to create a draft invoice."
+msgstr "يلزم صنف واحد على الأقل لإنشاء مسودة فاتورة"
+
+#: user_settings/database_messages.py:18
+msgid "At least one serial number is required to release from a draft invoice."
+msgstr "يلزم رقم تسلسلي واحد على الأقل لتحريره من المسودة"
+
+#: user_settings/database_messages.py:20
+msgid "At most 50 recipients can be configured."
+msgstr "يمكن إعداد 50 مستلمًا كحد أقصى"
+
+#: user_settings/database_messages.py:21
+msgid "Both start_date and end_date must be provided"
+msgstr "يجب توفير start_date وend_date معًا"
+
+#: user_settings/database_messages.py:22
+msgid "Both start_date and end_date must be provided in JSON"
+msgstr "يجب توفير start_date وend_date معًا"
+
+#: user_settings/database_messages.py:23
+#, python-format
+msgid ""
+"Cannot delete purchase invoice %(value0)s because one or more of its serials "
+"have purchase-return history."
+msgstr "لا يمكن حذف فاتورة الشراء %(value0)s؛ لبعض أرقامها سجل مرتجع مشتريات"
+
+#: user_settings/database_messages.py:24
+#, python-format
+msgid ""
+"Cannot delete purchase invoice %(value0)s because one or more of its serials "
+"have sale history."
+msgstr "لا يمكن حذف فاتورة الشراء %(value0)s؛ لبعض أرقامها سجل مبيعات"
+
+#: user_settings/database_messages.py:25
+#, python-format
+msgid ""
+"Cannot delete this sale return: serial %(value0)s has since been re-sold. "
+"Reverse the later sale first."
+msgstr "لا يمكن حذف المرتجع؛ أُعيد بيع الرقم %(value0)s. اعكس البيع اللاحق أولًا"
+
+#: user_settings/database_messages.py:26
+#, python-format
+msgid ""
+"Cannot modify sale invoice %(value0)s because one or more serials have sale "
+"return history."
+msgstr "لا يمكن تعديل فاتورة البيع %(value0)s؛ لبعض أرقامها سجل مرتجع مبيعات"
+
+#: user_settings/database_messages.py:27
+#, python-format
+msgid "Cannot reserve unit %(value0)s: it does not exist."
+msgstr "لا يمكن حجز الوحدة %(value0)s؛ غير موجودة"
+
+#: user_settings/database_messages.py:28
+#, python-format
+msgid ""
+"Cannot update this sale return: serial %(value0)s has since been re-sold. "
+"Reverse the later sale first."
+msgstr "لا يمكن تعديل المرتجع؛ أُعيد بيع الرقم %(value0)s. اعكس البيع اللاحق أولًا"
+
+#: user_settings/database_messages.py:29
+msgid "Cash account not found"
+msgstr "لم يتم العثور على الحساب النقدي"
+
+#: user_settings/database_messages.py:30
+msgid "Cash account not found in Chart of Accounts"
+msgstr "لم يوجد حساب نقدي في دليل الحسابات"
+
+#: user_settings/database_messages.py:31
+msgid "Cash account not found in ChartOfAccounts"
+msgstr "لم يوجد حساب نقدي في دليل الحسابات"
+
+#: user_settings/database_messages.py:32
+#, python-format
+msgid "Confirmed draft return %(value0)s was not found."
+msgstr "لم يتم العثور على مرتجع مسودة مؤكدة %(value0)s"
+
+#: user_settings/database_messages.py:33
+#, python-format
+msgid "Contra ID %(value0)s not found"
+msgstr "لم يتم العثور على معرّف قيد تحويل داخلي %(value0)s"
+
+#: user_settings/database_messages.py:34
+#, python-format
+msgid "Customer \"%(value0)s\" does not exist. Please check the party name."
+msgstr "العميل %(value0)s غير موجود؛ تحقق من اسم الجهة"
+
+#: user_settings/database_messages.py:35
+#, python-format
+msgid "Customer \"%(value0)s\" not found in Parties table."
+msgstr "لم يتم العثور على العميل %(value0)s"
+
+#: user_settings/database_messages.py:36
+#, python-format
+msgid "Customer %(value0)s not found"
+msgstr "لم يتم العثور على العميل %(value0)s"
+
+#: user_settings/database_messages.py:38
+#, python-format
+msgid ""
+"Draft invoice %(value0)s has already had %(value1)s unit(s) invoiced and can "
+"no longer be edited. Release the remaining serials instead, or raise a new "
+"draft."
+msgstr "أُصدرت فواتير %(value1)s وحدات من المسودة %(value0)s فلا يمكن تعديلها؛ حرّر الباقي أو أنشئ مسودة جديدة"
+
+#: user_settings/database_messages.py:39
+#, python-format
+msgid ""
+"Draft invoice %(value0)s has already had %(value1)s unit(s) invoiced and "
+"cannot be deleted. Cancel it instead, which releases whatever is still "
+"reserved and keeps the record of what was sold."
+msgstr "أُصدرت فواتير %(value1)s وحدات من المسودة %(value0)s فلا يمكن حذفها؛ ألغها لتحرير الباقي وحفظ سجل المبيعات"
+
+#: user_settings/database_messages.py:40
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and can no longer be converted."
+msgstr "مسودة فاتورة %(value0)s: حالته %(value1)s ولا يمكن تحويله الآن"
+
+#: user_settings/database_messages.py:41
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and can no longer be edited."
+msgstr "مسودة فاتورة %(value0)s: حالته %(value1)s ولا يمكن تعديله الآن"
+
+#: user_settings/database_messages.py:42
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and holds nothing to release."
+msgstr "مسودة فاتورة %(value0)s: حالته %(value1)s ولا يحتفظ بشيء لتحريره"
+
+#: user_settings/database_messages.py:43
+#, python-format
+msgid "Draft invoice %(value0)s is already %(value1)s."
+msgstr "مسودة فاتورة %(value0)s: حالته %(value1)s بالفعل"
+
+#: user_settings/database_messages.py:44
+#, python-format
+msgid "Draft invoice %(value0)s was not found."
+msgstr "لم يتم العثور على مسودة فاتورة %(value0)s"
+
+#: user_settings/database_messages.py:45
+#, python-format
+msgid ""
+"Equity account \"%(value0)s\" not found (must be an Equity-type account)"
+msgstr "حساب حقوق الملكية %(value0)s غير موجود؛ يجب أن يكون من نوع Equity"
+
+#: user_settings/database_messages.py:46
+#, python-format
+msgid ""
+"Expected rate for item \"%(value0)s\" must be a valid non-negative number, "
+"or left blank until it is agreed."
+msgstr "يجب أن يكون السعر المتوقع للصنف %(value0)s غير سالب أو يُترك فارغًا حتى الاتفاق"
+
+#: user_settings/database_messages.py:47
+msgid "From and To party cannot be the same"
+msgstr "لا يمكن تطابق الجهة المرسلة والمستلمة"
+
+#: user_settings/database_messages.py:48
+#, python-format
+msgid "From party %(value0)s not found"
+msgstr "لم يتم العثور على الجهة المرسلة %(value0)s"
+
+#: user_settings/database_messages.py:49
+msgid "Invalid amount"
+msgstr "المبلغ غير صالح"
+
+#: user_settings/database_messages.py:50
+msgid "Invalid amount: must be > 0"
+msgstr "المبلغ غير صالح؛ أدخل عددًا صالحًا أكبر من صفر"
+
+#: user_settings/database_messages.py:51
+msgid "Invalid delivery source."
+msgstr "مصدر الإرسال غير صالح"
+
+#: user_settings/database_messages.py:52
+msgid "Invalid sender name or address length."
+msgstr "طول اسم المرسل أو عنوانه غير صالح"
+
+#: user_settings/database_messages.py:53
+#, python-format
+msgid "Item \"%(value0)s\" does not exist. Please create the item first."
+msgstr "الصنف %(value0)s غير موجود؛ أنشئه أولًا"
+
+#: user_settings/database_messages.py:54
+#, python-format
+msgid "Item \"%(value0)s\" not found in Items table"
+msgstr "لم يتم العثور على صنف %(value0)s"
+
+#: user_settings/database_messages.py:55
+#, python-format
+msgid "Item \"%(value0)s\" not found in Items table for update_sale_invoice"
+msgstr "لم يوجد الصنف %(value0)s لتعديل الفاتورة"
+
+#: user_settings/database_messages.py:56
+msgid "Item name is missing for one of the draft rows."
+msgstr "اسم الصنف مفقود في أحد الصفوف"
+
+#: user_settings/database_messages.py:57
+msgid "Item name is missing for one of the rows being converted."
+msgstr "اسم الصنف مفقود في أحد الصفوف"
+
+#: user_settings/database_messages.py:58
+#, python-format
+msgid "No AP account found for party %(value0)s"
+msgstr "لا يوجد حساب AP لـ %(value0)s"
+
+#: user_settings/database_messages.py:59
+#, python-format
+msgid "No AP account found for vendor %(value0)s"
+msgstr "لا يوجد حساب AP لـ %(value0)s"
+
+#: user_settings/database_messages.py:60
+#, python-format
+msgid "No AR account found for customer %(value0)s"
+msgstr "لا يوجد حساب AR لـ %(value0)s"
+
+#: user_settings/database_messages.py:61
+#, python-format
+msgid "No AR account found for party %(value0)s"
+msgstr "لا يوجد حساب AR لـ %(value0)s"
+
+#: user_settings/database_messages.py:62
+msgid "Nothing to re-arm for this day."
+msgstr "لا شيء لإعادة تجهيزه لهذا اليوم"
+
+#: user_settings/database_messages.py:63
+msgid "Opening cash cannot be negative"
+msgstr "لا يمكن أن يكون النقد الافتتاحي سالبًا"
+
+#: user_settings/database_messages.py:64
+msgid "Owner's Capital account not found in COA"
+msgstr "حساب رأس مال المالك غير موجود"
+
+#: user_settings/database_messages.py:65
+msgid "Owner's Capital account not found in ChartOfAccounts"
+msgstr "حساب رأس مال المالك غير موجود"
+
+#: user_settings/database_messages.py:66
+#, python-format
+msgid ""
+"Party \"%(value0)s\" is not a customer (its party type is %(value1)s), so it "
+"cannot hold a draft invoice. A draft is invoiced as a credit sale to a "
+"customer. Set this party's type to Customer or Both under Parties, or pick a "
+"different customer."
+msgstr "الجهة %(value0)s ليست عميلًا؛ نوعها %(value1)s فلا تحمل مسودة. المسودة بيع آجل لعميل؛ غيّر النوع إلى Customer أو Both أو اختر عميلًا آخر"
+
+#: user_settings/database_messages.py:67
+#, python-format
+msgid "Party \"%(value0)s\" not found"
+msgstr "لم يتم العثور على جهة التعامل %(value0)s"
+
+#: user_settings/database_messages.py:68
+#, python-format
+msgid "Payment ID %(value0)s not found"
+msgstr "لم يتم العثور على معرّف دفعة %(value0)s"
+
+#: user_settings/database_messages.py:69
+#, python-format
+msgid "Period %(value0)s-%(value1)s is already closed"
+msgstr "الفترة %(value0)s-%(value1)s مقفلة بالفعل"
+
+#: user_settings/database_messages.py:70
+#| msgid "Please select a supported language."
+msgid "Please select a customer for this draft invoice."
+msgstr "اختر عميلًا لهذه المسودة"
+
+#: user_settings/database_messages.py:71
+#, python-format
+msgid "Purchase Return %(value0)s not found"
+msgstr "لم يتم العثور على مرتجع مشتريات %(value0)s"
+
+#: user_settings/database_messages.py:72
+#, python-format
+msgid ""
+"Quantity (%(value0)s) does not match the number of serial numbers "
+"(%(value1)s) for item \"%(value2)s\". Please provide exactly one serial "
+"number per unit."
+msgstr "كمية الصنف %(value2)s وهي %(value0)s لا تطابق الأرقام %(value1)s؛ قدّم رقمًا لكل وحدة"
+
+#: user_settings/database_messages.py:73
+#, python-format
+msgid ""
+"Quantity (%(value0)s) does not match the number of serials (%(value1)s) for "
+"item \"%(value2)s\"."
+msgstr "كمية الصنف %(value2)s وهي %(value0)s لا تطابق عدد الأرقام %(value1)s"
+
+#: user_settings/database_messages.py:74
+#, python-format
+msgid ""
+"Quantity for item \"%(value0)s\" must be a whole number greater than zero."
+msgstr "يجب أن تكون كمية الصنف %(value0)s عددًا صحيحًا موجبًا"
+
+#: user_settings/database_messages.py:75
+#, python-format
+msgid ""
+"Quantity for item \"%(value0)s\" must equal the number of serial numbers "
+"being invoiced (%(value1)s)."
+msgstr "يجب أن تطابق كمية الصنف %(value0)s عدد الأرقام المفوترة %(value1)s"
+
+#: user_settings/database_messages.py:76
+#, python-format
+msgid "Receipt ID %(value0)s not found"
+msgstr "لم يتم العثور على معرّف قبض %(value0)s"
+
+#: user_settings/database_messages.py:77
+msgid "Retained Earnings account not found in ChartOfAccounts"
+msgstr "حساب الأرباح المحتجزة غير موجود"
+
+#: user_settings/database_messages.py:78
+#, python-format
+msgid ""
+"Return date %(value0)s is before serial \"%(value1)s\" was sold on "
+"%(value2)s."
+msgstr "تاريخ المرتجع %(value0)s يسبق بيع الرقم %(value1)s في %(value2)s"
+
+#: user_settings/database_messages.py:79
+msgid "Return date cannot be in the future."
+msgstr "لا يمكن أن يكون تاريخ مرتجع في المستقبل"
+
+#: user_settings/database_messages.py:81
+#, python-format
+msgid "SMTP port \"%(value0)s\" is not a whole number."
+msgstr "منفذ SMTP %(value0)s ليس عددًا صحيحًا"
+
+#: user_settings/database_messages.py:82
+#, python-format
+msgid "SMTP port must be between 1 and 65535; %(value0)s was given."
+msgstr "منفذ SMTP بين 1 و65535؛ أُدخل %(value0)s"
+
+#: user_settings/database_messages.py:83
+#, python-format
+msgid "SMTP server \"%(value0)s\" is not a valid host name."
+msgstr "اسم خادم SMTP %(value0)s غير صالح"
+
+#: user_settings/database_messages.py:85
+#, python-format
+msgid "Sale price for item \"%(value0)s\" must be a number greater than zero."
+msgstr "يجب أن يكون سعر بيع الصنف %(value0)s أكبر من صفر"
+
+#: user_settings/database_messages.py:86
+#, python-format
+msgid ""
+"Sale return %(value0)s belongs to Confirmed Draft Return #%(value1)s. Delete "
+"it from the Confirmed Draft Return screen."
+msgstr "المرتجع %(value0)s يتبع مرتجع المسودة المؤكدة #%(value1)s؛ احذفه من شاشته"
+
+#: user_settings/database_messages.py:87
+#, python-format
+msgid "Sale return %(value0)s not found"
+msgstr "لم يتم العثور على مرتجع مبيعات %(value0)s"
+
+#: user_settings/database_messages.py:89
+#, python-format
+msgid "Sending address \"%(value0)s\" is not a valid email address."
+msgstr "عنوان الإرسال %(value0)s: ليس عنوان بريد إلكتروني صالحًا"
+
+#: user_settings/database_messages.py:90
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" appears more than once in this conversion. Each serial "
+"can only be invoiced once."
+msgstr "تسلسل %(value0)s: مكرر في التحويل؛ لكل رقم فاتورة واحدة فقط"
+
+#: user_settings/database_messages.py:91
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" appears more than once in this draft. Each serial "
+"number can only be reserved once."
+msgstr "تسلسل %(value0)s: مكرر في المسودة؛ لا يُحجز الرقم إلا مرة واحدة"
+
+#: user_settings/database_messages.py:92
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" belongs to draft invoice #%(value1)s, not #%(value2)s."
+msgstr "تسلسل %(value0)s: يتبع المسودة #%(value1)s وليس #%(value2)s"
+
+#: user_settings/database_messages.py:93
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" does not belong to item \"%(value1)s\". Please check "
+"the serial number."
+msgstr "تسلسل %(value0)s: لا يتبع الصنف %(value1)s؛ تحقق من الرقم"
+
+#: user_settings/database_messages.py:94
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" does not exist in the system. Please check the serial "
+"number."
+msgstr "تسلسل %(value0)s: غير موجود بالنظام؛ تحقق من الرقم"
+
+#: user_settings/database_messages.py:95
+#, python-format
+msgid "Serial \"%(value0)s\" has already been invoiced from this draft."
+msgstr "تسلسل %(value0)s: صدرت فاتورته بالفعل من هذه المسودة"
+
+#: user_settings/database_messages.py:96
+#, python-format
+msgid "Serial \"%(value0)s\" is already reserved on another draft invoice."
+msgstr "تسلسل %(value0)s: محجوز بالفعل في مسودة أخرى"
+
+#: user_settings/database_messages.py:97
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not available in stock, so it cannot be reserved on "
+"a draft invoice. It may already be sold or returned to the vendor."
+msgstr "تسلسل %(value0)s: غير متاح بالمخزون ولا يمكن حجزه؛ ربما بيع أو أُعيد للمورد"
+
+#: user_settings/database_messages.py:98
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not currently reserved on draft invoice %(value1)s."
+msgstr "تسلسل %(value0)s: ليس محجوزًا حاليًا في المسودة #%(value1)s"
+
+#: user_settings/database_messages.py:99
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not on any draft invoice, so it cannot be "
+"converted. Sell it from the Sale screen instead."
+msgstr "تسلسل %(value0)s: ليس في أي مسودة، لذا لا يمكن تحويله. بِعه من شاشة المبيعات"
+
+#: user_settings/database_messages.py:100
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved for customer \"%(value1)s\" on draft "
+"invoice #%(value2)s. Release it from that draft before changing the purchase "
+"it was bought on."
+msgstr "تسلسل %(value0)s: محجوز للعميل %(value1)s في المسودة #%(value2)s. حرّره منها قبل تعديل شرائه الأصلي"
+
+#: user_settings/database_messages.py:101
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved for customer \"%(value1)s\" on draft "
+"invoice #%(value2)s. Release it from that draft first, or convert that draft "
+"instead."
+msgstr "تسلسل %(value0)s: محجوز للعميل %(value1)s في المسودة #%(value2)s. حرّره منها أولًا أو حوّل تلك المسودة"
+
+#: user_settings/database_messages.py:102
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Open that draft and "
+"use Release Serials to put the unit back into free stock."
+msgstr "تسلسل %(value0)s: محجوز في المسودة #%(value1)s لـ %(value2)s وليس مباعًا؛ استخدم تحرير الأرقام من شاشة المسودة"
+
+#: user_settings/database_messages.py:103
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on this draft under item \"%(value1)s\", "
+"not \"%(value2)s\"."
+msgstr "تسلسل %(value0)s: محجوز في هذه المسودة للصنف %(value1)s وليس %(value2)s"
+
+#: user_settings/database_messages.py:104
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was released from this draft and is no longer reserved "
+"for this customer."
+msgstr "تسلسل %(value0)s: حُرّر من هذه المسودة ولم يعد محجوزًا لهذا العميل"
+
+#: user_settings/database_messages.py:105
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on draft-based invoice #%(value1)s. Use the "
+"Confirmed Draft Return screen to return it."
+msgstr "تسلسل %(value0)s: بيع بفاتورة المسودة #%(value1)s؛ استخدم شاشة مرتجع المسودة المؤكدة"
+
+#: user_settings/database_messages.py:106
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on ordinary sale invoice #%(value1)s, not "
+"from a draft. Use the Sale Return screen to return it."
+msgstr "تسلسل %(value0)s: بيع بالفاتورة العادية #%(value1)s لا من مسودة؛ استخدم شاشة مرتجع المبيعات"
+
+#: user_settings/database_messages.py:107
+#, python-format
+msgid ""
+"Serial %(value0)s does not belong to vendor %(value1)s (return %(value2)s)"
+msgstr "الرقم %(value0)s لا يتبع المورد %(value1)s (المرتجع %(value2)s)"
+
+#: user_settings/database_messages.py:108
+#, python-format
+msgid "Serial %(value0)s is not currently in stock"
+msgstr "تسلسل %(value0)s: غير متاح حاليًا في المخزون"
+
+#: user_settings/database_messages.py:109
+#, python-format
+msgid "Serial %(value0)s is not currently sold (nothing to return)"
+msgstr "تسلسل %(value0)s: ليس مباعًا حاليًا؛ لا شيء لإرجاعه"
+
+#: user_settings/database_messages.py:110
+#, python-format
+msgid "Serial %(value0)s is not in stock or not found for this vendor"
+msgstr "تسلسل %(value0)s: غير موجود بالمخزون المتاح لهذا المورد"
+
+#: user_settings/database_messages.py:111
+#, python-format
+msgid "Serial %(value0)s not found for this vendor"
+msgstr "تسلسل %(value0)s: غير موجود لهذا المورد"
+
+#: user_settings/database_messages.py:112
+#, python-format
+msgid "Serial %(value0)s not found for this vendor or not currently in stock"
+msgstr "تسلسل %(value0)s: غير موجود بالمخزون المتاح لهذا المورد"
+
+#: user_settings/database_messages.py:113
+#, python-format
+msgid "Serial %(value0)s not found in PurchaseUnits"
+msgstr "تسلسل %(value0)s: غير موجود في وحدات الشراء"
+
+#: user_settings/database_messages.py:114
+#, python-format
+msgid "Serial %(value0)s not found in SoldUnits"
+msgstr "تسلسل %(value0)s: غير موجود في الوحدات المباعة"
+
+#: user_settings/database_messages.py:115
+#, python-format
+msgid ""
+"Serial %(value0)s not found in SoldUnits or is not currently in Sold status"
+msgstr "تسلسل %(value0)s: غير موجود في الوحدات المباعة أو ليس بحالة مباع حاليًا"
+
+#: user_settings/database_messages.py:116
+#, python-format
+msgid "Serial %(value0)s not found or already sold"
+msgstr "تسلسل %(value0)s: غير موجود أو مباع بالفعل"
+
+#: user_settings/database_messages.py:117
+#, python-format
+msgid "Serial %(value0)s was not sold to %(value1)s"
+msgstr "تسلسل %(value0)s: لم يُبع إلى %(value1)s"
+
+#: user_settings/database_messages.py:118
+#, python-format
+msgid "Serial %(value0)s was not sold to this customer"
+msgstr "تسلسل %(value0)s: لم يُبع لهذا العميل"
+
+#: user_settings/database_messages.py:119
+#, python-format
+msgid "Serial %(value0)s was purchased from a different vendor"
+msgstr "تسلسل %(value0)s: اشتُري من مورد آخر"
+
+#: user_settings/database_messages.py:120
+#, python-format
+msgid "Serial numbers are missing for item \"%(value0)s\"."
+msgstr "أرقام الصنف %(value0)s مفقودة"
+
+#: user_settings/database_messages.py:121
+msgid "That recipient no longer exists. Refresh the page and try again."
+msgstr "المستلم لم يعد موجودًا؛ حدّث الصفحة وحاول مجددًا"
+
+#: user_settings/database_messages.py:122
+msgid "The selected customer does not exist. Please choose a valid customer."
+msgstr "العميل المحدد غير موجود؛ اختر عميلًا صالحًا"
+
+#: user_settings/database_messages.py:123
+#, python-format
+msgid "The send hour must be between 0 and 23; %(value0)s was given."
+msgstr "ساعة الإرسال بين 0 و23؛ أُدخل %(value0)s"
+
+#: user_settings/database_messages.py:124
+#, python-format
+msgid "The send minute must be between 0 and 59; %(value0)s was given."
+msgstr "دقيقة الإرسال بين 0 و59؛ أُدخل %(value0)s"
+
+#: user_settings/database_messages.py:125
+msgid "The send time must be given as an hour and a minute."
+msgstr "حدد وقت الإرسال بالساعة والدقيقة"
+
+#: user_settings/database_messages.py:126
+msgid ""
+"This party is a reserved cash account and cannot hold a draft invoice. A "
+"draft always reserves goods for a named customer."
+msgstr "هذه جهة نقدية محجوزة ولا تحمل مسودة؛ المسودة تحجز لعميل محدد"
+
+#: user_settings/database_messages.py:127
+#, python-format
+msgid ""
+"Time zone \"%(value0)s\" is not recognised. Use a name like Asia/Karachi."
+msgstr "المنطقة %(value0)s غير معروفة؛ استخدم اسمًا مثل Asia/Karachi"
+
+#: user_settings/database_messages.py:128
+#, python-format
+msgid "To party %(value0)s not found"
+msgstr "لم يتم العثور على الجهة المستلمة %(value0)s"
+
+#: user_settings/database_messages.py:130
+#, python-format
+msgid "Vendor \"%(value0)s\" not found"
+msgstr "لم يتم العثور على المورد %(value0)s"
+
+#: user_settings/database_messages.py:131
+#, python-format
+msgid "Vendor \"%(value0)s\" not found in Parties table."
+msgstr "لم يتم العثور على المورد %(value0)s"
+
+#: user_settings/database_messages.py:132
+#, python-format
+msgid "Vendor \"%(value0)s\" not found."
+msgstr "لم يتم العثور على المورد %(value0)s"
+
+#: user_settings/database_messages.py:133
+#, python-format
+msgid "Vendor %(value0)s not found"
+msgstr "لم يتم العثور على المورد %(value0)s"
+
+#: user_settings/database_messages.py:134
+#, python-format
+msgid "activity_events is append-only: %(value0)s refused"
+msgstr "activity_events للإضافة فقط؛ رُفض %(value0)s"
+
+#: user_settings/database_messages.py:135
+msgid "amount must be greater than 0"
+msgstr "يجب أن يكون المبلغ أكبر من صفر"
+
+#: user_settings/database_messages.py:136
+msgid "direction must be withdrawal or injection"
+msgstr "يجب أن تكون direction إما withdrawal أو injection"
+
+#: user_settings/database_messages.py:137
+#, python-format
+msgid "get_cash_party_id: kind must be sale|purchase, got %(value0)s"
+msgstr "get_cash_party_id: يجب أن يكون النوع sale أو purchase؛ ورد %(value0)s"
+
+#: user_settings/database_messages.py:138
+msgid "month must be between 1 and 12"
+msgstr "يجب أن يكون الشهر بين 1 و12"
+
+#: user_settings/views.py:20
+msgid "Please select a supported language."
+msgstr "يرجى اختيار لغة مدعومة."

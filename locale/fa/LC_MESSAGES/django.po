@@ -1,0 +1,5594 @@
+# Financee interface translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Financee\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+
+#: accountsReports/views.py:13 accountsReports/views.py:54
+#: accountsReports/views.py:109 accountsReports/views.py:150
+#: accountsReports/views.py:176 accountsReports/views.py:215
+#: accountsReports/views.py:257 accountsReports/views.py:284
+#: accountsReports/views.py:314 accountsReports/views.py:340
+#: accountsReports/views.py:381 accountsReports/views.py:415
+#: accountsReports/views.py:451 accountsReports/views.py:488
+#: accountsReports/views.py:524 accountsReports/views.py:561
+#: accountsReports/views.py:588 accountsReports/views.py:728
+#: accountsReports/views.py:775 month_close/views.py:25
+#: opening_stock/views.py:27 owner_equity/views.py:16 sales_reports/views.py:68
+#: set_opening/views.py:16
+msgid "Access Denied!"
+msgstr "دسترسی مجاز نیست."
+
+#: accountsReports/views.py:27 accountsReports/views.py:68
+msgid "Missing required parameters."
+msgstr "پارامترهای لازم وارد نشده"
+
+#: accountsReports/views.py:33 accountsReports/views.py:74
+#: accountsReports/views.py:128 accountsReports/views.py:359
+#: accountsReports/views.py:742 accountsReports/views.py:791
+#: contra/views.py:241
+msgid "Invalid date format. Use YYYY-MM-DD."
+msgstr "تاریخ نامعتبر است؛ از YYYY-MM-DD استفاده کنید"
+
+#: accountsReports/views.py:44 accountsReports/views.py:100
+#: accountsReports/views.py:139 accountsReports/views.py:167
+#: accountsReports/views.py:205 accountsReports/views.py:244
+#: accountsReports/views.py:274 accountsReports/views.py:303
+#: accountsReports/views.py:331 accountsReports/views.py:372
+#: accountsReports/views.py:406 accountsReports/views.py:578
+#: accountsReports/views.py:605 accountsReports/views.py:755
+#: accountsReports/views.py:807
+#, python-format
+msgid "Database error: %(value0)s"
+msgstr "خطای پایگاه داده: %(value0)s"
+
+#: accountsReports/views.py:46 accountsReports/views.py:102
+#: accountsReports/views.py:141 accountsReports/views.py:169
+#: accountsReports/views.py:208 accountsReports/views.py:247
+#: accountsReports/views.py:276 accountsReports/views.py:305
+#: accountsReports/views.py:333 accountsReports/views.py:374
+#: accountsReports/views.py:408 accountsReports/views.py:580
+#: accountsReports/views.py:607 accountsReports/views.py:757
+#: accountsReports/views.py:809
+#, python-format
+msgid "Unexpected error: %(value0)s"
+msgstr "خطای غیرمنتظره: %(value0)s"
+
+#: accountsReports/views.py:48 accountsReports/views.py:104
+#: accountsReports/views.py:143 accountsReports/views.py:171
+#: accountsReports/views.py:210 accountsReports/views.py:249
+#: accountsReports/views.py:278 accountsReports/views.py:307
+#: accountsReports/views.py:335 accountsReports/views.py:376
+#: accountsReports/views.py:410 accountsReports/views.py:446
+#: accountsReports/views.py:482 accountsReports/views.py:519
+#: accountsReports/views.py:555 accountsReports/views.py:582
+#: accountsReports/views.py:609 accountsReports/views.py:759
+#: accountsReports/views.py:811
+msgid "Method not allowed"
+msgstr "روش مجاز نیست"
+
+#: accountsReports/views.py:122
+msgid "Missing required date parameters."
+msgstr "پارامترهای تاریخ لازم وارد نشده"
+
+#: accountsReports/views.py:393
+msgid "Item name is required"
+msgstr "نام کالا لازم است"
+
+#: accountsReports/views.py:427 accountsReports/views.py:463
+#: accountsReports/views.py:500 accountsReports/views.py:536
+msgid "Serial is required"
+msgstr "سریال الزامی است"
+
+#: accountsReports/views.py:750 accountsReports/views.py:802
+msgid "No data found."
+msgstr "داده‌ها یافت نشد"
+
+#: activity/access.py:24
+msgid "Sign in again."
+msgstr "دوباره وارد شوید"
+
+#: activity/access.py:25
+msgid "Team activity is unavailable for this account."
+msgstr "فعالیت تیم برای این حساب در دسترس نیست"
+
+#: activity/access.py:30 spotlight/views.py:39
+msgid "Your session changed. Reload this page."
+msgstr "نشست تغییر کرده؛ صفحه را دوباره بارگیری کنید"
+
+#: activity/views.py:90
+msgid "Your session has ended. Sign in again."
+msgstr "نشست پایان یافته؛ دوباره وارد شوید"
+
+#: activity/views.py:92
+msgid "You do not have permission to view team activity."
+msgstr "اجازهٔ مشاهده فعالیت تیم را ندارید"
+
+#: activity/views.py:110
+msgid "You do not have permission to view Team Activity!"
+msgstr "اجازهٔ مشاهده فعالیت تیم را ندارید"
+
+#: activity/views.py:142 activity/views.py:192
+msgid "Pick a user."
+msgstr "کاربر را انتخاب کنید"
+
+#: activity/views.py:149 activity/views.py:151
+msgid "Pick a year."
+msgstr "سال را انتخاب کنید"
+
+#: activity/views.py:196
+msgid "Pick a day."
+msgstr "روز را انتخاب کنید"
+
+#: activity/views.py:279
+msgid "Pick 7, 30 or 90 days."
+msgstr "7، 30 یا 90 روز انتخاب کنید"
+
+#: attachments/utils.py:87
+msgid "Unsupported document type."
+msgstr "نوع سند پشتیبانی نمی‌شود"
+
+#: attachments/utils.py:113
+msgid "Image attachment must be JPG, PNG, WEBP, or GIF."
+msgstr "تصویر باید JPG، PNG، WEBP یا GIF باشد"
+
+#: attachments/utils.py:115
+msgid "Image attachment must be 10 MB or smaller."
+msgstr "پیوست تصویر باید حداکثر 10 MB باشد"
+
+#: attachments/utils.py:118
+msgid "PDF attachment must be a PDF file."
+msgstr "پیوست PDF باید فایل PDF باشد"
+
+#: attachments/utils.py:120
+msgid "PDF attachment must be 20 MB or smaller."
+msgstr "PDF باید حداکثر 20 MB باشد"
+
+#: attachments/utils.py:122
+msgid "Unsupported attachment type."
+msgstr "نوع پیوست پشتیبانی نمی‌شود"
+
+#: attachments/utils.py:135
+msgid "Document attachments are not enabled for your company."
+msgstr "پیوست‌ها برای شرکت شما فعال نیستند"
+
+#: attachments/utils.py:137
+msgid "Only one image attachment is allowed."
+msgstr "فقط یک پیوست تصویر مجاز است"
+
+#: attachments/utils.py:139
+msgid "Only one PDF attachment is allowed."
+msgstr "فقط یک پیوست PDF مجاز است"
+
+#: attachments/utils.py:231
+msgid "Cannot attach files to a missing document."
+msgstr "به سند ناموجود نمی‌توان فایل پیوست کرد"
+
+#: attachments/views.py:38 attachments/views.py:64 financee/security.py:61
+#: opening_stock/views.py:106 opening_stock/views.py:187
+msgid "Access denied."
+msgstr "دسترسی مجاز نیست."
+
+#: attachments/views.py:40
+msgid "Document not found."
+msgstr "سند یافت نشد"
+
+#: authentication/views.py:22
+msgid "Please enter both username and password."
+msgstr "نام کاربری و گذرواژه را وارد کنید"
+
+#: authentication/views.py:34
+#, python-format
+msgid "Welcome back, %(value0)s!"
+msgstr "خوش آمدید: %(value0)s"
+
+#: authentication/views.py:40
+msgid "Invalid username or password."
+msgstr "نام کاربری یا گذرواژه نادرست است"
+
+#: authentication/views.py:43
+msgid "Login failed. Please try again."
+msgstr "ورود ناموفق؛ دوباره تلاش کنید"
+
+#: authentication/views.py:54
+msgid "Logout failed. Please try again."
+msgstr "خروج ناموفق؛ دوباره تلاش کنید"
+
+#: contra/views.py:18
+msgid "You do not have permission to view contra entries."
+msgstr "اجازهٔ مشاهده اسناد انتقال داخلی را ندارید"
+
+#: contra/views.py:47
+msgid "Please choose both a From and a To party."
+msgstr "طرف حساب مبدأ و مقصد را انتخاب کنید"
+
+#: contra/views.py:51
+msgid "From and To party cannot be the same."
+msgstr "طرف حساب مبدأ و مقصد نمی‌تواند یکسان باشد"
+
+#: contra/views.py:57 payments/views.py:701 receipts/views.py:703
+msgid "Amount must be greater than Zero."
+msgstr "مبلغ باید بزرگ‌تر از صفر باشد"
+
+#: contra/views.py:60 payments/views.py:705 receipts/views.py:707
+msgid "Invalid amount. Please enter a valid number."
+msgstr "مبلغ نامعتبر است؛ عدد معتبر بزرگ‌تر از صفر وارد کنید"
+
+#: contra/views.py:66
+msgid "Date cannot be in the future."
+msgstr "تاریخ نمی‌تواند در آینده باشد"
+
+#: contra/views.py:70
+msgid "Invalid date. Please use YYYY-MM-DD format."
+msgstr "تاریخ نامعتبر است؛ از YYYY-MM-DD استفاده کنید"
+
+#: contra/views.py:81 contra/views.py:84
+#, python-format
+msgid "No such party exists with name '%(value0)s'!"
+msgstr "طرف حسابی با نام %(value0)s وجود ندارد"
+
+#: contra/views.py:97
+msgid "You do not have permission to make or update contra entries."
+msgstr "مجوز ایجاد یا تغییر انتقال را ندارید"
+
+#: contra/views.py:102
+msgid "You do not have permission to create contra entries."
+msgstr "اجازهٔ ایجاد اسناد انتقال داخلی را ندارید"
+
+#: contra/views.py:109
+#, python-format
+msgid "Transfer recorded: %(value0)s from %(value1)s to %(value2)s."
+msgstr "انتقال ثبت شد: %(value0)s از %(value1)s به %(value2)s"
+
+#: contra/views.py:115 contra/views.py:129
+#, python-format
+msgid "An unexpected error occurred. %(value0)s"
+msgstr "خطای غیرمنتظره: %(value0)s"
+
+#: contra/views.py:118
+msgid "You do not have permission to update contra entries."
+msgstr "اجازهٔ به‌روزرسانی اسناد انتقال داخلی را ندارید"
+
+#: contra/views.py:123
+#, python-format
+msgid "Transfer updated: %(value0)s from %(value1)s to %(value2)s."
+msgstr "انتقال ویرایش شد: %(value0)s از %(value1)s به %(value2)s"
+
+#: contra/views.py:133 contra/views.py:138
+msgid "Navigate to a contra entry first to delete it."
+msgstr "ابتدا سند انتقال داخلی را انتخاب کنید"
+
+#: contra/views.py:142 contra/views.py:145
+msgid "You do not have permission to delete contra entries."
+msgstr "اجازهٔ حذف اسناد انتقال داخلی را ندارید"
+
+#: contra/views.py:151
+msgid "Contra entry deleted successfully."
+msgstr "سند انتقال داخلی حذف شد موفق بود"
+
+#: contra/views.py:155
+msgid "Unable to delete this contra entry! Try again."
+msgstr "حذف ناموفق بود: سند انتقال داخلی؛ دوباره تلاش کنید"
+
+#: contra/views.py:172
+msgid "No contra entries found."
+msgstr "اسناد انتقال داخلی یافت نشد"
+
+#: contra/views.py:177
+msgid "Invalid last contra data"
+msgstr "داده‌های آخرین سند انتقال داخلی نامعتبر است"
+
+#: contra/views.py:181 contra/views.py:190 contra/views.py:199
+#: payments/views.py:848 payments/views.py:865 payments/views.py:880
+#: receipts/views.py:850 receipts/views.py:867 receipts/views.py:882
+msgid "Invalid current_id."
+msgstr "current_id نامعتبر است"
+
+#: contra/views.py:185
+msgid "No previous contra found."
+msgstr "سند انتقال داخلی قبلی یافت نشد"
+
+#: contra/views.py:194
+msgid "No next contra found."
+msgstr "سند انتقال داخلی بعدی یافت نشد"
+
+#: contra/views.py:203
+msgid "No contra found."
+msgstr "سند انتقال داخلی یافت نشد"
+
+#: contra/views.py:205 contra/views.py:269 payments/views.py:892
+#: payments/views.py:1021 receipts/views.py:894 receipts/views.py:1024
+msgid "Database error."
+msgstr "خطای پایگاه داده"
+
+#: contra/views.py:211
+msgid "Invalid contra data format."
+msgstr "قالب داده‌های سند انتقال داخلی نامعتبر است"
+
+#: contra/views.py:234 payments/views.py:942 receipts/views.py:944
+msgid "Missing date range"
+msgstr "بازهٔ تاریخ وارد نشده"
+
+#: contra/views.py:239
+msgid "Dates can't be in the future"
+msgstr "تاریخ نمی‌تواند در آینده باشد"
+
+#: contra/views.py:259 parties/views.py:532 parties/views.py:672
+#: parties/views.py:714 payments/views.py:1004 purchase/views.py:714
+#: receipts/views.py:1007 sale/views.py:98
+msgid "Party name is required."
+msgstr "نام طرف حساب لازم است"
+
+#: draft/views.py:43 draft/views.py:135
+msgid "Draft invoices are currently switched off."
+msgstr "پیش‌نویس فاکتورها اکنون غیرفعال‌اند"
+
+#: draft/views.py:111
+#, python-format
+msgid "%(value0)s must be a whole number."
+msgstr "%(value0)s باید عدد صحیح باشد"
+
+#: draft/views.py:113
+#, python-format
+msgid "%(value0)s must be greater than zero."
+msgstr "%(value0)s باید بزرگ‌تر از صفر باشد"
+
+#: draft/views.py:151
+msgid "You do not have permission to view Draft Invoices!"
+msgstr "اجازهٔ مشاهده پیش‌نویس فاکتورها را ندارید"
+
+#: draft/views.py:162
+msgid "You do not have permission to confirm Draft Invoices!"
+msgstr "اجازهٔ تأیید پیش‌نویس فاکتورها را ندارید"
+
+#: draft/views.py:170
+msgid "You do not have permission to view Confirmed Draft Returns!"
+msgstr "اجازهٔ مشاهده برگشت‌های پیش‌نویس تأییدشده را ندارید"
+
+#: draft/views.py:178
+msgid "You do not have permission to open the Pending Drafts Report!"
+msgstr "مجوز مشاهدهٔ گزارش پیش‌نویس‌های در انتظار را ندارید"
+
+#: draft/views.py:215 draft/views.py:581
+msgid "Please select a customer."
+msgstr "مشتری را انتخاب کنید"
+
+#: draft/views.py:217 user_settings/database_messages.py:37
+msgid "Draft date is required."
+msgstr "تاریخ پیش‌نویس لازم است"
+
+#: draft/views.py:219
+msgid "At least one item is required."
+msgstr "حداقل یک کالا لازم است"
+
+#: draft/views.py:229 purchase/views.py:875 purchase/views.py:984
+#: sale/views.py:267 sale/views.py:368
+#, python-format
+msgid "Party '%(value0)s' not found in Parties."
+msgstr "طرف حساب %(value0)s یافت نشد"
+
+#: draft/views.py:252
+#, python-format
+msgid "Draft invoice #%(value0)s saved."
+msgstr "پیش‌نویس فاکتور #%(value0)s ذخیره شد"
+
+#: draft/views.py:253
+#, python-format
+msgid "Draft invoice #%(value0)s updated."
+msgstr "پیش‌نویس فاکتور #%(value0)s به‌روز شد"
+
+#: draft/views.py:258
+msgid "Failed to save the draft invoice, try again!"
+msgstr "ذخیره ناموفق بود: پیش‌نویس فاکتور؛ دوباره تلاش کنید"
+
+#: draft/views.py:286
+msgid "Draft invoice deleted."
+msgstr "پیش‌نویس فاکتور حذف شد"
+
+#: draft/views.py:290
+msgid "Failed to delete the draft invoice, try again!"
+msgstr "حذف ناموفق بود: پیش‌نویس فاکتور؛ دوباره تلاش کنید"
+
+#: draft/views.py:309
+msgid "Select at least one serial number to release."
+msgstr "برای آزادسازی حداقل یک سریال انتخاب کنید"
+
+#: draft/views.py:317
+#, python-format
+msgid "%(value0)s serial(s) released."
+msgstr "%(value0)s سریال آزاد شد"
+
+#: draft/views.py:321
+msgid "Failed to release the serial numbers, try again!"
+msgstr "آزادسازی ناموفق بود: شماره‌های سریال؛ دوباره تلاش کنید"
+
+#: draft/views.py:340
+#, python-format
+msgid "Draft cancelled; %(value0)s serial(s) released."
+msgstr "پیش‌نویس لغو شد؛ %(value0)s سریال آزاد شد"
+
+#: draft/views.py:344
+msgid "Failed to cancel the draft invoice, try again!"
+msgstr "لغو ناموفق بود: پیش‌نویس فاکتور؛ دوباره تلاش کنید"
+
+#: draft/views.py:375 user_settings/database_messages.py:88
+msgid "Select at least one serial number to convert into a sale invoice."
+msgstr "برای تبدیل به فاکتور فروش حداقل یک سریال انتخاب کنید"
+
+#: draft/views.py:377 user_settings/database_messages.py:84
+msgid "Sale date is required."
+msgstr "تاریخ فروش لازم است"
+
+#: draft/views.py:386
+#, python-format
+msgid "Sale invoice %(value0)s created from this draft."
+msgstr "فاکتور فروش %(value0)s از این پیش‌نویس ایجاد شد"
+
+#: draft/views.py:390
+msgid "Failed to convert the draft invoice, try again!"
+msgstr "تبدیل ناموفق بود: پیش‌نویس فاکتور؛ دوباره تلاش کنید"
+
+#: draft/views.py:414 draft/views.py:655
+msgid "Unknown navigation direction."
+msgstr "جهت پیمایش نامشخص"
+
+#: draft/views.py:436
+msgid "Failed to load the draft invoice, try again!"
+msgstr "بارگیری ناموفق بود: پیش‌نویس فاکتور؛ دوباره تلاش کنید"
+
+#: draft/views.py:458
+msgid "Failed to load draft invoices, try again!"
+msgstr "بارگیری ناموفق بود: پیش‌نویس فاکتورها؛ دوباره تلاش کنید"
+
+#: draft/views.py:474 draft/views.py:720 sale/views.py:593 sale/views.py:597
+msgid "Serial number is required."
+msgstr "شمارهٔ سریال لازم است"
+
+#: draft/views.py:484 draft/views.py:733 sale/views.py:613
+#, python-format
+msgid "Serial '%(value0)s' not found."
+msgstr "سریال %(value0)s یافت نشد"
+
+#: draft/views.py:493
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is already reserved for \"%(value1)s\" on draft "
+"invoice #%(value2)s."
+msgstr "سریال %(value0)s: قبلاً برای %(value1)s در پیش‌نویس #%(value2)s رزرو شده"
+
+#: draft/views.py:498
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not available in stock, so it cannot be reserved. "
+"It may already be sold or returned to the vendor."
+msgstr "سریال %(value0)s: در انبار موجود و قابل رزرو نیست؛ شاید فروخته یا به تأمین‌کننده برگشت شده"
+
+#: draft/views.py:510 draft/views.py:763 sale/views.py:610
+#, python-format
+msgid "Invalid serial number '%(value0)s'."
+msgstr "شمارهٔ سریال: %(value0)s نامعتبر است"
+
+#: draft/views.py:537
+msgid "Failed to build the pending drafts report."
+msgstr "ایجاد ناموفق بود: گزارش پیش‌نویس‌های در انتظار"
+
+#: draft/views.py:576 user_settings/database_messages.py:19
+msgid "At least one serial number is required."
+msgstr "حداقل یک شمارهٔ سریال لازم است"
+
+#: draft/views.py:579 user_settings/database_messages.py:80
+msgid "Return date is required."
+msgstr "تاریخ برگشت لازم است"
+
+#: draft/views.py:606
+#, python-format
+#| msgid "Confirmed Draft Return"
+msgid "Confirmed draft return #%(value0)s saved."
+msgstr "برگشت پیش‌نویس تأییدشده #%(value0)s ذخیره شد"
+
+#: draft/views.py:607
+#, python-format
+#| msgid "Confirmed Draft Return"
+msgid "Confirmed draft return #%(value0)s updated."
+msgstr "برگشت پیش‌نویس تأییدشده #%(value0)s به‌روز شد"
+
+#: draft/views.py:612
+msgid "Failed to save the confirmed draft return, try again!"
+msgstr "ذخیره ناموفق بود: برگشت پیش‌نویس تأییدشده؛ دوباره تلاش کنید"
+
+#: draft/views.py:632
+msgid "Confirmed draft return deleted."
+msgstr "برگشت پیش‌نویس تأییدشده حذف شد"
+
+#: draft/views.py:636
+msgid "Failed to delete the confirmed draft return, try again!"
+msgstr "حذف ناموفق بود: برگشت پیش‌نویس تأییدشده؛ دوباره تلاش کنید"
+
+#: draft/views.py:678
+msgid "Failed to load the confirmed draft return, try again!"
+msgstr "بارگیری ناموفق بود: برگشت پیش‌نویس تأییدشده؛ دوباره تلاش کنید"
+
+#: draft/views.py:700
+msgid "Failed to load confirmed draft returns, try again!"
+msgstr "بارگیری ناموفق بود: برگشت‌های پیش‌نویس تأییدشده؛ دوباره تلاش کنید"
+
+#: draft/views.py:740
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Use Release Serials "
+"on the Draft Invoices screen instead."
+msgstr "سریال %(value0)s: در پیش‌نویس #%(value1)s برای %(value2)s رزرو است و فروخته نشده؛ از آزادسازی سریال در صفحهٔ پیش‌نویس استفاده کنید"
+
+#: draft/views.py:745
+#, python-format
+msgid "Serial \"%(value0)s\" is not currently sold, so it cannot be returned."
+msgstr "سریال %(value0)s: اکنون فروخته‌شده نیست و قابل برگشت نیست"
+
+#: draft/views.py:750
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on an ordinary sale invoice, not from a "
+"draft. Use the Sale Return screen to return it."
+msgstr "سریال %(value0)s: با فاکتور عادی فروخته شده، نه پیش‌نویس؛ از صفحهٔ برگشت فروش استفاده کنید"
+
+#: financee/security.py:68
+msgid "No active company is assigned to this user."
+msgstr "شرکت فعالی به این کاربر اختصاص ندارد"
+
+#: financee/security.py:77
+msgid ""
+"Your company's subscription payment is overdue and access has been "
+"temporarily suspended. Access will resume as soon as the payment is "
+"received. Please contact your service provider."
+msgstr "پرداخت اشتراک شرکت عقب افتاده و دسترسی موقتاً تعلیق شده است؛ با دریافت پرداخت بازمی‌گردد. با ارائه‌دهنده تماس بگیرید"
+
+#: financee/security.py:98
+msgid "This feature is not enabled for your company."
+msgstr "این قابلیت برای شرکت شما فعال نیست"
+
+#: financee/security.py:185 financee/security.py:213
+msgid "Too many requests. Try again shortly."
+msgstr "درخواست‌ها زیادند؛ کمی بعد دوباره تلاش کنید"
+
+#: items/views.py:500 items/views.py:550
+msgid "You do not have permission to Add New Items!"
+msgstr "اجازهٔ ایجاد کالاها جدید را ندارید"
+
+#: items/views.py:513 items/views.py:628 items/views.py:672
+msgid "Item name is required."
+msgstr "نام کالا لازم است"
+
+#: items/views.py:523
+#, python-format
+msgid "Item with the name '%(value0)s' already exists!"
+msgstr "کالا %(value0)s: از قبل وجود دارد"
+
+#: items/views.py:543 items/views.py:711
+msgid "You do not have permission to create items."
+msgstr "اجازهٔ ایجاد کالاها را ندارید"
+
+#: items/views.py:556
+#, python-format
+msgid "Item '%(value0)s' added successfully!"
+msgstr "کالا %(value0)s: افزوده شد موفق بود"
+
+#: items/views.py:561 items/views.py:717
+#, python-format
+msgid "Item '%(value0)s' already exists!"
+msgstr "کالا %(value0)s: از قبل وجود دارد"
+
+#: items/views.py:610
+msgid "No item selected to update. Please search and select an item first."
+msgstr "برای ویرایش ابتدا کالا را جستجو و انتخاب کنید"
+
+#: items/views.py:616 items/views.py:698
+msgid "You do not have permission to update items."
+msgstr "اجازهٔ به‌روزرسانی کالاها را ندارید"
+
+#: items/views.py:622
+msgid "You do not have permission to Update Items!"
+msgstr "اجازهٔ به‌روزرسانی کالاها را ندارید"
+
+#: items/views.py:647
+#, python-format
+msgid "Item '%(value0)s' updated successfully!"
+msgstr "کالا %(value0)s: با موفقیت به‌روز شد"
+
+#: items/views.py:652 parties/views.py:694
+#, python-format
+msgid "An unexpected error occurred! %(value0)s"
+msgstr "خطای غیرمنتظره: %(value0)s"
+
+#: items/views.py:701
+#, python-format
+msgid "Item '%(value0)s' Updated successfully!"
+msgstr "کالا %(value0)s: با موفقیت به‌روز شد"
+
+#: items/views.py:704 parties/views.py:748
+#, python-format
+msgid "An Unexpected Error Occured! %(value0)s"
+msgstr "خطای غیرمنتظره: %(value0)s"
+
+#: items/views.py:714
+#, python-format
+msgid "Item '%(value0)s' Added successfully!"
+msgstr "کالا %(value0)s: افزوده شد موفق بود"
+
+#: items/views.py:743 items/views.py:756
+msgid "You do not have permission to view Items!"
+msgstr "اجازهٔ مشاهده کالاها را ندارید"
+
+#: month_close/views.py:45
+msgid "year and month are required"
+msgstr "سال و ماه معتبر لازم‌اند"
+
+#: month_close/views.py:55 month_close/views.py:76 opening_stock/views.py:47
+#: opening_stock/views.py:123 opening_stock/views.py:198
+#: owner_equity/views.py:53 owner_equity/views.py:102 set_opening/views.py:43
+msgid "POST required"
+msgstr "درخواست POST لازم است"
+
+#: month_close/views.py:57
+msgid "You do not have permission to close periods."
+msgstr "مجوز بستن دوره را ندارید"
+
+#: month_close/views.py:63 month_close/views.py:84
+msgid "Valid 'year' and 'month' are required."
+msgstr "سال و ماه معتبر لازم‌اند"
+
+#: month_close/views.py:78 opening_stock/views.py:156 owner_equity/views.py:104
+#: purchase/views.py:1279
+msgid "Permission denied."
+msgstr "دسترسی مجاز نیست"
+
+#: opening_stock/views.py:49
+msgid "You do not have permission to add opening stock."
+msgstr "اجازهٔ ایجاد موجودی اول دوره را ندارید"
+
+#: opening_stock/views.py:54
+msgid "Invalid request data."
+msgstr "داده‌های درخواست نامعتبر است"
+
+#: opening_stock/views.py:59
+msgid "Add at least one item with serials."
+msgstr "حداقل یک کالا با سریال اضافه کنید"
+
+#: opening_stock/views.py:77
+msgid "Opening-stock data is invalid."
+msgstr "داده‌های موجودی اول دوره نامعتبر است"
+
+#: opening_stock/views.py:110 opening_stock/views.py:129
+msgid "Invalid id."
+msgstr "شناسه نامعتبر است"
+
+#: opening_stock/views.py:115
+msgid "Opening stock entry not found."
+msgstr "ثبت موجودی اول دوره یافت نشد"
+
+#: opening_stock/views.py:125
+msgid "You do not have permission to delete opening stock."
+msgstr "اجازهٔ حذف موجودی اول دوره را ندارید"
+
+#: opening_stock/views.py:139
+msgid "Opening stock cannot be reversed after its quantity has been consumed."
+msgstr "پس از مصرف مقدار موجودی اول دوره، قابل برگشت نیست"
+
+#: opening_stock/views.py:158 purchase/views.py:1282 sale/views.py:707
+msgid "POST required."
+msgstr "درخواست POST لازم است"
+
+#: opening_stock/views.py:162 purchase/views.py:1287 sale/views.py:713
+msgid "Invalid JSON."
+msgstr "JSON درخواست نامعتبر است"
+
+#: opening_stock/views.py:165 purchase/views.py:1293
+msgid "'serials' must be a list."
+msgstr "serials باید فهرست باشد"
+
+#: opening_stock/views.py:200
+msgid "You do not have permission to reclassify."
+msgstr "اجازهٔ طبقه‌بندی مجدد  را ندارید"
+
+#: owner_equity/views.py:56
+msgid "You do not have permission to manage owner equity."
+msgstr "اجازهٔ مدیریت حقوق مالکانه را ندارید"
+
+#: owner_equity/views.py:67
+msgid "direction must be withdrawal or injection."
+msgstr "direction باید withdrawal یا injection باشد"
+
+#: owner_equity/views.py:72 set_opening/views.py:59
+msgid "A valid 'amount' is required."
+msgstr "مقدار معتبر amount لازم است"
+
+#: owner_equity/views.py:74
+msgid "Amount must be greater than 0."
+msgstr "مبلغ باید بزرگ‌تر از صفر باشد"
+
+#: owner_equity/views.py:110
+msgid "A valid 'txn_id' is required."
+msgstr "شناسهٔ معتبر txn_id لازم است"
+
+#: parties/views.py:519 parties/views.py:569
+msgid "You do not have permission to Add New Parties!"
+msgstr "اجازهٔ ایجاد طرف‌های حساب جدید را ندارید"
+
+#: parties/views.py:542
+#, python-format
+msgid "Party with the name '%(value0)s' already exists!"
+msgstr "طرف حساب %(value0)s: از قبل وجود دارد"
+
+#: parties/views.py:562 parties/views.py:754
+msgid "You do not have permission to Add Parties."
+msgstr "اجازهٔ ایجاد طرف‌های حساب را ندارید"
+
+#: parties/views.py:575 parties/views.py:759
+#, python-format
+msgid "Party '%(value0)s' created successfully!"
+msgstr "طرف حساب %(value0)s: ایجاد شد موفق بود"
+
+#: parties/views.py:580 parties/views.py:762
+#, python-format
+msgid "Party '%(value0)s' already exists!"
+msgstr "طرف حساب %(value0)s: از قبل وجود دارد"
+
+#: parties/views.py:654
+msgid "No party selected to update. Please search and select a party first."
+msgstr "برای ویرایش ابتدا طرف حساب را جستجو و انتخاب کنید"
+
+#: parties/views.py:660 parties/views.py:737
+msgid "You do not have permission to Update Parties."
+msgstr "اجازهٔ به‌روزرسانی طرف‌های حساب را ندارید"
+
+#: parties/views.py:666 parties/views.py:740
+msgid "You do not have permission to Update Parties!"
+msgstr "اجازهٔ به‌روزرسانی طرف‌های حساب را ندارید"
+
+#: parties/views.py:689
+#, python-format
+msgid "Party '%(value0)s' updated successfully!"
+msgstr "طرف حساب %(value0)s: با موفقیت به‌روز شد"
+
+#: parties/views.py:745
+#, python-format
+msgid "Updated '%(value0)s' Sucessfully!"
+msgstr "%(value0)s با موفقیت به‌روز شد"
+
+#: parties/views.py:771 parties/views.py:783
+msgid "You do not have permission to view Parties!"
+msgstr "اجازهٔ مشاهده طرف‌های حساب را ندارید"
+
+#: payments/views.py:666
+msgid "You do not have permission to view payments."
+msgstr "اجازهٔ مشاهده پرداخت‌ها را ندارید"
+
+#: payments/views.py:694 receipts/views.py:696
+msgid "Please Enter a party Name!"
+msgstr "نام طرف حساب را وارد کنید"
+
+#: payments/views.py:715
+msgid "Payment date cannot be in the future."
+msgstr "تاریخ پرداخت نمی‌تواند در آینده باشد"
+
+#: payments/views.py:722 payments/views.py:959 purchase/views.py:751
+#: purchase/views.py:1224 purchaseReturn/views.py:792
+#: purchaseReturn/views.py:1100 receipts/views.py:724 receipts/views.py:961
+#: sale/views.py:135 sale/views.py:824 saleReturn/views.py:787
+#: saleReturn/views.py:1104
+msgid "Invalid date. Please enter a valid date in YYYY-MM-DD format."
+msgstr "تاریخ نامعتبر است؛ از YYYY-MM-DD استفاده کنید"
+
+#: payments/views.py:745 payments/views.py:768
+msgid "You do not have permission to Make or Update payments."
+msgstr "مجوز ایجاد یا تغییر پرداخت را ندارید"
+
+#: payments/views.py:750
+msgid "You do not have permission to Create payments."
+msgstr "اجازهٔ ایجاد پرداخت‌ها را ندارید"
+
+#: payments/views.py:757
+#, python-format
+msgid "Transaction completed: %(value0)s paid to %(value1)s."
+msgstr "انجام شد: %(value0)s به %(value1)s پرداخت شد"
+
+#: payments/views.py:763 payments/views.py:784 receipts/views.py:765
+#: receipts/views.py:786
+#, python-format
+msgid "An Unexpected Error occured Please Try Again! %(value0)s"
+msgstr "خطای غیرمنتظره؛ دوباره تلاش کنید: %(value0)s"
+
+#: payments/views.py:773
+msgid "You do not have permission to Update payments."
+msgstr "اجازهٔ به‌روزرسانی پرداخت‌ها را ندارید"
+
+#: payments/views.py:778
+#, python-format
+msgid "Transaction Updated: %(value0)s paid to %(value1)s."
+msgstr "ویرایش: %(value0)s به %(value1)s پرداخت شد"
+
+#: payments/views.py:786 receipts/views.py:788
+#, python-format
+msgid "No such Party exists with name '%(value0)s'!"
+msgstr "طرف حسابی با نام %(value0)s وجود ندارد"
+
+#: payments/views.py:792 payments/views.py:798
+msgid "Navigate to Payment first which you want to delete"
+msgstr "ابتدا پرداخت را انتخاب کنید"
+
+#: payments/views.py:804 payments/views.py:809
+msgid "You do not have permission to Delete payments."
+msgstr "اجازهٔ حذف پرداخت‌ها را ندارید"
+
+#: payments/views.py:815
+msgid "Payment delete Sucessfully."
+msgstr "پرداخت حذف شد"
+
+#: payments/views.py:819
+msgid "Unable to delete this Payment! Try Again.."
+msgstr "حذف ناموفق بود: پرداخت؛ دوباره تلاش کنید"
+
+#: payments/views.py:837
+msgid "No payments found."
+msgstr "پرداخت‌ها یافت نشد"
+
+#: payments/views.py:843
+msgid "Invalid last payment data"
+msgstr "داده‌های آخرین پرداخت نامعتبر است"
+
+#: payments/views.py:857
+msgid "No previous payment found."
+msgstr "پرداخت قبلی یافت نشد"
+
+#: payments/views.py:873
+msgid "No next payment found."
+msgstr "پرداخت بعدی یافت نشد"
+
+#: payments/views.py:888
+msgid "No payment found."
+msgstr "پرداخت یافت نشد"
+
+#: payments/views.py:898
+msgid "Invalid payment data format."
+msgstr "قالب داده‌های پرداخت نامعتبر است"
+
+#: payments/views.py:910
+msgid "No payment data found."
+msgstr "داده‌های پرداخت یافت نشد"
+
+#: payments/views.py:918 payments/views.py:980
+msgid "Failed to parse payment data."
+msgstr "داده‌های تجزیه ناموفق بود: پرداخت"
+
+#: payments/views.py:926 receipts/views.py:928
+msgid "Database error occurred."
+msgstr "خطای پایگاه داده"
+
+#: payments/views.py:931 receipts/views.py:933 tenancy/middleware.py:156
+#: tenancy/middleware.py:173
+msgid "An unexpected error occurred."
+msgstr "خطای غیرمنتظره‌ای رخ داد."
+
+#: payments/views.py:952 purchase/views.py:1217 purchaseReturn/views.py:1093
+#: receipts/views.py:954 sale/views.py:817 saleReturn/views.py:1097
+msgid "Dates can't be in Future"
+msgstr "تاریخ نمی‌تواند در آینده باشد"
+
+#: purchase/views.py:690
+msgid "You do not have permission to View Purchase Invoices."
+msgstr "اجازهٔ مشاهده فاکتورهای خرید را ندارید"
+
+#: purchase/views.py:701 purchaseReturn/views.py:756 sale/views.py:85
+#: saleReturn/views.py:751
+msgid "Invalid JSON"
+msgstr "JSON درخواست نامعتبر است"
+
+#: purchase/views.py:717 sale/views.py:101
+msgid "Date name is required."
+msgstr "تاریخ الزامی است"
+
+#: purchase/views.py:720
+msgid "Atlest one item is required to make a Purchase"
+msgstr "برای خرید حداقل یک کالا لازم است"
+
+#: purchase/views.py:731 purchaseReturn/views.py:774 sale/views.py:115
+#: saleReturn/views.py:769
+#, python-format
+msgid "Party with '%(value0)s' Not exists!"
+msgstr "طرف حساب %(value0)s: یافت نشد"
+
+#: purchase/views.py:733
+msgid ""
+"Cash accounts can't be selected here. Choose Purchase Type = Cash Purchase "
+"instead."
+msgstr "اینجا حساب نقدی انتخاب نکنید؛ نوع خرید را خرید نقدی بگذارید"
+
+#: purchase/views.py:736 purchaseReturn/views.py:777 sale/views.py:120
+#: saleReturn/views.py:772
+msgid "Invalid Party-Name"
+msgstr "نام طرف حساب نامعتبر است"
+
+#: purchase/views.py:745
+msgid "Purchase date cannot be in the future."
+msgstr "تاریخ خرید نمی‌تواند در آینده باشد"
+
+#: purchase/views.py:769 sale/views.py:156
+#, python-format
+msgid "Item with '%(value0)s' Not exists!"
+msgstr "کالا %(value0)s: یافت نشد"
+
+#: purchase/views.py:772 sale/views.py:159
+msgid "Invalid Item-name"
+msgstr "نام کالا نامعتبر است"
+
+#: purchase/views.py:778 purchase/views.py:781 sale/views.py:165
+#: sale/views.py:168
+msgid "Invalid Quantity"
+msgstr "تعداد نامعتبر است"
+
+#: purchase/views.py:787 purchase/views.py:790 sale/views.py:204
+#: sale/views.py:228
+msgid "Invalid Price"
+msgstr "قیمت نامعتبر است"
+
+#: purchase/views.py:821
+#, python-format
+msgid "Comment for serial '%(value0)s' is too long (max 500 characters)."
+msgstr "یادداشت سریال %(value0)s طولانی است؛ حداکثر 500 نویسه"
+
+#: purchase/views.py:835
+#, python-format
+msgid "The Serial '%(value0)s' already exists in Stock!"
+msgstr "سریال %(value0)s: قبلاً در انبار وجود دارد"
+
+#: purchase/views.py:840 sale/views.py:198 sale/views.py:232
+msgid "Invalid Serial Number!"
+msgstr "شمارهٔ سریال نامعتبر است"
+
+#: purchase/views.py:845 sale/views.py:236
+msgid "Unexpected Error Please try again!"
+msgstr "خطای غیرمنتظره؛ دوباره تلاش کنید"
+
+#: purchase/views.py:853
+msgid "You do not have permission to Purchase"
+msgstr "این اقدام مجاز نیست: خرید"
+
+#: purchase/views.py:860
+msgid "You do not have permission to Create Purchase"
+msgstr "اجازهٔ ایجاد خرید را ندارید"
+
+#: purchase/views.py:880 purchase/views.py:990
+msgid ""
+"That is a cash account. Choose 'Cash Purchase' as the Purchase Type for cash "
+"purchases."
+msgstr "این حساب نقدی است؛ نوع خرید را خرید نقدی انتخاب کنید"
+
+#: purchase/views.py:902
+msgid "Purchase Successfull"
+msgstr "خرید موفق بود"
+
+#: purchase/views.py:906
+#, python-format
+msgid "Failed to make Purchase, try again! %(value0)s"
+msgstr "ایجاد ناموفق بود: خرید؛ دوباره تلاش کنید %(value0)s"
+
+#: purchase/views.py:957
+msgid "Update Failed Try Again!"
+msgstr "به‌روزرسانی ناموفق؛ دوباره تلاش کنید"
+
+#: purchase/views.py:962 purchase/views.py:969
+msgid "You do not have permission to Update Purchase"
+msgstr "اجازهٔ به‌روزرسانی خرید را ندارید"
+
+#: purchase/views.py:974
+msgid "Purchase attachments saved successfully."
+msgstr "پیوست‌های خرید ذخیره شد"
+
+#: purchase/views.py:1013 sale/views.py:397
+msgid "Update Successfull"
+msgstr "به‌روزرسانی موفق بود"
+
+#: purchase/views.py:1019
+msgid "Failed to Update Purchase, try again!"
+msgstr "به‌روزرسانی ناموفق بود: خرید؛ دوباره تلاش کنید"
+
+#: purchase/views.py:1024 sale/views.py:408
+msgid "Invalid request data!"
+msgstr "داده‌های درخواست نامعتبر است"
+
+#: purchase/views.py:1029
+msgid "Navigate to Purchase Invoice first!"
+msgstr "ابتدا فاکتور خرید را انتخاب کنید"
+
+#: purchase/views.py:1065
+msgid "Failed to Delete Purchase, try again!"
+msgstr "حذف ناموفق بود: خرید؛ دوباره تلاش کنید"
+
+#: purchase/views.py:1072 purchase/views.py:1079
+msgid "You do not have permission to Delete Purchase"
+msgstr "اجازهٔ حذف خرید را ندارید"
+
+#: purchase/views.py:1085 purchaseReturn/views.py:922 sale/views.py:461
+#: saleReturn/views.py:917
+msgid "Deleted Successfully"
+msgstr "با موفقیت حذف شد"
+
+#: purchase/views.py:1087
+msgid "Unable to delete this Purchase! Try Again.."
+msgstr "حذف ناموفق بود: خرید؛ دوباره تلاش کنید"
+
+#: purchase/views.py:1112
+msgid "No Last Purchase!"
+msgstr "هیچ آخرین خرید وجود ندارد"
+
+#: purchase/views.py:1120
+msgid "Invalid Last Purchase data!"
+msgstr "داده‌های آخرین خرید نامعتبر است"
+
+#: purchase/views.py:1123 purchase/views.py:1141
+msgid "Data base Connection Error While getting Previous Purchase!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت خرید"
+
+#: purchase/views.py:1129
+msgid "Invalid Previous Purchase ID!"
+msgstr "شناسهٔ خرید قبلی نامعتبر است"
+
+#: purchase/views.py:1138
+msgid "No Previous Purchase Found"
+msgstr "خرید قبلی یافت نشد"
+
+#: purchase/views.py:1147 purchase/views.py:1157
+msgid "No Next Purchase Found"
+msgstr "خرید بعدی یافت نشد"
+
+#: purchase/views.py:1160 purchase/views.py:1181
+msgid "Data base Connection Error While getting Next Purchase!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت خرید"
+
+#: purchase/views.py:1168 purchase/views.py:1178
+msgid "No Purchase Found"
+msgstr "خرید یافت نشد"
+
+#: purchase/views.py:1186 purchaseReturn/views.py:1062 sale/views.py:559
+#: saleReturn/views.py:1066
+msgid "Data base Error!"
+msgstr "خطای پایگاه داده"
+
+#: purchase/views.py:1193 purchase/views.py:1260
+msgid "Invalid purchase data format."
+msgstr "قالب داده‌های خرید نامعتبر است"
+
+#: purchase/views.py:1232
+msgid "No Purchase Invoices found in the given date range!"
+msgstr "برای این انتخاب فاکتورهای خرید وجود ندارد"
+
+#: purchase/views.py:1235 purchase/views.py:1248
+msgid "Unable fetch Purchase Invoices, Check your Internet Connection!"
+msgstr "دریافت فاکتورهای خرید ممکن نشد؛ اینترنت را بررسی کنید"
+
+#: purchase/views.py:1245
+msgid "No Purchase Invoices found"
+msgstr "فاکتورهای خرید یافت نشد"
+
+#: purchase/views.py:1256 purchaseReturn/views.py:1132 sale/views.py:856
+#: saleReturn/views.py:1136
+msgid "Unexpected Error Occured, Please Try again!"
+msgstr "خطای غیرمنتظره؛ دوباره تلاش کنید"
+
+#: purchaseReturn/views.py:745
+msgid "You do not have permission to View Purchase Return"
+msgstr "اجازهٔ مشاهده برگشت از خرید را ندارید"
+
+#: purchaseReturn/views.py:786
+msgid "Purchase Return date cannot be in the future."
+msgstr "تاریخ برگشت از خرید نمی‌تواند در آینده باشد"
+
+#: purchaseReturn/views.py:812 purchaseReturn/views.py:822
+#: purchaseReturn/views.py:951 purchaseReturn/views.py:963
+#, python-format
+msgid "The Serial '%(value0)s' does not exists in stock!"
+msgstr "سریال %(value0)s: در انبار وجود ندارد"
+
+#: purchaseReturn/views.py:820
+#, python-format
+msgid ""
+"The serial number '%(value0)s' was purchased from %(value1)s, not from "
+"%(value2)s."
+msgstr "سریال %(value0)s از %(value1)s خریداری شده، نه %(value2)s"
+
+#: purchaseReturn/views.py:825 saleReturn/views.py:820
+msgid "Invalid Serial Data!"
+msgstr "داده‌های سریال نامعتبر است"
+
+#: purchaseReturn/views.py:834
+msgid "You do not have permission to Purchase Return"
+msgstr "این اقدام مجاز نیست: برگشت از خرید"
+
+#: purchaseReturn/views.py:841
+msgid "You do not have permission to Create Purchase Return"
+msgstr "اجازهٔ ایجاد برگشت از خرید را ندارید"
+
+#: purchaseReturn/views.py:853
+msgid "Purchase Return Sucessfull"
+msgstr "برگشت از خرید موفق بود"
+
+#: purchaseReturn/views.py:864 purchaseReturn/views.py:871
+msgid "You do not have permission to Update Purchase Return"
+msgstr "اجازهٔ به‌روزرسانی برگشت از خرید را ندارید"
+
+#: purchaseReturn/views.py:876
+msgid "Purchase return attachments saved successfully."
+msgstr "پیوست‌های برگشت از خرید ذخیره شد"
+
+#: purchaseReturn/views.py:886
+msgid "Purchase-Return Updated Sucessfully"
+msgstr "برگشت از خرید به‌روز شد"
+
+#: purchaseReturn/views.py:903 saleReturn/views.py:898
+msgid "Navigate to Return Invoice first"
+msgstr "ابتدا فاکتور برگشت را انتخاب کنید"
+
+#: purchaseReturn/views.py:909 purchaseReturn/views.py:916
+msgid "You do not have permission to Delete Purchase Return"
+msgstr "اجازهٔ حذف برگشت از خرید را ندارید"
+
+#: purchaseReturn/views.py:941 saleReturn/views.py:936
+msgid "Invalid Serial Number"
+msgstr "شمارهٔ سریال نامعتبر است"
+
+#: purchaseReturn/views.py:956 sale/views.py:633
+#, python-format
+msgid ""
+"Serial '%(value0)s' is reserved for \"%(value1)s\" on draft invoice "
+"#%(value2)s. Release it from that draft first, or convert that draft instead."
+msgstr "سریال %(value0)s: برای %(value1)s در پیش‌نویس #%(value2)s رزرو است؛ ابتدا آزاد کنید یا همان پیش‌نویس را تبدیل کنید"
+
+#: purchaseReturn/views.py:988
+msgid "No Last Purchase Return!"
+msgstr "هیچ آخرین برگشت از خرید وجود ندارد"
+
+#: purchaseReturn/views.py:996
+msgid "Invalid Last Purchase-Return data!"
+msgstr "داده‌های آخرین برگشت از خرید نامعتبر است"
+
+#: purchaseReturn/views.py:999 purchaseReturn/views.py:1017
+msgid "Data base Connection Error While getting Previous Purchase-Return!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت برگشت از خرید"
+
+#: purchaseReturn/views.py:1005
+msgid "Invalid Previous Purchase-Return ID!"
+msgstr "شناسهٔ برگشت از خرید قبلی نامعتبر است"
+
+#: purchaseReturn/views.py:1014
+msgid "No Previous Purchase-Return Found"
+msgstr "برگشت از خرید قبلی یافت نشد"
+
+#: purchaseReturn/views.py:1023 purchaseReturn/views.py:1033
+msgid "No Next Purchase-Return Found"
+msgstr "برگشت از خرید بعدی یافت نشد"
+
+#: purchaseReturn/views.py:1036 purchaseReturn/views.py:1057
+msgid "Data base Connection Error While getting Next Purchase-Return!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت برگشت از خرید"
+
+#: purchaseReturn/views.py:1044 purchaseReturn/views.py:1054
+msgid "No Purchase-Return Found"
+msgstr "برگشت از خرید یافت نشد"
+
+#: purchaseReturn/views.py:1069 purchaseReturn/views.py:1136
+msgid "Invalid purchase-return data format."
+msgstr "قالب داده‌های برگشت از خرید نامعتبر است"
+
+#: purchaseReturn/views.py:1108
+msgid "No Purchase-Return Invoices found in the given date range!"
+msgstr "برای این انتخاب فاکتورهای برگشت خرید وجود ندارد"
+
+#: purchaseReturn/views.py:1111 purchaseReturn/views.py:1124
+msgid "Unable fetch Purchase-Return Invoices, Check your Internet Connection!"
+msgstr "دریافت فاکتورهای برگشت خرید ممکن نشد؛ اینترنت را بررسی کنید"
+
+#: purchaseReturn/views.py:1121
+msgid "No Purchase-Return Invoices found"
+msgstr "فاکتورهای برگشت خرید یافت نشد"
+
+#: receipts/views.py:667
+msgid "You do not have permission to view receipts."
+msgstr "اجازهٔ مشاهده دریافت‌ها را ندارید"
+
+#: receipts/views.py:717
+msgid "Receipt date cannot be in the future."
+msgstr "تاریخ دریافت نمی‌تواند در آینده باشد"
+
+#: receipts/views.py:747 receipts/views.py:770
+msgid "You do not have permission to Make or Update Receipts."
+msgstr "مجوز ایجاد یا تغییر دریافت را ندارید"
+
+#: receipts/views.py:752
+msgid "You do not have permission to Create receipts."
+msgstr "اجازهٔ ایجاد دریافت‌ها را ندارید"
+
+#: receipts/views.py:759
+#, python-format
+msgid "Transaction completed: %(value0)s received from %(value1)s."
+msgstr "انجام شد: %(value0)s از %(value1)s دریافت شد"
+
+#: receipts/views.py:775
+msgid "You do not have permission to Update receipts."
+msgstr "اجازهٔ به‌روزرسانی دریافت‌ها را ندارید"
+
+#: receipts/views.py:780
+#, python-format
+msgid "Transaction Updated: %(value0)s received from %(value1)s."
+msgstr "ویرایش: %(value0)s از %(value1)s دریافت شد"
+
+#: receipts/views.py:793 receipts/views.py:799
+msgid "Navigate to Receipt first which you want to delete"
+msgstr "ابتدا دریافت را انتخاب کنید"
+
+#: receipts/views.py:805
+msgid "You do not have permission to Delete Receipts."
+msgstr "اجازهٔ حذف دریافت‌ها را ندارید"
+
+#: receipts/views.py:810
+msgid "You do not have permission to Delete receipt."
+msgstr "اجازهٔ حذف دریافت را ندارید"
+
+#: receipts/views.py:816
+msgid "Receipt delete Sucessfully."
+msgstr "دریافت حذف شد"
+
+#: receipts/views.py:820
+msgid "Unable to delete this Receipt! Try Again.."
+msgstr "حذف ناموفق بود: دریافت؛ دوباره تلاش کنید"
+
+#: receipts/views.py:839
+msgid "No Receipts found."
+msgstr "دریافت‌ها یافت نشد"
+
+#: receipts/views.py:845
+msgid "Invalid last Receipt data"
+msgstr "داده‌های آخرین دریافت نامعتبر است"
+
+#: receipts/views.py:859
+msgid "No previous receipt found."
+msgstr "دریافت قبلی یافت نشد"
+
+#: receipts/views.py:875
+msgid "No next receipt found."
+msgstr "دریافت بعدی یافت نشد"
+
+#: receipts/views.py:890
+msgid "No receipt found."
+msgstr "دریافت یافت نشد"
+
+#: receipts/views.py:900
+msgid "Invalid receipt data format."
+msgstr "قالب داده‌های دریافت نامعتبر است"
+
+#: receipts/views.py:912
+msgid "No receipt data found."
+msgstr "داده‌های دریافت یافت نشد"
+
+#: receipts/views.py:920 receipts/views.py:982
+msgid "Failed to parse receipt data."
+msgstr "داده‌های تجزیه ناموفق بود: دریافت"
+
+#: reportmailer/views.py:25
+msgid "An active company membership is required."
+msgstr "عضویت فعال شرکت لازم است"
+
+#: reportmailer/views.py:27
+msgid "Company report delivery is unavailable."
+msgstr "ارسال گزارش شرکت در دسترس نیست"
+
+#: reportmailer/views.py:29
+msgid "Report Email and Sale-wise Profit permissions are required."
+msgstr "مجوز ایمیل گزارش و سود به تفکیک فروش لازم است"
+
+#: reportmailer/views.py:37
+msgid "The report email operation could not be completed."
+msgstr "عملیات ایمیل گزارش کامل نشد"
+
+#: reportmailer/views.py:42
+msgid "Request is too large."
+msgstr "درخواست بیش از حد بزرگ است"
+
+#: reportmailer/views.py:44
+msgid "Malformed JSON request."
+msgstr "JSON درخواست نامعتبر است"
+
+#: reportmailer/views.py:45
+msgid "A JSON object is required."
+msgstr "یک شیء JSON لازم است"
+
+#: reportmailer/views.py:50
+msgid "Enter a valid email address."
+msgstr "نشانی ایمیل معتبر وارد کنید"
+
+#: reportmailer/views.py:53
+msgid "Use an ASCII mailbox address."
+msgstr "نشانی ایمیل با نویسه‌های ASCII وارد کنید"
+
+#: reportmailer/views.py:60 reportmailer/views.py:106 reportmailer/views.py:108
+#, python-format
+msgid "Invalid %(value0)s."
+msgstr "%(value0)s نامعتبر است"
+
+#: reportmailer/views.py:66
+#, python-format
+msgid "%(value0)s must be true or false."
+msgstr "مقدار %(value0)s باید true یا false باشد"
+
+#: reportmailer/views.py:101
+msgid "This SMTP provider is not enabled by the service operator."
+msgstr "این ارائه‌دهندهٔ SMTP توسط اپراتور فعال نشده"
+
+#: reportmailer/views.py:103
+msgid "Use a valid business time zone, such as Asia/Karachi."
+msgstr "منطقهٔ زمانی معتبر مانند Asia/Karachi وارد کنید"
+
+#: reportmailer/views.py:112 user_settings/database_messages.py:129
+msgid "Use port 587 with TLS, or port 465 with implicit TLS."
+msgstr "از درگاه 587 با TLS یا 465 با TLS ضمنی استفاده کنید"
+
+#: reportmailer/views.py:115
+msgid "Invalid app password."
+msgstr "گذرواژهٔ برنامه نامعتبر است"
+
+#: reportmailer/views.py:119
+msgid "Sending mailbox saved."
+msgstr "صندوق ایمیل ذخیره شد"
+
+#: reportmailer/views.py:142
+msgid "Recipient list updated."
+msgstr "فهرست گیرندگان به‌روز شد"
+
+#: reportmailer/views.py:156
+msgid "Use YYYY-MM-DD for the business day."
+msgstr "برای روز کاری از YYYY-MM-DD استفاده کنید"
+
+#: reportmailer/views.py:177
+msgid ""
+"Only the current scheduled business day can be re-armed. Use Send now for "
+"older reports."
+msgstr "فقط روز کاری زمان‌بندی‌شدهٔ فعلی قابل آماده‌سازی دوباره است؛ برای گزارش قدیمی از ارسال اکنون استفاده کنید"
+
+#: reportmailer/views.py:181
+msgid "Day re-armed; delivery waits for the configured time and authorization."
+msgstr "روز دوباره آماده شد؛ ارسال منتظر زمان تعیین‌شده و مجوز است"
+
+#: sale/views.py:74
+msgid "You do not have permission to View Sale Invoices."
+msgstr "اجازهٔ مشاهده فاکتورهای فروش را ندارید"
+
+#: sale/views.py:104
+msgid "Atlest one item is required to make a Sale"
+msgstr "برای فروش حداقل یک کالا لازم است"
+
+#: sale/views.py:117
+msgid ""
+"Cash accounts can't be selected here. Choose Sale Type = Cash Sale instead."
+msgstr "اینجا حساب نقدی انتخاب نکنید؛ نوع فروش را فروش نقدی بگذارید"
+
+#: sale/views.py:129
+msgid "Sale date cannot be in the future."
+msgstr "تاریخ فروش نمی‌تواند در آینده باشد"
+
+#: sale/views.py:186
+#, python-format
+msgid "The Serial '%(value0)s' not exists in Stock!"
+msgstr "سریال %(value0)s: در انبار وجود ندارد"
+
+#: sale/views.py:195
+#, python-format
+msgid ""
+"The serial '%(value0)s' does not belong to %(value1)s; it belongs to "
+"%(value2)s."
+msgstr "سریال %(value0)s متعلق به %(value1)s نیست، متعلق به %(value2)s است"
+
+#: sale/views.py:215
+msgid ""
+"The selling price is equal to the buying price. Do you want to continue?"
+msgstr "قیمت فروش برابر خرید است؛ ادامه دهید؟"
+
+#: sale/views.py:221
+msgid ""
+"The selling price is less than the buying price. Do you want to continue?"
+msgstr "قیمت فروش کمتر از خرید است؛ ادامه دهید؟"
+
+#: sale/views.py:224
+msgid "Invalid price from database."
+msgstr "قیمت نامعتبر از پایگاه داده"
+
+#: sale/views.py:244
+msgid "You do not have permission to Sale"
+msgstr "این اقدام مجاز نیست: فروش"
+
+#: sale/views.py:251
+msgid "You do not have permission to Create Sale"
+msgstr "اجازهٔ ایجاد فروش را ندارید"
+
+#: sale/views.py:272 sale/views.py:374
+msgid ""
+"That is a cash account. Choose 'Cash Sale' as the Sale Type for cash sales."
+msgstr "این حساب نقدی است؛ نوع فروش را فروش نقدی انتخاب کنید"
+
+#: sale/views.py:297
+msgid "Sale Successfull"
+msgstr "فروش موفق بود"
+
+#: sale/views.py:302
+msgid "Failed to make Sale, try again!"
+msgstr "ایجاد ناموفق بود: فروش؛ دوباره تلاش کنید"
+
+#: sale/views.py:340
+#, python-format
+msgid "Unable to update sale: %(value0)s"
+msgstr "به‌روزرسانی ناموفق بود: فروش: %(value0)s"
+
+#: sale/views.py:346 sale/views.py:353
+msgid "You do not have permission to Update Sale"
+msgstr "اجازهٔ به‌روزرسانی فروش را ندارید"
+
+#: sale/views.py:358
+msgid "Sale attachments saved successfully."
+msgstr "پیوست‌های فروش ذخیره شد"
+
+#: sale/views.py:403
+msgid "Failed to Update Sale, try again!"
+msgstr "به‌روزرسانی ناموفق بود: فروش؛ دوباره تلاش کنید"
+
+#: sale/views.py:413
+msgid "Navigate to Sale Invoice first!"
+msgstr "ابتدا فاکتور فروش را انتخاب کنید"
+
+#: sale/views.py:441
+msgid "Failed to Delete Sale, try again!"
+msgstr "حذف ناموفق بود: فروش؛ دوباره تلاش کنید"
+
+#: sale/views.py:448 sale/views.py:455
+msgid "You do not have permission to Delete Sale"
+msgstr "اجازهٔ حذف فروش را ندارید"
+
+#: sale/views.py:463
+msgid "Unable to delete this Sale! Try Again.."
+msgstr "حذف ناموفق بود: فروش؛ دوباره تلاش کنید"
+
+#: sale/views.py:485
+msgid "No Last Sale!"
+msgstr "هیچ آخرین فروش وجود ندارد"
+
+#: sale/views.py:493
+msgid "Invalid Last Sale data!"
+msgstr "داده‌های آخرین فروش نامعتبر است"
+
+#: sale/views.py:496 sale/views.py:514
+msgid "Data base Connection Error While getting Previous Sale!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت فروش"
+
+#: sale/views.py:502
+msgid "Invalid Previous Sale ID!"
+msgstr "شناسهٔ فروش قبلی نامعتبر است"
+
+#: sale/views.py:511
+msgid "No Previous Sale Found"
+msgstr "فروش قبلی یافت نشد"
+
+#: sale/views.py:520 sale/views.py:530
+msgid "No Next Sale Found"
+msgstr "فروش بعدی یافت نشد"
+
+#: sale/views.py:533
+msgid "Data base Connection Error While getting Next Sale!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت فروش"
+
+#: sale/views.py:541 sale/views.py:551
+msgid "No Sale Found"
+msgstr "فروش یافت نشد"
+
+#: sale/views.py:554
+msgid "Data base Connection Error While getting Sale!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت فروش"
+
+#: sale/views.py:566 sale/views.py:860
+msgid "Invalid sale data format."
+msgstr "قالب داده‌های فروش نامعتبر است"
+
+#: sale/views.py:621
+#, python-format
+msgid "Serial '%(value0)s' is not in stock (already sold or never received)."
+msgstr "سریال %(value0)s: در انبار نیست؛ قبلاً فروخته شده یا دریافت نشده"
+
+#: sale/views.py:640
+#, python-format
+msgid "Serial '%(value0)s' has no linked item."
+msgstr "سریال %(value0)s: کالایی به آن پیوند ندارد"
+
+#: sale/views.py:665 sale/views.py:703
+msgid "You do not have permission to view sales."
+msgstr "اجازهٔ مشاهده فروش را ندارید"
+
+#: sale/views.py:722
+msgid "Field 'raw' must be a string."
+msgstr "raw باید رشتهٔ متنی باشد"
+
+#: sale/views.py:736
+msgid "Provide 'raw' text or a 'serials' list."
+msgstr "متن raw یا فهرست serials را وارد کنید"
+
+#: sale/views.py:742
+msgid "No serial numbers were provided."
+msgstr "شمارهٔ سریالی وارد نشده"
+
+#: sale/views.py:832
+msgid "No Sale Invoices found in the given date range!"
+msgstr "برای این انتخاب فاکتورهای فروش وجود ندارد"
+
+#: sale/views.py:835 sale/views.py:848
+msgid "Unable fetch Sale Invoices, Check your Internet Connection!"
+msgstr "دریافت فاکتورهای فروش ممکن نشد؛ اینترنت را بررسی کنید"
+
+#: sale/views.py:845
+msgid "No Sale Invoices found"
+msgstr "فاکتورهای فروش یافت نشد"
+
+#: saleReturn/views.py:740
+msgid "You do not have permission to View Sale Return"
+msgstr "اجازهٔ مشاهده برگشت از فروش را ندارید"
+
+#: saleReturn/views.py:781
+msgid "Sale Return date cannot be in the future."
+msgstr "تاریخ برگشت از فروش نمی‌تواند در آینده باشد"
+
+#: saleReturn/views.py:807 saleReturn/views.py:956
+#, python-format
+msgid "The Serial '%(value0)s' already exists in stock!"
+msgstr "سریال %(value0)s: قبلاً در انبار وجود دارد"
+
+#: saleReturn/views.py:815
+#, python-format
+msgid ""
+"The serial number '%(value0)s' was sold to %(value1)s, not to %(value2)s."
+msgstr "سریال %(value0)s به %(value1)s فروخته شده، نه %(value2)s"
+
+#: saleReturn/views.py:817 saleReturn/views.py:967
+#, python-format
+msgid "The Serial '%(value0)s' is Invalid!"
+msgstr "سریال %(value0)s: نامعتبر است"
+
+#: saleReturn/views.py:829
+msgid "You do not have permission to Sale Return"
+msgstr "این اقدام مجاز نیست: برگشت از فروش"
+
+#: saleReturn/views.py:836
+msgid "You do not have permission to Create Sale Return"
+msgstr "اجازهٔ ایجاد برگشت از فروش را ندارید"
+
+#: saleReturn/views.py:848
+msgid "Sale Return Sucessfull"
+msgstr "برگشت از فروش موفق بود"
+
+#: saleReturn/views.py:859 saleReturn/views.py:866
+msgid "You do not have permission to Update Sale Return"
+msgstr "اجازهٔ به‌روزرسانی برگشت از فروش را ندارید"
+
+#: saleReturn/views.py:871
+msgid "Sale return attachments saved successfully."
+msgstr "پیوست‌های برگشت از فروش ذخیره شد"
+
+#: saleReturn/views.py:881
+msgid "Sale-Return Updated Sucessfully"
+msgstr "برگشت از فروش به‌روز شد"
+
+#: saleReturn/views.py:904 saleReturn/views.py:911
+msgid "You do not have permission to Delete Sale Return"
+msgstr "اجازهٔ حذف برگشت از فروش را ندارید"
+
+#: saleReturn/views.py:953
+#, python-format
+msgid ""
+"Serial '%(value0)s' is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Use Release Serials "
+"on the Draft Invoices screen instead."
+msgstr "سریال %(value0)s: در پیش‌نویس #%(value1)s برای %(value2)s رزرو است و فروخته نشده؛ از آزادسازی سریال در صفحهٔ پیش‌نویس استفاده کنید"
+
+#: saleReturn/views.py:961
+#, python-format
+msgid ""
+"Serial '%(value0)s' was sold on draft-based invoice #%(value1)s. Use the "
+"Confirmed Draft Return screen to return it."
+msgstr "سریال %(value0)s: با فاکتور مبتنی بر پیش‌نویس #%(value1)s فروخته شده؛ از برگشت پیش‌نویس تأییدشده استفاده کنید"
+
+#: saleReturn/views.py:992
+msgid "No Last Sale-Return!"
+msgstr "هیچ آخرین برگشت از فروش وجود ندارد"
+
+#: saleReturn/views.py:1000
+msgid "Invalid Last Sale-Return data!"
+msgstr "داده‌های آخرین برگشت از فروش نامعتبر است"
+
+#: saleReturn/views.py:1003 saleReturn/views.py:1021
+msgid "Data base Connection Error While getting Previous Sale-Return!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت برگشت از فروش"
+
+#: saleReturn/views.py:1009
+msgid "Invalid Previous Sale-Return ID!"
+msgstr "شناسهٔ برگشت از فروش قبلی نامعتبر است"
+
+#: saleReturn/views.py:1018
+msgid "No Previous Sale-Return Found"
+msgstr "برگشت از فروش قبلی یافت نشد"
+
+#: saleReturn/views.py:1027 saleReturn/views.py:1037
+msgid "No Next Sale-Return Found"
+msgstr "برگشت از فروش بعدی یافت نشد"
+
+#: saleReturn/views.py:1040 saleReturn/views.py:1061
+msgid "Data base Connection Error While getting Next Sale-Return!"
+msgstr "خطای اتصال پایگاه داده هنگام دریافت برگشت از فروش"
+
+#: saleReturn/views.py:1048 saleReturn/views.py:1058
+msgid "No Sale-Return Found"
+msgstr "برگشت از فروش یافت نشد"
+
+#: saleReturn/views.py:1073 saleReturn/views.py:1140
+msgid "Invalid sale-return data format."
+msgstr "قالب داده‌های برگشت از فروش نامعتبر است"
+
+#: saleReturn/views.py:1112
+msgid "No Sale-Return Invoices found in the given date range!"
+msgstr "برای این انتخاب فاکتورهای برگشت فروش وجود ندارد"
+
+#: saleReturn/views.py:1115 saleReturn/views.py:1128
+msgid "Unable fetch Sale-Return Invoices, Check your Internet Connection!"
+msgstr "دریافت فاکتورهای برگشت فروش ممکن نشد؛ اینترنت را بررسی کنید"
+
+#: saleReturn/views.py:1125
+msgid "No Sale-Return Invoices found"
+msgstr "فاکتورهای برگشت فروش یافت نشد"
+
+#: sales_reports/views.py:52
+msgid "You do not have permission to view this report."
+msgstr "اجازهٔ مشاهده گزارش را ندارید"
+
+#: sales_reports/views.py:56
+msgid "Valid 'from' and 'to' dates (YYYY-MM-DD) are required."
+msgstr "تاریخ‌های معتبر from و to با قالب YYYY-MM-DD لازم‌اند"
+
+#: set_opening/views.py:46
+msgid "You do not have permission to set opening values."
+msgstr "مجوز تنظیم مقادیر افتتاحیه را ندارید"
+
+#: set_opening/views.py:61
+msgid "Opening cash cannot be negative."
+msgstr "نقد اول دوره نمی‌تواند منفی باشد"
+
+#: spotlight/policy.py:38
+msgid "Sale"
+msgstr "فروش"
+
+#: spotlight/policy.py:39 templates/home_templtes/home_template.html:687
+msgid "Purchase"
+msgstr "خرید"
+
+#: spotlight/policy.py:40 templates/home_templtes/home_template.html:689
+msgid "Payment"
+msgstr "پرداخت"
+
+#: spotlight/policy.py:41 templates/home_templtes/home_template.html:688
+msgid "Receipt"
+msgstr "دریافت"
+
+#: spotlight/policy.py:42 templates/base/base.html:162
+#: templates/contra_templates/contra.html:4
+#: templates/contra_templates/contra.html:24
+msgid "Contra Entry"
+msgstr "سند انتقال داخلی"
+
+#: spotlight/policy.py:43 templates/base/base.html:167
+#: templates/sale_return_templates/sale_return_template.html:4
+#: templates/sale_return_templates/sale_return_template.html:150
+msgid "Sale Return"
+msgstr "برگشت از فروش"
+
+#: spotlight/policy.py:44 templates/base/base.html:172
+#: templates/purchase_return_templates/purchase_return_template.html:4
+#: templates/purchase_return_templates/purchase_return_template.html:150
+msgid "Purchase Return"
+msgstr "برگشت از خرید"
+
+#: spotlight/policy.py:45 templates/draft_templates/convert_template.html:61
+#: templates/draft_templates/draft_template.html:4
+#: templates/draft_templates/draft_template.html:55
+msgid "Draft Invoice"
+msgstr "پیش‌نویس فاکتور"
+
+#: spotlight/policy.py:46 templates/base/base.html:136
+#: templates/draft_templates/draft_return_template.html:4
+#: templates/draft_templates/draft_return_template.html:42
+msgid "Confirmed Draft Return"
+msgstr "برگشت پیش‌نویس تأییدشده"
+
+#: spotlight/policy.py:49 templates/base/base.html:182
+#: templates/home_templtes/home_template.html:351
+#: templates/parties_templates/parties.html:4
+#: templates/parties_templates/parties.html:28
+msgid "Parties"
+msgstr "طرف‌های حساب"
+
+#: spotlight/policy.py:50 templates/base/base.html:177
+#: templates/items_templates/items.html:4
+#: templates/items_templates/items.html:135
+#: templates/opening_stock_templates/opening_stock_template.html:81
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Items"
+msgstr "کالاها"
+
+#: spotlight/policy.py:53 templates/base/base.html:239
+#: templates/settings_templates/settings.html:3
+#: templates/settings_templates/settings.html:11
+msgid "Settings"
+msgstr "تنظیمات"
+
+#: spotlight/policy.py:54 templates/base/base.html:116
+#: templates/home_templtes/home_template.html:4
+#: templates/home_templtes/home_template.html:280
+msgid "Dashboard"
+msgstr "داشبورد"
+
+#: spotlight/policy.py:56 templates/home_templtes/quick_actions.html:18
+#: templates/parties_templates/parties.html:40
+#: templates/parties_templates/parties.html:57
+msgid "Add Party"
+msgstr "افزودن طرف حساب"
+
+#: spotlight/policy.py:57 templates/home_templtes/quick_actions.html:27
+#: templates/items_templates/add_new_item.html:12
+#: templates/items_templates/items.html:147
+#: templates/items_templates/items.html:165
+#: templates/items_templates/items.html:198
+#: templates/opening_stock_templates/opening_stock_template.html:83
+msgid "Add Item"
+msgstr "افزودن کالا"
+
+#: spotlight/policy.py:58 templates/base/base.html:131
+#: templates/draft_templates/convert_template.html:4
+#: templates/draft_templates/convert_template.html:35
+msgid "Confirm Draft"
+msgstr "تأیید پیش‌نویس"
+
+#: spotlight/policy.py:59 templates/base/base.html:141
+#: templates/draft_templates/pending_report_template.html:4
+msgid "Pending Drafts"
+msgstr "پیش‌نویس‌های در انتظار"
+
+#: spotlight/policy.py:60 templates/base/base.html:225
+#: templates/opening_stock_templates/opening_stock_template.html:4
+#: templates/opening_stock_templates/opening_stock_template.html:41
+#: templates/opening_stock_templates/opening_stock_template.html:136
+msgid "Opening Stock"
+msgstr "موجودی اول دوره"
+
+#: spotlight/policy.py:61
+#: templates/set_opening_templates/set_opening_template.html:31
+msgid "Opening Cash"
+msgstr "وجه نقد اول دوره"
+
+#: spotlight/policy.py:62 templates/base/base.html:207
+#: templates/month_close_templates/month_close_template.html:53
+#: templates/owner_equity_templates/owner_equity_template.html:4
+#: templates/owner_equity_templates/owner_equity_template.html:19
+msgid "Owner Equity"
+msgstr "حقوق مالکانه"
+
+#: spotlight/policy.py:63 templates/base/base.html:212
+#: templates/month_close_templates/month_close_template.html:4
+#: templates/month_close_templates/month_close_template.html:18
+msgid "Month-End Close"
+msgstr "بستن پایان ماه"
+
+#: spotlight/policy.py:64 templates/activity_templates/team_activity.html:4
+#: templates/activity_templates/team_activity.html:22
+#: templates/base/base.html:229
+msgid "Team Activity"
+msgstr "فعالیت تیم"
+
+#: spotlight/policy.py:65 templates/base/base.html:232
+#: templates/report_email_templates/report_email.html:4
+#: templates/report_email_templates/report_email.html:22
+msgid "Report Email"
+msgstr "ایمیل گزارش"
+
+#: spotlight/policy.py:70
+#: templates/display_report_templates/accounts_reports_template.html:41
+msgid "Party Ledger"
+msgstr "دفتر طرف حساب"
+
+#: spotlight/policy.py:71
+#: templates/display_report_templates/accounts_reports_template.html:35
+msgid "Detailed Ledger"
+msgstr "دفتر تفصیلی"
+
+#: spotlight/policy.py:72
+#: templates/display_report_templates/accounts_reports_template.html:47
+#: templates/home_templtes/home_template.html:57
+msgid "Cash Ledger"
+msgstr "دفتر نقدی"
+
+#: spotlight/policy.py:73
+#: templates/display_report_templates/accounts_reports_template.html:53
+msgid "Trial Balance"
+msgstr "تراز آزمایشی"
+
+#: spotlight/policy.py:74 templates/home_templtes/home_template.html:134
+#: templates/home_templtes/home_template.html:379
+msgid "Accounts Receivable"
+msgstr "حساب‌های دریافتنی"
+
+#: spotlight/policy.py:75 templates/home_templtes/home_template.html:161
+#: templates/home_templtes/home_template.html:388
+msgid "Accounts Payable"
+msgstr "حساب‌های پرداختنی"
+
+#: spotlight/policy.py:76
+#: templates/display_report_templates/stock_reports_template.html:35
+msgid "Stock Report"
+msgstr "گزارش موجودی"
+
+#: spotlight/policy.py:77
+#: templates/display_report_templates/stock_reports_template.html:41
+msgid "Stock Serial Wise"
+msgstr "موجودی به تفکیک سریال"
+
+#: spotlight/policy.py:78
+msgid "Stock Worth"
+msgstr "ارزش موجودی"
+
+#: spotlight/policy.py:79
+#: templates/display_report_templates/stock_reports_template.html:71
+msgid "Item History"
+msgstr "تاریخچهٔ کالا"
+
+#: spotlight/policy.py:80
+#: templates/display_report_templates/stock_reports_template.html:77
+msgid "Item Detail"
+msgstr "جزئیات کالا"
+
+#: spotlight/policy.py:81
+#: templates/display_report_templates/stock_reports_template.html:47
+msgid "Serial Ledger"
+msgstr "دفتر سریال"
+
+#: spotlight/policy.py:82
+#: templates/display_report_templates/stock_reports_template.html:59
+msgid "Serial Ledger Purchase"
+msgstr "دفتر سریال خرید"
+
+#: spotlight/policy.py:83
+#: templates/display_report_templates/stock_reports_template.html:65
+msgid "Serial Ledger Sale"
+msgstr "دفتر سریال فروش"
+
+#: spotlight/policy.py:84
+#: templates/display_report_templates/stock_reports_template.html:53
+msgid "Serial Ledger Sold Flag"
+msgstr "دفتر سریال — وضعیت فروش"
+
+#: spotlight/policy.py:85
+#: templates/display_report_templates/stock_reports_template.html:89
+msgid "Item Last Purchase"
+msgstr "آخرین خرید کالا"
+
+#: spotlight/policy.py:86
+#: templates/display_report_templates/stock_reports_template.html:95
+msgid "Items Last Sale"
+msgstr "آخرین فروش کالا"
+
+#: spotlight/policy.py:87
+#: templates/display_report_templates/monthly_reports_template.html:22
+#: templates/display_report_templates/monthly_reports_template.html:36
+msgid "Company Position"
+msgstr "وضعیت مالی شرکت"
+
+#: spotlight/policy.py:88
+#: templates/display_report_templates/monthly_reports_template.html:22
+#: templates/display_report_templates/monthly_reports_template.html:42
+msgid "Income Statement"
+msgstr "صورت سود و زیان"
+
+#: spotlight/policy.py:94
+#: templates/sales_reports_templates/sales_reports_template.html:32
+msgid "Sales Summary"
+msgstr "خلاصهٔ فروش"
+
+#: spotlight/policy.py:95
+#: templates/sales_reports_templates/sales_reports_template.html:34
+msgid "Product Profitability"
+msgstr "سودآوری محصولات"
+
+#: spotlight/policy.py:96
+#: templates/sales_reports_templates/sales_reports_template.html:36
+msgid "Customer Profitability"
+msgstr "سودآوری مشتریان"
+
+#: spotlight/policy.py:97
+#: templates/sales_reports_templates/sales_reports_template.html:38
+msgid "Sales by Product"
+msgstr "فروش به تفکیک محصول"
+
+#: spotlight/policy.py:98
+#: templates/sales_reports_templates/sales_reports_template.html:40
+msgid "Sales by Customer"
+msgstr "فروش به تفکیک مشتری"
+
+#: spotlight/policy.py:99
+#: templates/sales_reports_templates/sales_reports_template.html:42
+msgid "Sale-wise Profit"
+msgstr "سود به تفکیک فروش"
+
+#: spotlight/policy.py:100
+msgid "Sales Trend"
+msgstr "روند فروش"
+
+#: spotlight/policy.py:101
+#: templates/sales_reports_templates/sales_reports_template.html:46
+msgid "Invoice Register"
+msgstr "دفتر فاکتورها"
+
+#: spotlight/policy.py:108
+msgid "New sale"
+msgstr "فروش جدید"
+
+#: spotlight/policy.py:109
+msgid "New purchase"
+msgstr "خرید جدید"
+
+#: spotlight/policy.py:110
+msgid "New payment"
+msgstr "پرداخت جدید"
+
+#: spotlight/policy.py:111
+msgid "New receipt"
+msgstr "دریافت جدید"
+
+#: spotlight/policy.py:112
+msgid "New draft"
+msgstr "پیش‌نویس جدید"
+
+#: spotlight/views.py:34
+msgid "Sign in again to search."
+msgstr "برای جستجو دوباره وارد شوید"
+
+#: spotlight/views.py:36
+msgid "Search is unavailable for this company."
+msgstr "جستجو برای این شرکت در دسترس نیست"
+
+#: spotlight/views.py:50
+msgid "Search took too long. Try a more specific query."
+msgstr "جستجو طول کشید؛ عبارت دقیق‌تری وارد کنید"
+
+#: spotlight/views.py:67 spotlight/views.py:197
+msgid "Pages & reports"
+msgstr "صفحه‌ها و گزارش‌ها"
+
+#: spotlight/views.py:84
+#: templates/opening_stock_templates/opening_stock_template.html:125
+msgid "In stock"
+msgstr "موجود در انبار"
+
+#: spotlight/views.py:84
+msgid "Out of stock"
+msgstr "ناموجود"
+
+#: spotlight/views.py:88
+msgid "Sold"
+msgstr "فروخته‌شده"
+
+#: spotlight/views.py:90
+msgid "Returned to vendor"
+msgstr "برگشت به تأمین‌کننده"
+
+#: spotlight/views.py:94 templates/home_templtes/home_template.html:590
+msgid "Reserved"
+msgstr "رزروشده"
+
+#: spotlight/views.py:179 spotlight/views.py:231
+msgid "Quick actions"
+msgstr "اقدام‌های سریع"
+
+#: spotlight/views.py:188
+msgid "Invalid result offset."
+msgstr "موقعیت نتایج نامعتبر است"
+
+#: spotlight/views.py:192
+msgid "Unknown result group."
+msgstr "گروه نتایج نامشخص"
+
+#: spotlight/views.py:216
+#: templates/draft_templates/draft_return_template.html:156
+msgid "Serials"
+msgstr "شماره‌های سریال"
+
+#: spotlight/views.py:249
+msgid "Recently opened"
+msgstr "اخیراً بازشده"
+
+#: spotlight/views.py:259
+msgid "This page is unavailable."
+msgstr "این صفحه در دسترس نیست"
+
+#: spotlight/views.py:264
+msgid "This action is unavailable."
+msgstr "این اقدام در دسترس نیست"
+
+#: spotlight/views.py:267
+msgid "This record is unavailable."
+msgstr "این رکورد در دسترس نیست"
+
+#: spotlight/views.py:271
+msgid "This record is no longer available."
+msgstr "این رکورد در دسترس نیست"
+
+#: templates/activity_templates/team_activity.html:25
+msgid "· Work actions and sessions are shown separately."
+msgstr "اقدام‌های کاری و نشست‌ها جدا نمایش داده می‌شوند"
+
+#: templates/activity_templates/team_activity.html:28
+#: templates/activity_templates/team_activity.html:102
+msgid "User"
+msgstr "کاربر"
+
+#: templates/activity_templates/team_activity.html:32
+msgid "Period"
+msgstr "دوره"
+
+#: templates/activity_templates/team_activity.html:39
+#: templates/draft_templates/draft_template.html:143
+#: templates/opening_stock_templates/opening_stock_template.html:92
+#: templates/sale_templates/sale_template.html:140
+msgid "Actions"
+msgstr "اقدام‌ها"
+
+#: templates/activity_templates/team_activity.html:40
+msgid "Active days"
+msgstr "روزهای فعال"
+
+#: templates/activity_templates/team_activity.html:41
+msgid "Current streak"
+msgstr "روزهای فعال پیاپی"
+
+#: templates/activity_templates/team_activity.html:42
+msgid "Longest streak"
+msgstr "طولانی‌ترین فعالیت پیاپی"
+
+#: templates/activity_templates/team_activity.html:43
+msgid "Per active day"
+msgstr "به‌ازای روز فعال"
+
+#: templates/activity_templates/team_activity.html:44
+#: templates/activity_templates/team_activity.html:103
+msgid "Last activity"
+msgstr "آخرین فعالیت"
+
+#: templates/activity_templates/team_activity.html:45
+#: templates/activity_templates/team_activity.html:103
+msgid "Last sign-in"
+msgstr "آخرین ورود"
+
+#: templates/activity_templates/team_activity.html:49
+msgid "Activity by day"
+msgstr "فعالیت روزانه"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Mon"
+msgstr "دوشنبه"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Wed"
+msgstr "چهارشنبه"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Fri"
+msgstr "جمعه"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Sun"
+msgstr "یکشنبه"
+
+#: templates/activity_templates/team_activity.html:55
+msgid ""
+"One square a day; the arrow keys move from day to day, Home and End go to "
+"the first and last"
+msgstr "هر روز یک خانه؛ با کلیدهای جهت جابه‌جا شوید؛ Home و End برای اولین و آخرین روز"
+
+#: templates/activity_templates/team_activity.html:60
+msgid ""
+"Days before this log began come from the old Entry By data and are "
+"approximate."
+msgstr "روزهای پیش از آغاز این گزارش از اطلاعات قدیمی ثبت‌کننده گرفته شده و تقریبی‌اند"
+
+#: templates/activity_templates/team_activity.html:61
+msgid "Less"
+msgstr "کسر"
+
+#: templates/activity_templates/team_activity.html:63
+msgid "More"
+msgstr "بیشتر"
+
+#: templates/activity_templates/team_activity.html:63
+msgid "25 · 26+ actions"
+msgstr "25 · 26+ اقدام"
+
+#: templates/activity_templates/team_activity.html:69
+msgid "The day"
+msgstr "روز"
+
+#: templates/activity_templates/team_activity.html:76
+msgid "Pick a square to see that day."
+msgstr "برای دیدن روز، خانه را انتخاب کنید"
+
+#: templates/activity_templates/team_activity.html:82
+msgid "What the work was"
+msgstr "نوع کار"
+
+#: templates/activity_templates/team_activity.html:86
+msgid "When it was done"
+msgstr "زمان انجام"
+
+#: templates/activity_templates/team_activity.html:93
+msgid "The team"
+msgstr "تیم"
+
+#: templates/activity_templates/team_activity.html:102
+#: templates/activity_templates/team_activity.html:117
+msgid "7 days"
+msgstr "7 روز"
+
+#: templates/activity_templates/team_activity.html:102
+#: templates/activity_templates/team_activity.html:118
+msgid "30 days"
+msgstr "30 روز"
+
+#: templates/activity_templates/team_activity.html:103
+msgid "Days worked (30)"
+msgstr "روزهای کار (30)"
+
+#: templates/activity_templates/team_activity.html:104
+msgid "Last 12 weeks"
+msgstr "12 هفته گذشته"
+
+#: templates/activity_templates/team_activity.html:113
+msgid "Watch list"
+msgstr "فهرست پایش"
+
+#: templates/activity_templates/team_activity.html:115
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+msgid "Last"
+msgstr "آخرین"
+
+#: templates/activity_templates/team_activity.html:119
+msgid "90 days"
+msgstr "90 روز"
+
+#: templates/activity_templates/team_activity.html:125
+msgid ""
+"Every deletion; edits to documents dated more than 30 days before; work "
+"before 09:00; three or more failed sign-ins within ten minutes. From live "
+"history only."
+msgstr "هر حذف، ویرایش سند بیش از 30 روز قبل، کار پیش از 09:00 و حداقل سه ورود ناموفق در ده دقیقه؛ فقط از سابقهٔ زنده"
+
+#: templates/activity_templates/team_activity.html:126
+msgid "Show"
+msgstr "نمایش"
+
+#: templates/activity_templates/team_activity.html:127
+#: templates/home_templtes/home_template.html:107
+#: templates/home_templtes/home_template.html:685
+msgid "All"
+msgstr "همه"
+
+#: templates/activity_templates/team_activity.html:128
+msgid "Deletions"
+msgstr "حذف‌ها"
+
+#: templates/activity_templates/team_activity.html:129
+msgid "Old documents edited"
+msgstr "ویرایش اسناد قدیمی"
+
+#: templates/activity_templates/team_activity.html:130
+msgid "Before opening time"
+msgstr "پیش از آغاز کار"
+
+#: templates/activity_templates/team_activity.html:131
+msgid "Failed sign-ins"
+msgstr "ورودهای ناموفق"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "When"
+msgstr "چه زمانی"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "Who"
+msgstr "چه کسی"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "What happened"
+msgstr "چه اتفاقی افتاد"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "Detail"
+msgstr "جزئیات"
+
+#: templates/admin/index.html:70
+msgid "Recent actions"
+msgstr "اقدام‌های اخیر"
+
+#: templates/admin/index.html:71
+msgid "My actions"
+msgstr "اقدام‌های من"
+
+#: templates/admin/index.html:75
+msgid "None available"
+msgstr "موردی در دسترس نیست"
+
+#: templates/admin/index.html:82
+msgid "Unknown content"
+msgstr "محتوای نامشخص"
+
+#: templates/admin/user_activity.html:9
+#: templates/admin/user_activity_detail.html:9 templates/base/base.html:116
+#: templates/home_templtes/home_template.html:4
+msgid "Home"
+msgstr "خانه"
+
+#: templates/authentication_templates/login_template.html:9
+msgid "Login | Financee"
+msgstr "ورود — Financee"
+
+#: templates/authentication_templates/login_template.html:47
+msgid "Sign in to your account"
+msgstr "وارد حساب خود شوید"
+
+#: templates/authentication_templates/login_template.html:57
+msgid "Username"
+msgstr "نام کاربری"
+
+#: templates/authentication_templates/login_template.html:60
+msgid "Enter your username"
+msgstr "نام کاربری را وارد کنید"
+
+#: templates/authentication_templates/login_template.html:66
+msgid "Password"
+msgstr "گذرواژه"
+
+#: templates/authentication_templates/login_template.html:70
+msgid "Enter your password"
+msgstr "گذرواژه را وارد کنید"
+
+#: templates/authentication_templates/login_template.html:72
+msgid "Toggle password visibility"
+msgstr "نمایش یا پنهان کردن گذرواژه"
+
+#: templates/authentication_templates/login_template.html:72
+msgid "Show / hide password"
+msgstr "نمایش / پنهان کردن گذرواژه"
+
+#: templates/authentication_templates/login_template.html:80
+msgid "Sign In"
+msgstr "ورود"
+
+#: templates/authentication_templates/login_template.html:85
+msgid "All rights reserved"
+msgstr "تمام حقوق محفوظ است"
+
+#: templates/base/base.html:101
+msgid "Search..."
+msgstr "جستجو…"
+
+#: templates/base/base.html:109 templates/base/base.html:366
+#: templates/base/base.html:368 templates/base/base.html:371
+msgid "Search everything"
+msgstr "جستجوی همه‌چیز"
+
+#: templates/base/base.html:109
+msgid "⌘ / Ctrl K"
+msgstr "⌘ / Ctrl K"
+
+#: templates/base/base.html:120 templates/home_templtes/home_template.html:299
+#: templates/home_templtes/home_template.html:686
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Sales"
+msgstr "فروش"
+
+#: templates/base/base.html:126
+#: templates/draft_templates/convert_template.html:23
+#: templates/draft_templates/draft_return_template.html:81
+#: templates/home_templtes/home_template.html:561
+msgid "Draft Invoices"
+msgstr "پیش‌نویس فاکتورها"
+
+#: templates/base/base.html:147
+msgid "Purchases"
+msgstr "خریدها"
+
+#: templates/base/base.html:152 templates/payments_templates/payment.html:4
+#: templates/payments_templates/payment.html:23
+msgid "Payments"
+msgstr "پرداخت‌ها"
+
+#: templates/base/base.html:157 templates/receipts_templates/receipt.html:4
+#: templates/receipts_templates/receipt.html:23
+msgid "Receipts"
+msgstr "دریافت‌ها"
+
+#: templates/base/base.html:187
+#: templates/display_report_templates/accounts_reports_template.html:4
+#: templates/display_report_templates/accounts_reports_template.html:20
+msgid "Accounts Reports"
+msgstr "گزارش‌های حسابداری"
+
+#: templates/base/base.html:192
+#: templates/display_report_templates/stock_reports_template.html:4
+#: templates/display_report_templates/stock_reports_template.html:20
+msgid "Stock Reports"
+msgstr "گزارش‌های موجودی"
+
+#: templates/base/base.html:197
+#: templates/display_report_templates/monthly_reports_template.html:4
+#: templates/display_report_templates/monthly_reports_template.html:21
+msgid "Monthly Reports"
+msgstr "گزارش‌های ماهانه"
+
+#: templates/base/base.html:202
+#: templates/set_opening_templates/set_opening_template.html:4
+#: templates/set_opening_templates/set_opening_template.html:19
+msgid "Set Opening"
+msgstr "تنظیم ماندهٔ اول دوره"
+
+#: templates/base/base.html:219
+#: templates/sales_reports_templates/sales_reports_template.html:4
+#: templates/sales_reports_templates/sales_reports_template.html:19
+msgid "Sales Reports"
+msgstr "گزارش‌های فروش"
+
+#: templates/base/base.html:248
+msgid "Dark Mode"
+msgstr "حالت تیره"
+
+#: templates/base/base.html:251
+#: templates/tenancy_templates/subscription_suspended.html:49
+msgid "Logout"
+msgstr "خروج"
+
+#: templates/base/base.html:268
+msgid "Your subscription expired on"
+msgstr "تاریخ پایان اشتراک شما"
+
+#: templates/base/base.html:268
+msgid ". Access will be suspended on"
+msgstr "دسترسی تعلیق می‌شود در"
+
+#: templates/base/base.html:268
+msgid "— please arrange the renewal payment."
+msgstr "لطفاً هزینهٔ تمدید را پرداخت کنید"
+
+#: templates/base/base.html:270
+msgid "Your subscription expires on"
+msgstr "تاریخ پایان اشتراک شما"
+
+#: templates/base/base.html:271
+msgid "day"
+msgstr "روز"
+
+#: templates/base/base.html:271
+msgid "left). Please arrange the renewal payment to avoid interruption."
+msgstr "باقی). برای جلوگیری از وقفه، تمدید را پرداخت کنید"
+
+#: templates/base/base.html:274
+msgid "Dismiss"
+msgstr "رد کردن"
+
+#: templates/base/base.html:371
+msgid "Search names, serials, documents, pages…"
+msgstr "جستجوی نام، سریال، سند یا صفحه"
+
+#: templates/base/base.html:372
+msgid "Close search"
+msgstr "بستن جستجو…"
+
+#: templates/base/base.html:372
+msgid "Esc"
+msgstr "ESC"
+
+#: templates/base/base.html:374
+msgid "Search results"
+msgstr "نتایج جستجو"
+
+#: templates/base/base.html:375
+msgid "↑ ↓ Navigate · Enter Open · Esc Close"
+msgstr "↑ ↓ پیمایش · Enter باز کردن · Esc بستن"
+
+#: templates/base/base.html:375
+msgid "Clear recent records"
+msgstr "پاک کردن رکوردهای اخیر"
+
+#: templates/components/document_attachments.html:6
+msgid "Attachments"
+msgstr "پیوست‌ها"
+
+#: templates/components/document_attachments.html:8
+msgid "Image and PDF"
+msgstr "تصویر و PDF"
+
+#: templates/components/document_attachments.html:16
+msgid "Image"
+msgstr "تصویر"
+
+#: templates/components/document_attachments.html:17
+#: templates/components/document_attachments.html:35
+msgid "No new file selected"
+msgstr "فایل پیوست جدید انتخاب نشده"
+
+#: templates/components/document_attachments.html:23
+#: templates/components/document_attachments.html:41
+msgid "Choose"
+msgstr "انتخاب کنید"
+
+#: templates/components/document_attachments.html:26
+msgid "No image attached"
+msgstr "تصویر پیوست نشده"
+
+#: templates/components/document_attachments.html:44
+msgid "No PDF attached"
+msgstr "PDF پیوست نشده"
+
+#: templates/contra_templates/contra.html:25
+#: templates/payments_templates/payment.html:24
+#: templates/receipts_templates/receipt.html:24
+msgid "Last modified by"
+msgstr "آخرین ویرایش‌کننده"
+
+#: templates/contra_templates/contra.html:33
+msgid "View last 20 contra entries"
+msgstr "مشاهدهٔ 20 انتقال آخر"
+
+#: templates/contra_templates/contra.html:34
+#: templates/payments_templates/payment.html:35
+#: templates/receipts_templates/receipt.html:35
+msgid "History"
+msgstr "تاریخچه"
+
+#: templates/contra_templates/contra.html:36
+msgid "Filter by date range"
+msgstr "فیلتر بازهٔ تاریخ"
+
+#: templates/contra_templates/contra.html:37
+#: templates/payments_templates/payment.html:39
+#: templates/receipts_templates/receipt.html:39
+msgid "Date-Wise"
+msgstr "به تفکیک تاریخ"
+
+#: templates/contra_templates/contra.html:39
+msgid "Start a new contra entry (Ctrl+N)"
+msgstr "سند انتقال جدید (Ctrl+N)"
+
+#: templates/contra_templates/contra.html:40
+#: templates/contra_templates/contra.html:145
+#: templates/payments_templates/payment.html:43
+#: templates/payments_templates/payment.html:164
+#: templates/receipts_templates/receipt.html:44
+#: templates/receipts_templates/receipt.html:166
+msgid "New"
+msgstr "جدید"
+
+#: templates/contra_templates/contra.html:51
+#: templates/payments_templates/payment.html:56
+#: templates/receipts_templates/receipt.html:57
+msgid "New Entry"
+msgstr "ثبت جدید"
+
+#: templates/contra_templates/contra.html:54
+#: templates/payments_templates/payment.html:61
+#: templates/receipts_templates/receipt.html:62
+msgid "Alt"
+msgstr "ALT"
+
+#: templates/contra_templates/contra.html:54
+#: templates/payments_templates/payment.html:61
+#: templates/receipts_templates/receipt.html:62
+msgid "browse records"
+msgstr "مرور رکوردها"
+
+#: templates/contra_templates/contra.html:54
+msgid "Ctrl"
+msgstr "CTRL"
+
+#: templates/contra_templates/contra.html:54
+msgid "N"
+msgstr "N"
+
+#: templates/contra_templates/contra.html:54
+msgid "new"
+msgstr "جدید"
+
+#: templates/contra_templates/contra.html:66
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:589
+#: templates/opening_stock_templates/opening_stock_template.html:124
+#: templates/owner_equity_templates/owner_equity_template.html:63
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Date"
+msgstr "تاریخ"
+
+#: templates/contra_templates/contra.html:73
+#: templates/owner_equity_templates/owner_equity_template.html:59
+#: templates/owner_equity_templates/owner_equity_template.html:97
+#: templates/parties_templates/add_new_party.html:100
+#: templates/parties_templates/update_party.html:154
+#: templates/payments_templates/payment.html:100
+#: templates/receipts_templates/receipt.html:101
+msgid "Amount"
+msgstr "مبلغ"
+
+#: templates/contra_templates/contra.html:85
+msgid "From Party"
+msgstr "طرف حساب مبدأ"
+
+#: templates/contra_templates/contra.html:85
+msgid "(balance decreases)"
+msgstr "مانده کاهش می‌یابد"
+
+#: templates/contra_templates/contra.html:88
+msgid "Receive from…"
+msgstr "دریافت از"
+
+#: templates/contra_templates/contra.html:100
+msgid "To Party"
+msgstr "طرف حساب مقصد"
+
+#: templates/contra_templates/contra.html:100
+msgid "(balance increases)"
+msgstr "مانده افزایش می‌یابد"
+
+#: templates/contra_templates/contra.html:103
+msgid "Pay to…"
+msgstr "پرداخت به"
+
+#: templates/contra_templates/contra.html:115
+#: templates/draft_templates/draft_return_template.html:114
+#: templates/draft_templates/draft_template.html:113
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:720
+#: templates/payments_templates/payment.html:121
+#: templates/purchase_return_templates/purchase_return_template.html:213
+#: templates/purchase_templates/purchasing_template.html:170
+#: templates/receipts_templates/receipt.html:122
+#: templates/sale_return_templates/sale_return_template.html:213
+#: templates/sale_templates/sale_template.html:105
+msgid "Description"
+msgstr "شرح"
+
+#: templates/contra_templates/contra.html:115
+#: templates/draft_templates/draft_return_template.html:114
+#: templates/draft_templates/draft_template.html:113
+#: templates/items_templates/add_new_item.html:28
+#: templates/items_templates/add_new_item.html:32
+#: templates/items_templates/add_new_item.html:36
+#: templates/items_templates/add_new_item.html:40
+#: templates/items_templates/items.html:181
+#: templates/items_templates/items.html:185
+#: templates/items_templates/items.html:189
+#: templates/items_templates/items.html:193
+#: templates/items_templates/items.html:250
+#: templates/items_templates/items.html:254
+#: templates/items_templates/items.html:258
+#: templates/items_templates/items.html:262
+#: templates/items_templates/update_item.html:54
+#: templates/items_templates/update_item.html:57
+#: templates/items_templates/update_item.html:61
+#: templates/items_templates/update_item.html:65
+#: templates/parties_templates/parties.html:75
+#: templates/parties_templates/parties.html:79
+#: templates/parties_templates/parties.html:143
+#: templates/parties_templates/parties.html:147
+#: templates/payments_templates/payment.html:121
+#: templates/purchase_return_templates/purchase_return_template.html:213
+#: templates/purchase_templates/purchasing_template.html:170
+#: templates/receipts_templates/receipt.html:122
+#: templates/sale_return_templates/sale_return_template.html:213
+#: templates/sale_templates/sale_template.html:105
+msgid "(optional)"
+msgstr "اختیاری"
+
+#: templates/contra_templates/contra.html:118
+msgid "Add a note or reference for this transfer…"
+msgstr "برای این انتقال یادداشت یا مرجع اضافه کنید…"
+
+#: templates/contra_templates/contra.html:127
+msgid "Save Contra"
+msgstr "ذخیرهٔ سند انتقال داخلی"
+
+#: templates/contra_templates/contra.html:130
+#: templates/draft_templates/draft_return_template.html:169
+#: templates/draft_templates/draft_template.html:191
+#: templates/payments_templates/payment.html:142
+#: templates/purchase_return_templates/purchase_return_template.html:275
+#: templates/purchase_templates/purchasing_template.html:236
+#: templates/receipts_templates/receipt.html:144
+#: templates/sale_return_templates/sale_return_template.html:275
+#: templates/sale_templates/sale_template.html:177
+msgid "Delete"
+msgstr "حذف"
+
+#: templates/contra_templates/contra.html:141
+#: templates/payments_templates/payment.html:158
+#: templates/receipts_templates/receipt.html:160
+msgid "Previous record (Alt+←)"
+msgstr "رکورد قبلی (Alt)"
+
+#: templates/contra_templates/contra.html:142
+#: templates/draft_templates/draft_return_template.html:52
+#: templates/draft_templates/draft_template.html:66
+#: templates/payments_templates/payment.html:160
+#: templates/purchase_return_templates/purchase_return_template.html:160
+#: templates/purchase_templates/purchasing_template.html:123
+#: templates/receipts_templates/receipt.html:162
+#: templates/sale_return_templates/sale_return_template.html:160
+#: templates/sale_templates/sale_template.html:52
+msgid "Previous"
+msgstr "قبلی"
+
+#: templates/contra_templates/contra.html:147
+#: templates/payments_templates/payment.html:168
+#: templates/receipts_templates/receipt.html:170
+msgid "Next record (Alt+→)"
+msgstr "رکورد بعدی (Alt)"
+
+#: templates/contra_templates/contra.html:148
+#: templates/draft_templates/draft_return_template.html:55
+#: templates/draft_templates/draft_template.html:69
+#: templates/payments_templates/payment.html:169
+#: templates/purchase_return_templates/purchase_return_template.html:163
+#: templates/purchase_templates/purchasing_template.html:126
+#: templates/receipts_templates/receipt.html:171
+#: templates/sale_return_templates/sale_return_template.html:163
+#: templates/sale_templates/sale_template.html:55
+msgid "Next"
+msgstr "بعدی"
+
+#: templates/display_report_templates/accounts_reports_template.html:21
+msgid "Ledgers, balances, receivables"
+msgstr "دفترها، مانده‌ها، دریافتنی‌ها"
+
+#: templates/display_report_templates/accounts_reports_template.html:21
+msgid "payables"
+msgstr "پرداختنی"
+
+#: templates/display_report_templates/accounts_reports_template.html:29
+#: templates/display_report_templates/monthly_reports_template.html:30
+#: templates/sales_reports_templates/sales_reports_template.html:28
+msgid "Reports"
+msgstr "گزارش"
+
+#: templates/display_report_templates/accounts_reports_template.html:59
+#: templates/home_templtes/home_template.html:374
+msgid "Receivable"
+msgstr "دریافتنی"
+
+#: templates/display_report_templates/accounts_reports_template.html:65
+#: templates/home_templtes/home_template.html:374
+msgid "Payable"
+msgstr "پرداختنی"
+
+#: templates/display_report_templates/accounts_reports_template.html:80
+msgid "Select a party and date range, then click"
+msgstr "طرف حساب و بازهٔ تاریخ را انتخاب و کلیک کنید"
+
+#: templates/display_report_templates/accounts_reports_template.html:80
+msgid "Generate Ledger"
+msgstr "تهیهٔ دفتر"
+
+#: templates/display_report_templates/accounts_reports_template.html:107
+#: templates/display_report_templates/stock_reports_template.html:128
+msgid "Select a report to view results"
+msgstr "برای دیدن نتایج، گزارش را انتخاب کنید"
+
+#: templates/display_report_templates/monthly_reports_template.html:58
+msgid "Select a report from the left panel"
+msgstr "برای دیدن نتایج، گزارش را انتخاب کنید"
+
+#: templates/display_report_templates/stock_reports_template.html:21
+msgid "Item history, serial ledger, stock worth"
+msgstr "تاریخچهٔ کالا، دفتر سریال، ارزش موجودی"
+
+#: templates/display_report_templates/stock_reports_template.html:21
+msgid "more"
+msgstr "بیشتر"
+
+#: templates/display_report_templates/stock_reports_template.html:29
+msgid "Stock"
+msgstr "موجودی"
+
+#: templates/display_report_templates/stock_reports_template.html:83
+msgid "Stock Worth Report"
+msgstr "گزارش ارزش موجودی"
+
+#: templates/draft_templates/convert_template.html:17
+msgid "Choose a Draft"
+msgstr "پیش‌نویس را انتخاب کنید"
+
+#: templates/draft_templates/convert_template.html:38
+#: templates/draft_templates/draft_return_template.html:90
+#: templates/draft_templates/draft_template.html:90
+#: templates/home_templtes/home_template.html:102
+#: templates/home_templtes/home_template.html:222
+#: templates/home_templtes/home_template.html:589
+#: templates/home_templtes/home_template.html:621
+msgid "Customer"
+msgstr "مشتری"
+
+#: templates/draft_templates/convert_template.html:53
+msgid "Tick the serials you are invoicing"
+msgstr "سریال‌هایی که اکنون فاکتور می‌کنید انتخاب کنید"
+
+#: templates/draft_templates/convert_template.html:53
+msgid "now"
+msgstr "اکنون"
+
+#: templates/draft_templates/convert_template.html:53
+msgid ""
+"and set the agreed rate. This raises a real sale invoice: stock goes out, "
+"the journal posts and the customer's balance moves. Anything left unticked "
+"stays reserved for the next tranche."
+msgstr "و نرخ توافقی را وارد کنید؛ فاکتور واقعی صادر، موجودی خارج و سند و ماندهٔ مشتری تغییر می‌کند. انتخاب‌نشده‌ها برای بخش بعدی رزرو می‌مانند"
+
+#: templates/draft_templates/convert_template.html:73
+msgid "Search by draft number or customer…"
+msgstr "با شمارهٔ پیش‌نویس یا مشتری جستجو کنید"
+
+#: templates/draft_templates/convert_template.html:79
+#: templates/sale_templates/sale_template.html:97
+msgid "Sale Date"
+msgstr "تاریخ فروش"
+
+#: templates/draft_templates/convert_template.html:96
+msgid "Price this tranche"
+msgstr "تعیین قیمت این بخش"
+
+#: templates/draft_templates/convert_template.html:100
+msgid "Select All"
+msgstr "انتخاب همه"
+
+#: templates/draft_templates/convert_template.html:103
+msgid "Clear"
+msgstr "پاک کردن"
+
+#: templates/draft_templates/convert_template.html:110
+msgid "One rate per item line, exactly as a sale invoice works. A rate is"
+msgstr "مانند فاکتور فروش، هر ردیف یک نرخ دارد؛ نرخ"
+
+#: templates/draft_templates/convert_template.html:111
+msgid "required"
+msgstr "الزامی"
+
+#: templates/draft_templates/convert_template.html:111
+msgid "here — the draft's expected rate was only ever an expectation."
+msgstr "اینجا؛ نرخ پیش‌نویس فقط برآورد بود"
+
+#: templates/draft_templates/convert_template.html:117
+msgid "Choose a draft to begin."
+msgstr "برای شروع پیش‌نویسی انتخاب کنید"
+
+#: templates/draft_templates/convert_template.html:126
+msgid "Invoicing Now"
+msgstr "در حال صدور فاکتور"
+
+#: templates/draft_templates/convert_template.html:130
+msgid "Staying Reserved"
+msgstr "رزروشده باقی می‌ماند"
+
+#: templates/draft_templates/convert_template.html:134
+msgid "Invoice Amount ("
+msgstr "مبلغ فاکتور"
+
+#: templates/draft_templates/convert_template.html:140
+msgid "Raise Sale Invoice"
+msgstr "صدور فاکتور فروش"
+
+#: templates/draft_templates/draft_return_template.html:23
+#: templates/purchase_return_templates/purchase_return_template.html:127
+#: templates/sale_return_templates/sale_return_template.html:127
+msgid "Return History"
+msgstr "تاریخچهٔ برگشت‌ها"
+
+#: templates/draft_templates/draft_return_template.html:26
+#: templates/draft_templates/draft_template.html:32
+#: templates/purchase_return_templates/purchase_return_template.html:130
+#: templates/purchase_templates/purchasing_template.html:93
+#: templates/sale_return_templates/sale_return_template.html:130
+#: templates/sale_templates/sale_template.html:22
+msgid "By Date Range"
+msgstr "بر اساس بازهٔ تاریخ"
+
+#: templates/draft_templates/draft_return_template.html:31
+msgid "New Return"
+msgstr "برگشت جدید"
+
+#: templates/draft_templates/draft_return_template.html:44
+#: templates/draft_templates/draft_template.html:58
+msgid "Entry By"
+msgstr "ثبت‌کننده"
+
+#: templates/draft_templates/draft_return_template.html:68
+msgid "This returns goods that were"
+msgstr "این برگشت کالاهایی است که"
+
+#: templates/draft_templates/draft_return_template.html:68
+msgid "confirmed out of a draft"
+msgstr "تأییدشده از پیش‌نویس"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid "priced, invoiced and delivered"
+msgstr "قیمت‌گذاری، فاکتور و تحویل شده"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid ""
+"and are now coming back. Serials sold on an ordinary sale belong on the Sale "
+"Return screen. Returned units go back to"
+msgstr "و اکنون برگشت می‌خورند؛ برای فاکتور عادی از برگشت فروش استفاده کنید. واحدها برمی‌گردند به"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid "free stock"
+msgstr "موجودی آزاد"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid ", not back to their reservation."
+msgstr "نه به رزرو قبلی"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "Still"
+msgstr "همچنان"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "reserved"
+msgstr "رزروشده"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "and not yet confirmed? There is nothing to return"
+msgstr "و هنوز تأیید نشده؟ چیزی برای برگشت نیست"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "a draft raises no invoice and moves no stock. Open the draft on"
+msgstr "پیش‌نویس فاکتور یا جابه‌جایی موجودی ایجاد نمی‌کند؛ آن را باز کنید در"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "and use"
+msgstr "و استفاده کنید"
+
+#: templates/draft_templates/draft_return_template.html:82
+#: templates/draft_templates/draft_template.html:185
+msgid "Release Serials"
+msgstr "آزاد کردن سریال‌ها"
+
+#: templates/draft_templates/draft_return_template.html:82
+msgid "to put the unit back into free stock."
+msgstr "برای بازگرداندن واحد به موجودی آزاد"
+
+#: templates/draft_templates/draft_return_template.html:98
+msgid "Fills from the first serial…"
+msgstr "از سریال نخست پر می‌شود"
+
+#: templates/draft_templates/draft_return_template.html:101
+#: templates/purchase_return_templates/purchase_return_template.html:205
+#: templates/sale_return_templates/sale_return_template.html:205
+msgid "Return Date"
+msgstr "تاریخ برگشت"
+
+#: templates/draft_templates/draft_return_template.html:117
+#: templates/purchase_return_templates/purchase_return_template.html:216
+#: templates/sale_return_templates/sale_return_template.html:216
+msgid "Add a note for this return…"
+msgstr "برای این برگشت یادداشت یا مرجع اضافه کنید…"
+
+#: templates/draft_templates/draft_return_template.html:125
+#: templates/purchase_return_templates/purchase_return_template.html:229
+#: templates/sale_return_templates/sale_return_template.html:229
+msgid "Serial Numbers to Return"
+msgstr "سریال‌های مورد برگشت"
+
+#: templates/draft_templates/draft_return_template.html:129
+#: templates/purchase_return_templates/purchase_return_template.html:233
+#: templates/sale_return_templates/sale_return_template.html:233
+msgid "Add Serial"
+msgstr "افزودن سریال"
+
+#: templates/draft_templates/draft_return_template.html:135
+#: templates/purchase_return_templates/purchase_return_template.html:240
+#: templates/sale_return_templates/sale_return_template.html:240
+msgid "Serial Number"
+msgstr "شمارهٔ سریال"
+
+#: templates/draft_templates/draft_return_template.html:136
+#: templates/items_templates/items.html:173
+#: templates/items_templates/items.html:242
+#: templates/items_templates/items.html:306
+#: templates/opening_stock_templates/opening_stock_template.html:88
+#: templates/purchase_return_templates/purchase_return_template.html:241
+#: templates/purchase_templates/purchasing_template.html:192
+#: templates/sale_return_templates/sale_return_template.html:241
+msgid "Item Name"
+msgstr "نام کالا"
+
+#: templates/draft_templates/draft_return_template.html:137
+msgid "Sold Price"
+msgstr "قیمت فروش واقعی"
+
+#: templates/draft_templates/draft_return_template.html:138
+msgid "From Draft"
+msgstr "از پیش‌نویس"
+
+#: templates/draft_templates/draft_return_template.html:144
+msgid ""
+"Enter a serial — the item, its sold price and the draft it came from fill "
+"automatically from the original sale."
+msgstr "سریال را وارد کنید؛ کالا، قیمت فروش و پیش‌نویس از فروش اصلی خودکار پر می‌شوند"
+
+#: templates/draft_templates/draft_return_template.html:160
+msgid "Return Amount ("
+msgstr "مبلغ برگشت"
+
+#: templates/draft_templates/draft_return_template.html:166
+#: templates/purchase_return_templates/purchase_return_template.html:272
+#: templates/sale_return_templates/sale_return_template.html:272
+msgid "Save Return"
+msgstr "ذخیرهٔ برگشت"
+
+#: templates/draft_templates/draft_template.html:29
+msgid "Draft History"
+msgstr "تاریخچهٔ پیش‌نویس‌ها"
+
+#: templates/draft_templates/draft_template.html:38
+msgid "Download this draft as a Proforma Invoice"
+msgstr "دریافت این پیش‌نویس به‌صورت پیش‌فاکتور"
+
+#: templates/draft_templates/draft_template.html:39
+msgid "Proforma PDF"
+msgstr "PDF پیش‌فاکتور"
+
+#: templates/draft_templates/draft_template.html:43
+msgid "New Draft"
+msgstr "پیش‌نویس جدید"
+
+#: templates/draft_templates/draft_template.html:57
+msgid "Open"
+msgstr "باز کردن"
+
+#: templates/draft_templates/draft_template.html:82
+msgid "A draft"
+msgstr "پیش‌نویس"
+
+#: templates/draft_templates/draft_template.html:82
+msgid "reserves"
+msgstr "رزروها"
+
+#: templates/draft_templates/draft_template.html:82
+msgid ""
+"these serial numbers for this customer. Nothing leaves stock, no invoice is "
+"raised and no balance moves until you confirm the rate and convert it."
+msgstr "این سریال‌ها برای مشتری رزرو می‌شوند؛ تا تأیید نرخ و تبدیل، موجودی، فاکتور و مانده تغییری نمی‌کند"
+
+#: templates/draft_templates/draft_template.html:100
+#: templates/sale_return_templates/sale_return_template.html:196
+msgid "Search customer name…"
+msgstr "جستجوی نام مشتری"
+
+#: templates/draft_templates/draft_template.html:106
+msgid "Draft Date"
+msgstr "تاریخ پیش‌نویس"
+
+#: templates/draft_templates/draft_template.html:116
+msgid "Add a note for this draft…"
+msgstr "برای این پیش‌نویس یادداشت یا مرجع اضافه کنید…"
+
+#: templates/draft_templates/draft_template.html:124
+msgid "Reserved Items"
+msgstr "کالاهای رزروشده"
+
+#: templates/draft_templates/draft_template.html:128
+#: templates/purchase_templates/purchasing_template.html:207
+#: templates/sale_templates/sale_template.html:125
+msgid "Add Item Row"
+msgstr "افزودن ردیف کالا"
+
+#: templates/draft_templates/draft_template.html:131
+#: templates/sale_templates/sale_template.html:127
+msgid "Paste multiple serials from Excel or CSV"
+msgstr "چند سریال را از Excel یا CSV بچسبانید"
+
+#: templates/draft_templates/draft_template.html:132
+#: templates/sale_templates/sale_template.html:128
+msgid "Bulk Paste Serials"
+msgstr "چسباندن گروهی سریال‌ها"
+
+#: templates/draft_templates/draft_template.html:138
+#: templates/sale_templates/sale_template.html:135
+msgid "Item Name (auto-filled)"
+msgstr "نام کالا (خودکار)"
+
+#: templates/draft_templates/draft_template.html:139
+msgid "Expected Rate"
+msgstr "نرخ مورد انتظار"
+
+#: templates/draft_templates/draft_template.html:140
+#: templates/opening_stock_templates/opening_stock_template.html:90
+#: templates/purchase_templates/purchasing_template.html:194
+#: templates/sale_templates/sale_template.html:137
+msgid "Qty"
+msgstr "تعداد"
+
+#: templates/draft_templates/draft_template.html:142
+#: templates/sale_templates/sale_template.html:139
+msgid "Serial Numbers"
+msgstr "شماره‌های سریال"
+
+#: templates/draft_templates/draft_template.html:148
+msgid "Enter a serial number — the item name fills automatically. The"
+msgstr "سریال را وارد کنید؛ نام کالا خودکار پر می‌شود."
+
+#: templates/draft_templates/draft_template.html:149
+msgid "Expected Rate is optional"
+msgstr "نرخ مورد انتظار اختیاری است"
+
+#: templates/draft_templates/draft_template.html:149
+msgid ""
+": leave it blank until the price is agreed, and set the final rate when you "
+"convert."
+msgstr "تا توافق قیمت خالی بگذارید و هنگام تبدیل نرخ نهایی را تعیین کنید"
+
+#: templates/draft_templates/draft_template.html:161
+msgid "Reserved Units"
+msgstr "واحدهای رزروشده"
+
+#: templates/draft_templates/draft_template.html:165
+msgid "Unpriced Lines"
+msgstr "اقلام بدون قیمت"
+
+#: templates/draft_templates/draft_template.html:176
+msgid "Indicative Value ("
+msgstr "ارزش برآوردی"
+
+#: templates/draft_templates/draft_template.html:182
+msgid "Save Draft"
+msgstr "ذخیرهٔ پیش‌نویس"
+
+#: templates/draft_templates/draft_template.html:188
+msgid "Cancel Draft"
+msgstr "لغو پیش‌نویس"
+
+#: templates/draft_templates/pending_report_template.html:22
+msgid "Pending Draft Invoices"
+msgstr "پیش‌نویس فاکتورهای در انتظار"
+
+#: templates/draft_templates/pending_report_template.html:23
+msgid "Stock reserved for customers on drafts not yet converted or released"
+msgstr "موجودی رزرو مشتریان در پیش‌نویس‌های هنوز تبدیل یا آزاد نشده"
+
+#: templates/draft_templates/pending_report_template.html:33
+msgid ""
+"Every draft with serials still reserved. These goods are held for a customer "
+"and cannot be sold to anyone else until the draft is converted or released."
+msgstr "همهٔ پیش‌نویس‌های دارای سریال رزرو؛ کالا تا تبدیل یا آزادسازی برای مشتری دیگری قابل فروش نیست"
+
+#: templates/draft_templates/pending_report_template.html:39
+#: templates/sales_reports_templates/sales_reports_template.html:62
+msgid "From"
+msgstr "از"
+
+#: templates/draft_templates/pending_report_template.html:43
+#: templates/sales_reports_templates/sales_reports_template.html:66
+msgid "To"
+msgstr "تا"
+
+#: templates/draft_templates/pending_report_template.html:47
+#: templates/sales_reports_templates/sales_reports_template.html:82
+msgid "Generate"
+msgstr "تهیه"
+
+#: templates/draft_templates/pending_report_template.html:50
+msgid "All Open Drafts"
+msgstr "همهٔ پیش‌نویس‌های باز"
+
+#: templates/home_templtes/home_template.html:34
+msgid "Smart Alerts"
+msgstr "هشدارهای هوشمند"
+
+#: templates/home_templtes/home_template.html:42
+msgid "Don't show again today"
+msgstr "امروز دوباره نمایش نده"
+
+#: templates/home_templtes/home_template.html:44
+msgid "Got it"
+msgstr "متوجه شدم"
+
+#: templates/home_templtes/home_template.html:61
+#: templates/home_templtes/home_template.html:454
+msgid "to"
+msgstr "تا"
+
+#: templates/home_templtes/home_template.html:63
+msgid "Load"
+msgstr "بارگیری"
+
+#: templates/home_templtes/home_template.html:65
+#: templates/home_templtes/home_template.html:112
+#: templates/home_templtes/home_template.html:139
+#: templates/home_templtes/home_template.html:166
+#: templates/home_templtes/home_template.html:194
+#: templates/home_templtes/home_template.html:227
+#: templates/home_templtes/home_template.html:254
+#: templates/home_templtes/home_template.html:423
+#: templates/purchase_return_templates/purchase_return_template.html:136
+#: templates/purchase_templates/purchasing_template.html:98
+#: templates/purchase_templates/purchasing_template.html:99
+#: templates/sale_return_templates/sale_return_template.html:136
+#: templates/sale_templates/sale_template.html:28
+msgid "Download PDF"
+msgstr "دریافت PDF"
+
+#: templates/home_templtes/home_template.html:75
+msgid "Journal #"
+msgstr "دفتر روزنامه"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/home_templtes/home_template.html:147
+#: templates/home_templtes/home_template.html:174
+#: templates/home_templtes/home_template.html:262
+#: templates/home_templtes/home_template.html:668
+#: templates/parties_templates/parties.html:199
+#: templates/parties_templates/update_party.html:26
+msgid "Party"
+msgstr "طرف حساب"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/parties_templates/add_new_party.html:113
+#: templates/parties_templates/parties.html:89
+#: templates/parties_templates/parties.html:157
+#: templates/parties_templates/update_party.html:167
+msgid "Debit"
+msgstr "بدهکار"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/parties_templates/add_new_party.html:114
+#: templates/parties_templates/parties.html:90
+#: templates/parties_templates/parties.html:158
+#: templates/parties_templates/update_party.html:168
+msgid "Credit"
+msgstr "بستانکار"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:147
+#: templates/home_templtes/home_template.html:174
+#: templates/home_templtes/home_template.html:262
+#: templates/home_templtes/home_template.html:668
+msgid "Balance"
+msgstr "مانده"
+
+#: templates/home_templtes/home_template.html:78
+msgid "Select a date range and click Load"
+msgstr "بازه را انتخاب و بارگیری را بزنید"
+
+#: templates/home_templtes/home_template.html:96
+#: templates/home_templtes/home_template.html:356
+msgid "Party Balances"
+msgstr "ماندهٔ طرف‌های حساب"
+
+#: templates/home_templtes/home_template.html:99
+#: templates/home_templtes/home_template.html:137
+#: templates/home_templtes/home_template.html:164
+#: templates/home_templtes/home_template.html:252
+msgid "Search party…"
+msgstr "جستجوی طرف حساب"
+
+#: templates/home_templtes/home_template.html:101
+#: templates/home_templtes/home_template.html:221
+msgid "All Types"
+msgstr "همهٔ انواع"
+
+#: templates/home_templtes/home_template.html:103
+#: templates/home_templtes/home_template.html:223
+#: templates/home_templtes/home_template.html:639
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Vendor"
+msgstr "تأمین‌کننده"
+
+#: templates/home_templtes/home_template.html:104
+#: templates/home_templtes/home_template.html:224
+#: templates/parties_templates/add_new_party.html:61
+#: templates/parties_templates/parties.html:70
+#: templates/parties_templates/parties.html:138
+#: templates/parties_templates/update_party.html:114
+msgid "Both"
+msgstr "هر دو"
+
+#: templates/home_templtes/home_template.html:108
+msgid "Debit (Dr)"
+msgstr "بدهکار"
+
+#: templates/home_templtes/home_template.html:109
+msgid "Credit (Cr)"
+msgstr "بستانکار"
+
+#: templates/home_templtes/home_template.html:120
+#: templates/home_templtes/home_template.html:235
+#: templates/owner_equity_templates/owner_equity_template.html:48
+#: templates/owner_equity_templates/owner_equity_template.html:97
+#: templates/parties_templates/add_new_party.html:100
+#: templates/parties_templates/parties.html:200
+#: templates/parties_templates/update_party.html:154
+msgid "Type"
+msgstr "نوع"
+
+#: templates/home_templtes/home_template.html:120
+msgid "Net Balance"
+msgstr "ماندهٔ خالص"
+
+#: templates/home_templtes/home_template.html:188
+#: templates/items_templates/items.html:153
+#: templates/items_templates/items.html:286
+msgid "All Items"
+msgstr "همهٔ کالاها"
+
+#: templates/home_templtes/home_template.html:191
+msgid "Search item or category…"
+msgstr "جستجوی کالا یا دسته"
+
+#: templates/home_templtes/home_template.html:192
+msgid "All Categories"
+msgstr "همهٔ دسته‌ها"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+msgid "Item"
+msgstr "کالا"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+#: templates/home_templtes/home_template.html:720
+#: templates/items_templates/items.html:189
+#: templates/items_templates/items.html:258
+#: templates/items_templates/items.html:310
+msgid "Category"
+msgstr "دسته"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/items_templates/items.html:193
+#: templates/items_templates/items.html:262
+#: templates/items_templates/items.html:311
+msgid "Brand"
+msgstr "برند"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/items_templates/items.html:177
+#: templates/items_templates/items.html:246
+#: templates/items_templates/items.html:307
+msgid "Sale Price"
+msgstr "قیمت فروش"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Units"
+msgstr "واحدها"
+
+#: templates/home_templtes/home_template.html:216
+#: templates/home_templtes/home_template.html:365
+#: templates/parties_templates/parties.html:46
+#: templates/parties_templates/parties.html:180
+msgid "All Parties"
+msgstr "همهٔ طرف‌های حساب"
+
+#: templates/home_templtes/home_template.html:219
+msgid "Search name or contact…"
+msgstr "جستجوی نام یا اطلاعات تماس"
+
+#: templates/home_templtes/home_template.html:235
+msgid "Name"
+msgstr "نام"
+
+#: templates/home_templtes/home_template.html:235
+#: templates/parties_templates/parties.html:201
+msgid "Contact"
+msgstr "اطلاعات تماس"
+
+#: templates/home_templtes/home_template.html:249
+msgid "Expense Party Balances"
+msgstr "ماندهٔ طرف‌های حساب هزینه"
+
+#: templates/home_templtes/home_template.html:287
+msgid "View Alerts"
+msgstr "مشاهدهٔ هشدارها"
+
+#: templates/home_templtes/home_template.html:292
+msgid "Finance"
+msgstr "مالی"
+
+#: templates/home_templtes/home_template.html:292
+msgid "Inventory"
+msgstr "موجودی"
+
+#: templates/home_templtes/home_template.html:293
+msgid "Refresh All"
+msgstr "تازه‌سازی"
+
+#: templates/home_templtes/home_template.html:299
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Profit"
+msgstr "سود"
+
+#: templates/home_templtes/home_template.html:305
+msgid "Sales Today"
+msgstr "فروش امروز"
+
+#: templates/home_templtes/home_template.html:312
+msgid "Profit Today"
+msgstr "سود امروز"
+
+#: templates/home_templtes/home_template.html:314
+msgid "Gross margin (sold − cost)"
+msgstr "حاشیهٔ ناخالص (فروش − بهای تمام‌شده)"
+
+#: templates/home_templtes/home_template.html:321
+msgid "Stock Units"
+msgstr "واحدهای موجودی"
+
+#: templates/home_templtes/home_template.html:329
+msgid "Click to view cash ledger"
+msgstr "برای مشاهدهٔ دفتر نقدی کلیک کنید"
+
+#: templates/home_templtes/home_template.html:335
+msgid "Cash Balance"
+msgstr "ماندهٔ نقدی"
+
+#: templates/home_templtes/home_template.html:338
+msgid "Click to view ledger"
+msgstr "برای مشاهدهٔ دفتر کلیک کنید"
+
+#: templates/home_templtes/home_template.html:340
+msgid "Cash in hand"
+msgstr "وجه نقد موجود"
+
+#: templates/home_templtes/home_template.html:351
+msgid "Balances"
+msgstr "مانده‌ها"
+
+#: templates/home_templtes/home_template.html:358
+msgid "Total parties with balance"
+msgstr "تعداد طرف‌های حساب دارای مانده"
+
+#: templates/home_templtes/home_template.html:367
+msgid "Customers, vendors"
+msgstr "مشتریان و تأمین‌کنندگان"
+
+#: templates/home_templtes/home_template.html:367
+msgid "both"
+msgstr "هر دو"
+
+#: templates/home_templtes/home_template.html:381
+#: templates/home_templtes/home_template.html:390
+msgid "Click to view detail"
+msgstr "برای مشاهدهٔ جزئیات کلیک کنید"
+
+#: templates/home_templtes/home_template.html:399
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Expenses"
+msgstr "هزینه‌ها"
+
+#: templates/home_templtes/home_template.html:405
+msgid "Expense Parties"
+msgstr "طرف‌های حساب هزینه"
+
+#: templates/home_templtes/home_template.html:407
+msgid "Click to view balances"
+msgstr "برای مشاهدهٔ مانده‌ها کلیک کنید"
+
+#: templates/home_templtes/home_template.html:415
+msgid "Expense Tracking"
+msgstr "پیگیری هزینه‌ها"
+
+#: templates/home_templtes/home_template.html:418
+#: templates/home_templtes/home_template.html:450
+#: templates/home_templtes/home_template.html:610
+#: templates/home_templtes/home_template.html:708
+msgid "MTD"
+msgstr "از ابتدای ماه تا امروز"
+
+#: templates/home_templtes/home_template.html:419
+#: templates/home_templtes/home_template.html:451
+#: templates/home_templtes/home_template.html:611
+#: templates/home_templtes/home_template.html:709
+msgid "YTD"
+msgstr "از ابتدای سال تا امروز"
+
+#: templates/home_templtes/home_template.html:420
+#: templates/home_templtes/home_template.html:449
+#: templates/home_templtes/home_template.html:508
+#: templates/home_templtes/home_template.html:531
+#: templates/home_templtes/home_template.html:710
+msgid "30D"
+msgstr "30 روز"
+
+#: templates/home_templtes/home_template.html:429
+msgid "Today"
+msgstr "امروز"
+
+#: templates/home_templtes/home_template.html:430
+msgid "This Month"
+msgstr "این ماه"
+
+#: templates/home_templtes/home_template.html:431
+msgid "This Year"
+msgstr "امسال"
+
+#: templates/home_templtes/home_template.html:442
+#: templates/home_templtes/home_template.html:445
+#: templates/home_templtes/home_template.html:520
+msgid "Revenue"
+msgstr "درآمد"
+
+#: templates/home_templtes/home_template.html:442
+#: templates/home_templtes/home_template.html:445
+msgid "Profit Trend"
+msgstr "روند سود"
+
+#: templates/home_templtes/home_template.html:448
+#: templates/home_templtes/home_template.html:509
+msgid "7D"
+msgstr "7 روز"
+
+#: templates/home_templtes/home_template.html:453
+msgid "From date"
+msgstr "تاریخ شروع"
+
+#: templates/home_templtes/home_template.html:455
+msgid "To date"
+msgstr "تاریخ پایان"
+
+#: templates/home_templtes/home_template.html:456
+msgid "Apply"
+msgstr "اعمال"
+
+#: templates/home_templtes/home_template.html:458
+msgid "Download Report PDF"
+msgstr "دریافت PDF گزارش"
+
+#: templates/home_templtes/home_template.html:464
+msgid "Total Revenue"
+msgstr "مجموع درآمد"
+
+#: templates/home_templtes/home_template.html:465
+msgid "Total Profit"
+msgstr "مجموع سود"
+
+#: templates/home_templtes/home_template.html:466
+msgid "Avg Daily Revenue"
+msgstr "میانگین درآمد روزانه"
+
+#: templates/home_templtes/home_template.html:467
+msgid "Peak Day"
+msgstr "روز اوج فروش"
+
+#: templates/home_templtes/home_template.html:478
+msgid "Stock Overview"
+msgstr "نمای کلی موجودی"
+
+#: templates/home_templtes/home_template.html:482
+msgid "Low Stock Items"
+msgstr "کالاهای کم‌موجودی"
+
+#: templates/home_templtes/home_template.html:485
+msgid "Under 5"
+msgstr "کمتر از 5"
+
+#: templates/home_templtes/home_template.html:485
+msgid "Under 10"
+msgstr "کمتر از 10"
+
+#: templates/home_templtes/home_template.html:486
+msgid "Under 3"
+msgstr "کمتر از 3"
+
+#: templates/home_templtes/home_template.html:486
+msgid "Out of Stock"
+msgstr "ناموجود"
+
+#: templates/home_templtes/home_template.html:494
+msgid "Search…"
+msgstr "جستجو…"
+
+#: templates/home_templtes/home_template.html:497
+#: templates/purchase_return_templates/purchase_return_template.html:242
+#: templates/sale_return_templates/sale_return_template.html:242
+msgid "Price"
+msgstr "قیمت"
+
+#: templates/home_templtes/home_template.html:505
+msgid "Fast Moving Items"
+msgstr "کالاهای پرفروش"
+
+#: templates/home_templtes/home_template.html:510
+#: templates/home_templtes/home_template.html:533
+msgid "90D"
+msgstr "90 روز"
+
+#: templates/home_templtes/home_template.html:528
+msgid "Stale Stock"
+msgstr "موجودی راکد"
+
+#: templates/home_templtes/home_template.html:532
+msgid "60D"
+msgstr "60 روز"
+
+#: templates/home_templtes/home_template.html:543
+msgid "Last Sold"
+msgstr "آخرین فروش"
+
+#: templates/home_templtes/home_template.html:543
+#: templates/home_templtes/home_template.html:668
+msgid "Age"
+msgstr "مدت"
+
+#: templates/home_templtes/home_template.html:565
+msgid "Stock Reserved on Drafts"
+msgstr "موجودی رزروشده در پیش‌نویس‌ها"
+
+#: templates/home_templtes/home_template.html:570
+msgid "Open Drafts"
+msgstr "پیش‌نویس‌های باز"
+
+#: templates/home_templtes/home_template.html:574
+msgid "Units Reserved"
+msgstr "واحدهای رزروشده"
+
+#: templates/home_templtes/home_template.html:578
+msgid "Ageing"
+msgstr "مدت"
+
+#: templates/home_templtes/home_template.html:582
+msgid "Oldest (days)"
+msgstr "قدیمی‌ترین (روز)"
+
+#: templates/home_templtes/home_template.html:589
+msgid "Draft #"
+msgstr "پیش‌نویس"
+
+#: templates/home_templtes/home_template.html:590
+msgid "Days Open"
+msgstr "روزهای باز بودن"
+
+#: templates/home_templtes/home_template.html:602
+#: templates/home_templtes/home_template.html:606
+msgid "Top Customers"
+msgstr "مشتریان برتر"
+
+#: templates/home_templtes/home_template.html:602
+msgid "Vendors"
+msgstr "تأمین‌کنندگان"
+
+#: templates/home_templtes/home_template.html:609
+msgid "All Time"
+msgstr "تمام دوره‌ها"
+
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+msgid "Invoices"
+msgstr "فاکتورها"
+
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+#: templates/home_templtes/home_template.html:720
+msgid "Total"
+msgstr "مجموع"
+
+#: templates/home_templtes/home_template.html:629
+msgid "Top Vendors"
+msgstr "تأمین‌کنندگان برتر"
+
+#: templates/home_templtes/home_template.html:650
+msgid "Receivables Aging"
+msgstr "عمر مطالبات"
+
+#: templates/home_templtes/home_template.html:653
+msgid "Receivables by Age"
+msgstr "عمر مطالبات"
+
+#: templates/home_templtes/home_template.html:662
+msgid "Overdue (60+ days)"
+msgstr "بیش از 60 روز سررسیدگذشته"
+
+#: templates/home_templtes/home_template.html:663
+msgid "Medium Risk (30-60 d)"
+msgstr "ریسک متوسط (30–60 روز)"
+
+#: templates/home_templtes/home_template.html:664
+msgid "Fresh ("
+msgstr "تازه"
+
+#: templates/home_templtes/home_template.html:664
+msgid "30 days)"
+msgstr "30 روز"
+
+#: templates/home_templtes/home_template.html:668
+msgid "Last Activity"
+msgstr "آخرین فعالیت"
+
+#: templates/home_templtes/home_template.html:682
+msgid "Recent Transactions"
+msgstr "تراکنش‌های اخیر"
+
+#: templates/home_templtes/home_template.html:697
+msgid "Search party or type…"
+msgstr "جستجوی طرف حساب یا نوع"
+
+#: templates/home_templtes/home_template.html:705
+msgid "Top Expense Descriptions"
+msgstr "شرح‌های هزینهٔ برتر"
+
+#: templates/home_templtes/home_template.html:740
+msgid "Welcome"
+msgstr "خوش آمدید"
+
+#: templates/home_templtes/quick_actions.html:9
+msgid "Quick Actions"
+msgstr "اقدام‌های سریع"
+
+#: templates/home_templtes/quick_actions.html:12
+msgid "New Sale"
+msgstr "فروش جدید"
+
+#: templates/home_templtes/quick_actions.html:15
+msgid "New Purchase"
+msgstr "خرید جدید"
+
+#: templates/home_templtes/quick_actions.html:21
+msgid "New Payment"
+msgstr "پرداخت جدید"
+
+#: templates/home_templtes/quick_actions.html:24
+msgid "New Receipt"
+msgstr "دریافت جدید"
+
+#: templates/home_templtes/quick_actions.html:30
+msgid "View Items"
+msgstr "مشاهدهٔ کالاها"
+
+#: templates/home_templtes/quick_actions.html:31
+msgid "View Parties"
+msgstr "مشاهدهٔ طرف‌های حساب"
+
+#: templates/items_templates/add_new_item.html:4
+msgid "Add New Item"
+msgstr "افزودن کالا جدید"
+
+#: templates/items_templates/add_new_item.html:19
+#: templates/items_templates/update_item.html:18
+#: templates/items_templates/update_item.html:46
+msgid "Item Name:"
+msgstr "نام کالا"
+
+#: templates/items_templates/add_new_item.html:20
+#: templates/items_templates/items.html:174
+#: templates/items_templates/update_item.html:19
+msgid "Enter item name"
+msgstr "نام کالا را وارد کنید"
+
+#: templates/items_templates/add_new_item.html:24
+#: templates/items_templates/update_item.html:50
+msgid "Sale Price:"
+msgstr "قیمت فروش"
+
+#: templates/items_templates/add_new_item.html:25
+#: templates/items_templates/items.html:178
+msgid "Enter price"
+msgstr "قیمت را وارد کنید"
+
+#: templates/items_templates/add_new_item.html:28
+#: templates/items_templates/update_item.html:54
+msgid "Storage:"
+msgstr "ذخیره‌سازی"
+
+#: templates/items_templates/add_new_item.html:29
+#: templates/items_templates/items.html:182
+msgid "e.g. Warehouse A"
+msgstr "مثلاً warehouse a"
+
+#: templates/items_templates/add_new_item.html:32
+#: templates/items_templates/update_item.html:57
+msgid "Item Code:"
+msgstr "کد کالا"
+
+#: templates/items_templates/add_new_item.html:33
+msgid "Enter unique item code"
+msgstr "کد یکتای کالا را وارد کنید"
+
+#: templates/items_templates/add_new_item.html:36
+#: templates/items_templates/update_item.html:61
+msgid "Category:"
+msgstr "دسته"
+
+#: templates/items_templates/add_new_item.html:37
+#: templates/items_templates/items.html:190
+msgid "e.g. Electronics"
+msgstr "مثلاً لوازم الکترونیکی"
+
+#: templates/items_templates/add_new_item.html:40
+#: templates/items_templates/update_item.html:65
+msgid "Brand:"
+msgstr "برند"
+
+#: templates/items_templates/add_new_item.html:41
+#: templates/items_templates/items.html:194
+msgid "e.g. Samsung"
+msgstr "مثلاً samsung"
+
+#: templates/items_templates/add_new_item.html:45
+#: templates/items_templates/update_item.html:69
+msgid "Submit"
+msgstr "ثبت"
+
+#: templates/items_templates/items.html:136
+#: templates/parties_templates/parties.html:29
+msgid "Add, update"
+msgstr "افزودن به‌روزرسانی"
+
+#: templates/items_templates/items.html:136
+msgid "browse your item catalogue"
+msgstr "فهرست کالاها را مرور کنید"
+
+#: templates/items_templates/items.html:144
+#: templates/parties_templates/parties.html:37
+msgid "Manage"
+msgstr "مدیریت"
+
+#: templates/items_templates/items.html:150
+#: templates/items_templates/items.html:210
+msgid "Update Item"
+msgstr "به‌روزرسانی کالا"
+
+#: templates/items_templates/items.html:167
+msgid "Register a new item in the catalogue."
+msgstr "کالای جدید در فهرست ثبت کنید"
+
+#: templates/items_templates/items.html:181
+#: templates/items_templates/items.html:250
+#: templates/items_templates/items.html:308
+msgid "Storage"
+msgstr "ذخیره‌سازی"
+
+#: templates/items_templates/items.html:185
+#: templates/items_templates/items.html:254
+msgid "Item Code"
+msgstr "کد کالا"
+
+#: templates/items_templates/items.html:186
+msgid "Unique item code"
+msgstr "کد یکتای کالا"
+
+#: templates/items_templates/items.html:212
+msgid "Search an existing item, then edit its details."
+msgstr "کالا را جستجو و جزئیاتش را ویرایش کنید"
+
+#: templates/items_templates/items.html:216
+#: templates/items_templates/update_item.html:13
+msgid "Search Item"
+msgstr "جستجوی کالا"
+
+#: templates/items_templates/items.html:217
+msgid "Type item name…"
+msgstr "نام کالا را بنویسید"
+
+#: templates/items_templates/items.html:223
+#: templates/items_templates/update_item.html:22
+#: templates/parties_templates/parties.html:116
+#: templates/parties_templates/update_party.html:58
+msgid "Search"
+msgstr "جستجو…"
+
+#: templates/items_templates/items.html:230
+#: templates/items_templates/update_item.html:29
+msgid "Edit Item"
+msgstr "ویرایش کالا"
+
+#: templates/items_templates/items.html:234
+#: templates/items_templates/update_item.html:34
+#: templates/parties_templates/parties.html:124
+#: templates/parties_templates/update_party.html:75
+msgid "Added by:"
+msgstr "ثبت‌کننده"
+
+#: templates/items_templates/items.html:267
+msgid "Save Changes"
+msgstr "ذخیرهٔ تغییرات"
+
+#: templates/items_templates/items.html:276
+msgid "Search for an item above to edit its details."
+msgstr "کالا را جستجو و جزئیاتش را ویرایش کنید"
+
+#: templates/items_templates/items.html:288
+msgid "Full catalogue — who added each item and when."
+msgstr "فهرست کامل: ثبت‌کننده و زمان ثبت هر کالا"
+
+#: templates/items_templates/items.html:293
+#: templates/parties_templates/parties.html:186
+msgid "Filter table…"
+msgstr "فیلتر جدول"
+
+#: templates/items_templates/items.html:297
+#: templates/opening_stock_templates/opening_stock_template.html:119
+#: templates/parties_templates/parties.html:190
+#: templates/report_email_templates/report_email.html:216
+msgid "Refresh"
+msgstr "تازه‌سازی"
+
+#: templates/items_templates/items.html:309
+msgid "Code"
+msgstr "کد"
+
+#: templates/items_templates/items.html:312
+#: templates/parties_templates/parties.html:205
+msgid "Added / Updated By"
+msgstr "ثبت / ویرایش‌کننده"
+
+#: templates/items_templates/items.html:313
+msgid "Added On"
+msgstr "تاریخ ثبت"
+
+#: templates/items_templates/items.html:314
+msgid "Last Updated"
+msgstr "آخرین به‌روزرسانی"
+
+#: templates/items_templates/items.html:318
+msgid "Loading items…"
+msgstr "در حال بارگیری کالاها…"
+
+#: templates/items_templates/update_item.html:6
+msgid "Add / Edit Item"
+msgstr "افزودن ویرایش کالا"
+
+#: templates/items_templates/update_item.html:26
+msgid "Item not found in database."
+msgstr "کالا در پایگاه داده یافت نشد"
+
+#: templates/items_templates/update_item.html:29
+msgid "Select Item First"
+msgstr "ابتدا کالا را انتخاب کنید"
+
+#: templates/month_close_templates/month_close_template.html:19
+msgid "Record each month's earned profit into Retained Earnings"
+msgstr "سود هر ماه را در سود انباشته ثبت کنید"
+
+#: templates/month_close_templates/month_close_template.html:29
+msgid "Profit Recognised"
+msgstr "سود شناسایی‌شده"
+
+#: templates/month_close_templates/month_close_template.html:33
+msgid "Retained Earnings Balance"
+msgstr "ماندهٔ سود انباشته"
+
+#: templates/month_close_templates/month_close_template.html:41
+msgid "Open months (not yet closed)"
+msgstr "ماه‌های باز (هنوز بسته نشده)"
+
+#: templates/month_close_templates/month_close_template.html:44
+#: templates/month_close_templates/month_close_template.html:70
+#: templates/sales_reports_templates/sales_reports_template.html:74
+msgid "Month"
+msgstr "ماه"
+
+#: templates/month_close_templates/month_close_template.html:44
+msgid "Earned profit (preview)"
+msgstr "سود کسب‌شده (پیش‌نمایش)"
+
+#: templates/month_close_templates/month_close_template.html:46
+msgid "Nothing to close"
+msgstr "چیزی برای بستن وجود ندارد"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Closing a month posts"
+msgstr "ثبت بستن ماه"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Debit Sales Revenue / Credit Cost of Goods Sold"
+msgstr "بدهکار: درآمد فروش / بستانکار: بهای کالای فروش‌رفته"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "and moves the earned profit (Sales − COGS − Expenses) into"
+msgstr "و سود کسب‌شده (فروش − بهای کالا − هزینه‌ها) را منتقل می‌کند به"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Retained Earnings"
+msgstr "سود انباشته"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid ""
+"— no cash is involved, and your Net Position is unchanged. Withdraw "
+"accumulated profit any time from the"
+msgstr "نقد و وضعیت خالص تغییری نمی‌کنند؛ سود انباشته را هر زمان برداشت کنید از"
+
+#: templates/month_close_templates/month_close_template.html:53
+msgid "page (choose Retained Earnings)."
+msgstr "صفحه (سود انباشته را انتخاب کنید)"
+
+#: templates/month_close_templates/month_close_template.html:58
+msgid "Closed months"
+msgstr "ماه‌های بسته‌شده"
+
+#: templates/month_close_templates/month_close_template.html:70
+msgid "COGS"
+msgstr "بهای کالای فروش‌رفته"
+
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Closed on"
+msgstr "تاریخ بستن"
+
+#: templates/month_close_templates/month_close_template.html:72
+msgid "No months closed yet"
+msgstr "هنوز ماهی بسته نشده"
+
+#: templates/opening_stock_templates/opening_stock_template.html:42
+msgid ""
+"Load the stock you already hold at go-live — serial-tracked, costed, and "
+"with no vendor payable."
+msgstr "موجودی آغاز کار را با سریال و بها ثبت کنید، بدون ایجاد بدهی به تأمین‌کننده"
+
+#: templates/opening_stock_templates/opening_stock_template.html:48
+msgid "Opening Balance Equity"
+msgstr "سرمایهٔ ماندهٔ اول دوره"
+
+#: templates/opening_stock_templates/opening_stock_template.html:54
+msgid "Reclassify to Capital"
+msgstr "انتقال به سرمایه"
+
+#: templates/opening_stock_templates/opening_stock_template.html:67
+msgid "Reference vendor"
+msgstr "تأمین‌کنندهٔ مرجع"
+
+#: templates/opening_stock_templates/opening_stock_template.html:67
+msgid "(optional — no payable)"
+msgstr "اختیاری — بدون بدهی پرداختنی"
+
+#: templates/opening_stock_templates/opening_stock_template.html:69
+#: templates/purchase_return_templates/purchase_return_template.html:196
+#: templates/purchase_templates/purchasing_template.html:155
+msgid "Search vendor name…"
+msgstr "جستجوی نام تأمین‌کننده"
+
+#: templates/opening_stock_templates/opening_stock_template.html:75
+msgid "As-of date"
+msgstr "تا تاریخ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:89
+msgid "Unit Cost"
+msgstr "بهای واحد"
+
+#: templates/opening_stock_templates/opening_stock_template.html:91
+msgid "Serials + Comments"
+msgstr "سریال‌ها و یادداشت‌ها"
+
+#: templates/opening_stock_templates/opening_stock_template.html:97
+msgid "Select an item, then add serials. Use \\"
+msgstr "ابتدا کالا را انتخاب و سریال‌ها را اضافه کنید؛ استفاده کنید از"
+
+#: templates/opening_stock_templates/opening_stock_template.html:105
+#: templates/purchase_templates/purchasing_template.html:219
+#: templates/sale_templates/sale_template.html:160
+msgid "Total Items"
+msgstr "مجموع کالاها"
+
+#: templates/opening_stock_templates/opening_stock_template.html:106
+msgid "Total Units"
+msgstr "مجموع واحدها"
+
+#: templates/opening_stock_templates/opening_stock_template.html:107
+msgid "Total Cost"
+msgstr "مجموع بهای تمام‌شده"
+
+#: templates/opening_stock_templates/opening_stock_template.html:110
+msgid "Save Opening Stock"
+msgstr "ذخیرهٔ موجودی اول دوره"
+
+#: templates/opening_stock_templates/opening_stock_template.html:118
+msgid "Opening Stock Loads"
+msgstr "ثبت‌های موجودی اول دوره"
+
+#: templates/opening_stock_templates/opening_stock_template.html:125
+msgid "Total cost"
+msgstr "مجموع بهای تمام‌شده"
+
+#: templates/opening_stock_templates/opening_stock_template.html:127
+#: templates/report_email_templates/report_email.html:33
+msgid "Loading…"
+msgstr "در حال بارگیری…"
+
+#: templates/owner_equity_templates/owner_equity_template.html:20
+msgid "Owner withdrawals"
+msgstr "برداشت‌های مالک"
+
+#: templates/owner_equity_templates/owner_equity_template.html:20
+msgid "capital injections"
+msgstr "سرمایهٔ افزوده‌شده"
+
+#: templates/owner_equity_templates/owner_equity_template.html:32
+msgid "Capital Injected"
+msgstr "سرمایهٔ افزوده‌شده"
+
+#: templates/owner_equity_templates/owner_equity_template.html:36
+msgid "Withdrawn"
+msgstr "برداشت‌شده"
+
+#: templates/owner_equity_templates/owner_equity_template.html:40
+msgid "Net Contributed"
+msgstr "خالص سرمایهٔ افزوده"
+
+#: templates/owner_equity_templates/owner_equity_template.html:50
+msgid "Withdrawal (owner takes money out)"
+msgstr "برداشت (خروج وجه توسط مالک)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:51
+msgid "Capital injection (owner puts money in)"
+msgstr "افزایش سرمایه (واریز وجه توسط مالک)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:55
+msgid "Capital account"
+msgstr "حساب سرمایه"
+
+#: templates/owner_equity_templates/owner_equity_template.html:67
+msgid "Note (optional)"
+msgstr "یادداشت (اختیاری)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:68
+msgid "e.g. monthly drawing"
+msgstr "مثلاً برداشت ماهانه"
+
+#: templates/owner_equity_templates/owner_equity_template.html:71
+msgid "Record"
+msgstr "رکورد"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "A withdrawal posts"
+msgstr "ثبت برداشت"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "Debit Owner's Capital / Credit Cash"
+msgstr "بدهکار: سرمایهٔ مالک / بستانکار: نقد"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "; a capital injection posts"
+msgstr "ثبت افزایش سرمایه"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "Debit Cash / Credit Owner's Capital"
+msgstr "بدهکار: نقد / بستانکار: سرمایهٔ مالک"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid ""
+". No cash is invented and no party is involved, so the Company Position's "
+"Net Position moves by exactly this amount."
+msgstr "وجه نقد یا طرف حسابی درگیر نیست؛ خالص وضعیت مالی دقیقاً به همین مبلغ تغییر می‌کند"
+
+#: templates/owner_equity_templates/owner_equity_template.html:80
+msgid "Recent owner-equity entries"
+msgstr "ثبت‌های اخیر حقوق مالکانه"
+
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Account"
+msgstr "حساب"
+
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Note"
+msgstr "یادداشت (اختیاری)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:100
+msgid "No entries yet"
+msgstr "برای این انتخاب ثبت‌ها وجود ندارد"
+
+#: templates/parties_templates/add_new_party.html:8
+msgid "Add New Party"
+msgstr "افزودن طرف حساب جدید"
+
+#: templates/parties_templates/add_new_party.html:24
+#: templates/parties_templates/update_party.html:24
+msgid "Party Management"
+msgstr "مدیریت طرف‌های حساب"
+
+#: templates/parties_templates/add_new_party.html:26
+msgid "Add"
+msgstr "افزودن"
+
+#: templates/parties_templates/add_new_party.html:26
+msgid "New Party"
+msgstr "طرف حساب جدید"
+
+#: templates/parties_templates/add_new_party.html:27
+msgid "Register a new customer, supplier, or expense account"
+msgstr "مشتری، تأمین‌کننده یا حساب هزینهٔ جدید ثبت کنید"
+
+#: templates/parties_templates/add_new_party.html:38
+#: templates/parties_templates/update_party.html:90
+msgid "Party Identity"
+msgstr "هویت طرف حساب"
+
+#: templates/parties_templates/add_new_party.html:43
+#: templates/parties_templates/parties.html:64
+#: templates/parties_templates/parties.html:132
+#: templates/parties_templates/update_party.html:45
+#: templates/parties_templates/update_party.html:95
+#: templates/payments_templates/payment.html:83
+#: templates/receipts_templates/receipt.html:84
+msgid "Party Name"
+msgstr "نام طرف حساب"
+
+#: templates/parties_templates/add_new_party.html:49
+#: templates/parties_templates/parties.html:65
+#: templates/parties_templates/update_party.html:102
+msgid "e.g. AHMED TRADERS"
+msgstr "مثلاً ahmed traders"
+
+#: templates/parties_templates/add_new_party.html:57
+#: templates/parties_templates/parties.html:68
+#: templates/parties_templates/parties.html:136
+#: templates/parties_templates/update_party.html:110
+msgid "Party Type"
+msgstr "نوع طرف حساب"
+
+#: templates/parties_templates/add_new_party.html:62
+#: templates/parties_templates/parties.html:71
+#: templates/parties_templates/parties.html:139
+#: templates/parties_templates/update_party.html:115
+msgid "Expense"
+msgstr "هزینه"
+
+#: templates/parties_templates/add_new_party.html:70
+#: templates/parties_templates/parties.html:75
+#: templates/parties_templates/parties.html:143
+#: templates/parties_templates/update_party.html:123
+msgid "Contact Info"
+msgstr "اطلاعات تماس"
+
+#: templates/parties_templates/add_new_party.html:76
+#: templates/parties_templates/parties.html:76
+#: templates/parties_templates/update_party.html:130
+msgid "e.g. 0300-1234567"
+msgstr "مثلاً 0300 1234567"
+
+#: templates/parties_templates/add_new_party.html:83
+#: templates/parties_templates/parties.html:79
+#: templates/parties_templates/parties.html:147
+#: templates/parties_templates/parties.html:202
+#: templates/parties_templates/update_party.html:137
+msgid "Address"
+msgstr "نشانی"
+
+#: templates/parties_templates/add_new_party.html:89
+#: templates/parties_templates/parties.html:80
+#: templates/parties_templates/update_party.html:143
+msgid "Street, City, Country…"
+msgstr "خیابان، شهر، کشور"
+
+#: templates/parties_templates/add_new_party.html:95
+#: templates/parties_templates/parties.html:83
+#: templates/parties_templates/parties.html:151
+#: templates/parties_templates/parties.html:203
+#: templates/parties_templates/update_party.html:149
+msgid "Opening Balance"
+msgstr "ماندهٔ اول دوره"
+
+#: templates/parties_templates/add_new_party.html:123
+#: templates/parties_templates/parties.html:95
+#: templates/parties_templates/update_party.html:177
+msgid "Save Party"
+msgstr "ذخیرهٔ طرف حساب"
+
+#: templates/parties_templates/parties.html:29
+msgid "browse customers, suppliers"
+msgstr "مرور مشتریان و تأمین‌کنندگان"
+
+#: templates/parties_templates/parties.html:29
+msgid "expense accounts"
+msgstr "حساب‌های هزینه"
+
+#: templates/parties_templates/parties.html:43
+#: templates/parties_templates/parties.html:105
+#: templates/parties_templates/parties.html:163
+#: templates/parties_templates/update_party.html:177
+msgid "Update Party"
+msgstr "به‌روزرسانی طرف حساب"
+
+#: templates/parties_templates/parties.html:58
+msgid "Register a new customer, supplier, or expense account."
+msgstr "مشتری، تأمین‌کننده یا حساب هزینهٔ جدید ثبت کنید"
+
+#: templates/parties_templates/parties.html:87
+#: templates/parties_templates/parties.html:155
+msgid "Balance Type"
+msgstr "نوع مانده"
+
+#: templates/parties_templates/parties.html:106
+msgid "Search an existing party, then edit its details."
+msgstr "طرف حساب را جستجو و جزئیاتش را ویرایش کنید"
+
+#: templates/parties_templates/parties.html:110
+#: templates/parties_templates/update_party.html:39
+msgid "Search Party"
+msgstr "جستجوی طرف حساب"
+
+#: templates/parties_templates/parties.html:111
+msgid "Type party name…"
+msgstr "نام طرف حساب را بنویسید"
+
+#: templates/parties_templates/parties.html:121
+msgid "Edit Party"
+msgstr "ویرایش طرف حساب"
+
+#: templates/parties_templates/parties.html:171
+msgid "Search for a party above to edit its details."
+msgstr "طرف حساب را جستجو و جزئیاتش را ویرایش کنید"
+
+#: templates/parties_templates/parties.html:181
+msgid "Full directory — who added each party and when."
+msgstr "فهرست کامل: ثبت‌کننده و زمان ثبت هر طرف حساب"
+
+#: templates/parties_templates/parties.html:204
+msgid "Bal. Type"
+msgstr "نوع مانده"
+
+#: templates/parties_templates/parties.html:206
+msgid "Created On"
+msgstr "تاریخ ایجاد"
+
+#: templates/parties_templates/parties.html:207
+msgid "Action"
+msgstr "اقدام‌ها"
+
+#: templates/parties_templates/parties.html:211
+msgid "Loading parties…"
+msgstr "در حال بارگیری طرف‌های حساب…"
+
+#: templates/parties_templates/update_party.html:8
+msgid "Update / Add Party"
+msgstr "به‌روزرسانی افزودن طرف حساب"
+
+#: templates/parties_templates/update_party.html:26
+msgid "Edit"
+msgstr "ویرایش"
+
+#: templates/parties_templates/update_party.html:26
+msgid "Update"
+msgstr "به‌روزرسانی"
+
+#: templates/parties_templates/update_party.html:27
+msgid "Search for an existing party or add a new one below"
+msgstr "طرف حساب موجود را جستجو یا پایین مورد جدید اضافه کنید"
+
+#: templates/parties_templates/update_party.html:33
+msgid "No party found matching your search. Try a different name."
+msgstr "طرف حساب یافت نشد؛ نام دیگری امتحان کنید"
+
+#: templates/parties_templates/update_party.html:51
+msgid "Start typing a party name…"
+msgstr "نوشتن نام طرف حساب را آغاز کنید"
+
+#: templates/parties_templates/update_party.html:70
+msgid "Editing:"
+msgstr "ویرایش رکورد"
+
+#: templates/payments_templates/payment.html:33
+msgid "View last 20 payments"
+msgstr "مشاهدهٔ 20 پرداخت آخر"
+
+#: templates/payments_templates/payment.html:37
+msgid "Filter payments by date range"
+msgstr "فیلتر پرداخت‌ها"
+
+#: templates/payments_templates/payment.html:41
+msgid "Start a new payment entry (Ctrl+N)"
+msgstr "پرداخت جدید (Ctrl+N)"
+
+#: templates/payments_templates/payment.html:59
+#: templates/receipts_templates/receipt.html:60
+msgid "navigate fields"
+msgstr "جابجایی میان فیلدها"
+
+#: templates/payments_templates/payment.html:60
+#: templates/receipts_templates/receipt.html:61
+msgid "Enter"
+msgstr "ENTER"
+
+#: templates/payments_templates/payment.html:60
+#: templates/receipts_templates/receipt.html:61
+msgid "next field"
+msgstr "فیلد بعدی"
+
+#: templates/payments_templates/payment.html:74
+msgid "Payment Date"
+msgstr "تاریخ پرداخت"
+
+#: templates/payments_templates/payment.html:86
+#: templates/receipts_templates/receipt.html:87
+msgid "Type to search party…"
+msgstr "برای جستجوی طرف حساب بنویسید"
+
+#: templates/payments_templates/payment.html:111
+msgid "Payment Method"
+msgstr "روش پرداخت"
+
+#: templates/payments_templates/payment.html:124
+msgid "Add a note or reference for this payment…"
+msgstr "برای این پرداخت یادداشت یا مرجع اضافه کنید…"
+
+#: templates/payments_templates/payment.html:136
+msgid "Save Payment"
+msgstr "ذخیرهٔ پرداخت"
+
+#: templates/purchase_return_templates/purchase_return_template.html:135
+#: templates/sale_return_templates/sale_return_template.html:135
+msgid "Download current return as PDF"
+msgstr "دریافت PDF برگشت فعلی"
+
+#: templates/purchase_return_templates/purchase_return_template.html:174
+#: templates/sale_return_templates/sale_return_template.html:174
+msgid "Return Type"
+msgstr "نوع برگشت"
+
+#: templates/purchase_return_templates/purchase_return_template.html:177
+msgid "Credit Purchase Return"
+msgstr "برگشت خرید نسیه"
+
+#: templates/purchase_return_templates/purchase_return_template.html:180
+msgid "Cash Purchase Return"
+msgstr "برگشت خرید نقدی"
+
+#: templates/purchase_return_templates/purchase_return_template.html:182
+#: templates/sale_return_templates/sale_return_template.html:182
+msgid "● Cash"
+msgstr "نقد"
+
+#: templates/purchase_return_templates/purchase_return_template.html:189
+#: templates/purchase_templates/purchasing_template.html:152
+msgid "Vendor / Party"
+msgstr "تأمین‌کننده / طرف حساب"
+
+#: templates/purchase_return_templates/purchase_return_template.html:248
+msgid ""
+"Enter a serial number — item name and price will fill automatically from the "
+"original purchase."
+msgstr "سریال را وارد کنید؛ نام و قیمت از خرید اصلی خودکار پر می‌شوند"
+
+#: templates/purchase_return_templates/purchase_return_template.html:262
+#: templates/sale_return_templates/sale_return_template.html:262
+msgid "Total Serials"
+msgstr "مجموع شماره‌های سریال"
+
+#: templates/purchase_return_templates/purchase_return_template.html:266
+#: templates/sale_return_templates/sale_return_template.html:266
+msgid "Return Amount"
+msgstr "مبلغ برگشت"
+
+#: templates/purchase_templates/purchasing_template.html:4
+#: templates/purchase_templates/purchasing_template.html:113
+msgid "Purchase Invoice"
+msgstr "فاکتور خرید"
+
+#: templates/purchase_templates/purchasing_template.html:90
+msgid "Purchase History"
+msgstr "تاریخچهٔ خرید"
+
+#: templates/purchase_templates/purchasing_template.html:137
+msgid "Purchase Type"
+msgstr "نوع خرید"
+
+#: templates/purchase_templates/purchasing_template.html:140
+msgid "Credit Purchase"
+msgstr "خرید نسیه"
+
+#: templates/purchase_templates/purchasing_template.html:143
+msgid "Cash Purchase"
+msgstr "خرید نقدی"
+
+#: templates/purchase_templates/purchasing_template.html:145
+#: templates/sale_templates/sale_template.html:74
+msgid "● Paid (Cash)"
+msgstr "پرداخت‌شده (نقد)"
+
+#: templates/purchase_templates/purchasing_template.html:162
+msgid "Purchase Date"
+msgstr "تاریخ خرید"
+
+#: templates/purchase_templates/purchasing_template.html:173
+#: templates/sale_templates/sale_template.html:108
+msgid "Add a note for this invoice…"
+msgstr "برای این فاکتور یادداشت یا مرجع اضافه کنید…"
+
+#: templates/purchase_templates/purchasing_template.html:186
+#: templates/sale_templates/sale_template.html:121
+msgid "Line Items"
+msgstr "اقلام"
+
+#: templates/purchase_templates/purchasing_template.html:193
+#: templates/sale_templates/sale_template.html:136
+msgid "Unit Price"
+msgstr "قیمت واحد"
+
+#: templates/purchase_templates/purchasing_template.html:200
+msgid "Select item name first, then add serials. Use \\"
+msgstr "ابتدا کالا را انتخاب و سریال‌ها را اضافه کنید؛ استفاده کنید از"
+
+#: templates/purchase_templates/purchasing_template.html:223
+#: templates/sale_templates/sale_template.html:164
+msgid "Total Qty"
+msgstr "مجموع تعداد"
+
+#: templates/purchase_templates/purchasing_template.html:227
+#: templates/sale_templates/sale_template.html:168
+msgid "Invoice Amount"
+msgstr "مبلغ فاکتور"
+
+#: templates/purchase_templates/purchasing_template.html:233
+msgid "Save Purchase"
+msgstr "ذخیرهٔ خرید"
+
+#: templates/receipts_templates/receipt.html:33
+msgid "View last 20 receipts"
+msgstr "مشاهدهٔ 20 دریافت آخر"
+
+#: templates/receipts_templates/receipt.html:37
+msgid "Filter receipts by date range"
+msgstr "فیلتر دریافت‌ها"
+
+#: templates/receipts_templates/receipt.html:41
+msgid "Start a new receipt entry (Ctrl+N)"
+msgstr "دریافت جدید (Ctrl+N)"
+
+#: templates/receipts_templates/receipt.html:75
+msgid "Receipt Date"
+msgstr "تاریخ دریافت"
+
+#: templates/receipts_templates/receipt.html:112
+msgid "Receipt Method"
+msgstr "روش دریافت"
+
+#: templates/receipts_templates/receipt.html:125
+msgid "Add a note or reference for this receipt…"
+msgstr "برای این دریافت یادداشت یا مرجع اضافه کنید…"
+
+#: templates/receipts_templates/receipt.html:138
+msgid "Save Receipt"
+msgstr "ذخیرهٔ دریافت"
+
+#: templates/report_email_templates/report_email.html:16
+msgid ""
+"Local review: all report mail is captured in the local inbox. No external "
+"SMTP delivery."
+msgstr "بازبینی محلی: همهٔ گزارش‌ها در صندوق محلی ذخیره می‌شوند؛ ارسال SMTP خارجی وجود ندارد"
+
+#: templates/report_email_templates/report_email.html:23
+msgid "· Sale-wise Profit in"
+msgstr "سود به تفکیک فروش در"
+
+#: templates/report_email_templates/report_email.html:35
+msgid "Checking the delivery schedule…"
+msgstr "در حال بررسی زمان‌بندی ارسال…"
+
+#: templates/report_email_templates/report_email.html:37
+msgid "Let the schedule send it again"
+msgstr "ارسال دوباره طبق زمان‌بندی"
+
+#: templates/report_email_templates/report_email.html:41
+msgid "Next delivery in"
+msgstr "تا ارسال بعدی"
+
+#: templates/report_email_templates/report_email.html:48
+msgid "Report Email sections"
+msgstr "بخش‌های ایمیل گزارش"
+
+#: templates/report_email_templates/report_email.html:51
+msgid "Sending mailbox"
+msgstr "صندوق ایمیل فرستنده"
+
+#: templates/report_email_templates/report_email.html:55
+msgid "Recipients"
+msgstr "گیرندگان"
+
+#: templates/report_email_templates/report_email.html:60
+msgid "Delivery log"
+msgstr "گزارش ارسال"
+
+#: templates/report_email_templates/report_email.html:69
+msgid "The mailbox reports are sent from"
+msgstr "صندوق ایمیل شرکتی که گزارش از آن ارسال می‌شود"
+
+#: templates/report_email_templates/report_email.html:73
+msgid "Daily delivery on"
+msgstr "ارسال روزانه روشن"
+
+#: templates/report_email_templates/report_email.html:79
+msgid "Sending address"
+msgstr "نشانی فرستنده"
+
+#: templates/report_email_templates/report_email.html:80
+msgid "reports@yourcompany.com"
+msgstr "reports@yourcompany.com"
+
+#: templates/report_email_templates/report_email.html:81
+msgid "The company mailbox the report is sent"
+msgstr "صندوق ایمیل شرکتی که گزارش از آن ارسال می‌شود"
+
+#: templates/report_email_templates/report_email.html:81
+msgid "from"
+msgstr "از"
+
+#: templates/report_email_templates/report_email.html:81
+msgid ". One only."
+msgstr "فقط یک مورد"
+
+#: templates/report_email_templates/report_email.html:85
+msgid "Display name"
+msgstr "نام نمایشی"
+
+#: templates/report_email_templates/report_email.html:86
+msgid "Financee Reports"
+msgstr "گزارش‌های Financee"
+
+#: templates/report_email_templates/report_email.html:87
+msgid "What recipients see in the From line."
+msgstr "آنچه گیرنده در سطر فرستنده می‌بیند"
+
+#: templates/report_email_templates/report_email.html:91
+msgid "App password"
+msgstr "گذرواژهٔ برنامه"
+
+#: templates/report_email_templates/report_email.html:93
+msgid "Enter the 16-character app password"
+msgstr "گذرواژهٔ 16 نویسه‌ای برنامه را وارد کنید"
+
+#: templates/report_email_templates/report_email.html:95
+msgid "Show the app password"
+msgstr "نمایش گذرواژهٔ برنامه"
+
+#: templates/report_email_templates/report_email.html:99
+msgid "For Gmail this is an"
+msgstr "برای Gmail این مورد"
+
+#: templates/report_email_templates/report_email.html:99
+msgid "app password"
+msgstr "گذرواژهٔ برنامه"
+
+#: templates/report_email_templates/report_email.html:99
+msgid ", not the account password."
+msgstr "نه گذرواژهٔ حساب"
+
+#: templates/report_email_templates/report_email.html:104
+msgid "Send at"
+msgstr "زمان ارسال"
+
+#: templates/report_email_templates/report_email.html:106
+msgid "Every day, in the time zone beside it."
+msgstr "هر روز بر اساس منطقهٔ زمانی کنار آن"
+
+#: templates/report_email_templates/report_email.html:110
+msgid "Business time zone"
+msgstr "منطقهٔ زمانی کسب‌وکار"
+
+#: templates/report_email_templates/report_email.html:111
+msgid "Asia/Karachi"
+msgstr "Asia/Karachi"
+
+#: templates/report_email_templates/report_email.html:113
+msgid "Decides which day counts as “yesterday”."
+msgstr "مشخص می‌کند کدام روز «دیروز» محسوب شود"
+
+#: templates/report_email_templates/report_email.html:115
+msgid "Clear stored app password when saving"
+msgstr "هنگام ذخیره، گذرواژهٔ ذخیره‌شدهٔ برنامه پاک شود"
+
+#: templates/report_email_templates/report_email.html:122
+msgid "Mail server"
+msgstr "سرور ایمیل"
+
+#: templates/report_email_templates/report_email.html:123
+msgid "smtp.gmail.com : 587 · TLS"
+msgstr "smtp.gmail.com : 587 · TLS"
+
+#: templates/report_email_templates/report_email.html:128
+msgid "SMTP server"
+msgstr "سرور SMTP"
+
+#: templates/report_email_templates/report_email.html:129
+msgid "smtp.gmail.com"
+msgstr "smtp.gmail.com"
+
+#: templates/report_email_templates/report_email.html:133
+msgid "Port"
+msgstr "درگاه"
+
+#: templates/report_email_templates/report_email.html:140
+msgid "Use TLS"
+msgstr "استفاده از TLS"
+
+#: templates/report_email_templates/report_email.html:142
+msgid "TLS on port 587; uncheck only for implicit TLS on port 465."
+msgstr "TLS روی 587؛ فقط برای TLS ضمنی روی 465 غیرفعال کنید"
+
+#: templates/report_email_templates/report_email.html:151
+msgid "Send test email"
+msgstr "ارسال ایمیل آزمایشی"
+
+#: templates/report_email_templates/report_email.html:154
+msgid "Save mailbox"
+msgstr "ذخیرهٔ صندوق ایمیل"
+
+#: templates/report_email_templates/report_email.html:162
+msgid "Send a report by hand"
+msgstr "ارسال دستی گزارش"
+
+#: templates/report_email_templates/report_email.html:166
+msgid "Business day"
+msgstr "روز کاری"
+
+#: templates/report_email_templates/report_email.html:168
+msgid "Leave empty for yesterday."
+msgstr "برای دیروز خالی بگذارید"
+
+#: templates/report_email_templates/report_email.html:171
+msgid "Send now"
+msgstr "ارسال اکنون"
+
+#: templates/report_email_templates/report_email.html:175
+msgid ""
+"A manual send is logged separately, so re-sending a day by hand never stops "
+"that day's scheduled delivery from going out."
+msgstr "ارسال دستی جداگانه ثبت می‌شود و ارسال زمان‌بندی‌شدهٔ همان روز را متوقف نمی‌کند"
+
+#: templates/report_email_templates/report_email.html:184
+msgid "Who receives the report"
+msgstr "گیرندگان گزارش"
+
+#: templates/report_email_templates/report_email.html:189
+msgid "Email address"
+msgstr "نشانی ایمیل"
+
+#: templates/report_email_templates/report_email.html:190
+msgid "owner@yourcompany.com"
+msgstr "owner@yourcompany.com"
+
+#: templates/report_email_templates/report_email.html:193
+msgid "Label"
+msgstr "برچسب"
+
+#: templates/report_email_templates/report_email.html:193
+msgid "optional"
+msgstr "اختیاری"
+
+#: templates/report_email_templates/report_email.html:194
+msgid "Owner"
+msgstr "مالک"
+
+#: templates/report_email_templates/report_email.html:197
+msgid "Add recipient"
+msgstr "افزودن گیرنده"
+
+#: templates/report_email_templates/report_email.html:204
+msgid ""
+"No recipients yet. Add at least one and the daily report has somewhere to go."
+msgstr "گیرنده‌ای نیست؛ برای گزارش روزانه حداقل یک گیرنده اضافه کنید"
+
+#: templates/report_email_templates/report_email.html:214
+msgid "Every delivery attempt"
+msgstr "هر تلاش ارسال"
+
+#: templates/report_email_templates/report_email.html:219
+msgid ""
+"Unknown means SMTP may have accepted the message. Check the inbox before re-"
+"arming. Superseded rows remain as history."
+msgstr "نامشخص یعنی شاید SMTP پیام را پذیرفته باشد؛ پیش از آماده‌سازی دوباره صندوق ورودی را بررسی کنید. ردیف‌های جایگزین‌شده در سابقه می‌مانند"
+
+#: templates/report_email_templates/report_email.html:224
+msgid "Loading the delivery log…"
+msgstr "در حال بارگیری گزارش ارسال…"
+
+#: templates/report_email_templates/report_email.html:228
+msgid "Newer"
+msgstr "جدیدتر"
+
+#: templates/report_email_templates/report_email.html:228
+msgid "Older"
+msgstr "قدیمی‌تر"
+
+#: templates/sale_return_templates/sale_return_template.html:177
+msgid "Credit Sale Return"
+msgstr "برگشت فروش نسیه"
+
+#: templates/sale_return_templates/sale_return_template.html:180
+msgid "Cash Sale Return"
+msgstr "برگشت فروش نقدی"
+
+#: templates/sale_return_templates/sale_return_template.html:189
+#: templates/sale_templates/sale_template.html:81
+msgid "Customer / Party"
+msgstr "مشتری / طرف حساب"
+
+#: templates/sale_return_templates/sale_return_template.html:248
+msgid ""
+"Enter a serial number — item name and price will fill automatically from the "
+"original sale."
+msgstr "سریال را وارد کنید؛ نام و قیمت از فروش اصلی خودکار پر می‌شوند"
+
+#: templates/sale_templates/sale_template.html:4
+#: templates/sale_templates/sale_template.html:42
+msgid "Sale Invoice"
+msgstr "فاکتور فروش"
+
+#: templates/sale_templates/sale_template.html:19
+msgid "Sale History"
+msgstr "تاریخچهٔ فروش"
+
+#: templates/sale_templates/sale_template.html:27
+msgid "Download current invoice as PDF"
+msgstr "دریافت PDF فاکتور فعلی"
+
+#: templates/sale_templates/sale_template.html:66
+msgid "Sale Type"
+msgstr "نوع فروش"
+
+#: templates/sale_templates/sale_template.html:69
+msgid "Credit Sale"
+msgstr "فروش نسیه"
+
+#: templates/sale_templates/sale_template.html:72
+msgid "Cash Sale"
+msgstr "فروش نقدی"
+
+#: templates/sale_templates/sale_template.html:88
+msgid "Search party name…"
+msgstr "جستجوی نام طرف حساب"
+
+#: templates/sale_templates/sale_template.html:146
+msgid ""
+"Enter a serial number — item name fills automatically. Paste multiple "
+"serials at once from Excel."
+msgstr "سریال را وارد کنید؛ نام کالا خودکار پر می‌شود؛ چند سریال را هم‌زمان از Excel بچسبانید"
+
+#: templates/sale_templates/sale_template.html:174
+msgid "Save Sale"
+msgstr "ذخیرهٔ فروش"
+
+#: templates/sales_reports_templates/sales_reports_template.html:20
+msgid "Summary, profitability, trends"
+msgstr "خلاصه، سودآوری، روندها"
+
+#: templates/sales_reports_templates/sales_reports_template.html:20
+msgid "registers"
+msgstr "دفترها"
+
+#: templates/sales_reports_templates/sales_reports_template.html:44
+msgid "Sales Trend Dashboard"
+msgstr "روند فروش"
+
+#: templates/sales_reports_templates/sales_reports_template.html:55
+msgid "Select a report"
+msgstr "گزارش را انتخاب کنید"
+
+#: templates/sales_reports_templates/sales_reports_template.html:70
+msgid "Group by"
+msgstr "گروه‌بندی بر اساس"
+
+#: templates/sales_reports_templates/sales_reports_template.html:72
+msgid "Day"
+msgstr "روز"
+
+#: templates/sales_reports_templates/sales_reports_template.html:73
+msgid "Week"
+msgstr "هفته"
+
+#: templates/sales_reports_templates/sales_reports_template.html:78
+msgid "This month"
+msgstr "این ماه"
+
+#: templates/sales_reports_templates/sales_reports_template.html:79
+msgid "Last month"
+msgstr "ماه گذشته"
+
+#: templates/sales_reports_templates/sales_reports_template.html:80
+msgid "This year"
+msgstr "امسال"
+
+#: templates/sales_reports_templates/sales_reports_template.html:115
+msgid "Pick a report on the left, choose a date range, and hit Generate."
+msgstr "گزارش و بازهٔ تاریخ را انتخاب و تهیه را بزنید"
+
+#: templates/set_opening_templates/set_opening_template.html:20
+msgid "Opening balances"
+msgstr "ماندهٔ اول دوره"
+
+#: templates/set_opening_templates/set_opening_template.html:20
+msgid "starting positions"
+msgstr "وضعیت آغازین"
+
+#: templates/set_opening_templates/set_opening_template.html:28
+msgid "Opening"
+msgstr "اول دوره"
+
+#: templates/set_opening_templates/set_opening_template.html:44
+msgid "Current opening cash in hand:"
+msgstr "وجه نقد فعلی اول دوره"
+
+#: templates/set_opening_templates/set_opening_template.html:50
+msgid "Opening Cash in Hand"
+msgstr "وجه نقد موجود اول دوره"
+
+#: templates/set_opening_templates/set_opening_template.html:54
+msgid "Save"
+msgstr "ذخیره"
+
+#: templates/set_opening_templates/set_opening_template.html:60
+msgid ""
+"This records the company's starting cash position. It posts a balanced "
+"opening entry and updates the cash balance everywhere. Re-saving updates the "
+"same entry (it does not add up)."
+msgstr "نقد آغاز شرکت با سند متوازن ثبت و مانده همه‌جا به‌روز می‌شود؛ ذخیرهٔ مجدد همان ثبت را تغییر می‌دهد و مبلغ جمع نمی‌شود"
+
+#: templates/settings_templates/settings.html:10
+msgid "YOUR WORKSPACE"
+msgstr "فضای کاری شما"
+
+#: templates/settings_templates/settings.html:12
+msgid "Make Financee feel right for you."
+msgstr "Financee را مطابق سلیقهٔ خود تنظیم کنید."
+
+#: templates/settings_templates/settings.html:17
+msgid "Appearance"
+msgstr "ظاهر"
+
+#: templates/settings_templates/settings.html:17
+msgid "Choose a comfortable theme for your workspace."
+msgstr "برای فضای کاری خود یک پوستهٔ مناسب انتخاب کنید."
+
+#: templates/settings_templates/settings.html:20
+msgid "Color theme"
+msgstr "پوستهٔ رنگی"
+
+#: templates/settings_templates/settings.html:24
+msgid "Dark"
+msgstr "تیره"
+
+#: templates/settings_templates/settings.html:25
+msgid "A softer view in low light."
+msgstr "نمایی ملایم‌تر در نور کم."
+
+#: templates/settings_templates/settings.html:30
+msgid "Light"
+msgstr "روشن"
+
+#: templates/settings_templates/settings.html:31
+msgid "A bright, clear workspace."
+msgstr "فضای کاری روشن و واضح."
+
+#: templates/settings_templates/settings.html:39
+msgid "Language"
+msgstr "زبان"
+
+#: templates/settings_templates/settings.html:39
+msgid "Choose the language used throughout Financee."
+msgstr "زبان مورد استفاده در سراسر Financee را انتخاب کنید."
+
+#: templates/settings_templates/settings.html:43
+msgid "Display language"
+msgstr "زبان نمایش"
+
+#: templates/settings_templates/settings.html:52
+msgid "Save language"
+msgstr "ذخیرهٔ زبان"
+
+#: templates/settings_templates/settings.html:54
+msgid ""
+"Language changes apply after saving. Your business data stays as entered."
+msgstr "تغییر زبان پس از ذخیره اعمال می‌شود. اطلاعات کسب‌وکار شما همان‌طور که وارد شده‌اند باقی می‌مانند."
+
+#: templates/settings_templates/settings.html:58
+msgid "Display preferences are saved in this browser."
+msgstr "تنظیمات نمایش در این مرورگر ذخیره می‌شوند."
+
+#: templates/tenancy_templates/subscription_suspended.html:9
+msgid "Account Suspended — Financee"
+msgstr "حساب تعلیق شده — Financee"
+
+#: templates/tenancy_templates/subscription_suspended.html:39
+msgid "Account Suspended"
+msgstr "حساب تعلیق شده"
+
+#: templates/tenancy_templates/subscription_suspended.html:45
+msgid ""
+"If the payment has already been made, please allow a short time for it to be "
+"confirmed, or contact your service provider directly."
+msgstr "اگر پرداخت کرده‌اید، برای تأیید کمی صبر کنید یا با ارائه‌دهندهٔ خدمات تماس بگیرید"
+
+#: user_settings/database_messages.py:9
+#, python-format
+msgid "\"%(value0)s\" is already on the recipient list."
+msgstr "%(value0)s: قبلاً در فهرست گیرندگان وجود دارد"
+
+#: user_settings/database_messages.py:10
+#, python-format
+msgid "\"%(value0)s\" is not a valid email address."
+msgstr "%(value0)s: نشانی ایمیل معتبر نیست"
+
+#: user_settings/database_messages.py:11
+#, python-format
+msgid ""
+"A blank serial number was submitted for item \"%(value0)s\". Please remove "
+"empty serial entries."
+msgstr "برای کالای %(value0)s سریال خالی ارسال شده؛ ورودی‌های خالی را حذف کنید"
+
+#: user_settings/database_messages.py:12
+msgid "A delivery is in progress. Refresh before re-arming."
+msgstr "ارسال در حال انجام است؛ پیش از آماده‌سازی مجدد صفحه را تازه کنید"
+
+#: user_settings/database_messages.py:13
+#, python-format
+msgid ""
+"A final rate is required for item \"%(value0)s\" before it can be invoiced. "
+"The rate on a draft is only an expectation."
+msgstr "برای صدور فاکتور کالای %(value0)s نرخ نهایی لازم است؛ نرخ پیش‌نویس صرفاً برآورد است"
+
+#: user_settings/database_messages.py:14
+msgid "A recipient email address is required."
+msgstr "نشانی ایمیل گیرنده لازم است"
+
+#: user_settings/database_messages.py:15
+msgid "A recipient must be identified before it can be changed."
+msgstr "پیش از تغییر، گیرنده را مشخص کنید"
+
+#: user_settings/database_messages.py:16
+msgid "A sending email address is required."
+msgstr "نشانی ایمیل فرستنده لازم است"
+
+#: user_settings/database_messages.py:17
+msgid "At least one item is required to create a draft invoice."
+msgstr "برای پیش‌نویس فاکتور حداقل یک کالا لازم است"
+
+#: user_settings/database_messages.py:18
+msgid "At least one serial number is required to release from a draft invoice."
+msgstr "برای آزادسازی از پیش‌نویس حداقل یک سریال لازم است"
+
+#: user_settings/database_messages.py:20
+msgid "At most 50 recipients can be configured."
+msgstr "حداکثر 50 گیرنده قابل تنظیم است"
+
+#: user_settings/database_messages.py:21
+msgid "Both start_date and end_date must be provided"
+msgstr "هر دو مقدار start_date و end_date را وارد کنید"
+
+#: user_settings/database_messages.py:22
+msgid "Both start_date and end_date must be provided in JSON"
+msgstr "هر دو مقدار start_date و end_date را وارد کنید"
+
+#: user_settings/database_messages.py:23
+#, python-format
+msgid ""
+"Cannot delete purchase invoice %(value0)s because one or more of its serials "
+"have purchase-return history."
+msgstr "فاکتور خرید %(value0)s قابل حذف نیست؛ بعضی سریال‌ها سابقهٔ برگشت خرید دارند"
+
+#: user_settings/database_messages.py:24
+#, python-format
+msgid ""
+"Cannot delete purchase invoice %(value0)s because one or more of its serials "
+"have sale history."
+msgstr "فاکتور خرید %(value0)s قابل حذف نیست؛ بعضی سریال‌ها سابقهٔ فروش دارند"
+
+#: user_settings/database_messages.py:25
+#, python-format
+msgid ""
+"Cannot delete this sale return: serial %(value0)s has since been re-sold. "
+"Reverse the later sale first."
+msgstr "برگشت قابل حذف نیست؛ سریال %(value0)s دوباره فروخته شده؛ ابتدا فروش بعدی را برگردانید"
+
+#: user_settings/database_messages.py:26
+#, python-format
+msgid ""
+"Cannot modify sale invoice %(value0)s because one or more serials have sale "
+"return history."
+msgstr "فاکتور فروش %(value0)s قابل تغییر نیست؛ بعضی سریال‌ها سابقهٔ برگشت فروش دارند"
+
+#: user_settings/database_messages.py:27
+#, python-format
+msgid "Cannot reserve unit %(value0)s: it does not exist."
+msgstr "واحد %(value0)s قابل رزرو نیست؛ وجود ندارد"
+
+#: user_settings/database_messages.py:28
+#, python-format
+msgid ""
+"Cannot update this sale return: serial %(value0)s has since been re-sold. "
+"Reverse the later sale first."
+msgstr "برگشت قابل تغییر نیست؛ سریال %(value0)s دوباره فروخته شده؛ ابتدا فروش بعدی را برگردانید"
+
+#: user_settings/database_messages.py:29
+msgid "Cash account not found"
+msgstr "حساب نقدی یافت نشد"
+
+#: user_settings/database_messages.py:30
+msgid "Cash account not found in Chart of Accounts"
+msgstr "حساب نقدی در سرفصل حساب‌ها یافت نشد"
+
+#: user_settings/database_messages.py:31
+msgid "Cash account not found in ChartOfAccounts"
+msgstr "حساب نقدی در سرفصل حساب‌ها یافت نشد"
+
+#: user_settings/database_messages.py:32
+#, python-format
+msgid "Confirmed draft return %(value0)s was not found."
+msgstr "برگشت پیش‌نویس تأییدشده %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:33
+#, python-format
+msgid "Contra ID %(value0)s not found"
+msgstr "شناسهٔ سند انتقال داخلی %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:34
+#, python-format
+msgid "Customer \"%(value0)s\" does not exist. Please check the party name."
+msgstr "مشتری %(value0)s وجود ندارد؛ نام طرف حساب را بررسی کنید"
+
+#: user_settings/database_messages.py:35
+#, python-format
+msgid "Customer \"%(value0)s\" not found in Parties table."
+msgstr "مشتری %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:36
+#, python-format
+msgid "Customer %(value0)s not found"
+msgstr "مشتری %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:38
+#, python-format
+msgid ""
+"Draft invoice %(value0)s has already had %(value1)s unit(s) invoiced and can "
+"no longer be edited. Release the remaining serials instead, or raise a new "
+"draft."
+msgstr "از پیش‌نویس %(value0)s تعداد %(value1)s واحد فاکتور شده و قابل ویرایش نیست؛ سریال‌های باقی را آزاد یا پیش‌نویس جدید ایجاد کنید"
+
+#: user_settings/database_messages.py:39
+#, python-format
+msgid ""
+"Draft invoice %(value0)s has already had %(value1)s unit(s) invoiced and "
+"cannot be deleted. Cancel it instead, which releases whatever is still "
+"reserved and keeps the record of what was sold."
+msgstr "از پیش‌نویس %(value0)s تعداد %(value1)s واحد فاکتور شده و قابل حذف نیست؛ لغو کنید تا باقی آزاد و سابقهٔ فروش حفظ شود"
+
+#: user_settings/database_messages.py:40
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and can no longer be converted."
+msgstr "پیش‌نویس فاکتور %(value0)s: وضعیت %(value1)s است و دیگر قابل تبدیل نیست"
+
+#: user_settings/database_messages.py:41
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and can no longer be edited."
+msgstr "پیش‌نویس فاکتور %(value0)s: وضعیت %(value1)s است و دیگر قابل ویرایش نیست"
+
+#: user_settings/database_messages.py:42
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and holds nothing to release."
+msgstr "پیش‌نویس فاکتور %(value0)s: وضعیت %(value1)s است و چیزی برای آزادسازی ندارد"
+
+#: user_settings/database_messages.py:43
+#, python-format
+msgid "Draft invoice %(value0)s is already %(value1)s."
+msgstr "پیش‌نویس فاکتور %(value0)s: قبلاً %(value1)s است"
+
+#: user_settings/database_messages.py:44
+#, python-format
+msgid "Draft invoice %(value0)s was not found."
+msgstr "پیش‌نویس فاکتور %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:45
+#, python-format
+msgid ""
+"Equity account \"%(value0)s\" not found (must be an Equity-type account)"
+msgstr "حساب حقوق مالکانهٔ %(value0)s یافت نشد؛ نوع آن باید Equity باشد"
+
+#: user_settings/database_messages.py:46
+#, python-format
+msgid ""
+"Expected rate for item \"%(value0)s\" must be a valid non-negative number, "
+"or left blank until it is agreed."
+msgstr "نرخ مورد انتظار کالای %(value0)s باید عدد معتبر نامنفی باشد یا تا توافق خالی بماند"
+
+#: user_settings/database_messages.py:47
+msgid "From and To party cannot be the same"
+msgstr "طرف حساب مبدأ و مقصد نمی‌تواند یکسان باشد"
+
+#: user_settings/database_messages.py:48
+#, python-format
+msgid "From party %(value0)s not found"
+msgstr "طرف حساب مبدأ %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:49
+msgid "Invalid amount"
+msgstr "مبلغ نامعتبر است"
+
+#: user_settings/database_messages.py:50
+msgid "Invalid amount: must be > 0"
+msgstr "مبلغ نامعتبر است؛ عدد معتبر بزرگ‌تر از صفر وارد کنید"
+
+#: user_settings/database_messages.py:51
+msgid "Invalid delivery source."
+msgstr "منبع ارسال نامعتبر است"
+
+#: user_settings/database_messages.py:52
+msgid "Invalid sender name or address length."
+msgstr "طول نام یا نشانی فرستنده نامعتبر است"
+
+#: user_settings/database_messages.py:53
+#, python-format
+msgid "Item \"%(value0)s\" does not exist. Please create the item first."
+msgstr "کالای %(value0)s وجود ندارد؛ ابتدا آن را ایجاد کنید"
+
+#: user_settings/database_messages.py:54
+#, python-format
+msgid "Item \"%(value0)s\" not found in Items table"
+msgstr "کالا %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:55
+#, python-format
+msgid "Item \"%(value0)s\" not found in Items table for update_sale_invoice"
+msgstr "کالای %(value0)s برای ویرایش فاکتور یافت نشد"
+
+#: user_settings/database_messages.py:56
+msgid "Item name is missing for one of the draft rows."
+msgstr "نام کالا در یکی از ردیف‌ها وارد نشده"
+
+#: user_settings/database_messages.py:57
+msgid "Item name is missing for one of the rows being converted."
+msgstr "نام کالا در یکی از ردیف‌ها وارد نشده"
+
+#: user_settings/database_messages.py:58
+#, python-format
+msgid "No AP account found for party %(value0)s"
+msgstr "حساب AP برای %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:59
+#, python-format
+msgid "No AP account found for vendor %(value0)s"
+msgstr "حساب AP برای %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:60
+#, python-format
+msgid "No AR account found for customer %(value0)s"
+msgstr "حساب AR برای %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:61
+#, python-format
+msgid "No AR account found for party %(value0)s"
+msgstr "حساب AR برای %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:62
+msgid "Nothing to re-arm for this day."
+msgstr "برای این روز چیزی برای آماده‌سازی مجدد نیست"
+
+#: user_settings/database_messages.py:63
+msgid "Opening cash cannot be negative"
+msgstr "نقد اول دوره نمی‌تواند منفی باشد"
+
+#: user_settings/database_messages.py:64
+msgid "Owner's Capital account not found in COA"
+msgstr "حساب سرمایهٔ مالک یافت نشد"
+
+#: user_settings/database_messages.py:65
+msgid "Owner's Capital account not found in ChartOfAccounts"
+msgstr "حساب سرمایهٔ مالک یافت نشد"
+
+#: user_settings/database_messages.py:66
+#, python-format
+msgid ""
+"Party \"%(value0)s\" is not a customer (its party type is %(value1)s), so it "
+"cannot hold a draft invoice. A draft is invoiced as a credit sale to a "
+"customer. Set this party's type to Customer or Both under Parties, or pick a "
+"different customer."
+msgstr "طرف حساب %(value0)s مشتری نیست و نوعش %(value1)s است؛ پیش‌نویس باید فروش نسیه به مشتری باشد. نوع را Customer یا Both قرار دهید یا مشتری دیگری انتخاب کنید"
+
+#: user_settings/database_messages.py:67
+#, python-format
+msgid "Party \"%(value0)s\" not found"
+msgstr "طرف حساب %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:68
+#, python-format
+msgid "Payment ID %(value0)s not found"
+msgstr "شناسهٔ پرداخت %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:69
+#, python-format
+msgid "Period %(value0)s-%(value1)s is already closed"
+msgstr "دورهٔ %(value0)s-%(value1)s قبلاً بسته شده"
+
+#: user_settings/database_messages.py:70
+#| msgid "Please select a supported language."
+msgid "Please select a customer for this draft invoice."
+msgstr "برای این پیش‌نویس مشتری انتخاب کنید"
+
+#: user_settings/database_messages.py:71
+#, python-format
+msgid "Purchase Return %(value0)s not found"
+msgstr "برگشت از خرید %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:72
+#, python-format
+msgid ""
+"Quantity (%(value0)s) does not match the number of serial numbers "
+"(%(value1)s) for item \"%(value2)s\". Please provide exactly one serial "
+"number per unit."
+msgstr "تعداد %(value0)s کالای %(value2)s با %(value1)s سریال برابر نیست؛ برای هر واحد یک سریال وارد کنید"
+
+#: user_settings/database_messages.py:73
+#, python-format
+msgid ""
+"Quantity (%(value0)s) does not match the number of serials (%(value1)s) for "
+"item \"%(value2)s\"."
+msgstr "تعداد %(value0)s کالای %(value2)s با تعداد سریال‌ها %(value1)s برابر نیست"
+
+#: user_settings/database_messages.py:74
+#, python-format
+msgid ""
+"Quantity for item \"%(value0)s\" must be a whole number greater than zero."
+msgstr "تعداد کالای %(value0)s باید عدد صحیح بزرگ‌تر از صفر باشد"
+
+#: user_settings/database_messages.py:75
+#, python-format
+msgid ""
+"Quantity for item \"%(value0)s\" must equal the number of serial numbers "
+"being invoiced (%(value1)s)."
+msgstr "تعداد کالای %(value0)s باید با سریال‌های فاکتور %(value1)s برابر باشد"
+
+#: user_settings/database_messages.py:76
+#, python-format
+msgid "Receipt ID %(value0)s not found"
+msgstr "شناسهٔ دریافت %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:77
+msgid "Retained Earnings account not found in ChartOfAccounts"
+msgstr "حساب سود انباشته یافت نشد"
+
+#: user_settings/database_messages.py:78
+#, python-format
+msgid ""
+"Return date %(value0)s is before serial \"%(value1)s\" was sold on "
+"%(value2)s."
+msgstr "تاریخ برگشت %(value0)s پیش از فروش سریال %(value1)s در %(value2)s است"
+
+#: user_settings/database_messages.py:79
+msgid "Return date cannot be in the future."
+msgstr "تاریخ برگشت نمی‌تواند در آینده باشد"
+
+#: user_settings/database_messages.py:81
+#, python-format
+msgid "SMTP port \"%(value0)s\" is not a whole number."
+msgstr "درگاه SMTP %(value0)s عدد صحیح نیست"
+
+#: user_settings/database_messages.py:82
+#, python-format
+msgid "SMTP port must be between 1 and 65535; %(value0)s was given."
+msgstr "درگاه SMTP بین 1 و65535 باشد؛ %(value0)s وارد شده"
+
+#: user_settings/database_messages.py:83
+#, python-format
+msgid "SMTP server \"%(value0)s\" is not a valid host name."
+msgstr "نام میزبان سرور SMTP %(value0)s نامعتبر است"
+
+#: user_settings/database_messages.py:85
+#, python-format
+msgid "Sale price for item \"%(value0)s\" must be a number greater than zero."
+msgstr "قیمت فروش کالای %(value0)s باید بزرگ‌تر از صفر باشد"
+
+#: user_settings/database_messages.py:86
+#, python-format
+msgid ""
+"Sale return %(value0)s belongs to Confirmed Draft Return #%(value1)s. Delete "
+"it from the Confirmed Draft Return screen."
+msgstr "برگشت %(value0)s متعلق به برگشت پیش‌نویس تأییدشده #%(value1)s است؛ از همان صفحه حذف کنید"
+
+#: user_settings/database_messages.py:87
+#, python-format
+msgid "Sale return %(value0)s not found"
+msgstr "برگشت از فروش %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:89
+#, python-format
+msgid "Sending address \"%(value0)s\" is not a valid email address."
+msgstr "نشانی فرستنده %(value0)s: نشانی ایمیل معتبر نیست"
+
+#: user_settings/database_messages.py:90
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" appears more than once in this conversion. Each serial "
+"can only be invoiced once."
+msgstr "سریال %(value0)s: در تبدیل تکرار شده؛ هر سریال فقط یک بار فاکتور می‌شود"
+
+#: user_settings/database_messages.py:91
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" appears more than once in this draft. Each serial "
+"number can only be reserved once."
+msgstr "سریال %(value0)s: در پیش‌نویس تکرار شده؛ هر سریال فقط یک بار رزرو می‌شود"
+
+#: user_settings/database_messages.py:92
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" belongs to draft invoice #%(value1)s, not #%(value2)s."
+msgstr "سریال %(value0)s: متعلق به پیش‌نویس #%(value1)s است، نه #%(value2)s"
+
+#: user_settings/database_messages.py:93
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" does not belong to item \"%(value1)s\". Please check "
+"the serial number."
+msgstr "سریال %(value0)s: متعلق به کالای %(value1)s نیست؛ سریال را بررسی کنید"
+
+#: user_settings/database_messages.py:94
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" does not exist in the system. Please check the serial "
+"number."
+msgstr "سریال %(value0)s: در سامانه وجود ندارد؛ سریال را بررسی کنید"
+
+#: user_settings/database_messages.py:95
+#, python-format
+msgid "Serial \"%(value0)s\" has already been invoiced from this draft."
+msgstr "سریال %(value0)s: قبلاً از این پیش‌نویس فاکتور شده"
+
+#: user_settings/database_messages.py:96
+#, python-format
+msgid "Serial \"%(value0)s\" is already reserved on another draft invoice."
+msgstr "سریال %(value0)s: قبلاً در پیش‌نویس دیگری رزرو شده"
+
+#: user_settings/database_messages.py:97
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not available in stock, so it cannot be reserved on "
+"a draft invoice. It may already be sold or returned to the vendor."
+msgstr "سریال %(value0)s: در انبار موجود و قابل رزرو نیست؛ شاید فروخته یا به تأمین‌کننده برگشت شده"
+
+#: user_settings/database_messages.py:98
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not currently reserved on draft invoice %(value1)s."
+msgstr "سریال %(value0)s: اکنون در پیش‌نویس #%(value1)s رزرو نیست"
+
+#: user_settings/database_messages.py:99
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not on any draft invoice, so it cannot be "
+"converted. Sell it from the Sale screen instead."
+msgstr "سریال %(value0)s: در هیچ پیش‌نویسی نیست و قابل تبدیل نیست؛ از صفحهٔ فروش بفروشید"
+
+#: user_settings/database_messages.py:100
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved for customer \"%(value1)s\" on draft "
+"invoice #%(value2)s. Release it from that draft before changing the purchase "
+"it was bought on."
+msgstr "سریال %(value0)s: برای مشتری %(value1)s در پیش‌نویس #%(value2)s رزرو است؛ پیش از تغییر خرید اصلی آن را آزاد کنید"
+
+#: user_settings/database_messages.py:101
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved for customer \"%(value1)s\" on draft "
+"invoice #%(value2)s. Release it from that draft first, or convert that draft "
+"instead."
+msgstr "سریال %(value0)s: برای مشتری %(value1)s در پیش‌نویس #%(value2)s رزرو است؛ ابتدا آزاد کنید یا همان پیش‌نویس را تبدیل کنید"
+
+#: user_settings/database_messages.py:102
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Open that draft and "
+"use Release Serials to put the unit back into free stock."
+msgstr "سریال %(value0)s: در پیش‌نویس #%(value1)s برای %(value2)s رزرو است و فروخته نشده؛ از آزادسازی سریال در صفحهٔ پیش‌نویس استفاده کنید"
+
+#: user_settings/database_messages.py:103
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on this draft under item \"%(value1)s\", "
+"not \"%(value2)s\"."
+msgstr "سریال %(value0)s: در این پیش‌نویس زیر کالای %(value1)s رزرو است، نه %(value2)s"
+
+#: user_settings/database_messages.py:104
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was released from this draft and is no longer reserved "
+"for this customer."
+msgstr "سریال %(value0)s: از این پیش‌نویس آزاد شده و دیگر برای این مشتری رزرو نیست"
+
+#: user_settings/database_messages.py:105
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on draft-based invoice #%(value1)s. Use the "
+"Confirmed Draft Return screen to return it."
+msgstr "سریال %(value0)s: با فاکتور مبتنی بر پیش‌نویس #%(value1)s فروخته شده؛ از برگشت پیش‌نویس تأییدشده استفاده کنید"
+
+#: user_settings/database_messages.py:106
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on ordinary sale invoice #%(value1)s, not "
+"from a draft. Use the Sale Return screen to return it."
+msgstr "سریال %(value0)s: با فاکتور عادی #%(value1)s فروخته شده، نه پیش‌نویس؛ از برگشت فروش استفاده کنید"
+
+#: user_settings/database_messages.py:107
+#, python-format
+msgid ""
+"Serial %(value0)s does not belong to vendor %(value1)s (return %(value2)s)"
+msgstr "سریال %(value0)s متعلق به تأمین‌کنندهٔ %(value1)s نیست (برگشت %(value2)s)"
+
+#: user_settings/database_messages.py:108
+#, python-format
+msgid "Serial %(value0)s is not currently in stock"
+msgstr "سریال %(value0)s: اکنون در انبار موجود نیست"
+
+#: user_settings/database_messages.py:109
+#, python-format
+msgid "Serial %(value0)s is not currently sold (nothing to return)"
+msgstr "سریال %(value0)s: اکنون فروخته‌شده نیست؛ چیزی برای برگشت نیست"
+
+#: user_settings/database_messages.py:110
+#, python-format
+msgid "Serial %(value0)s is not in stock or not found for this vendor"
+msgstr "سریال %(value0)s: در موجودی قابل استفادهٔ این تأمین‌کننده نیست"
+
+#: user_settings/database_messages.py:111
+#, python-format
+msgid "Serial %(value0)s not found for this vendor"
+msgstr "سریال %(value0)s: برای این تأمین‌کننده یافت نشد"
+
+#: user_settings/database_messages.py:112
+#, python-format
+msgid "Serial %(value0)s not found for this vendor or not currently in stock"
+msgstr "سریال %(value0)s: در موجودی قابل استفادهٔ این تأمین‌کننده نیست"
+
+#: user_settings/database_messages.py:113
+#, python-format
+msgid "Serial %(value0)s not found in PurchaseUnits"
+msgstr "سریال %(value0)s: در واحدهای خرید یافت نشد"
+
+#: user_settings/database_messages.py:114
+#, python-format
+msgid "Serial %(value0)s not found in SoldUnits"
+msgstr "سریال %(value0)s: در واحدهای فروخته‌شده یافت نشد"
+
+#: user_settings/database_messages.py:115
+#, python-format
+msgid ""
+"Serial %(value0)s not found in SoldUnits or is not currently in Sold status"
+msgstr "سریال %(value0)s: در واحدهای فروخته‌شده نیست یا اکنون وضعیت فروخته‌شده ندارد"
+
+#: user_settings/database_messages.py:116
+#, python-format
+msgid "Serial %(value0)s not found or already sold"
+msgstr "سریال %(value0)s: یافت نشد یا قبلاً فروخته شده"
+
+#: user_settings/database_messages.py:117
+#, python-format
+msgid "Serial %(value0)s was not sold to %(value1)s"
+msgstr "سریال %(value0)s: به %(value1)s فروخته نشده بود"
+
+#: user_settings/database_messages.py:118
+#, python-format
+msgid "Serial %(value0)s was not sold to this customer"
+msgstr "سریال %(value0)s: به این مشتری فروخته نشده بود"
+
+#: user_settings/database_messages.py:119
+#, python-format
+msgid "Serial %(value0)s was purchased from a different vendor"
+msgstr "سریال %(value0)s: از تأمین‌کنندهٔ دیگری خریداری شده بود"
+
+#: user_settings/database_messages.py:120
+#, python-format
+msgid "Serial numbers are missing for item \"%(value0)s\"."
+msgstr "سریال‌های کالای %(value0)s وارد نشده"
+
+#: user_settings/database_messages.py:121
+msgid "That recipient no longer exists. Refresh the page and try again."
+msgstr "گیرنده دیگر وجود ندارد؛ صفحه را تازه و دوباره تلاش کنید"
+
+#: user_settings/database_messages.py:122
+msgid "The selected customer does not exist. Please choose a valid customer."
+msgstr "مشتری انتخاب‌شده وجود ندارد؛ مشتری معتبر انتخاب کنید"
+
+#: user_settings/database_messages.py:123
+#, python-format
+msgid "The send hour must be between 0 and 23; %(value0)s was given."
+msgstr "ساعت ارسال بین 0 و23 باشد؛ %(value0)s وارد شده"
+
+#: user_settings/database_messages.py:124
+#, python-format
+msgid "The send minute must be between 0 and 59; %(value0)s was given."
+msgstr "دقیقهٔ ارسال بین 0 و59 باشد؛ %(value0)s وارد شده"
+
+#: user_settings/database_messages.py:125
+msgid "The send time must be given as an hour and a minute."
+msgstr "زمان ارسال را با ساعت و دقیقه وارد کنید"
+
+#: user_settings/database_messages.py:126
+msgid ""
+"This party is a reserved cash account and cannot hold a draft invoice. A "
+"draft always reserves goods for a named customer."
+msgstr "این حساب نقدی اختصاصی است و نمی‌تواند پیش‌نویس داشته باشد؛ پیش‌نویس برای مشتری مشخص رزرو می‌کند"
+
+#: user_settings/database_messages.py:127
+#, python-format
+msgid ""
+"Time zone \"%(value0)s\" is not recognised. Use a name like Asia/Karachi."
+msgstr "منطقهٔ زمانی %(value0)s ناشناخته است؛ نامی مانند Asia/Karachi وارد کنید"
+
+#: user_settings/database_messages.py:128
+#, python-format
+msgid "To party %(value0)s not found"
+msgstr "طرف حساب مقصد %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:130
+#, python-format
+msgid "Vendor \"%(value0)s\" not found"
+msgstr "تأمین‌کننده %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:131
+#, python-format
+msgid "Vendor \"%(value0)s\" not found in Parties table."
+msgstr "تأمین‌کننده %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:132
+#, python-format
+msgid "Vendor \"%(value0)s\" not found."
+msgstr "تأمین‌کننده %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:133
+#, python-format
+msgid "Vendor %(value0)s not found"
+msgstr "تأمین‌کننده %(value0)s یافت نشد"
+
+#: user_settings/database_messages.py:134
+#, python-format
+msgid "activity_events is append-only: %(value0)s refused"
+msgstr "activity_events فقط افزودنی است؛ %(value0)s رد شد"
+
+#: user_settings/database_messages.py:135
+msgid "amount must be greater than 0"
+msgstr "مبلغ باید بزرگ‌تر از صفر باشد"
+
+#: user_settings/database_messages.py:136
+msgid "direction must be withdrawal or injection"
+msgstr "direction باید withdrawal یا injection باشد"
+
+#: user_settings/database_messages.py:137
+#, python-format
+msgid "get_cash_party_id: kind must be sale|purchase, got %(value0)s"
+msgstr "get_cash_party_id: نوع باید sale یا purchase باشد؛ %(value0)s دریافت شد"
+
+#: user_settings/database_messages.py:138
+msgid "month must be between 1 and 12"
+msgstr "ماه باید بین 1 و12 باشد"
+
+#: user_settings/views.py:20
+msgid "Please select a supported language."
+msgstr "لطفاً یک زبان پشتیبانی‌شده انتخاب کنید."

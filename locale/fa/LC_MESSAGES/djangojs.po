@@ -1,0 +1,4566 @@
+# Financee interface translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Financee\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+
+#: static/js/accounts_reports.js:13
+msgid "Report"
+msgstr "گزارش"
+
+#: static/js/accounts_reports.js:69
+msgid "Select a report to view results"
+msgstr "برای دیدن نتایج، گزارش را انتخاب کنید"
+
+#: static/js/accounts_reports.js:85 static/js/accounts_reports.js:114
+#: static/js/contra_page.js:310 static/js/detailed_ledger2.js:4577
+#: static/js/draft_return_script.js:423 static/js/draft_script.js:678
+#: static/js/payments_page.js:816 static/js/purchase_return_script.js:1092
+#: static/js/purchasing_script.js:3984 static/js/receipts_page.js:812
+#: static/js/sale_return_script.js:960 static/js/sales_script.js:2133
+#: static/js/stock_reports.js:78
+msgid "From Date"
+msgstr "تاریخ شروع"
+
+#: static/js/accounts_reports.js:89 static/js/accounts_reports.js:118
+#: static/js/contra_page.js:314 static/js/detailed_ledger2.js:4581
+#: static/js/draft_return_script.js:425 static/js/draft_script.js:680
+#: static/js/payments_page.js:820 static/js/purchase_return_script.js:1094
+#: static/js/purchasing_script.js:3986 static/js/receipts_page.js:816
+#: static/js/sale_return_script.js:962 static/js/sales_script.js:2135
+#: static/js/stock_reports.js:82
+msgid "To Date"
+msgstr "تاریخ پایان"
+
+#: static/js/accounts_reports.js:93 static/js/accounts_reports.js:122
+#: static/js/stock_reports.js:86 static/js/stock_reports.js:103
+#: static/js/stock_reports.js:121
+msgid "Generate"
+msgstr "تهیه"
+
+#: static/js/accounts_reports.js:98
+msgid "Set a date range and click Generate"
+msgstr "بازهٔ تاریخ را انتخاب و تهیه را بزنید"
+
+#: static/js/accounts_reports.js:108 static/js/detailed_ledger2.js:4572
+msgid "Party Name"
+msgstr "نام طرف حساب"
+
+#: static/js/accounts_reports.js:109
+msgid "Type to search party…"
+msgstr "برای جستجوی طرف حساب بنویسید"
+
+#: static/js/accounts_reports.js:127
+msgid "Enter party name and date range, then click Generate"
+msgstr "طرف حساب و بازهٔ تاریخ را وارد و تهیه را کلیک کنید"
+
+#: static/js/accounts_reports.js:139
+msgid "Please select both dates."
+msgstr "هر دو تاریخ شروع و پایان را انتخاب کنید"
+
+#: static/js/accounts_reports.js:139 static/js/accounts_reports.js:162
+#: static/js/detailed_ledger2.js:4212
+msgid "Missing Fields"
+msgstr "فیلدها وارد نشده"
+
+#: static/js/accounts_reports.js:141 static/js/home_script.js:417
+msgid "Cash Ledger"
+msgstr "دفتر نقدی"
+
+#: static/js/accounts_reports.js:141
+msgid "Cash account transactions"
+msgstr "تراکنش‌های حساب نقدی"
+
+#: static/js/accounts_reports.js:143
+msgid "Fetching Cash Ledger…"
+msgstr "بارگیری دفتر نقدی"
+
+#: static/js/accounts_reports.js:154
+msgid "Unable to fetch cash ledger data."
+msgstr "داده‌های دریافت ناموفق بود: دفتر نقدی"
+
+#: static/js/accounts_reports.js:162
+msgid "Please fill all fields."
+msgstr "همهٔ فیلدها را وارد کنید"
+
+#: static/js/accounts_reports.js:164 static/js/detailed_ledger2.js:4502
+msgid "Party Ledger"
+msgstr "دفتر طرف حساب"
+
+#: static/js/accounts_reports.js:164
+msgid "Account statement for %(value0)s"
+msgstr "صورت‌حساب %(value0)s"
+
+#: static/js/accounts_reports.js:166
+msgid "Fetching Ledger…"
+msgstr "بارگیری دفتر"
+
+#: static/js/accounts_reports.js:177
+msgid "Unable to fetch ledger data."
+msgstr "داده‌های دریافت ناموفق بود: دفتر"
+
+#: static/js/accounts_reports.js:181
+msgid "Trial Balance"
+msgstr "تراز آزمایشی"
+
+#: static/js/accounts_reports.js:181
+msgid "Summary of all account balances"
+msgstr "خلاصهٔ ماندهٔ همهٔ حساب‌ها"
+
+#: static/js/accounts_reports.js:182
+msgid "Loading Trial Balance…"
+msgstr "در حال بارگیری تراز آزمایشی…"
+
+#: static/js/accounts_reports.js:190
+msgid "Unable to fetch trial balance."
+msgstr "دریافت ناموفق بود: تراز آزمایشی"
+
+#: static/js/accounts_reports.js:194 static/js/home_script.js:993
+msgid "Accounts Receivable"
+msgstr "حساب‌های دریافتنی"
+
+#: static/js/accounts_reports.js:194
+msgid "Outstanding amounts owed to us"
+msgstr "مبالغ باقی‌ماندهٔ دریافتنی ما"
+
+#: static/js/accounts_reports.js:195
+msgid "Loading Receivables…"
+msgstr "در حال بارگیری دریافتنی…"
+
+#: static/js/accounts_reports.js:203
+msgid "Unable to fetch Receivable."
+msgstr "دریافت ناموفق بود: دریافتنی"
+
+#: static/js/accounts_reports.js:207 static/js/home_script.js:994
+msgid "Accounts Payable"
+msgstr "حساب‌های پرداختنی"
+
+#: static/js/accounts_reports.js:207
+msgid "Outstanding amounts we owe"
+msgstr "مبالغ باقی‌ماندهٔ پرداختنی ما"
+
+#: static/js/accounts_reports.js:208
+msgid "Loading Payables…"
+msgstr "در حال بارگیری پرداختنی…"
+
+#: static/js/accounts_reports.js:216
+msgid "Unable to fetch Payable."
+msgstr "دریافت ناموفق بود: پرداختنی"
+
+#: static/js/accounts_reports.js:230 static/js/purchase_return_script.js:1043
+#: static/js/purchasing_script.js:3907 static/js/sale_return_script.js:911
+#: static/js/sales_script.js:2056 static/js/stock_reports.js:225
+msgid "No records found"
+msgstr "رکوردی یافت نشد"
+
+#: static/js/accounts_reports.js:270 static/js/stock_reports.js:249
+msgid "Filter results…"
+msgstr "فیلتر نتایج"
+
+#: static/js/accounts_reports.js:272 static/js/smart_description.js:122
+#: static/js/stock_reports.js:251
+msgid "row"
+msgstr "ردیف"
+
+#: static/js/accounts_reports.js:323 static/js/accounts_reports.js:437
+#: static/js/stock_reports.js:289 static/js/stock_reports.js:372
+msgid "No records"
+msgstr "رکوردی وجود ندارد"
+
+#: static/js/accounts_reports.js:327 static/js/stock_reports.js:293
+msgid "Nothing visible to export."
+msgstr "داده‌ای برای خروجی وجود ندارد"
+
+#: static/js/accounts_reports.js:327 static/js/accounts_reports.js:412
+#: static/js/detailed_ledger2.js:4244 static/js/stock_reports.js:293
+#: static/js/stock_reports.js:356
+msgid "No Data"
+msgstr "داده‌های خیر"
+
+#: static/js/accounts_reports.js:358 static/js/stock_reports.js:318
+msgid "Generated: %(value0)s   Page %(value1)s of %(value2)s"
+msgstr "تهیه: %(value0)s — صفحهٔ %(value1)s از %(value2)s"
+
+#: static/js/accounts_reports.js:370 static/js/stock_reports.js:326
+msgid "Financee  —  Confidential"
+msgstr "Financee — محرمانه"
+
+#: static/js/accounts_reports.js:371 static/js/detailed_ledger2.js:4271
+#: static/js/report_pdf.js:270 static/js/stock_reports.js:327
+msgid "Page %(value0)s of %(value1)s"
+msgstr "صفحهٔ %(value0)s از %(value1)s"
+
+#: static/js/accounts_reports.js:412
+msgid "No data to export."
+msgstr "داده‌ای برای خروجی وجود ندارد"
+
+#: static/js/accounts_reports.js:420 static/js/stock_reports.js:360
+msgid "%(value0)s Report"
+msgstr "گزارش %(value0)s"
+
+#: static/js/accounts_reports.js:476
+msgid "Autocomplete:"
+msgstr "تکمیل خودکار"
+
+#: static/js/alerts.js:70
+msgid "Success"
+msgstr "موفقیت"
+
+#: static/js/alerts.js:87
+msgid "Error"
+msgstr "خطا"
+
+#: static/js/alerts.js:101 user_settings/inline_catalog.js:275
+#: user_settings/inline_catalog.js:869 user_settings/inline_catalog.js:976
+msgid "Notice"
+msgstr "اطلاع"
+
+#: static/js/alerts.js:118
+msgid "Warning"
+msgstr "هشدار"
+
+#: static/js/alerts.js:135 static/js/purchase_return_script.js:934
+#: static/js/sale_return_script.js:802
+msgid "Are you sure?"
+msgstr "آیا مطمئن هستید؟"
+
+#: static/js/alerts.js:142
+msgid "Confirm"
+msgstr "تأیید"
+
+#: static/js/alerts.js:143 static/js/opening_stock_page.js:250
+#: static/js/purchasing_script.js:3234 static/js/sales_script.js:1393
+msgid "Cancel"
+msgstr "انصراف"
+
+#: static/js/alerts.js:155
+msgid "Please wait…"
+msgstr "لطفاً صبر کنید…"
+
+#: static/js/alerts.js:171 static/js/contra_page.js:269
+#: static/js/month_close.js:78 static/js/payments_page.js:756
+#: static/js/purchase_return_script.js:1066 static/js/purchasing_script.js:3951
+#: static/js/receipts_page.js:752 static/js/sale_return_script.js:934
+#: static/js/sales_script.js:2097 static/js/smart_description.js:286
+msgid "Close"
+msgstr "بستن"
+
+#: static/js/contra_page.js:21 static/js/payments_page.js:433
+#: static/js/receipts_page.js:430
+msgid "Editing Record"
+msgstr "ویرایش رکورد"
+
+#: static/js/contra_page.js:22
+msgid "Update Contra"
+msgstr "به‌روزرسانی سند انتقال داخلی"
+
+#: static/js/contra_page.js:27 static/js/payments_page.js:441
+#: static/js/receipts_page.js:438
+msgid "New Entry"
+msgstr "ثبت جدید"
+
+#: static/js/contra_page.js:28
+msgid "Save Contra"
+msgstr "ذخیرهٔ سند انتقال داخلی"
+
+#: static/js/contra_page.js:36 static/js/payments_page.js:453
+#: static/js/receipts_page.js:450
+msgid "New"
+msgstr "جدید"
+
+#: static/js/contra_page.js:75 static/js/payments_page.js:591
+#: static/js/receipts_page.js:588
+msgid "Balance Receivable: "
+msgstr "ماندهٔ دریافتنی: "
+
+#: static/js/contra_page.js:76 static/js/payments_page.js:594
+#: static/js/receipts_page.js:591
+msgid "Balance Payable: "
+msgstr "ماندهٔ پرداختنی: "
+
+#: static/js/contra_page.js:77 static/js/payments_page.js:597
+#: static/js/receipts_page.js:594
+msgid "Balance: 0.00 (Settled)"
+msgstr "مانده: 0.00 (تسویه‌شده)"
+
+#: static/js/contra_page.js:115
+msgid "Autocomplete error:"
+msgstr "خطای تکمیل خودکار"
+
+#: static/js/contra_page.js:184
+msgid "You are at the first contra entry."
+msgstr "این اولین سند انتقال داخلی است"
+
+#: static/js/contra_page.js:184
+msgid "You are at the latest contra entry."
+msgstr "این آخرین سند انتقال داخلی است"
+
+#: static/js/contra_page.js:184 static/js/payments_page.js:633
+#: static/js/purchase_return_script.js:906 static/js/receipts_page.js:629
+#: static/js/sale_return_script.js:777
+msgid "End of Records"
+msgstr "پایان رکوردها"
+
+#: static/js/contra_page.js:189 static/js/payments_page.js:638
+#: static/js/receipts_page.js:634
+msgid "Navigation error:"
+msgstr "خطای پیمایش"
+
+#: static/js/contra_page.js:211
+msgid "Delete this contra entry?"
+msgstr "این سند انتقال داخلی حذف شود؟"
+
+#: static/js/contra_page.js:212
+msgid "This will reverse the transfer. This action cannot be undone."
+msgstr "انتقال برگردانده می‌شود؛ این اقدام قابل بازگشت نیست"
+
+#: static/js/contra_page.js:213 static/js/payments_page.js:669
+#: static/js/purchasing_script.js:3461 static/js/receipts_page.js:665
+#: static/js/sales_script.js:1659
+msgid "Yes, delete"
+msgstr "بله، حذف شود"
+
+#: static/js/contra_page.js:228 static/js/payments_page.js:693
+#: static/js/receipts_page.js:689 static/js/stock_reports.js:42
+msgid "Loading…"
+msgstr "در حال بارگیری…"
+
+#: static/js/contra_page.js:233
+msgid "No entries match this query."
+msgstr "برای این انتخاب ثبت‌ها وجود ندارد"
+
+#: static/js/contra_page.js:233
+msgid "No Contra Entries Found"
+msgstr "اسناد انتقال داخلی یافت نشد"
+
+#: static/js/contra_page.js:239 static/js/payments_page.js:710
+#: static/js/receipts_page.js:706
+msgid "🔍 Search by party or ref #"
+msgstr "جستجو با طرف حساب یا شمارهٔ مرجع"
+
+#: static/js/contra_page.js:261 static/js/payments_page.js:741
+#: static/js/receipts_page.js:737
+msgid "No description"
+msgstr "هیچ شرح وجود ندارد"
+
+#: static/js/contra_page.js:268
+msgid "🔁 Contra History"
+msgstr "تاریخچهٔ انتقال داخلی"
+
+#: static/js/contra_page.js:296
+msgid "Could not load contra entries. Please try again."
+msgstr "بارگیری ناموفق بود: اسناد انتقال داخلی؛ دوباره تلاش کنید"
+
+#: static/js/contra_page.js:306 static/js/payments_page.js:812
+#: static/js/receipts_page.js:808
+msgid "Filter by Date Range"
+msgstr "فیلتر بازهٔ تاریخ"
+
+#: static/js/contra_page.js:319
+msgid "Fetch Entries"
+msgstr "بارگیری ثبت‌ها"
+
+#: static/js/contra_page.js:323 static/js/payments_page.js:834
+#: static/js/receipts_page.js:830
+msgid "⚠ Both dates are required"
+msgstr "هر دو تاریخ شروع و پایان را انتخاب کنید"
+
+#: static/js/contra_page.js:324 static/js/payments_page.js:838
+#: static/js/receipts_page.js:834
+msgid "⚠ From date cannot be after To date"
+msgstr "تاریخ شروع نمی‌تواند بعد از پایان باشد"
+
+#: static/js/dark_mode.js:51
+msgid "Light Mode"
+msgstr "حالت روشن"
+
+#: static/js/dark_mode.js:51
+msgid "Dark Mode"
+msgstr "حالت تیره"
+
+#: static/js/detailed_ledger2.js:3749 static/js/sales_reports.js:86
+#: static/js/team_activity.js:138
+msgid "Sale"
+msgstr "فروش"
+
+#: static/js/detailed_ledger2.js:3750 static/js/team_activity.js:138
+msgid "Purchase"
+msgstr "خرید"
+
+#: static/js/detailed_ledger2.js:3751 static/js/team_activity.js:142
+msgid "Receipt"
+msgstr "دریافت"
+
+#: static/js/detailed_ledger2.js:3752 static/js/team_activity.js:142
+msgid "Payment"
+msgstr "پرداخت"
+
+#: static/js/detailed_ledger2.js:3753 static/js/team_activity.js:139
+msgid "Sale Return"
+msgstr "برگشت از فروش"
+
+#: static/js/detailed_ledger2.js:3754
+msgid "Purch. Return"
+msgstr "برگشت‌های خرید"
+
+#: static/js/detailed_ledger2.js:3755 static/js/team_activity.js:143
+msgid "Contra Entry"
+msgstr "سند انتقال داخلی"
+
+#: static/js/detailed_ledger2.js:3758
+msgid "Entry"
+msgstr "ثبت"
+
+#: static/js/detailed_ledger2.js:3803
+msgid "No detail available for this entry."
+msgstr "جزئیاتی برای این ثبت وجود ندارد"
+
+#: static/js/detailed_ledger2.js:3820 static/js/detailed_ledger2.js:3851
+#: static/js/detailed_ledger2.js:3877
+msgid "No line items."
+msgstr "هیچ اقلام وجود ندارد"
+
+#: static/js/detailed_ledger2.js:3836 static/js/detailed_ledger2.js:3856
+#: static/js/detailed_ledger2.js:3882 static/js/draft_reports.js:436
+#: static/js/purchase_return_script.js:1157
+#: static/js/sale_return_script.js:1025 static/js/team_activity.js:140
+msgid "Item"
+msgstr "کالا"
+
+#: static/js/detailed_ledger2.js:3836
+msgid "Serials"
+msgstr "شماره‌های سریال"
+
+#: static/js/detailed_ledger2.js:3837 static/js/draft_reports.js:436
+msgid "Qty"
+msgstr "تعداد"
+
+#: static/js/detailed_ledger2.js:3838 static/js/detailed_ledger2.js:3858
+#: static/js/detailed_ledger2.js:4449 static/js/detailed_ledger2.js:4450
+msgid "Unit Price"
+msgstr "قیمت واحد"
+
+#: static/js/detailed_ledger2.js:3839 static/js/sales_reports.js:275
+msgid "Total"
+msgstr "مجموع"
+
+#: static/js/detailed_ledger2.js:3843 static/js/detailed_ledger2.js:3869
+#: static/js/detailed_ledger2.js:3897
+msgid "Grand Total"
+msgstr "جمع کل"
+
+#: static/js/detailed_ledger2.js:3857 static/js/detailed_ledger2.js:3883
+msgid "Serial Number"
+msgstr "شمارهٔ سریال"
+
+#: static/js/detailed_ledger2.js:3884 static/js/detailed_ledger2.js:4447
+msgid "Sold Price"
+msgstr "قیمت فروش واقعی"
+
+#: static/js/detailed_ledger2.js:3885 static/js/detailed_ledger2.js:4447
+msgid "Cost Price"
+msgstr "قیمت تمام‌شده"
+
+#: static/js/detailed_ledger2.js:3929 static/js/detailed_ledger2.js:4137
+#: static/js/detailed_ledger2.js:4299 static/js/draft_reports.js:88
+#: static/js/draft_return_script.js:518 static/js/draft_script.js:776
+#: static/js/home_script.js:320 static/js/home_script.js:422
+#: static/js/home_script.js:1021 static/js/locale_ui.js:18
+#: static/js/owner_equity.js:175 static/js/purchase_return_script.js:1059
+#: static/js/purchase_return_script.js:1136 static/js/purchasing_script.js:3776
+#: static/js/purchasing_script.js:3928 static/js/sale_return_script.js:927
+#: static/js/sale_return_script.js:1004 static/js/sales_reports.js:84
+#: static/js/sales_reports.js:107 static/js/sales_script.js:1930
+#: static/js/sales_script.js:2074
+msgid "Date"
+msgstr "تاریخ"
+
+#: static/js/detailed_ledger2.js:3953 static/js/detailed_ledger2.js:3962
+#: static/js/detailed_ledger2.js:3981 static/js/detailed_ledger2.js:4401
+msgid "Reference #"
+msgstr "مرجع"
+
+#: static/js/detailed_ledger2.js:3976
+msgid "From → To"
+msgstr "از / تا"
+
+#: static/js/detailed_ledger2.js:3978
+msgid "From (credited)"
+msgstr "از (بستانکار)"
+
+#: static/js/detailed_ledger2.js:3979
+msgid "To (debited)"
+msgstr "به (بدهکار)"
+
+#: static/js/detailed_ledger2.js:3986
+msgid "Unknown transaction type:"
+msgstr "نوع تراکنش نامشخص"
+
+#: static/js/detailed_ledger2.js:3998
+msgid "No transactions found for"
+msgstr "تراکنشی یافت نشد برای"
+
+#: static/js/detailed_ledger2.js:3998
+msgid "in this period."
+msgstr "در این دوره"
+
+#: static/js/detailed_ledger2.js:4023
+msgid "⊙ Opening"
+msgstr "اول دوره"
+
+#: static/js/detailed_ledger2.js:4024
+msgid "Opening Balance (brought forward)"
+msgstr "ماندهٔ افتتاحیهٔ انتقالی"
+
+#: static/js/detailed_ledger2.js:4084
+msgid "View details"
+msgstr "مشاهدهٔ جزئیات"
+
+#: static/js/detailed_ledger2.js:4101
+msgid "Debit Balance (Party owes you)"
+msgstr "ماندهٔ بدهکار (طرف حساب به شما بدهکار است)"
+
+#: static/js/detailed_ledger2.js:4102
+msgid "Credit Balance (You owe party)"
+msgstr "ماندهٔ بستانکار (شما به طرف حساب بدهکارید)"
+
+#: static/js/detailed_ledger2.js:4113
+msgid "Opening Balance"
+msgstr "ماندهٔ اول دوره"
+
+#: static/js/detailed_ledger2.js:4115
+msgid "Debit b/f"
+msgstr "ماندهٔ بدهکار انتقالی"
+
+#: static/js/detailed_ledger2.js:4115
+msgid "Credit b/f"
+msgstr "ماندهٔ بستانکار انتقالی"
+
+#: static/js/detailed_ledger2.js:4118
+msgid "Total Debit"
+msgstr "مجموع بدهکار"
+
+#: static/js/detailed_ledger2.js:4122
+msgid "Total Credit"
+msgstr "مجموع بستانکار"
+
+#: static/js/detailed_ledger2.js:4126 static/js/home_script.js:393
+msgid "Closing Balance"
+msgstr "ماندهٔ پایان دوره"
+
+#: static/js/detailed_ledger2.js:4138 static/js/detailed_ledger2.js:4299
+msgid "J#"
+msgstr "J"
+
+#: static/js/detailed_ledger2.js:4139 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:1021 static/js/locale_ui.js:18
+#: static/js/owner_equity.js:175
+msgid "Type"
+msgstr "نوع"
+
+#: static/js/detailed_ledger2.js:4140 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:10
+#: static/js/smart_description.js:104 static/js/smart_description.js:281
+msgid "Description"
+msgstr "شرح"
+
+#: static/js/detailed_ledger2.js:4141 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:11
+msgid "Debit"
+msgstr "بدهکار"
+
+#: static/js/detailed_ledger2.js:4142 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:11
+msgid "Credit"
+msgstr "بستانکار"
+
+#: static/js/detailed_ledger2.js:4143 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:12
+msgid "Balance"
+msgstr "مانده"
+
+#: static/js/detailed_ledger2.js:4144 static/js/locale_ui.js:12
+msgid "Entry By"
+msgstr "ثبت‌کننده"
+
+#: static/js/detailed_ledger2.js:4151
+msgid "Totals"
+msgstr "مجموع"
+
+#: static/js/detailed_ledger2.js:4156
+msgid "Dr"
+msgstr "بدهکار"
+
+#: static/js/detailed_ledger2.js:4156
+msgid "Cr"
+msgstr "بستانکار"
+
+#: static/js/detailed_ledger2.js:4166
+msgid "📄 PDF — Summary"
+msgstr "PDF — خلاصه"
+
+#: static/js/detailed_ledger2.js:4167
+msgid "📋 PDF — With Details"
+msgstr "PDF — با جزئیات"
+
+#: static/js/detailed_ledger2.js:4169
+msgid "📊 Download CSV"
+msgstr "دریافت CSV"
+
+#: static/js/detailed_ledger2.js:4170
+msgid "⊞ Expand All"
+msgstr "گسترش"
+
+#: static/js/detailed_ledger2.js:4171
+msgid "⊟ Collapse All"
+msgstr "بستن همه"
+
+#: static/js/detailed_ledger2.js:4212
+msgid "Please fill in all fields."
+msgstr "همهٔ فیلدها را وارد کنید"
+
+#: static/js/detailed_ledger2.js:4216
+msgid "Loading Ledger…"
+msgstr "در حال بارگیری دفتر…"
+
+#: static/js/detailed_ledger2.js:4231
+msgid "Failed to fetch ledger data."
+msgstr "داده‌های دریافت ناموفق بود: دفتر"
+
+#: static/js/detailed_ledger2.js:4244
+msgid "Generate the ledger first."
+msgstr "ابتدا دفتر را تهیه کنید"
+
+#: static/js/detailed_ledger2.js:4258
+msgid "Party Ledger  —  %(value0)s"
+msgstr "دفتر طرف حساب: %(value0)s"
+
+#: static/js/detailed_ledger2.js:4261
+msgid "Total Debit: %(value0)s    Total Credit: %(value1)s    Closing: %(value2)s %(value3)s"
+msgstr "مجموع بدهکار: %(value0)s — بستانکار: %(value1)s — پایان: %(value2)s %(value3)s"
+
+#: static/js/detailed_ledger2.js:4367
+msgid "%(value0)s  %(value1)s   |   J# %(value2)s   |   %(value3)s"
+msgstr "%(value0)s %(value1)s — سند #%(value2)s — %(value3)s"
+
+#: static/js/detailed_ledger2.js:4372
+msgid "Bal:"
+msgstr "مانده‌ها"
+
+#: static/js/detailed_ledger2.js:4439
+msgid "%(value0)s: %(value1)s   |   Date: %(value2)s   |   Total: %(value3)s"
+msgstr "%(value0)s: %(value1)s — تاریخ: %(value2)s — مجموع: %(value3)s"
+
+#: static/js/detailed_ledger2.js:4503 static/js/team_activity.js:342
+#: static/js/team_activity.js:740
+msgid "%(value0)s to %(value1)s"
+msgstr "از %(value0)s تا %(value1)s"
+
+#: static/js/detailed_ledger2.js:4505 static/js/locale_ui.js:10
+msgid "Journal ID"
+msgstr "شناسهٔ سند"
+
+#: static/js/detailed_ledger2.js:4573
+msgid "Search party…"
+msgstr "جستجوی طرف حساب"
+
+#: static/js/detailed_ledger2.js:4585 static/js/detailed_ledger2.js:4607
+msgid "Generate Ledger"
+msgstr "تهیهٔ دفتر"
+
+#: static/js/detailed_ledger2.js:4607
+msgid "Enter a party name and date range, then click"
+msgstr "طرف حساب و بازهٔ تاریخ را انتخاب و کلیک کنید"
+
+#: static/js/detailed_ledger2.js:4614
+msgid "Loading..."
+msgstr "در حال بارگیری…"
+
+#: static/js/document_attachments.js:19
+msgid "Attachment"
+msgstr "پیوست‌ها"
+
+#: static/js/document_attachments.js:28
+msgid "Replace attachment?"
+msgstr "جایگزینی پیوست"
+
+#: static/js/document_attachments.js:30
+msgid "Continue"
+msgstr "ادامه"
+
+#: static/js/document_attachments.js:60
+msgid "No new file selected"
+msgstr "فایل پیوست جدید انتخاب نشده"
+
+#: static/js/document_attachments.js:81
+msgid "No image attached"
+msgstr "تصویر پیوست نشده"
+
+#: static/js/document_attachments.js:81
+msgid "No PDF attached"
+msgstr "PDF پیوست نشده"
+
+#: static/js/document_attachments.js:84
+msgid "Attached file"
+msgstr "فایل پیوست"
+
+#: static/js/document_attachments.js:91
+msgid "Preview attachment"
+msgstr "پیش‌نمایش پیوست"
+
+#: static/js/document_attachments.js:92
+msgid "Preview"
+msgstr "پیش‌نمایش"
+
+#: static/js/document_attachments.js:94
+msgid "Download attachment"
+msgstr "دریافت پیوست‌ها"
+
+#: static/js/document_attachments.js:95
+msgid "Download"
+msgstr "دریافت"
+
+#: static/js/document_attachments.js:141
+msgid "Attachment metadata error:"
+msgstr "خطای اطلاعات پیوست"
+
+#: static/js/document_attachments.js:201
+msgid "By uploading a new %(value0)s, the old %(value1)s will be replaced."
+msgstr "با بارگذاری %(value0)s جدید، %(value1)s قبلی جایگزین می‌شود"
+
+#: static/js/draft_convert.js:60 static/js/draft_return_script.js:60
+#: static/js/draft_script.js:68
+msgid "The server sent an unexpected answer. Reload the page and try again."
+msgstr "پاسخ سرور غیرمنتظره بود؛ صفحه را دوباره بارگیری کنید"
+
+#: static/js/draft_convert.js:61 static/js/draft_return_script.js:61
+#: static/js/draft_script.js:69
+msgid "The server refused the request (%(value0)s). Reload the page and try again."
+msgstr "سرور درخواست را رد کرد (%(value0)s)؛ صفحه را دوباره بارگیری کنید"
+
+#: static/js/draft_convert.js:69 static/js/draft_return_script.js:69
+#: static/js/draft_script.js:77 static/js/pending_drafts_page.js:68
+msgid "Could not reach the server. Check the connection and try again."
+msgstr "اتصال به سرور ممکن نشد؛ اتصال را بررسی و دوباره تلاش کنید"
+
+#: static/js/draft_convert.js:148 static/js/draft_convert.js:409
+#: static/js/draft_return_script.js:365 static/js/draft_return_script.js:489
+#: static/js/draft_script.js:589 static/js/draft_script.js:745
+msgid "Could not load"
+msgstr "بارگیری ناموفق بود"
+
+#: static/js/draft_convert.js:150 static/js/draft_convert.js:535
+#: static/js/draft_script.js:595 static/js/draft_script.js:939
+msgid "There is no draft #%(value0)s."
+msgstr "پیش‌نویس #%(value0)s یافت نشد"
+
+#: static/js/draft_convert.js:150 static/js/draft_convert.js:535
+#: static/js/draft_return_script.js:370 static/js/draft_return_script.js:571
+#: static/js/draft_script.js:595 static/js/draft_script.js:939
+#: static/js/opening_stock_page.js:418 static/js/parties_dash.js:196
+#: user_settings/inline_catalog.js:614
+msgid "Not found"
+msgstr "یافت نشد"
+
+#: static/js/draft_convert.js:156
+msgid "Draft #%(value0)s is %(value1)s. "
+msgstr "وضعیت پیش‌نویس #%(value0)s برابر %(value1)s است "
+
+#: static/js/draft_convert.js:157
+msgid "Only an open draft can be converted."
+msgstr "فقط پیش‌نویس باز قابل تبدیل است"
+
+#: static/js/draft_convert.js:157
+msgid "Nothing to convert"
+msgstr "چیزی برای تبدیل وجود ندارد"
+
+#: static/js/draft_convert.js:181
+msgid "Nothing is still reserved on this draft."
+msgstr "در این پیش‌نویس چیزی رزرو نیست"
+
+#: static/js/draft_convert.js:210
+msgid "cost"
+msgstr "بهای تمام‌شده"
+
+#: static/js/draft_convert.js:218
+msgid "of"
+msgstr "از"
+
+#: static/js/draft_convert.js:218
+msgid "selected"
+msgstr "انتخاب‌شده"
+
+#: static/js/draft_convert.js:221
+msgid "Agreed Rate ("
+msgstr "نرخ توافقی"
+
+#: static/js/draft_convert.js:223
+msgid "Required"
+msgstr "الزامی"
+
+#: static/js/draft_convert.js:226
+msgid "expected"
+msgstr "برآوردی"
+
+#: static/js/draft_convert.js:227
+msgid "no expected rate was set"
+msgstr "نرخ مورد انتظار تعیین نشده"
+
+#: static/js/draft_convert.js:298
+msgid "%(value0)s serial(s) would sell below cost at %(value1)s: "
+msgstr "%(value0)s سریال با قیمت %(value1)s زیر بهای تمام‌شده فروخته می‌شوند: "
+
+#: static/js/draft_convert.js:340
+msgid "Tick the serials you are invoicing now."
+msgstr "سریال‌هایی که اکنون فاکتور می‌کنید انتخاب کنید"
+
+#: static/js/draft_convert.js:340
+msgid "Nothing selected"
+msgstr "چیزی انتخاب نشده"
+
+#: static/js/draft_convert.js:345
+msgid "Pick the date of this sale."
+msgstr "تاریخ این فروش را انتخاب کنید"
+
+#: static/js/draft_convert.js:345
+msgid "Sale date required"
+msgstr "تاریخ فروش الزامی است"
+
+#: static/js/draft_convert.js:354
+msgid "%(value0)s — cost %(value1)s, "
+msgstr "%(value0)s — بهای تمام‌شده %(value1)s، "
+
+#: static/js/draft_convert.js:355
+msgid "selling %(value0)s"
+msgstr "قیمت فروش %(value0)s"
+
+#: static/js/draft_convert.js:358
+msgid "%(value0)s serial(s) below cost"
+msgstr "%(value0)s سریال پایین‌تر از بهای تمام‌شده"
+
+#: static/js/draft_convert.js:359
+msgid "Raise the invoice anyway?"
+msgstr "فاکتور فروش صادر شود؟"
+
+#: static/js/draft_convert.js:360
+msgid "Yes, invoice it"
+msgstr "بله، فاکتور صادر شود"
+
+#: static/js/draft_convert.js:371
+msgid "Raise this sale invoice?"
+msgstr "فاکتور فروش صادر شود؟"
+
+#: static/js/draft_convert.js:372
+msgid "unit(s) will be invoiced and leave stock."
+msgstr "واحدها فاکتور و از انبار خارج می‌شوند"
+
+#: static/js/draft_convert.js:373
+msgid "unit(s) stay reserved for later."
+msgstr "واحدها برای بعد رزرو می‌مانند"
+
+#: static/js/draft_convert.js:374
+msgid "Invoice amount"
+msgstr "مبلغ فاکتور"
+
+#: static/js/draft_convert.js:375
+msgid "Raise invoice"
+msgstr "صدور فاکتور فروش"
+
+#: static/js/draft_convert.js:392
+msgid "Not converted"
+msgstr "تبدیل نشده"
+
+#: static/js/draft_convert.js:396
+msgid "Sale invoice created"
+msgstr "فاکتور فروش ایجاد شد"
+
+#: static/js/draft_convert.js:422
+msgid "reserved"
+msgstr "رزروشده"
+
+#: static/js/draft_convert.js:423
+msgid "d old"
+msgstr "روز قبل"
+
+#: static/js/draft_convert.js:430
+msgid "No draft has anything still reserved."
+msgstr "در پیش‌نویس‌های این انتخاب سریالی رزرو نیست"
+
+#: static/js/draft_convert.js:430
+msgid "Nothing to confirm"
+msgstr "چیزی برای تأیید وجود ندارد"
+
+#: static/js/draft_convert.js:434 static/js/draft_script.js:776
+#: static/js/team_activity.js:141
+msgid "Draft"
+msgstr "پیش‌نویس"
+
+#: static/js/draft_convert.js:434 static/js/draft_reports.js:89
+#: static/js/draft_return_script.js:518 static/js/draft_script.js:776
+#: static/js/locale_ui.js:23 static/js/sale_return_script.js:927
+#: static/js/sales_reports.js:50 static/js/sales_reports.js:73
+#: static/js/sales_reports.js:85 static/js/sales_reports.js:108
+#: static/js/sales_script.js:2074
+msgid "Customer"
+msgstr "مشتری"
+
+#: static/js/draft_convert.js:434 static/js/draft_reports.js:91
+#: static/js/draft_script.js:777
+msgid "Reserved"
+msgstr "رزروشده"
+
+#: static/js/draft_convert.js:434 static/js/locale_ui.js:30
+msgid "Age"
+msgstr "مدت"
+
+#: static/js/draft_convert.js:437 static/js/draft_reports.js:140
+msgid "Open Drafts"
+msgstr "پیش‌نویس‌های باز"
+
+#: static/js/draft_convert.js:483
+msgid "No open draft matches that."
+msgstr "پیش‌نویس باز مطابقی نیست"
+
+#: static/js/draft_reports.js:87
+msgid "Draft #"
+msgstr "پیش‌نویس"
+
+#: static/js/draft_reports.js:90 static/js/draft_script.js:777
+#: static/js/locale_ui.js:19
+msgid "Status"
+msgstr "وضعیت"
+
+#: static/js/draft_reports.js:92
+msgid "Unpriced"
+msgstr "بدون قیمت"
+
+#: static/js/draft_reports.js:93
+msgid "Indicative"
+msgstr "برآوردی"
+
+#: static/js/draft_reports.js:94
+msgid "Days Open"
+msgstr "روزهای باز بودن"
+
+#: static/js/draft_reports.js:125
+msgid "Indicative value is understated: "
+msgstr "ارزش برآوردی کمتر نمایش داده شده: "
+
+#: static/js/draft_reports.js:126
+msgid " reserved unit(s) have no agreed rate yet and contribute nothing to it."
+msgstr " واحد رزروشده نرخ توافقی ندارد و در ارزش لحاظ نشده"
+
+#: static/js/draft_reports.js:133
+msgid " draft(s) have been open for "
+msgstr " پیش‌نویس باز بوده است به مدت "
+
+#: static/js/draft_reports.js:134
+msgid " days or more."
+msgstr " روز یا بیشتر"
+
+#: static/js/draft_reports.js:142 static/js/draft_reports.js:432
+msgid "Reserved Units"
+msgstr "واحدهای رزروشده"
+
+#: static/js/draft_reports.js:150 static/js/draft_reports.js:433
+msgid "Unpriced Units"
+msgstr "واحدهای بدون قیمت"
+
+#: static/js/draft_reports.js:234 static/js/locale_ui.js:22
+msgid "Reserved units"
+msgstr "واحدهای رزروشده"
+
+#: static/js/draft_reports.js:235
+msgid "Indicative value"
+msgstr "ارزش برآوردی"
+
+#: static/js/draft_reports.js:238
+msgid "Drafts with no rate yet"
+msgstr "پیش‌نویس‌های بدون نرخ"
+
+#: static/js/draft_reports.js:245
+msgid "Drafts dated "
+msgstr "پیش‌نویس‌ها از تاریخ "
+
+#: static/js/draft_reports.js:247
+msgid "All drafts"
+msgstr "همهٔ پیش‌نویس‌ها"
+
+#: static/js/draft_reports.js:253
+msgid " draft(s) carry at least one line with no agreed rate. "
+msgstr " پیش‌نویس‌ها حداقل یک ردیف بدون نرخ توافقی دارند "
+
+#: static/js/draft_reports.js:254
+msgid "Those lines are excluded from the indicative value, so the total "
+msgstr "این ردیف‌ها از ارزش برآوردی حذف‌اند؛ بنابراین مجموع "
+
+#: static/js/draft_reports.js:255
+msgid "below is a floor rather than the expected invoice."
+msgstr "زیر حداقل ارزش است، نه مبلغ فاکتور مورد انتظار"
+
+#: static/js/draft_reports.js:259
+msgid "Draft Invoice History"
+msgstr "تاریخچهٔ پیش‌نویس‌ها"
+
+#: static/js/draft_reports.js:274 static/js/draft_return_script.js:519
+msgid "From Draft"
+msgstr "از پیش‌نویس"
+
+#: static/js/draft_reports.js:308
+msgid "Drafts involved"
+msgstr "پیش‌نویس‌های مرتبط"
+
+#: static/js/draft_reports.js:309
+msgid "Returned value"
+msgstr "ارزش برگشت‌ها"
+
+#: static/js/draft_reports.js:315
+msgid "Returns dated "
+msgstr "برگشت‌ها از تاریخ "
+
+#: static/js/draft_reports.js:317
+msgid "All confirmed draft returns"
+msgstr "همهٔ برگشت‌های پیش‌نویس تأییدشده"
+
+#: static/js/draft_reports.js:323
+msgid "Confirmed Draft Return History"
+msgstr "تاریخچهٔ برگشت پیش‌نویس تأییدشده"
+
+#: static/js/draft_reports.js:339
+msgid "Pending Draft Invoices"
+msgstr "پیش‌نویس فاکتورهای در انتظار"
+
+#: static/js/draft_reports.js:341 static/js/pending_drafts_page.js:212
+msgid "All open drafts"
+msgstr "همهٔ پیش‌نویس‌های باز"
+
+#: static/js/draft_reports.js:413
+msgid "PROFORMA ONLY - this is not a tax invoice and no payment is due "
+msgstr "فقط پیش‌فاکتور؛ فاکتور مالیاتی نیست و پرداختی لازم نیست "
+
+#: static/js/draft_reports.js:415
+msgid "rate is agreed."
+msgstr "نرخ توافق شود"
+
+#: static/js/draft_reports.js:418
+msgid " unit(s) here have no agreed rate yet, so the value shown is incomplete."
+msgstr " واحد نرخ توافقی ندارد؛ ارزش نمایش‌داده‌شده ناقص است"
+
+#: static/js/draft_reports.js:427
+msgid "Proforma Invoice"
+msgstr "پیش‌فاکتور"
+
+#: static/js/draft_reports.js:436
+msgid "Expected Rate"
+msgstr "نرخ مورد انتظار"
+
+#: static/js/draft_reports.js:436 static/js/home_script.js:1021
+#: static/js/locale_ui.js:19 static/js/monthly_reports.js:259
+#: static/js/monthly_reports.js:265 static/js/monthly_reports.js:302
+#: static/js/owner_equity.js:175 static/js/purchase_return_script.js:1059
+#: static/js/purchasing_script.js:3928 static/js/sale_return_script.js:927
+#: static/js/sales_reports.js:109 static/js/sales_script.js:2074
+msgid "Amount"
+msgstr "مبلغ"
+
+#: static/js/draft_reports.js:436
+msgid "Serial Numbers"
+msgstr "شماره‌های سریال"
+
+#: static/js/draft_return_script.js:139
+msgid "Enter serial number"
+msgstr "شمارهٔ سریال را وارد کنید"
+
+#: static/js/draft_return_script.js:141 static/js/locale_ui.js:13
+#: static/js/locale_ui.js:34
+msgid "Serial number"
+msgstr "شمارهٔ سریال"
+
+#: static/js/draft_return_script.js:143 static/js/locale_ui.js:14
+#: static/js/locale_ui.js:33 static/js/purchasing_script.js:3341
+#: static/js/purchasing_script.js:3680
+msgid "Item name"
+msgstr "نام کالا"
+
+#: static/js/draft_return_script.js:145 static/js/locale_ui.js:27
+msgid "Sold price"
+msgstr "قیمت فروش واقعی"
+
+#: static/js/draft_return_script.js:147
+msgid "From draft"
+msgstr "از پیش‌نویس"
+
+#: static/js/draft_return_script.js:148 static/js/purchase_return_script.js:715
+#: static/js/sale_return_script.js:586
+msgid "Remove this serial"
+msgstr "حذف سریال"
+
+#: static/js/draft_return_script.js:184
+msgid "Serial \"%(value0)s\" is already on this return."
+msgstr "سریال %(value0)s: قبلاً در این برگشت وجود دارد"
+
+#: static/js/draft_return_script.js:185
+msgid "Already on this return"
+msgstr "قبلاً در این برگشت وجود دارد"
+
+#: static/js/draft_return_script.js:198
+msgid "Cannot return this serial"
+msgstr "این سریال قابل برگشت نیست"
+
+#: static/js/draft_return_script.js:210
+msgid "Serial \"%(value0)s\" was sold to %(value1)s, but this "
+msgstr "سریال %(value0)s: به %(value1)s فروخته شده، اما این "
+
+#: static/js/draft_return_script.js:211
+msgid "return is for %(value0)s. Return it on its own document."
+msgstr "برگشت برای %(value0)s است؛ در سند خودش برگردانید"
+
+#: static/js/draft_return_script.js:212
+msgid "Different customer"
+msgstr "مشتری متفاوت"
+
+#: static/js/draft_return_script.js:267 static/js/purchase_return_script.js:790
+#: static/js/sale_return_script.js:661
+msgid "Enter at least one serial number."
+msgstr "حداقل یک سریال وارد کنید"
+
+#: static/js/draft_return_script.js:267
+msgid "Nothing to return"
+msgstr "چیزی برای برگشت وجود ندارد"
+
+#: static/js/draft_return_script.js:272
+msgid "Pick the date of this return."
+msgstr "تاریخ این برگشت را انتخاب کنید"
+
+#: static/js/draft_return_script.js:272
+msgid "Return date required"
+msgstr "تاریخ برگشت الزامی است"
+
+#: static/js/draft_return_script.js:296
+msgid "Return not updated"
+msgstr "برگشت به‌روز نشد"
+
+#: static/js/draft_return_script.js:296
+msgid "Return not saved"
+msgstr "برگشت ذخیره نشد"
+
+#: static/js/draft_return_script.js:303
+msgid "Return updated"
+msgstr "برگشت به‌روز شد"
+
+#: static/js/draft_return_script.js:303
+msgid "Return saved"
+msgstr "برگشت ذخیره شد"
+
+#: static/js/draft_return_script.js:308
+msgid "This return has not been saved yet."
+msgstr "این برگشت هنوز ذخیره نشده"
+
+#: static/js/draft_return_script.js:308 static/js/draft_script.js:472
+msgid "Nothing to delete"
+msgstr "چیزی برای حذف وجود ندارد"
+
+#: static/js/draft_return_script.js:310
+msgid "Delete this return?"
+msgstr "این برگشت حذف شود؟"
+
+#: static/js/draft_return_script.js:311
+msgid "The serials go back to the customer's sale and leave free stock again."
+msgstr "سریال‌ها به فروش مشتری برمی‌گردند و دوباره از موجودی آزاد خارج می‌شوند"
+
+#: static/js/draft_return_script.js:312 static/js/draft_script.js:476
+#: static/js/opening_stock_page.js:396 static/js/opening_stock_page.js:451
+#: static/js/owner_equity.js:80 static/js/owner_equity.js:140
+msgid "Delete"
+msgstr "حذف"
+
+#: static/js/draft_return_script.js:317 static/js/draft_script.js:481
+msgid "Not deleted"
+msgstr "حذف نشده"
+
+#: static/js/draft_return_script.js:319
+msgid "Return deleted"
+msgstr "برگشت حذف شد"
+
+#: static/js/draft_return_script.js:329 static/js/purchase_return_script.js:847
+#: static/js/sale_return_script.js:718
+msgid "Update Return"
+msgstr "به‌روزرسانی برگشت"
+
+#: static/js/draft_return_script.js:330 static/js/purchase_return_script.js:848
+#: static/js/sale_return_script.js:719
+msgid "Save Return"
+msgstr "ذخیرهٔ برگشت"
+
+#: static/js/draft_return_script.js:370 static/js/draft_return_script.js:571
+msgid "There is no return #%(value0)s."
+msgstr "برگشت #%(value0)s یافت نشد"
+
+#: static/js/draft_return_script.js:372
+msgid "There is no return that way."
+msgstr "در این جهت برگشتی نیست"
+
+#: static/js/draft_return_script.js:372 static/js/draft_script.js:597
+msgid "End of the list"
+msgstr "پایان فهرست"
+
+#: static/js/draft_return_script.js:374
+msgid "There is no confirmed draft return yet."
+msgstr "هنوز برگشت پیش‌نویس تأییدشده‌ای نیست"
+
+#: static/js/draft_return_script.js:374 static/js/draft_return_script.js:491
+msgid "No returns"
+msgstr "هیچ برگشت‌ها وجود ندارد"
+
+#: static/js/draft_return_script.js:420 static/js/draft_script.js:675
+#: static/js/purchase_return_script.js:1091 static/js/purchasing_script.js:3981
+#: static/js/sale_return_script.js:959 static/js/sales_script.js:2130
+msgid "📅 Select Date Range"
+msgstr "بازهٔ تاریخ را انتخاب کنید"
+
+#: static/js/draft_return_script.js:430
+msgid "Fetch Returns"
+msgstr "بارگیری برگشت‌ها"
+
+#: static/js/draft_return_script.js:436 static/js/draft_script.js:691
+msgid "Pick both dates."
+msgstr "هر دو تاریخ را انتخاب کنید"
+
+#: static/js/draft_return_script.js:440 static/js/draft_script.js:695
+#: static/js/pending_drafts_page.js:84
+msgid "The From date is after the To date."
+msgstr "تاریخ شروع نمی‌تواند بعد از پایان باشد"
+
+#: static/js/draft_return_script.js:456 static/js/draft_script.js:712
+#: static/js/pending_drafts_page.js:194
+msgid "The PDF library did not load. Check the connection and reload the page."
+msgstr "PDF تهیه نشد؛ اتصال را بررسی و صفحه را دوباره بارگیری کنید"
+
+#: static/js/draft_return_script.js:457 static/js/draft_script.js:713
+#: static/js/pending_drafts_page.js:195
+msgid "PDF unavailable"
+msgstr "کتابخانهٔ PDF در دسترس نیست"
+
+#: static/js/draft_return_script.js:463 static/js/draft_script.js:719
+#: static/js/pending_drafts_page.js:206
+msgid "The PDF could not be built. Reload the page and try again."
+msgstr "PDF تهیه نشد؛ اتصال را بررسی و صفحه را دوباره بارگیری کنید"
+
+#: static/js/draft_return_script.js:464 static/js/draft_script.js:720
+#: static/js/pending_drafts_page.js:207
+msgid "PDF failed"
+msgstr "PDF ناموفق"
+
+#: static/js/draft_return_script.js:491 static/js/draft_script.js:747
+msgid "Nothing to show for that range."
+msgstr "در این بازه رکوردی وجود ندارد"
+
+#: static/js/draft_return_script.js:512 static/js/draft_script.js:770
+#: static/js/sale_return_script.js:924 static/js/sales_script.js:2071
+msgid "🔍 Search by customer…"
+msgstr "جستجوی مشتری"
+
+#: static/js/draft_return_script.js:513 static/js/draft_script.js:771
+msgid "Search by customer"
+msgstr "جستجوی مشتری"
+
+#: static/js/draft_return_script.js:514 static/js/draft_script.js:772
+msgid "Export PDF"
+msgstr "خروجی PDF"
+
+#: static/js/draft_return_script.js:518
+msgid "Return"
+msgstr "برگشت"
+
+#: static/js/draft_return_script.js:519
+msgid "Amount ("
+msgstr "مبلغ"
+
+#: static/js/draft_return_script.js:526
+msgid "📜 Return History"
+msgstr "تاریخچهٔ برگشت‌ها"
+
+#: static/js/draft_script.js:151 static/js/sales_script.js:1156
+#: static/js/sales_script.js:1331 static/js/sales_script.js:1810
+msgid "— awaiting serial —"
+msgstr "در انتظار سریال"
+
+#: static/js/draft_script.js:153
+msgid "Optional"
+msgstr "اختیاری"
+
+#: static/js/draft_script.js:158 static/js/opening_stock_page.js:295
+#: static/js/purchasing_script.js:3318 static/js/sales_script.js:1349
+#: static/js/sales_script.js:1818
+msgid "＋ Serial"
+msgstr "سریال"
+
+#: static/js/draft_script.js:159 static/js/opening_stock_page.js:296
+#: static/js/purchasing_script.js:3319 static/js/sales_script.js:1350
+#: static/js/sales_script.js:1819
+msgid "− Serial"
+msgstr "سریال"
+
+#: static/js/draft_script.js:160 static/js/opening_stock_page.js:298
+#: static/js/purchasing_script.js:3323 static/js/sales_script.js:1351
+#: static/js/sales_script.js:1820
+msgid "✕ Remove"
+msgstr "حذف"
+
+#: static/js/draft_script.js:181 static/js/sales_script.js:1283
+msgid "Enter serial…"
+msgstr "شمارهٔ سریال را وارد کنید"
+
+#: static/js/draft_script.js:272
+msgid "Serial \"%(value0)s\" is already on this draft."
+msgstr "سریال %(value0)s: قبلاً در این پیش‌نویس وجود دارد"
+
+#: static/js/draft_script.js:273
+msgid "Already on this draft"
+msgstr "قبلاً در این پیش‌نویس وجود دارد"
+
+#: static/js/draft_script.js:287
+msgid "Reserved for another customer"
+msgstr "رزروشده برای مشتری دیگر"
+
+#: static/js/draft_script.js:289
+msgid "Serial unavailable"
+msgstr "سریال در دسترس نیست"
+
+#: static/js/draft_script.js:314
+msgid "%(value0)s is a %(value1)s, not a %(value2)s."
+msgstr "نوع %(value0)s برابر %(value1)s است، نه %(value2)s"
+
+#: static/js/draft_script.js:315
+msgid "Filed on its own line"
+msgstr "ثبت در ردیف مستقل"
+
+#: static/js/draft_script.js:360
+msgid "%(value0)s serial(s) not added"
+msgstr "%(value0)s سریال اضافه نشد"
+
+#: static/js/draft_script.js:366 static/js/sales_script.js:1376
+msgid "📋 Bulk Paste Serials"
+msgstr "چسباندن گروهی سریال‌ها"
+
+#: static/js/draft_script.js:368
+msgid "Paste one serial per line, or straight from an Excel column…"
+msgstr "هر خط یک سریال یا مستقیم از ستون Excel بچسبانید"
+
+#: static/js/draft_script.js:370
+msgid "Add"
+msgstr "افزودن"
+
+#: static/js/draft_script.js:427
+msgid "Add at least one serial number."
+msgstr "حداقل یک سریال وارد کنید"
+
+#: static/js/draft_script.js:427
+msgid "Nothing to reserve"
+msgstr "چیزی برای رزرو وجود ندارد"
+
+#: static/js/draft_script.js:453
+msgid "Draft not updated"
+msgstr "پیش‌نویس به‌روز نشد"
+
+#: static/js/draft_script.js:453
+msgid "Draft not saved"
+msgstr "پیش‌نویس ذخیره نشد"
+
+#: static/js/draft_script.js:461
+msgid "Draft updated"
+msgstr "پیش‌نویس به‌روز شد"
+
+#: static/js/draft_script.js:461
+msgid "Draft saved"
+msgstr "پیش‌نویس ذخیره شد"
+
+#: static/js/draft_script.js:472 static/js/draft_script.js:488
+#: static/js/draft_script.js:506
+msgid "This draft has not been saved yet."
+msgstr "این پیش‌نویس هنوز ذخیره نشده"
+
+#: static/js/draft_script.js:474
+msgid "Delete this draft?"
+msgstr "این پیش‌نویس حذف شود؟"
+
+#: static/js/draft_script.js:475
+msgid "Every reserved serial returns to free stock. This cannot be undone."
+msgstr "همهٔ سریال‌های رزرو به موجودی آزاد برمی‌گردند؛ قابل بازگشت نیست"
+
+#: static/js/draft_script.js:483
+msgid "Draft deleted"
+msgstr "پیش‌نویس حذف شد"
+
+#: static/js/draft_script.js:488
+msgid "Nothing to cancel"
+msgstr "چیزی برای لغو وجود ندارد"
+
+#: static/js/draft_script.js:490
+msgid "Cancel this draft?"
+msgstr "این پیش‌نویس لغو شود؟"
+
+#: static/js/draft_script.js:491
+msgid "Everything still reserved is released to free stock. Any tranche already "
+msgstr "همهٔ موجودی رزرو باقی‌مانده آزاد می‌شود؛ هر بخشی که قبلاً "
+
+#: static/js/draft_script.js:492
+msgid "invoiced stays exactly as it is."
+msgstr "فاکتور شده، بدون تغییر می‌ماند"
+
+#: static/js/draft_script.js:493
+msgid "Cancel draft"
+msgstr "لغو پیش‌نویس"
+
+#: static/js/draft_script.js:494
+msgid "Keep it"
+msgstr "نگه‌داشتن"
+
+#: static/js/draft_script.js:499
+msgid "Not cancelled"
+msgstr "لغو نشده"
+
+#: static/js/draft_script.js:501
+msgid "Draft cancelled"
+msgstr "پیش‌نویس لغو شد"
+
+#: static/js/draft_script.js:506
+msgid "Nothing to release"
+msgstr "چیزی برای آزادسازی وجود ندارد"
+
+#: static/js/draft_script.js:508
+msgid "Release serials"
+msgstr "آزاد کردن سریال‌ها"
+
+#: static/js/draft_script.js:509
+msgid "These return to free stock and can then be sold to anyone."
+msgstr "به موجودی آزاد برمی‌گردند و قابل فروش به همه خواهند بود"
+
+#: static/js/draft_script.js:511
+msgid "One serial per line…"
+msgstr "هر ردیف یک سریال"
+
+#: static/js/draft_script.js:513 static/js/draft_script.js:524
+msgid "Release"
+msgstr "آزاد کردن سریال‌ها"
+
+#: static/js/draft_script.js:522
+msgid "Release %(value0)s serial(s)?"
+msgstr "%(value0)s سریال آزاد شود؟"
+
+#: static/js/draft_script.js:523
+msgid "%(value0)s will leave draft #%(value1)s and go back to free stock, where anyone can sell them."
+msgstr "%(value0)s از پیش‌نویس #%(value1)s به موجودی آزاد برمی‌گردند و قابل فروش خواهند بود"
+
+#: static/js/draft_script.js:530
+msgid "Not released"
+msgstr "آزاد نشده"
+
+#: static/js/draft_script.js:532 static/js/team_activity.js:125
+msgid "Released"
+msgstr "آزاد شد"
+
+#: static/js/draft_script.js:543
+msgid "Update Draft"
+msgstr "به‌روزرسانی پیش‌نویس"
+
+#: static/js/draft_script.js:544
+msgid "Save Draft"
+msgstr "ذخیرهٔ پیش‌نویس"
+
+#: static/js/draft_script.js:597
+msgid "There is no draft that way."
+msgstr "در این جهت پیش‌نویسی نیست"
+
+#: static/js/draft_script.js:599
+msgid "There is no open draft yet."
+msgstr "هنوز پیش‌نویس بازی نیست"
+
+#: static/js/draft_script.js:599 static/js/draft_script.js:747
+msgid "No drafts"
+msgstr "هیچ پیش‌نویس‌ها وجود ندارد"
+
+#: static/js/draft_script.js:685
+msgid "Fetch Drafts"
+msgstr "بارگیری پیش‌نویس‌ها"
+
+#: static/js/draft_script.js:778
+msgid "Indicative ("
+msgstr "برآوردی"
+
+#: static/js/draft_script.js:785
+msgid "📜 Draft History"
+msgstr "تاریخچهٔ پیش‌نویس‌ها"
+
+#: static/js/draft_script.js:908
+msgid "Save the draft first."
+msgstr "ابتدا پیش‌نویس را ذخیره کنید"
+
+#: static/js/draft_script.js:908
+msgid "Nothing to print"
+msgstr "چیزی برای چاپ وجود ندارد"
+
+#: static/js/home_script.js:55
+msgid "No data available"
+msgstr "داده‌ای در دسترس نیست"
+
+#: static/js/home_script.js:185
+msgid " invoices today"
+msgstr " فاکتورهای امروز"
+
+#: static/js/home_script.js:228 static/js/home_script.js:320
+#: static/js/locale_ui.js:18 static/js/sales_reports.js:39
+#: static/js/sales_reports.js:51 static/js/sales_reports.js:63
+#: static/js/sales_reports.js:74 static/js/sales_reports.js:98
+#: static/js/sales_reports.js:346
+msgid "Revenue"
+msgstr "درآمد"
+
+#: static/js/home_script.js:233 static/js/home_script.js:320
+#: static/js/locale_ui.js:17 static/js/month_close.js:201
+#: static/js/report_email.js:206 static/js/sales_reports.js:40
+#: static/js/sales_reports.js:52 static/js/sales_reports.js:87
+#: static/js/sales_reports.js:99 static/js/sales_reports.js:347
+msgid "Profit"
+msgstr "سود"
+
+#: static/js/home_script.js:285
+msgid "Revenue & Profit Trend Report"
+msgstr "روند درآمد و سود"
+
+#: static/js/home_script.js:287 static/js/home_script.js:1019
+#: static/js/home_script.js:1037
+msgid "Generated: "
+msgstr "تهیه "
+
+#: static/js/home_script.js:292
+msgid "Total Revenue"
+msgstr "مجموع درآمد"
+
+#: static/js/home_script.js:293
+msgid "Total Profit"
+msgstr "مجموع سود"
+
+#: static/js/home_script.js:294
+msgid "Avg Daily Revenue"
+msgstr "میانگین درآمد روزانه"
+
+#: static/js/home_script.js:295
+msgid "Peak Day"
+msgstr "روز اوج فروش"
+
+#: static/js/home_script.js:298 static/js/sales_reports.js:230
+msgid "Metric"
+msgstr "شاخص"
+
+#: static/js/home_script.js:298 static/js/sales_reports.js:230
+msgid "Value"
+msgstr "ارزش"
+
+#: static/js/home_script.js:317
+msgid "Daily Breakdown"
+msgstr "جزئیات روزانه"
+
+#: static/js/home_script.js:370
+msgid "No cash transactions in this period"
+msgstr "تراکنش نقدی در این دوره وجود ندارد"
+
+#: static/js/home_script.js:383
+msgid "Total Inflow"
+msgstr "مجموع ورودی"
+
+#: static/js/home_script.js:388
+msgid "Total Outflow"
+msgstr "مجموع خروجی"
+
+#: static/js/home_script.js:419
+msgid "Period: %(value0)s to %(value1)s  |  Generated: %(value2)s"
+msgstr "دوره: %(value0)s تا %(value1)s — تهیه: %(value2)s"
+
+#: static/js/home_script.js:422
+msgid "Journal #"
+msgstr "دفتر روزنامه"
+
+#: static/js/home_script.js:422 static/js/home_script.js:1021
+#: static/js/locale_ui.js:11 static/js/team_activity.js:140
+msgid "Party"
+msgstr "طرف حساب"
+
+#: static/js/home_script.js:441
+msgid " total items"
+msgstr " مجموع کالاها"
+
+#: static/js/home_script.js:452
+msgid "All items sufficiently stocked ✓"
+msgstr "موجودی همهٔ کالاها کافی است"
+
+#: static/js/home_script.js:476
+msgid "No sales in this period"
+msgstr "برای این انتخاب فروش وجود ندارد"
+
+#: static/js/home_script.js:502
+msgid "No stale items ✓"
+msgstr "کالای راکدی وجود ندارد"
+
+#: static/js/home_script.js:507
+msgid "Never sold"
+msgstr "هرگز فروخته نشده"
+
+#: static/js/home_script.js:508 static/js/home_script.js:874
+msgid "N/A"
+msgstr "N/A"
+
+#: static/js/home_script.js:508
+msgid "d"
+msgstr "روز"
+
+#: static/js/home_script.js:509
+msgid "units"
+msgstr "واحدها"
+
+#: static/js/home_script.js:528
+msgid "No customer data"
+msgstr "داده‌های هیچ مشتری وجود ندارد"
+
+#: static/js/home_script.js:543
+msgid "No vendor data"
+msgstr "داده‌های هیچ تأمین‌کننده وجود ندارد"
+
+#: static/js/home_script.js:584
+msgid "No entries in this bucket"
+msgstr "برای این انتخاب ثبت‌ها وجود ندارد"
+
+#: static/js/home_script.js:591 static/js/team_activity.js:337
+#: static/js/team_activity.js:338
+msgid "days"
+msgstr "روز"
+
+#: static/js/home_script.js:614
+msgid "No recent transactions"
+msgstr "هیچ تراکنش‌های اخیر وجود ندارد"
+
+#: static/js/home_script.js:656
+msgid "No expense data"
+msgstr "داده‌های هیچ هزینه وجود ندارد"
+
+#: static/js/home_script.js:669 static/js/home_script.js:836
+msgid "No data"
+msgstr "داده‌های خیر"
+
+#: static/js/home_script.js:702
+msgid "Total parties with balance"
+msgstr "تعداد طرف‌های حساب دارای مانده"
+
+#: static/js/home_script.js:715
+msgid "No party balances"
+msgstr "هیچ ماندهٔ طرف‌های حساب وجود ندارد"
+
+#: static/js/home_script.js:728 static/js/home_script.js:841
+msgid "(Cr)"
+msgstr "بستانکار"
+
+#: static/js/home_script.js:728 static/js/home_script.js:841
+msgid "(Dr)"
+msgstr "بدهکار"
+
+#: static/js/home_script.js:773
+msgid "No receivables"
+msgstr "هیچ دریافتنی وجود ندارد"
+
+#: static/js/home_script.js:805
+msgid "No payables"
+msgstr "هیچ پرداختنی وجود ندارد"
+
+#: static/js/home_script.js:870
+msgid "No items found"
+msgstr "کالاها یافت نشد"
+
+#: static/js/home_script.js:919
+msgid "No parties found"
+msgstr "طرف‌های حساب یافت نشد"
+
+#: static/js/home_script.js:992
+msgid "Party Balances"
+msgstr "ماندهٔ طرف‌های حساب"
+
+#: static/js/home_script.js:995
+msgid "Items List"
+msgstr "فهرست کالاها"
+
+#: static/js/home_script.js:996
+msgid "Parties List"
+msgstr "فهرست طرف‌های حساب"
+
+#: static/js/home_script.js:997
+msgid "Expense Party Balances"
+msgstr "ماندهٔ طرف‌های حساب هزینه"
+
+#: static/js/home_script.js:1009
+msgid "Low Stock Items"
+msgstr "کالاهای کم‌موجودی"
+
+#: static/js/home_script.js:1009
+msgid "Fast Moving Items"
+msgstr "کالاهای پرفروش"
+
+#: static/js/home_script.js:1009
+msgid "Stale Stock"
+msgstr "موجودی راکد"
+
+#: static/js/home_script.js:1010
+msgid "Top Customers"
+msgstr "مشتریان برتر"
+
+#: static/js/home_script.js:1010
+msgid "Top Vendors"
+msgstr "تأمین‌کنندگان برتر"
+
+#: static/js/home_script.js:1010
+msgid "Receivables Aging"
+msgstr "عمر مطالبات"
+
+#: static/js/home_script.js:1011
+msgid "Recent Transactions"
+msgstr "تراکنش‌های اخیر"
+
+#: static/js/home_script.js:1011
+msgid "Top Expense Descriptions"
+msgstr "شرح‌های هزینهٔ برتر"
+
+#: static/js/home_script.js:1082
+msgid "Nothing reserved"
+msgstr "چیزی رزرو نیست"
+
+#: static/js/locale_ui.js:10
+msgid "Entry date"
+msgstr "تاریخ ثبت"
+
+#: static/js/locale_ui.js:11
+msgid "Account type"
+msgstr "نوع حساب"
+
+#: static/js/locale_ui.js:12
+msgid "Running balance"
+msgstr "ماندهٔ جاری"
+
+#: static/js/locale_ui.js:13
+msgid "Invoice details"
+msgstr "جزئیات فاکتور"
+
+#: static/js/locale_ui.js:13 static/js/locale_ui.js:34
+msgid "Serial comment"
+msgstr "یادداشت سریال"
+
+#: static/js/locale_ui.js:14 static/js/locale_ui.js:33
+msgid "Item ID"
+msgstr "شناسهٔ کالا"
+
+#: static/js/locale_ui.js:14 static/js/sales_reports.js:38
+#: static/js/sales_reports.js:62
+msgid "Brand"
+msgstr "برند"
+
+#: static/js/locale_ui.js:14
+msgid "Model"
+msgstr "مدل"
+
+#: static/js/locale_ui.js:15
+msgid "Transaction date"
+msgstr "تاریخ تراکنش"
+
+#: static/js/locale_ui.js:15
+msgid "Particulars"
+msgstr "شرح"
+
+#: static/js/locale_ui.js:15
+msgid "Reference"
+msgstr "مرجع"
+
+#: static/js/locale_ui.js:16
+msgid "Quantity in"
+msgstr "تعداد ورودی"
+
+#: static/js/locale_ui.js:16
+msgid "Quantity out"
+msgstr "تعداد خروجی"
+
+#: static/js/locale_ui.js:16 static/js/locale_ui.js:33
+#: static/js/purchasing_script.js:3346 static/js/purchasing_script.js:3686
+msgid "Quantity"
+msgstr "تعداد"
+
+#: static/js/locale_ui.js:17
+msgid "Purchase price"
+msgstr "قیمت خرید"
+
+#: static/js/locale_ui.js:17
+msgid "Sale price"
+msgstr "قیمت فروش"
+
+#: static/js/locale_ui.js:18 static/js/sales_reports.js:40
+#: static/js/sales_reports.js:52 static/js/sales_reports.js:86
+msgid "Cost"
+msgstr "بهای تمام‌شده"
+
+#: static/js/locale_ui.js:18
+msgid "Name"
+msgstr "نام"
+
+#: static/js/locale_ui.js:19 static/js/report_email.js:205
+#: static/js/sales_reports.js:39 static/js/sales_reports.js:51
+#: static/js/sales_reports.js:63 static/js/sales_reports.js:74
+#: static/js/sales_reports.js:98 static/js/sales_reports.js:109
+msgid "Units"
+msgstr "واحدها"
+
+#: static/js/locale_ui.js:19
+msgid "Total units"
+msgstr "مجموع واحدها"
+
+#: static/js/locale_ui.js:20
+msgid "Units in stock"
+msgstr "واحدهای موجود در انبار"
+
+#: static/js/locale_ui.js:20
+msgid "Units sold"
+msgstr "واحدهای فروخته‌شده"
+
+#: static/js/locale_ui.js:20
+msgid "Total value"
+msgstr "مجموع ارزش"
+
+#: static/js/locale_ui.js:21
+msgid "Stock value"
+msgstr "ارزش موجودی"
+
+#: static/js/locale_ui.js:21
+msgid "Total stock value"
+msgstr "مجموع ارزش موجودی"
+
+#: static/js/locale_ui.js:21
+msgid "Stock worth"
+msgstr "ارزش موجودی"
+
+#: static/js/locale_ui.js:22
+msgid "Total quantity"
+msgstr "مجموع تعداد"
+
+#: static/js/locale_ui.js:22
+msgid "In stock"
+msgstr "موجود در انبار"
+
+#: static/js/locale_ui.js:23
+msgid "Available units"
+msgstr "واحدهای موجود"
+
+#: static/js/locale_ui.js:23 static/js/purchase_return_script.js:1059
+#: static/js/purchasing_script.js:3928 static/js/sales_reports.js:88
+msgid "Vendor"
+msgstr "تأمین‌کننده"
+
+#: static/js/locale_ui.js:24
+msgid "Invoice date"
+msgstr "تاریخ فاکتور"
+
+#: static/js/locale_ui.js:24
+msgid "Invoice ID"
+msgstr "شناسهٔ فاکتور"
+
+#: static/js/locale_ui.js:24
+msgid "Reference number"
+msgstr "شمارهٔ مرجع"
+
+#: static/js/locale_ui.js:25
+msgid "Invoice number"
+msgstr "شمارهٔ فاکتور"
+
+#: static/js/locale_ui.js:25
+msgid "Total amount"
+msgstr "مجموع مبلغ"
+
+#: static/js/locale_ui.js:25
+msgid "Sale date"
+msgstr "تاریخ فروش"
+
+#: static/js/locale_ui.js:26
+msgid "Purchase date"
+msgstr "تاریخ خرید"
+
+#: static/js/locale_ui.js:26
+msgid "Return date"
+msgstr "تاریخ برگشت"
+
+#: static/js/locale_ui.js:26 static/js/purchasing_script.js:3345
+#: static/js/purchasing_script.js:3685
+msgid "Unit price"
+msgstr "قیمت واحد"
+
+#: static/js/locale_ui.js:27
+msgid "Total cost"
+msgstr "مجموع بهای تمام‌شده"
+
+#: static/js/locale_ui.js:27
+msgid "Total profit"
+msgstr "مجموع سود"
+
+#: static/js/locale_ui.js:28
+msgid "Total sales"
+msgstr "مجموع فروش"
+
+#: static/js/locale_ui.js:28 static/js/sales_reports.js:41
+#: static/js/sales_reports.js:53 static/js/sales_reports.js:200
+msgid "Margin"
+msgstr "حاشیهٔ سود"
+
+#: static/js/locale_ui.js:28 static/js/sales_reports.js:228
+msgid "Margin %"
+msgstr "حاشیهٔ سود"
+
+#: static/js/locale_ui.js:29
+msgid "Opening balance"
+msgstr "ماندهٔ اول دوره"
+
+#: static/js/locale_ui.js:29
+msgid "Closing balance"
+msgstr "ماندهٔ پایان دوره"
+
+#: static/js/locale_ui.js:30
+msgid "Receivable"
+msgstr "دریافتنی"
+
+#: static/js/locale_ui.js:30
+msgid "Payable"
+msgstr "پرداختنی"
+
+#: static/js/locale_ui.js:30
+msgid "Days"
+msgstr "روز"
+
+#: static/js/locale_ui.js:31
+msgid "Last purchase date"
+msgstr "تاریخ آخرین خرید"
+
+#: static/js/locale_ui.js:31
+msgid "Last sale date"
+msgstr "تاریخ آخرین فروش"
+
+#: static/js/locale_ui.js:32
+msgid "Last purchase price"
+msgstr "قیمت آخرین خرید"
+
+#: static/js/locale_ui.js:32
+msgid "Last sale price"
+msgstr "قیمت آخرین فروش"
+
+#: static/js/month_close.js:70
+msgid "Nothing to close — all months with activity are closed"
+msgstr "همهٔ ماه‌های فعال بسته‌اند؛ چیزی برای بستن نیست"
+
+#: static/js/month_close.js:87
+msgid "No months closed yet"
+msgstr "هنوز ماهی بسته نشده"
+
+#: static/js/month_close.js:98
+msgid "Reverse this close"
+msgstr "برگرداندن این بستن"
+
+#: static/js/month_close.js:118
+msgid "Close %(value0)s?"
+msgstr "بستن %(value0)s"
+
+#: static/js/month_close.js:120
+msgid "This posts a closing entry moving that month's earned profit into"
+msgstr "این سند بستن، سود ماه را منتقل می‌کند به"
+
+#: static/js/month_close.js:120
+msgid "Retained Earnings"
+msgstr "سود انباشته"
+
+#: static/js/month_close.js:122
+msgid "Close month"
+msgstr "بستن ماه"
+
+#: static/js/month_close.js:134
+msgid "Could not close the month."
+msgstr "بستن ناموفق بود: ماه"
+
+#: static/js/month_close.js:144
+msgid "Profit recognised: %(value0)s"
+msgstr "سود شناسایی‌شده: %(value0)s"
+
+#: static/js/month_close.js:144
+msgid "%(value0)s closed"
+msgstr "%(value0)s بسته شد"
+
+#: static/js/month_close.js:148 static/js/month_close.js:184
+#: static/js/owner_equity.js:123 static/js/owner_equity.js:158
+#: static/js/sales_reports.js:183
+msgid "Request failed. "
+msgstr "درخواست ناموفق "
+
+#: static/js/month_close.js:162
+msgid "Reverse close for %(value0)s?"
+msgstr "بستن %(value0)s برگردانده شود؟"
+
+#: static/js/month_close.js:163
+msgid "The closing entry will be removed and the month re-opened. Retained Earnings is restored."
+msgstr "سند بستن حذف، ماه باز و سود انباشته بازیابی می‌شود"
+
+#: static/js/month_close.js:164
+msgid "Reverse"
+msgstr "برگشت دادن"
+
+#: static/js/month_close.js:176
+msgid "Could not reverse the close."
+msgstr "برگرداندن ناموفق بود: بستن"
+
+#: static/js/month_close.js:180
+msgid "Re-opened"
+msgstr "دوباره باز شد"
+
+#: static/js/month_close.js:191 static/js/month_close.js:231
+msgid "No months have been closed yet."
+msgstr "هنوز ماهی بسته نشده"
+
+#: static/js/month_close.js:191 static/js/month_close.js:231
+#: static/js/owner_equity.js:165 static/js/owner_equity.js:204
+#: static/js/sales_reports.js:363 static/js/sales_reports.js:424
+msgid "Nothing to export"
+msgstr "چیزی برای خروجی گرفتن وجود ندارد"
+
+#: static/js/month_close.js:195
+msgid "Month-End Close — Profit Log"
+msgstr "بستن ماه — سابقهٔ سود"
+
+#: static/js/month_close.js:197 static/js/owner_equity.js:171
+#: static/js/report_pdf.js:228
+msgid "Generated "
+msgstr "تهیه "
+
+#: static/js/month_close.js:201
+msgid "Month"
+msgstr "ماه"
+
+#: static/js/month_close.js:201 static/js/monthly_reports.js:214
+msgid "Sales"
+msgstr "فروش"
+
+#: static/js/month_close.js:201
+msgid "COGS"
+msgstr "بهای کالای فروش‌رفته"
+
+#: static/js/month_close.js:201 static/js/monthly_reports.js:232
+msgid "Expenses"
+msgstr "هزینه‌ها"
+
+#: static/js/month_close.js:201 static/js/month_close.js:233
+msgid "Closed on"
+msgstr "تاریخ بستن"
+
+#: static/js/month_close.js:218 static/js/month_close.js:241
+msgid "Total profit recognised"
+msgstr "مجموع سود شناسایی‌شده"
+
+#: static/js/month_close.js:219 static/js/month_close.js:242
+msgid "Retained Earnings balance"
+msgstr "ماندهٔ سود انباشته"
+
+#: static/js/monthly_reports.js:38
+msgid "Generating report…"
+msgstr "در حال تهیهٔ گزارش…"
+
+#: static/js/monthly_reports.js:62
+msgid "As of date"
+msgstr "تا تاریخ"
+
+#: static/js/monthly_reports.js:66
+msgid "Generate Position"
+msgstr "تهیهٔ وضعیت مالی"
+
+#: static/js/monthly_reports.js:74
+msgid "Please choose an as-of date."
+msgstr "تا تاریخ را انتخاب کنید"
+
+#: static/js/monthly_reports.js:74
+msgid "Missing date"
+msgstr "تاریخ وارد نشده"
+
+#: static/js/monthly_reports.js:76
+msgid "Fetching company position…"
+msgstr "بارگیری وضعیت مالی شرکت"
+
+#: static/js/monthly_reports.js:86 static/js/monthly_reports.js:182
+msgid "Request failed."
+msgstr "درخواست ناموفق"
+
+#: static/js/monthly_reports.js:92 static/js/monthly_reports.js:188
+msgid "Could not fetch data. "
+msgstr "داده‌های دریافت ناموفق بود "
+
+#: static/js/monthly_reports.js:99
+msgid "No assets"
+msgstr "هیچ دارایی‌ها وجود ندارد"
+
+#: static/js/monthly_reports.js:103
+msgid "No liabilities"
+msgstr "هیچ بدهی‌ها وجود ندارد"
+
+#: static/js/monthly_reports.js:110 static/js/monthly_reports.js:203
+msgid "Print"
+msgstr "چاپ"
+
+#: static/js/monthly_reports.js:115 static/js/monthly_reports.js:255
+#: static/js/monthly_reports.js:336
+msgid "Company Position"
+msgstr "وضعیت مالی شرکت"
+
+#: static/js/monthly_reports.js:116
+msgid "As of"
+msgstr "تا تاریخ"
+
+#: static/js/monthly_reports.js:120 static/js/monthly_reports.js:259
+msgid "Assets"
+msgstr "دارایی‌ها"
+
+#: static/js/monthly_reports.js:123 static/js/monthly_reports.js:261
+msgid "Total Assets"
+msgstr "مجموع دارایی‌ها"
+
+#: static/js/monthly_reports.js:127 static/js/monthly_reports.js:265
+msgid "Liabilities"
+msgstr "بدهی‌ها"
+
+#: static/js/monthly_reports.js:130 static/js/monthly_reports.js:267
+msgid "Total Liabilities"
+msgstr "مجموع بدهی‌ها"
+
+#: static/js/monthly_reports.js:136 static/js/monthly_reports.js:272
+msgid "Net Position (Assets − Liabilities)"
+msgstr "وضعیت خالص (دارایی‌ها − بدهی‌ها)"
+
+#: static/js/monthly_reports.js:151
+msgid "From date"
+msgstr "تاریخ شروع"
+
+#: static/js/monthly_reports.js:155
+msgid "To date"
+msgstr "تاریخ پایان"
+
+#: static/js/monthly_reports.js:159
+msgid "Generate Statement"
+msgstr "تهیهٔ صورت‌حساب"
+
+#: static/js/monthly_reports.js:169
+msgid "Please choose both dates."
+msgstr "هر دو تاریخ شروع و پایان را انتخاب کنید"
+
+#: static/js/monthly_reports.js:169
+msgid "Missing dates"
+msgstr "تاریخ‌ها وارد نشده"
+
+#: static/js/monthly_reports.js:170
+msgid "From date must be before To date."
+msgstr "تاریخ شروع نمی‌تواند بعد از پایان باشد"
+
+#: static/js/monthly_reports.js:170
+msgid "Invalid range"
+msgstr "بازه نامعتبر است"
+
+#: static/js/monthly_reports.js:172
+msgid "Fetching income statement…"
+msgstr "بارگیری صورت سود و زیان"
+
+#: static/js/monthly_reports.js:198
+msgid "No expenses"
+msgstr "هیچ هزینه‌ها وجود ندارد"
+
+#: static/js/monthly_reports.js:208 static/js/monthly_reports.js:285
+#: static/js/monthly_reports.js:337
+msgid "Income Statement"
+msgstr "صورت سود و زیان"
+
+#: static/js/monthly_reports.js:216 static/js/monthly_reports.js:292
+msgid "Gross Sales"
+msgstr "فروش ناخالص"
+
+#: static/js/monthly_reports.js:217 static/js/monthly_reports.js:293
+msgid "Less: Sales Returns"
+msgstr "کسر: برگشت فروش"
+
+#: static/js/monthly_reports.js:218 static/js/monthly_reports.js:294
+msgid "Total Sales"
+msgstr "مجموع فروش"
+
+#: static/js/monthly_reports.js:223
+msgid "Purchases"
+msgstr "خریدها"
+
+#: static/js/monthly_reports.js:225 static/js/monthly_reports.js:295
+msgid "Gross Purchases"
+msgstr "خرید ناخالص"
+
+#: static/js/monthly_reports.js:226 static/js/monthly_reports.js:296
+msgid "Less: Purchase Returns"
+msgstr "کسر: برگشت خرید"
+
+#: static/js/monthly_reports.js:227 static/js/monthly_reports.js:297
+msgid "Total Purchases"
+msgstr "مجموع خریدها"
+
+#: static/js/monthly_reports.js:235 static/js/monthly_reports.js:304
+msgid "Total Expenses"
+msgstr "مجموع هزینه‌ها"
+
+#: static/js/monthly_reports.js:240 static/js/monthly_reports.js:309
+msgid "Net Profit"
+msgstr "سود خالص"
+
+#: static/js/monthly_reports.js:240 static/js/monthly_reports.js:309
+msgid "Net Loss"
+msgstr "زیان خالص"
+
+#: static/js/monthly_reports.js:240
+msgid "(Sales − Purchases − Expenses)"
+msgstr "فروش − خرید − هزینه‌ها"
+
+#: static/js/monthly_reports.js:256
+msgid "As of "
+msgstr "تا تاریخ "
+
+#: static/js/monthly_reports.js:302
+msgid "Expense"
+msgstr "هزینه"
+
+#: static/js/opening_stock_page.js:158 static/js/purchasing_script.js:3071
+msgid "Duplicate"
+msgstr "تکراری"
+
+#: static/js/opening_stock_page.js:159 static/js/purchasing_script.js:3076
+msgid "In Stock!"
+msgstr "موجود در انبار"
+
+#: static/js/opening_stock_page.js:160 static/js/purchasing_script.js:3081
+msgid "Prev. System"
+msgstr "قبلاً در سامانه موجود"
+
+#: static/js/opening_stock_page.js:202 static/js/purchasing_script.js:3148
+msgid "Serial number…"
+msgstr "شمارهٔ سریال"
+
+#: static/js/opening_stock_page.js:205 static/js/purchasing_script.js:3154
+msgid "Comment"
+msgstr "یادداشت"
+
+#: static/js/opening_stock_page.js:240
+msgid "Please choose an item before pasting bulk serials."
+msgstr "پیش از چسباندن گروهی سریال‌ها، کالا را انتخاب کنید"
+
+#: static/js/opening_stock_page.js:240 static/js/purchasing_script.js:3215
+msgid "Select Item First"
+msgstr "ابتدا کالا را انتخاب کنید"
+
+#: static/js/opening_stock_page.js:244
+msgid "📋 Bulk Paste — "
+msgstr "چسباندن گروهی "
+
+#: static/js/opening_stock_page.js:246 static/js/purchasing_script.js:3223
+msgid "Paste serial numbers (newline, tab, comma, or semicolon separated)."
+msgstr "سریال‌ها را با خط جدید، تب، ویرگول یا نقطه‌ویرگول جدا و بچسبانید"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "Each serial gets a default comment"
+msgstr "برای هر سریال یادداشت پیش‌فرض ثبت می‌شود"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "\"All Ok\""
+msgstr "All Ok"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid ". Duplicates"
+msgstr "تکراری"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "stock conflicts are highlighted automatically."
+msgstr "تعارض‌های موجودی خودکار مشخص می‌شوند"
+
+#: static/js/opening_stock_page.js:249
+msgid "SN001 SN002 SN003"
+msgstr "SN001 SN002 SN003 …"
+
+#: static/js/opening_stock_page.js:250 static/js/purchasing_script.js:3233
+msgid "Add Serials"
+msgstr "افزودن شماره‌های سریال"
+
+#: static/js/opening_stock_page.js:254 static/js/purchasing_script.js:3241
+msgid "⚠️ Paste at least one serial number."
+msgstr "حداقل یک سریال بچسبانید"
+
+#: static/js/opening_stock_page.js:271 static/js/purchasing_script.js:3293
+#: static/js/sales_script.js:1520
+msgid "Bulk Serial Result"
+msgstr "نتیجهٔ سریال‌های گروهی"
+
+#: static/js/opening_stock_page.js:273 static/js/purchasing_script.js:3296
+#: static/js/sales_script.js:1523
+msgid "📥 Total pasted:"
+msgstr "مجموع چسبانده‌شده"
+
+#: static/js/opening_stock_page.js:274 static/js/purchasing_script.js:3297
+msgid "✅ Added:"
+msgstr "افزوده شد"
+
+#: static/js/opening_stock_page.js:275 static/js/purchasing_script.js:3298
+#: static/js/sales_script.js:1525
+msgid "⚠️ Duplicates skipped:"
+msgstr "تکراری‌ها رد شدند"
+
+#: static/js/opening_stock_page.js:288 static/js/purchasing_script.js:3341
+msgid "Search item name…"
+msgstr "جستجوی نام کالا"
+
+#: static/js/opening_stock_page.js:297
+msgid "Paste bulk serials"
+msgstr "چسباندن گروهی سریال‌ها"
+
+#: static/js/opening_stock_page.js:297 static/js/purchasing_script.js:3321
+msgid "Bulk"
+msgstr "گروهی"
+
+#: static/js/opening_stock_page.js:335
+msgid "Please choose an item for every row."
+msgstr "برای هر ردیف کالا انتخاب کنید"
+
+#: static/js/opening_stock_page.js:336
+msgid "Enter a valid unit cost for "
+msgstr "بهای واحد معتبر وارد کنید برای "
+
+#: static/js/opening_stock_page.js:337
+msgid "Enter at least one serial number for "
+msgstr "حداقل یک سریال وارد کنید برای "
+
+#: static/js/opening_stock_page.js:345
+msgid "Duplicate serial in this entry: "
+msgstr "سریال تکراری در این ثبت: "
+
+#: static/js/opening_stock_page.js:356
+msgid "Check your entries"
+msgstr "ورودی‌ها را بررسی کنید"
+
+#: static/js/opening_stock_page.js:357
+msgid "Add at least one item with serials."
+msgstr "حداقل یک کالا با سریال اضافه کنید"
+
+#: static/js/opening_stock_page.js:357
+msgid "Nothing to save"
+msgstr "چیزی برای ذخیره وجود ندارد"
+
+#: static/js/opening_stock_page.js:369
+msgid "%(value0)s unit(s) across %(value1)s item(s) — total %(value2)s."
+msgstr "%(value0)s واحد از %(value1)s کالا — مجموع %(value2)s"
+
+#: static/js/opening_stock_page.js:369
+msgid "Opening stock saved"
+msgstr "موجودی اول دوره ذخیره شد"
+
+#: static/js/opening_stock_page.js:373 static/js/purchasing_script.js:3431
+#: static/js/sales_script.js:1629
+msgid "Something went wrong."
+msgstr "خطایی رخ داد"
+
+#: static/js/opening_stock_page.js:373
+msgid "Could not save"
+msgstr "ذخیره ناموفق بود"
+
+#: static/js/opening_stock_page.js:390
+msgid "No opening stock loaded yet."
+msgstr "هنوز موجودی اول دوره ثبت نشده"
+
+#: static/js/opening_stock_page.js:402
+msgid "sold"
+msgstr "فروخته‌شده"
+
+#: static/js/opening_stock_page.js:405
+msgid "View"
+msgstr "مشاهده"
+
+#: static/js/opening_stock_page.js:411
+msgid "Could not load."
+msgstr "بارگیری ناموفق بود"
+
+#: static/js/opening_stock_page.js:419
+msgid "Opening Stock #"
+msgstr "موجودی اول دوره"
+
+#: static/js/opening_stock_page.js:423
+msgid " · sold"
+msgstr " فروخته‌شده"
+
+#: static/js/opening_stock_page.js:432
+msgid "As-of"
+msgstr "تا تاریخ"
+
+#: static/js/opening_stock_page.js:432
+msgid "· Total"
+msgstr "مجموع"
+
+#: static/js/opening_stock_page.js:432
+msgid "· by"
+msgstr "توسط"
+
+#: static/js/opening_stock_page.js:449
+msgid "Delete this opening stock?"
+msgstr "این موجودی اول دوره حذف شود؟"
+
+#: static/js/opening_stock_page.js:450
+msgid "This removes the units and reverses the opening entry. Blocked if any unit was already sold."
+msgstr "واحدها حذف و سند افتتاحیه برمی‌گردد؛ اگر واحدی فروخته شده باشد ممنوع است"
+
+#: static/js/opening_stock_page.js:457 static/js/team_activity.js:124
+msgid "Deleted"
+msgstr "حذف شد"
+
+#: static/js/opening_stock_page.js:461
+msgid "Cannot delete"
+msgstr "حذف ناموفق بود"
+
+#: static/js/opening_stock_page.js:478
+msgid "Pending — sweep into Owner's Capital once all opening balances are entered."
+msgstr "در انتظار؛ پس از ثبت همهٔ مانده‌های افتتاحیه به سرمایهٔ مالک منتقل کنید"
+
+#: static/js/opening_stock_page.js:481
+msgid "Cleared to Owner's Capital."
+msgstr "به سرمایهٔ مالک منتقل شد"
+
+#: static/js/opening_stock_page.js:497
+msgid "Reclassify to Owner's Capital?"
+msgstr "به سرمایهٔ مالک منتقل شود؟"
+
+#: static/js/opening_stock_page.js:498
+msgid "Move the entire Opening Balance Equity into Owner's Capital in one journal entry. Do this only after all opening balances (stock, parties, cash) are entered."
+msgstr "تمام سرمایهٔ ماندهٔ افتتاحیه را با یک سند به سرمایهٔ مالک منتقل کنید؛ فقط پس از ثبت همهٔ مانده‌های موجودی، طرف‌های حساب و نقد"
+
+#: static/js/opening_stock_page.js:499
+msgid "Reclassify"
+msgstr "طبقه‌بندی مجدد"
+
+#: static/js/opening_stock_page.js:506
+msgid "Moved %(value0)s into Owner's Capital."
+msgstr "%(value0)s به سرمایهٔ مالک منتقل شد"
+
+#: static/js/opening_stock_page.js:507
+msgid "Already cleared"
+msgstr "قبلاً تسویه شده"
+
+#: static/js/opening_stock_page.js:507
+msgid "Reclassified"
+msgstr "طبقه‌بندی مجدد شد"
+
+#: static/js/opening_stock_page.js:511
+msgid "Could not reclassify"
+msgstr "طبقه‌بندی مجدد ناموفق بود"
+
+#: static/js/owner_equity.js:66
+msgid "No entries yet"
+msgstr "برای این انتخاب ثبت‌ها وجود ندارد"
+
+#: static/js/owner_equity.js:72
+msgid "Withdrawal"
+msgstr "برداشت"
+
+#: static/js/owner_equity.js:73
+msgid "Injection"
+msgstr "افزایش سرمایه"
+
+#: static/js/owner_equity.js:95
+msgid "Enter an amount greater than 0."
+msgstr "مبلغ بزرگ‌تر از صفر وارد کنید"
+
+#: static/js/owner_equity.js:95
+msgid "Invalid amount"
+msgstr "مبلغ نامعتبر است"
+
+#: static/js/owner_equity.js:113
+msgid "Could not save."
+msgstr "ذخیره ناموفق بود"
+
+#: static/js/owner_equity.js:119
+msgid "Recorded"
+msgstr "ثبت شد"
+
+#: static/js/owner_equity.js:138
+msgid "Delete this entry?"
+msgstr "این ثبت حذف شود؟"
+
+#: static/js/owner_equity.js:139
+msgid "Its journal entry will be removed too."
+msgstr "سند روزنامهٔ مربوط نیز حذف می‌شود"
+
+#: static/js/owner_equity.js:152
+msgid "Could not delete."
+msgstr "حذف ناموفق بود"
+
+#: static/js/owner_equity.js:165 static/js/owner_equity.js:204
+msgid "There are no entries yet."
+msgstr "هنوز ثبتی وجود ندارد"
+
+#: static/js/owner_equity.js:169
+msgid "Owner Equity — Withdrawals & Capital"
+msgstr "حقوق مالکانه — برداشت و سرمایه"
+
+#: static/js/owner_equity.js:175
+msgid "Account"
+msgstr "حساب"
+
+#: static/js/owner_equity.js:175
+msgid "Note"
+msgstr "یادداشت (اختیاری)"
+
+#: static/js/owner_equity.js:190 static/js/owner_equity.js:212
+msgid "Capital injected"
+msgstr "سرمایهٔ افزوده‌شده"
+
+#: static/js/owner_equity.js:192 static/js/owner_equity.js:214
+msgid "Net contributed"
+msgstr "خالص سرمایهٔ افزوده"
+
+#: static/js/parties_dash.js:68 user_settings/inline_catalog.js:655
+msgid "Something went wrong while saving."
+msgstr "هنگام ذخیره خطایی رخ داد"
+
+#: static/js/parties_dash.js:182
+msgid "Please type a party name to search."
+msgstr "برای جستجو نام طرف حساب را بنویسید"
+
+#: static/js/parties_dash.js:182 user_settings/inline_catalog.js:600
+msgid "Enter a name"
+msgstr "نام را وارد کنید"
+
+#: static/js/parties_dash.js:196
+msgid "' was not found."
+msgstr "یافت نشد"
+
+#: static/js/parties_dash.js:201
+msgid "Could not search for the party."
+msgstr "جستجوی طرف حساب ممکن نشد"
+
+#: static/js/parties_dash.js:212
+msgid "Please search and select a party first."
+msgstr "ابتدا طرف حساب را جستجو و انتخاب کنید"
+
+#: static/js/parties_dash.js:212
+msgid "No party selected"
+msgstr "طرف حساب انتخاب نشده"
+
+#: static/js/parties_dash.js:236
+msgid "Something went wrong while updating."
+msgstr "هنگام به‌روزرسانی خطایی رخ داد"
+
+#: static/js/parties_dash.js:244
+msgid "Loading parties…"
+msgstr "در حال بارگیری طرف‌های حساب…"
+
+#: static/js/parties_dash.js:249
+msgid "Could not load parties."
+msgstr "بارگیری ناموفق بود: طرف‌های حساب"
+
+#: static/js/parties_dash.js:254
+msgid "No parties have been added yet."
+msgstr "هنوز طرف حسابی اضافه نشده"
+
+#: static/js/parties_dash.js:273 static/js/smart_description.js:186
+msgid "Edit"
+msgstr "ویرایش"
+
+#: static/js/parties_dash.js:290
+msgid "Could not load parties. Please try again."
+msgstr "بارگیری ناموفق بود: طرف‌های حساب؛ دوباره تلاش کنید"
+
+#: static/js/party_forms.js:307 static/js/set_opening.js:58
+msgid "Saving…"
+msgstr "در حال ذخیره…"
+
+#: static/js/party_forms.js:333
+msgid "Party Created"
+msgstr "طرف حساب ایجاد شد"
+
+#: static/js/party_forms.js:342
+msgid "Could Not Save"
+msgstr "ذخیره ناموفق بود"
+
+#: static/js/party_forms.js:355
+msgid "Something went wrong. Please try again."
+msgstr "خطایی رخ داد؛ دوباره تلاش کنید"
+
+#: static/js/party_forms.js:355 static/js/purchase_return_script.js:823
+#: static/js/purchase_return_script.js:1075 static/js/purchasing_script.js:3436
+#: static/js/purchasing_script.js:3966 static/js/sale_return_script.js:694
+#: static/js/sale_return_script.js:943 static/js/sales_script.js:1534
+#: static/js/sales_script.js:2115
+msgid "Network Error"
+msgstr "خطای شبکه"
+
+#: static/js/party_forms.js:381
+msgid "Updated Successfully"
+msgstr "با موفقیت به‌روز شد"
+
+#: static/js/payments_page.js:435
+msgid "Update Payment"
+msgstr "به‌روزرسانی پرداخت"
+
+#: static/js/payments_page.js:443
+msgid "Save Payment"
+msgstr "ذخیرهٔ پرداخت"
+
+#: static/js/payments_page.js:527 static/js/receipts_page.js:524
+msgid "Autocomplete AJAX error:"
+msgstr "خطای تکمیل خودکار"
+
+#: static/js/payments_page.js:633
+msgid "You are at the first payment."
+msgstr "این اولین پرداخت است"
+
+#: static/js/payments_page.js:633
+msgid "You are at the latest payment."
+msgstr "این آخرین پرداخت است"
+
+#: static/js/payments_page.js:667
+msgid "Delete this payment?"
+msgstr "این پرداخت حذف شود؟"
+
+#: static/js/payments_page.js:668 static/js/receipts_page.js:664
+#: static/js/sales_script.js:1658
+msgid "This action cannot be undone."
+msgstr "این اقدام قابل بازگشت نیست"
+
+#: static/js/payments_page.js:703
+msgid "No payments match this query."
+msgstr "برای این انتخاب پرداخت‌ها وجود ندارد"
+
+#: static/js/payments_page.js:703
+msgid "No Payments Found"
+msgstr "پرداخت‌ها یافت نشد"
+
+#: static/js/payments_page.js:752
+msgid "📑 Payment History"
+msgstr "تاریخچهٔ پرداخت‌ها"
+
+#: static/js/payments_page.js:798
+msgid "Could not load payments. Please try again."
+msgstr "بارگیری ناموفق بود: پرداخت‌ها؛ دوباره تلاش کنید"
+
+#: static/js/payments_page.js:827
+msgid "Fetch Payments"
+msgstr "بارگیری پرداخت‌ها"
+
+#: static/js/pending_drafts_page.js:65
+msgid "The report could not be built (%(value0)s). Reload the page and try again."
+msgstr "گزارش تهیه نشد (%(value0)s)؛ صفحه را دوباره بارگیری کنید"
+
+#: static/js/pending_drafts_page.js:80
+msgid "Pick both dates, or use All Open Drafts."
+msgstr "هر دو تاریخ یا همهٔ پیش‌نویس‌های باز را انتخاب کنید"
+
+#: static/js/pending_drafts_page.js:80 static/js/pending_drafts_page.js:84
+msgid "Date range"
+msgstr "بازهٔ تاریخ"
+
+#: static/js/pending_drafts_page.js:93
+msgid "Could not run"
+msgstr "اجرا ناموفق بود"
+
+#: static/js/pending_drafts_page.js:124
+msgid "No draft has serials reserved for this range."
+msgstr "در پیش‌نویس‌های این انتخاب سریالی رزرو نیست"
+
+#: static/js/pending_drafts_page.js:213
+msgid "%(value0)s to "
+msgstr "از %(value0)s "
+
+#: static/js/purchase_return_script.js:692 static/js/sale_return_script.js:563
+msgid "Enter Serial Number"
+msgstr "شمارهٔ سریال را وارد کنید"
+
+#: static/js/purchase_return_script.js:700 static/js/sale_return_script.js:571
+#: static/js/stock_reports.js:72 static/js/stock_reports.js:115
+msgid "Item Name"
+msgstr "نام کالا"
+
+#: static/js/purchase_return_script.js:707
+#: static/js/purchase_return_script.js:1158 static/js/sale_return_script.js:578
+#: static/js/sale_return_script.js:1026
+msgid "Price"
+msgstr "قیمت"
+
+#: static/js/purchase_return_script.js:736
+msgid "Serial not found in stock."
+msgstr "سریال در انبار یافت نشد"
+
+#: static/js/purchase_return_script.js:737 static/js/sale_return_script.js:608
+#: static/js/sales_script.js:1200
+msgid "Reserved on a Draft"
+msgstr "رزروشده در پیش‌نویس"
+
+#: static/js/purchase_return_script.js:737 static/js/sale_return_script.js:608
+msgid "Not Found"
+msgstr "یافت نشد"
+
+#: static/js/purchase_return_script.js:743 static/js/sale_return_script.js:614
+msgid "Failed to fetch serial details."
+msgstr "دریافت ناموفق بود: جزئیات سریال"
+
+#: static/js/purchase_return_script.js:780
+msgid "Enter a party name first."
+msgstr "ابتدا نام طرف حساب را انتخاب کنید"
+
+#: static/js/purchase_return_script.js:780
+msgid "Missing Party"
+msgstr "طرف حساب وارد نشده"
+
+#: static/js/purchase_return_script.js:790 static/js/sale_return_script.js:661
+msgid "No Serials"
+msgstr "هیچ شماره‌های سریال وجود ندارد"
+
+#: static/js/purchase_return_script.js:816
+msgid "Return saved successfully!"
+msgstr "برگشت ذخیره شد"
+
+#: static/js/purchase_return_script.js:820
+msgid "Failed to save return."
+msgstr "ذخیره ناموفق بود: برگشت"
+
+#: static/js/purchase_return_script.js:906
+msgid "No more purchase returns in this direction."
+msgstr "برگشت خرید دیگری در این جهت نیست"
+
+#: static/js/purchase_return_script.js:935
+msgid "This purchase return will be permanently deleted!"
+msgstr "این برگشت خرید برای همیشه حذف می‌شود"
+
+#: static/js/purchase_return_script.js:936 static/js/sale_return_script.js:804
+msgid "Yes, delete it!"
+msgstr "بله، حذف شود"
+
+#: static/js/purchase_return_script.js:1025 static/js/sale_return_script.js:893
+msgid "Failed to fetch summary."
+msgstr "دریافت ناموفق بود: خلاصه"
+
+#: static/js/purchase_return_script.js:1056 static/js/purchasing_script.js:3923
+msgid "🔍 Search by vendor…"
+msgstr "جستجوی تأمین‌کننده"
+
+#: static/js/purchase_return_script.js:1059 static/js/sale_return_script.js:927
+msgid "Return ID"
+msgstr "شناسهٔ برگشت"
+
+#: static/js/purchase_return_script.js:1065
+msgid "↩️ Purchase Return History"
+msgstr "تاریخچهٔ برگشت از خرید"
+
+#: static/js/purchase_return_script.js:1096
+msgid "Fetch Purchase Returns"
+msgstr "بارگیری برگشت‌های خرید"
+
+#: static/js/purchase_return_script.js:1100 static/js/sale_return_script.js:968
+#: static/js/sales_script.js:2146
+msgid "⚠️ Both dates are required"
+msgstr "هر دو تاریخ شروع و پایان را انتخاب کنید"
+
+#: static/js/purchase_return_script.js:1116 static/js/sale_return_script.js:984
+msgid "PDF library not loaded."
+msgstr "کتابخانهٔ PDF در دسترس نیست"
+
+#: static/js/purchase_return_script.js:1116 static/js/sale_return_script.js:984
+msgid "PDF Error"
+msgstr "خطای PDF"
+
+#: static/js/purchase_return_script.js:1133
+msgid "Purchase Return Invoice"
+msgstr "فاکتور برگشت خرید"
+
+#: static/js/purchase_return_script.js:1135
+#: static/js/sale_return_script.js:1003
+msgid "Return #%(value0)s"
+msgstr "برگشت: %(value0)s"
+
+#: static/js/purchase_return_script.js:1142 static/js/purchasing_script.js:3777
+msgid "Vendor:"
+msgstr "تأمین‌کننده"
+
+#: static/js/purchase_return_script.js:1145
+#: static/js/sale_return_script.js:1013
+msgid "Total Serials:"
+msgstr "مجموع شماره‌های سریال"
+
+#: static/js/purchase_return_script.js:1148
+#: static/js/sale_return_script.js:1016
+msgid "Return Amount:"
+msgstr "مبلغ برگشت"
+
+#: static/js/purchase_return_script.js:1148
+#: static/js/purchase_return_script.js:1187 static/js/purchasing_script.js:3826
+#: static/js/purchasing_script.js:3827 static/js/sale_return_script.js:1016
+#: static/js/sale_return_script.js:1055 static/js/sales_script.js:1979
+#: static/js/sales_script.js:1980
+msgid "PKR %(value0)s"
+msgstr "PKR %(value0)s"
+
+#: static/js/purchase_return_script.js:1156
+#: static/js/sale_return_script.js:1024 static/js/sales_reports.js:85
+#: static/js/sales_script.js:1834
+msgid "Serial"
+msgstr "سریال"
+
+#: static/js/purchase_return_script.js:1186
+msgid "Generated Generated by Financee Accounting Management"
+msgstr "تهیه‌شده توسط سامانهٔ حسابداری Financee"
+
+#: static/js/purchasing_script.js:3215
+msgid "Please choose an item name before pasting bulk serials."
+msgstr "پیش از چسباندن گروهی سریال‌ها، کالا را انتخاب کنید"
+
+#: static/js/purchasing_script.js:3220
+msgid "📋 Bulk Paste — %(value0)s"
+msgstr "چسباندن گروهی — %(value0)s"
+
+#: static/js/purchasing_script.js:3230 static/js/sales_script.js:1386
+msgid "SN001 SN002 SN003 …"
+msgstr "SN001 SN002 SN003 …"
+
+#: static/js/purchasing_script.js:3287
+msgid "%(value0)s duplicate(s) within pasted text"
+msgstr "%(value0)s مورد تکراری در متن چسبانده‌شده"
+
+#: static/js/purchasing_script.js:3288
+msgid "%(value0)s already in another row"
+msgstr "%(value0)s قبلاً در ردیف دیگری وجود دارد"
+
+#: static/js/purchasing_script.js:3303
+msgid "⚠️ Stock conflicts are shown inline in red/purple on the serial fields."
+msgstr "تعارض موجودی در فیلد سریال به رنگ قرمز یا بنفش نمایش داده می‌شود"
+
+#: static/js/purchasing_script.js:3316
+msgid "Serials + Comments"
+msgstr "سریال‌ها و یادداشت‌ها"
+
+#: static/js/purchasing_script.js:3320
+msgid "Paste bulk serials for this item"
+msgstr "سریال‌های این کالا را گروهی بچسبانید"
+
+#: static/js/purchasing_script.js:3377
+msgid "Please enter a vendor / party name."
+msgstr "نام تأمین‌کننده یا طرف حساب را وارد کنید"
+
+#: static/js/purchasing_script.js:3377
+msgid "Missing Vendor"
+msgstr "تأمین‌کننده وارد نشده"
+
+#: static/js/purchasing_script.js:3401 static/js/sales_script.js:1572
+msgid "No Valid Items"
+msgstr "هیچ کالاها وجود ندارد"
+
+#: static/js/purchasing_script.js:3426
+msgid "Purchase saved!"
+msgstr "خرید ذخیره شد"
+
+#: static/js/purchasing_script.js:3436
+msgid "Could not reach server."
+msgstr "اتصال به سرور ناموفق بود"
+
+#: static/js/purchasing_script.js:3460
+msgid "Delete this Purchase?"
+msgstr "این خرید حذف شود؟"
+
+#: static/js/purchasing_script.js:3460
+msgid "This cannot be undone."
+msgstr "این اقدام قابل بازگشت نیست"
+
+#: static/js/purchasing_script.js:3628
+msgid "Not found."
+msgstr "یافت نشد"
+
+#: static/js/purchasing_script.js:3628 static/js/sales_script.js:1756
+msgid "Navigation"
+msgstr "پیمایش"
+
+#: static/js/purchasing_script.js:3638
+msgid "Failed to load purchase data."
+msgstr "داده‌های بارگیری ناموفق بود: خرید"
+
+#: static/js/purchasing_script.js:3664
+msgid "Update Purchase"
+msgstr "به‌روزرسانی خرید"
+
+#: static/js/purchasing_script.js:3665
+msgid "Save Purchase"
+msgstr "ذخیرهٔ خرید"
+
+#: static/js/purchasing_script.js:3733
+msgid "Fill in the vendor name before downloading."
+msgstr "پیش از دریافت، نام تأمین‌کننده را وارد کنید"
+
+#: static/js/purchasing_script.js:3733
+msgid "No Vendor"
+msgstr "هیچ تأمین‌کننده وجود ندارد"
+
+#: static/js/purchasing_script.js:3754
+msgid "Add items with serials and price first."
+msgstr "ابتدا حداقل یک کالا با سریال و قیمت اضافه کنید"
+
+#: static/js/purchasing_script.js:3754 static/js/sales_script.js:1902
+msgid "Nothing to Export"
+msgstr "چیزی برای خروجی گرفتن وجود ندارد"
+
+#: static/js/purchasing_script.js:3770
+msgid "PURCHASE INVOICE"
+msgstr "فاکتور خرید"
+
+#: static/js/purchasing_script.js:3773
+msgid "Finance Management System"
+msgstr "سامانهٔ مدیریت مالی"
+
+#: static/js/purchasing_script.js:3775 static/js/sales_reports.js:107
+#: static/js/sales_script.js:1929
+msgid "Invoice #"
+msgstr "فاکتور"
+
+#: static/js/purchasing_script.js:3775 static/js/sales_script.js:1929
+msgid "DRAFT"
+msgstr "پیش‌نویس"
+
+#: static/js/purchasing_script.js:3787 static/js/sales_script.js:1941
+msgid "Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: PKR %(value2)s"
+msgstr "تعداد کل: %(value0)s — کالاها: %(value1)s — مبلغ فاکتور: PKR %(value2)s"
+
+#: static/js/purchasing_script.js:3798 static/js/sales_script.js:1952
+msgid "ITEM"
+msgstr "کالا"
+
+#: static/js/purchasing_script.js:3799 static/js/sales_script.js:1953
+msgid "QTY"
+msgstr "تعداد"
+
+#: static/js/purchasing_script.js:3800 static/js/sales_script.js:1954
+msgid "UNIT PRICE"
+msgstr "قیمت واحد"
+
+#: static/js/purchasing_script.js:3801 static/js/sales_script.js:1955
+msgid "SUBTOTAL"
+msgstr "جمع جزء"
+
+#: static/js/purchasing_script.js:3859 static/js/sales_script.js:2009
+msgid "TOTAL AMOUNT:  PKR %(value0)s"
+msgstr "مبلغ کل: PKR %(value0)s"
+
+#: static/js/purchasing_script.js:3865
+msgid "Generated by Finance Management System"
+msgstr "تهیه‌شده توسط سامانهٔ مدیریت مالی"
+
+#: static/js/purchasing_script.js:3866 static/js/sales_script.js:2016
+msgid "Printed on %(value0)s"
+msgstr "چاپ: %(value0)s"
+
+#: static/js/purchasing_script.js:3887 static/js/sales_script.js:2035
+msgid "Failed to fetch."
+msgstr "دریافت ناموفق بود"
+
+#: static/js/purchasing_script.js:3928 static/js/sales_script.js:2074
+msgid "Invoice"
+msgstr "فاکتور"
+
+#: static/js/purchasing_script.js:3950
+msgid "📜 Purchase History"
+msgstr "تاریخچهٔ خرید"
+
+#: static/js/purchasing_script.js:3966
+msgid "Cannot fetch."
+msgstr "دریافت ناموفق بود"
+
+#: static/js/purchasing_script.js:3992
+msgid "Fetch Purchases"
+msgstr "بارگیری خریدها"
+
+#: static/js/purchasing_script.js:3996
+msgid "⚠️ Both dates required"
+msgstr "هر دو تاریخ شروع و پایان را انتخاب کنید"
+
+#: static/js/receipts_page.js:432
+msgid "Update Receipt"
+msgstr "به‌روزرسانی دریافت"
+
+#: static/js/receipts_page.js:440
+msgid "Save Receipt"
+msgstr "ذخیرهٔ دریافت"
+
+#: static/js/receipts_page.js:629
+msgid "You are at the first receipt."
+msgstr "این اولین دریافت است"
+
+#: static/js/receipts_page.js:629
+msgid "You are at the latest receipt."
+msgstr "این آخرین دریافت است"
+
+#: static/js/receipts_page.js:663
+msgid "Delete this receipt?"
+msgstr "این دریافت حذف شود؟"
+
+#: static/js/receipts_page.js:699
+msgid "No receipts match this query."
+msgstr "برای این انتخاب دریافت‌ها وجود ندارد"
+
+#: static/js/receipts_page.js:699
+msgid "No Receipts Found"
+msgstr "دریافت‌ها یافت نشد"
+
+#: static/js/receipts_page.js:748
+msgid "📑 Receipt History"
+msgstr "تاریخچهٔ دریافت‌ها"
+
+#: static/js/receipts_page.js:794
+msgid "Could not load receipts. Please try again."
+msgstr "بارگیری ناموفق بود: دریافت‌ها؛ دوباره تلاش کنید"
+
+#: static/js/receipts_page.js:823
+msgid "Fetch Receipts"
+msgstr "بارگیری دریافت‌ها"
+
+#: static/js/report_email.js:129
+msgid "Not configured"
+msgstr "تنظیم نشده"
+
+#: static/js/report_email.js:130
+msgid "No sending mailbox yet. Add one below and the daily report can start going out."
+msgstr "برای آغاز گزارش روزانه، صندوق فرستنده را اضافه کنید"
+
+#: static/js/report_email.js:134
+msgid "Authorization required"
+msgstr "نیاز به مجوز"
+
+#: static/js/report_email.js:134
+msgid "An authorized company member must save this mailbox again."
+msgstr "عضو مجاز شرکت باید این صندوق را دوباره ذخیره کند"
+
+#: static/js/report_email.js:137
+msgid "Check the inbox"
+msgstr "صندوق ورودی را بررسی کنید"
+
+#: static/js/report_email.js:137
+msgid "The last delivery outcome is unknown. Reconcile the inbox before re-arming to avoid a duplicate."
+msgstr "نتیجهٔ آخرین ارسال نامشخص است؛ پیش از آماده‌سازی دوباره، صندوق ورودی را برای جلوگیری از تکرار بررسی کنید"
+
+#: static/js/report_email.js:140
+msgid "Delivery in progress"
+msgstr "در حال ارسال"
+
+#: static/js/report_email.js:140
+msgid "The worker has reserved this day's delivery. Refresh shortly."
+msgstr "پردازشگر ارسال امروز را رزرو کرده؛ کمی بعد تازه کنید"
+
+#: static/js/report_email.js:143
+msgid "No app password"
+msgstr "هیچ گذرواژهٔ برنامه وجود ندارد"
+
+#: static/js/report_email.js:144
+msgid "%(value0)s has no app password stored, so nothing can be sent."
+msgstr "گذرواژهٔ برنامه برای %(value0)s ذخیره نشده؛ ارسال ممکن نیست"
+
+#: static/js/report_email.js:148
+msgid "No recipients"
+msgstr "هیچ گیرندگان وجود ندارد"
+
+#: static/js/report_email.js:149
+msgid "The mailbox is ready, but there is nobody to send to yet."
+msgstr "صندوق آماده است ولی گیرنده‌ای وجود ندارد"
+
+#: static/js/report_email.js:153
+msgid "Paused"
+msgstr "متوقف"
+
+#: static/js/report_email.js:154
+msgid "Daily delivery is switched off. %(value0)s recipient is waiting."
+msgstr "ارسال روزانه خاموش است؛ %(value0)s گیرنده منتظرند"
+
+#: static/js/report_email.js:154
+msgid "Daily delivery is switched off. %(value0)s recipients are waiting."
+msgstr "ارسال روزانه خاموش است؛ %(value0)s گیرنده منتظرند"
+
+#: static/js/report_email.js:158
+msgid "%(value0)s recipient"
+msgstr "گیرندگان: %(value0)s"
+
+#: static/js/report_email.js:158
+msgid "%(value0)s recipients"
+msgstr "گیرندگان: %(value0)s"
+
+#: static/js/report_email.js:166 static/js/report_email.js:584
+msgid "Delivered"
+msgstr "ارسال شد"
+
+#: static/js/report_email.js:167
+msgid "%(value0)s went out to %(value1)s"
+msgstr "%(value0)s به %(value1)s ارسال شد"
+
+#: static/js/report_email.js:168
+msgid " at %(value0)s"
+msgstr " در %(value0)s"
+
+#: static/js/report_email.js:168
+msgid "%(value0)s. Nothing more is due today — the next "
+msgstr "%(value0)s. امروز ارسال دیگری باقی نمانده — بعدی "
+
+#: static/js/report_email.js:169
+msgid "report is tomorrow's at %(value0)s."
+msgstr "گزارش بعدی فردا ساعت %(value0)s است"
+
+#: static/js/report_email.js:174
+msgid "Waiting to retry"
+msgstr "در انتظار تلاش مجدد"
+
+#: static/js/report_email.js:174
+msgid "Delivery will retry after the 30-minute gap, at or after the configured time. Check the log for the last result."
+msgstr "پس از فاصلهٔ 30 دقیقه‌ای در زمان تعیین‌شده یا بعد از آن تلاش می‌شود؛ آخرین نتیجه را در سابقه ببینید"
+
+#: static/js/report_email.js:178
+msgid "Retries spent"
+msgstr "تلاش‌های مجدد تمام شده"
+
+#: static/js/report_email.js:179
+msgid "%(value0)s could not be delivered after "
+msgstr "ارسال %(value0)s ناموفق بود پس از "
+
+#: static/js/report_email.js:180
+msgid "%(value0)s attempt. "
+msgstr "تلاش‌ها: %(value0)s "
+
+#: static/js/report_email.js:180
+msgid "%(value0)s attempts. "
+msgstr "تلاش‌ها: %(value0)s "
+
+#: static/js/report_email.js:181
+msgid "Check the delivery log, then use Send now — the schedule resumes tomorrow."
+msgstr "سابقهٔ ارسال را بررسی و از ارسال اکنون استفاده کنید؛ زمان‌بندی فردا از سر گرفته می‌شود"
+
+#: static/js/report_email.js:187
+msgid "Delivery due"
+msgstr "موعد ارسال رسیده"
+
+#: static/js/report_email.js:187
+msgid "%(value0)s is due for %(value1)s. The worker sends it on its next check."
+msgstr "ارسال %(value0)s برای %(value1)s رسیده است؛ پردازشگر در بررسی بعدی ارسال می‌کند"
+
+#: static/js/report_email.js:190
+msgid "Armed"
+msgstr "آمادهٔ ارسال"
+
+#: static/js/report_email.js:193
+msgid "Yesterday's Sale-wise Profit report"
+msgstr "گزارش سود به تفکیک فروش دیروز"
+
+#: static/js/report_email.js:191
+msgid "%(value0)s and goes to %(value1)s at %(value2)s."
+msgstr "%(value0)s و در %(value2)s به %(value1)s ارسال می‌شود"
+
+#: static/js/report_email.js:200
+msgid "When"
+msgstr "چه زمانی"
+
+#: static/js/report_email.js:201
+msgid "Business Day"
+msgstr "روز کاری"
+
+#: static/js/report_email.js:202
+msgid "Result"
+msgstr "نتیجه"
+
+#: static/js/report_email.js:203
+msgid "Trigger"
+msgstr "محرک"
+
+#: static/js/report_email.js:204
+msgid "Recipients"
+msgstr "گیرندگان"
+
+#: static/js/report_email.js:207
+msgid "Detail"
+msgstr "جزئیات"
+
+#: static/js/report_email.js:305
+msgid "Request failed (%(value0)s)."
+msgstr "درخواست ناموفق: %(value0)s"
+
+#: static/js/report_email.js:398
+msgid "•••••••••••••••• — stored. Type to replace it."
+msgstr "ذخیره شده؛ برای جایگزینی بنویسید"
+
+#: static/js/report_email.js:399
+msgid "An app password is stored. Leave this empty to keep it, "
+msgstr "گذرواژهٔ برنامه ذخیره شده؛ برای حفظ آن خالی بگذارید "
+
+#: static/js/report_email.js:400
+msgid "or type a new one to replace it."
+msgstr "یا برای جایگزینی مورد جدید بنویسید"
+
+#: static/js/report_email.js:403
+msgid "Enter the 16-character app password"
+msgstr "گذرواژهٔ 16 نویسه‌ای برنامه را وارد کنید"
+
+#: static/js/report_email.js:404
+msgid "For Gmail this is an"
+msgstr "برای Gmail این مورد"
+
+#: static/js/report_email.js:404
+msgid "app password"
+msgstr "گذرواژهٔ برنامه"
+
+#: static/js/report_email.js:405
+msgid "not the account password."
+msgstr "نه گذرواژهٔ حساب"
+
+#: static/js/report_email.js:412 static/js/report_email.js:730
+msgid "implicit TLS"
+msgstr "TLS ضمنی"
+
+#: static/js/report_email.js:412 static/js/report_email.js:730
+msgid "TLS"
+msgstr "TLS"
+
+#: static/js/report_email.js:453 static/js/report_email.js:510
+msgid "That does not look like an email address."
+msgstr "این نشانی ایمیل معتبر به نظر نمی‌رسد"
+
+#: static/js/report_email.js:488
+msgid "receiving the daily report"
+msgstr "دریافت گزارش روزانه"
+
+#: static/js/report_email.js:495
+msgid "Pause"
+msgstr "توقف"
+
+#: static/js/report_email.js:495
+msgid "Resume"
+msgstr "ازسرگیری"
+
+#: static/js/report_email.js:544
+msgid "Recipient paused."
+msgstr "گیرنده متوقف شد"
+
+#: static/js/report_email.js:544
+msgid "Recipient resumed."
+msgstr "گیرنده از سر گرفته شد"
+
+#: static/js/report_email.js:554
+msgid "Remove recipient?"
+msgstr "حذف گیرنده"
+
+#: static/js/report_email.js:555
+msgid "will stop receiving the daily report."
+msgstr "دیگر گزارش روزانه دریافت نمی‌کند"
+
+#: static/js/report_email.js:557
+msgid "Remove"
+msgstr "حذف"
+
+#: static/js/report_email.js:557
+msgid "Keep"
+msgstr "نگه‌داشتن"
+
+#: static/js/report_email.js:585
+msgid "Failed"
+msgstr "ناموفق"
+
+#: static/js/report_email.js:586
+msgid "Unknown"
+msgstr "نامشخص"
+
+#: static/js/report_email.js:587
+msgid "Last delivery"
+msgstr "آخرین ارسال"
+
+#: static/js/report_email.js:597
+msgid "Nothing has been sent yet. Use"
+msgstr "هنوز چیزی ارسال نشده؛ استفاده کنید از"
+
+#: static/js/report_email.js:597
+msgid "Send test email"
+msgstr "ارسال ایمیل آزمایشی"
+
+#: static/js/report_email.js:597
+msgid "to prove the mailbox works."
+msgstr "برای آزمون صندوق ایمیل"
+
+#: static/js/report_email.js:612
+msgid "none"
+msgstr "هیچ‌کدام"
+
+#: static/js/report_email.js:627
+msgid "%(value0)s–%(value1)s of %(value2)s"
+msgstr "%(value0)s–%(value1)s از %(value2)s"
+
+#: static/js/report_email.js:658
+msgid "Re-arm after checking the inbox?"
+msgstr "پس از بررسی صندوق ورودی دوباره آماده شود؟"
+
+#: static/js/report_email.js:659
+msgid "The schedule will deliver"
+msgstr "زمان‌بندی ارسال می‌کند"
+
+#: static/js/report_email.js:659
+msgid "once more."
+msgstr "یک بار دیگر"
+
+#: static/js/report_email.js:660
+msgid "Check the inbox first, especially after an unknown result. Earlier attempts remain in the log. Delivery still waits for the configured time."
+msgstr "ابتدا صندوق ورودی را به‌ویژه پس از نتیجهٔ نامشخص بررسی کنید. تلاش‌های قبلی در سابقه می‌مانند؛ ارسال منتظر زمان تعیین‌شده است"
+
+#: static/js/report_email.js:662
+msgid "Re-arm"
+msgstr "آماده‌سازی دوباره"
+
+#: static/js/report_email.js:662
+msgid "Leave it"
+msgstr "نگه‌داشتن"
+
+#: static/js/report_email.js:772
+msgid "Daily delivery switched on."
+msgstr "ارسال روزانه فعال شد"
+
+#: static/js/report_email.js:772
+msgid "Daily delivery paused."
+msgstr "ارسال روزانه متوقف"
+
+#: static/js/report_pdf.js:269
+msgid "Generated by Financee ERP   ·   Developed by Maaz Rehan"
+msgstr "تهیه‌شده توسط Financee ERP — توسعه: معاذ ریحان"
+
+#: static/js/sale_return_script.js:607
+msgid "Serial not found."
+msgstr "سریال یافت نشد"
+
+#: static/js/sale_return_script.js:608
+msgid "Sold from a Draft"
+msgstr "فروخته‌شده از پیش‌نویس"
+
+#: static/js/sale_return_script.js:651
+msgid "Enter a customer name first."
+msgstr "ابتدا نام مشتری را وارد کنید"
+
+#: static/js/sale_return_script.js:651 static/js/sales_script.js:1552
+msgid "Missing Customer"
+msgstr "مشتری وارد نشده"
+
+#: static/js/sale_return_script.js:777
+msgid "No more sale returns in this direction."
+msgstr "برگشت فروش دیگری در این جهت نیست"
+
+#: static/js/sale_return_script.js:803
+msgid "This sale return will be permanently deleted!"
+msgstr "این برگشت فروش برای همیشه حذف می‌شود"
+
+#: static/js/sale_return_script.js:933
+msgid "↩️ Sale Return History"
+msgstr "تاریخچهٔ برگشت از فروش"
+
+#: static/js/sale_return_script.js:964
+msgid "Fetch Sale Returns"
+msgstr "بارگیری برگشت‌های فروش"
+
+#: static/js/sale_return_script.js:1001
+msgid "Sale Return Invoice"
+msgstr "فاکتور برگشت فروش"
+
+#: static/js/sale_return_script.js:1010 static/js/sales_script.js:1931
+msgid "Customer:"
+msgstr "مشتری"
+
+#: static/js/sale_return_script.js:1054
+msgid "Generated by Financee Accounting Management"
+msgstr "تهیه‌شده توسط سامانهٔ حسابداری Financee"
+
+#: static/js/sales_reports.js:31
+msgid "Sales Summary"
+msgstr "خلاصهٔ فروش"
+
+#: static/js/sales_reports.js:32
+msgid "Net totals for the selected period (returned serials excluded)"
+msgstr "مجموع خالص دورهٔ انتخابی (بدون سریال‌های برگشتی)"
+
+#: static/js/sales_reports.js:35
+msgid "Product Profitability"
+msgstr "سودآوری محصولات"
+
+#: static/js/sales_reports.js:36
+msgid "Revenue, cost, profit & margin by product"
+msgstr "درآمد، بها، سود و حاشیه به تفکیک محصول"
+
+#: static/js/sales_reports.js:38 static/js/sales_reports.js:62
+#: static/js/sales_reports.js:84
+msgid "Product"
+msgstr "محصول"
+
+#: static/js/sales_reports.js:44
+msgid "Profit — top 10 products"
+msgstr "سود — 10 محصول برتر"
+
+#: static/js/sales_reports.js:47
+msgid "Customer Profitability"
+msgstr "سودآوری مشتریان"
+
+#: static/js/sales_reports.js:48
+msgid "Revenue, cost, profit & margin by customer"
+msgstr "درآمد، بها، سود و حاشیه به تفکیک مشتری"
+
+#: static/js/sales_reports.js:50 static/js/sales_reports.js:73
+#: static/js/sales_reports.js:97 static/js/sales_reports.js:201
+msgid "Invoices"
+msgstr "فاکتورها"
+
+#: static/js/sales_reports.js:56
+msgid "Profit — top 10 customers"
+msgstr "سود — 10 مشتری برتر"
+
+#: static/js/sales_reports.js:59
+msgid "Sales by Product"
+msgstr "فروش به تفکیک محصول"
+
+#: static/js/sales_reports.js:60
+msgid "Units sold & revenue share by product"
+msgstr "واحدهای فروخته‌شده و سهم درآمد به تفکیک محصول"
+
+#: static/js/sales_reports.js:64 static/js/sales_reports.js:75
+msgid "% of sales"
+msgstr "% از فروش"
+
+#: static/js/sales_reports.js:67
+msgid "Revenue — top 10 products"
+msgstr "درآمد — 10 محصول برتر"
+
+#: static/js/sales_reports.js:70
+msgid "Sales by Customer"
+msgstr "فروش به تفکیک مشتری"
+
+#: static/js/sales_reports.js:71
+msgid "Invoices, units & revenue share by customer"
+msgstr "فاکتورها، واحدها و سهم درآمد به تفکیک مشتری"
+
+#: static/js/sales_reports.js:78
+msgid "Revenue — top 10 customers"
+msgstr "درآمد — 10 مشتری برتر"
+
+#: static/js/sales_reports.js:81
+msgid "Sale-wise Profit"
+msgstr "سود به تفکیک فروش"
+
+#: static/js/sales_reports.js:82
+msgid "Per-serial profit (returned serials excluded)"
+msgstr "سود هر سریال (بدون سریال‌های برگشتی)"
+
+#: static/js/sales_reports.js:87
+msgid "P %"
+msgstr "P"
+
+#: static/js/sales_reports.js:94
+msgid "Sales Trend Dashboard"
+msgstr "روند فروش"
+
+#: static/js/sales_reports.js:95
+msgid "Revenue & profit over time"
+msgstr "درآمد و سود در گذر زمان"
+
+#: static/js/sales_reports.js:97
+msgid "Period"
+msgstr "دوره"
+
+#: static/js/sales_reports.js:104
+msgid "Invoice Register"
+msgstr "دفتر فاکتورها"
+
+#: static/js/sales_reports.js:105
+msgid "Sales invoices issued in the period (gross, as invoiced)"
+msgstr "فاکتورهای دوره (ناخالص طبق فاکتور)"
+
+#: static/js/sales_reports.js:108
+msgid "Items"
+msgstr "کالاها"
+
+#: static/js/sales_reports.js:151
+msgid "Loading"
+msgstr "در حال بارگیری…"
+
+#: static/js/sales_reports.js:165
+msgid "Please choose a from and to date."
+msgstr "هر دو تاریخ شروع و پایان را انتخاب کنید"
+
+#: static/js/sales_reports.js:165
+msgid "Pick dates"
+msgstr "هر دو تاریخ را انتخاب کنید"
+
+#: static/js/sales_reports.js:166
+msgid "‘From’ is after ‘To’."
+msgstr "تاریخ شروع نمی‌تواند بعد از پایان باشد"
+
+#: static/js/sales_reports.js:166
+msgid "Check dates"
+msgstr "تاریخ‌ها را بررسی کنید"
+
+#: static/js/sales_reports.js:172
+msgid "Crunching numbers…"
+msgstr "در حال محاسبه…"
+
+#: static/js/sales_reports.js:177
+msgid "Could not load the report."
+msgstr "بارگیری ناموفق بود: گزارش"
+
+#: static/js/sales_reports.js:197 static/js/sales_reports.js:227
+msgid "Net Sales"
+msgstr "فروش خالص"
+
+#: static/js/sales_reports.js:198 static/js/sales_reports.js:219
+#: static/js/sales_reports.js:227
+msgid "Cost of Sales"
+msgstr "بهای کالای فروش‌رفته"
+
+#: static/js/sales_reports.js:199 static/js/sales_reports.js:219
+#: static/js/sales_reports.js:227
+msgid "Gross Profit"
+msgstr "سود ناخالص"
+
+#: static/js/sales_reports.js:202 static/js/sales_reports.js:228
+msgid "Units Sold"
+msgstr "واحدهای فروخته‌شده"
+
+#: static/js/sales_reports.js:203 static/js/sales_reports.js:229
+msgid "Avg Invoice"
+msgstr "میانگین فاکتور"
+
+#: static/js/sales_reports.js:204
+msgid "Returns (in period)"
+msgstr "برگشت‌های دوره"
+
+#: static/js/sales_reports.js:223
+msgid "Revenue composition"
+msgstr "ترکیب درآمد"
+
+#: static/js/sales_reports.js:229
+msgid "Returns count"
+msgstr "تعداد برگشت‌ها"
+
+#: static/js/sales_reports.js:229
+msgid "Returns value"
+msgstr "ارزش برگشت‌ها"
+
+#: static/js/sales_reports.js:270
+msgid "No data for this period"
+msgstr "برای این انتخاب داده‌ها وجود ندارد"
+
+#: static/js/sales_reports.js:351
+msgid "Revenue & profit trend"
+msgstr "روند درآمد و سود"
+
+#: static/js/sales_reports.js:363 static/js/sales_reports.js:424
+msgid "Generate a report first."
+msgstr "ابتدا گزارشی تهیه کنید"
+
+#: static/js/sales_reports.js:406
+msgid "%(value0)s  to  %(value1)s"
+msgstr "از %(value0)s تا %(value1)s"
+
+#: static/js/sales_reports.js:411
+msgid "Generated by Financee Accounts System"
+msgstr "تهیه‌شده توسط سامانهٔ حسابداری Financee"
+
+#: static/js/sales_reports.js:413
+msgid "Developed by Maaz"
+msgstr "توسعه‌یافته توسط معاذ"
+
+#: static/js/sales_reports.js:415
+msgid "%(value0)s   ·   Page %(value1)s"
+msgstr "%(value0)s — صفحهٔ %(value1)s"
+
+#: static/js/sales_script.js:1089
+msgid "Empty serial."
+msgstr "سریال خالی"
+
+#: static/js/sales_script.js:1094
+msgid "Network error."
+msgstr "خطای شبکه"
+
+#: static/js/sales_script.js:1186
+msgid "Serial '%(value0)s' is already added to this invoice."
+msgstr "سریال %(value0)s: قبلاً به این فاکتور اضافه شده"
+
+#: static/js/sales_script.js:1186
+msgid "Duplicate Serial"
+msgstr "سریال تکراری"
+
+#: static/js/sales_script.js:1199
+msgid "Serial '%(value0)s' could not be found in stock."
+msgstr "سریال %(value0)s: در انبار یافت نشد"
+
+#: static/js/sales_script.js:1200
+msgid "Serial Not Found"
+msgstr "سریال یافت نشد"
+
+#: static/js/sales_script.js:1220
+msgid "Serial %(value0)s belongs to %(value1)s, not this row. It has been moved to the correct row."
+msgstr "سریال %(value0)s متعلق به %(value1)s است؛ به ردیف درست منتقل شد"
+
+#: static/js/sales_script.js:1220
+msgid "Serial Belongs to Another Item"
+msgstr "سریال متعلق به کالای دیگری است"
+
+#: static/js/sales_script.js:1379
+msgid "Paste serial numbers separated by"
+msgstr "سریال‌ها را جدا کنید با"
+
+#: static/js/sales_script.js:1379
+msgid "newline, tab, comma, or semicolon"
+msgstr "خط جدید، تب، ویرگول یا نقطه‌ویرگول"
+
+#: static/js/sales_script.js:1380
+msgid "Works directly with Excel column copy (Ctrl+C → Ctrl+V)."
+msgstr "مستقیماً با کپی ستون Excel کار می‌کند (Ctrl+C → Ctrl+V)"
+
+#: static/js/sales_script.js:1388
+msgid "Items will be grouped by their item type automatically."
+msgstr "کالاها بر اساس نوع خودکار گروه‌بندی می‌شوند"
+
+#: static/js/sales_script.js:1392
+msgid "Process Serials"
+msgstr "در حال پردازش سریال‌ها…"
+
+#: static/js/sales_script.js:1401
+msgid "⚠️ Please paste at least one serial number."
+msgstr "حداقل یک سریال بچسبانید"
+
+#: static/js/sales_script.js:1423
+msgid "Processing serials…"
+msgstr "در حال پردازش سریال‌ها…"
+
+#: static/js/sales_script.js:1435
+msgid "Unable to process pasted serials."
+msgstr "پردازش سریال‌های چسبانده‌شده ممکن نشد"
+
+#: static/js/sales_script.js:1435
+msgid "Bulk Lookup Failed"
+msgstr "جستجوی گروهی ناموفق"
+
+#: static/js/sales_script.js:1498
+msgid "❌ Show"
+msgstr "نمایش"
+
+#: static/js/sales_script.js:1498
+msgid "invalid serial"
+msgstr "سریال نامعتبر است"
+
+#: static/js/sales_script.js:1509
+msgid "⚠️ Show"
+msgstr "نمایش"
+
+#: static/js/sales_script.js:1509
+msgid "duplicate"
+msgstr "تکراری"
+
+#: static/js/sales_script.js:1510
+msgid "(%(value0)s within pasted text, %(value1)s already in form)"
+msgstr "%(value0)s در متن چسبانده‌شده، %(value1)s از قبل در فرم"
+
+#: static/js/sales_script.js:1513
+msgid "duplicate(s) removed from pasted text"
+msgstr "تکراری‌ها از متن چسبانده‌شده حذف شدند"
+
+#: static/js/sales_script.js:1514
+msgid "— already in form"
+msgstr "از قبل در فرم موجود"
+
+#: static/js/sales_script.js:1524
+msgid "✅ Added to invoice:"
+msgstr "افزوده به فاکتور"
+
+#: static/js/sales_script.js:1526
+msgid "❌ Invalid / not in stock:"
+msgstr "نامعتبر / ناموجود"
+
+#: static/js/sales_script.js:1534
+msgid "Could not contact server."
+msgstr "اتصال به سرور ناموفق بود"
+
+#: static/js/sales_script.js:1552
+msgid "Please select a customer / party name before saving."
+msgstr "پیش از ذخیره، مشتری یا طرف حساب را انتخاب کنید"
+
+#: static/js/sales_script.js:1602
+msgid "Server error."
+msgstr "خطای سرور"
+
+#: static/js/sales_script.js:1614
+msgid "Confirm Sale"
+msgstr "تأیید فروش"
+
+#: static/js/sales_script.js:1615
+msgid "Selling price ≤ buying price. Continue?"
+msgstr "قیمت فروش بیشتر از خرید نیست؛ ادامه دهید؟"
+
+#: static/js/sales_script.js:1616
+msgid "Yes, proceed"
+msgstr "بله، ادامه دهید"
+
+#: static/js/sales_script.js:1624
+msgid "Sale saved successfully."
+msgstr "فروش ذخیره شد"
+
+#: static/js/sales_script.js:1635
+msgid "An unexpected error occurred."
+msgstr "خطای غیرمنتظره‌ای رخ داد."
+
+#: static/js/sales_script.js:1635
+msgid "Submission Failed"
+msgstr "ثبت ناموفق"
+
+#: static/js/sales_script.js:1657
+msgid "Delete this Sale?"
+msgstr "این فروش حذف شود؟"
+
+#: static/js/sales_script.js:1756
+msgid "No sale found."
+msgstr "فروش یافت نشد"
+
+#: static/js/sales_script.js:1766
+msgid "Failed to fetch sale data."
+msgstr "داده‌های دریافت ناموفق بود: فروش"
+
+#: static/js/sales_script.js:1794
+msgid "Update Sale"
+msgstr "به‌روزرسانی فروش"
+
+#: static/js/sales_script.js:1795
+msgid "Save Sale"
+msgstr "ذخیرهٔ فروش"
+
+#: static/js/sales_script.js:1885
+msgid "Please fill in the customer name before downloading."
+msgstr "پیش از دریافت، نام مشتری را وارد کنید"
+
+#: static/js/sales_script.js:1885
+msgid "No Customer"
+msgstr "هیچ مشتری وجود ندارد"
+
+#: static/js/sales_script.js:1902
+msgid "Add at least one item with serials and price."
+msgstr "ابتدا حداقل یک کالا با سریال و قیمت اضافه کنید"
+
+#: static/js/sales_script.js:1922
+msgid "SALE INVOICE"
+msgstr "فاکتور فروش"
+
+#: static/js/sales_script.js:1925
+msgid "Financee Accounting System"
+msgstr "سامانهٔ حسابداری Financee"
+
+#: static/js/sales_script.js:2015
+msgid "Generated by Financee Developed by Maaz Rehan"
+msgstr "تهیه‌شده توسط Financee — توسعه: معاذ ریحان"
+
+#: static/js/sales_script.js:2095
+msgid "📜 Sale History"
+msgstr "تاریخچهٔ فروش"
+
+#: static/js/sales_script.js:2115
+msgid "Cannot fetch history."
+msgstr "دریافت ناموفق بود: تاریخچه"
+
+#: static/js/sales_script.js:2141
+msgid "Fetch Sales"
+msgstr "بارگیری فروش"
+
+#: static/js/set_opening.js:55
+msgid "Enter a valid amount (≥ 0)"
+msgstr "مبلغ معتبر نامنفی وارد کنید"
+
+#: static/js/set_opening.js:75
+msgid "Saved ✓"
+msgstr "ذخیره شد"
+
+#: static/js/set_opening.js:79
+msgid "Saved as "
+msgstr "ذخیره با عنوان "
+
+#: static/js/set_opening.js:79
+msgid "Opening cash saved"
+msgstr "وجه نقد اول دوره ذخیره شد"
+
+#: static/js/set_opening.js:82
+msgid "Could not save opening cash."
+msgstr "ذخیره ناموفق بود: وجه نقد اول دوره"
+
+#: static/js/set_opening.js:88
+msgid "Network error"
+msgstr "خطای شبکه"
+
+#: static/js/smart_description.js:110 static/js/smart_description.js:130
+msgid "Column %(value0)s"
+msgstr "ستون %(value0)s"
+
+#: static/js/smart_description.js:123
+msgid "column"
+msgstr "ستون"
+
+#: static/js/smart_description.js:138
+msgid "Edit cells directly. Apply keeps the same spreadsheet-friendly format."
+msgstr "سلول‌ها را مستقیم ویرایش کنید؛ اعمال، قالب مناسب صفحه‌گسترده را حفظ می‌کند"
+
+#: static/js/smart_description.js:155
+msgid "Write or paste normal notes, CSV, or spreadsheet rows."
+msgstr "یادداشت، CSV یا ردیف صفحه‌گسترده را بنویسید یا بچسبانید"
+
+#: static/js/smart_description.js:178
+msgid "Smart note"
+msgstr "یادداشت هوشمند"
+
+#: static/js/smart_description.js:182 static/js/smart_description.js:227
+msgid "Copy description"
+msgstr "کپی شرح"
+
+#: static/js/smart_description.js:183
+msgid "Copy"
+msgstr "کپی"
+
+#: static/js/smart_description.js:185 static/js/smart_description.js:225
+msgid "Edit raw description"
+msgstr "ویرایش شرح اصلی"
+
+#: static/js/smart_description.js:188
+msgid "Expand description"
+msgstr "گسترش شرح"
+
+#: static/js/smart_description.js:189
+msgid "Expand"
+msgstr "گسترش"
+
+#: static/js/smart_description.js:225
+msgid "Hide raw description"
+msgstr "پنهان کردن متن اصلی"
+
+#: static/js/smart_description.js:226
+msgid "Hide raw"
+msgstr "پنهان کردن متن اصلی"
+
+#: static/js/smart_description.js:226
+msgid "Edit raw"
+msgstr "ویرایش متن اصلی"
+
+#: static/js/smart_description.js:227
+msgid "Copy table as spreadsheet text"
+msgstr "کپی جدول به‌صورت متن صفحه‌گسترده"
+
+#: static/js/smart_description.js:255
+msgid "There is no description to copy."
+msgstr "شرحی برای کپی وجود ندارد"
+
+#: static/js/smart_description.js:264
+msgid "Copied"
+msgstr "کپی شد"
+
+#: static/js/smart_description.js:285
+msgid "Apply"
+msgstr "اعمال"
+
+#: static/js/spotlight.js:51 static/js/spotlight.js:57
+#: static/js/spotlight.js:62 static/js/spotlight.js:139
+#: static/js/team_activity.js:301
+msgid "Your session changed. Reload this page."
+msgstr "نشست تغییر کرده؛ صفحه را دوباره بارگیری کنید"
+
+#: static/js/spotlight.js:59
+msgid "Search is unavailable. Reload this page."
+msgstr "جستجو در دسترس نیست؛ صفحه را دوباره بارگیری کنید"
+
+#: static/js/spotlight.js:61
+msgid "Search could not finish. Try again."
+msgstr "جستجو کامل نشد؛ دوباره تلاش کنید"
+
+#: static/js/spotlight.js:92
+msgid "Bought from "
+msgstr "خرید از "
+
+#: static/js/spotlight.js:93
+msgid "Sold to "
+msgstr "فروش به "
+
+#: static/js/spotlight.js:94
+msgid "Reserved for "
+msgstr "رزرو برای "
+
+#: static/js/spotlight.js:99
+msgid " in stock"
+msgstr " موجود در انبار"
+
+#: static/js/spotlight.js:106
+msgid "Show more "
+msgstr "نمایش بیشتر "
+
+#: static/js/spotlight.js:114
+msgid "Type at least two characters to find records."
+msgstr "برای جستجو حداقل دو نویسه بنویسید"
+
+#: static/js/spotlight.js:114
+msgid "No matches. Try a name, serial or document number."
+msgstr "نتیجه‌ای نیست؛ نام، سریال یا شمارهٔ سند را امتحان کنید"
+
+#: static/js/spotlight.js:120 static/js/spotlight.js:122
+msgid "Searching…"
+msgstr "در حال جستجو…"
+
+#: static/js/spotlight.js:156
+msgid "This serial has no document you can open."
+msgstr "سند قابل دسترسی برای این سریال وجود ندارد"
+
+#: static/js/spotlight.js:213 static/js/spotlight.js:224
+#: static/js/spotlight.js:231
+msgid "Invalid record link."
+msgstr "پیوند رکورد نامعتبر است"
+
+#: static/js/spotlight.js:221
+msgid "This record is no longer available."
+msgstr "این رکورد در دسترس نیست"
+
+#: static/js/spotlight.js:226
+msgid "This action is unavailable on this page."
+msgstr "این اقدام در دسترس نیست"
+
+#: static/js/spotlight.js:233
+msgid "This record is unavailable on this page."
+msgstr "این رکورد در دسترس نیست"
+
+#: static/js/spotlight.js:239
+msgid "Record link"
+msgstr "پیوند رکورد"
+
+#: static/js/stock_reports.js:12
+msgid "Stock Report"
+msgstr "گزارش موجودی"
+
+#: static/js/stock_reports.js:48 static/js/stock_reports.js:185
+msgid "Serial Ledger"
+msgstr "دفتر سریال"
+
+#: static/js/stock_reports.js:49 static/js/stock_reports.js:186
+msgid "Serial Ledger — Sold Flag"
+msgstr "دفتر سریال — وضعیت فروش"
+
+#: static/js/stock_reports.js:50 static/js/stock_reports.js:187
+msgid "Serial Ledger — Purchase"
+msgstr "دفتر سریال خرید"
+
+#: static/js/stock_reports.js:51 static/js/stock_reports.js:188
+msgid "Serial Ledger — Sale"
+msgstr "دفتر سریال فروش"
+
+#: static/js/stock_reports.js:52
+msgid "Stock Summary"
+msgstr "خلاصهٔ موجودی"
+
+#: static/js/stock_reports.js:52
+msgid "All items current stock"
+msgstr "موجودی فعلی همهٔ کالاها"
+
+#: static/js/stock_reports.js:54
+msgid "Item Last Purchase"
+msgstr "آخرین خرید کالا"
+
+#: static/js/stock_reports.js:54
+msgid "Most recent purchase per item"
+msgstr "آخرین خرید هر کالا"
+
+#: static/js/stock_reports.js:55
+msgid "Item Last Sale"
+msgstr "آخرین فروش کالا"
+
+#: static/js/stock_reports.js:55
+msgid "Most recent sale per item"
+msgstr "آخرین فروش هر کالا"
+
+#: static/js/stock_reports.js:56
+msgid "Stock Serial Wise"
+msgstr "موجودی به تفکیک سریال"
+
+#: static/js/stock_reports.js:56
+msgid "All serials and their status"
+msgstr "همهٔ سریال‌ها و وضعیت آن‌ها"
+
+#: static/js/stock_reports.js:57
+msgid "Stock Worth Report"
+msgstr "گزارش ارزش موجودی"
+
+#: static/js/stock_reports.js:57
+msgid "Valuation of current stock"
+msgstr "ارزش‌گذاری موجودی فعلی"
+
+#: static/js/stock_reports.js:73 static/js/stock_reports.js:116
+msgid "Type to search item…"
+msgstr "برای جستجوی کالا بنویسید"
+
+#: static/js/stock_reports.js:91
+msgid "Enter item name and date range, then click Generate"
+msgstr "کالا و بازهٔ تاریخ را وارد و تهیه را کلیک کنید"
+
+#: static/js/stock_reports.js:99
+msgid "Serial No."
+msgstr "شماره‌های سریال"
+
+#: static/js/stock_reports.js:100
+msgid "e.g. IP15-001"
+msgstr "مثلاً ip15 001"
+
+#: static/js/stock_reports.js:108
+msgid "Enter serial number and click Generate"
+msgstr "سریال را وارد و تهیه را کلیک کنید"
+
+#: static/js/stock_reports.js:126
+msgid "Enter item name and click Generate"
+msgstr "نام کالا را وارد و تهیه را کلیک کنید"
+
+#: static/js/stock_reports.js:136 static/js/stock_reports.js:172
+msgid "Loading %(value0)s…"
+msgstr "در حال بارگیری %(value0)s…"
+
+#: static/js/stock_reports.js:142
+msgid "Unable to fetch data."
+msgstr "داده‌های دریافت ناموفق بود"
+
+#: static/js/stock_reports.js:150 static/js/stock_reports.js:193
+msgid "Please enter an item name."
+msgstr "نام کالا را وارد کنید"
+
+#: static/js/stock_reports.js:150 static/js/stock_reports.js:193
+msgid "Missing Item"
+msgstr "کالا وارد نشده"
+
+#: static/js/stock_reports.js:152
+msgid "Item History"
+msgstr "تاریخچهٔ کالا"
+
+#: static/js/stock_reports.js:152
+msgid "History for: %(value0)s"
+msgstr "تاریخچه برای %(value0)s"
+
+#: static/js/stock_reports.js:154
+msgid "Loading item history…"
+msgstr "در حال بارگیری تاریخچهٔ کالا…"
+
+#: static/js/stock_reports.js:164
+msgid "Unable to fetch item history."
+msgstr "دریافت ناموفق بود: تاریخچهٔ کالا"
+
+#: static/js/stock_reports.js:170
+msgid "Please enter a serial number."
+msgstr "شمارهٔ سریال را وارد کنید"
+
+#: static/js/stock_reports.js:170
+msgid "Missing Serial"
+msgstr "سریال وارد نشده"
+
+#: static/js/stock_reports.js:182
+msgid "Unable to fetch serial ledger."
+msgstr "دریافت ناموفق بود: دفتر سریال"
+
+#: static/js/stock_reports.js:194
+msgid "Item Detail"
+msgstr "جزئیات کالا"
+
+#: static/js/stock_reports.js:194
+msgid "Detail for: %(value0)s"
+msgstr "جزئیات %(value0)s"
+
+#: static/js/stock_reports.js:195
+msgid "Loading item detail…"
+msgstr "در حال بارگیری جزئیات کالا…"
+
+#: static/js/stock_reports.js:205
+msgid "Unable to fetch item detail."
+msgstr "دریافت ناموفق بود: جزئیات کالا"
+
+#: static/js/stock_reports.js:356
+msgid "Nothing to export."
+msgstr "چیزی برای خروجی گرفتن وجود ندارد"
+
+#: static/js/team_activity.js:36
+msgid "Jan"
+msgstr "ژانویه"
+
+#: static/js/team_activity.js:36
+msgid "Feb"
+msgstr "فوریه"
+
+#: static/js/team_activity.js:36
+msgid "Mar"
+msgstr "مارس"
+
+#: static/js/team_activity.js:36
+msgid "Apr"
+msgstr "آوریل"
+
+#: static/js/team_activity.js:36
+msgid "May"
+msgstr "مه"
+
+#: static/js/team_activity.js:36
+msgid "Jun"
+msgstr "ژوئن"
+
+#: static/js/team_activity.js:36
+msgid "Jul"
+msgstr "ژوئیه"
+
+#: static/js/team_activity.js:36
+msgid "Aug"
+msgstr "اوت"
+
+#: static/js/team_activity.js:36
+msgid "Sep"
+msgstr "سپتامبر"
+
+#: static/js/team_activity.js:36
+msgid "Oct"
+msgstr "اکتبر"
+
+#: static/js/team_activity.js:36
+msgid "Nov"
+msgstr "نوامبر"
+
+#: static/js/team_activity.js:36
+msgid "Dec"
+msgstr "دسامبر"
+
+#: static/js/team_activity.js:37
+msgid "Mon"
+msgstr "دوشنبه"
+
+#: static/js/team_activity.js:37
+msgid "Tue"
+msgstr "سه‌شنبه"
+
+#: static/js/team_activity.js:37
+msgid "Wed"
+msgstr "چهارشنبه"
+
+#: static/js/team_activity.js:37
+msgid "Thu"
+msgstr "پنجشنبه"
+
+#: static/js/team_activity.js:37
+msgid "Fri"
+msgstr "جمعه"
+
+#: static/js/team_activity.js:37
+msgid "Sat"
+msgstr "شنبه"
+
+#: static/js/team_activity.js:37
+msgid "Sun"
+msgstr "یکشنبه"
+
+#: static/js/team_activity.js:95
+msgid "sale"
+msgstr "فروش"
+
+#: static/js/team_activity.js:95
+msgid "sales"
+msgstr "فروش"
+
+#: static/js/team_activity.js:95
+msgid "purchase"
+msgstr "خرید"
+
+#: static/js/team_activity.js:95
+msgid "purchases"
+msgstr "خریدها"
+
+#: static/js/team_activity.js:96
+msgid "sale return"
+msgstr "برگشت از فروش"
+
+#: static/js/team_activity.js:96
+msgid "sale returns"
+msgstr "برگشت‌های فروش"
+
+#: static/js/team_activity.js:96
+msgid "purchase return"
+msgstr "برگشت از خرید"
+
+#: static/js/team_activity.js:96
+msgid "purchase returns"
+msgstr "برگشت‌های خرید"
+
+#: static/js/team_activity.js:97
+msgid "payment"
+msgstr "پرداخت"
+
+#: static/js/team_activity.js:97
+msgid "payments"
+msgstr "پرداخت‌ها"
+
+#: static/js/team_activity.js:97
+msgid "receipt"
+msgstr "دریافت"
+
+#: static/js/team_activity.js:97
+msgid "receipts"
+msgstr "دریافت‌ها"
+
+#: static/js/team_activity.js:98
+msgid "contra entry"
+msgstr "سند انتقال داخلی"
+
+#: static/js/team_activity.js:98
+msgid "contra entries"
+msgstr "اسناد انتقال داخلی"
+
+#: static/js/team_activity.js:98
+msgid "draft"
+msgstr "پیش‌نویس"
+
+#: static/js/team_activity.js:98
+msgid "drafts"
+msgstr "پیش‌نویس‌ها"
+
+#: static/js/team_activity.js:99
+msgid "draft return"
+msgstr "برگشت پیش‌نویس"
+
+#: static/js/team_activity.js:99
+msgid "draft returns"
+msgstr "برگشت پیش‌نویس‌ها"
+
+#: static/js/team_activity.js:99
+msgid "party"
+msgstr "طرف حساب"
+
+#: static/js/team_activity.js:99
+msgid "parties"
+msgstr "طرف‌های حساب"
+
+#: static/js/team_activity.js:100
+msgid "item"
+msgstr "کالا"
+
+#: static/js/team_activity.js:100
+msgid "items"
+msgstr "کالاها"
+
+#: static/js/team_activity.js:100
+msgid "opening stock action"
+msgstr "عملیات موجودی اول دوره"
+
+#: static/js/team_activity.js:100
+msgid "opening stock actions"
+msgstr "عملیات موجودی اول دوره"
+
+#: static/js/team_activity.js:101
+msgid "opening cash action"
+msgstr "عملیات نقد اول دوره"
+
+#: static/js/team_activity.js:101
+msgid "opening cash actions"
+msgstr "عملیات نقد اول دوره"
+
+#: static/js/team_activity.js:101
+msgid "equity action"
+msgstr "عملیات سرمایه"
+
+#: static/js/team_activity.js:101
+msgid "equity actions"
+msgstr "عملیات سرمایه"
+
+#: static/js/team_activity.js:101
+msgid "period close action"
+msgstr "عملیات بستن دوره"
+
+#: static/js/team_activity.js:101
+msgid "period close actions"
+msgstr "عملیات بستن دوره"
+
+#: static/js/team_activity.js:102
+msgid "report run"
+msgstr "اجرای گزارش"
+
+#: static/js/team_activity.js:102
+msgid "report runs"
+msgstr "اجرای گزارش"
+
+#: static/js/team_activity.js:102
+msgid "download"
+msgstr "دریافت"
+
+#: static/js/team_activity.js:102
+msgid "downloads"
+msgstr "دریافت"
+
+#: static/js/team_activity.js:113
+msgid "%(value0)s · no activity"
+msgstr "%(value0)s — بدون فعالیت"
+
+#: static/js/team_activity.js:118
+msgid "%(value0)s · %(value1)s action"
+msgstr "%(value0)s — اقدام‌ها: %(value1)s"
+
+#: static/js/team_activity.js:119
+msgid "%(value0)s · %(value1)s actions"
+msgstr "%(value0)s — اقدام‌ها: %(value1)s"
+
+#: static/js/team_activity.js:120
+msgid " (approximate)"
+msgstr " تقریبی"
+
+#: static/js/team_activity.js:124
+msgid "Created"
+msgstr "ایجاد شد"
+
+#: static/js/team_activity.js:124
+msgid "Edited"
+msgstr "ویرایش شد"
+
+#: static/js/team_activity.js:124
+msgid "Cancelled"
+msgstr "لغوشده"
+
+#: static/js/team_activity.js:125
+msgid "Converted"
+msgstr "تبدیل شد"
+
+#: static/js/team_activity.js:125
+msgid "Ran"
+msgstr "اجرا شد"
+
+#: static/js/team_activity.js:125
+msgid "Downloaded"
+msgstr "دریافت شد"
+
+#: static/js/team_activity.js:139
+msgid "Purchase Return"
+msgstr "برگشت از خرید"
+
+#: static/js/team_activity.js:141
+msgid "Confirmed Draft Return"
+msgstr "برگشت پیش‌نویس تأییدشده"
+
+#: static/js/team_activity.js:145
+msgid "Signed in"
+msgstr "وارد شد"
+
+#: static/js/team_activity.js:146
+msgid "Signed out"
+msgstr "خارج شد"
+
+#: static/js/team_activity.js:154
+msgid "Never"
+msgstr "هرگز"
+
+#: static/js/team_activity.js:156
+msgid "Today %(value0)s"
+msgstr "امروز: %(value0)s"
+
+#: static/js/team_activity.js:157
+msgid "Yesterday %(value0)s"
+msgstr "دیروز %(value0)s"
+
+#: static/js/team_activity.js:171
+msgid "Edited an old document"
+msgstr "ویرایش سند قدیمی"
+
+#: static/js/team_activity.js:172
+msgid "Before opening time"
+msgstr "پیش از آغاز کار"
+
+#: static/js/team_activity.js:173
+msgid "Failed sign-ins"
+msgstr "ورودهای ناموفق"
+
+#: static/js/team_activity.js:178
+msgid "%(value0)s (dated %(value1)s)"
+msgstr "%(value0)s (به تاریخ %(value1)s)"
+
+#: static/js/team_activity.js:179
+msgid "%(value0)s (%(value1)s in ten minutes)"
+msgstr "%(value0)s (%(value1)s در ده دقیقه)"
+
+#: static/js/team_activity.js:219
+msgid "Your session changed. Reload this page to view activity."
+msgstr "نشست تغییر کرده؛ صفحه را دوباره بارگیری کنید"
+
+#: static/js/team_activity.js:253
+msgid "Last 12 months"
+msgstr "12 ماه گذشته"
+
+#: static/js/team_activity.js:305
+msgid "The page could not load this."
+msgstr "صفحه نتوانست این محتوا را بارگیری کند"
+
+#: static/js/team_activity.js:315 static/js/team_activity.js:316
+msgid "Loading activity…"
+msgstr "در حال بارگیری فعالیت…"
+
+#: static/js/team_activity.js:337 static/js/team_activity.js:338
+msgid "day"
+msgstr "روز"
+
+#: static/js/team_activity.js:437
+msgid " · %(value0)s to %(value1)s"
+msgstr " از %(value0)s تا %(value1)s"
+
+#: static/js/team_activity.js:441
+msgid "Showing the first 1,000 events for this day."
+msgstr "اولین 1,000 رویداد این روز نمایش داده می‌شود"
+
+#: static/js/team_activity.js:446
+msgid "Approximate: from the old Entry By data. An edit used to move a document's author and time, and deletes were not kept."
+msgstr "تقریبی بر پایهٔ ثبت‌کنندهٔ قدیمی؛ ویرایش نویسنده و زمان را تغییر می‌داد و حذف‌ها ثبت نمی‌شدند"
+
+#: static/js/team_activity.js:452
+msgid "Nothing recorded on this day."
+msgstr "در این روز چیزی ثبت نشده"
+
+#: static/js/team_activity.js:460
+msgid "Sign-ins"
+msgstr "ورودها"
+
+#: static/js/team_activity.js:501
+msgid "No work in this period."
+msgstr "در این دوره کاری ثبت نشده"
+
+#: static/js/team_activity.js:585
+msgid "Idle"
+msgstr "بدون فعالیت"
+
+#: static/js/team_activity.js:586
+msgid "Nothing in the last %(value0)s days"
+msgstr "در %(value0)s روز گذشته موردی نیست"
+
+#: static/js/team_activity.js:592
+msgid "Inactive"
+msgstr "غیرفعال"
+
+#: static/js/team_activity.js:601
+#| msgid " · %(value0)s to %(value1)s"
+msgid "Week of %(value0)s: %(value1)s"
+msgstr "هفتهٔ %(value0)s: %(value1)s"
+
+#: static/js/team_activity.js:651
+msgid "Nothing to watch in this period."
+msgstr "در این بازه رکوردی وجود ندارد"
+
+#: static/js/team_activity.js:686
+msgid "Time zone"
+msgstr "منطقهٔ زمانی"
+
+#: static/js/team_activity.js:708
+msgid "Last 7 days"
+msgstr "7 روز گذشته"
+
+#: static/js/team_activity.js:708
+msgid "Last 30 days"
+msgstr "30 روز گذشته"
+
+#: static/js/team_activity.js:708
+msgid "Days worked (30)"
+msgstr "روزهای کار (30)"
+
+#: static/js/team_activity.js:708
+msgid "Last activity"
+msgstr "آخرین فعالیت"
+
+#: static/js/team_activity.js:708
+msgid "Last sign-in"
+msgstr "آخرین ورود"
+
+#: static/js/team_activity.js:714 static/js/team_activity.js:715
+msgid "Team Activity"
+msgstr "فعالیت تیم"
+
+#: static/js/team_activity.js:715
+msgid "As of %(value0)s"
+msgstr "تا %(value0)s"
+
+#: static/js/team_activity.js:723
+msgid "from %(value0)s"
+msgstr "از: %(value0)s"
+
+#: static/js/team_activity.js:727
+msgid "Activity of %(value0)s"
+msgstr "فعالیت %(value0)s"
+
+#: static/js/team_activity.js:734
+msgid "What happened"
+msgstr "چه اتفاقی افتاد"
+
+#: static/js/team_activity.js:738
+msgid "Activity Watch List"
+msgstr "فهرست پایش فعالیت"
+
+#: static/js/user_settings.js:13
+msgid "Theme saved."
+msgstr "پوسته ذخیره شد."
+
+#: static/js/user_settings.js:13
+msgid "Theme changed. Browser storage is unavailable, so this choice lasts for this page only."
+msgstr "پوسته تغییر کرد. فضای ذخیره‌سازی مرورگر در دسترس نیست، بنابراین این انتخاب فقط برای همین صفحه است."
+
+#: user_settings/inline_catalog.js:64
+msgid "Welcome back!"
+msgstr "خوش آمدید"
+
+#: user_settings/inline_catalog.js:75
+msgid "Login Failed"
+msgstr "ورود ناموفق"
+
+#: user_settings/inline_catalog.js:86
+msgid "Could not reach the server. Please try again."
+msgstr "اتصال به سرور ممکن نشد؛ اتصال را بررسی و دوباره تلاش کنید"
+
+#: user_settings/inline_catalog.js:86
+msgid "Connection Error"
+msgstr "خطای اتصال"
+
+#: user_settings/inline_catalog.js:184
+msgid "Access Denied"
+msgstr "دسترسی مجاز نیست."
+
+#: user_settings/inline_catalog.js:202
+msgid "Network response was not ok"
+msgstr "پاسخ شبکه نامعتبر است"
+
+#: user_settings/inline_catalog.js:210
+msgid "Fetch error:"
+msgstr "بارگیری خطا"
+
+#: user_settings/inline_catalog.js:269 user_settings/inline_catalog.js:851
+#: user_settings/inline_catalog.js:958
+msgid "Done!"
+msgstr "انجام شد"
+
+#: user_settings/inline_catalog.js:423 user_settings/inline_catalog.js:479
+msgid "Something went wrong while submitting the form."
+msgstr "هنگام ذخیره خطایی رخ داد"
+
+#: user_settings/inline_catalog.js:600
+msgid "Please type an item name to search."
+msgstr "برای جستجو نام کالا را بنویسید"
+
+#: user_settings/inline_catalog.js:619
+msgid "Could not search for the item."
+msgstr "جستجوی کالا ممکن نشد"
+
+#: user_settings/inline_catalog.js:631
+msgid "Please search and select an item first."
+msgstr "ابتدا کالا را جستجو و انتخاب کنید"
+
+#: user_settings/inline_catalog.js:631
+msgid "No item selected"
+msgstr "کالا انتخاب نشده"
+
+#: user_settings/inline_catalog.js:675
+msgid "Could not load items."
+msgstr "بارگیری ناموفق بود: کالاها"

@@ -1,3 +1,6 @@
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 /**
  * home_script.js — Dashboard v2
  * Accounting + Inventory Management System
@@ -49,7 +52,7 @@ const pdfOn     = () => featureOn("pdf_export", "reports");
 function skeletonRows(r=3, c=4) {
   return Array.from({length:r},()=>`<tr>${Array.from({length:c},()=>`<td><div class="skeleton"></div></td>`).join("")}</tr>`).join("");
 }
-function emptyState(msg="No data available") {
+function emptyState(msg=financeeGettext("No data available")) {
   return `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>${msg}</p></div>`;
 }
 function rankBadge(n) {
@@ -102,7 +105,7 @@ function getCsrf() {
 // INIT
 // ══════════════════════════════════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", () => {
-  $("dash-date").textContent = new Date().toLocaleDateString("en-PK",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  $("dash-date").textContent = new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"),{weekday:"long",year:"numeric",month:"long",day:"numeric"});
   initDashboard();
   bindEvents();
 });
@@ -179,7 +182,7 @@ async function loadSalesToday() {
   const data = await apiFetch(API.salesToday);
   if(!data) return;
   setEl("kpi-sales-today", fmt(data.sales_today));
-  setEl("kpi-invoice-count", fmtN(data.invoice_count)+" invoices today");
+  setEl("kpi-invoice-count", fmtN(data.invoice_count)+financeeGettext(" invoices today"));
   setEl("kpi-profit-today", fmt(data.profit_today));
 }
 
@@ -222,12 +225,12 @@ async function loadSalesChart(preset, customFrom, customTo) {
       labels,
       datasets:[
         {
-          label:"Revenue", data:revenues, type:"bar",
+          label:financeeGettext("Revenue"), data:revenues, type:"bar",
           backgroundColor:"rgba(59,130,246,.15)", borderColor:"#3b82f6",
           borderWidth:2, borderRadius:6, order:2,
         },
         {
-          label:"Profit", data:profits, type:"line",
+          label:financeeGettext("Profit"), data:profits, type:"line",
           borderColor:"#10b981", backgroundColor:"rgba(16,185,129,.07)",
           borderWidth:2.5, pointRadius:5, pointBackgroundColor:"#10b981",
           tension:0.4, fill:true, order:1,
@@ -274,24 +277,25 @@ document.addEventListener("click", async e => {
 $("chart-pdf-btn")?.addEventListener("click", async () => {
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
-  const ts  = new Date().toLocaleDateString("en-PK");
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
+  const ts  = new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"));
 
   // Title
   doc.setFontSize(18); doc.setTextColor(30,41,59);
-  doc.text("Revenue & Profit Trend Report", 14, 18);
+  doc.text(financeeGettext("Revenue & Profit Trend Report"), 14, 18);
   doc.setFontSize(9); doc.setTextColor(100);
-  doc.text("Generated: "+ts, 14, 24);
+  doc.text(financeeGettext("Generated: ")+ts, 14, 24);
 
   // KPI summary
   doc.setFontSize(10); doc.setTextColor(30,41,59);
   const kpis = [
-    ["Total Revenue", $("chart-total-revenue").textContent],
-    ["Total Profit",  $("chart-total-profit").textContent],
-    ["Avg Daily Revenue", $("chart-avg-revenue").textContent],
-    ["Peak Day", $("chart-peak-day").textContent],
+    [financeeGettext("Total Revenue"), $("chart-total-revenue").textContent],
+    [financeeGettext("Total Profit"),  $("chart-total-profit").textContent],
+    [financeeGettext("Avg Daily Revenue"), $("chart-avg-revenue").textContent],
+    [financeeGettext("Peak Day"), $("chart-peak-day").textContent],
   ];
   doc.autoTable({
-    startY:28, head:[["Metric","Value"]], body:kpis,
+    startY:28, head:[[financeeGettext("Metric"),financeeGettext("Value")]], body:kpis,
     styles:{fontSize:9}, headStyles:{fillColor:[59,130,246]},
     columnStyles:{0:{fontStyle:"bold"}, 1:{halign:"right"}},
     margin:{left:14},
@@ -310,10 +314,10 @@ $("chart-pdf-btn")?.addEventListener("click", async () => {
   if(lastChartData.length) {
     const finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY : 150;
     doc.addPage();
-    doc.setFontSize(12); doc.text("Daily Breakdown", 14, 16);
+    doc.setFontSize(12); doc.text(financeeGettext("Daily Breakdown"), 14, 16);
     doc.autoTable({
       startY:20,
-      head:[["Date","Revenue","Profit"]],
+      head:[[financeeGettext("Date"),financeeGettext("Revenue"),financeeGettext("Profit")]],
       body: lastChartData.map(r=>[r.label, fmt(r.revenue), fmt(r.profit)]),
       styles:{fontSize:8}, headStyles:{fillColor:[59,130,246]},
     });
@@ -363,7 +367,7 @@ async function loadCashLedger() {
 
   const data = await apiFetch(API.cashLedger, {}, "POST", {from_date:from, to_date:to});
   if(!data || !Array.isArray(data) || !data.length) {
-    tbody.innerHTML = `<tr><td colspan="7">${emptyState("No cash transactions in this period")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7">${emptyState(financeeGettext("No cash transactions in this period"))}</td></tr>`;
     return;
   }
   cashLedgerData = data;
@@ -376,17 +380,17 @@ async function loadCashLedger() {
   $("cash-kpi-row").innerHTML = `
     <div class="modal-kpi kpi-inflow">
       <div class="modal-kpi-icon"><i class="fa-solid fa-arrow-down"></i></div>
-      <div class="modal-kpi-label">Total Inflow</div>
+      <div class="modal-kpi-label">${financeeHtml("Total Inflow")}</div>
       <div class="modal-kpi-val td-pos">${fmt(totalDebit)}</div>
     </div>
     <div class="modal-kpi kpi-outflow">
       <div class="modal-kpi-icon"><i class="fa-solid fa-arrow-up"></i></div>
-      <div class="modal-kpi-label">Total Outflow</div>
+      <div class="modal-kpi-label">${financeeHtml("Total Outflow")}</div>
       <div class="modal-kpi-val td-neg">${fmt(totalCredit)}</div>
     </div>
     <div class="modal-kpi ${closing<0?"kpi-outflow":"kpi-balance"}">
       <div class="modal-kpi-icon"><i class="fa-solid fa-coins"></i></div>
-      <div class="modal-kpi-label">Closing Balance</div>
+      <div class="modal-kpi-label">${financeeHtml("Closing Balance")}</div>
       <div class="modal-kpi-val ${closing<0?"td-neg":"td-pos"}">${fmt(closing)}</div>
     </div>`;
 
@@ -409,12 +413,13 @@ $("cash-pdf-btn")?.addEventListener("click", () => {
   if(!cashLedgerData.length) return;
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
-  doc.setFontSize(16); doc.text("Cash Ledger", 14, 16);
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
+  doc.setFontSize(16); doc.text(financeeGettext("Cash Ledger"), 14, 16);
   doc.setFontSize(9); doc.setTextColor(100);
-  doc.text(`Period: ${$("cash-from").value} to ${$("cash-to").value}  |  Generated: ${new Date().toLocaleDateString("en-PK")}`, 14, 22);
+  doc.text(financeeFormat("Period: %(value0)s to %(value1)s  |  Generated: %(value2)s", {value0: ($("cash-from").value), value1: ($("cash-to").value), value2: (new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")))}), 14, 22);
   doc.autoTable({
     startY:26,
-    head:[["Date","Journal #","Party","Description","Debit","Credit","Balance"]],
+    head:[[financeeGettext("Date"),financeeGettext("Journal #"),financeeGettext("Party"),financeeGettext("Description"),financeeGettext("Debit"),financeeGettext("Credit"),financeeGettext("Balance")]],
     body: cashLedgerData.map(r=>[
       r.entry_date||"", r.journal_id||"—", r.party_name||"—", r.description||"",
       r.debit?fmt(r.debit):"", r.credit?fmt(r.credit):"", fmt(r.balance)
@@ -433,7 +438,7 @@ async function loadStockKpi() {
   const data = await apiFetch(API.stockKpi);
   if(!data) return;
   setEl("kpi-total-units", fmtN(data.total_units));
-  setEl("kpi-total-items", fmtN(data.total_items)+" total items");
+  setEl("kpi-total-items", fmtN(data.total_items)+financeeGettext(" total items"));
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -444,7 +449,7 @@ async function loadLowStock(threshold=5) {
   if(!tbody) return;
   tbody.innerHTML = skeletonRows(4,4);
   const data = await apiFetch(API.lowStock, {threshold});
-  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="4">${emptyState("All items sufficiently stocked ✓")}</td></tr>`; return; }
+  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="4">${emptyState(financeeGettext("All items sufficiently stocked ✓"))}</td></tr>`; return; }
   const pct = u => Math.min(100,(u/threshold)*100);
   const cls = u => u===0?"low":u<3?"low":"med";
   tbody.innerHTML = data.map(r=>`
@@ -468,7 +473,7 @@ async function loadFastMoving(days=30) {
   if(!tbody) return;
   tbody.innerHTML = skeletonRows(5,5);
   const data = await apiFetch(API.fastMoving, {days, limit:10});
-  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No sales in this period")}</td></tr>`; return; }
+  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No sales in this period"))}</td></tr>`; return; }
   tbody.innerHTML = data.map((r,i)=>`
     <tr>
       <td>${rankBadge(i+1)}</td>
@@ -494,14 +499,14 @@ async function loadStaleStock(days=30) {
   if(!tbody) return;
   tbody.innerHTML = skeletonRows(4,5);
   const data = await apiFetch(API.staleStock, {days});
-  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No stale items ✓")}</td></tr>`; return; }
+  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No stale items ✓"))}</td></tr>`; return; }
   tbody.innerHTML = data.map(r=>`
     <tr>
       <td class="td-name">${esc(r.item_name)}</td>
       <td class="td-muted">${esc(r.category)}</td>
-      <td>${r.last_sold_date||'<span style="color:var(--ink-red);font-size:.72rem;font-weight:700;">Never sold</span>'}</td>
-      <td><span class="days-badge ${(r.days_stale||999)>60?"days-overdue":(r.days_stale||999)>30?"days-medium":"days-fresh"}">${r.days_stale??'N/A'} d</span></td>
-      <td>${fmtN(r.units_in_stock)} units</td>
+      <td>${r.last_sold_date||("<span style=\"color:var(--ink-red);font-size:.72rem;font-weight:700;\">" + financeeHtml("Never sold") + "</span>")}</td>
+      <td><span class="days-badge ${(r.days_stale||999)>60?"days-overdue":(r.days_stale||999)>30?"days-medium":"days-fresh"}">${r.days_stale??financeeGettext('N/A')} ${financeeHtml("d")}</span></td>
+      <td>${fmtN(r.units_in_stock)} ${financeeHtml("units")}</td>
     </tr>`).join("");
 }
 document.addEventListener("click", async e => {
@@ -520,7 +525,7 @@ async function loadTopCustomers(p={}) {
   if(!tbody) return;
   tbody.innerHTML = skeletonRows(5,5);
   const data = await apiFetch(API.topCustomers, {limit:5,...p});
-  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No customer data")}</td></tr>`; return; }
+  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No customer data"))}</td></tr>`; return; }
   tbody.innerHTML = data.map((r,i)=>`
     <tr>
       <td>${rankBadge(i+1)}</td>
@@ -535,7 +540,7 @@ async function loadTopVendors(p={}) {
   if(!tbody) return;
   tbody.innerHTML = skeletonRows(5,5);
   const data = await apiFetch(API.topVendors, {limit:5,...p});
-  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No vendor data")}</td></tr>`; return; }
+  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No vendor data"))}</td></tr>`; return; }
   tbody.innerHTML = data.map((r,i)=>`
     <tr>
       <td>${rankBadge(i+1)}</td>
@@ -576,14 +581,14 @@ function renderAgingTable(bucket) {
   document.querySelectorAll(".aging-bucket").forEach(b=>b.classList.remove("active"));
   document.querySelector(`[data-aging="${bucket}"]`)?.classList.add("active");
   const rows = agingData[bucket==="overdue"?"overdue":bucket==="medium"?"medium_risk":"fresh"]||[];
-  if(!rows.length) { tbody.innerHTML=`<tr><td colspan="4">${emptyState("No entries in this bucket")}</td></tr>`; return; }
+  if(!rows.length) { tbody.innerHTML=`<tr><td colspan="4">${emptyState(financeeGettext("No entries in this bucket"))}</td></tr>`; return; }
   const cls = bucket==="overdue"?"days-overdue":bucket==="medium"?"days-medium":"days-fresh";
   tbody.innerHTML = rows.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name)}</td>
       <td class="td-amount">${fmt(r.balance)}</td>
       <td class="td-muted">${r.last_txn}</td>
-      <td><span class="days-badge ${cls}">${r.days_overdue} days</span></td>
+      <td><span class="days-badge ${cls}">${r.days_overdue} ${financeeHtml("days")}</span></td>
     </tr>`).join("");
 }
 document.addEventListener("click", e => {
@@ -606,7 +611,7 @@ async function loadRecentTransactions() {
 function renderTxns(list) {
   const feed = $("txn-feed");
   if(!feed) return;
-  if(!list.length) { feed.innerHTML = emptyState("No recent transactions"); return; }
+  if(!list.length) { feed.innerHTML = emptyState(financeeGettext("No recent transactions")); return; }
   const iconMap  = {Sale:"fa-arrow-trend-up",Purchase:"fa-cart-shopping",Receipt:"fa-arrow-down-to-bracket",Payment:"fa-arrow-up-from-bracket"};
   const clsMap   = {Sale:"txn-sale",Purchase:"txn-purchase",Receipt:"txn-receipt",Payment:"txn-payment"};
   const badgeMap = {Sale:"badge-sale",Purchase:"badge-purchase",Receipt:"badge-receipt",Payment:"badge-payment"};
@@ -648,7 +653,7 @@ async function loadExpenseCategories(p={}) {
   if(!cont) return;
   cont.innerHTML = `<div class="skeleton" style="height:24px;margin-bottom:8px"></div>`.repeat(3);
   const data = await apiFetch(API.expenseCategories, {limit:6,...p});
-  if(!data||!data.length) { cont.innerHTML=emptyState("No expense data"); return; }
+  if(!data||!data.length) { cont.innerHTML=emptyState(financeeGettext("No expense data")); return; }
   const max = Math.max(...data.map(d=>parseFloat(d.total)));
   cont.innerHTML = `<div class="expense-cat-list">${data.map(d=>`
     <div class="expense-cat-item">
@@ -661,7 +666,7 @@ async function loadExpenseDescriptions(p={}) {
   if(!tbody) return;
   tbody.innerHTML = skeletonRows(4,5);
   const data = await apiFetch(API.expenseDescriptions, {limit:8,...p});
-  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No data")}</td></tr>`; return; }
+  if(!data||!data.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No data"))}</td></tr>`; return; }
   tbody.innerHTML = data.map((r,i)=>`
     <tr>
       <td>${rankBadge(i+1)}</td>
@@ -694,7 +699,7 @@ async function loadPartyBalanceSummary() {
   const arr = Array.isArray(data) ? data : (data ? Object.values(data) : []);
   pbAllData = arr;
   setEl("pb-total-count", arr.length);
-  setEl("pb-total-meta", "Total parties with balance");
+  setEl("pb-total-meta", financeeGettext("Total parties with balance"));
 }
 async function openPartyBalance() {
   showModal("party-balance-modal-overlay");
@@ -707,7 +712,7 @@ async function openPartyBalance() {
 function renderPartyBalance(list) {
   const tbody = $("party-balance-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No party balances")}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No party balances"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r => {
     // Legacy endpoints return {name, balance} — balance is net (positive=debit, negative=credit)
     const name    = r.party_name || r.name || "";
@@ -720,7 +725,7 @@ function renderPartyBalance(list) {
       <td class="td-muted">${esc(ptype)}</td>
       <td class="${debit?"td-pos":""}">${debit ? fmt(debit) : "—"}</td>
       <td class="${credit?"td-neg":""}">${credit ? fmt(credit) : "—"}</td>
-      <td class="${net<0?"td-neg":"td-pos"} td-amount">${fmt(Math.abs(net))} ${net<0?"(Cr)":"(Dr)"}</td>
+      <td class="${net<0?"td-neg":"td-pos"} td-amount">${fmt(Math.abs(net))} ${net<0?financeeGettext("(Cr)"):financeeGettext("(Dr)")}</td>
     </tr>`;
   }).join("");
 }
@@ -765,7 +770,7 @@ async function openReceivable() {
 function renderReceivable(list) {
   const tbody=$("receivable-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState("No receivables")}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState(financeeGettext("No receivables"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name||r.name||"")}</td>
@@ -797,7 +802,7 @@ async function openPayable() {
 function renderPayable(list) {
   const tbody=$("payable-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState("No payables")}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState(financeeGettext("No payables"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name||r.name||"")}</td>
@@ -828,12 +833,12 @@ async function openExpenseParty() {
 function renderExpenseParty(list) {
   const tbody=$("exp-party-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState("No data")}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState(financeeGettext("No data"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r=>{
     const bal = parseFloat(r.balance??0);
     return `<tr>
       <td class="td-name">${esc(r.party_name||r.name||"")}</td>
-      <td class="${bal<0?"td-neg":"td-pos"} td-amount">${fmt(Math.abs(bal))} ${bal<0?"(Cr)":"(Dr)"}</td>
+      <td class="${bal<0?"td-neg":"td-pos"} td-amount">${fmt(Math.abs(bal))} ${bal<0?financeeGettext("(Cr)"):financeeGettext("(Dr)")}</td>
     </tr>`;
   }).join("");
 }
@@ -862,11 +867,11 @@ async function loadAndShowItems() {
 function renderItems(list) {
   const tbody=$("items-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState("No items found")}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="5">${emptyState(financeeGettext("No items found"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r=>`
     <tr>
       <td class="td-name">${esc(r.item_name||r.name||"")}</td>
-      <td class="td-muted">${esc(r.category||"N/A")}</td>
+      <td class="td-muted">${esc(r.category||financeeGettext("N/A"))}</td>
       <td class="td-muted">${esc(r.brand||"—")}</td>
       <td class="td-amount">${fmt(r.sale_price||0)}</td>
       <td>${fmtN(r.units_in_stock||r.stock||0)}</td>
@@ -911,7 +916,7 @@ async function loadPartiesSummary() {
 function renderParties(list) {
   const tbody=$("parties-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="3">${emptyState("No parties found")}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="3">${emptyState(financeeGettext("No parties found"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name||r.name||"")}</td>
@@ -984,12 +989,12 @@ function bindEvents() {
   });
 
   // PDF for modals
-  $("pb-pdf-btn")?.addEventListener("click", ()=>exportModalPdf("Party Balances","party-balance-table"));
-  $("rec-pdf-btn")?.addEventListener("click",()=>exportModalPdf("Accounts Receivable","receivable-table"));
-  $("pay-pdf-btn")?.addEventListener("click",()=>exportModalPdf("Accounts Payable","payable-table"));
-  $("items-pdf-btn")?.addEventListener("click",()=>exportModalPdf("Items List","items-table"));
-  $("parties-pdf-btn")?.addEventListener("click",()=>exportModalPdf("Parties List","parties-table"));
-  $("ep-pdf-btn")?.addEventListener("click",()=>exportModalPdf("Expense Party Balances","exp-party-table"));
+  $("pb-pdf-btn")?.addEventListener("click", ()=>exportModalPdf(financeeGettext("Party Balances"),"party-balance-table"));
+  $("rec-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Accounts Receivable"),"receivable-table"));
+  $("pay-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Accounts Payable"),"payable-table"));
+  $("items-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Items List"),"items-table"));
+  $("parties-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Parties List"),"parties-table"));
+  $("ep-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Expense Party Balances"),"exp-party-table"));
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -999,10 +1004,11 @@ function exportSectionPdf(section) {
   if (!pdfOn()) return;
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   const titles = {
-    "low-stock":"Low Stock Items","fast-moving":"Fast Moving Items","stale-stock":"Stale Stock",
-    "top-customers":"Top Customers","top-vendors":"Top Vendors","aging":"Receivables Aging",
-    "transactions":"Recent Transactions","expenses":"Top Expense Descriptions",
+    "low-stock":financeeGettext("Low Stock Items"),"fast-moving":financeeGettext("Fast Moving Items"),"stale-stock":financeeGettext("Stale Stock"),
+    "top-customers":financeeGettext("Top Customers"),"top-vendors":financeeGettext("Top Vendors"),"aging":financeeGettext("Receivables Aging"),
+    "transactions":financeeGettext("Recent Transactions"),"expenses":financeeGettext("Top Expense Descriptions"),
   };
   const tableIds = {
     "low-stock":"low-stock-table","fast-moving":"fast-moving-table","stale-stock":"stale-stock-table",
@@ -1010,9 +1016,9 @@ function exportSectionPdf(section) {
     "expenses":"expense-desc-table",
   };
   doc.setFontSize(15); doc.text(titles[section]||section, 14, 16);
-  doc.setFontSize(8); doc.setTextColor(100); doc.text("Generated: "+new Date().toLocaleDateString("en-PK"),14,22);
+  doc.setFontSize(8); doc.setTextColor(100); doc.text(financeeGettext("Generated: ")+new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")),14,22);
   if(section==="transactions") {
-    doc.autoTable({startY:26,head:[["Date","Type","Party","Amount"]],
+    doc.autoTable({startY:26,head:[[financeeGettext("Date"),financeeGettext("Type"),financeeGettext("Party"),financeeGettext("Amount")]],
       body:allTxns.map(t=>[t.txn_date,t.type,t.party_name,fmt(t.amount)]),
       styles:{fontSize:8},headStyles:{fillColor:[59,130,246]}});
   } else if(tableIds[section]) {
@@ -1026,8 +1032,9 @@ function exportModalPdf(title, tableId) {
   if (!pdfOn()) return;
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({unit:"mm",format:"a4"});
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   doc.setFontSize(15); doc.text(title, 14, 16);
-  doc.setFontSize(8); doc.setTextColor(100); doc.text("Generated: "+new Date().toLocaleDateString("en-PK"),14,22);
+  doc.setFontSize(8); doc.setTextColor(100); doc.text(financeeGettext("Generated: ")+new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")),14,22);
   doc.autoTable({html:"#"+tableId,startY:26,styles:{fontSize:8},headStyles:{fillColor:[59,130,246]}});
   doc.save(`${title.replace(/\s+/g,"_").toLowerCase()}_${new Date().toISOString().slice(0,10)}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
@@ -1072,5 +1079,5 @@ async function loadDraftCard() {
           <td>${esc(String(r.reserved_units))}</td>
           <td>${esc(String(r.days_outstanding))}</td>
         </tr>`).join("")
-    : '<tr><td colspan="5" style="text-align:center;opacity:.6;">Nothing reserved</td></tr>';
+    : ("<tr><td colspan=\"5\" style=\"text-align:center;opacity:.6;\">" + financeeHtml("Nothing reserved") + "</td></tr>");
 }

@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 import json
 
 from django.shortcuts import render, redirect
@@ -23,7 +24,7 @@ def _as_dict(row):
 def opening_stock_page(request):
     """Render the Opening Stock onboarding section."""
     if not request.user.has_perm(VIEW_PERM):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     return render(
         request,
@@ -43,19 +44,19 @@ def opening_stock_page(request):
 def create_opening_stock(request):
     """Create one opening-stock load (Debit Inventory / Credit Opening Balance)."""
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "POST required"}, status=405)
+        return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
     if not request.user.has_perm(CREATE_PERM):
-        return JsonResponse({"status": "error", "message": "You do not have permission to add opening stock."}, status=403)
+        return JsonResponse({"status": "error", "message": gettext("You do not have permission to add opening stock.")}, status=403)
 
     try:
         body = json.loads(request.body or "{}")
     except (ValueError, TypeError):
-        return JsonResponse({"status": "error", "message": "Invalid request data."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Invalid request data.")}, status=400)
 
     items = body.get("items") or []
     if not items:
         return JsonResponse(
-            {"status": "error", "message": "Add at least one item with serials."},
+            {"status": "error", "message": gettext("Add at least one item with serials.")},
             status=400,
         )
 
@@ -73,7 +74,7 @@ def create_opening_stock(request):
             data = _as_dict(cursor.fetchone())
     except (DatabaseError, TypeError, ValueError):
         return JsonResponse(
-            {"status": "error", "message": "Opening-stock data is invalid."},
+            {"status": "error", "message": gettext("Opening-stock data is invalid.")},
             status=400,
         )
 
@@ -102,16 +103,16 @@ def list_opening_stock(request):
 def opening_stock_details(request):
     """Return one opening-stock load with its items + serials."""
     if not request.user.has_perm(VIEW_PERM):
-        return JsonResponse({"error": "Access denied."}, status=403)
+        return JsonResponse({"error": gettext("Access denied.")}, status=403)
     try:
         load_id = int(request.GET.get("id"))
     except (TypeError, ValueError):
-        return JsonResponse({"error": "Invalid id."}, status=400)
+        return JsonResponse({"error": gettext("Invalid id.")}, status=400)
     with connection.cursor() as cursor:
         cursor.execute("SELECT get_opening_stock_load_details(%s);", [load_id])
         data = _as_dict(cursor.fetchone())
     if not data:
-        return JsonResponse({"error": "Opening stock entry not found."}, status=404)
+        return JsonResponse({"error": gettext("Opening stock entry not found.")}, status=404)
     return JsonResponse(data, safe=False)
 
 
@@ -119,13 +120,13 @@ def opening_stock_details(request):
 def delete_opening_stock(request):
     """Delete an opening-stock load (blocked if any unit was already sold)."""
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "POST required"}, status=405)
+        return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
     if not request.user.has_perm(DELETE_PERM):
-        return JsonResponse({"status": "error", "message": "You do not have permission to delete opening stock."}, status=403)
+        return JsonResponse({"status": "error", "message": gettext("You do not have permission to delete opening stock.")}, status=403)
     try:
         load_id = int(json.loads(request.body or "{}").get("id"))
     except (TypeError, ValueError):
-        return JsonResponse({"status": "error", "message": "Invalid id."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Invalid id.")}, status=400)
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT delete_opening_stock(%s);", [load_id])
@@ -135,8 +136,8 @@ def delete_opening_stock(request):
             {
                 "status": "error",
                 "message": (
-                    "Opening stock cannot be reversed after its quantity "
-                    "has been consumed."
+                    gettext("Opening stock cannot be reversed after its quantity "
+                    "has been consumed.")
                 ),
             },
             status=400,
@@ -152,16 +153,16 @@ def check_serials(request):
     Returns {success, results:{serial:{status:'ok'|'in_stock'|'ever_existed'}}}.
     """
     if not request.user.has_perm(VIEW_PERM):
-        return JsonResponse({"success": False, "message": "Permission denied."})
+        return JsonResponse({"success": False, "message": gettext("Permission denied.")})
     if request.method != "POST":
-        return JsonResponse({"success": False, "message": "POST required."})
+        return JsonResponse({"success": False, "message": gettext("POST required.")})
     try:
         payload = json.loads(request.body or "{}")
     except (ValueError, TypeError):
-        return JsonResponse({"success": False, "message": "Invalid JSON."})
+        return JsonResponse({"success": False, "message": gettext("Invalid JSON.")})
     serials = payload.get("serials", [])
     if not isinstance(serials, list):
-        return JsonResponse({"success": False, "message": "'serials' must be a list."})
+        return JsonResponse({"success": False, "message": gettext("'serials' must be a list.")})
     cleaned = [str(s).strip() for s in serials if str(s).strip()]
     results = {}
     if cleaned:
@@ -183,7 +184,7 @@ def check_serials(request):
 def opening_balance_status(request):
     """Return the Opening Balance Equity status (balance + needs_reclass)."""
     if not request.user.has_perm(VIEW_PERM):
-        return JsonResponse({"error": "Access denied."}, status=403)
+        return JsonResponse({"error": gettext("Access denied.")}, status=403)
     with connection.cursor() as cursor:
         cursor.execute("SELECT get_opening_balance_status_json();")
         data = _as_dict(cursor.fetchone())
@@ -194,9 +195,9 @@ def opening_balance_status(request):
 def reclassify_opening_balance(request):
     """Sweep the Opening Balance Equity into Owner's Capital (one journal entry)."""
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "POST required"}, status=405)
+        return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
     if not request.user.has_perm(RECLASS_PERM):
-        return JsonResponse({"status": "error", "message": "You do not have permission to reclassify."}, status=403)
+        return JsonResponse({"status": "error", "message": gettext("You do not have permission to reclassify.")}, status=403)
     payload = json.dumps({"created_by_id": request.user.id})
     with connection.cursor() as cursor:
         cursor.execute(

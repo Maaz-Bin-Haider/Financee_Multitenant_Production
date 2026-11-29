@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 /*
  * Draft conversion screen (Confirm Draft).
  *
@@ -54,8 +57,8 @@ async function readJSON(response) {
   return {
     success: false,
     message: response.ok
-      ? "The server sent an unexpected answer. Reload the page and try again."
-      : `The server refused the request (${response.status}). Reload the page and try again.`,
+      ? financeeGettext("The server sent an unexpected answer. Reload the page and try again.")
+      : financeeFormat("The server refused the request (%(value0)s). Reload the page and try again.", {value0: (response.status)}),
   };
 }
 
@@ -63,7 +66,7 @@ async function requestJSON(url, options) {
   try {
     return await readJSON(await fetch(url, options));
   } catch (error) {
-    return { success: false, message: "Could not reach the server. Check the connection and try again." };
+    return { success: false, message: financeeGettext("Could not reach the server. Check the connection and try again.") };
   }
 }
 
@@ -142,16 +145,16 @@ async function loadDraft(id, options = {}) {
   if (!id) { return false; }
   const result = await getJSON(
     `${CONVERT_URLS.get}?nav=current&draft_invoice_id=${encodeURIComponent(id)}`);
-  if (!result.success) { Alerts.error(result.message, { title: "Could not load" }); return false; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Could not load") }); return false; }
   if (!result.draft) {
-    Alerts.notify(`There is no draft #${id}.`, { title: "Not found" });
+    Alerts.notify(financeeFormat("There is no draft #%(value0)s.", {value0: (id)}), { title: financeeGettext("Not found") });
     return false;
   }
 
   const draft = result.draft;
   if (draft.status !== "Open" && !options.quiet) {
-    Alerts.warning(`Draft #${draft.draft_invoice_id} is ${draft.status_label || draft.status}. `
-                   + "Only an open draft can be converted.", { title: "Nothing to convert" });
+    Alerts.warning(financeeFormat("Draft #%(value0)s is %(value1)s. ", {value0: (draft.draft_invoice_id), value1: (draft.status_label || draft.status)})
+                   + financeeGettext("Only an open draft can be converted."), { title: financeeGettext("Nothing to convert") });
   }
   loadedDraft = draft;
   renderDraft(draft);
@@ -175,7 +178,7 @@ function renderDraft(draft) {
   if (!lines.length) {
     container.innerHTML = '<p class="draft-hint">'
       + '<i class="fa-solid fa-circle-check"></i> '
-      + '<span>Nothing is still reserved on this draft.</span></p>';
+      + ("<span>" + financeeHtml("Nothing is still reserved on this draft.") + "</span></p>");
     recalc();
     return;
   }
@@ -204,7 +207,7 @@ function buildLine(item, index) {
       <input type="checkbox" class="serial-tick" value="${escapeHtml(serial)}"
              data-cost="${hasCost(serial) ? escapeHtml(costs[serial]) : ""}" checked>
       <span class="convert-serial-no">${escapeHtml(serial)}</span>
-      <span class="convert-serial-cost">cost ${hasCost(serial) ? escapeHtml(money(costs[serial])) : "—"}</span>
+      <span class="convert-serial-cost">${financeeHtml("cost")} ${hasCost(serial) ? escapeHtml(money(costs[serial])) : "—"}</span>
     </label>`).join("");
 
   const expected = item.unit_price != null && item.unit_price !== "";
@@ -212,16 +215,16 @@ function buildLine(item, index) {
     <div class="convert-line-head">
       <div class="convert-line-item">
         <i class="fa-solid fa-box"></i> ${escapeHtml(item.item_name)}
-        <span class="convert-line-count"><span class="tick-count">0</span> of ${item.serials.length} selected</span>
+        <span class="convert-line-count"><span class="tick-count">0</span> ${financeeHtml("of")} ${item.serials.length} ${financeeHtml("selected")}</span>
       </div>
       <div class="convert-line-rate">
-        <label class="sale-field-label" for="rate-${index}">Agreed Rate (${escapeHtml(currencyCode())})</label>
+        <label class="sale-field-label" for="rate-${index}">${financeeHtml("Agreed Rate (")}${escapeHtml(currencyCode())})</label>
         <input type="number" id="rate-${index}" class="sale-input line-rate"
-               step="0.01" min="0" placeholder="Required"
+               step="0.01" min="0" placeholder="${financeeHtml("Required")}"
                value="${expected ? escapeHtml(item.unit_price) : ""}">
         ${expected
-          ? `<span class="convert-rate-hint">expected ${escapeHtml(money(item.unit_price))}</span>`
-          : '<span class="convert-rate-hint">no expected rate was set</span>'}
+          ? `<span class="convert-rate-hint">${financeeHtml("expected")} ${escapeHtml(money(item.unit_price))}</span>`
+          : ("<span class=\"convert-rate-hint\">" + financeeHtml("no expected rate was set") + "</span>")}
       </div>
     </div>
     <div class="convert-serials">${serials}</div>
@@ -292,7 +295,7 @@ function flagBelowCost(line, chosen, rate) {
 
   warning.hidden = false;
   warning.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> '
-    + `${losers.length} serial(s) would sell below cost at ${escapeHtml(money(rate))}: `
+    + financeeFormat("%(value0)s serial(s) would sell below cost at %(value1)s: ", {value0: (losers.length), value1: (escapeHtml(money(rate)))})
     + losers.slice(0, 6).map((tick) => escapeHtml(tick.value)).join(", ")
     + (losers.length > 6 ? "…" : "");
 }
@@ -334,12 +337,12 @@ async function convertTranche() {
   if (!loadedDraft || converting) { return; }
   const items = collectTranche();
   if (!items.length) {
-    Alerts.warning("Tick the serials you are invoicing now.", { title: "Nothing selected" });
+    Alerts.warning(financeeGettext("Tick the serials you are invoicing now."), { title: financeeGettext("Nothing selected") });
     return;
   }
   const invoiceDate = document.getElementById("invoice_date").value;
   if (!invoiceDate) {
-    Alerts.warning("Pick the date of this sale.", { title: "Sale date required" });
+    Alerts.warning(financeeGettext("Pick the date of this sale."), { title: financeeGettext("Sale date required") });
     return;
   }
 
@@ -348,13 +351,13 @@ async function convertTranche() {
   const losers = belowCostSerials();
   if (losers.length) {
     const rows = losers.slice(0, 8)
-      .map((l) => `${escapeHtml(l.serial)} — cost ${escapeHtml(money(l.cost))}, `
-                + `selling ${escapeHtml(money(l.rate))}`)
+      .map((l) => financeeFormat("%(value0)s — cost %(value1)s, ", {value0: (escapeHtml(l.serial)), value1: (escapeHtml(money(l.cost)))})
+                + financeeFormat("selling %(value0)s", {value0: (escapeHtml(money(l.rate)))}))
       .join("<br>");
     const proceed = await Alerts.confirm({
-      title: `${losers.length} serial(s) below cost`,
-      html: `${rows}${losers.length > 8 ? "<br>…" : ""}<br><br>Raise the invoice anyway?`,
-      confirmText: "Yes, invoice it",
+      title: financeeFormat("%(value0)s serial(s) below cost", {value0: (losers.length)}),
+      html: `${rows}${losers.length > 8 ? "<br>…" : ""}<br><br>${financeeHtml("Raise the invoice anyway?")}`,
+      confirmText: financeeGettext("Yes, invoice it"),
       danger: true,
     });
     if (!proceed) { return; }
@@ -365,11 +368,11 @@ async function convertTranche() {
   const amount = document.getElementById("trancheTotal").textContent;
   const go = await Alerts.confirm({
     icon: "question",
-    title: "Raise this sale invoice?",
-    html: `<b>${selected}</b> unit(s) will be invoiced and leave stock.<br>`
-        + `<b>${remaining}</b> unit(s) stay reserved for later.<br>`
-        + `Invoice amount <b>${escapeHtml(currencyCode())} ${escapeHtml(amount)}</b>.`,
-    confirmText: "Raise invoice",
+    title: financeeGettext("Raise this sale invoice?"),
+    html: `<b>${selected}</b> ${financeeHtml("unit(s) will be invoiced and leave stock.")}<br>`
+        + `<b>${remaining}</b> ${financeeHtml("unit(s) stay reserved for later.")}<br>`
+        + `${financeeHtml("Invoice amount")} <b>${escapeHtml(currencyCode())} ${escapeHtml(amount)}</b>.`,
+    confirmText: financeeGettext("Raise invoice"),
   });
   if (!go) { return; }
 
@@ -386,11 +389,11 @@ async function convertTranche() {
     converting = false;
     recalc();
   }
-  if (!result.success) { Alerts.error(result.message, { title: "Not converted" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Not converted") }); return; }
 
   invalidateDraftCache();
   await loadDraft(loadedDraft.draft_invoice_id, { quiet: true });
-  Alerts.success(result.message, { title: "Sale invoice created" });
+  Alerts.success(result.message, { title: financeeGettext("Sale invoice created") });
 }
 
 /* ── choosing a draft ─────────────────────────────────────────────────── */
@@ -403,7 +406,7 @@ let convertibleCache = null;
 async function convertibleDrafts() {
   if (convertibleCache) { return convertibleCache; }
   const result = await postJSON(CONVERT_URLS.summary, {});
-  if (!result.success) { Alerts.error(result.message, { title: "Could not load" }); return []; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Could not load") }); return []; }
   convertibleCache = (result.drafts || []).filter((row) => Number(row.reserved_units) > 0);
   return convertibleCache;
 }
@@ -416,22 +419,22 @@ function draftRowHtml(row, cls) {
   return `<div class="${cls}${aged}" data-draft="${escapeHtml(row.draft_invoice_id)}">
       <span class="draft-picker-id">#${escapeHtml(row.draft_invoice_id)}</span>
       <span class="draft-picker-customer">${escapeHtml(row.customer)}</span>
-      <span class="draft-picker-meta">${escapeHtml(row.reserved_units)} reserved</span>
-      <span class="draft-picker-meta">${escapeHtml(row.days_outstanding)}d old</span>
+      <span class="draft-picker-meta">${escapeHtml(row.reserved_units)} ${financeeHtml("reserved")}</span>
+      <span class="draft-picker-meta">${escapeHtml(row.days_outstanding)}${financeeHtml("d old")}</span>
     </div>`;
 }
 
 async function openDraftPicker() {
   const rows = await convertibleDrafts();
   if (!rows.length) {
-    Alerts.notify("No draft has anything still reserved.", { title: "Nothing to confirm" });
+    Alerts.notify(financeeGettext("No draft has anything still reserved."), { title: financeeGettext("Nothing to confirm") });
     return;
   }
   const head = `<div class="draft-picker-row draft-picker-head">
-      <span>Draft</span><span>Customer</span><span>Reserved</span><span>Age</span>
+      <span>${financeeHtml("Draft")}</span><span>${financeeHtml("Customer")}</span><span>${financeeHtml("Reserved")}</span><span>${financeeHtml("Age")}</span>
     </div>`;
   Alerts.dialog({
-    title: "Open Drafts",
+    title: financeeGettext("Open Drafts"),
     width: "40rem",
     html: `<div class="draft-picker">${head}`
         + rows.map((r) => draftRowHtml(r, "draft-picker-row")).join("")
@@ -477,7 +480,7 @@ function initDraftSearch() {
     if (exact > 0) { matches.unshift(matches.splice(exact, 1)[0]); }
 
     if (!matches.length) {
-      box.innerHTML = '<div class="draft-picker-empty">No open draft matches that.</div>';
+      box.innerHTML = ("<div class=\"draft-picker-empty\">" + financeeHtml("No open draft matches that.") + "</div>");
       box.style.display = "block";
       highlighted = -1;
       return;
@@ -529,7 +532,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (number) {
       loadDraft(number);
     } else {
-      Alerts.notify(`There is no draft #${linked.slice(0, 40)}.`, { title: "Not found" });
+      Alerts.notify(financeeFormat("There is no draft #%(value0)s.", {value0: (linked.slice(0, 40))}), { title: financeeGettext("Not found") });
     }
   }
 });

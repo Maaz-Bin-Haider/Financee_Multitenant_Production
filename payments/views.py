@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from activity.recorder import record as record_activity
 # from django.shortcuts import render,redirect
 
@@ -662,7 +663,7 @@ from attachments.utils import delete_document_attachments, save_document_attachm
 @login_required
 def make_payment(request):
     if not request.user.has_perm("auth.view_payment"):
-        messages.error(request, "You do not have permission to view payments.")
+        messages.error(request, gettext("You do not have permission to view payments."))
         return redirect("home:home")
     
     if request.method == 'POST':
@@ -690,18 +691,18 @@ def make_payment(request):
 
             # If party name is Empty
             if not party_name:
-                messages.error(request,"Please Enter a party Name!")
+                messages.error(request,gettext("Please Enter a party Name!"))
                 return render(request,"payments_templates/payment.html",data)
 
             # Validating Amount
             try:
                 amount = float(amount_str)
                 if amount <= 0:
-                    messages.error(request,"Amount must be greater than Zero.")
+                    messages.error(request,gettext("Amount must be greater than Zero."))
                     return render(request,"payments_templates/payment.html",data)
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                messages.error(request,"Invalid amount. Please enter a valid number.")
+                messages.error(request,gettext("Invalid amount. Please enter a valid number."))
                 return render(request,"payments_templates/payment.html",data)
 
             # Validate payment_date (must be in correct date format)
@@ -711,14 +712,14 @@ def make_payment(request):
 
                 # Future Date Restriction
                 if payment_date > date.today():
-                    messages.error(request, "Payment date cannot be in the future.")
+                    messages.error(request, gettext("Payment date cannot be in the future."))
                     return render(request,"payments_templates/payment.html",data)
 
                 # Making Date again Str
                 payment_date = payment_date.strftime("%Y-%m-%d")
 
             except (ValueError, TypeError):
-                messages.error(request,"Invalid date. Please enter a valid date in YYYY-MM-DD format.")
+                messages.error(request,gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format."))
                 return render(request,"payments_templates/payment.html",data)
 
             
@@ -741,81 +742,81 @@ def make_payment(request):
                         try:
                             # Condition Check for view_only_user group
                             if request.user.groups.filter(name="view_only_users").exists():
-                                messages.error(request,"You do not have permission to Make or Update payments.")
+                                messages.error(request,gettext("You do not have permission to Make or Update payments."))
                                 return redirect("payments:payment") 
                             
                             # Access check for create payment right
                             if not request.user.has_perm("auth.create_payment"):
-                                messages.error(request, "You do not have permission to Create payments.")
+                                messages.error(request, gettext("You do not have permission to Create payments."))
                                 return redirect("payments:payment")
 
                             cursor.execute("SELECT make_payment(%s)",[json_data])
                             result = cursor.fetchone()[0]
                             new_payment_id = result.get("payment_id") if isinstance(result, dict) else json.loads(result).get("payment_id")
                             save_document_attachments(request, "payment", new_payment_id)
-                            messages.success(request, f"Transaction completed: {amount} paid to {party_name}.")
+                            messages.success(request, gettext('Transaction completed: %(value0)s paid to %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'create', 'payment', new_payment_id, f'Payment #{new_payment_id}')
                             return redirect("payments:payment")
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,f"An Unexpected Error occured Please Try Again! {e}")
+                            messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
                     else:   # Means we have to update payment 
                         try:
                             # Condition Check for view_only_user group
                             if request.user.groups.filter(name="view_only_users").exists():
-                                messages.error(request,"You do not have permission to Make or Update payments.")
+                                messages.error(request,gettext("You do not have permission to Make or Update payments."))
                                 return redirect("payments:payment") 
                             
                             # Access check for update payment right
                             if not request.user.has_perm("auth.update_payment"):
-                                messages.error(request, "You do not have permission to Update payments.")
+                                messages.error(request, gettext("You do not have permission to Update payments."))
                                 return redirect("payments:payment")
 
                             cursor.execute("SELECT update_payment(%s,%s)",[payment_id,json_data])
                             save_document_attachments(request, "payment", payment_id)
-                            messages.success(request, f"Transaction Updated: {amount} paid to {party_name}.")
+                            messages.success(request, gettext('Transaction Updated: %(value0)s paid to %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'update', 'payment', payment_id, f'Payment #{payment_id}')
                             return redirect("payments:payment")
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,f"An Unexpected Error occured Please Try Again! {e}")
+                            messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
                 else:
-                    messages.error(request,f"No such Party exists with name '{party_name}'!")
+                    messages.error(request,gettext("No such Party exists with name '%(value0)s'!") % {'value0': f'{party_name}'})
                     return render(request,"payments_templates/payment.html",data)
         if action == "delete":
 
             
             if not payment_id:
-                messages.error(request,"Navigate to Payment first which you want to delete")
+                messages.error(request,gettext("Navigate to Payment first which you want to delete"))
                 return render(request,"payments_templates/payment.html")
             try:
                 payment_id = int(payment_id)
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                messages.error(request,"Navigate to Payment first which you want to delete")
+                messages.error(request,gettext("Navigate to Payment first which you want to delete"))
                 return render(request,"payments_templates/payment.html")
             
             try:
                 # Condition Check for view_only_user group
                 if request.user.groups.filter(name="view_only_users").exists():
-                    messages.error(request,"You do not have permission to Delete payments.")
+                    messages.error(request,gettext("You do not have permission to Delete payments."))
                     return redirect("payments:payment") 
                 
                 # Access check for delete payment right
                 if not request.user.has_perm("auth.delete_payment"):
-                    messages.error(request, "You do not have permission to Delete payments.")
+                    messages.error(request, gettext("You do not have permission to Delete payments."))
                     return redirect("payments:payment")
 
                 with connection.cursor() as cursor:
                     cursor.execute("SELECT delete_payment(%s)",[payment_id])
                     delete_document_attachments("payment", payment_id)
-                    messages.success(request,"Payment delete Sucessfully.")
+                    messages.success(request,gettext("Payment delete Sucessfully."))
                     record_activity(request, 'delete', 'payment', payment_id, f'Payment #{payment_id}')
                     return redirect("payments:payment")
             except Exception:
-                messages.error(request,"Unable to delete this Payment! Try Again..")
+                messages.error(request,gettext("Unable to delete this Payment! Try Again.."))
                 return render(request,"payments_templates/payment.html")
             
     return render(request,"payments_templates/payment.html")
@@ -833,18 +834,18 @@ def get_payment(request):
                     cursor.execute("SELECT get_last_payment()")
                     last_payment = cursor.fetchone()
                     if not last_payment or not last_payment[0]:
-                        return JsonResponse({"error": "No payments found."}, status=404)
+                        return JsonResponse({"error": gettext("No payments found.")}, status=404)
                     
                     try:
                         last_payment = json.loads(last_payment[0])
                         current_id = int(last_payment['payment_id']) + 1
                     except Exception:
-                        return JsonResponse({"error":"Invalid last payment data"},status=500)
+                        return JsonResponse({"error":gettext("Invalid last payment data")},status=500)
 
                 try:
                         current_id = int(current_id)
                 except (ValueError, TypeError):
-                    return JsonResponse({"error": "Invalid current_id."}, status=400)
+                    return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
                 
 
                 cursor.execute("SELECT get_previous_payment(%s)", [current_id])
@@ -853,7 +854,7 @@ def get_payment(request):
                 if not result or not result[0]:
                     
                     return JsonResponse({
-                        "error": "No previous payment found.",
+                        "error": gettext("No previous payment found."),
                         "info": "You are already at the first payment."
                     }, status=404)
                 
@@ -861,7 +862,7 @@ def get_payment(request):
                 try:
                     current_id = int(current_id)
                 except (ValueError, TypeError):
-                    return JsonResponse({"error": "Invalid current_id."}, status=400)
+                    return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
 
                 cursor.execute("SELECT get_next_payment(%s)", [current_id])
                 result = cursor.fetchone()
@@ -869,14 +870,14 @@ def get_payment(request):
                 if not result or not result[0]:
                     
                     return JsonResponse({
-                        "error": "No next payment found.",
+                        "error": gettext("No next payment found."),
                         "info": "You are already at the latest payment."
                     }, status=404)
             else: # No action is provided means we have to fetch payment with current ID
                 try:
                     current_id = int(current_id)
                 except (ValueError, TypeError):
-                    return JsonResponse({"error": "Invalid current_id."}, status=400)
+                    return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
 
                 cursor.execute("SELECT get_payment_details(%s)", [current_id])
                 result = cursor.fetchone()
@@ -884,17 +885,17 @@ def get_payment(request):
                 if not result or not result[0]:
                     
                     return JsonResponse({
-                        "error": "No payment found.",
+                        "error": gettext("No payment found."),
                         "info": "Can't Find this payment may be some Internet issue!."
                     }, status=404)
     except DatabaseError:
-         return JsonResponse({"error": "Database error."}, status=500)
+         return JsonResponse({"error": gettext("Database error.")}, status=500)
 
 
     try:
         return JsonResponse(json.loads(result[0]))
     except Exception:
-        return JsonResponse({"error": "Invalid payment data format."}, status=500)
+        return JsonResponse({"error": gettext("Invalid payment data format.")}, status=500)
 
 
 @login_required
@@ -906,7 +907,7 @@ def get_old_payments(request):
 
         if not data or not data[0]:
             return JsonResponse(
-                {"error": "No payment data found."}, 
+                {"error": gettext("No payment data found.")},
                 status=404
             )
 
@@ -914,7 +915,7 @@ def get_old_payments(request):
             data = json.loads(data[0])
         except (json.JSONDecodeError, TypeError):
             return JsonResponse(
-                {"error": "Failed to parse payment data."}, 
+                {"error": gettext("Failed to parse payment data.")},
                 status=500
             )
 
@@ -922,12 +923,12 @@ def get_old_payments(request):
 
     except DatabaseError as e:
         return JsonResponse(
-            {"error": "Database error occurred.", "details": str(e)}, 
+            {"error": gettext("Database error occurred."), "details": str(e)},
             status=500
         )
     except Exception as e:
         return JsonResponse(
-            {"error": "An unexpected error occurred.", "details": str(e)}, 
+            {"error": gettext("An unexpected error occurred."), "details": str(e)},
             status=500
         )
     
@@ -938,7 +939,7 @@ def get_payments_date_wise(request):
         to_date_str = request.GET.get("to")
 
         if not from_date_str or not to_date_str:
-            return JsonResponse({"error": "Missing date range"}, status=400)
+            return JsonResponse({"error": gettext("Missing date range")}, status=400)
         
         # Validating Dates (must be in correct date format)
         try:
@@ -948,14 +949,14 @@ def get_payments_date_wise(request):
 
             # Future Date Restriction
             if from_date > date.today() or to_date > date.today():
-                return JsonResponse({"error": "Dates can't be in Future"}, status=400)
+                return JsonResponse({"error": gettext("Dates can't be in Future")}, status=400)
 
             # Making Date again Str
             from_date = from_date.strftime("%Y-%m-%d")
             to_date = to_date.strftime("%Y-%m-%d")
 
         except (ValueError, TypeError):
-            JsonResponse({"error": "Invalid date. Please enter a valid date in YYYY-MM-DD format."}, status=400)
+            JsonResponse({"error": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")}, status=400)
         
         dates = {
             "start_date": from_date,
@@ -976,7 +977,7 @@ def get_payments_date_wise(request):
             data = json.loads(data[0])
         except (json.JSONDecodeError, TypeError):
             return JsonResponse(
-                {"error": "Failed to parse payment data."}, 
+                {"error": gettext("Failed to parse payment data.")},
                 status=500
             )
 
@@ -1000,7 +1001,7 @@ def get_party_balance(request):
     party_name = request.GET.get("name", "").strip()
  
     if not party_name:
-        return JsonResponse({"error": "Party name is required."}, status=400)
+        return JsonResponse({"error": gettext("Party name is required.")}, status=400)
  
     try:
         with connection.cursor() as cursor:
@@ -1017,6 +1018,6 @@ def get_party_balance(request):
         return JsonResponse(data)
  
     except DatabaseError as e:
-        return JsonResponse({"error": "Database error.", "details": str(e)}, status=500)
+        return JsonResponse({"error": gettext("Database error."), "details": str(e)}, status=500)
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)

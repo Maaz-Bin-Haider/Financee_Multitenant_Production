@@ -1,3 +1,5 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 /* ============================================================
    CONTRA ENTRY PAGE — JavaScript
    Two party fields (From / To), each with autocomplete + live
@@ -16,14 +18,14 @@ function setFormMode(mode) {
 
   if (mode === "edit") {
     statusMode.className = "status-mode mode-edit";
-    if (statusText) statusText.textContent = "Editing Record";
-    if (submitBtn)  submitBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Update Contra';
+    if (statusText) statusText.textContent = financeeGettext("Editing Record");
+    if (submitBtn)  submitBtn.innerHTML = ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Contra") + "");
     if (deleteBtn)  deleteBtn.style.display = "inline-flex";
     if (badgeEl)    badgeEl.style.display = "inline-flex";
   } else {
     statusMode.className = "status-mode mode-new";
-    if (statusText) statusText.textContent = "New Entry";
-    if (submitBtn)  submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Contra';
+    if (statusText) statusText.textContent = financeeGettext("New Entry");
+    if (submitBtn)  submitBtn.innerHTML = ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Contra") + "");
     if (deleteBtn)  deleteBtn.style.display = "inline-flex";
     if (badgeEl)    badgeEl.style.display = "none";
   }
@@ -31,7 +33,7 @@ function setFormMode(mode) {
 
 function updateRecordChip(id) {
   const chip = document.getElementById("recordIdChip");
-  if (chip) chip.textContent = id ? "#" + id : "New";
+  if (chip) chip.textContent = id ? "#" + id : financeeGettext("New");
 }
 
 function populateForm(data) {
@@ -70,9 +72,9 @@ function fetchPartyBalance(partyName, balanceElId) {
       const balance = parseFloat(data.balance) || 0;
       const absVal  = Math.abs(balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       let label, cssClass;
-      if (balance > 0)      { label = "Balance Receivable: " + absVal; cssClass = "party-balance-receivable"; }
-      else if (balance < 0) { label = "Balance Payable: " + absVal;    cssClass = "party-balance-payable"; }
-      else                  { label = "Balance: 0.00 (Settled)";        cssClass = "party-balance-settled"; }
+      if (balance > 0)      { label = financeeGettext("Balance Receivable: ") + absVal; cssClass = "party-balance-receivable"; }
+      else if (balance < 0) { label = financeeGettext("Balance Payable: ") + absVal;    cssClass = "party-balance-payable"; }
+      else                  { label = financeeGettext("Balance: 0.00 (Settled)");        cssClass = "party-balance-settled"; }
       el.removeClass("party-balance-receivable party-balance-payable party-balance-settled")
         .addClass(cssClass).text(label).show();
     },
@@ -110,7 +112,7 @@ function setupPartyField(inputId, suggestionsId, balanceId) {
           $box.hide();
         }
       },
-      error: function (xhr, status, error) { console.error("Autocomplete error:", status, error); }
+      error: function (xhr, status, error) { console.error(financeeGettext("Autocomplete error:"), status, error); }
     });
   });
 
@@ -179,12 +181,12 @@ function navigateContra(action) {
         //   text: action === "previous" ? "You are at the first contra entry." : "You are at the latest contra entry.",
         //   icon: "info", toast: true, position: "top-end", timer: 2000, showConfirmButton: false
         // });
-        Alerts.notify(action === "previous" ? "You are at the first contra entry." : "You are at the latest contra entry.", { title: "End of Records" });
+        Alerts.notify(action === "previous" ? financeeGettext("You are at the first contra entry.") : financeeGettext("You are at the latest contra entry."), { title: financeeGettext("End of Records") });
         return;
       }
       populateForm(data);
     })
-    .catch(err => console.error("Navigation error:", err));
+    .catch(err => console.error(financeeGettext("Navigation error:"), err));
 }
 
 
@@ -206,9 +208,9 @@ document.addEventListener("DOMContentLoaded", function () {
       //   if (result.isConfirmed) { confirmedDelete = true; form.requestSubmit(btn); }
       // });
       Alerts.confirm({
-        title: "Delete this contra entry?",
-        text: "This will reverse the transfer. This action cannot be undone.",
-        confirmText: "Yes, delete", danger: true
+        title: financeeGettext("Delete this contra entry?"),
+        text: financeeGettext("This will reverse the transfer. This action cannot be undone."),
+        confirmText: financeeGettext("Yes, delete"), danger: true
       }).then(confirmed => {
         if (confirmed) { confirmedDelete = true; form.requestSubmit(btn); }
       });
@@ -223,18 +225,18 @@ function fetchContras(url) {
     url: url, type: "GET", dataType: "json",
     beforeSend: function () {
       // Swal.fire({ title: "Loading…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      Alerts.loading("Loading…");
+      Alerts.loading(financeeGettext("Loading…"));
     },
     success: function (response) {
       if (!response || response.length === 0) {
         // Swal.fire({ title: "No Contra Entries Found", text: "No entries match this query.", icon: "info", confirmButtonColor: "#2563eb" });
-        Alerts.notify("No entries match this query.", { title: "No Contra Entries Found" });
+        Alerts.notify(financeeGettext("No entries match this query."), { title: financeeGettext("No Contra Entries Found") });
         return;
       }
 
       let html = `
         <div style="margin-bottom:10px;">
-          <input type="text" id="contraSearch" placeholder="🔍 Search by party or ref #"
+          <input type="text" id="contraSearch" placeholder="${financeeHtml("🔍 Search by party or ref #")}"
                  style="width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:8px;
                         font-size:0.875rem;outline:none;font-family:inherit;">
         </div>
@@ -256,15 +258,15 @@ function fetchContras(url) {
               <span class="payment-party">${c.from_party_name || ""} &rarr; ${c.to_party_name || ""}</span>
               <span class="payment-amount">${Number(c.amount).toLocaleString()}</span>
             </div>
-            <div class="payment-tooltip">${c.description || "No description"}</div>
+            <div class="payment-tooltip">${c.description || financeeGettext("No description")}</div>
           </div>`;
         if (index === response.length - 1) html += `</div>`;
       });
       html += `</div>`;
 
       Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
-        title: "🔁 Contra History", html: html, width: "660px",
-        showConfirmButton: true, confirmButtonText: "Close", confirmButtonColor: "#6b7280",
+        title: financeeGettext("🔁 Contra History"), html: html, width: "660px",
+        showConfirmButton: true, confirmButtonText: financeeGettext("Close"), confirmButtonColor: "#6b7280",
         didOpen: () => {
           document.getElementById("contraSearch").addEventListener("input", function () {
             const q = this.value.toLowerCase();
@@ -291,7 +293,7 @@ function fetchContras(url) {
     },
     error: function () {
       // Swal.fire({ title: "Error", text: "Could not load contra entries. Please try again.", icon: "error", confirmButtonColor: "#dc2626" });
-      Alerts.error("Could not load contra entries. Please try again.");
+      Alerts.error(financeeGettext("Could not load contra entries. Please try again."));
     }
   });
 }
@@ -301,25 +303,25 @@ $("#btnOldContras").on("click", function () { fetchContras("/contra/get-old-cont
 $("#btnContrasDateWise").on("click", function () {
   const today = new Date().toISOString().split("T")[0];
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-    title: "Filter by Date Range",
+    title: financeeGettext("Filter by Date Range"),
     html: `
       <div style="text-align:left;padding:0 8px;">
         <div style="margin-bottom:14px;">
-          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">From Date</label>
+          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">${financeeHtml("From Date")}</label>
           <input type="date" id="fromDate" class="swal2-input" style="width:100%;margin:0;" max="${today}">
         </div>
         <div>
-          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">To Date</label>
+          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">${financeeHtml("To Date")}</label>
           <input type="date" id="toDate" class="swal2-input" style="width:100%;margin:0;" value="${today}" max="${today}">
         </div>
       </div>`,
     focusConfirm: false, showCancelButton: true,
-    confirmButtonText: "Fetch Entries", confirmButtonColor: "#2563eb", cancelButtonColor: "#6b7280",
+    confirmButtonText: financeeGettext("Fetch Entries"), confirmButtonColor: "#2563eb", cancelButtonColor: "#6b7280",
     preConfirm: () => {
       const from = document.getElementById("fromDate").value;
       const to   = document.getElementById("toDate").value;
-      if (!from || !to) { Swal.showValidationMessage("⚠ Both dates are required"); return false; }
-      if (from > to)    { Swal.showValidationMessage("⚠ From date cannot be after To date"); return false; }
+      if (!from || !to) { Swal.showValidationMessage(financeeGettext("⚠ Both dates are required")); return false; }
+      if (from > to)    { Swal.showValidationMessage(financeeGettext("⚠ From date cannot be after To date")); return false; }
       return { from, to };
     }
   }).then(result => {

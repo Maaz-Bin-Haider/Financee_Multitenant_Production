@@ -1,3 +1,4 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 // ============================================================
 // Set Opening — section script
 // Loads and saves the company's opening values. For now: Opening Cash.
@@ -51,10 +52,10 @@ async function saveOpeningCash() {
   const amount = parseFloat(inp ? inp.value : "");
 
   if (isNaN(amount) || amount < 0) {
-    if (status) { status.textContent = "Enter a valid amount (\u2265 0)"; status.className = "opening-status err"; }
+    if (status) { status.textContent = financeeGettext("Enter a valid amount (\u2265 0)"); status.className = "opening-status err"; }
     return;
   }
-  if (status) { status.textContent = "Saving\u2026"; status.className = "opening-status"; }
+  if (status) { status.textContent = financeeGettext("Saving\u2026"); status.className = "opening-status"; }
 
   try {
     const r = await fetch(SET_OPENING_API.openingCashSet, {
@@ -71,20 +72,20 @@ async function saveOpeningCash() {
       const newAmount = parseFloat(d.opening_cash?.amount) || 0;
       const cur = document.getElementById("opening-cash-current");
       if (cur) cur.textContent = fmtMoney(newAmount);
-      if (status) { status.textContent = "Saved \u2713"; status.className = "opening-status ok"; }
+      if (status) { status.textContent = financeeGettext("Saved \u2713"); status.className = "opening-status ok"; }
       if (window.Alerts) {
         // Swal.fire({ icon: "success", title: "Opening cash saved",
         //             text: "Saved as " + fmtMoney(newAmount), timer: 1600, showConfirmButton: false });
-        Alerts.success("Saved as " + fmtMoney(newAmount), { title: "Opening cash saved" });
+        Alerts.success(financeeGettext("Saved as ") + fmtMoney(newAmount), { title: financeeGettext("Opening cash saved") });
       }
     } else {
-      const msg = d.message || "Could not save opening cash.";
+      const msg = d.message || financeeGettext("Could not save opening cash.");
       if (status) { status.textContent = msg; status.className = "opening-status err"; }
       // if (window.Swal) Swal.fire({ icon: "error", title: "Error", text: msg });
       if (window.Alerts) Alerts.error(msg);
     }
   } catch (e) {
-    if (status) { status.textContent = "Network error"; status.className = "opening-status err"; }
+    if (status) { status.textContent = financeeGettext("Network error"); status.className = "opening-status err"; }
   }
 }
 

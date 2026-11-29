@@ -3,9 +3,9 @@
 
 
 
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Update / Add Party{% endblock title %}
+{% block title %}{% translate "Update / Add Party" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,41 +21,41 @@
   <div class="party-page-header">
     <div class="page-eyebrow">
       <span class="dot"></span>
-      Party Management
+      {% translate "Party Management" %}
     </div>
-    <h1>{% if party %}Edit <span>Party</span>{% else %}Update <span>Party</span>{% endif %}</h1>
-    <p>Search for an existing party or add a new one below</p>
+    <h1>{% if party %}{% translate "Edit" %} <span>{% translate "Party" %}</span>{% else %}{% translate "Update" %} <span>{% translate "Party" %}</span>{% endif %}</h1>
+    <p>{% translate "Search for an existing party or add a new one below" %}</p>
   </div>
 
   <!-- ── Not Found Banner ── -->
   {% if not_found %}
   <div class="not-found-banner" style="max-width:680px;margin:0 auto 20px;">
-    No party found matching your search. Try a different name.
+    {% translate "No party found matching your search. Try a different name." %}
   </div>
   {% endif %}
 
   <!-- ── Search Section ── -->
   <div class="search-section">
-    <h2>Search Party</h2>
+    <h2>{% translate "Search Party" %}</h2>
     <form method="get" autocomplete="off">
       {% csrf_token %}
       <div class="search-row">
         <div class="form-group autocomplete-container" style="position:relative;">
           <label for="search_name">
-            <span class="lbl-icon">◈</span> Party Name
+            <span class="lbl-icon">◈</span> {% translate "Party Name" %}
           </label>
           <input
             type="text"
             id="search_name"
             name="search_name"
-            placeholder="Start typing a party name…"
+            placeholder="{% translate "Start typing a party name…" %}"
             autocomplete="off"
             data-autocomplete-url="{% url 'parties:autocomplete_party' %}"
           >
           <div id="suggestions"></div>
         </div>
         <button type="submit" class="btn-search">
-          <span>⌕</span> Search
+          <span>⌕</span> {% translate "Search" %}
         </button>
       </div>
     </form>
@@ -67,12 +67,12 @@
     {% if party %}
     <div class="edit-mode-badge">
       <span class="dot-green"></span>
-      Editing: {{ party.party_name }}
+      {% translate "Editing:" %} {{ party.party_name }}
     </div>
     {% if party.created_by_username %}
     <p style="font-size:0.82rem;color:var(--text-tertiary);margin:0 0 12px;display:flex;align-items:center;gap:6px;">
       <i class="fa-solid fa-user-pen" style="color:var(--text-tertiary);"></i>
-      Added by: <strong>{{ party.created_by_username }}</strong>
+      {% translate "Added by:" %} <strong>{{ party.created_by_username }}</strong>
     </p>
     {% endif %}
     {% endif %}
@@ -87,19 +87,19 @@
       <div class="form-grid">
 
         <!-- Section -->
-        <div class="section-label">Party Identity</div>
+        <div class="section-label">{% translate "Party Identity" %}</div>
 
         <!-- Party Name -->
         <div class="form-group full-width">
           <label for="party_name">
-            <span class="lbl-icon">◈</span> Party Name
+            <span class="lbl-icon">◈</span> {% translate "Party Name" %}
           </label>
           <input
             type="text"
             id="party_name"
             name="party_name"
             value="{{ party.party_name|default:'' }}"
-            placeholder="e.g. AHMED TRADERS"
+            placeholder="{% translate "e.g. AHMED TRADERS" %}"
             required
           >
         </div>
@@ -107,12 +107,12 @@
         <!-- Party Type -->
         <div class="form-group">
           <label for="party_type">
-            <span class="lbl-icon">◈</span> Party Type
+            <span class="lbl-icon">◈</span> {% translate "Party Type" %}
           </label>
           <div class="select-wrapper">
             <select id="party_type" name="party_type">
-              <option value="Both" {% if party.party_type == "Both" %}selected{% endif %}>Both</option>
-              <option value="Expense" {% if party.party_type == "Expense" %}selected{% endif %}>Expense</option>
+              <option value="Both" {% if party.party_type == "Both" %}selected{% endif %}>{% translate "Both" %}</option>
+              <option value="Expense" {% if party.party_type == "Expense" %}selected{% endif %}>{% translate "Expense" %}</option>
             </select>
           </div>
         </div>
@@ -120,38 +120,38 @@
         <!-- Contact Info -->
         <div class="form-group">
           <label for="contact_info">
-            <span class="lbl-icon">◈</span> Contact Info
+            <span class="lbl-icon">◈</span> {% translate "Contact Info" %}
           </label>
           <input
             type="text"
             id="contact_info"
             name="contact_info"
             value="{{ party.contact_info|default:'' }}"
-            placeholder="e.g. 0300-1234567"
+            placeholder="{% translate "e.g. 0300-1234567" %}"
           >
         </div>
 
         <!-- Address -->
         <div class="form-group full-width">
           <label for="address">
-            <span class="lbl-icon">◈</span> Address
+            <span class="lbl-icon">◈</span> {% translate "Address" %}
           </label>
           <textarea
             id="address"
             name="address"
             rows="3"
-            placeholder="Street, City, Country…"
+            placeholder="{% translate "Street, City, Country…" %}"
           >{{ party.address|default:'' }}</textarea>
         </div>
 
         <!-- Divider -->
         <div class="form-divider"></div>
-        <div class="section-label">Opening Balance</div>
+        <div class="section-label">{% translate "Opening Balance" %}</div>
 
         <!-- Opening Balance + Balance Type inline -->
         <div class="form-group full-width">
           <label for="opening_balance">
-            <span class="lbl-icon">◈</span> Amount &amp; Type
+            <span class="lbl-icon">◈</span> {% translate "Amount" %} &amp; {% translate "Type" %}
           </label>
           <div class="balance-row">
             <input
@@ -164,8 +164,8 @@
             >
             <div class="select-wrapper">
               <select id="balance_type" name="balance_type">
-                <option value="Debit"  {% if party.balance_type == "Debit"  %}selected{% endif %}>Debit</option>
-                <option value="Credit" {% if party.balance_type == "Credit" %}selected{% endif %}>Credit</option>
+                <option value="Debit"  {% if party.balance_type == "Debit"  %}selected{% endif %}>{% translate "Debit" %}</option>
+                <option value="Credit" {% if party.balance_type == "Credit" %}selected{% endif %}>{% translate "Credit" %}</option>
               </select>
             </div>
           </div>
@@ -174,7 +174,7 @@
         <!-- Submit -->
         <button type="submit" class="btn-submit">
           <span class="btn-icon">{% if party %}✎{% else %}✦{% endif %}</span>
-          <span class="btn-text">{% if party %}Update Party{% else %}Save Party{% endif %}</span>
+          <span class="btn-text">{% if party %}{% translate "Update Party" %}{% else %}{% translate "Save Party" %}{% endif %}</span>
         </button>
 
       </div><!-- /.form-grid -->

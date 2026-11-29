@@ -1,3 +1,4 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 /* ============================================================================
  * alerts.js — Financee unified alert layer (wraps SweetAlert2 v11)
  * ----------------------------------------------------------------------------
@@ -66,7 +67,7 @@
         toast: true,
         position: "top-end",
         icon: "success",
-        title: "Success",
+        title: financeeGettext("Success"),
         timer: 2500,
         timerProgressBar: true,
         showConfirmButton: false,
@@ -83,7 +84,7 @@
         toast: true,
         position: "top-end",
         icon: "error",
-        title: "Error",
+        title: financeeGettext("Error"),
         showConfirmButton: false,
         showCloseButton: true,
         showClass: { popup: "alerts-anim-shake" },
@@ -97,7 +98,7 @@
         toast: true,
         position: "top-end",
         icon: "info",
-        title: "Notice",
+        title: financeeGettext("Notice"),
         timer: 3000,
         timerProgressBar: true,
         showConfirmButton: false,
@@ -114,7 +115,7 @@
         toast: true,
         position: "bottom",
         icon: "warning",
-        title: "Warning",
+        title: financeeGettext("Warning"),
         timer: 4000,
         timerProgressBar: true,
         showConfirmButton: false,
@@ -131,15 +132,15 @@
       var danger = !!opts.danger;
       return Swal.fire({
         icon: opts.icon || "warning",
-        title: opts.title || "Are you sure?",
+        title: opts.title || financeeGettext("Are you sure?"),
         text: opts.text,
         html: opts.html,
         position: "center",
         showCancelButton: true,
         reverseButtons: true,
         focusCancel: danger,
-        confirmButtonText: opts.confirmText || "Confirm",
-        cancelButtonText: opts.cancelText || "Cancel",
+        confirmButtonText: opts.confirmText || financeeGettext("Confirm"),
+        cancelButtonText: opts.cancelText || financeeGettext("Cancel"),
         confirmButtonColor: danger ? PALETTE.error : PALETTE.primary,
         cancelButtonColor: PALETTE.neutral,
         showClass: { popup: "alerts-anim-zoom-in" },
@@ -151,7 +152,7 @@
     /* ---- centered: blocking loading spinner ------------------------------ */
     loading: function (message) {
       return Swal.fire({
-        title: message || "Please wait…",
+        title: message || financeeGettext("Please wait…"),
         position: "center",
         allowOutsideClick: false,
         allowEscapeKey: false,
@@ -167,7 +168,7 @@
     dialog: function (opts) {
       return Swal.fire(build({
         position: "center",
-        confirmButtonText: "Close",
+        confirmButtonText: financeeGettext("Close"),
         confirmButtonColor: PALETTE.neutral,
         showClass: { popup: "alerts-anim-zoom-in" },
         hideClass: { popup: "alerts-anim-zoom-out" },

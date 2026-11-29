@@ -1,4 +1,5 @@
 """Request-scoped, read-only Spotlight API. Membership alone selects the schema."""
+from django.utils.translation import gettext
 import json
 import re
 from functools import wraps
@@ -30,12 +31,12 @@ def guarded(view):
     @require_GET
     def wrapped(request, *args, **kwargs):
         if not request.user.is_authenticated:
-            return JsonResponse({'message': 'Sign in again to search.'}, status=401)
+            return JsonResponse({'message': gettext('Sign in again to search.')}, status=401)
         if not enabled(request):
-            return JsonResponse({'message': 'Search is unavailable for this company.'}, status=403)
+            return JsonResponse({'message': gettext('Search is unavailable for this company.')}, status=403)
         offered = request.headers.get('X-Spotlight-Scope')
         if offered and not constant_time_compare(offered, scope(request)):
-            return JsonResponse({'message': 'Your session changed. Reload this page.'}, status=409)
+            return JsonResponse({'message': gettext('Your session changed. Reload this page.')}, status=409)
         limited = rate_limit_response(request, 'spotlight', limit=180, window=60)
         if limited is not None:
             return limited
@@ -46,7 +47,7 @@ def guarded(view):
                     cursor.execute("SET LOCAL statement_timeout = '1500ms'")
                 response = view(request, *args, **kwargs)
         except DatabaseError:
-            response = JsonResponse({'message': 'Search took too long. Try a more specific query.'}, status=503)
+            response = JsonResponse({'message': gettext('Search took too long. Try a more specific query.')}, status=503)
         except ValueError as exc:
             response = JsonResponse({'message': str(exc)}, status=400)
         response['Cache-Control'] = 'private, no-store'
@@ -63,7 +64,7 @@ def link(target, params=None):
 
 
 def page_row(key, target):
-    return dict(kind='page', id=key, name=target.label, meta='Pages & reports', href=link(target))
+    return dict(kind='page', id=key, name=target.label, meta=gettext('Pages & reports'), href=link(target))
 
 
 def allowed_kind(request, kind):
@@ -80,17 +81,17 @@ def serial_row(request, row):
     detail = details[0]
     access = policy.serial_access(request)
     row['meta'] = ' · '.join(str(detail[key] or '') for key in ('item_name', 'brand') if detail[key])
-    row['state'] = 'In stock' if detail['in_stock'] else 'Out of stock'
+    row['state'] = gettext('In stock') if detail['in_stock'] else gettext('Out of stock')
     if access['bought']:
         row['bought'] = {key: detail[key] for key in ('vendor_name', 'purchase_price', 'purchase_date', 'purchase_invoice_id')}
     if not detail['in_stock'] and detail['current_status'] == 'Sold':
-        row['state'] = 'Sold'
+        row['state'] = gettext('Sold')
     elif not detail['in_stock'] and queries.fetch('SELECT EXISTS(SELECT 1 FROM purchasereturnitems WHERE serial_number=%s) AS returned', [row['name']])[0]['returned']:
-        row['state'] = 'Returned to vendor'
+        row['state'] = gettext('Returned to vendor')
     if access['sold'] and not detail['in_stock'] and detail['current_status'] == 'Sold':
         row['sold'] = {key: detail[key] for key in ('customer_name', 'sold_price', 'sale_date', 'sales_invoice_id')}
     if access['reserved'] and detail['is_reserved']:
-        row['state'] = 'Reserved'
+        row['state'] = gettext('Reserved')
         row['reserved'] = {key: detail[key] for key in ('reserved_for', 'reserved_draft_id')}
     row['href'] = ''
     if policy.PAGES['serial'].allowed(request):
@@ -175,7 +176,7 @@ def action_record(request, action, ident):
     if count != 1 or any(char in record[name] for char in ('%', '_', '\\')):
         return None
     return dict(kind='action', id=action + ':' + str(ident), action=action, record=record,
-                name=target.label + ' · ' + record[name], meta='Quick actions',
+                name=target.label + ' · ' + record[name], meta=gettext('Quick actions'),
                 href=link(target, {kind: ident, 'sp_action': action}))
 
 
@@ -184,16 +185,16 @@ def search(request):
     text = ' '.join(request.GET.get('q', '')[:150].split())
     offset_raw = request.GET.get('offset', '0')
     if not offset_raw.isascii() or not offset_raw.isdigit() or int(offset_raw) > 600:
-        raise ValueError('Invalid result offset.')
+        raise ValueError(gettext('Invalid result offset.'))
     offset = int(offset_raw)
     selected = request.GET.get('kind', '')
     if selected and selected not in (*policy.MASTERS, *policy.DOCUMENTS, 'serial'):
-        raise ValueError('Unknown result group.')
+        raise ValueError(gettext('Unknown result group.'))
     groups = []
     pages = [page_row(key, target) for key, target in policy.PAGES.items() if target.allowed(request)
              and all(token in (target.label + ' ' + target.words).lower() for token in text.lower().split())]
     if not selected:
-        groups.append(dict(key='pages', title='Pages & reports', results=pages[:12], next=None))
+        groups.append(dict(key='pages', title=gettext('Pages & reports'), results=pages[:12], next=None))
     if len(text) >= 2 or re.fullmatch(r'[1-9]', text):
         # A typed kind + number ("sale 12", "purchase return 3") disambiguates.
         aliases = {'sale': 'sale', 'sales': 'sale', 'purchase': 'purchase', 'payment': 'payment',
@@ -212,7 +213,7 @@ def search(request):
             if shown:
                 add_facts(request, kind, shown)
                 groups.append(dict(key=kind, title=policy.MASTERS[kind].label if kind in policy.MASTERS else
-                                   'Serials' if kind == 'serial' else policy.DOCUMENTS[kind].label + 's',
+                                   gettext('Serials') if kind == 'serial' else policy.DOCUMENTS[kind].label,
                                    results=shown, next=offset + queries.LIMIT if len(rows) > queries.LIMIT and offset + queries.LIMIT <= 600 else None))
         if not selected:
             actions = []
@@ -227,7 +228,7 @@ def search(request):
                                 value.pop('record')
                                 actions.append(value)
             if actions:
-                groups.append(dict(key='actions', title='Quick actions', results=actions[:8], next=None))
+                groups.append(dict(key='actions', title=gettext('Quick actions'), results=actions[:8], next=None))
     elif not text and not selected:
         recents = []
         for token in request.GET.get('recent', '')[:1200].split(',')[:10]:
@@ -245,7 +246,7 @@ def search(request):
             if value:
                 recents.append(value)
         if recents:
-            groups.insert(0, dict(key='recent', title='Recently opened', results=recents, next=None))
+            groups.insert(0, dict(key='recent', title=gettext('Recently opened'), results=recents, next=None))
     return JsonResponse(dict(scope=scope(request), groups=groups))
 
 
@@ -255,19 +256,19 @@ def resolve(request):
     if kind == 'page':
         target = policy.PAGES.get(raw)
         if not target or not target.allowed(request):
-            return JsonResponse({'message': 'This page is unavailable.'}, status=403)
+            return JsonResponse({'message': gettext('This page is unavailable.')}, status=403)
         return JsonResponse(page_row(raw, target))
     if kind == 'action':
         value = action_record(request, request.GET.get('action', ''), queries.record_id(raw))
         if not value:
-            return JsonResponse({'message': 'This action is unavailable.'}, status=403)
+            return JsonResponse({'message': gettext('This action is unavailable.')}, status=403)
         return JsonResponse(value)
     if not allowed_kind(request, kind):
-        return JsonResponse({'message': 'This record is unavailable.'}, status=403)
+        return JsonResponse({'message': gettext('This record is unavailable.')}, status=403)
     ident = queries.record_id(raw)
     summary = record_summary(request, kind, ident)
     if not summary:
-        return JsonResponse({'message': 'This record is no longer available.'}, status=404)
+        return JsonResponse({'message': gettext('This record is no longer available.')}, status=404)
     if kind in policy.MASTERS:
         summary['record'] = queries.master(kind, ident)
     return JsonResponse(summary)

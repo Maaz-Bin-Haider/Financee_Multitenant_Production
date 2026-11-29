@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 import json
 from django.shortcuts import render, redirect
 from django.db import connection
@@ -12,7 +13,7 @@ PERM = "auth.can_manage_owner_equity"
 def owner_equity_page(request):
     """Render the Owner Equity page (same shell/UI as the other sections)."""
     if not request.user.has_perm(PERM):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     return render(request, "owner_equity_templates/owner_equity_template.html")
 
@@ -49,10 +50,10 @@ def get_equity_accounts(request):
 def add_owner_equity(request):
     """Record an owner withdrawal or capital injection (posts a no-party journal entry)."""
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "POST required"}, status=405)
+        return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
     if not request.user.has_perm(PERM):
         return JsonResponse(
-            {"status": "error", "message": "You do not have permission to manage owner equity."},
+            {"status": "error", "message": gettext("You do not have permission to manage owner equity.")},
             status=403,
         )
 
@@ -63,14 +64,14 @@ def add_owner_equity(request):
 
     direction = (body.get("direction") or "").strip().lower()
     if direction not in ("withdrawal", "injection"):
-        return JsonResponse({"status": "error", "message": "direction must be withdrawal or injection."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("direction must be withdrawal or injection.")}, status=400)
 
     try:
         amount = float(body.get("amount"))
     except (TypeError, ValueError):
-        return JsonResponse({"status": "error", "message": "A valid 'amount' is required."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("A valid 'amount' is required.")}, status=400)
     if amount <= 0:
-        return JsonResponse({"status": "error", "message": "Amount must be greater than 0."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Amount must be greater than 0.")}, status=400)
 
     payload = json.dumps({
         "direction": direction,
@@ -98,15 +99,15 @@ def add_owner_equity(request):
 def delete_owner_equity(request):
     """Delete a transaction and its journal entry."""
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "POST required"}, status=405)
+        return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
     if not request.user.has_perm(PERM):
-        return JsonResponse({"status": "error", "message": "Permission denied."}, status=403)
+        return JsonResponse({"status": "error", "message": gettext("Permission denied.")}, status=403)
 
     try:
         body = json.loads(request.body or "{}")
         txn_id = int(body.get("txn_id"))
     except (ValueError, TypeError):
-        return JsonResponse({"status": "error", "message": "A valid 'txn_id' is required."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("A valid 'txn_id' is required.")}, status=400)
 
     with connection.cursor() as cursor:
         cursor.execute("SELECT delete_owner_equity_txn(%s);", [txn_id])

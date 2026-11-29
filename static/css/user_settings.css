@@ -1,0 +1,39 @@
+.settings-page { max-width: 850px; min-width: 0; margin: 0 auto; color: var(--text-primary); }
+.settings-header { margin-block: .5rem 2rem; }
+.settings-eyebrow { color: var(--ink-blue); font-size: .72rem; font-weight: 700; letter-spacing: .14em; }
+.settings-header h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.04em; margin-block: .5rem; }
+.settings-header p, .settings-section-heading p { color: var(--text-secondary); margin: 0; line-height: 1.65; }
+.settings-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-block-end: 1.25rem; box-shadow: var(--shadow-sm); }
+.settings-section-heading { display: flex; align-items: flex-start; gap: 1rem; margin-block-end: 1.5rem; }
+.settings-section-heading h2 { font-size: 1.1rem; margin-block: 0 .3rem; font-weight: 700; }
+.settings-icon { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; background: var(--tint-blue); color: var(--ink-blue); border-radius: var(--radius-md); font-size: 1.15rem; }
+.theme-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.theme-choice { display: flex; flex-direction: column; position: relative; padding: .9rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; gap: .45rem; }
+.theme-choice:has(input:checked) { border-color: var(--brand-primary); background: var(--tint-blue); }
+.theme-choice:focus-within { outline: 3px solid var(--input-focus-ring); outline-offset: 3px; }
+.theme-choice input { position: absolute; inset-block-start: 1.15rem; inset-inline-end: 1.15rem; accent-color: var(--brand-primary); width: 18px; height: 18px; }
+.theme-choice-title { font-weight: 600; margin-block-start: .35rem; }
+.theme-choice-title i { margin-inline-end: .35rem; }
+.theme-choice-description { font-size: .85rem; color: var(--text-secondary); }
+.theme-preview { display: grid; grid-template-columns: 28% 1fr; grid-template-rows: 17px 1fr; gap: 8px; height: 105px; border-radius: 5px; padding: 12px; padding-inline-end: 35px; }
+.theme-preview span:first-child { grid-row: 1 / 3; border-radius: 3px; }
+.theme-preview span:not(:first-child) { border-radius: 3px; }
+.theme-preview-dark { background: #0a0f1e; }
+.theme-preview-dark span:first-child { background: #243149; }
+.theme-preview-dark span:not(:first-child) { background: #172238; }
+.theme-preview-light { background: #edf2f7; }
+.theme-preview-light span:first-child { background: #cbd5e1; }
+.theme-preview-light span:not(:first-child) { background: #fff; }
+.settings-status { color: var(--ink-green); min-height: 1.4em; margin-block: .75rem 0; font-size: .85rem; }
+.language-form > label { display: block; font-weight: 600; font-size: .9rem; margin-block-end: .55rem; }
+.language-controls { display: flex; gap: .75rem; }
+.language-controls select { flex: 1; min-width: 0; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--input-text); border-radius: var(--radius-sm); padding: .8rem; font: inherit; }
+.language-controls select:focus-visible, .settings-save:focus-visible { outline: 3px solid var(--input-focus-ring); outline-offset: 2px; }
+.settings-save { display: inline-flex; justify-content: center; align-items: center; gap: .75rem; background: var(--brand-primary); color: #fff; border: 0; border-radius: var(--radius-sm); padding: .8rem 1.1rem; font: inherit; font-weight: 600; cursor: pointer; }
+.settings-save:hover { background: var(--brand-primary-hover); }
+html[dir="rtl"] .settings-save i { transform: rotate(180deg); }
+.settings-help, .settings-footnote { color: var(--text-secondary); font-size: .85rem; line-height: 1.7; margin-block: .8rem 0; }
+.settings-error { color: var(--ink-red); margin-block: .75rem 0; }
+.settings-footnote { text-align: center; margin-block-start: 1.5rem; }
+.settings-footnote i { margin-inline-end: .35rem; }
+@media (max-width: 540px) { .settings-card { padding: 1.1rem; } .language-controls { flex-direction: column; } .theme-options { gap: .65rem; } .theme-choice { padding: .6rem; } .theme-choice-description { font-size: .78rem; } }

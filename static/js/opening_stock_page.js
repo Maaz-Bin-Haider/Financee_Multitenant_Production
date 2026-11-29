@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 /* ============================================================
    Opening Stock — onboarding / data migration page
    Item-row UX mirrors the Purchase section: per-serial comments,
@@ -152,9 +155,9 @@
     tagEl.className = "serial-status-tag";
     switch (status) {
       case "ok": snInput.classList.add("dup-ok"); break;
-      case "dup": snInput.classList.add("dup-self"); tagEl.textContent = "Duplicate"; tagEl.classList.add("tag-dup"); break;
-      case "in_stock": snInput.classList.add("dup-stock"); tagEl.textContent = "In Stock!"; tagEl.classList.add("tag-stock"); break;
-      case "ever_existed": snInput.classList.add("dup-existed"); tagEl.textContent = "Prev. System"; tagEl.classList.add("tag-existed"); break;
+      case "dup": snInput.classList.add("dup-self"); tagEl.textContent = financeeGettext("Duplicate"); tagEl.classList.add("tag-dup"); break;
+      case "in_stock": snInput.classList.add("dup-stock"); tagEl.textContent = financeeGettext("In Stock!"); tagEl.classList.add("tag-stock"); break;
+      case "ever_existed": snInput.classList.add("dup-existed"); tagEl.textContent = financeeGettext("Prev. System"); tagEl.classList.add("tag-existed"); break;
       default: break;
     }
   }
@@ -196,10 +199,10 @@
     pair.className = "serial-pair";
 
     const snInput = document.createElement("input");
-    snInput.type = "text"; snInput.className = "sn"; snInput.placeholder = "Serial number…"; snInput.value = _norm(serialValue);
+    snInput.type = "text"; snInput.className = "sn"; snInput.placeholder = financeeGettext("Serial number…"); snInput.value = _norm(serialValue);
 
     const cmtInput = document.createElement("input");
-    cmtInput.type = "text"; cmtInput.className = "cmt"; cmtInput.placeholder = "Comment"; cmtInput.maxLength = 500;
+    cmtInput.type = "text"; cmtInput.className = "cmt"; cmtInput.placeholder = financeeGettext("Comment"); cmtInput.maxLength = 500;
     cmtInput.value = commentValue || "All Ok";
 
     const tagEl = document.createElement("span");
@@ -234,21 +237,21 @@
     const itemName = _norm(row.querySelector(".item_name") && row.querySelector(".item_name").value);
     if (!itemName) {
       // Swal.fire({ icon: "warning", title: "Select Item First", text: "Please choose an item before pasting bulk serials." });
-      Alerts.warning("Please choose an item before pasting bulk serials.", { title: "Select Item First" });
+      Alerts.warning(financeeGettext("Please choose an item before pasting bulk serials."), { title: financeeGettext("Select Item First") });
       return;
     }
     Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-      title: "📋 Bulk Paste — " + esc(itemName),
+      title: financeeGettext("📋 Bulk Paste — ") + esc(itemName),
       html: `<div style="text-align:left;font-size:13px;color:var(--text-primary);margin-bottom:10px;line-height:1.5;">
-               Paste serial numbers (newline, tab, comma, or semicolon separated).<br>
-               Each serial gets a default comment <b>"All Ok"</b>. Duplicates &amp; stock conflicts are highlighted automatically.
+               ${financeeHtml("Paste serial numbers (newline, tab, comma, or semicolon separated).")}<br>
+               ${financeeHtml("Each serial gets a default comment")} <b>${financeeHtml("\"All Ok\"")}</b>${financeeHtml(". Duplicates")} &amp; ${financeeHtml("stock conflicts are highlighted automatically.")}
              </div>
-             <textarea id="bulkTA" style="width:100%;min-height:190px;padding:12px;font-family:'DM Mono',monospace;font-size:13px;border:1.5px solid #e5e7eb;border-radius:10px;resize:vertical;background:#f9fafb;color:#111827;" placeholder="SN001&#10;SN002&#10;SN003">${esc(prefill)}</textarea>`,
-      showCancelButton: true, confirmButtonText: "Add Serials", cancelButtonText: "Cancel", confirmButtonColor: "#2563eb",
+             <textarea id="bulkTA" style="width:100%;min-height:190px;padding:12px;font-family:'DM Mono',monospace;font-size:13px;border:1.5px solid #e5e7eb;border-radius:10px;resize:vertical;background:#f9fafb;color:#111827;" placeholder="${financeeHtml("SN001 SN002 SN003")}">${esc(prefill)}</textarea>`,
+      showCancelButton: true, confirmButtonText: financeeGettext("Add Serials"), cancelButtonText: financeeGettext("Cancel"), confirmButtonColor: "#2563eb",
       focusConfirm: false, width: "540px",
       preConfirm: () => {
         const ta = document.getElementById("bulkTA");
-        if (!ta || !ta.value.trim()) { Swal.showValidationMessage("⚠️ Paste at least one serial number."); return false; }
+        if (!ta || !ta.value.trim()) { Swal.showValidationMessage(financeeGettext("⚠️ Paste at least one serial number.")); return false; }
         return ta.value;
       },
       didOpen: () => { const ta = document.getElementById("bulkTA"); if (ta) ta.focus(); },
@@ -265,11 +268,11 @@
       calculateTotal();
       const totalDups = intraDups + crossDups;
       Alerts.dialog({  /* was Swal.fire — centered rich-content result summary */
-        icon: accepted.length ? "success" : "warning", title: "Bulk Serial Result",
+        icon: accepted.length ? "success" : "warning", title: financeeGettext("Bulk Serial Result"),
         html: `<div style="text-align:left;line-height:1.8;font-size:14px;">
-                 <div>📥 Total pasted: <b>${tokens.length}</b></div>
-                 <div>✅ Added: <b style="color:var(--ink-green);">${accepted.length}</b></div>
-                 <div>⚠️ Duplicates skipped: <b style="color:var(--ink-amber);">${totalDups}</b></div>
+                 <div>${financeeHtml("📥 Total pasted:")} <b>${tokens.length}</b></div>
+                 <div>${financeeHtml("✅ Added:")} <b style="color:var(--ink-green);">${accepted.length}</b></div>
+                 <div>${financeeHtml("⚠️ Duplicates skipped:")} <b style="color:var(--ink-amber);">${totalDups}</b></div>
                </div>`,
       });
     });
@@ -282,17 +285,17 @@
     row.className = "item-row purchase-row";
     row.innerHTML = `
       <div class="item_name_field autocomplete-container">
-        <input type="text" class="item_name item_search_name sale-input" placeholder="Search item name…" autocomplete="off" style="font-size:0.87rem;">
+        <input type="text" class="item_name item_search_name sale-input" placeholder="${financeeHtml("Search item name…")}" autocomplete="off" style="font-size:0.87rem;">
         <div class="items_suggestions"></div>
       </div>
       <input type="number" class="unit_price" step="0.01" min="0" placeholder="0.00">
       <input type="number" class="qty-box" readonly value="0">
       <div class="serials" style="display:flex;flex-direction:column;gap:4px;"></div>
       <div class="row-actions">
-        <button type="button" class="custom-btn add-serial add-serial-btn">＋ Serial</button>
-        <button type="button" class="custom-btn remove-serial">− Serial</button>
-        <button type="button" class="custom-btn btn-bulk bulk-row-btn" title="Paste bulk serials"><i class="fa-solid fa-list" style="font-size:10px;"></i> Bulk</button>
-        <button type="button" class="custom-btn remove-item">✕ Remove</button>
+        <button type="button" class="custom-btn add-serial add-serial-btn">${financeeHtml("＋ Serial")}</button>
+        <button type="button" class="custom-btn remove-serial">${financeeHtml("− Serial")}</button>
+        <button type="button" class="custom-btn btn-bulk bulk-row-btn" title="${financeeHtml("Paste bulk serials")}"><i class="fa-solid fa-list" style="font-size:10px;"></i> ${financeeHtml("Bulk")}</button>
+        <button type="button" class="custom-btn remove-item">${financeeHtml("✕ Remove")}</button>
       </div>`;
 
     row.querySelector(".add-serial-btn").onclick = () => addSerialPair(row);
@@ -329,9 +332,9 @@
         serials.push({ serial: sn, comment: cmt });
       });
       if (!name && !price && !serials.length) return;
-      if (!name) bad = bad || "Please choose an item for every row.";
-      else if (price === "" || Number(price) < 0) bad = bad || "Enter a valid unit cost for " + name + ".";
-      else if (!serials.length) bad = bad || "Enter at least one serial number for " + name + ".";
+      if (!name) bad = bad || financeeGettext("Please choose an item for every row.");
+      else if (price === "" || Number(price) < 0) bad = bad || financeeGettext("Enter a valid unit cost for ") + name + ".";
+      else if (!serials.length) bad = bad || financeeGettext("Enter at least one serial number for ") + name + ".";
       items.push({ item_name: name, unit_price: Number(price), serials });
     });
     // duplicate check across the whole form
@@ -339,7 +342,7 @@
     for (const it of items) {
       for (const s of it.serials) {
         const k = s.serial.toUpperCase();
-        if (all[k]) { bad = bad || "Duplicate serial in this entry: " + s.serial; }
+        if (all[k]) { bad = bad || financeeGettext("Duplicate serial in this entry: ") + s.serial; }
         all[k] = true;
       }
     }
@@ -350,8 +353,8 @@
     const { items, bad } = collectItems();
     // if (bad) { Swal.fire({ icon: "warning", title: "Check your entries", text: bad }); return; }
     // if (!items.length) { Swal.fire({ icon: "warning", title: "Nothing to save", text: "Add at least one item with serials." }); return; }
-    if (bad) { Alerts.warning(bad, { title: "Check your entries" }); return; }
-    if (!items.length) { Alerts.warning("Add at least one item with serials.", { title: "Nothing to save" }); return; }
+    if (bad) { Alerts.warning(bad, { title: financeeGettext("Check your entries") }); return; }
+    if (!items.length) { Alerts.warning(financeeGettext("Add at least one item with serials."), { title: financeeGettext("Nothing to save") }); return; }
     const payload = {
       as_of_date: document.getElementById("as_of_date").value || null,
       vendor_name: _norm(document.getElementById("search_name").value) || null,
@@ -363,11 +366,11 @@
       btn.disabled = false;
       if (ok && data.status === "success") {
         // Swal.fire({ icon: "success", title: "Opening stock saved", text: `${data.units} unit(s) across ${data.items} item(s) — total ${fmt(data.total_cost)}.` });
-        Alerts.success(`${data.units} unit(s) across ${data.items} item(s) — total ${fmt(data.total_cost)}.`, { title: "Opening stock saved" });
+        Alerts.success(financeeFormat("%(value0)s unit(s) across %(value1)s item(s) — total %(value2)s.", {value0: (data.units), value1: (data.items), value2: (fmt(data.total_cost))}), { title: financeeGettext("Opening stock saved") });
         resetForm(); loadList(); loadOBE();
       } else {
         // Swal.fire({ icon: "error", title: "Could not save", text: (data && data.message) || "Something went wrong." });
-        Alerts.error((data && data.message) || "Something went wrong.", { title: "Could not save" });
+        Alerts.error((data && data.message) || financeeGettext("Something went wrong."), { title: financeeGettext("Could not save") });
       }
     });
   }
@@ -384,40 +387,40 @@
     const body = document.getElementById("loads-body");
     fetch(U.list).then((r) => r.json()).then((rows) => {
       if (!Array.isArray(rows) || !rows.length) {
-        body.innerHTML = `<tr><td colspan="7" class="os-empty">No opening stock loaded yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" class="os-empty">${financeeHtml("No opening stock loaded yet.")}</td></tr>`;
         return;
       }
       body.innerHTML = rows.map((r) => {
         const sold = (r.unit_count || 0) - (r.in_stock_count || 0);
         const delBtn = PERMS.canDelete
-          ? `<button class="os-icon-btn os-del" data-id="${r.opening_stock_id}" title="Delete"><i class="fa-solid fa-trash"></i></button>` : "";
+          ? `<button class="os-icon-btn os-del" data-id="${r.opening_stock_id}" title="${financeeHtml("Delete")}"><i class="fa-solid fa-trash"></i></button>` : "";
         return `<tr>
           <td>${esc(r.as_of_date || "")}</td>
           <td>${r.vendor ? esc(r.vendor) : '<span class="os-muted">—</span>'}</td>
           <td class="num">${r.item_count || 0}</td>
           <td class="num">${r.unit_count || 0}</td>
-          <td class="num">${r.in_stock_count || 0}${sold > 0 ? ` <span class="os-sold-tag">${sold} sold</span>` : ""}</td>
+          <td class="num">${r.in_stock_count || 0}${sold > 0 ? ` <span class="os-sold-tag">${sold} ${financeeHtml("sold")}</span>` : ""}</td>
           <td class="num">${fmt(r.total_cost)}</td>
           <td class="os-actions">
-            <button class="os-icon-btn os-view" data-id="${r.opening_stock_id}" title="View"><i class="fa-solid fa-eye"></i></button>
+            <button class="os-icon-btn os-view" data-id="${r.opening_stock_id}" title="${financeeHtml("View")}"><i class="fa-solid fa-eye"></i></button>
             ${delBtn}
           </td></tr>`;
       }).join("");
       body.querySelectorAll(".os-view").forEach((b) => b.addEventListener("click", () => viewDetails(b.dataset.id)));
       body.querySelectorAll(".os-del").forEach((b) => b.addEventListener("click", () => deleteLoad(b.dataset.id)));
-    }).catch(() => { body.innerHTML = `<tr><td colspan="7" class="os-empty">Could not load.</td></tr>`; });
+    }).catch(() => { body.innerHTML = `<tr><td colspan="7" class="os-empty">${financeeHtml("Could not load.")}</td></tr>`; });
   }
 
   const modal = document.getElementById("details-modal");
   function viewDetails(id) {
     fetch(U.details + "?id=" + encodeURIComponent(id)).then((r) => r.json()).then((d) => {
       // if (!d || d.error) { Swal.fire({ icon: "error", title: "Not found", text: (d && d.error) || "" }); return; }
-      if (!d || d.error) { Alerts.error((d && d.error) || "", { title: "Not found" }); return; }
-      document.getElementById("details-title").textContent = "Opening Stock #" + d.opening_stock_id + (d.vendor ? " · " + d.vendor : "");
+      if (!d || d.error) { Alerts.error((d && d.error) || "", { title: financeeGettext("Not found") }); return; }
+      document.getElementById("details-title").textContent = financeeGettext("Opening Stock #") + d.opening_stock_id + (d.vendor ? " · " + d.vendor : "");
       const items = (d.items || []).map((it) => {
         const serials = (it.serials || []).map((s) =>
           `<div class="os-serial-line ${s.in_stock ? "" : "sold"}">
-             <span class="os-serial-chip ${s.in_stock ? "" : "sold"}">${esc(s.serial)}${s.in_stock ? "" : " · sold"}</span>
+             <span class="os-serial-chip ${s.in_stock ? "" : "sold"}">${esc(s.serial)}${s.in_stock ? "" : financeeGettext(" · sold")}</span>
              <span class="os-serial-note">${esc(s.comment || "")}</span>
            </div>`).join("");
         return `<div class="os-detail-item">
@@ -426,7 +429,7 @@
           </div>`;
       }).join("");
       document.getElementById("details-body").innerHTML =
-        `<div class="os-detail-meta">As-of ${esc(d.as_of_date || "")} · Total ${fmt(d.total_cost)} · by ${esc(d.created_by || "—")}</div>${items}`;
+        `<div class="os-detail-meta">${financeeHtml("As-of")} ${esc(d.as_of_date || "")} ${financeeHtml("· Total")} ${fmt(d.total_cost)} ${financeeHtml("· by")} ${esc(d.created_by || "—")}</div>${items}`;
       modal.style.display = "flex";
     });
   }
@@ -443,19 +446,19 @@
     // }).then((res) => {
     //   if (!res.isConfirmed) return;
     Alerts.confirm({
-      title: "Delete this opening stock?",
-      text: "This removes the units and reverses the opening entry. Blocked if any unit was already sold.",
-      confirmText: "Delete", danger: true,
+      title: financeeGettext("Delete this opening stock?"),
+      text: financeeGettext("This removes the units and reverses the opening entry. Blocked if any unit was already sold."),
+      confirmText: financeeGettext("Delete"), danger: true,
     }).then((confirmed) => {
       if (!confirmed) return;
       postJSON(U.del, { id: Number(id) }).then(({ ok, data }) => {
         if (ok && data.status === "success") {
           // Swal.fire({ icon: "success", title: "Deleted", timer: 1200, showConfirmButton: false });
-          Alerts.success("", { title: "Deleted" });
+          Alerts.success("", { title: financeeGettext("Deleted") });
           loadList(); loadOBE();
         } else {
           // Swal.fire({ icon: "error", title: "Cannot delete", text: (data && data.message) || "" });
-          Alerts.error((data && data.message) || "", { title: "Cannot delete" });
+          Alerts.error((data && data.message) || "", { title: financeeGettext("Cannot delete") });
         }
       });
     });
@@ -472,10 +475,10 @@
       const hint = document.getElementById("obe-hint");
       const reclassBtn = document.getElementById("reclass-btn");
       if (d.needs_reclass) {
-        hint.textContent = "Pending — sweep into Owner's Capital once all opening balances are entered.";
+        hint.textContent = financeeGettext("Pending — sweep into Owner's Capital once all opening balances are entered.");
         if (reclassBtn) reclassBtn.style.display = "inline-flex";
       } else {
-        hint.textContent = "Cleared to Owner's Capital.";
+        hint.textContent = financeeGettext("Cleared to Owner's Capital.");
         if (reclassBtn) reclassBtn.style.display = "none";
       }
     }).catch(() => { banner.style.display = "none"; });
@@ -491,21 +494,21 @@
       // }).then((res) => {
       //   if (!res.isConfirmed) return;
       Alerts.confirm({
-        icon: "question", title: "Reclassify to Owner's Capital?",
-        text: "Move the entire Opening Balance Equity into Owner's Capital in one journal entry. Do this only after all opening balances (stock, parties, cash) are entered.",
-        confirmText: "Reclassify",
+        icon: "question", title: financeeGettext("Reclassify to Owner's Capital?"),
+        text: financeeGettext("Move the entire Opening Balance Equity into Owner's Capital in one journal entry. Do this only after all opening balances (stock, parties, cash) are entered."),
+        confirmText: financeeGettext("Reclassify"),
       }).then((confirmed) => {
         if (!confirmed) return;
         postJSON(U.reclassify, {}).then(({ ok, data }) => {
           if (ok && (data.status === "success" || data.status === "noop")) {
             // Swal.fire({ icon: "success", title: data.status === "noop" ? "Already cleared" : "Reclassified",
             //   text: data.status === "noop" ? "" : `Moved ${fmt(data.amount)} into Owner's Capital.` });
-            Alerts.success(data.status === "noop" ? "" : `Moved ${fmt(data.amount)} into Owner's Capital.`,
-              { title: data.status === "noop" ? "Already cleared" : "Reclassified" });
+            Alerts.success(data.status === "noop" ? "" : financeeFormat("Moved %(value0)s into Owner's Capital.", {value0: (fmt(data.amount))}),
+              { title: data.status === "noop" ? financeeGettext("Already cleared") : financeeGettext("Reclassified") });
             loadOBE();
           } else {
             // Swal.fire({ icon: "error", title: "Could not reclassify", text: (data && data.message) || "" });
-            Alerts.error((data && data.message) || "", { title: "Could not reclassify" });
+            Alerts.error((data && data.message) || "", { title: financeeGettext("Could not reclassify") });
           }
         });
       });

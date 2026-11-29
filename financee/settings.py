@@ -71,11 +71,13 @@ INSTALLED_APPS = [
     'reportmailer',
     'spotlight',
     'activity',
+    'user_settings',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -148,7 +150,15 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'en'
+LANGUAGES = [
+    ('en', 'English'), ('ur', 'اردو'), ('ar', 'العربية'),
+    ('hi', 'हिन्दी'), ('fa', 'فارسی'),
+]
+LOCALE_PATHS = [BASE_DIR / 'locale']
+FORMAT_MODULE_PATH = ['user_settings.formats']
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+LANGUAGE_COOKIE_HTTPONLY = True
 
 TIME_ZONE = 'UTC'
 

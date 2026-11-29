@@ -1,3 +1,5 @@
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 $(function () {
   "use strict";
 
@@ -63,7 +65,7 @@ $(function () {
       })
       .catch(function () {
         // Swal.fire({ icon: "error", title: "Error", text: "Something went wrong while saving.", confirmButtonColor: "#d33" });
-        Alerts.error("Something went wrong while saving.");
+        Alerts.error(financeeGettext("Something went wrong while saving."));
       });
   });
 
@@ -177,7 +179,7 @@ $(function () {
     var name = searchInput.value.trim();
     if (!name) {
       // Swal.fire({ icon: "info", title: "Enter a name", text: "Please type a party name to search.", confirmButtonColor: "#3085d6" });
-      Alerts.warning("Please type a party name to search.", { title: "Enter a name" });
+      Alerts.warning(financeeGettext("Please type a party name to search."), { title: financeeGettext("Enter a name") });
       return;
     }
     fetch(UPDATE_URL + "?search_name=" + encodeURIComponent(name), {
@@ -191,12 +193,12 @@ $(function () {
           editCard.style.display = "none";
           placeholder.style.display = "block";
           // Swal.fire({ icon: "error", title: "Not found", text: "Party '" + name + "' was not found.", confirmButtonColor: "#3085d6" });
-          Alerts.error("Party '" + name + "' was not found.", { title: "Not found" });
+          Alerts.error("Party '" + name + financeeGettext("' was not found."), { title: financeeGettext("Not found") });
         }
       })
       .catch(function () {
         // Swal.fire({ icon: "error", title: "Error", text: "Could not search for the party.", confirmButtonColor: "#d33" });
-        Alerts.error("Could not search for the party.");
+        Alerts.error(financeeGettext("Could not search for the party."));
       });
   }
 
@@ -207,7 +209,7 @@ $(function () {
     e.preventDefault();
     if (!document.getElementById("upd_party_id").value) {
       // Swal.fire({ icon: "info", title: "No party selected", text: "Please search and select a party first.", confirmButtonColor: "#3085d6" });
-      Alerts.warning("Please search and select a party first.", { title: "No party selected" });
+      Alerts.warning(financeeGettext("Please search and select a party first."), { title: financeeGettext("No party selected") });
       return;
     }
     var fd = new FormData(updForm);
@@ -231,7 +233,7 @@ $(function () {
       })
       .catch(function () {
         // Swal.fire({ icon: "error", title: "Error", text: "Something went wrong while updating.", confirmButtonColor: "#d33" });
-        Alerts.error("Something went wrong while updating.");
+        Alerts.error(financeeGettext("Something went wrong while updating."));
       });
   });
 
@@ -239,17 +241,17 @@ $(function () {
   var tableBody = document.getElementById("partiesTableBody");
 
   function loadPartiesList() {
-    tableBody.innerHTML = '<tr><td class="no-data" colspan="10">Loading parties…</td></tr>';
+    tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"10\">" + financeeHtml("Loading parties…") + "</td></tr>");
     fetch(LIST_URL, { headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.status !== "success") {
-          tableBody.innerHTML = '<tr><td class="no-data" colspan="10">' + esc(data.message || "Could not load parties.") + '</td></tr>';
+          tableBody.innerHTML = '<tr><td class="no-data" colspan="10">' + esc(data.message || financeeGettext("Could not load parties.")) + '</td></tr>';
           return;
         }
         document.getElementById("partiesCount").textContent = data.count + (data.count === 1 ? " party" : " parties");
         if (!data.parties.length) {
-          tableBody.innerHTML = '<tr><td class="no-data" colspan="10">No parties have been added yet.</td></tr>';
+          tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"10\">" + financeeHtml("No parties have been added yet.") + "</td></tr>");
           listLoaded = true;
           return;
         }
@@ -268,7 +270,7 @@ $(function () {
             "<td>" + (esc(p.balance_type) || "—") + "</td>" +
             '<td><span class="' + byCls + '"><i class="fa-solid fa-user-pen"></i>' + esc(p.created_by) + "</span></td>" +
             "<td>" + (esc(p.date_created) || "—") + "</td>" +
-            '<td><button type="button" class="row-edit-btn" data-name="' + esc(p.party_name) + '"><i class="fa-solid fa-pen"></i> Edit</button></td>' +
+            '<td><button type="button" class="row-edit-btn" data-name="' + esc(p.party_name) + ("\"><i class=\"fa-solid fa-pen\"></i> " + financeeHtml("Edit") + "</button></td>") +
             "</tr>";
         });
         tableBody.innerHTML = html;
@@ -285,7 +287,7 @@ $(function () {
         });
       })
       .catch(function () {
-        tableBody.innerHTML = '<tr><td class="no-data" colspan="10">Could not load parties. Please try again.</td></tr>';
+        tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"10\">" + financeeHtml("Could not load parties. Please try again.") + "</td></tr>");
       });
   }
 

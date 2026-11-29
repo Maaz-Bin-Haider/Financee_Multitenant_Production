@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Items{% endblock title %}
+{% block title %}{% translate "Items" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/accounts_reports.css' %}">
@@ -132,8 +132,8 @@
     <i class="fa-solid fa-box"></i>
   </div>
   <div>
-    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">Items</h2>
-    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">Add, update &amp; browse your item catalogue</p>
+    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">{% translate "Items" %}</h2>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% translate "Add, update" %} &amp; {% translate "browse your item catalogue" %}</p>
   </div>
 </div>
 
@@ -141,16 +141,16 @@
 
   <!-- ====== LEFT PANEL ====== -->
   <aside class="left-panel">
-    <h3>Manage</h3>
+    <h3>{% translate "Manage" %}</h3>
     <div class="report-buttons">
       <button class="report-btn active" id="btn-add" type="button" onclick="selectItemTab('add')">
-        <i class="fa-solid fa-plus" style="margin-right:7px;font-size:0.78rem;"></i>Add Item
+        <i class="fa-solid fa-plus" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Add Item" %}
       </button>
       <button class="report-btn" id="btn-update" type="button" onclick="selectItemTab('update')">
-        <i class="fa-solid fa-pen-to-square" style="margin-right:7px;font-size:0.78rem;"></i>Update Item
+        <i class="fa-solid fa-pen-to-square" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Update Item" %}
       </button>
       <button class="report-btn" id="btn-list" type="button" onclick="selectItemTab('list')">
-        <i class="fa-solid fa-table-list" style="margin-right:7px;font-size:0.78rem;"></i>All Items
+        <i class="fa-solid fa-table-list" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "All Items" %}
       </button>
     </div>
   </aside>
@@ -162,40 +162,40 @@
     <div id="add-section" style="display:block;">
       <div class="form-section">
         <div class="section-head">
-          <h3>Add Item</h3>
+          <h3>{% translate "Add Item" %}</h3>
         </div>
-        <p class="section-head sub" style="margin:0 0 14px;">Register a new item in the catalogue.</p>
+        <p class="section-head sub" style="margin:0 0 14px;">{% translate "Register a new item in the catalogue." %}</p>
 
         <form id="add_item_form">
           {% csrf_token %}
           <div class="item-form-grid">
             <div class="filter-field full">
-              <label for="add_item_name">Item Name</label>
-              <input type="text" id="add_item_name" name="item_name" placeholder="Enter item name" required>
+              <label for="add_item_name">{% translate "Item Name" %}</label>
+              <input type="text" id="add_item_name" name="item_name" placeholder="{% translate "Enter item name" %}" required>
             </div>
             <div class="filter-field">
-              <label for="add_sale_price">Sale Price</label>
-              <input type="number" step="0.01" id="add_sale_price" name="sale_price" placeholder="Enter price">
+              <label for="add_sale_price">{% translate "Sale Price" %}</label>
+              <input type="number" step="0.01" id="add_sale_price" name="sale_price" placeholder="{% translate "Enter price" %}">
             </div>
             <div class="filter-field">
-              <label for="add_storage">Storage <small>(optional)</small></label>
-              <input type="text" id="add_storage" name="storage" placeholder="e.g. Warehouse A">
+              <label for="add_storage">{% translate "Storage" %} <small>{% translate "(optional)" %}</small></label>
+              <input type="text" id="add_storage" name="storage" placeholder="{% translate "e.g. Warehouse A" %}">
             </div>
             <div class="filter-field">
-              <label for="add_item_code">Item Code <small>(optional)</small></label>
-              <input type="text" id="add_item_code" name="item_code" placeholder="Unique item code">
+              <label for="add_item_code">{% translate "Item Code" %} <small>{% translate "(optional)" %}</small></label>
+              <input type="text" id="add_item_code" name="item_code" placeholder="{% translate "Unique item code" %}">
             </div>
             <div class="filter-field">
-              <label for="add_category">Category <small>(optional)</small></label>
-              <input type="text" id="add_category" name="category" placeholder="e.g. Electronics">
+              <label for="add_category">{% translate "Category" %} <small>{% translate "(optional)" %}</small></label>
+              <input type="text" id="add_category" name="category" placeholder="{% translate "e.g. Electronics" %}">
             </div>
             <div class="filter-field">
-              <label for="add_brand">Brand <small>(optional)</small></label>
-              <input type="text" id="add_brand" name="brand" placeholder="e.g. Samsung">
+              <label for="add_brand">{% translate "Brand" %} <small>{% translate "(optional)" %}</small></label>
+              <input type="text" id="add_brand" name="brand" placeholder="{% translate "e.g. Samsung" %}">
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="generate-btn"><i class="fa-solid fa-plus"></i> Add Item</button>
+            <button type="submit" class="generate-btn"><i class="fa-solid fa-plus"></i> {% translate "Add Item" %}</button>
           </div>
         </form>
       </div>
@@ -207,31 +207,31 @@
       <!-- Search card -->
       <div class="form-section">
         <div class="section-head">
-          <h3>Update Item</h3>
+          <h3>{% translate "Update Item" %}</h3>
         </div>
-        <p class="section-head sub" style="margin:0 0 14px;">Search an existing item, then edit its details.</p>
+        <p class="section-head sub" style="margin:0 0 14px;">{% translate "Search an existing item, then edit its details." %}</p>
 
         <div class="item-form-grid">
           <div class="filter-field full autocomplete-container">
-            <label for="search_name">Search Item</label>
-            <input type="text" id="search_name" name="search_name" placeholder="Type item name…"
+            <label for="search_name">{% translate "Search Item" %}</label>
+            <input type="text" id="search_name" name="search_name" placeholder="{% translate "Type item name…" %}"
                    autocomplete="off" data-autocomplete-url="{% url 'items:autocomplete_item' %}">
             <div id="suggestions"></div>
           </div>
         </div>
         <div class="form-actions">
-          <button type="button" id="search_item_btn" class="generate-btn"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+          <button type="button" id="search_item_btn" class="generate-btn"><i class="fa-solid fa-magnifying-glass"></i> {% translate "Search" %}</button>
         </div>
       </div>
 
       <!-- Edit card (hidden until an item is found) -->
       <div class="form-section" id="edit_card" style="display:none;">
         <div class="section-head">
-          <h3>Edit Item</h3>
+          <h3>{% translate "Edit Item" %}</h3>
         </div>
         <p class="added-by-note" id="added_by_note" style="display:none;">
           <i class="fa-solid fa-user-pen" style="color:#9ca3af;"></i>
-          Added by: <strong id="added_by_name"></strong>
+          {% translate "Added by:" %} <strong id="added_by_name"></strong>
         </p>
 
         <form id="update_item_form">
@@ -239,32 +239,32 @@
           <input type="hidden" id="upd_item_id" name="item_id" value="">
           <div class="item-form-grid">
             <div class="filter-field full">
-              <label for="upd_item_name">Item Name</label>
+              <label for="upd_item_name">{% translate "Item Name" %}</label>
               <input type="text" id="upd_item_name" name="item_name" required>
             </div>
             <div class="filter-field">
-              <label for="upd_sale_price">Sale Price</label>
+              <label for="upd_sale_price">{% translate "Sale Price" %}</label>
               <input type="number" step="0.01" id="upd_sale_price" name="sale_price">
             </div>
             <div class="filter-field">
-              <label for="upd_storage">Storage <small>(optional)</small></label>
+              <label for="upd_storage">{% translate "Storage" %} <small>{% translate "(optional)" %}</small></label>
               <input type="text" id="upd_storage" name="storage">
             </div>
             <div class="filter-field">
-              <label for="upd_item_code">Item Code <small>(optional)</small></label>
+              <label for="upd_item_code">{% translate "Item Code" %} <small>{% translate "(optional)" %}</small></label>
               <input type="text" id="upd_item_code" name="item_code">
             </div>
             <div class="filter-field">
-              <label for="upd_category">Category <small>(optional)</small></label>
+              <label for="upd_category">{% translate "Category" %} <small>{% translate "(optional)" %}</small></label>
               <input type="text" id="upd_category" name="category">
             </div>
             <div class="filter-field">
-              <label for="upd_brand">Brand <small>(optional)</small></label>
+              <label for="upd_brand">{% translate "Brand" %} <small>{% translate "(optional)" %}</small></label>
               <input type="text" id="upd_brand" name="brand">
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="generate-btn"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            <button type="submit" class="generate-btn"><i class="fa-solid fa-floppy-disk"></i> {% translate "Save Changes" %}</button>
           </div>
         </form>
       </div>
@@ -273,7 +273,7 @@
       <div class="form-section" id="update_placeholder">
         <div class="update-empty">
           <i class="fa-solid fa-magnifying-glass" style="font-size:1.6rem;margin-bottom:0.6rem;display:block;opacity:0.4;"></i>
-          Search for an item above to edit its details.
+          {% translate "Search for an item above to edit its details." %}
         </div>
       </div>
 
@@ -283,18 +283,18 @@
     <div id="list-section" style="display:none;">
       <div class="form-section">
         <div class="section-head">
-          <h3>All Items</h3>
+          <h3>{% translate "All Items" %}</h3>
         </div>
-        <p class="section-head sub" style="margin:0 0 14px;">Full catalogue — who added each item and when.</p>
+        <p class="section-head sub" style="margin:0 0 14px;">{% translate "Full catalogue — who added each item and when." %}</p>
 
         <div class="items-table-toolbar">
           <div class="items-search-wrap">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="itemsListSearch" placeholder="Filter table…" autocomplete="off">
+            <input type="text" id="itemsListSearch" placeholder="{% translate "Filter table…" %}" autocomplete="off">
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="count-pill" id="itemsCount">—</span>
-            <button type="button" id="refreshListBtn" class="btn-download"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+            <button type="button" id="refreshListBtn" class="btn-download"><i class="fa-solid fa-arrows-rotate"></i> {% translate "Refresh" %}</button>
           </div>
         </div>
 
@@ -303,19 +303,19 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th>Item Name</th>
-                <th>Sale Price</th>
-                <th>Storage</th>
-                <th>Code</th>
-                <th>Category</th>
-                <th>Brand</th>
-                <th>Added / Updated By</th>
-                <th>Added On</th>
-                <th>Last Updated</th>
+                <th>{% translate "Item Name" %}</th>
+                <th>{% translate "Sale Price" %}</th>
+                <th>{% translate "Storage" %}</th>
+                <th>{% translate "Code" %}</th>
+                <th>{% translate "Category" %}</th>
+                <th>{% translate "Brand" %}</th>
+                <th>{% translate "Added / Updated By" %}</th>
+                <th>{% translate "Added On" %}</th>
+                <th>{% translate "Last Updated" %}</th>
               </tr>
             </thead>
             <tbody id="itemsTableBody">
-              <tr><td class="no-data" colspan="10">Loading items…</td></tr>
+              <tr><td class="no-data" colspan="10">{% translate "Loading items…" %}</td></tr>
             </tbody>
           </table>
         </div>
@@ -325,7 +325,8 @@
   </section>
 </div>
 
-<script>
+<script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+
 (function () {
   "use strict";
 
@@ -375,7 +376,7 @@
       })
       .catch(function () {
         // Swal.fire({ icon: "error", title: "Error", text: "Something went wrong while submitting the form.", confirmButtonColor: "#d33" });
-        Alerts.error("Something went wrong while submitting the form.");
+        Alerts.error(financeeGettext("Something went wrong while submitting the form."));
       });
   });
 
@@ -496,7 +497,7 @@
     var name = searchInput.value.trim();
     if (!name) {
       // Swal.fire({ icon: "info", title: "Enter a name", text: "Please type an item name to search.", confirmButtonColor: "#3085d6" });
-      Alerts.warning("Please type an item name to search.", { title: "Enter a name" });
+      Alerts.warning(financeeGettext("Please type an item name to search."), { title: financeeGettext("Enter a name") });
       return;
     }
     fetch(updateUrl + "?search_name=" + encodeURIComponent(name), {
@@ -510,12 +511,12 @@
           editCard.style.display = "none";
           placeholder.style.display = "block";
           // Swal.fire({ icon: "error", title: "Not found", text: "Item '" + name + "' was not found.", confirmButtonColor: "#3085d6" });
-          Alerts.error("Item '" + name + "' was not found.", { title: "Not found" });
+          Alerts.error("Item '" + name + "' was not found.", { title: financeeGettext("Not found") });
         }
       })
       .catch(function () {
         // Swal.fire({ icon: "error", title: "Error", text: "Could not search for the item.", confirmButtonColor: "#d33" });
-        Alerts.error("Could not search for the item.");
+        Alerts.error(financeeGettext("Could not search for the item."));
       });
   }
 
@@ -527,7 +528,7 @@
     e.preventDefault();
     if (!document.getElementById("upd_item_id").value) {
       // Swal.fire({ icon: "info", title: "No item selected", text: "Please search and select an item first.", confirmButtonColor: "#3085d6" });
-      Alerts.warning("Please search and select an item first.", { title: "No item selected" });
+      Alerts.warning(financeeGettext("Please search and select an item first."), { title: financeeGettext("No item selected") });
       return;
     }
     var fd = new FormData(updForm);
@@ -551,7 +552,7 @@
       })
       .catch(function () {
         // Swal.fire({ icon: "error", title: "Error", text: "Something went wrong while saving.", confirmButtonColor: "#d33" });
-        Alerts.error("Something went wrong while saving.");
+        Alerts.error(financeeGettext("Something went wrong while saving."));
       });
   });
 
@@ -571,7 +572,7 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.status !== "success") {
-          tableBody.innerHTML = '<tr><td class="no-data" colspan="10">' + esc(data.message || "Could not load items.") + '</td></tr>';
+          tableBody.innerHTML = '<tr><td class="no-data" colspan="10">' + esc(data.message || financeeGettext("Could not load items.")) + '</td></tr>';
           return;
         }
         document.getElementById("itemsCount").textContent = data.count + (data.count === 1 ? " item" : " items");

@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from pathlib import Path
 
 from django.http import FileResponse, Http404, JsonResponse
@@ -34,9 +35,9 @@ def attachment_metadata(request, document_type, document_id):
             }
         )
     except (ValidationError, PermissionDenied):
-        return JsonResponse({"success": False, "message": "Access denied."}, status=403)
+        return JsonResponse({"success": False, "message": gettext("Access denied.")}, status=403)
     except Http404:
-        return JsonResponse({"success": False, "message": "Document not found."}, status=404)
+        return JsonResponse({"success": False, "message": gettext("Document not found.")}, status=404)
 
 
 @login_required
@@ -60,4 +61,4 @@ def serve_attachment(request, document_type, document_id, file_kind, download=Fa
             content_type=content_type or "application/octet-stream",
         )
     except (ValidationError, PermissionDenied):
-        return JsonResponse({"success": False, "message": "Access denied."}, status=403)
+        return JsonResponse({"success": False, "message": gettext("Access denied.")}, status=403)

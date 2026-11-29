@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Month-End Close{% endblock title %}
+{% block title %}{% translate "Month-End Close" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/month_close.css' %}">
@@ -15,8 +15,8 @@
     <i class="fa-solid fa-calendar-check"></i>
   </div>
   <div>
-    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">Month-End Close</h2>
-    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">Record each month's earned profit into Retained Earnings</p>
+    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">{% translate "Month-End Close" %}</h2>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% translate "Record each month's earned profit into Retained Earnings" %}</p>
   </div>
 </div>
 
@@ -26,11 +26,11 @@
     <!-- Summary stat cards -->
     <div class="mc-stats">
       <div class="mc-stat">
-        <span class="mc-stat-label">Profit Recognised</span>
+        <span class="mc-stat-label">{% translate "Profit Recognised" %}</span>
         <span class="mc-stat-value mc-stat-in" id="mc-total">—</span>
       </div>
       <div class="mc-stat mc-stat-net">
-        <span class="mc-stat-label">Retained Earnings Balance</span>
+        <span class="mc-stat-label">{% translate "Retained Earnings Balance" %}</span>
         <span class="mc-stat-value" id="mc-re">—</span>
       </div>
     </div>
@@ -38,26 +38,24 @@
     <div class="form-section">
 
       <!-- Open months awaiting close -->
-      <h3 class="mc-list-title">Open months (not yet closed)</h3>
+      <h3 class="mc-list-title">{% translate "Open months (not yet closed)" %}</h3>
       <div class="mc-table-wrap">
         <table class="mc-table">
-          <thead><tr><th>Month</th><th>Earned profit (preview)</th><th></th></tr></thead>
+          <thead><tr><th>{% translate "Month" %}</th><th>{% translate "Earned profit (preview)" %}</th><th></th></tr></thead>
           <tbody id="mc-open-tbody">
-            <tr><td colspan="3" class="mc-empty">Nothing to close</td></tr>
+            <tr><td colspan="3" class="mc-empty">{% translate "Nothing to close" %}</td></tr>
           </tbody>
         </table>
       </div>
 
       <p class="mc-hint">
-        Closing a month posts <strong>Debit Sales Revenue / Credit Cost of Goods Sold</strong> and moves the
-        earned profit (Sales − COGS − Expenses) into <strong>Retained Earnings</strong> — no cash is involved,
-        and your Net Position is unchanged. Withdraw accumulated profit any time from the
-        <strong>Owner Equity</strong> page (choose Retained Earnings).
+        {% translate "Closing a month posts" %} <strong>{% translate "Debit Sales Revenue / Credit Cost of Goods Sold" %}</strong> {% translate "and moves the earned profit (Sales − COGS − Expenses) into" %} <strong>{% translate "Retained Earnings" %}</strong> {% translate "— no cash is involved, and your Net Position is unchanged. Withdraw accumulated profit any time from the" %}
+        <strong>{% translate "Owner Equity" %}</strong> {% translate "page (choose Retained Earnings)." %}
       </p>
 
       <!-- Closed months log -->
       <div class="mc-list-header">
-        <h3 class="mc-list-title">Closed months</h3>
+        <h3 class="mc-list-title">{% translate "Closed months" %}</h3>
         <div class="table-actions">
           {% if features.pdf_export.subs.reports %}
           <button type="button" id="mc-download-pdf" class="btn-download"><i class="fa-solid fa-file-pdf"></i> PDF</button>
@@ -69,9 +67,9 @@
       </div>
       <div class="mc-table-wrap">
         <table class="mc-table">
-          <thead><tr><th>Month</th><th>Sales</th><th>COGS</th><th>Expenses</th><th>Profit</th><th>Closed on</th><th></th></tr></thead>
+          <thead><tr><th>{% translate "Month" %}</th><th>{% translate "Sales" %}</th><th>{% translate "COGS" %}</th><th>{% translate "Expenses" %}</th><th>{% translate "Profit" %}</th><th>{% translate "Closed on" %}</th><th></th></tr></thead>
           <tbody id="mc-closed-tbody">
-            <tr><td colspan="7" class="mc-empty">No months closed yet</td></tr>
+            <tr><td colspan="7" class="mc-empty">{% translate "No months closed yet" %}</td></tr>
           </tbody>
         </table>
       </div>

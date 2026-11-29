@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Confirm Draft{% endblock title %}
+{% block title %}{% translate "Confirm Draft" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/purchasing_styling.css' %}">
@@ -14,13 +14,13 @@
   <div class="sale-topbar">
     <div class="sale-topbar-left">
       <button type="button" class="custom-btn btn-topbar" onclick="openDraftPicker()">
-        <i class="fa-solid fa-folder-open"></i> Choose a Draft
+        <i class="fa-solid fa-folder-open"></i> {% translate "Choose a Draft" %}
       </button>
     </div>
     <div class="sale-topbar-right">
       {% if features.draft_invoices.subs.drafts %}
       <a class="custom-btn btn-topbar" href="{% url 'draft:draft_page' %}">
-        <i class="fa-solid fa-file-pen"></i> Draft Invoices
+        <i class="fa-solid fa-file-pen"></i> {% translate "Draft Invoices" %}
       </a>
       {% endif %}
     </div>
@@ -32,10 +32,10 @@
       <div class="sale-card-header-left">
         <div class="sale-invoice-icon">✅</div>
         <div>
-          <h2 class="sale-invoice-title">Confirm Draft</h2>
+          <h2 class="sale-invoice-title">{% translate "Confirm Draft" %}</h2>
           <span class="sale-invoice-id-badge" id="draftIdBadge">#—</span>
           <span class="draft-status-badge" id="draftStatusBadge">—</span>
-          <span class="draft-entry-badge" title="Customer">
+          <span class="draft-entry-badge" title="{% translate "Customer" %}">
             <i class="fa-solid fa-user"></i>
             <span id="draftCustomer">—</span>
           </span>
@@ -49,10 +49,7 @@
     {% endcomment %}
     <p class="draft-explainer">
       <i class="fa-solid fa-circle-info"></i>
-      <span>Tick the serials you are invoicing <strong>now</strong> and set the agreed
-      rate. This raises a real sale invoice: stock goes out, the journal posts
-      and the customer's balance moves. Anything left unticked stays reserved
-      for the next tranche.</span>
+      <span>{% translate "Tick the serials you are invoicing" %} <strong>{% translate "now" %}</strong> {% translate "and set the agreed rate. This raises a real sale invoice: stock goes out, the journal posts and the customer's balance moves. Anything left unticked stays reserved for the next tranche." %}</span>
     </p>
 
     <div class="sale-card-body">
@@ -60,7 +57,7 @@
       <div class="sale-meta-grid draft-meta-grid">
         <div class="sale-field-group">
           <label class="sale-field-label" for="draft_picker">
-            <i class="fa-solid fa-file-pen"></i> Draft Invoice
+            <i class="fa-solid fa-file-pen"></i> {% translate "Draft Invoice" %}
           </label>
           {% comment %}
           A search, not a bare number box. Nobody remembers draft numbers; they
@@ -71,13 +68,13 @@
           <div class="draft-search-wrap">
             <input type="text" id="draft_picker" class="sale-input"
                    autocomplete="off"
-                   placeholder="Search by draft number or customer…">
+                   placeholder="{% translate "Search by draft number or customer…" %}">
             <div class="draft-suggestions" id="draftSuggestions"></div>
           </div>
         </div>
         <div class="sale-field-group">
           <label class="sale-field-label" for="invoice_date">
-            <i class="fa-solid fa-calendar"></i> Sale Date
+            <i class="fa-solid fa-calendar"></i> {% translate "Sale Date" %}
           </label>
           {% comment %}
           Defaults to today and is editable. It is the date the rate was agreed
@@ -93,29 +90,28 @@
       <div class="items-section-header">
         <div class="items-section-title">
           <div class="title-icon">💰</div>
-          Price this tranche
+          {% translate "Price this tranche" %}
         </div>
         <div class="items-action-bar">
           <button type="button" class="custom-btn btn-topbar" onclick="selectAll(true)">
-            <i class="fa-solid fa-check-double"></i> Select All
+            <i class="fa-solid fa-check-double"></i> {% translate "Select All" %}
           </button>
           <button type="button" class="custom-btn btn-topbar" onclick="selectAll(false)">
-            <i class="fa-solid fa-xmark"></i> Clear
+            <i class="fa-solid fa-xmark"></i> {% translate "Clear" %}
           </button>
         </div>
       </div>
 
       <p class="draft-hint">
         <i class="fa-solid fa-circle-info"></i>
-        <span>One rate per item line, exactly as a sale invoice works. A rate is
-        <strong>required</strong> here — the draft's expected rate was only ever
-        an expectation.</span>
+        <span>{% translate "One rate per item line, exactly as a sale invoice works. A rate is" %}
+        <strong>{% translate "required" %}</strong> {% translate "here — the draft's expected rate was only ever an expectation." %}</span>
       </p>
 
       <div id="convertItems">
         <p class="draft-hint" id="emptyState">
           <i class="fa-solid fa-arrow-up"></i>
-          <span>Choose a draft to begin.</span>
+          <span>{% translate "Choose a draft to begin." %}</span>
         </p>
       </div>
 
@@ -124,21 +120,21 @@
     <div class="sale-card-footer">
       <div class="sale-totals-group">
         <div class="total-chip">
-          <span class="total-chip-label">Invoicing Now</span>
+          <span class="total-chip-label">{% translate "Invoicing Now" %}</span>
           <span class="total-chip-value" id="selectedUnits">0</span>
         </div>
         <div class="total-chip">
-          <span class="total-chip-label">Staying Reserved</span>
+          <span class="total-chip-label">{% translate "Staying Reserved" %}</span>
           <span class="total-chip-value" id="remainingUnits">0</span>
         </div>
         <div class="total-chip">
-          <span class="total-chip-label">Invoice Amount ({{ currency|default:"PKR" }})</span>
+          <span class="total-chip-label">{% translate "Invoice Amount (" %}{{ currency|default:"PKR" }})</span>
           <span class="total-chip-value amount-value" id="trancheTotal">0.00</span>
         </div>
       </div>
       <div class="sale-actions">
         <button type="button" class="save-and-update-btn" id="convertBtn" onclick="convertTranche()" disabled>
-          <i class="fa-solid fa-file-invoice-dollar"></i> Raise Sale Invoice
+          <i class="fa-solid fa-file-invoice-dollar"></i> {% translate "Raise Sale Invoice" %}
         </button>
       </div>
     </div>

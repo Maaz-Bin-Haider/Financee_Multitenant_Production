@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from activity.recorder import record as record_activity
 # from django.shortcuts import render,redirect
 
@@ -663,7 +664,7 @@ from attachments.utils import delete_document_attachments, save_document_attachm
 def make_receipt(request):
     # validating if current user have right to view receipt or not
     if not request.user.has_perm("auth.view_receipt"):
-        messages.error(request, "You do not have permission to view receipts.")
+        messages.error(request, gettext("You do not have permission to view receipts."))
         return redirect("home:home")
     
     if request.method == 'POST':
@@ -692,18 +693,18 @@ def make_receipt(request):
 
             # If party name is Empty
             if not party_name:
-                messages.error(request,"Please Enter a party Name!")
+                messages.error(request,gettext("Please Enter a party Name!"))
                 return render(request,"receipts_templates/receipt.html",data)
 
             # Validating Amount
             try:
                 amount = float(amount_str)
                 if amount <= 0:
-                    messages.error(request,"Amount must be greater than Zero.")
+                    messages.error(request,gettext("Amount must be greater than Zero."))
                     return render(request,"receipts_templates/receipt.html",data)
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                messages.error(request,"Invalid amount. Please enter a valid number.")
+                messages.error(request,gettext("Invalid amount. Please enter a valid number."))
                 return render(request,"receipts_templates/receipt.html",data)
 
             # Validate payment_date (must be in correct date format)
@@ -713,14 +714,14 @@ def make_receipt(request):
 
                 # Future Date Restriction
                 if receipt_date > date.today():
-                    messages.error(request, "Receipt date cannot be in the future.")
+                    messages.error(request, gettext("Receipt date cannot be in the future."))
                     return render(request,"receipts_templates/receipt.html",data)
 
                 # Making Date again Str
                 receipt_date = receipt_date.strftime("%Y-%m-%d")
 
             except (ValueError, TypeError):
-                messages.error(request,"Invalid date. Please enter a valid date in YYYY-MM-DD format.")
+                messages.error(request,gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format."))
                 return render(request,"receipts_templates/receipt.html",data)
 
             
@@ -743,80 +744,80 @@ def make_receipt(request):
                         try:
                             # Condition Check for view_only_user group
                             if request.user.groups.filter(name="view_only_users").exists():
-                                messages.error(request,"You do not have permission to Make or Update Receipts.")
+                                messages.error(request,gettext("You do not have permission to Make or Update Receipts."))
                                 return redirect("receipts:receipt")
                             
                             # Access check for create receipt right
                             if not request.user.has_perm("auth.create_receipt"):
-                                messages.error(request, "You do not have permission to Create receipts.")
+                                messages.error(request, gettext("You do not have permission to Create receipts."))
                                 return redirect("receipts:receipt")
                             
                             cursor.execute("SELECT make_receipt(%s)",[json_data])
                             result = cursor.fetchone()[0]
                             new_receipt_id = result.get("receipt_id") if isinstance(result, dict) else json.loads(result).get("receipt_id")
                             save_document_attachments(request, "receipt", new_receipt_id)
-                            messages.success(request, f"Transaction completed: {amount} received from {party_name}.")
+                            messages.success(request, gettext('Transaction completed: %(value0)s received from %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'create', 'receipt', new_receipt_id, f'Receipt #{new_receipt_id}')
                             return redirect("receipts:receipt")
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,f"An Unexpected Error occured Please Try Again! {e}")
+                            messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
                     else:   # Means we have to update receipt 
                         try:
                             # Condition Check for view_only_user group
                             if request.user.groups.filter(name="view_only_users").exists():
-                                messages.error(request,"You do not have permission to Make or Update Receipts.")
+                                messages.error(request,gettext("You do not have permission to Make or Update Receipts."))
                                 return redirect("receipts:receipt")
                             
                             # Access check for update payment right
                             if not request.user.has_perm("auth.update_receipt"):
-                                messages.error(request, "You do not have permission to Update receipts.")
+                                messages.error(request, gettext("You do not have permission to Update receipts."))
                                 return redirect("receipts:receipt")
                             
                             cursor.execute("SELECT update_receipt(%s,%s)",[receipt_id,json_data])
                             save_document_attachments(request, "receipt", receipt_id)
-                            messages.success(request, f"Transaction Updated: {amount} received from {party_name}.")
+                            messages.success(request, gettext('Transaction Updated: %(value0)s received from %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'update', 'receipt', receipt_id, f'Receipt #{receipt_id}')
                             return redirect("receipts:receipt")
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,f"An Unexpected Error occured Please Try Again! {e}")
+                            messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
                 else:
-                    messages.error(request,f"No such Party exists with name '{party_name}'!")
+                    messages.error(request,gettext("No such Party exists with name '%(value0)s'!") % {'value0': f'{party_name}'})
                     return render(request,"receipts_templates/receipt.html",data)
         if action == "delete":
             
             if not receipt_id:
-                messages.error(request,"Navigate to Receipt first which you want to delete")
+                messages.error(request,gettext("Navigate to Receipt first which you want to delete"))
                 return render(request,"receipts_templates/receipt.html")
             try:
                 receipt_id = int(receipt_id)
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                messages.error(request,"Navigate to Receipt first which you want to delete")
+                messages.error(request,gettext("Navigate to Receipt first which you want to delete"))
                 return render(request,"receipts_templates/receipt.html")
             
             try:
                 # Condition Check for view_only_user group
                 if request.user.groups.filter(name="view_only_users").exists():
-                    messages.error(request,"You do not have permission to Delete Receipts.")
+                    messages.error(request,gettext("You do not have permission to Delete Receipts."))
                     return redirect("receipts:receipt")
                 
                 # Access check for Delete receipt right
                 if not request.user.has_perm("auth.delete_receipt"):
-                    messages.error(request, "You do not have permission to Delete receipt.")
+                    messages.error(request, gettext("You do not have permission to Delete receipt."))
                     return redirect("receipts:receipt")
                 
                 with connection.cursor() as cursor:
                     cursor.execute("SELECT delete_receipt(%s)",[receipt_id])
                     delete_document_attachments("receipt", receipt_id)
-                    messages.success(request,"Receipt delete Sucessfully.")
+                    messages.success(request,gettext("Receipt delete Sucessfully."))
                     record_activity(request, 'delete', 'receipt', receipt_id, f'Receipt #{receipt_id}')
                     return redirect("receipts:receipt")
             except Exception:
-                messages.error(request,"Unable to delete this Receipt! Try Again..")
+                messages.error(request,gettext("Unable to delete this Receipt! Try Again.."))
                 return render(request,"receipts_templates/receipt.html")
             
     return render(request,"receipts_templates/receipt.html")
@@ -835,18 +836,18 @@ def get_receipt(request):
                     cursor.execute("SELECT get_last_receipt()")
                     last_receipt = cursor.fetchone()
                     if not last_receipt or not last_receipt[0]:
-                        return JsonResponse({"error": "No Receipts found."}, status=404)
+                        return JsonResponse({"error": gettext("No Receipts found.")}, status=404)
                     
                     try:
                         last_receipt = json.loads(last_receipt[0])
                         current_id = int(last_receipt['receipt_id']) + 1
                     except Exception:
-                        return JsonResponse({"error":"Invalid last Receipt data"},status=500)
+                        return JsonResponse({"error":gettext("Invalid last Receipt data")},status=500)
 
                 try:
                     current_id = int(current_id)
                 except (ValueError, TypeError):
-                    return JsonResponse({"error": "Invalid current_id."}, status=400)
+                    return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
                 
 
                 cursor.execute("SELECT get_previous_receipt(%s)", [current_id])
@@ -855,7 +856,7 @@ def get_receipt(request):
                 if not result or not result[0]:
                     
                     return JsonResponse({
-                        "error": "No previous receipt found.",
+                        "error": gettext("No previous receipt found."),
                         "info": "You are already at the first Receipt."
                     }, status=404)
                 
@@ -863,7 +864,7 @@ def get_receipt(request):
                 try:
                     current_id = int(current_id)
                 except (ValueError, TypeError):
-                    return JsonResponse({"error": "Invalid current_id."}, status=400)
+                    return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
 
                 cursor.execute("SELECT get_next_receipt(%s)", [current_id])
                 result = cursor.fetchone()
@@ -871,14 +872,14 @@ def get_receipt(request):
                 if not result or not result[0]:
                     
                     return JsonResponse({
-                        "error": "No next receipt found.",
+                        "error": gettext("No next receipt found."),
                         "info": "You are already at the latest receipt."
                     }, status=404)
             else: # No action is provided means we have to fetch receipt with current ID
                 try:
                     current_id = int(current_id)
                 except (ValueError, TypeError):
-                    return JsonResponse({"error": "Invalid current_id."}, status=400)
+                    return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
 
                 cursor.execute("SELECT get_receipt_details(%s)", [current_id])
                 result = cursor.fetchone()
@@ -886,17 +887,17 @@ def get_receipt(request):
                 if not result or not result[0]:
                     
                     return JsonResponse({
-                        "error": "No receipt found.",
+                        "error": gettext("No receipt found."),
                         "info": "Can't Find this receipt may be some Internet issue!."
                     }, status=404)
     except DatabaseError:
-         return JsonResponse({"error": "Database error."}, status=500)
+         return JsonResponse({"error": gettext("Database error.")}, status=500)
 
 
     try:
         return JsonResponse(json.loads(result[0]))
     except Exception:
-        return JsonResponse({"error": "Invalid receipt data format."}, status=500)
+        return JsonResponse({"error": gettext("Invalid receipt data format.")}, status=500)
 
 
 @login_required
@@ -908,7 +909,7 @@ def get_old_receipts(request):
 
         if not data or not data[0]:
             return JsonResponse(
-                {"error": "No receipt data found."}, 
+                {"error": gettext("No receipt data found.")},
                 status=404
             )
 
@@ -916,7 +917,7 @@ def get_old_receipts(request):
             data = json.loads(data[0])
         except (json.JSONDecodeError, TypeError):
             return JsonResponse(
-                {"error": "Failed to parse receipt data."}, 
+                {"error": gettext("Failed to parse receipt data.")},
                 status=500
             )
 
@@ -924,12 +925,12 @@ def get_old_receipts(request):
 
     except DatabaseError as e:
         return JsonResponse(
-            {"error": "Database error occurred.", "details": str(e)}, 
+            {"error": gettext("Database error occurred."), "details": str(e)},
             status=500
         )
     except Exception as e:
         return JsonResponse(
-            {"error": "An unexpected error occurred.", "details": str(e)}, 
+            {"error": gettext("An unexpected error occurred."), "details": str(e)},
             status=500
         )
 
@@ -940,7 +941,7 @@ def get_receipts_date_wise(request):
         to_date_str = request.GET.get("to")
 
         if not from_date_str or not to_date_str:
-            return JsonResponse({"error": "Missing date range"}, status=400)
+            return JsonResponse({"error": gettext("Missing date range")}, status=400)
         
         # Validating Dates (must be in correct date format)
         try:
@@ -950,14 +951,14 @@ def get_receipts_date_wise(request):
 
             # Future Date Restriction
             if from_date > date.today() or to_date > date.today():
-                return JsonResponse({"error": "Dates can't be in Future"}, status=400)
+                return JsonResponse({"error": gettext("Dates can't be in Future")}, status=400)
 
             # Making Date again Str
             from_date = from_date.strftime("%Y-%m-%d")
             to_date = to_date.strftime("%Y-%m-%d")
 
         except (ValueError, TypeError):
-            JsonResponse({"error": "Invalid date. Please enter a valid date in YYYY-MM-DD format."}, status=400)
+            JsonResponse({"error": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")}, status=400)
         
         dates = {
             "start_date": from_date,
@@ -978,7 +979,7 @@ def get_receipts_date_wise(request):
             data = json.loads(data[0])
         except (json.JSONDecodeError, TypeError):
             return JsonResponse(
-                {"error": "Failed to parse receipt data."}, 
+                {"error": gettext("Failed to parse receipt data.")},
                 status=500
             )
 
@@ -1003,7 +1004,7 @@ def get_party_balance(request):
     party_name = request.GET.get("name", "").strip()
  
     if not party_name:
-        return JsonResponse({"error": "Party name is required."}, status=400)
+        return JsonResponse({"error": gettext("Party name is required.")}, status=400)
  
     try:
         with connection.cursor() as cursor:
@@ -1020,6 +1021,6 @@ def get_party_balance(request):
         return JsonResponse(data)
  
     except DatabaseError as e:
-        return JsonResponse({"error": "Database error.", "details": str(e)}, status=500)
+        return JsonResponse({"error": gettext("Database error."), "details": str(e)}, status=500)
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)

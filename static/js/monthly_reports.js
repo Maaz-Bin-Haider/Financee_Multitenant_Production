@@ -1,3 +1,5 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 /* ============================================================
    MONTHLY REPORTS — monthly_reports.js  (Pakistan environment)
    Two reports:
@@ -28,12 +30,12 @@ function mprFmt(num) {
 
 function mprFmtDate(str) {
   if (!str) return '—';
-  return new Date(str).toLocaleDateString('en-PK', {
+  return new Date(str).toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : 'en-PK'), {
     day: '2-digit', month: 'short', year: 'numeric'
   });
 }
 
-function mprLoader(msg = 'Generating report…') {
+function mprLoader(msg = financeeGettext('Generating report…')) {
   // Swal.fire({ title: msg, didOpen: () => Swal.showLoading(), allowOutsideClick: false });
   Alerts.loading(msg);
 }
@@ -57,11 +59,11 @@ function mprRenderPositionForm() {
   document.getElementById('mpr-form-container').innerHTML = `
     <div class="mpr-filter-card">
       <div class="filter-field">
-        <label for="mpr-as-of-date">As of date</label>
+        <label for="mpr-as-of-date">${financeeHtml("As of date")}</label>
         <input type="date" id="mpr-as-of-date" value="${today}">
       </div>
       <button class="mpr-generate-btn" onclick="mprFetchPosition()">
-        <i class="fa-solid fa-scale-balanced"></i> Generate Position
+        <i class="fa-solid fa-scale-balanced"></i> ${financeeHtml("Generate Position")}
       </button>
     </div>`;
 }
@@ -69,9 +71,9 @@ function mprRenderPositionForm() {
 async function mprFetchPosition() {
   const asOf = document.getElementById('mpr-as-of-date')?.value;
   // if (!asOf) { Swal.fire('Missing date', 'Please choose an as-of date.', 'warning'); return; }
-  if (!asOf) { Alerts.warning('Please choose an as-of date.', { title: 'Missing date' }); return; }
+  if (!asOf) { Alerts.warning(financeeGettext('Please choose an as-of date.'), { title: financeeGettext('Missing date') }); return; }
 
-  mprLoader('Fetching company position…');
+  mprLoader(financeeGettext('Fetching company position…'));
   try {
     const res = await fetch('/accountsReports/monthly-position/', {
       method: 'POST',
@@ -81,57 +83,57 @@ async function mprFetchPosition() {
     const data = await res.json();
     Swal.close();
     // if (!res.ok || data.error) { Swal.fire('Error', data.error || 'Request failed.', 'error'); return; }
-    if (!res.ok || data.error) { Alerts.error(data.error || 'Request failed.'); return; }
+    if (!res.ok || data.error) { Alerts.error(data.error || financeeGettext('Request failed.')); return; }
     _mprLastData = { ...data, report_type: 'position' };
     mprRenderPosition(data);
   } catch (e) {
     Swal.close();
     // Swal.fire('Error', 'Could not fetch data. ' + e.message, 'error');
-    Alerts.error('Could not fetch data. ' + e.message);
+    Alerts.error(financeeGettext('Could not fetch data. ') + e.message);
   }
 }
 
 function mprRenderPosition(data) {
   const assetRows = (data.assets || []).map(r =>
     `<tr><td>${r.name}</td><td>${mprFmt(r.amount)}</td></tr>`
-  ).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;">No assets</td></tr>`;
+  ).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;">${financeeHtml("No assets")}</td></tr>`;
 
   const liabRows = (data.liabilities || []).map(r =>
     `<tr><td>${r.name}</td><td>${mprFmt(r.amount)}</td></tr>`
-  ).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;">No liabilities</td></tr>`;
+  ).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;">${financeeHtml("No liabilities")}</td></tr>`;
 
   const positive = (data.net_position || 0) >= 0;
 
   document.getElementById('mpr-output').innerHTML = `
     <div class="mpr-toolbar">
       ${window.financeeFeatureEnabled && !financeeFeatureEnabled("pdf_export", "reports") ? "" : `
-      <button class="mpr-toolbar-btn mpr-btn-print" onclick="mprPrintPosition()"><i class="fa-solid fa-print"></i> Print</button>
+      <button class="mpr-toolbar-btn mpr-btn-print" onclick="mprPrintPosition()"><i class="fa-solid fa-print"></i> ${financeeHtml("Print")}</button>
       <button class="mpr-toolbar-btn mpr-btn-pdf" onclick="mprPdfPosition()"><i class="fa-solid fa-file-pdf"></i> PDF</button>`}
     </div>
 
     <div class="mpr-report-card" id="mpr-position-card">
-      <p class="mpr-report-title">Company Position</p>
-      <p class="mpr-report-subtitle">As of ${mprFmtDate(data.as_of_date)}</p>
+      <p class="mpr-report-title">${financeeHtml("Company Position")}</p>
+      <p class="mpr-report-subtitle">${financeeHtml("As of")} ${mprFmtDate(data.as_of_date)}</p>
 
       <div class="mpr-position-grid">
         <div>
-          <div class="mpr-col-header mpr-assets">Assets</div>
+          <div class="mpr-col-header mpr-assets">${financeeHtml("Assets")}</div>
           <table class="mpr-breakdown-table">
             ${assetRows}
-            <tr class="mpr-total-row"><td>Total Assets</td><td>${mprFmt(data.total_assets)}</td></tr>
+            <tr class="mpr-total-row"><td>${financeeHtml("Total Assets")}</td><td>${mprFmt(data.total_assets)}</td></tr>
           </table>
         </div>
         <div>
-          <div class="mpr-col-header mpr-liab">Liabilities</div>
+          <div class="mpr-col-header mpr-liab">${financeeHtml("Liabilities")}</div>
           <table class="mpr-breakdown-table">
             ${liabRows}
-            <tr class="mpr-total-row"><td>Total Liabilities</td><td>${mprFmt(data.total_liabilities)}</td></tr>
+            <tr class="mpr-total-row"><td>${financeeHtml("Total Liabilities")}</td><td>${mprFmt(data.total_liabilities)}</td></tr>
           </table>
         </div>
       </div>
 
       <div class="mpr-net-bar ${positive ? '' : 'mpr-loss'}">
-        <span class="mpr-net-label">Net Position (Assets − Liabilities)</span>
+        <span class="mpr-net-label">${financeeHtml("Net Position (Assets − Liabilities)")}</span>
         <span class="mpr-net-value">${mprFmt(data.net_position)}</span>
       </div>
     </div>`;
@@ -146,15 +148,15 @@ function mprRenderIncomeForm() {
   document.getElementById('mpr-form-container').innerHTML = `
     <div class="mpr-filter-card">
       <div class="filter-field">
-        <label for="mpr-from-date">From date</label>
+        <label for="mpr-from-date">${financeeHtml("From date")}</label>
         <input type="date" id="mpr-from-date" value="${first}">
       </div>
       <div class="filter-field">
-        <label for="mpr-to-date">To date</label>
+        <label for="mpr-to-date">${financeeHtml("To date")}</label>
         <input type="date" id="mpr-to-date" value="${today}">
       </div>
       <button class="mpr-generate-btn" onclick="mprFetchIncome()">
-        <i class="fa-solid fa-chart-line"></i> Generate Statement
+        <i class="fa-solid fa-chart-line"></i> ${financeeHtml("Generate Statement")}
       </button>
     </div>`;
 }
@@ -164,10 +166,10 @@ async function mprFetchIncome() {
   const to   = document.getElementById('mpr-to-date')?.value;
   // if (!from || !to) { Swal.fire('Missing dates', 'Please choose both dates.', 'warning'); return; }
   // if (from > to)    { Swal.fire('Invalid range', 'From date must be before To date.', 'warning'); return; }
-  if (!from || !to) { Alerts.warning('Please choose both dates.', { title: 'Missing dates' }); return; }
-  if (from > to)    { Alerts.warning('From date must be before To date.', { title: 'Invalid range' }); return; }
+  if (!from || !to) { Alerts.warning(financeeGettext('Please choose both dates.'), { title: financeeGettext('Missing dates') }); return; }
+  if (from > to)    { Alerts.warning(financeeGettext('From date must be before To date.'), { title: financeeGettext('Invalid range') }); return; }
 
-  mprLoader('Fetching income statement…');
+  mprLoader(financeeGettext('Fetching income statement…'));
   try {
     const res = await fetch('/accountsReports/monthly-income/', {
       method: 'POST',
@@ -177,13 +179,13 @@ async function mprFetchIncome() {
     const data = await res.json();
     Swal.close();
     // if (!res.ok || data.error) { Swal.fire('Error', data.error || 'Request failed.', 'error'); return; }
-    if (!res.ok || data.error) { Alerts.error(data.error || 'Request failed.'); return; }
+    if (!res.ok || data.error) { Alerts.error(data.error || financeeGettext('Request failed.')); return; }
     _mprLastData = { ...data, report_type: 'income' };
     mprRenderIncome(data);
   } catch (e) {
     Swal.close();
     // Swal.fire('Error', 'Could not fetch data. ' + e.message, 'error');
-    Alerts.error('Could not fetch data. ' + e.message);
+    Alerts.error(financeeGettext('Could not fetch data. ') + e.message);
   }
 }
 
@@ -193,49 +195,49 @@ function mprRenderIncome(data) {
 
   const expRows = (data.expenses || []).map(r =>
     `<tr><td>${r.category}</td><td>${mprFmt(r.amount)}</td></tr>`
-  ).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;">No expenses</td></tr>`;
+  ).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;">${financeeHtml("No expenses")}</td></tr>`;
 
   document.getElementById('mpr-output').innerHTML = `
     <div class="mpr-toolbar">
       ${window.financeeFeatureEnabled && !financeeFeatureEnabled("pdf_export", "reports") ? "" : `
-      <button class="mpr-toolbar-btn mpr-btn-print" onclick="mprPrintIncome()"><i class="fa-solid fa-print"></i> Print</button>
+      <button class="mpr-toolbar-btn mpr-btn-print" onclick="mprPrintIncome()"><i class="fa-solid fa-print"></i> ${financeeHtml("Print")}</button>
       <button class="mpr-toolbar-btn mpr-btn-pdf" onclick="mprPdfIncome()"><i class="fa-solid fa-file-pdf"></i> PDF</button>`}
     </div>
 
     <div class="mpr-report-card" id="mpr-income-card">
-      <p class="mpr-report-title">Income Statement</p>
+      <p class="mpr-report-title">${financeeHtml("Income Statement")}</p>
       <p class="mpr-report-subtitle">${rangeLabel}</p>
 
       <div class="mpr-income-block">
 
         <div class="mpr-income-section">
-          <div class="mpr-income-section-title">Sales</div>
+          <div class="mpr-income-section-title">${financeeHtml("Sales")}</div>
           <table class="mpr-income-table">
-            <tr><td>Gross Sales</td><td>${mprFmt(data.sales_gross)}</td></tr>
-            <tr><td>Less: Sales Returns</td><td>(${mprFmt(data.sales_returns)})</td></tr>
-            <tr class="mpr-subtotal"><td>Total Sales</td><td>${mprFmt(data.total_sales)}</td></tr>
+            <tr><td>${financeeHtml("Gross Sales")}</td><td>${mprFmt(data.sales_gross)}</td></tr>
+            <tr><td>${financeeHtml("Less: Sales Returns")}</td><td>(${mprFmt(data.sales_returns)})</td></tr>
+            <tr class="mpr-subtotal"><td>${financeeHtml("Total Sales")}</td><td>${mprFmt(data.total_sales)}</td></tr>
           </table>
         </div>
 
         <div class="mpr-income-section">
-          <div class="mpr-income-section-title">Purchases</div>
+          <div class="mpr-income-section-title">${financeeHtml("Purchases")}</div>
           <table class="mpr-income-table">
-            <tr><td>Gross Purchases</td><td>${mprFmt(data.purchases_gross)}</td></tr>
-            <tr><td>Less: Purchase Returns</td><td>(${mprFmt(data.purchase_returns)})</td></tr>
-            <tr class="mpr-subtotal"><td>Total Purchases</td><td>${mprFmt(data.total_purchases)}</td></tr>
+            <tr><td>${financeeHtml("Gross Purchases")}</td><td>${mprFmt(data.purchases_gross)}</td></tr>
+            <tr><td>${financeeHtml("Less: Purchase Returns")}</td><td>(${mprFmt(data.purchase_returns)})</td></tr>
+            <tr class="mpr-subtotal"><td>${financeeHtml("Total Purchases")}</td><td>${mprFmt(data.total_purchases)}</td></tr>
           </table>
         </div>
 
         <div class="mpr-income-section">
-          <div class="mpr-income-section-title">Expenses</div>
+          <div class="mpr-income-section-title">${financeeHtml("Expenses")}</div>
           <table class="mpr-income-table">
             ${expRows}
-            <tr class="mpr-subtotal"><td>Total Expenses</td><td>${mprFmt(data.total_expenses)}</td></tr>
+            <tr class="mpr-subtotal"><td>${financeeHtml("Total Expenses")}</td><td>${mprFmt(data.total_expenses)}</td></tr>
           </table>
         </div>
 
         <div class="mpr-income-banner ${isProfit ? '' : 'mpr-loss'}">
-          <span class="mpr-income-banner-label">${isProfit ? 'Net Profit' : 'Net Loss'} (Sales − Purchases − Expenses)</span>
+          <span class="mpr-income-banner-label">${isProfit ? financeeGettext('Net Profit') : financeeGettext('Net Loss')} ${financeeHtml("(Sales − Purchases − Expenses)")}</span>
           <span class="mpr-income-banner-value">${mprFmt(data.profit_loss)}</span>
         </div>
 
@@ -249,24 +251,25 @@ function mprPdfPosition() {
   const d = _mprLastData; if (!d) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  doc.setFontSize(15); doc.text('Company Position', 14, 18);
-  doc.setFontSize(10); doc.text('As of ' + mprFmtDate(d.as_of_date), 14, 25);
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
+  doc.setFontSize(15); doc.text(financeeGettext('Company Position'), 14, 18);
+  doc.setFontSize(10); doc.text(financeeGettext('As of ') + mprFmtDate(d.as_of_date), 14, 25);
 
   doc.autoTable({
-    startY: 32, head: [['Assets', 'Amount']],
+    startY: 32, head: [[financeeGettext('Assets'), financeeGettext('Amount')]],
     body: (d.assets || []).map(r => [r.name, mprFmt(r.amount)])
-          .concat([['Total Assets', mprFmt(d.total_assets)]]),
+          .concat([[financeeGettext('Total Assets'), mprFmt(d.total_assets)]]),
     theme: 'grid', headStyles: { fillColor: [5, 150, 105] }
   });
   doc.autoTable({
-    startY: doc.lastAutoTable.finalY + 6, head: [['Liabilities', 'Amount']],
+    startY: doc.lastAutoTable.finalY + 6, head: [[financeeGettext('Liabilities'), financeeGettext('Amount')]],
     body: (d.liabilities || []).map(r => [r.name, mprFmt(r.amount)])
-          .concat([['Total Liabilities', mprFmt(d.total_liabilities)]]),
+          .concat([[financeeGettext('Total Liabilities'), mprFmt(d.total_liabilities)]]),
     theme: 'grid', headStyles: { fillColor: [220, 38, 38] }
   });
   doc.autoTable({
     startY: doc.lastAutoTable.finalY + 6,
-    body: [['Net Position (Assets − Liabilities)', mprFmt(d.net_position)]],
+    body: [[financeeGettext('Net Position (Assets − Liabilities)'), mprFmt(d.net_position)]],
     theme: 'plain', styles: { fontStyle: 'bold', fontSize: 12 }
   });
   doc.save('company_position_' + d.as_of_date + '.pdf');
@@ -278,31 +281,32 @@ function mprPdfIncome() {
   const d = _mprLastData; if (!d) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  doc.setFontSize(15); doc.text('Income Statement', 14, 18);
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
+  doc.setFontSize(15); doc.text(financeeGettext('Income Statement'), 14, 18);
   doc.setFontSize(10);
   doc.text(mprFmtDate(d.from_date) + ' to ' + mprFmtDate(d.to_date), 14, 25);
 
   doc.autoTable({
     startY: 32,
     body: [
-      ['Gross Sales', mprFmt(d.sales_gross)],
-      ['Less: Sales Returns', '(' + mprFmt(d.sales_returns) + ')'],
-      ['Total Sales', mprFmt(d.total_sales)],
-      ['Gross Purchases', mprFmt(d.purchases_gross)],
-      ['Less: Purchase Returns', '(' + mprFmt(d.purchase_returns) + ')'],
-      ['Total Purchases', mprFmt(d.total_purchases)]
+      [financeeGettext('Gross Sales'), mprFmt(d.sales_gross)],
+      [financeeGettext('Less: Sales Returns'), '(' + mprFmt(d.sales_returns) + ')'],
+      [financeeGettext('Total Sales'), mprFmt(d.total_sales)],
+      [financeeGettext('Gross Purchases'), mprFmt(d.purchases_gross)],
+      [financeeGettext('Less: Purchase Returns'), '(' + mprFmt(d.purchase_returns) + ')'],
+      [financeeGettext('Total Purchases'), mprFmt(d.total_purchases)]
     ],
     theme: 'grid'
   });
   doc.autoTable({
-    startY: doc.lastAutoTable.finalY + 6, head: [['Expense', 'Amount']],
+    startY: doc.lastAutoTable.finalY + 6, head: [[financeeGettext('Expense'), financeeGettext('Amount')]],
     body: (d.expenses || []).map(r => [r.category, mprFmt(r.amount)])
-          .concat([['Total Expenses', mprFmt(d.total_expenses)]]),
+          .concat([[financeeGettext('Total Expenses'), mprFmt(d.total_expenses)]]),
     theme: 'grid', headStyles: { fillColor: [100, 116, 139] }
   });
   doc.autoTable({
     startY: doc.lastAutoTable.finalY + 6,
-    body: [[((d.profit_loss || 0) >= 0 ? 'Net Profit' : 'Net Loss') +
+    body: [[((d.profit_loss || 0) >= 0 ? financeeGettext('Net Profit') : financeeGettext('Net Loss')) +
             ' (Sales − Purchases − Expenses)', mprFmt(d.profit_loss)]],
     theme: 'plain', styles: { fontStyle: 'bold', fontSize: 12 }
   });
@@ -329,8 +333,8 @@ function mprPrintElement(elId, title) {
     <body>${el.innerHTML}</body></html>`);
   w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 250);
 }
-function mprPrintPosition() { mprPrintElement('mpr-position-card', 'Company Position'); }
-function mprPrintIncome()   { mprPrintElement('mpr-income-card', 'Income Statement'); }
+function mprPrintPosition() { mprPrintElement('mpr-position-card', financeeGettext('Company Position')); }
+function mprPrintIncome()   { mprPrintElement('mpr-income-card', financeeGettext('Income Statement')); }
 
 /* ─────────────────────────── Init ─────────────────────────── */
 // document.addEventListener('DOMContentLoaded', () => mprSelectReport('position'));

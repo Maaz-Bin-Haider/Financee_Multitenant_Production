@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Confirmed Draft Return{% endblock title %}
+{% block title %}{% translate "Confirmed Draft Return" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/purchasing_styling.css' %}">
@@ -20,15 +20,15 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
   <div class="sale-topbar">
     <div class="sale-topbar-left">
       <button type="button" class="custom-btn btn-topbar" onclick="returnHistory()">
-        <i class="fa-solid fa-clock-rotate-left"></i> Return History
+        <i class="fa-solid fa-clock-rotate-left"></i> {% translate "Return History" %}
       </button>
       <button type="button" class="custom-btn btn-topbar" onclick="returnDateWise()">
-        <i class="fa-solid fa-calendar-days"></i> By Date Range
+        <i class="fa-solid fa-calendar-days"></i> {% translate "By Date Range" %}
       </button>
     </div>
     <div class="sale-topbar-right">
       <button type="button" class="custom-btn btn-topbar" onclick="newReturn()">
-        <i class="fa-solid fa-file-circle-plus"></i> New Return
+        <i class="fa-solid fa-file-circle-plus"></i> {% translate "New Return" %}
       </button>
     </div>
   </div>
@@ -39,9 +39,9 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
       <div class="sale-card-header-left">
         <div class="sale-invoice-icon">↩️</div>
         <div>
-          <h2 class="sale-invoice-title">Confirmed Draft Return</h2>
+          <h2 class="sale-invoice-title">{% translate "Confirmed Draft Return" %}</h2>
           <span class="sale-invoice-id-badge" id="returnIdBadge">#NEW</span>
-          <span class="draft-entry-badge" title="Entry By">
+          <span class="draft-entry-badge" title="{% translate "Entry By" %}">
             <i class="fa-solid fa-user-pen"></i>
             <span id="entryByName">—</span>
           </span>
@@ -49,10 +49,10 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
       </div>
       <div class="sale-nav-pills">
         <button type="button" class="nav-pill-btn" onclick="navigateReturn('previous')">
-          <i class="fa-solid fa-arrow-left"></i> Previous
+          <i class="fa-solid fa-arrow-left"></i> {% translate "Previous" %}
         </button>
         <button type="button" class="nav-pill-btn" onclick="navigateReturn('next')">
-          Next <i class="fa-solid fa-arrow-right"></i>
+          {% translate "Next" %} <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>
@@ -64,11 +64,8 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
     {% endcomment %}
     <p class="draft-explainer">
       <i class="fa-solid fa-circle-info"></i>
-      <span>This returns goods that were <strong>confirmed out of a draft</strong>
-      &mdash; priced, invoiced and delivered &mdash; and are now coming back.
-      Serials sold on an ordinary sale belong on the Sale Return screen. Returned
-      units go back to <strong>free stock</strong>, not back to their
-      reservation.</span>
+      <span>{% translate "This returns goods that were" %} <strong>{% translate "confirmed out of a draft" %}</strong>
+      &mdash; {% translate "priced, invoiced and delivered" %} &mdash; {% translate "and are now coming back. Serials sold on an ordinary sale belong on the Sale Return screen. Returned units go back to" %} <strong>{% translate "free stock" %}</strong>{% translate ", not back to their reservation." %}</span>
     </p>
 
     {% comment %}
@@ -79,10 +76,8 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
     {% endcomment %}
     <p class="draft-explainer draft-explainer-note">
       <i class="fa-solid fa-circle-exclamation"></i>
-      <span>Still <strong>reserved</strong> and not yet confirmed? There is nothing
-      to return &mdash; a draft raises no invoice and moves no stock. Open the draft
-      on {% if features.draft_invoices.subs.drafts %}<a href="{% url 'draft:draft_page' %}">Draft Invoices</a>{% else %}Draft Invoices{% endif %} and use
-      <strong>Release Serials</strong> to put the unit back into free stock.</span>
+      <span>{% translate "Still" %} <strong>{% translate "reserved" %}</strong> {% translate "and not yet confirmed? There is nothing to return" %} &mdash; {% translate "a draft raises no invoice and moves no stock. Open the draft on" %} {% if features.draft_invoices.subs.drafts %}<a href="{% url 'draft:draft_page' %}">{% translate "Draft Invoices" %}</a>{% else %}{% translate "Draft Invoices" %}{% endif %} {% translate "and use" %}
+      <strong>{% translate "Release Serials" %}</strong> {% translate "to put the unit back into free stock." %}</span>
     </p>
 
     <form onsubmit="submitReturn(event)" id="draftReturnForm">
@@ -90,17 +85,17 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
 
         <div class="sale-meta-grid draft-meta-grid">
           <div class="sale-field-group">
-            <label class="sale-field-label" for="party_name"><i class="fa-solid fa-user"></i> Customer</label>
+            <label class="sale-field-label" for="party_name"><i class="fa-solid fa-user"></i> {% translate "Customer" %}</label>
             {% comment %}
             Read-only and filled from the first serial. The serial's sale decides
             the only party that may return it, so asking the operator to type it
             as well would only be a chance to get it wrong.
             {% endcomment %}
             <input type="text" id="party_name" class="sale-input" readonly
-                   placeholder="Fills from the first serial…">
+                   placeholder="{% translate "Fills from the first serial…" %}">
           </div>
           <div class="sale-field-group">
-            <label class="sale-field-label" for="return_date"><i class="fa-solid fa-calendar"></i> Return Date</label>
+            <label class="sale-field-label" for="return_date"><i class="fa-solid fa-calendar"></i> {% translate "Return Date" %}</label>
             {% comment %}
             A real date, sent to the database and booked on that date -- unlike
             the older return screens, which stamp today's date whatever is
@@ -112,10 +107,10 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
 
         <div class="sale-field-group draft-description-group">
           <label class="sale-field-label" for="return_description">
-            <i class="fa-solid fa-note-sticky"></i> Description <span class="sale-field-optional">(optional)</span>
+            <i class="fa-solid fa-note-sticky"></i> {% translate "Description" %} <span class="sale-field-optional">{% translate "(optional)" %}</span>
           </label>
           <textarea id="return_description" name="description" class="sale-input" data-smart-description
-                    rows="2" maxlength="1000" placeholder="Add a note for this return…"></textarea>
+                    rows="2" maxlength="1000" placeholder="{% translate "Add a note for this return…" %}"></textarea>
         </div>
 
         <div class="sale-divider"></div>
@@ -123,27 +118,26 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
         <div class="items-section-header">
           <div class="items-section-title">
             <div class="title-icon">🔢</div>
-            Serial Numbers to Return
+            {% translate "Serial Numbers to Return" %}
           </div>
           <div class="items-action-bar">
             <button type="button" class="custom-btn btn-add-item" onclick="addSerialRow()">
-              <i class="fa-solid fa-plus"></i> Add Serial
+              <i class="fa-solid fa-plus"></i> {% translate "Add Serial" %}
             </button>
           </div>
         </div>
 
         <div class="dr-col-headers">
-          <span class="dr-col-label">Serial Number</span>
-          <span class="dr-col-label">Item Name</span>
-          <span class="dr-col-label">Sold Price</span>
-          <span class="dr-col-label">From Draft</span>
+          <span class="dr-col-label">{% translate "Serial Number" %}</span>
+          <span class="dr-col-label">{% translate "Item Name" %}</span>
+          <span class="dr-col-label">{% translate "Sold Price" %}</span>
+          <span class="dr-col-label">{% translate "From Draft" %}</span>
           <span class="dr-col-label"></span>
         </div>
 
         <p class="draft-hint">
           <i class="fa-solid fa-circle-info"></i>
-          <span>Enter a serial — the item, its sold price and the draft it came from
-          fill automatically from the original sale.</span>
+          <span>{% translate "Enter a serial — the item, its sold price and the draft it came from fill automatically from the original sale." %}</span>
         </p>
 
         <div id="serials"></div>
@@ -155,20 +149,20 @@ cacheable and reviewable, and the rows use the shared tokens throughout.
       <div class="sale-card-footer">
         <div class="sale-totals-group">
           <div class="total-chip">
-            <span class="total-chip-label">Serials</span>
+            <span class="total-chip-label">{% translate "Serials" %}</span>
             <span class="total-chip-value" id="totalSerials">0</span>
           </div>
           <div class="total-chip">
-            <span class="total-chip-label">Return Amount ({{ currency|default:"PKR" }})</span>
+            <span class="total-chip-label">{% translate "Return Amount (" %}{{ currency|default:"PKR" }})</span>
             <span class="total-chip-value amount-value" id="totalReturnAmount">0.00</span>
           </div>
         </div>
         <div class="sale-actions">
           <button type="submit" class="save-and-update-btn" id="saveBtn">
-            <i class="fa-solid fa-floppy-disk"></i> Save Return
+            <i class="fa-solid fa-floppy-disk"></i> {% translate "Save Return" %}
           </button>
           <button type="button" class="delete-btn" id="deleteBtn" onclick="deleteReturn()">
-            <i class="fa-solid fa-trash"></i> Delete
+            <i class="fa-solid fa-trash"></i> {% translate "Delete" %}
           </button>
         </div>
       </div>

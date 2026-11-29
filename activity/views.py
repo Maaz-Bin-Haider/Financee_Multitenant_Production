@@ -6,6 +6,7 @@ team_activity_page, user_year, user_day -- Phase 4: the manager's page and
 team, watch -- Phase 5: every account side by side, and the watch list.
 record_export -- Phase 2: a download, reported by the browser that built it.
 """
+from django.utils.translation import gettext
 
 import datetime
 import hashlib
@@ -86,9 +87,9 @@ def _export_error(message, status):
 
 def _refusal(request):
     if not request.user.is_authenticated:
-        return _json_error("Your session has ended. Sign in again.", 401)
+        return _json_error(gettext("Your session has ended. Sign in again."), 401)
     if not request.user.has_perm(PERMISSION):
-        return _json_error("You do not have permission to view team activity.", 403)
+        return _json_error(gettext("You do not have permission to view team activity."), 403)
     return None
 
 
@@ -106,7 +107,7 @@ def _user(request, user_id):
 @require_GET
 def team_activity_page(request):
     if not request.user.has_perm(PERMISSION):
-        messages.error(request, "You do not have permission to view Team Activity!")
+        messages.error(request, gettext("You do not have permission to view Team Activity!"))
         return redirect("home:home")
     tz = settings.ACTIVITY_TIMEZONE
     with connection.cursor() as cursor:
@@ -138,16 +139,16 @@ def user_year(request):
         return refused
     user = _user(request, as_id(request.GET.get("user")) or 0)
     if not user:
-        return _json_error("Pick a user.", 400)
+        return _json_error(gettext("Pick a user."), 400)
     today = _today()
     year = request.GET.get("year") or None
     if year is not None:
         try:
             year = int(year)
         except ValueError:
-            return _json_error("Pick a year.", 400)
+            return _json_error(gettext("Pick a year."), 400)
         if not 2000 <= year <= today.year:
-            return _json_error("Pick a year.", 400)
+            return _json_error(gettext("Pick a year."), 400)
     start, end = figures.period(today, year)
     params = {"tz": settings.ACTIVITY_TIMEZONE, "user": user["id"],
               "start": start.isoformat(), "end": end.isoformat()}
@@ -188,11 +189,11 @@ def user_day(request):
         return refused
     user = _user(request, as_id(request.GET.get("user")) or 0)
     if not user:
-        return _json_error("Pick a user.", 400)
+        return _json_error(gettext("Pick a user."), 400)
     try:
         day = datetime.date.fromisoformat(request.GET.get("date") or "")
     except ValueError:
-        return _json_error("Pick a day.", 400)
+        return _json_error(gettext("Pick a day."), 400)
     with connection.cursor() as cursor:
         cursor.execute(queries.DAY_EVENTS, {"tz": settings.ACTIVITY_TIMEZONE, "user": user["id"],
                                             "day": day.isoformat()})
@@ -275,7 +276,7 @@ def watch(request):
     except ValueError:
         days = 0
     if days not in WATCH_WINDOWS:
-        return _json_error("Pick 7, 30 or 90 days.", 400)
+        return _json_error(gettext("Pick 7, 30 or 90 days."), 400)
     today = _today()
     start = today - datetime.timedelta(days=days - 1)
     rows = watch_rows({"tz": settings.ACTIVITY_TIMEZONE, "from": start.isoformat(),

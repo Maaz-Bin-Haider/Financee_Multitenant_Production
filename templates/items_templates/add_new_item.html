@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Add New Item{% endblock title %}
+{% block title %}{% translate "Add New Item" %}{% endblock title %}
 
 {% block SeperateCssFile %}
     <link rel="stylesheet" type="text/css" href="{% static 'css/update_items.css' %}">
@@ -9,43 +9,44 @@
 
 {% block body %}
 <!-- ------------------------------Item Form----------------------------------------------------- -->
-<h2>Add Item </h2>
+<h2>{% translate "Add Item" %} </h2>
 <form method="post" id="create_item_form">
     {% csrf_token %}
 
     
 
     <!-- Item Name -->
-    <label for="item_name">Item Name:</label>
-    <input type="text" id="item_name" name="item_name" placeholder="Enter item name" required>
+    <label for="item_name">{% translate "Item Name:" %}</label>
+    <input type="text" id="item_name" name="item_name" placeholder="{% translate "Enter item name" %}" required>
 
 
     <!-- Sale Price -->
-    <label for="sale_price">Sale Price:</label>
-    <input type="number" step="0.01" id="sale_price" name="sale_price" placeholder="Enter price">
+    <label for="sale_price">{% translate "Sale Price:" %}</label>
+    <input type="number" step="0.01" id="sale_price" name="sale_price" placeholder="{% translate "Enter price" %}">
 
     <!-- Storage -->
-    <label for="storage">Storage: <small>(optional)</small></label>
-    <input type="text" id="storage" name="storage" placeholder="e.g. Warehouse A">
+    <label for="storage">{% translate "Storage:" %} <small>{% translate "(optional)" %}</small></label>
+    <input type="text" id="storage" name="storage" placeholder="{% translate "e.g. Warehouse A" %}">
 
     <!-- Item Code -->
-    <label for="item_code">Item Code: <small>(optional)</small></label>
-    <input type="text" id="item_code" name="item_code" placeholder="Enter unique item code">
+    <label for="item_code">{% translate "Item Code:" %} <small>{% translate "(optional)" %}</small></label>
+    <input type="text" id="item_code" name="item_code" placeholder="{% translate "Enter unique item code" %}">
 
     <!-- Category -->
-    <label for="category">Category: <small>(optional)</small></label>
-    <input type="text" id="category" name="category" placeholder="e.g. Electronics">
+    <label for="category">{% translate "Category:" %} <small>{% translate "(optional)" %}</small></label>
+    <input type="text" id="category" name="category" placeholder="{% translate "e.g. Electronics" %}">
 
     <!-- Brand -->
-    <label for="brand">Brand: <small>(optional)</small></label>
-    <input type="text" id="brand" name="brand" placeholder="e.g. Samsung">
+    <label for="brand">{% translate "Brand:" %} <small>{% translate "(optional)" %}</small></label>
+    <input type="text" id="brand" name="brand" placeholder="{% translate "e.g. Samsung" %}">
 
 
     <!-- Submit -->
-    <button type="submit">Submit</button>
+    <button type="submit">{% translate "Submit" %}</button>
 </form>
 
-<script>
+<script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+
     document.getElementById("create_item_form").addEventListener("submit", function(e) {
         e.preventDefault();
 
@@ -88,7 +89,7 @@
             //     text: "Something went wrong while submitting the form.",
             //     confirmButtonColor: '#d33'
             // });
-            Alerts.error("Something went wrong while submitting the form.");
+            Alerts.error(financeeGettext("Something went wrong while submitting the form."));
         });
     });
 </script>

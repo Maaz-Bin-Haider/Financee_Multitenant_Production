@@ -29,8 +29,10 @@
   function storeTheme(value) {
     try {
       localStorage.setItem(KEY, value);
+      return true;
     } catch (e) {
       /* storage blocked: the choice lasts for this page only */
+      return false;
     }
   }
 
@@ -44,13 +46,20 @@
       icon.classList.toggle("fa-moon", !isDark);
       icon.classList.toggle("fa-sun", isDark);
     }
-    if (text) text.textContent = isDark ? "Light Mode" : "Dark Mode";
+    if (text) {
+      text.textContent = typeof window.gettext === "function"
+        ? (isDark ? window.gettext("Light Mode") : window.gettext("Dark Mode"))
+        : (isDark ? "Light Mode" : "Dark Mode");
+    }
   }
 
   function applyTheme(isDark) {
     document.documentElement.classList.toggle("dark-mode", isDark);
     document.body.classList.toggle("dark-mode", isDark);
     updateButton(isDark);
+    if (typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent("financee:theme-change"));
+    }
   }
 
   function crossFade() {
@@ -64,13 +73,20 @@
 
   applyTheme(storedTheme() !== "light");
 
+  window.FinanceeTheme = {
+    set: function (value) {
+      if (value !== "dark" && value !== "light") return false;
+      crossFade();
+      applyTheme(value === "dark");
+      return storeTheme(value);
+    }
+  };
+
   var toggle = document.getElementById("themeToggle");
   if (toggle) {
     toggle.addEventListener("click", function () {
       var isDark = !document.documentElement.classList.contains("dark-mode");
-      crossFade();
-      applyTheme(isDark);
-      storeTheme(isDark ? "dark" : "light");
+      window.FinanceeTheme.set(isDark ? "dark" : "light");
     });
   }
 

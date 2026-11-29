@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Purchase Invoice{% endblock title %}
+{% block title %}{% translate "Purchase Invoice" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/purchasing_styling.css' %}">
@@ -87,16 +87,16 @@
   <div class="sale-topbar">
     <div class="sale-topbar-left">
       <button type="button" class="custom-btn btn-topbar" onclick="purchaseHistory()">
-        <i class="fa-solid fa-clock-rotate-left"></i> Purchase History
+        <i class="fa-solid fa-clock-rotate-left"></i> {% translate "Purchase History" %}
       </button>
       <button type="button" class="custom-btn btn-topbar" onclick="purchaseDateWise()">
-        <i class="fa-solid fa-calendar-days"></i> By Date Range
+        <i class="fa-solid fa-calendar-days"></i> {% translate "By Date Range" %}
       </button>
     </div>
     <div class="sale-topbar-right">
       {% if features.pdf_export.subs.documents %}
-      <button type="button" class="btn-pdf" onclick="downloadInvoicePDF()" title="Download PDF">
-        <i class="fa-solid fa-file-pdf"></i> Download PDF
+      <button type="button" class="btn-pdf" onclick="downloadInvoicePDF()" title="{% translate "Download PDF" %}">
+        <i class="fa-solid fa-file-pdf"></i> {% translate "Download PDF" %}
       </button>
       {% endif %}
     </div>
@@ -110,7 +110,7 @@
       <div class="sale-card-header-left">
         <div class="sale-invoice-icon">📦</div>
         <div>
-          <h2 class="sale-invoice-title">Purchase Invoice</h2>
+          <h2 class="sale-invoice-title">{% translate "Purchase Invoice" %}</h2>
           <span class="sale-invoice-id-badge" id="invoiceIdBadge">#NEW</span>
           <span id="entryByBadge" style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;color:#6b7280;margin-left:10px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:20px;padding:2px 10px;">
             <i class="fa-solid fa-user-pen" style="color:#9ca3af;font-size:0.7rem;"></i>
@@ -120,10 +120,10 @@
       </div>
       <div class="sale-nav-pills">
         <button type="button" class="nav-pill-btn" onclick="navigatePurchase('previous')">
-          <i class="fa-solid fa-arrow-left"></i> Previous
+          <i class="fa-solid fa-arrow-left"></i> {% translate "Previous" %}
         </button>
         <button type="button" class="nav-pill-btn" onclick="navigatePurchase('next')">
-          Next <i class="fa-solid fa-arrow-right"></i>
+          {% translate "Next" %} <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>
@@ -134,32 +134,32 @@
 
         <!-- Purchase Type: Credit (default) vs Cash -->
         <div class="sale-field-group" style="margin-bottom:14px;">
-          <label class="sale-field-label"><i class="fa-solid fa-money-bill-wave"></i> Purchase Type</label>
+          <label class="sale-field-label"><i class="fa-solid fa-money-bill-wave"></i> {% translate "Purchase Type" %}</label>
           <div id="purchaseTypeToggle" style="display:flex;gap:10px;flex-wrap:wrap;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="radio" name="purchase_type" value="credit" checked onchange="onPurchaseTypeChange()"> Credit Purchase
+              <input type="radio" name="purchase_type" value="credit" checked onchange="onPurchaseTypeChange()"> {% translate "Credit Purchase" %}
             </label>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="radio" name="purchase_type" value="cash" onchange="onPurchaseTypeChange()"> Cash Purchase
+              <input type="radio" name="purchase_type" value="cash" onchange="onPurchaseTypeChange()"> {% translate "Cash Purchase" %}
             </label>
-            <span id="cashPaidBadge" style="display:none;align-self:center;font-weight:600;color:var(--ink-green);">● Paid (Cash)</span>
+            <span id="cashPaidBadge" style="display:none;align-self:center;font-weight:600;color:var(--ink-green);">{% translate "● Paid (Cash)" %}</span>
           </div>
         </div>
 
         <!-- Vendor + Date -->
         <div class="sale-meta-grid">
           <div class="sale-field-group">
-            <label class="sale-field-label"><i class="fa-solid fa-building"></i> Vendor / Party</label>
+            <label class="sale-field-label"><i class="fa-solid fa-building"></i> {% translate "Vendor / Party" %}</label>
             <div class="autocomplete-container">
               <input type="text" id="search_name" name="search_name"
-                class="sale-input" placeholder="Search vendor name…"
+                class="sale-input" placeholder="{% translate "Search vendor name…" %}"
                 autocomplete="off"
                 data-autocomplete-url="{% url 'parties:autocomplete_party' %}" required>
               <div id="suggestions"></div>
             </div>
           </div>
           <div class="sale-field-group">
-            <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> Purchase Date</label>
+            <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> {% translate "Purchase Date" %}</label>
             <input type="date" id="purchase_date" name="purchase_date" class="sale-input">
           </div>
         </div>
@@ -167,10 +167,10 @@
         <!-- Optional invoice description -->
         <div class="sale-field-group" style="margin-top:14px;">
           <label class="sale-field-label" for="purchase_description">
-            <i class="fa-solid fa-note-sticky"></i> Description <span style="opacity:.6;font-weight:400;">(optional)</span>
+            <i class="fa-solid fa-note-sticky"></i> {% translate "Description" %} <span style="opacity:.6;font-weight:400;">{% translate "(optional)" %}</span>
           </label>
           <textarea id="purchase_description" name="description" class="sale-input" data-smart-description
-                    rows="2" maxlength="1000" placeholder="Add a note for this invoice…"></textarea>
+                    rows="2" maxlength="1000" placeholder="{% translate "Add a note for this invoice…" %}"></textarea>
         </div>
 
         {% if features.attachments.enabled %}
@@ -183,29 +183,28 @@
         <div class="items-section-header">
           <div class="items-section-title">
             <div class="title-icon">📋</div>
-            Line Items
+            {% translate "Line Items" %}
           </div>
         </div>
 
         <!-- Column headers -->
         <div class="items-col-headers purchase-col-headers">
-          <span class="col-header">Item Name</span>
-          <span class="col-header">Unit Price</span>
-          <span class="col-header">Qty</span>
+          <span class="col-header">{% translate "Item Name" %}</span>
+          <span class="col-header">{% translate "Unit Price" %}</span>
+          <span class="col-header">{% translate "Qty" %}</span>
         </div>
 
         <!-- Hint -->
         <p class="bulk-hint">
           <i class="fa-solid fa-circle-info" style="color:#93c5fd;"></i>
-          Select item name first, then add serials. Use "Bulk Paste" on each row for Excel paste.
-          Duplicates and stock conflicts are highlighted instantly.
+          {% translate "Select item name first, then add serials. Use \"Bulk Paste\" on each row for Excel paste. Duplicates and stock conflicts are highlighted instantly." %}
         </p>
 
         <div id="items"></div>
 
         <div class="items-action-bar items-action-bar-bottom">
           <button type="button" class="custom-btn btn-add-item" onclick="addItemRow()">
-            <i class="fa-solid fa-plus"></i> Add Item Row
+            <i class="fa-solid fa-plus"></i> {% translate "Add Item Row" %}
           </button>
         </div>
 
@@ -217,24 +216,24 @@
       <div class="sale-card-footer">
         <div class="sale-totals-group">
           <div class="total-chip">
-            <span class="total-chip-label">Total Items</span>
+            <span class="total-chip-label">{% translate "Total Items" %}</span>
             <span class="total-chip-value" id="totalItemsCount">0</span>
           </div>
           <div class="total-chip">
-            <span class="total-chip-label">Total Qty</span>
+            <span class="total-chip-label">{% translate "Total Qty" %}</span>
             <span class="total-chip-value" id="totalQtyCount">0</span>
           </div>
           <div class="total-chip">
-            <span class="total-chip-label">Invoice Amount</span>
+            <span class="total-chip-label">{% translate "Invoice Amount" %}</span>
             <span class="total-chip-value amount-value">PKR <span id="totalAmount">0.00</span></span>
           </div>
         </div>
         <div class="sale-actions">
           <button type="submit" name="action" value="submit" class="save-and-update-btn" id="saveBtn">
-            <i class="fa-solid fa-floppy-disk"></i> Save Purchase
+            <i class="fa-solid fa-floppy-disk"></i> {% translate "Save Purchase" %}
           </button>
           <button type="submit" name="action" value="delete" class="delete-btn">
-            <i class="fa-solid fa-trash"></i> Delete
+            <i class="fa-solid fa-trash"></i> {% translate "Delete" %}
           </button>
         </div>
       </div>

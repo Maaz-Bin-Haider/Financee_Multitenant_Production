@@ -1,3 +1,4 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 /*
  * Pending Drafts report, the history exports and the Proforma Invoice document.
  *
@@ -83,14 +84,14 @@
   /* One declaration read by the table, the CSV and the PDF, so they cannot
      drift apart. `money: true` puts the currency in the label. */
   var PENDING_COLUMNS = [
-    { key: "draft_invoice_id", label: "Draft #", format: function (r) { return "#" + r.draft_invoice_id; } },
-    { key: "draft_date", label: "Date", format: function (r) { return formatDate(r.draft_date); } },
-    { key: "customer", label: "Customer", format: function (r) { return r.customer || ""; } },
-    { key: "status_label", label: "Status", format: function (r) { return r.status_label || ""; } },
-    { key: "reserved_units", label: "Reserved", format: function (r) { return formatInt(r.reserved_units); }, numeric: true },
-    { key: "unpriced_units", label: "Unpriced", format: function (r) { return formatInt(r.unpriced_units); }, numeric: true },
-    { key: "indicative_value", label: "Indicative", money: true, format: indicativeCell, numeric: true },
-    { key: "days_outstanding", label: "Days Open", format: function (r) { return formatInt(r.days_outstanding); }, numeric: true },
+    { key: "draft_invoice_id", label: financeeGettext("Draft #"), format: function (r) { return "#" + r.draft_invoice_id; } },
+    { key: "draft_date", label: financeeGettext("Date"), format: function (r) { return formatDate(r.draft_date); } },
+    { key: "customer", label: financeeGettext("Customer"), format: function (r) { return r.customer || ""; } },
+    { key: "status_label", label: financeeGettext("Status"), format: function (r) { return r.status_label || ""; } },
+    { key: "reserved_units", label: financeeGettext("Reserved"), format: function (r) { return formatInt(r.reserved_units); }, numeric: true },
+    { key: "unpriced_units", label: financeeGettext("Unpriced"), format: function (r) { return formatInt(r.unpriced_units); }, numeric: true },
+    { key: "indicative_value", label: financeeGettext("Indicative"), money: true, format: indicativeCell, numeric: true },
+    { key: "days_outstanding", label: financeeGettext("Days Open"), format: function (r) { return formatInt(r.days_outstanding); }, numeric: true },
   ];
 
   /* An em dash, never 0.00, when nothing on the draft carries a rate. A zero
@@ -121,24 +122,24 @@
     if (!summary) { return null; }
     var unpriced = Number(summary.unpriced_units || 0);
     if (!unpriced) { return null; }
-    return "Indicative value is understated: " + unpriced
-      + " reserved unit(s) have no agreed rate yet and contribute nothing to it.";
+    return financeeGettext("Indicative value is understated: ") + unpriced
+      + financeeGettext(" reserved unit(s) have no agreed rate yet and contribute nothing to it.");
   }
 
   function agedWarning(summary) {
     if (!summary) { return null; }
     var aged = Number(summary.aged_drafts || 0);
     if (!aged) { return null; }
-    return aged + " draft(s) have been open for "
-      + formatInt(ageWarningDays(summary)) + " days or more.";
+    return aged + financeeGettext(" draft(s) have been open for ")
+      + formatInt(ageWarningDays(summary)) + financeeGettext(" days or more.");
   }
 
   function pendingSummaryChips(summary) {
     if (!summary) { return []; }
     var chips = [
-      ["Open Drafts", formatInt(summary.draft_count)],
+      [financeeGettext("Open Drafts"), formatInt(summary.draft_count)],
       ["Customers", formatInt(summary.customer_count)],
-      ["Reserved Units", formatInt(summary.reserved_units)],
+      [financeeGettext("Reserved Units"), formatInt(summary.reserved_units)],
       /* The same em-dash rule the table uses, so the chip and the row beside
          it never disagree about the identical figure. */
       [moneyLabel("Indicative"), indicativeCell({
@@ -146,7 +147,7 @@
         unpriced_units: summary.unpriced_units })],
     ];
     if (Number(summary.unpriced_units || 0) > 0) {
-      chips.push(["Unpriced Units", formatInt(summary.unpriced_units)]);
+      chips.push([financeeGettext("Unpriced Units"), formatInt(summary.unpriced_units)]);
     }
     if (Number(summary.aged_drafts || 0) > 0) {
       chips.push(["Ageing", formatInt(summary.aged_drafts)]);
@@ -230,32 +231,32 @@
     var t = historyTotals(rows);
     var chips = [
       ["Drafts", formatInt(t.drafts)],
-      ["Reserved units", formatInt(t.reserved)],
-      ["Indicative value", formatMoney(t.value)],
+      [financeeGettext("Reserved units"), formatInt(t.reserved)],
+      [financeeGettext("Indicative value"), formatMoney(t.value)],
     ];
     if (t.unpriced > 0) {
-      chips.push(["Drafts with no rate yet", formatInt(t.unpriced)]);
+      chips.push([financeeGettext("Drafts with no rate yet"), formatInt(t.unpriced)]);
     }
     return chips;
   }
 
   function historyContext(deps) {
     if (deps && deps.from && deps.to) {
-      return "Drafts dated " + formatDate(deps.from) + " to " + formatDate(deps.to);
+      return financeeGettext("Drafts dated ") + formatDate(deps.from) + " to " + formatDate(deps.to);
     }
-    return "All drafts";
+    return financeeGettext("All drafts");
   }
 
   function historyPdfOptions(rows, deps) {
     var t = historyTotals(rows);
     var notes = t.unpriced > 0
-      ? [t.unpriced + " draft(s) carry at least one line with no agreed rate. "
-         + "Those lines are excluded from the indicative value, so the total "
-         + "below is a floor rather than the expected invoice."]
+      ? [t.unpriced + financeeGettext(" draft(s) carry at least one line with no agreed rate. ")
+         + financeeGettext("Those lines are excluded from the indicative value, so the total ")
+         + financeeGettext("below is a floor rather than the expected invoice.")]
       : [];
     return {
       jsPDF: deps && deps.jsPDF,
-      title: "Draft Invoice History",
+      title: financeeGettext("Draft Invoice History"),
       module: "draft",
       context: historyContext(deps),
       summary: historySummaryChips(rows),
@@ -270,7 +271,7 @@
   /* ── Confirmed draft return history export ───────────────────────────
      Exported on the same terms as the draft history: rows in, sheet out. */
   function returnHistoryHead() {
-    return ["#", "Return", "Date", "Customer", "From Draft", moneyLabel("Amount")];
+    return ["#", "Return", "Date", "Customer", financeeGettext("From Draft"), moneyLabel("Amount")];
   }
 
   function returnHistoryRows(rows) {
@@ -304,22 +305,22 @@
     var t = returnHistoryTotals(rows);
     return [
       ["Returns", formatInt(t.returns)],
-      ["Drafts involved", formatInt(t.drafts)],
-      ["Returned value", formatMoney(t.value)],
+      [financeeGettext("Drafts involved"), formatInt(t.drafts)],
+      [financeeGettext("Returned value"), formatMoney(t.value)],
     ];
   }
 
   function returnHistoryContext(deps) {
     if (deps && deps.from && deps.to) {
-      return "Returns dated " + formatDate(deps.from) + " to " + formatDate(deps.to);
+      return financeeGettext("Returns dated ") + formatDate(deps.from) + " to " + formatDate(deps.to);
     }
-    return "All confirmed draft returns";
+    return financeeGettext("All confirmed draft returns");
   }
 
   function returnHistoryPdfOptions(rows, deps) {
     return {
       jsPDF: deps && deps.jsPDF,
-      title: "Confirmed Draft Return History",
+      title: financeeGettext("Confirmed Draft Return History"),
       module: "draft",
       context: returnHistoryContext(deps),
       summary: returnHistorySummaryChips(rows),
@@ -335,9 +336,9 @@
     var notes = pendingNotes(summary);
     return {
       jsPDF: deps && deps.jsPDF,
-      title: "Pending Draft Invoices",
+      title: financeeGettext("Pending Draft Invoices"),
       module: "draft",
-      context: (deps && deps.context) || "All open drafts",
+      context: (deps && deps.context) || financeeGettext("All open drafts"),
       summary: pendingSummaryChips(summary),
       head: pendingHead(),
       body: pendingRows(payload),
@@ -409,12 +410,12 @@
   /* The sentence that stops a proforma being paid against as though it were
      an invoice. It is the whole reason this document is not called one. */
   function proformaNotice(model) {
-    var base = "PROFORMA ONLY - this is not a tax invoice and no payment is due "
+    var base = financeeGettext("PROFORMA ONLY - this is not a tax invoice and no payment is due ")
       + "against it. These goods are reserved; a sale invoice is raised when the "
-      + "rate is agreed.";
+      + financeeGettext("rate is agreed.");
     if (model && model.unpriced_units > 0) {
       base += " " + model.unpriced_units
-        + " unit(s) here have no agreed rate yet, so the value shown is incomplete.";
+        + financeeGettext(" unit(s) here have no agreed rate yet, so the value shown is incomplete.");
     }
     return base;
   }
@@ -423,16 +424,16 @@
     var model = proformaModel(draft);
     return {
       jsPDF: deps && deps.jsPDF,
-      title: "Proforma Invoice",
+      title: financeeGettext("Proforma Invoice"),
       module: "draft",
       context: "Draft #" + model.draft_invoice_id + "   ·   " + model.customer
                + "   ·   " + model.draft_date,
       summary: [
-        ["Reserved Units", formatInt(model.total_units)],
-        ["Unpriced Units", formatInt(model.unpriced_units)],
+        [financeeGettext("Reserved Units"), formatInt(model.total_units)],
+        [financeeGettext("Unpriced Units"), formatInt(model.unpriced_units)],
         [moneyLabel("Indicative"), model.indicative_text],
       ],
-      head: ["Item", "Qty", "Expected Rate", "Amount", "Serial Numbers"],
+      head: [financeeGettext("Item"), financeeGettext("Qty"), financeeGettext("Expected Rate"), financeeGettext("Amount"), financeeGettext("Serial Numbers")],
       body: model.lines.map(function (line) {
         return [line.item_name, String(line.qty), line.rate_text,
                 line.amount_text, line.serials.join(", ")];

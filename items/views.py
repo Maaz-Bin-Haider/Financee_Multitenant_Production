@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from activity.recorder import record as record_activity
 # from django.shortcuts import render,redirect
 # from django.db import connection,IntegrityError
@@ -496,7 +497,7 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def create_new_item(request):
     if not request.user.has_perm("auth.view_item"):
-        messages.error(request, "You do not have permission to Add New Items!")
+        messages.error(request, gettext("You do not have permission to Add New Items!"))
         return redirect("home:home")
     
     if request.method == 'POST':
@@ -509,7 +510,7 @@ def create_new_item(request):
 
         # Validate required input before using it (prevents 500 on missing field).
         if not item_name or not item_name.strip():
-            return JsonResponse({"status": "error", "message": "Item name is required."})
+            return JsonResponse({"status": "error", "message": gettext("Item name is required.")})
         item_name = item_name.strip()
 
         with connection.cursor() as cursor:
@@ -519,7 +520,7 @@ def create_new_item(request):
             if exists:
                 return JsonResponse({
                     "status": "error",
-                    "message": f"Item with the name '{item_name}' already exists!"
+                    "message": gettext("Item with the name '%(value0)s' already exists!") % {'value0': f'{item_name}'}
                 })
 
             # Prepare JSON data for function
@@ -539,25 +540,25 @@ def create_new_item(request):
                 if request.user.groups.filter(name="view_only_users").exists():
                     return JsonResponse({
                         "status": "error",
-                        "message": "You do not have permission to create items."
+                        "message": gettext("You do not have permission to create items.")
                     })
                 
                 #  Access check for Create items Right
                 if not request.user.has_perm("auth.create_item"):
                     return JsonResponse({
                         "status": "error",
-                        "message": "You do not have permission to Add New Items!"
+                        "message": gettext("You do not have permission to Add New Items!")
                     })
 
                 cursor.execute("SELECT add_item_from_json(%s)", [json_data])
                 return JsonResponse({
                     "status": "success",
-                    "message": f"Item '{item_name}' added successfully!"
+                    "message": gettext("Item '%(value0)s' added successfully!") % {'value0': f'{item_name}'}
                 })
             except IntegrityError:
                 return JsonResponse({
                     "status": "error",
-                    "message": f"Item '{item_name}' already exists!"
+                    "message": gettext("Item '%(value0)s' already exists!") % {'value0': f'{item_name}'}
                 })
 
     return render(request, "items_templates/add_new_item.html")
@@ -606,25 +607,25 @@ def update_item_view(request):
             if not item_id:
                 return JsonResponse({
                     "status": "error",
-                    "message": "No item selected to update. Please search and select an item first."
+                    "message": gettext("No item selected to update. Please search and select an item first.")
                 })
 
             if request.user.groups.filter(name="view_only_users").exists():
                 return JsonResponse({
                     "status": "error",
-                    "message": "You do not have permission to update items."
+                    "message": gettext("You do not have permission to update items.")
                 })
 
             if not request.user.has_perm("auth.update_item"):
                 return JsonResponse({
                     "status": "error",
-                    "message": "You do not have permission to Update Items!"
+                    "message": gettext("You do not have permission to Update Items!")
                 })
 
             if not (request.POST.get("item_name") or "").strip():
                 return JsonResponse({
                     "status": "error",
-                    "message": "Item name is required."
+                    "message": gettext("Item name is required.")
                 })
 
             data = {
@@ -643,12 +644,12 @@ def update_item_view(request):
                     cursor.execute("SELECT update_item_from_json(%s)", [json.dumps(data)])
                 return JsonResponse({
                     "status": "success",
-                    "message": f"Item '{data['item_name']}' updated successfully!"
+                    "message": gettext("Item '%(value0)s' updated successfully!") % {'value0': f"{data['item_name']}"}
                 })
             except Exception as e:
                 return JsonResponse({
                     "status": "error",
-                    "message": f"An unexpected error occurred! {e}"
+                    "message": gettext('An unexpected error occurred! %(value0)s') % {'value0': f'{e}'}
                 })
 
     # ──────────────────────────────────────────────────────────────────
@@ -668,7 +669,7 @@ def update_item_view(request):
     if request.method == 'POST':
         item_id = request.POST.get("item_id")
         if not (request.POST.get("item_name") or "").strip():
-            messages.error(request, "Item name is required.")
+            messages.error(request, gettext("Item name is required."))
             return render(request, "items_templates/update_item.html", context)
         data = {
             "item_name": (request.POST.get("item_name") or "").strip().upper(),
@@ -694,26 +695,26 @@ def update_item_view(request):
                     if request.user.groups.filter(name="view_only_users").exists():
                         return JsonResponse({
                             "status": "error",
-                            "message": "You do not have permission to update items."
+                            "message": gettext("You do not have permission to update items.")
                         })
                     cursor.execute("SELECT update_item_from_json(%s)",[json_data])
-                    messages.success(request, f"Item '{data['item_name']}' Updated successfully!")
+                    messages.success(request, gettext("Item '%(value0)s' Updated successfully!") % {'value0': f"{data['item_name']}"})
                     record_activity(request, 'update', 'item', item_id, 'Item · update')
                 except Exception as e:
-                    messages.error(request, f"An Unexpected Error Occured! {e}")
+                    messages.error(request, gettext('An Unexpected Error Occured! %(value0)s') % {'value0': f'{e}'})
             else: # means adding new item
 
                 try:
                     if request.user.groups.filter(name="view_only_users").exists():
                         return JsonResponse({
                             "status": "error",
-                            "message": "You do not have permission to create items."
+                            "message": gettext("You do not have permission to create items.")
                         })
                     cursor.execute("SELECT add_item_from_json(%s)",[json_data])
-                    messages.success(request, f"Item '{data['item_name']}' Added successfully!")
+                    messages.success(request, gettext("Item '%(value0)s' Added successfully!") % {'value0': f"{data['item_name']}"})
                     record_activity(request, 'create', 'item', item_id, 'Item · create')
                 except IntegrityError:
-                    messages.error(request, f"Item '{data['item_name']}' already exists!")
+                    messages.error(request, gettext("Item '%(value0)s' already exists!") % {'value0': f"{data['item_name']}"})
 
 
     return render(request, "items_templates/update_item.html",context)
@@ -739,7 +740,7 @@ def items_hub(request):
     update_item_view via AJAX.
     """
     if not request.user.has_perm("auth.view_item"):
-        messages.error(request, "You do not have permission to view Items!")
+        messages.error(request, gettext("You do not have permission to view Items!"))
         return redirect("home:home")
     return render(request, "items_templates/items.html")
 
@@ -752,7 +753,7 @@ def items_list_json(request):
     and the created/updated timestamps.
     """
     if not request.user.has_perm("auth.view_item"):
-        return JsonResponse({"status": "error", "message": "You do not have permission to view Items!"}, status=403)
+        return JsonResponse({"status": "error", "message": gettext("You do not have permission to view Items!")}, status=403)
 
     with connection.cursor() as cursor:
         cursor.execute("""

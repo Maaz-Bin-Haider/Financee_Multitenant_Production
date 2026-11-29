@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 /* ============================================================
    ACCOUNTS REPORTS  —  JavaScript  (v3-final)
    • Compact filter forms (party ledger + cash ledger)
@@ -7,7 +10,7 @@
    ============================================================ */
 
 // ── Active report metadata (title, filters) shared by PDF/CSV ──
-let _rMeta = { title: "Report", subtitle: "", filters: {} };
+let _rMeta = { title: financeeGettext("Report"), subtitle: "", filters: {} };
 
 // ═══════════════════════════════════════════
 // UTILITIES
@@ -29,7 +32,7 @@ function fmt(date) {
   // "2024-01-31" → "31 Jan 2024"
   if (!date) return "—";
   const d = new Date(date);
-  return d.toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { day: "2-digit", month: "short", year: "numeric" });
 }
 
 // ═══════════════════════════════════════════
@@ -63,7 +66,7 @@ function selectReport(type) {
 
 function _clearTable() {
   $("#reportHeader").html("");
-  $("#reportBody").html(`<tr><td class="no-data">Select a report to view results</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Select a report to view results")}</td></tr>`);
   $("#reportToolbar").remove();
 }
 
@@ -79,20 +82,20 @@ function renderCashLedgerForm() {
   $("#report-form-container").html(`
     <div class="filter-form">
       <div class="filter-field">
-        <label><i class="fa-regular fa-calendar"></i>&nbsp;From Date</label>
+        <label><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml("From Date")}</label>
         <input type="date" id="cash_from_date" value="${yrStart}" max="${today}">
       </div>
       <div class="filter-field">
-        <label><i class="fa-regular fa-calendar"></i>&nbsp;To Date</label>
+        <label><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml("To Date")}</label>
         <input type="date" id="cash_to_date" value="${today}" max="${today}">
       </div>
       <button class="generate-btn" onclick="fetchCashLedger()">
-        <i class="fa-solid fa-bolt"></i> Generate
+        <i class="fa-solid fa-bolt"></i> ${financeeHtml("Generate")}
       </button>
     </div>
   `);
   $("#reportHeader").html("");
-  $("#reportBody").html(`<tr><td class="no-data">Set a date range and click Generate</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Set a date range and click Generate")}</td></tr>`);
 }
 
 // ── Party Ledger ─────────────────────────────────────────────
@@ -102,26 +105,26 @@ function renderLedgerForm() {
   $("#report-form-container").html(`
     <div class="filter-form">
       <div class="filter-field autocomplete-container">
-        <label><i class="fa-solid fa-building"></i>&nbsp;Party Name</label>
-        <input type="text" id="search_name" placeholder="Type to search party…"
+        <label><i class="fa-solid fa-building"></i>&nbsp;${financeeHtml("Party Name")}</label>
+        <input type="text" id="search_name" placeholder="${financeeHtml("Type to search party…")}"
                autocomplete="off" data-autocomplete-url="/parties/autocomplete-party?include_cash=1">
         <div id="suggestions" style="display:none;"></div>
       </div>
       <div class="filter-field">
-        <label><i class="fa-regular fa-calendar"></i>&nbsp;From Date</label>
+        <label><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml("From Date")}</label>
         <input type="date" id="from_date" value="2000-01-01">
       </div>
       <div class="filter-field">
-        <label><i class="fa-regular fa-calendar"></i>&nbsp;To Date</label>
+        <label><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml("To Date")}</label>
         <input type="date" id="to_date" value="${today}" max="${today}">
       </div>
       <button class="generate-btn" onclick="fetchLedgerReport()">
-        <i class="fa-solid fa-bolt"></i> Generate
+        <i class="fa-solid fa-bolt"></i> ${financeeHtml("Generate")}
       </button>
     </div>
   `);
   $("#reportHeader").html("");
-  $("#reportBody").html(`<tr><td class="no-data">Enter party name and date range, then click Generate</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Enter party name and date range, then click Generate")}</td></tr>`);
   initAutocomplete();
 }
 
@@ -133,11 +136,11 @@ function fetchCashLedger() {
   const from = $("#cash_from_date").val();
   const to   = $("#cash_to_date").val();
   // if (!from || !to) { Swal.fire("Missing Fields", "Please select both dates.", "warning"); return; }
-  if (!from || !to) { Alerts.warning("Please select both dates.", { title: "Missing Fields" }); return; }
+  if (!from || !to) { Alerts.warning(financeeGettext("Please select both dates."), { title: financeeGettext("Missing Fields") }); return; }
 
-  _rMeta = { title: "Cash Ledger", subtitle: "Cash account transactions",
+  _rMeta = { title: financeeGettext("Cash Ledger"), subtitle: financeeGettext("Cash account transactions"),
              filters: { From: fmt(from), To: fmt(to) } };
-  showLoader("Fetching Cash Ledger…");
+  showLoader(financeeGettext("Fetching Cash Ledger…"));
 
   fetch("/accountsReports/cash-ledger/", {
     method: "POST",
@@ -148,7 +151,7 @@ function fetchCashLedger() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch cash ledger data.", "error"));
-  .catch(() => Alerts.error("Unable to fetch cash ledger data."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch cash ledger data.")));
 }
 
 function fetchLedgerReport() {
@@ -156,11 +159,11 @@ function fetchLedgerReport() {
   const from  = $("#from_date").val();
   const to    = $("#to_date").val();
   // if (!party || !from || !to) { Swal.fire("Missing Fields", "Please fill all fields.", "warning"); return; }
-  if (!party || !from || !to) { Alerts.warning("Please fill all fields.", { title: "Missing Fields" }); return; }
+  if (!party || !from || !to) { Alerts.warning(financeeGettext("Please fill all fields."), { title: financeeGettext("Missing Fields") }); return; }
 
-  _rMeta = { title: "Party Ledger", subtitle: `Account statement for ${party}`,
+  _rMeta = { title: financeeGettext("Party Ledger"), subtitle: financeeFormat("Account statement for %(value0)s", {value0: (party)}),
              filters: { Party: party, From: fmt(from), To: fmt(to) } };
-  showLoader("Fetching Ledger…");
+  showLoader(financeeGettext("Fetching Ledger…"));
 
   fetch("/accountsReports/detailed-ledger/", {
     method: "POST",
@@ -171,12 +174,12 @@ function fetchLedgerReport() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch ledger data.", "error"));
-  .catch(() => Alerts.error("Unable to fetch ledger data."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch ledger data.")));
 }
 
 function fetchTrialBalance() {
-  _rMeta = { title: "Trial Balance", subtitle: "Summary of all account balances", filters: {} };
-  showLoader("Loading Trial Balance…");
+  _rMeta = { title: financeeGettext("Trial Balance"), subtitle: financeeGettext("Summary of all account balances"), filters: {} };
+  showLoader(financeeGettext("Loading Trial Balance…"));
   fetch("/accountsReports/trial-balance/", {
     method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() }
   })
@@ -184,12 +187,12 @@ function fetchTrialBalance() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch trial balance.", "error"));
-  .catch(() => Alerts.error("Unable to fetch trial balance."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch trial balance.")));
 }
 
 function fetchAccountsReceivable() {
-  _rMeta = { title: "Accounts Receivable", subtitle: "Outstanding amounts owed to us", filters: {} };
-  showLoader("Loading Receivables…");
+  _rMeta = { title: financeeGettext("Accounts Receivable"), subtitle: financeeGettext("Outstanding amounts owed to us"), filters: {} };
+  showLoader(financeeGettext("Loading Receivables…"));
   fetch("/accountsReports/accounts-receivable/", {
     method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() }
   })
@@ -197,12 +200,12 @@ function fetchAccountsReceivable() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(e => { console.error(e); Swal.fire("Error", "Unable to fetch Receivable.", "error"); });
-  .catch(e => { console.error(e); Alerts.error("Unable to fetch Receivable."); });
+  .catch(e => { console.error(e); Alerts.error(financeeGettext("Unable to fetch Receivable.")); });
 }
 
 function fetchAccountsPayable() {
-  _rMeta = { title: "Accounts Payable", subtitle: "Outstanding amounts we owe", filters: {} };
-  showLoader("Loading Payables…");
+  _rMeta = { title: financeeGettext("Accounts Payable"), subtitle: financeeGettext("Outstanding amounts we owe"), filters: {} };
+  showLoader(financeeGettext("Loading Payables…"));
   fetch("/accountsReports/accounts-payable/", {
     method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() }
   })
@@ -210,7 +213,7 @@ function fetchAccountsPayable() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(e => { console.error(e); Swal.fire("Error", "Unable to fetch Payable.", "error"); });
-  .catch(e => { console.error(e); Alerts.error("Unable to fetch Payable."); });
+  .catch(e => { console.error(e); Alerts.error(financeeGettext("Unable to fetch Payable.")); });
 }
 
 // ═══════════════════════════════════════════
@@ -224,7 +227,7 @@ function renderTable(data) {
 
   if (!data || !data.length) {
     $header.html("");
-    $body.html(`<tr><td class="no-data">No records found</td></tr>`);
+    $body.html(`<tr><td class="no-data">${financeeHtml("No records found")}</td></tr>`);
     injectToolbar(0);
     return;
   }
@@ -233,7 +236,7 @@ function renderTable(data) {
 
   $header.html(`<tr>${cols.map(c => {
     const isDisplay = DISPLAY_ONLY_COLS.includes(c);
-    const label = c === "created_by" ? "Entry By" : c.replace(/_/g, " ");
+    const label = window.financeeColumnLabel(c);
     return isDisplay
       ? `<th data-no-export="1" class="col-entry-by">${label}</th>`
       : `<th>${label}</th>`;
@@ -264,9 +267,9 @@ function injectToolbar(total) {
       <div class="table-filter-bar">
         <div class="table-search-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="tableSearch" placeholder="Filter results…" autocomplete="off">
+          <input type="text" id="tableSearch" placeholder="${financeeHtml("Filter results…")}" autocomplete="off">
         </div>
-        <span class="table-row-count" id="rowCount">${total} row${total !== 1 ? "s" : ""}</span>
+        <span class="table-row-count" id="rowCount">${total} ${financeeHtml("row")}${total !== 1 ? "s" : ""}</span>
       </div>
       <div class="table-actions">
         ${window.financeeFeatureEnabled && !financeeFeatureEnabled("pdf_export", "reports") ? "" : `
@@ -317,16 +320,17 @@ $(document).on("click", "#download_pdf", function () {
     tr.querySelectorAll("td").forEach((td, i) => {
       if (!skipCols.includes(i)) cells.push(td.textContent.trim());
     });
-    if (cells.length && !cells[0].includes("No records")) rowData.push(cells);
+    if (cells.length && !cells[0].includes(financeeGettext("No records"))) rowData.push(cells);
   });
 
   // if (!rowData.length) { Swal.fire("No Data", "Nothing visible to export.", "warning"); return; }
-  if (!rowData.length) { Alerts.warning("Nothing visible to export.", { title: "No Data" }); return; }
+  if (!rowData.length) { Alerts.warning(financeeGettext("Nothing visible to export."), { title: financeeGettext("No Data") }); return; }
 
   const doc    = new jsPDF("p", "pt", "a4");
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   const pW     = doc.internal.pageSize.width;
   const pH     = doc.internal.pageSize.height;
-  const today  = new Date().toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" });
+  const today  = new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { day: "2-digit", month: "short", year: "numeric" });
   const m      = _rMeta;
   const fParts = Object.entries(m.filters || {}).map(([k, v]) => `${k}: ${v}`);
 
@@ -351,7 +355,7 @@ $(document).on("click", "#download_pdf", function () {
     doc.text(sub, 36, 55);
     // Generated date (right)
     doc.setFont("helvetica", "normal");
-    doc.text(`Generated: ${today}   Page ${pg} of ${total}`, pW - 36, 55, { align: "right" });
+    doc.text(financeeFormat("Generated: %(value0)s   Page %(value1)s of %(value2)s", {value0: (today), value1: (pg), value2: (total)}), pW - 36, 55, { align: "right" });
     // Thin separator
     doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.5);
     doc.line(0, 64, pW, 64);
@@ -363,8 +367,8 @@ $(document).on("click", "#download_pdf", function () {
     doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.4);
     doc.line(36, y - 7, pW - 36, y - 7);
     doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(148, 163, 184);
-    doc.text("Financee  —  Confidential", 36, y + 2);
-    doc.text(`Page ${pg} of ${total}`, pW - 36, y + 2, { align: "right" });
+    doc.text(financeeGettext("Financee  —  Confidential"), 36, y + 2);
+    doc.text(financeeFormat("Page %(value0)s of %(value1)s", {value0: (pg), value1: (total)}), pW - 36, y + 2, { align: "right" });
   }
 
   doc.autoTable({
@@ -405,7 +409,7 @@ $(document).on("click", "#download_csv", function () {
   if (window.financeeFeatureEnabled && !financeeFeatureEnabled("excel_export")) return;
   const tbl = document.getElementById("reportTable");
   // if (!tbl) { Swal.fire("No Data", "No data to export.", "warning"); return; }
-  if (!tbl) { Alerts.warning("No data to export.", { title: "No Data" }); return; }
+  if (!tbl) { Alerts.warning(financeeGettext("No data to export."), { title: financeeGettext("No Data") }); return; }
 
   const allTh    = [...tbl.querySelectorAll("thead th")];
   const skipCols = allTh.reduce((a, th, i) => { if (th.dataset.noExport === "1") a.push(i); return a; }, []);
@@ -413,9 +417,9 @@ $(document).on("click", "#download_csv", function () {
   const rows     = [];
 
   // Meta header
-  rows.push([`${m.title} Report`]);
+  rows.push([financeeFormat("%(value0)s Report", {value0: (m.title)})]);
   Object.entries(m.filters || {}).forEach(([k, v]) => rows.push([`${k}: ${v}`]));
-  rows.push([`Generated: ${new Date().toLocaleString()}`]);
+  rows.push([`Generated: ${new Date().toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"))}`]);
   rows.push([]);
 
   // Column headers
@@ -430,7 +434,7 @@ $(document).on("click", "#download_csv", function () {
       if (/[,"\n]/.test(v)) v = `"${v.replace(/"/g, '""')}"`;
       row.push(v);
     });
-    if (row.length && !row[0].includes("No records")) rows.push(row);
+    if (row.length && !row[0].includes(financeeGettext("No records"))) rows.push(row);
   });
 
   const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -469,7 +473,7 @@ function initAutocomplete() {
         );
         $box.show();
       },
-      error(_, s, e) { console.error("Autocomplete:", s, e); }
+      error(_, s, e) { console.error(financeeGettext("Autocomplete:"), s, e); }
     });
   });
 

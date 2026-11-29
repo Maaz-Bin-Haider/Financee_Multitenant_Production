@@ -1,0 +1,61 @@
+{% extends 'base/base.html' %}
+{% load static i18n %}
+{% block title %}{% translate "Settings" %} | Financee{% endblock %}
+{% block SeperateCssFile %}
+<link rel="stylesheet" href="{% static 'css/user_settings.css' %}">
+{% endblock %}
+{% block body %}
+<section class="settings-page" aria-labelledby="settings-heading">
+  <header class="settings-header">
+    <span class="settings-eyebrow">{% translate "YOUR WORKSPACE" %}</span>
+    <h1 id="settings-heading">{% translate "Settings" %}</h1>
+    <p>{% translate "Make Financee feel right for you." %}</p>
+  </header>
+  <div class="settings-card">
+    <div class="settings-section-heading">
+      <span class="settings-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+      <div><h2>{% translate "Appearance" %}</h2><p>{% translate "Choose a comfortable theme for your workspace." %}</p></div>
+    </div>
+    <fieldset class="theme-options" id="settingsTheme">
+      <legend class="visually-hidden">{% translate "Color theme" %}</legend>
+      <label class="theme-choice">
+        <input type="radio" name="display_theme" value="dark">
+        <span class="theme-preview theme-preview-dark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="theme-choice-title"><i class="fa-solid fa-moon" aria-hidden="true"></i> {% translate "Dark" %}</span>
+        <span class="theme-choice-description">{% translate "A softer view in low light." %}</span>
+      </label>
+      <label class="theme-choice">
+        <input type="radio" name="display_theme" value="light">
+        <span class="theme-preview theme-preview-light" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="theme-choice-title"><i class="fa-solid fa-sun" aria-hidden="true"></i> {% translate "Light" %}</span>
+        <span class="theme-choice-description">{% translate "A bright, clear workspace." %}</span>
+      </label>
+    </fieldset>
+    <p class="settings-status" id="themeStatus" role="status" aria-live="polite"></p>
+  </div>
+  <div class="settings-card">
+    <div class="settings-section-heading">
+      <span class="settings-icon"><i class="fa-solid fa-language" aria-hidden="true"></i></span>
+      <div><h2>{% translate "Language" %}</h2><p>{% translate "Choose the language used throughout Financee." %}</p></div>
+    </div>
+    <form method="post" class="language-form">
+      {% csrf_token %}
+      <label for="displayLanguage">{% translate "Display language" %}</label>
+      <div class="language-controls">
+        <select name="language" id="displayLanguage" aria-describedby="languageHelp{% if settings_error %} languageError{% endif %}">
+          <option value="en" lang="en" dir="ltr" {% if selected_language == 'en' %}selected{% endif %}>English</option>
+          <option value="ur" lang="ur" dir="rtl" {% if selected_language == 'ur' %}selected{% endif %}>اردو — Urdu</option>
+          <option value="ar" lang="ar" dir="rtl" {% if selected_language == 'ar' %}selected{% endif %}>العربية — Arabic</option>
+          <option value="hi" lang="hi" dir="ltr" {% if selected_language == 'hi' %}selected{% endif %}>हिन्दी — Hindi</option>
+          <option value="fa" lang="fa" dir="rtl" {% if selected_language == 'fa' %}selected{% endif %}>فارسی — Persian</option>
+        </select>
+        <button type="submit" class="settings-save">{% translate "Save language" %}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <p class="settings-help" id="languageHelp">{% translate "Language changes apply after saving. Your business data stays as entered." %}</p>
+      {% if settings_error %}<p class="settings-error" id="languageError" role="alert">{{ settings_error }}</p>{% endif %}
+    </form>
+  </div>
+  <p class="settings-footnote"><i class="fa-solid fa-laptop" aria-hidden="true"></i> {% translate "Display preferences are saved in this browser." %}</p>
+</section>
+<script src="{% static 'js/user_settings.js' %}" defer></script>
+{% endblock %}

@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 // ============================================================
 // Sales Reports — one pipeline for all reports
 // (fetch -> render table/cards/chart -> sort -> export)
@@ -25,85 +28,85 @@ function showChartBox(heightPx, centered) {
 /* ---------- report definitions ---------- */
 const REPORTS = {
   summary: {
-    endpoint: "api/summary/", title: "Sales Summary",
-    sub: "Net totals for the selected period (returned serials excluded)", kind: "summary",
+    endpoint: "api/summary/", title: financeeGettext("Sales Summary"),
+    sub: financeeGettext("Net totals for the selected period (returned serials excluded)"), kind: "summary",
   },
   product_profitability: {
-    endpoint: "api/product-profitability/", title: "Product Profitability",
-    sub: "Revenue, cost, profit & margin by product", kind: "table",
+    endpoint: "api/product-profitability/", title: financeeGettext("Product Profitability"),
+    sub: financeeGettext("Revenue, cost, profit & margin by product"), kind: "table",
     columns: [
-      { k: "item_name", label: "Product" }, { k: "brand", label: "Brand" },
-      { k: "units", label: "Units", t: "int" }, { k: "revenue", label: "Revenue", t: "money" },
-      { k: "cost", label: "Cost", t: "money" }, { k: "profit", label: "Profit", t: "profit" },
-      { k: "margin_pct", label: "Margin", t: "pct" },
+      { k: "item_name", label: financeeGettext("Product") }, { k: "brand", label: financeeGettext("Brand") },
+      { k: "units", label: financeeGettext("Units"), t: "int" }, { k: "revenue", label: financeeGettext("Revenue"), t: "money" },
+      { k: "cost", label: financeeGettext("Cost"), t: "money" }, { k: "profit", label: financeeGettext("Profit"), t: "profit" },
+      { k: "margin_pct", label: financeeGettext("Margin"), t: "pct" },
     ],
     totals: ["units", "revenue", "cost", "profit"],
-    chart: { kind: "bar", labelKey: "item_name", valueKey: "profit", topN: 10, label: "Profit — top 10 products" },
+    chart: { kind: "bar", labelKey: "item_name", valueKey: "profit", topN: 10, label: financeeGettext("Profit — top 10 products") },
   },
   customer_profitability: {
-    endpoint: "api/customer-profitability/", title: "Customer Profitability",
-    sub: "Revenue, cost, profit & margin by customer", kind: "table",
+    endpoint: "api/customer-profitability/", title: financeeGettext("Customer Profitability"),
+    sub: financeeGettext("Revenue, cost, profit & margin by customer"), kind: "table",
     columns: [
-      { k: "customer_name", label: "Customer" }, { k: "invoices", label: "Invoices", t: "int" },
-      { k: "units", label: "Units", t: "int" }, { k: "revenue", label: "Revenue", t: "money" },
-      { k: "cost", label: "Cost", t: "money" }, { k: "profit", label: "Profit", t: "profit" },
-      { k: "margin_pct", label: "Margin", t: "pct" },
+      { k: "customer_name", label: financeeGettext("Customer") }, { k: "invoices", label: financeeGettext("Invoices"), t: "int" },
+      { k: "units", label: financeeGettext("Units"), t: "int" }, { k: "revenue", label: financeeGettext("Revenue"), t: "money" },
+      { k: "cost", label: financeeGettext("Cost"), t: "money" }, { k: "profit", label: financeeGettext("Profit"), t: "profit" },
+      { k: "margin_pct", label: financeeGettext("Margin"), t: "pct" },
     ],
     totals: ["invoices", "units", "revenue", "cost", "profit"],
-    chart: { kind: "bar", labelKey: "customer_name", valueKey: "profit", topN: 10, label: "Profit — top 10 customers" },
+    chart: { kind: "bar", labelKey: "customer_name", valueKey: "profit", topN: 10, label: financeeGettext("Profit — top 10 customers") },
   },
   sales_by_product: {
-    endpoint: "api/sales-by-product/", title: "Sales by Product",
-    sub: "Units sold & revenue share by product", kind: "table",
+    endpoint: "api/sales-by-product/", title: financeeGettext("Sales by Product"),
+    sub: financeeGettext("Units sold & revenue share by product"), kind: "table",
     columns: [
-      { k: "item_name", label: "Product" }, { k: "brand", label: "Brand" },
-      { k: "units", label: "Units", t: "int" }, { k: "revenue", label: "Revenue", t: "money" },
-      { k: "pct_of_total", label: "% of sales", t: "pct" },
+      { k: "item_name", label: financeeGettext("Product") }, { k: "brand", label: financeeGettext("Brand") },
+      { k: "units", label: financeeGettext("Units"), t: "int" }, { k: "revenue", label: financeeGettext("Revenue"), t: "money" },
+      { k: "pct_of_total", label: financeeGettext("% of sales"), t: "pct" },
     ],
     totals: ["units", "revenue"],
-    chart: { kind: "bar", labelKey: "item_name", valueKey: "revenue", topN: 10, label: "Revenue — top 10 products" },
+    chart: { kind: "bar", labelKey: "item_name", valueKey: "revenue", topN: 10, label: financeeGettext("Revenue — top 10 products") },
   },
   sales_by_customer: {
-    endpoint: "api/sales-by-customer/", title: "Sales by Customer",
-    sub: "Invoices, units & revenue share by customer", kind: "table",
+    endpoint: "api/sales-by-customer/", title: financeeGettext("Sales by Customer"),
+    sub: financeeGettext("Invoices, units & revenue share by customer"), kind: "table",
     columns: [
-      { k: "customer_name", label: "Customer" }, { k: "invoices", label: "Invoices", t: "int" },
-      { k: "units", label: "Units", t: "int" }, { k: "revenue", label: "Revenue", t: "money" },
-      { k: "pct_of_total", label: "% of sales", t: "pct" },
+      { k: "customer_name", label: financeeGettext("Customer") }, { k: "invoices", label: financeeGettext("Invoices"), t: "int" },
+      { k: "units", label: financeeGettext("Units"), t: "int" }, { k: "revenue", label: financeeGettext("Revenue"), t: "money" },
+      { k: "pct_of_total", label: financeeGettext("% of sales"), t: "pct" },
     ],
     totals: ["invoices", "units", "revenue"],
-    chart: { kind: "bar", labelKey: "customer_name", valueKey: "revenue", topN: 10, label: "Revenue — top 10 customers" },
+    chart: { kind: "bar", labelKey: "customer_name", valueKey: "revenue", topN: 10, label: financeeGettext("Revenue — top 10 customers") },
   },
   sale_wise: {
-    endpoint: "api/sale-wise/", title: "Sale-wise Profit",
-    sub: "Per-serial profit (returned serials excluded)", kind: "table",
+    endpoint: "api/sale-wise/", title: financeeGettext("Sale-wise Profit"),
+    sub: financeeGettext("Per-serial profit (returned serials excluded)"), kind: "table",
     columns: [
-      { k: "sale_date", label: "Date" }, { k: "item_name", label: "Product" },
-      { k: "serial_number", label: "Serial" }, { k: "customer_name", label: "Customer" },
-      { k: "sale_price", label: "Sale", t: "money" }, { k: "purchase_price", label: "Cost", t: "money" },
-      { k: "profit_loss", label: "Profit", t: "profit" }, { k: "profit_loss_percent", label: "P %", t: "pct" },
-      { k: "vendor_name", label: "Vendor" },
+      { k: "sale_date", label: financeeGettext("Date") }, { k: "item_name", label: financeeGettext("Product") },
+      { k: "serial_number", label: financeeGettext("Serial") }, { k: "customer_name", label: financeeGettext("Customer") },
+      { k: "sale_price", label: financeeGettext("Sale"), t: "money" }, { k: "purchase_price", label: financeeGettext("Cost"), t: "money" },
+      { k: "profit_loss", label: financeeGettext("Profit"), t: "profit" }, { k: "profit_loss_percent", label: financeeGettext("P %"), t: "pct" },
+      { k: "vendor_name", label: financeeGettext("Vendor") },
     ],
     totals: ["sale_price", "purchase_price", "profit_loss"],
     chart: null,
   },
   trend: {
-    endpoint: "api/trend/", title: "Sales Trend Dashboard",
-    sub: "Revenue & profit over time", kind: "trend", granularity: true,
+    endpoint: "api/trend/", title: financeeGettext("Sales Trend Dashboard"),
+    sub: financeeGettext("Revenue & profit over time"), kind: "trend", granularity: true,
     columns: [
-      { k: "period", label: "Period" }, { k: "invoices", label: "Invoices", t: "int" },
-      { k: "units", label: "Units", t: "int" }, { k: "revenue", label: "Revenue", t: "money" },
-      { k: "profit", label: "Profit", t: "profit" },
+      { k: "period", label: financeeGettext("Period") }, { k: "invoices", label: financeeGettext("Invoices"), t: "int" },
+      { k: "units", label: financeeGettext("Units"), t: "int" }, { k: "revenue", label: financeeGettext("Revenue"), t: "money" },
+      { k: "profit", label: financeeGettext("Profit"), t: "profit" },
     ],
     totals: ["invoices", "units", "revenue", "profit"],
   },
   invoice_register: {
-    endpoint: "api/invoice-register/", title: "Invoice Register",
-    sub: "Sales invoices issued in the period (gross, as invoiced)", kind: "table",
+    endpoint: "api/invoice-register/", title: financeeGettext("Invoice Register"),
+    sub: financeeGettext("Sales invoices issued in the period (gross, as invoiced)"), kind: "table",
     columns: [
-      { k: "sales_invoice_id", label: "Invoice #" }, { k: "invoice_date", label: "Date" },
-      { k: "customer_name", label: "Customer" }, { k: "items", label: "Items", t: "int" },
-      { k: "units", label: "Units", t: "int" }, { k: "total_amount", label: "Amount", t: "money" },
+      { k: "sales_invoice_id", label: financeeGettext("Invoice #") }, { k: "invoice_date", label: financeeGettext("Date") },
+      { k: "customer_name", label: financeeGettext("Customer") }, { k: "items", label: financeeGettext("Items"), t: "int" },
+      { k: "units", label: financeeGettext("Units"), t: "int" }, { k: "total_amount", label: financeeGettext("Amount"), t: "money" },
     ],
     totals: ["total_amount"],
   },
@@ -145,7 +148,7 @@ function selectReport(key) {
   ["sr-stats", "sr-actions", "sr-table-wrap"].forEach((id) => (document.getElementById(id).style.display = "none"));
   document.getElementById("sr-placeholder").style.display = "block";
   document.getElementById("sr-placeholder").innerHTML =
-    `<i class="fa-solid fa-chart-line"></i><p>Loading ${cfg.title}…</p>`;
+    `<i class="fa-solid fa-chart-line"></i><p>${financeeHtml("Loading")} ${cfg.title}…</p>`;
 
   // auto-load the newly selected report with the current date range
   generate();
@@ -159,25 +162,25 @@ async function generate() {
   const to = document.getElementById("sr-to").value;
   // if (!from || !to) { Swal.fire("Pick dates", "Please choose a from and to date.", "warning"); return; }
   // if (from > to) { Swal.fire("Check dates", "‘From’ is after ‘To’.", "warning"); return; }
-  if (!from || !to) { Alerts.warning("Please choose a from and to date.", { title: "Pick dates" }); return; }
-  if (from > to) { Alerts.warning("‘From’ is after ‘To’.", { title: "Check dates" }); return; }
+  if (!from || !to) { Alerts.warning(financeeGettext("Please choose a from and to date."), { title: financeeGettext("Pick dates") }); return; }
+  if (from > to) { Alerts.warning(financeeGettext("‘From’ is after ‘To’."), { title: financeeGettext("Check dates") }); return; }
 
   let url = SR_BASE + cfg.endpoint + `?from=${from}&to=${to}`;
   if (cfg.granularity) url += `&granularity=${document.getElementById("sr-gran").value}`;
 
   document.getElementById("sr-placeholder").style.display = "block";
-  document.getElementById("sr-placeholder").innerHTML = `<div class="sr-loading"><span class="sr-spin"></span>Crunching numbers…</div>`;
+  document.getElementById("sr-placeholder").innerHTML = `<div class="sr-loading"><span class="sr-spin"></span>${financeeHtml("Crunching numbers…")}</div>`;
 
   try {
     const r = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
     const d = await r.json();
-    if (!r.ok) { showError(d.error || "Could not load the report."); return; }
+    if (!r.ok) { showError(d.error || financeeGettext("Could not load the report.")); return; }
     document.getElementById("sr-placeholder").style.display = "none";
     if (cfg.kind === "summary") renderSummary(d);
     else if (cfg.kind === "trend") renderTrend(cfg, d);
     else renderTable(cfg, d);
   } catch (e) {
-    showError("Request failed. " + e.message);
+    showError(financeeGettext("Request failed. ") + e.message);
   }
 }
 
@@ -191,14 +194,14 @@ function showError(msg) {
 function renderSummary(d) {
   destroyChart();
   const cards = [
-    { label: "Net Sales", val: money(d.net_sales), cls: "" },
-    { label: "Cost of Sales", val: money(d.total_cost), cls: "" },
-    { label: "Gross Profit", val: money(d.gross_profit), cls: profitClass(d.gross_profit), accent: true },
-    { label: "Margin", val: pctf(d.margin_pct), cls: "" },
-    { label: "Invoices", val: intf(d.invoice_count), cls: "" },
-    { label: "Units Sold", val: intf(d.units_sold), cls: "" },
-    { label: "Avg Invoice", val: money(d.avg_invoice), cls: "" },
-    { label: "Returns (in period)", val: intf(d.returns_count) + " · " + money(d.returns_value), cls: "" },
+    { label: financeeGettext("Net Sales"), val: money(d.net_sales), cls: "" },
+    { label: financeeGettext("Cost of Sales"), val: money(d.total_cost), cls: "" },
+    { label: financeeGettext("Gross Profit"), val: money(d.gross_profit), cls: profitClass(d.gross_profit), accent: true },
+    { label: financeeGettext("Margin"), val: pctf(d.margin_pct), cls: "" },
+    { label: financeeGettext("Invoices"), val: intf(d.invoice_count), cls: "" },
+    { label: financeeGettext("Units Sold"), val: intf(d.units_sold), cls: "" },
+    { label: financeeGettext("Avg Invoice"), val: money(d.avg_invoice), cls: "" },
+    { label: financeeGettext("Returns (in period)"), val: intf(d.returns_count) + " · " + money(d.returns_value), cls: "" },
   ];
   const stats = document.getElementById("sr-stats");
   stats.innerHTML = cards.map((c) =>
@@ -213,18 +216,18 @@ function renderSummary(d) {
   const ctx = document.getElementById("sr-chart");
   SR.chart = new Chart(ctx, {
     type: "doughnut",
-    data: { labels: ["Cost of Sales", "Gross Profit"],
+    data: { labels: [financeeGettext("Cost of Sales"), financeeGettext("Gross Profit")],
       datasets: [{ data: [Math.max(d.total_cost, 0), Math.max(d.gross_profit, 0)], backgroundColor: ["#94a3b8", "#2563eb"], borderColor: "#fff", borderWidth: 2, hoverOffset: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: "62%", animation: { animateRotate: true, duration: 650 },
       plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, boxWidth: 12 } },
-        title: { display: true, text: "Revenue composition", font: { size: 12 }, color: "#475569" } } },
+        title: { display: true, text: financeeGettext("Revenue composition"), font: { size: 12 }, color: "#475569" } } },
   });
   // summary has no table
   ["sr-actions", "sr-table-wrap"].forEach((id) => (document.getElementById(id).style.display = "none"));
-  SR.rows = [ ["Net Sales", money(d.net_sales)], ["Cost of Sales", money(d.total_cost)], ["Gross Profit", money(d.gross_profit)],
-    ["Margin %", pctf(d.margin_pct)], ["Invoices", intf(d.invoice_count)], ["Units Sold", intf(d.units_sold)],
-    ["Avg Invoice", money(d.avg_invoice)], ["Returns count", intf(d.returns_count)], ["Returns value", money(d.returns_value)] ];
-  SR.columns = [{ k: 0, label: "Metric" }, { k: 1, label: "Value" }];
+  SR.rows = [ [financeeGettext("Net Sales"), money(d.net_sales)], [financeeGettext("Cost of Sales"), money(d.total_cost)], [financeeGettext("Gross Profit"), money(d.gross_profit)],
+    [financeeGettext("Margin %"), pctf(d.margin_pct)], ["Invoices", intf(d.invoice_count)], [financeeGettext("Units Sold"), intf(d.units_sold)],
+    [financeeGettext("Avg Invoice"), money(d.avg_invoice)], [financeeGettext("Returns count"), intf(d.returns_count)], [financeeGettext("Returns value"), money(d.returns_value)] ];
+  SR.columns = [{ k: 0, label: financeeGettext("Metric") }, { k: 1, label: financeeGettext("Value") }];
   document.getElementById("sr-actions").style.display = "flex";
 }
 
@@ -264,12 +267,12 @@ function drawTable(cfg) {
   (cfg.totals || []).forEach((k) => { SR.totals[k] = SR.rows.reduce((s, r) => s + (parseFloat(r[k]) || 0), 0); });
 
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td class="sr-empty" colspan="${cfg.columns.length}">No data for this period</td></tr>`;
+    tbody.innerHTML = `<tr><td class="sr-empty" colspan="${cfg.columns.length}">${financeeHtml("No data for this period")}</td></tr>`;
     tfoot.innerHTML = ""; 
   } else {
     tbody.innerHTML = rows.map((row) => "<tr>" + cfg.columns.map((c) => fmtCell(c, row[c.k])).join("") + "</tr>").join("");
     tfoot.innerHTML = cfg.totals ? "<tr>" + cfg.columns.map((c, i) => {
-      if (i === 0) return `<td>Total</td>`;
+      if (i === 0) return `<td>${financeeHtml("Total")}</td>`;
       if (cfg.totals.includes(c.k)) {
         const v = SR.totals[c.k];
         const cls = c.t === "profit" ? profitClass(v) : "";
@@ -340,12 +343,12 @@ function renderTrend(cfg, d) {
   SR.chart = new Chart(document.getElementById("sr-chart"), {
     type: "line",
     data: { labels, datasets: [
-      { label: "Revenue", data: SR.rows.map((r) => +r.revenue), borderColor: "#2563eb", backgroundColor: "rgba(37,99,235,0.10)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, yAxisID: "y" },
-      { label: "Profit", data: SR.rows.map((r) => +r.profit), borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.10)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, yAxisID: "y" },
+      { label: financeeGettext("Revenue"), data: SR.rows.map((r) => +r.revenue), borderColor: "#2563eb", backgroundColor: "rgba(37,99,235,0.10)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, yAxisID: "y" },
+      { label: financeeGettext("Profit"), data: SR.rows.map((r) => +r.profit), borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.10)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2, pointHoverRadius: 4, yAxisID: "y" },
     ] },
     options: { responsive: true, maintainAspectRatio: false, animation: { duration: 700 }, interaction: { mode: "index", intersect: false },
       plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, boxWidth: 12 } },
-        title: { display: true, text: "Revenue & profit trend", font: { size: 12 }, color: "#475569" } },
+        title: { display: true, text: financeeGettext("Revenue & profit trend"), font: { size: 12 }, color: "#475569" } },
       scales: { x: { ticks: { font: { size: 10 } }, grid: { display: false } },
         y: { ticks: { callback: (v) => Number(v).toLocaleString("en-PK"), font: { size: 10 } }, grid: { color: "#f1f5f9" } } } },
   });
@@ -357,11 +360,12 @@ function renderTrend(cfg, d) {
 /* ---------- export ---------- */
 function exportPDF() {
   // if (!SR.rows.length) { Swal.fire("Nothing to export", "Generate a report first.", "info"); return; }
-  if (!SR.rows.length) { Alerts.notify("Generate a report first.", { title: "Nothing to export" }); return; }
+  if (!SR.rows.length) { Alerts.notify(financeeGettext("Generate a report first."), { title: financeeGettext("Nothing to export") }); return; }
   const cfg = REPORTS[SR.key];
   const { jsPDF } = window.jspdf;
   const landscape = SR.columns.length > 6;
   const doc = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "mm", format: "a4" });
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const BRAND = [37, 99, 235];
@@ -399,16 +403,16 @@ function exportPDF() {
       doc.setFontSize(8.5); doc.setFont("helvetica", "bold");
       doc.text("Financee", pageW - 12, 7.5, { align: "right" });
       doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-      doc.text(`${from}  to  ${to}`, pageW - 12, 12.5, { align: "right" });
+      doc.text(financeeFormat("%(value0)s  to  %(value1)s", {value0: (from), value1: (to)}), pageW - 12, 12.5, { align: "right" });
       // ----- footer -----
       doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3);
       doc.line(12, pageH - 12.5, pageW - 12, pageH - 12.5);
       doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(BRAND[0], BRAND[1], BRAND[2]);
-      doc.text("Generated by Financee Accounts System", 12, pageH - 8);
+      doc.text(financeeGettext("Generated by Financee Accounts System"), 12, pageH - 8);
       doc.setFont("helvetica", "italic"); doc.setTextColor(120, 130, 145); doc.setFontSize(7);
-      doc.text("Developed by Maaz", 12, pageH - 4);
+      doc.text(financeeGettext("Developed by Maaz"), 12, pageH - 4);
       doc.setFont("helvetica", "normal"); doc.setTextColor(120, 130, 145);
-      doc.text(`${new Date().toLocaleDateString("en-PK")}   ·   Page ${data.pageNumber}`, pageW - 12, pageH - 6, { align: "right" });
+      doc.text(financeeFormat("%(value0)s   ·   Page %(value1)s", {value0: (new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"))), value1: (data.pageNumber)}), pageW - 12, pageH - 6, { align: "right" });
     },
   });
   doc.save(cfg.title.replace(/\s+/g, "_").toLowerCase() + "_" + from + "_" + to + ".pdf");
@@ -417,7 +421,7 @@ function exportPDF() {
 
 function exportCSV() {
   // if (!SR.rows.length) { Swal.fire("Nothing to export", "Generate a report first.", "info"); return; }
-  if (!SR.rows.length) { Alerts.notify("Generate a report first.", { title: "Nothing to export" }); return; }
+  if (!SR.rows.length) { Alerts.notify(financeeGettext("Generate a report first."), { title: financeeGettext("Nothing to export") }); return; }
   const cfg = REPORTS[SR.key];
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const lines = [SR.columns.map((c) => esc(c.label)).join(",")];

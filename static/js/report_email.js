@@ -1,3 +1,6 @@
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 /* ============================================================
    REPORT EMAIL MODULE — JavaScript
 
@@ -123,37 +126,36 @@ function timeInZone(value, timeZone) {
 function heroState(settings, recipients, schedule) {
   const active = (recipients || []).filter(r => r && r.is_active).length;
   if (!settings || !settings.configured) {
-    return { state: "blocked", label: "Not configured",
-             line: "No sending mailbox yet. Add one below and the daily report can start going out.",
+    return { state: "blocked", label: financeeGettext("Not configured"),
+             line: financeeGettext("No sending mailbox yet. Add one below and the daily report can start going out."),
              showNext: false };
   }
   if (settings.authorization_valid === false) {
-    return { state: "blocked", label: "Authorization required", line: "An authorized company member must save this mailbox again.", showNext: false };
+    return { state: "blocked", label: financeeGettext("Authorization required"), line: financeeGettext("An authorized company member must save this mailbox again."), showNext: false };
   }
   if (schedule && schedule.unknown) {
-    return { state: "blocked", label: "Check the inbox", line: "The last delivery outcome is unknown. Reconcile the inbox before re-arming to avoid a duplicate.", showNext: false };
+    return { state: "blocked", label: financeeGettext("Check the inbox"), line: financeeGettext("The last delivery outcome is unknown. Reconcile the inbox before re-arming to avoid a duplicate."), showNext: false };
   }
   if (schedule && schedule.in_progress) {
-    return { state: "armed", label: "Delivery in progress", line: "The worker has reserved this day's delivery. Refresh shortly.", showNext: false };
+    return { state: "armed", label: financeeGettext("Delivery in progress"), line: financeeGettext("The worker has reserved this day's delivery. Refresh shortly."), showNext: false };
   }
   if (!settings.has_password) {
-    return { state: "blocked", label: "No app password",
-             line: `${settings.sender_email} has no app password stored, so nothing can be sent.`,
+    return { state: "blocked", label: financeeGettext("No app password"),
+             line: financeeFormat("%(value0)s has no app password stored, so nothing can be sent.", {value0: (settings.sender_email)}),
              showNext: false };
   }
   if (!active) {
-    return { state: "blocked", label: "No recipients",
-             line: "The mailbox is ready, but there is nobody to send to yet.",
+    return { state: "blocked", label: financeeGettext("No recipients"),
+             line: financeeGettext("The mailbox is ready, but there is nobody to send to yet."),
              showNext: false };
   }
   if (!settings.is_enabled) {
-    return { state: "paused", label: "Paused",
-             line: `Daily delivery is switched off. ${active} recipient` +
-                   `${active !== 1 ? "s are" : " is"} waiting.`,
+    return { state: "paused", label: financeeGettext("Paused"),
+             line: (active === 1 ? financeeFormat("Daily delivery is switched off. %(value0)s recipient is waiting.", {value0: active}) : financeeFormat("Daily delivery is switched off. %(value0)s recipients are waiting.", {value0: active})),
              showNext: false };
   }
   const at = `${partsToTime(settings.send_hour, settings.send_minute)} ${settings.timezone}`;
-  const to = `${active} recipient${active !== 1 ? "s" : ""}`;
+  const to = (active === 1 ? financeeFormat("%(value0)s recipient", {value0: active}) : financeeFormat("%(value0)s recipients", {value0: active}));
 
   if (schedule && schedule.due === false) {
     // The day is settled. Say which day and when, so a silent scheduler reads
@@ -161,48 +163,48 @@ function heroState(settings, recipients, schedule) {
     if (schedule.last_sent_at) {
       const when = timeInZone(schedule.last_sent_at, settings.timezone);
       return {
-        state: "delivered", label: "Delivered",
-        line: `${formatDay(schedule.report_date)} went out to ${to}` +
-              `${when ? ` at ${when}` : ""}. Nothing more is due today — the next ` +
-              `report is tomorrow's at ${at}.`,
+        state: "delivered", label: financeeGettext("Delivered"),
+        line: financeeFormat("%(value0)s went out to %(value1)s", {value0: (formatDay(schedule.report_date)), value1: (to)}) +
+              financeeFormat("%(value0)s. Nothing more is due today — the next ", {value0: (when ? financeeFormat(" at %(value0)s", {value0: when}) : "")}) +
+              financeeFormat("report is tomorrow's at %(value0)s.", {value0: (at)}),
         showNext: true,
       };
     }
     if ((schedule.attempts || 0) < 12) {
-      return { state: "paused", label: "Waiting to retry", line: "Delivery will retry after the 30-minute gap, at or after the configured time. Check the log for the last result.", showNext: false };
+      return { state: "paused", label: financeeGettext("Waiting to retry"), line: financeeGettext("Delivery will retry after the 30-minute gap, at or after the configured time. Check the log for the last result."), showNext: false };
     }
     // The retry budget for this day is spent.
     return {
-      state: "paused", label: "Retries spent",
-      line: `${formatDay(schedule.report_date)} could not be delivered after ` +
-            `${schedule.attempts || 0} attempt${schedule.attempts === 1 ? "" : "s"}. ` +
-            `Check the delivery log, then use Send now — the schedule resumes tomorrow.`,
+      state: "paused", label: financeeGettext("Retries spent"),
+      line: financeeFormat("%(value0)s could not be delivered after ", {value0: (formatDay(schedule.report_date))}) +
+            (schedule.attempts === 1 ? financeeFormat("%(value0)s attempt. ", {value0: 1}) : financeeFormat("%(value0)s attempts. ", {value0: schedule.attempts || 0})) +
+            financeeGettext("Check the delivery log, then use Send now — the schedule resumes tomorrow."),
       showNext: true,
     };
   }
 
   if (schedule && schedule.due && schedule.time_reached) {
-    return { state: "armed", label: "Delivery due", line: `${formatDay(schedule.report_date)} is due for ${to}. The worker sends it on its next check.`, showNext: false };
+    return { state: "armed", label: financeeGettext("Delivery due"), line: financeeFormat("%(value0)s is due for %(value1)s. The worker sends it on its next check.", {value0: (formatDay(schedule.report_date)), value1: (to)}), showNext: false };
   }
   return {
-    state: "armed", label: "Armed",
-    line: `${schedule && schedule.report_date
+    state: "armed", label: financeeGettext("Armed"),
+    line: financeeFormat("%(value0)s and goes to %(value1)s at %(value2)s.", {value0: (schedule && schedule.report_date
              ? formatDay(schedule.report_date) + " is due"
-             : "Yesterday's Sale-wise Profit report"} and goes to ${to} at ${at}.`,
+             : financeeGettext("Yesterday's Sale-wise Profit report")), value1: (to), value2: (at)}),
     showNext: true,
   };
 }
 
 // The log table's shape. Percentages and money are formatted, never summed.
 const LOG_COLUMNS = [
-  { key: "created_at", label: "When" },
-  { key: "report_date", label: "Business Day" },
-  { key: "status", label: "Result" },
-  { key: "trigger_source", label: "Trigger" },
-  { key: "recipients", label: "Recipients" },
-  { key: "unit_count", label: "Units" },
-  { key: "total_profit", label: "Profit" },
-  { key: "detail", label: "Detail" },
+  { key: "created_at", label: financeeGettext("When") },
+  { key: "report_date", label: financeeGettext("Business Day") },
+  { key: "status", label: financeeGettext("Result") },
+  { key: "trigger_source", label: financeeGettext("Trigger") },
+  { key: "recipients", label: financeeGettext("Recipients") },
+  { key: "unit_count", label: financeeGettext("Units") },
+  { key: "total_profit", label: financeeGettext("Profit") },
+  { key: "detail", label: financeeGettext("Detail") },
 ];
 
 function formatMoney(value, currency = "PKR") {
@@ -219,7 +221,7 @@ function formatStamp(value) {
   if (!value) return "—";
   const d = new Date(value);
   if (isNaN(d.getTime())) return String(value);
-  return d.toLocaleString("en-AE", {
+  return d.toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-AE"), {
     day: "2-digit", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit", hour12: false,
   });
@@ -229,7 +231,7 @@ function formatDay(value) {
   if (!value) return "—";
   const d = new Date(`${value}T00:00:00`);
   if (isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString("en-AE", { weekday: "short", day: "2-digit",
+  return d.toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-AE"), { weekday: "short", day: "2-digit",
                                          month: "short", year: "numeric" });
 }
 
@@ -300,7 +302,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     let data = {};
     try { data = await response.json(); } catch (e) { /* non-JSON error page */ }
     if (!response.ok) {
-      throw new Error(data.message || `Request failed (${response.status}).`);
+      throw new Error(data.message || financeeFormat("Request failed (%(value0)s).", {value0: (response.status)}));
     }
     return data;
   }
@@ -393,21 +395,21 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     document.getElementById("reClearPassword").checked = false;
     if (_settings.has_password) {
       password.disabled = false;
-      password.placeholder = "•••••••••••••••• — stored. Type to replace it.";
-      hint.innerHTML = "An app password is stored. Leave this empty to keep it, " +
-                       "or type a new one to replace it.";
+      password.placeholder = financeeGettext("•••••••••••••••• — stored. Type to replace it.");
+      hint.innerHTML = financeeGettext("An app password is stored. Leave this empty to keep it, ") +
+                       financeeGettext("or type a new one to replace it.");
     } else {
       password.disabled = false;
-      password.placeholder = "Enter the 16-character app password";
-      hint.innerHTML = "For Gmail this is an <strong>app password</strong>, " +
-                       "not the account password.";
+      password.placeholder = financeeGettext("Enter the 16-character app password");
+      hint.innerHTML = ("" + financeeHtml("For Gmail this is an") + " <strong>" + financeeHtml("app password") + "</strong>, ") +
+                       financeeGettext("not the account password.");
     }
 
     const advanced = document.getElementById("reAdvancedSummary");
     if (advanced) {
       advanced.textContent =
         `${_settings.smtp_host || "smtp.gmail.com"} : ${_settings.smtp_port || 587}` +
-        ` · ${_settings.use_tls === false ? "implicit TLS" : "TLS"}`;
+        ` · ${_settings.use_tls === false ? financeeGettext("implicit TLS") : financeeGettext("TLS")}`;
     }
 
     const note = document.getElementById("reMailboxNote");
@@ -448,7 +450,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     const sender = document.getElementById("reSenderEmail");
     if (!looksLikeEmail(sender.value)) {
       flagInvalid(sender);
-      toast("bad", "That does not look like an email address.");
+      toast("bad", financeeGettext("That does not look like an email address."));
       return;
     }
     const button = document.getElementById("reSaveMailbox");
@@ -483,14 +485,14 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
           <span class="re-item-email">${escapeHtml(r.email)}</span>
           <span class="re-item-meta">
             ${r.label ? escapeHtml(r.label) + " · " : ""}
-            ${r.is_active ? "receiving the daily report" : "paused"}
+            ${r.is_active ? financeeGettext("receiving the daily report") : "paused"}
           </span>
         </span>
         <span class="re-item-actions">
           <button type="button" class="re-btn re-btn-ghost re-btn-sm re-toggle"
                   data-id="${r.recipient_id}">
             <i class="fa-solid ${r.is_active ? "fa-pause" : "fa-play"}"></i>
-            <span>${r.is_active ? "Pause" : "Resume"}</span>
+            <span>${r.is_active ? financeeGettext("Pause") : financeeGettext("Resume")}</span>
           </button>
           <button type="button" class="re-btn re-btn-danger re-btn-sm re-remove"
                   data-id="${r.recipient_id}" aria-label="Remove ${escapeHtml(r.email)}">
@@ -505,7 +507,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     const email = document.getElementById("reNewEmail");
     if (!looksLikeEmail(email.value)) {
       flagInvalid(email);
-      toast("bad", "That does not look like an email address.");
+      toast("bad", financeeGettext("That does not look like an email address."));
       return;
     }
     const button = document.getElementById("reAddRecipient");
@@ -539,7 +541,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
       _recipients = data.recipients || [];
       renderRecipients();
       renderHero();
-      toast("ok", current.is_active ? "Recipient paused." : "Recipient resumed.");
+      toast("ok", current.is_active ? financeeGettext("Recipient paused.") : financeeGettext("Recipient resumed."));
     } catch (err) {
       toast("bad", err.message);
     }
@@ -549,10 +551,10 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     const current = _recipients.find(r => String(r.recipient_id) === String(id));
     if (!current) return;
     const confirmed = await Alerts.confirm({
-      title: "Remove recipient?",
-      html: `<strong>${escapeHtml(current.email)}</strong> will stop receiving the daily report.`,
+      title: financeeGettext("Remove recipient?"),
+      html: `<strong>${escapeHtml(current.email)}</strong> ${financeeHtml("will stop receiving the daily report.")}`,
       icon: "warning", showCancelButton: true,
-      confirmButtonText: "Remove", cancelButtonText: "Keep",
+      confirmButtonText: financeeGettext("Remove"), cancelButtonText: financeeGettext("Keep"),
     });
     if (!confirmed) return;
 
@@ -579,10 +581,10 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
          <span class="re-stat-value">${escapeHtml(value)}</span>
        </div>`;
     box.innerHTML =
-      stat("Delivered", String(summary.sent || 0), "is-sent") +
-      stat("Failed", String(summary.failed || 0), "is-failed") +
-      stat("Unknown", String(summary.unknown || 0), "is-failed") +
-      stat("Last delivery", summary.last_sent_at ? formatStamp(summary.last_sent_at) : "never");
+      stat(financeeGettext("Delivered"), String(summary.sent || 0), "is-sent") +
+      stat(financeeGettext("Failed"), String(summary.failed || 0), "is-failed") +
+      stat(financeeGettext("Unknown"), String(summary.unknown || 0), "is-failed") +
+      stat(financeeGettext("Last delivery"), summary.last_sent_at ? formatStamp(summary.last_sent_at) : "never");
   }
 
   function renderLogRows(rows) {
@@ -592,7 +594,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
 
     if (!rows.length) {
       body.innerHTML = `<tr><td class="no-data" colspan="${LOG_COLUMNS.length}">
-        Nothing has been sent yet. Use <strong>Send test email</strong> to prove the mailbox works.
+        ${financeeHtml("Nothing has been sent yet. Use")} <strong>${financeeHtml("Send test email")}</strong> ${financeeHtml("to prove the mailbox works.")}
       </td></tr>`;
       return;
     }
@@ -607,7 +609,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         <td><span class="re-trigger">${escapeHtml(row.trigger_source)}</span></td>
         <td>${recipients.length
               ? escapeHtml(recipients.join(", "))
-              : "<span style=\"color:var(--text-tertiary)\">none</span>"}</td>
+              : ("<span style=\"color:var(--text-tertiary)\">" + financeeHtml("none") + "</span>")}</td>
         <td>${row.unit_count == null ? "—" : escapeHtml(String(row.unit_count))}</td>
         <td>${escapeHtml(formatMoney(row.total_profit, row.currency_code || _settings.currency_code || "PKR"))}</td>
         <td>${row.status === "sent"
@@ -622,7 +624,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
       const data = await api(`log/?limit=50&offset=${_logOffset}`);
       document.getElementById("reLogPrev").disabled = _logOffset === 0;
       document.getElementById("reLogNext").disabled = _logOffset + 50 >= data.log.total;
-      document.getElementById("reLogPage").textContent = data.log.total ? `${_logOffset + 1}–${Math.min(_logOffset + 50, data.log.total)} of ${data.log.total}` : "0 of 0";
+      document.getElementById("reLogPage").textContent = data.log.total ? financeeFormat("%(value0)s–%(value1)s of %(value2)s", {value0: (_logOffset + 1), value1: (Math.min(_logOffset + 50, data.log.total)), value2: (data.log.total)}) : "0 of 0";
       renderLogStats((data.log || {}).summary);
       renderLogRows(((data.log || {}).rows) || []);
     } catch (err) {
@@ -653,11 +655,11 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     const button = document.getElementById("reRearm");
     const day = (_schedule && _schedule.report_date) || "";
     const confirmed = await Alerts.confirm({
-      title: "Re-arm after checking the inbox?",
-      html: `The schedule will deliver <strong>${escapeHtml(formatDay(day))}</strong> once more.` +
-            "<br><br>Check the inbox first, especially after an unknown result. Earlier attempts remain in the log. Delivery still waits for the configured time.",
+      title: financeeGettext("Re-arm after checking the inbox?"),
+      html: `${financeeHtml("The schedule will deliver")} <strong>${escapeHtml(formatDay(day))}</strong> ${financeeHtml("once more.")}` +
+            ("<br><br>" + financeeHtml("Check the inbox first, especially after an unknown result. Earlier attempts remain in the log. Delivery still waits for the configured time.") + ""),
       icon: "question", showCancelButton: true,
-      confirmButtonText: "Re-arm", cancelButtonText: "Leave it",
+      confirmButtonText: financeeGettext("Re-arm"), cancelButtonText: financeeGettext("Leave it"),
     });
     if (!confirmed) return;
 
@@ -725,7 +727,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         document.getElementById("reAdvancedSummary").textContent =
           `${document.getElementById("reSmtpHost").value || "smtp.gmail.com"} : ` +
           `${document.getElementById("reSmtpPort").value || 587} · ` +
-          `${document.getElementById("reUseTls").checked ? "TLS" : "implicit TLS"}`;
+          `${document.getElementById("reUseTls").checked ? financeeGettext("TLS") : financeeGettext("implicit TLS")}`;
       });
     });
 
@@ -767,7 +769,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
       try {
         await api("settings/save/", { body: mailboxPayload() });
         await refreshSettings();
-        toast("ok", this.checked ? "Daily delivery switched on." : "Daily delivery paused.");
+        toast("ok", this.checked ? financeeGettext("Daily delivery switched on.") : financeeGettext("Daily delivery paused."));
       } catch (err) {
         this.checked = !this.checked;
         toast("bad", err.message);

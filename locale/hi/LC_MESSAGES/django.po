@@ -1,0 +1,5594 @@
+# Financee interface translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Financee\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+
+#: accountsReports/views.py:13 accountsReports/views.py:54
+#: accountsReports/views.py:109 accountsReports/views.py:150
+#: accountsReports/views.py:176 accountsReports/views.py:215
+#: accountsReports/views.py:257 accountsReports/views.py:284
+#: accountsReports/views.py:314 accountsReports/views.py:340
+#: accountsReports/views.py:381 accountsReports/views.py:415
+#: accountsReports/views.py:451 accountsReports/views.py:488
+#: accountsReports/views.py:524 accountsReports/views.py:561
+#: accountsReports/views.py:588 accountsReports/views.py:728
+#: accountsReports/views.py:775 month_close/views.py:25
+#: opening_stock/views.py:27 owner_equity/views.py:16 sales_reports/views.py:68
+#: set_opening/views.py:16
+msgid "Access Denied!"
+msgstr "पहुँच अस्वीकृत।"
+
+#: accountsReports/views.py:27 accountsReports/views.py:68
+msgid "Missing required parameters."
+msgstr "आवश्यक पैरामीटर अनुपस्थित"
+
+#: accountsReports/views.py:33 accountsReports/views.py:74
+#: accountsReports/views.py:128 accountsReports/views.py:359
+#: accountsReports/views.py:742 accountsReports/views.py:791
+#: contra/views.py:241
+msgid "Invalid date format. Use YYYY-MM-DD."
+msgstr "दिनांक अमान्य। YYYY-MM-DD उपयोग करें"
+
+#: accountsReports/views.py:44 accountsReports/views.py:100
+#: accountsReports/views.py:139 accountsReports/views.py:167
+#: accountsReports/views.py:205 accountsReports/views.py:244
+#: accountsReports/views.py:274 accountsReports/views.py:303
+#: accountsReports/views.py:331 accountsReports/views.py:372
+#: accountsReports/views.py:406 accountsReports/views.py:578
+#: accountsReports/views.py:605 accountsReports/views.py:755
+#: accountsReports/views.py:807
+#, python-format
+msgid "Database error: %(value0)s"
+msgstr "डेटाबेस त्रुटि: %(value0)s"
+
+#: accountsReports/views.py:46 accountsReports/views.py:102
+#: accountsReports/views.py:141 accountsReports/views.py:169
+#: accountsReports/views.py:208 accountsReports/views.py:247
+#: accountsReports/views.py:276 accountsReports/views.py:305
+#: accountsReports/views.py:333 accountsReports/views.py:374
+#: accountsReports/views.py:408 accountsReports/views.py:580
+#: accountsReports/views.py:607 accountsReports/views.py:757
+#: accountsReports/views.py:809
+#, python-format
+msgid "Unexpected error: %(value0)s"
+msgstr "अप्रत्याशित त्रुटि: %(value0)s"
+
+#: accountsReports/views.py:48 accountsReports/views.py:104
+#: accountsReports/views.py:143 accountsReports/views.py:171
+#: accountsReports/views.py:210 accountsReports/views.py:249
+#: accountsReports/views.py:278 accountsReports/views.py:307
+#: accountsReports/views.py:335 accountsReports/views.py:376
+#: accountsReports/views.py:410 accountsReports/views.py:446
+#: accountsReports/views.py:482 accountsReports/views.py:519
+#: accountsReports/views.py:555 accountsReports/views.py:582
+#: accountsReports/views.py:609 accountsReports/views.py:759
+#: accountsReports/views.py:811
+msgid "Method not allowed"
+msgstr "यह विधि अनुमत नहीं"
+
+#: accountsReports/views.py:122
+msgid "Missing required date parameters."
+msgstr "आवश्यक दिनांक नहीं दिए गए"
+
+#: accountsReports/views.py:393
+msgid "Item name is required"
+msgstr "वस्तु का नाम आवश्यक है"
+
+#: accountsReports/views.py:427 accountsReports/views.py:463
+#: accountsReports/views.py:500 accountsReports/views.py:536
+msgid "Serial is required"
+msgstr "सीरियल आवश्यक"
+
+#: accountsReports/views.py:750 accountsReports/views.py:802
+msgid "No data found."
+msgstr "डेटा नहीं मिला"
+
+#: activity/access.py:24
+msgid "Sign in again."
+msgstr "फिर साइन इन करें"
+
+#: activity/access.py:25
+msgid "Team activity is unavailable for this account."
+msgstr "इस खाते के लिए टीम गतिविधि उपलब्ध नहीं"
+
+#: activity/access.py:30 spotlight/views.py:39
+msgid "Your session changed. Reload this page."
+msgstr "सत्र बदला; पृष्ठ फिर लोड करें"
+
+#: activity/views.py:90
+msgid "Your session has ended. Sign in again."
+msgstr "सत्र समाप्त; फिर साइन इन करें"
+
+#: activity/views.py:92
+msgid "You do not have permission to view team activity."
+msgstr "टीम गतिविधि — देखना की अनुमति नहीं"
+
+#: activity/views.py:110
+msgid "You do not have permission to view Team Activity!"
+msgstr "टीम गतिविधि — देखना की अनुमति नहीं"
+
+#: activity/views.py:142 activity/views.py:192
+msgid "Pick a user."
+msgstr "उपयोगकर्ता चुनें"
+
+#: activity/views.py:149 activity/views.py:151
+msgid "Pick a year."
+msgstr "वर्ष चुनें"
+
+#: activity/views.py:196
+msgid "Pick a day."
+msgstr "दिन चुनें"
+
+#: activity/views.py:279
+msgid "Pick 7, 30 or 90 days."
+msgstr "7, 30 या 90 दिन चुनें"
+
+#: attachments/utils.py:87
+msgid "Unsupported document type."
+msgstr "असमर्थित दस्तावेज़ प्रकार"
+
+#: attachments/utils.py:113
+msgid "Image attachment must be JPG, PNG, WEBP, or GIF."
+msgstr "चित्र JPG, PNG, WEBP या GIF होना चाहिए"
+
+#: attachments/utils.py:115
+msgid "Image attachment must be 10 MB or smaller."
+msgstr "चित्र संलग्नक अधिकतम 10 MB हो"
+
+#: attachments/utils.py:118
+msgid "PDF attachment must be a PDF file."
+msgstr "PDF संलग्नक PDF फ़ाइल होना चाहिए"
+
+#: attachments/utils.py:120
+msgid "PDF attachment must be 20 MB or smaller."
+msgstr "PDF अधिकतम 20 MB हो"
+
+#: attachments/utils.py:122
+msgid "Unsupported attachment type."
+msgstr "असमर्थित संलग्नक प्रकार"
+
+#: attachments/utils.py:135
+msgid "Document attachments are not enabled for your company."
+msgstr "आपकी कंपनी के लिए संलग्नक चालू नहीं हैं"
+
+#: attachments/utils.py:137
+msgid "Only one image attachment is allowed."
+msgstr "केवल एक चित्र संलग्नक मान्य"
+
+#: attachments/utils.py:139
+msgid "Only one PDF attachment is allowed."
+msgstr "केवल एक PDF संलग्नक मान्य"
+
+#: attachments/utils.py:231
+msgid "Cannot attach files to a missing document."
+msgstr "गैर-मौजूद दस्तावेज़ में फ़ाइल नहीं जोड़ सकते"
+
+#: attachments/views.py:38 attachments/views.py:64 financee/security.py:61
+#: opening_stock/views.py:106 opening_stock/views.py:187
+msgid "Access denied."
+msgstr "पहुँच अस्वीकृत।"
+
+#: attachments/views.py:40
+msgid "Document not found."
+msgstr "दस्तावेज़ नहीं मिला"
+
+#: authentication/views.py:22
+msgid "Please enter both username and password."
+msgstr "उपयोगकर्ता नाम और पासवर्ड दोनों दर्ज करें"
+
+#: authentication/views.py:34
+#, python-format
+msgid "Welcome back, %(value0)s!"
+msgstr "स्वागत है: %(value0)s"
+
+#: authentication/views.py:40
+msgid "Invalid username or password."
+msgstr "उपयोगकर्ता नाम या पासवर्ड गलत"
+
+#: authentication/views.py:43
+msgid "Login failed. Please try again."
+msgstr "लॉगिन विफल। फिर प्रयास करें"
+
+#: authentication/views.py:54
+msgid "Logout failed. Please try again."
+msgstr "लॉग आउट विफल। फिर प्रयास करें"
+
+#: contra/views.py:18
+msgid "You do not have permission to view contra entries."
+msgstr "आंतरिक अंतरण प्रविष्टियाँ — देखना की अनुमति नहीं"
+
+#: contra/views.py:47
+msgid "Please choose both a From and a To party."
+msgstr "भेजने और प्राप्त करने वाले दोनों पक्ष चुनें"
+
+#: contra/views.py:51
+msgid "From and To party cannot be the same."
+msgstr "भेजने और प्राप्त करने वाला पक्ष एक नहीं हो सकता"
+
+#: contra/views.py:57 payments/views.py:701 receipts/views.py:703
+msgid "Amount must be greater than Zero."
+msgstr "राशि शून्य से अधिक होनी चाहिए"
+
+#: contra/views.py:60 payments/views.py:705 receipts/views.py:707
+msgid "Invalid amount. Please enter a valid number."
+msgstr "राशि अमान्य; शून्य से अधिक सही संख्या दर्ज करें"
+
+#: contra/views.py:66
+msgid "Date cannot be in the future."
+msgstr "भविष्य का दिनांक मान्य नहीं"
+
+#: contra/views.py:70
+msgid "Invalid date. Please use YYYY-MM-DD format."
+msgstr "दिनांक अमान्य। YYYY-MM-DD उपयोग करें"
+
+#: contra/views.py:81 contra/views.py:84
+#, python-format
+msgid "No such party exists with name '%(value0)s'!"
+msgstr "%(value0)s नाम का पक्ष मौजूद नहीं"
+
+#: contra/views.py:97
+msgid "You do not have permission to make or update contra entries."
+msgstr "अंतरण बनाने या बदलने की अनुमति नहीं"
+
+#: contra/views.py:102
+msgid "You do not have permission to create contra entries."
+msgstr "आंतरिक अंतरण प्रविष्टियाँ — बनाना की अनुमति नहीं"
+
+#: contra/views.py:109
+#, python-format
+msgid "Transfer recorded: %(value0)s from %(value1)s to %(value2)s."
+msgstr "अंतरण दर्ज: %(value1)s से %(value2)s को %(value0)s"
+
+#: contra/views.py:115 contra/views.py:129
+#, python-format
+msgid "An unexpected error occurred. %(value0)s"
+msgstr "अप्रत्याशित त्रुटि: %(value0)s"
+
+#: contra/views.py:118
+msgid "You do not have permission to update contra entries."
+msgstr "आंतरिक अंतरण प्रविष्टियाँ — अद्यतन करना की अनुमति नहीं"
+
+#: contra/views.py:123
+#, python-format
+msgid "Transfer updated: %(value0)s from %(value1)s to %(value2)s."
+msgstr "अंतरण अद्यतन: %(value1)s से %(value2)s को %(value0)s"
+
+#: contra/views.py:133 contra/views.py:138
+msgid "Navigate to a contra entry first to delete it."
+msgstr "पहले आंतरिक अंतरण प्रविष्टि चुनें"
+
+#: contra/views.py:142 contra/views.py:145
+msgid "You do not have permission to delete contra entries."
+msgstr "आंतरिक अंतरण प्रविष्टियाँ — हटाना की अनुमति नहीं"
+
+#: contra/views.py:151
+msgid "Contra entry deleted successfully."
+msgstr "आंतरिक अंतरण प्रविष्टि हटाया गया सफल"
+
+#: contra/views.py:155
+msgid "Unable to delete this contra entry! Try again."
+msgstr "हटाना विफल: आंतरिक अंतरण प्रविष्टि। फिर प्रयास करें"
+
+#: contra/views.py:172
+msgid "No contra entries found."
+msgstr "आंतरिक अंतरण प्रविष्टियाँ नहीं मिला"
+
+#: contra/views.py:177
+msgid "Invalid last contra data"
+msgstr "अंतिम आंतरिक अंतरण प्रविष्टि अमान्य डेटा"
+
+#: contra/views.py:181 contra/views.py:190 contra/views.py:199
+#: payments/views.py:848 payments/views.py:865 payments/views.py:880
+#: receipts/views.py:850 receipts/views.py:867 receipts/views.py:882
+msgid "Invalid current_id."
+msgstr "current_id अमान्य"
+
+#: contra/views.py:185
+msgid "No previous contra found."
+msgstr "पिछला आंतरिक अंतरण प्रविष्टि नहीं मिला"
+
+#: contra/views.py:194
+msgid "No next contra found."
+msgstr "अगला आंतरिक अंतरण प्रविष्टि नहीं मिला"
+
+#: contra/views.py:203
+msgid "No contra found."
+msgstr "आंतरिक अंतरण प्रविष्टि नहीं मिला"
+
+#: contra/views.py:205 contra/views.py:269 payments/views.py:892
+#: payments/views.py:1021 receipts/views.py:894 receipts/views.py:1024
+msgid "Database error."
+msgstr "डेटाबेस त्रुटि"
+
+#: contra/views.py:211
+msgid "Invalid contra data format."
+msgstr "आंतरिक अंतरण प्रविष्टि डेटा प्रारूप अमान्य"
+
+#: contra/views.py:234 payments/views.py:942 receipts/views.py:944
+msgid "Missing date range"
+msgstr "दिनांक सीमा अनुपस्थित"
+
+#: contra/views.py:239
+msgid "Dates can't be in the future"
+msgstr "भविष्य का दिनांक मान्य नहीं"
+
+#: contra/views.py:259 parties/views.py:532 parties/views.py:672
+#: parties/views.py:714 payments/views.py:1004 purchase/views.py:714
+#: receipts/views.py:1007 sale/views.py:98
+msgid "Party name is required."
+msgstr "पक्ष का नाम आवश्यक है"
+
+#: draft/views.py:43 draft/views.py:135
+msgid "Draft invoices are currently switched off."
+msgstr "मसौदा चालान अभी बंद हैं"
+
+#: draft/views.py:111
+#, python-format
+msgid "%(value0)s must be a whole number."
+msgstr "%(value0)s पूर्ण संख्या होनी चाहिए"
+
+#: draft/views.py:113
+#, python-format
+msgid "%(value0)s must be greater than zero."
+msgstr "%(value0)s शून्य से अधिक होना चाहिए"
+
+#: draft/views.py:151
+msgid "You do not have permission to view Draft Invoices!"
+msgstr "मसौदा चालान — देखना की अनुमति नहीं"
+
+#: draft/views.py:162
+msgid "You do not have permission to confirm Draft Invoices!"
+msgstr "मसौदा चालान — पुष्टि करना की अनुमति नहीं"
+
+#: draft/views.py:170
+msgid "You do not have permission to view Confirmed Draft Returns!"
+msgstr "पुष्ट मसौदा वापसी — देखना की अनुमति नहीं"
+
+#: draft/views.py:178
+msgid "You do not have permission to open the Pending Drafts Report!"
+msgstr "लंबित मसौदा रिपोर्ट देखने की अनुमति नहीं"
+
+#: draft/views.py:215 draft/views.py:581
+msgid "Please select a customer."
+msgstr "ग्राहक चुनें"
+
+#: draft/views.py:217 user_settings/database_messages.py:37
+msgid "Draft date is required."
+msgstr "मसौदा दिनांक आवश्यक है"
+
+#: draft/views.py:219
+msgid "At least one item is required."
+msgstr "कम से कम एक वस्तु आवश्यक है"
+
+#: draft/views.py:229 purchase/views.py:875 purchase/views.py:984
+#: sale/views.py:267 sale/views.py:368
+#, python-format
+msgid "Party '%(value0)s' not found in Parties."
+msgstr "व्यावसायिक पक्ष %(value0)s नहीं मिला"
+
+#: draft/views.py:252
+#, python-format
+msgid "Draft invoice #%(value0)s saved."
+msgstr "मसौदा चालान #%(value0)s सहेजा गया"
+
+#: draft/views.py:253
+#, python-format
+msgid "Draft invoice #%(value0)s updated."
+msgstr "मसौदा चालान #%(value0)s अद्यतन हुआ"
+
+#: draft/views.py:258
+msgid "Failed to save the draft invoice, try again!"
+msgstr "सहेजना विफल: मसौदा चालान। फिर प्रयास करें"
+
+#: draft/views.py:286
+msgid "Draft invoice deleted."
+msgstr "मसौदा चालान हटाया गया"
+
+#: draft/views.py:290
+msgid "Failed to delete the draft invoice, try again!"
+msgstr "हटाना विफल: मसौदा चालान। फिर प्रयास करें"
+
+#: draft/views.py:309
+msgid "Select at least one serial number to release."
+msgstr "मुक्त करने के लिए कम से कम एक सीरियल चुनें"
+
+#: draft/views.py:317
+#, python-format
+msgid "%(value0)s serial(s) released."
+msgstr "%(value0)s सीरियल मुक्त हुए"
+
+#: draft/views.py:321
+msgid "Failed to release the serial numbers, try again!"
+msgstr "मुक्त करना विफल: सीरियल नंबर। फिर प्रयास करें"
+
+#: draft/views.py:340
+#, python-format
+msgid "Draft cancelled; %(value0)s serial(s) released."
+msgstr "मसौदा रद्द; %(value0)s सीरियल मुक्त हुए"
+
+#: draft/views.py:344
+msgid "Failed to cancel the draft invoice, try again!"
+msgstr "रद्द करना विफल: मसौदा चालान। फिर प्रयास करें"
+
+#: draft/views.py:375 user_settings/database_messages.py:88
+msgid "Select at least one serial number to convert into a sale invoice."
+msgstr "बिक्री चालान के लिए कम से कम एक सीरियल चुनें"
+
+#: draft/views.py:377 user_settings/database_messages.py:84
+msgid "Sale date is required."
+msgstr "बिक्री दिनांक आवश्यक है"
+
+#: draft/views.py:386
+#, python-format
+msgid "Sale invoice %(value0)s created from this draft."
+msgstr "इस मसौदे से बिक्री चालान %(value0)s बना"
+
+#: draft/views.py:390
+msgid "Failed to convert the draft invoice, try again!"
+msgstr "बदलना विफल: मसौदा चालान। फिर प्रयास करें"
+
+#: draft/views.py:414 draft/views.py:655
+msgid "Unknown navigation direction."
+msgstr "नेविगेशन दिशा अज्ञात"
+
+#: draft/views.py:436
+msgid "Failed to load the draft invoice, try again!"
+msgstr "लोड करना विफल: मसौदा चालान। फिर प्रयास करें"
+
+#: draft/views.py:458
+msgid "Failed to load draft invoices, try again!"
+msgstr "लोड करना विफल: मसौदा चालान। फिर प्रयास करें"
+
+#: draft/views.py:474 draft/views.py:720 sale/views.py:593 sale/views.py:597
+msgid "Serial number is required."
+msgstr "सीरियल नंबर आवश्यक है"
+
+#: draft/views.py:484 draft/views.py:733 sale/views.py:613
+#, python-format
+msgid "Serial '%(value0)s' not found."
+msgstr "सीरियल %(value0)s नहीं मिला"
+
+#: draft/views.py:493
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is already reserved for \"%(value1)s\" on draft "
+"invoice #%(value2)s."
+msgstr "सीरियल %(value0)s: मसौदे #%(value2)s में %(value1)s के लिए पहले से आरक्षित है"
+
+#: draft/views.py:498
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not available in stock, so it cannot be reserved. "
+"It may already be sold or returned to the vendor."
+msgstr "सीरियल %(value0)s: स्टॉक में उपलब्ध नहीं, आरक्षित नहीं कर सकते; शायद बिक चुका या आपूर्तिकर्ता को लौट चुका"
+
+#: draft/views.py:510 draft/views.py:763 sale/views.py:610
+#, python-format
+msgid "Invalid serial number '%(value0)s'."
+msgstr "सीरियल नंबर: %(value0)s अमान्य"
+
+#: draft/views.py:537
+msgid "Failed to build the pending drafts report."
+msgstr "बनाना विफल: लंबित मसौदा रिपोर्ट"
+
+#: draft/views.py:576 user_settings/database_messages.py:19
+msgid "At least one serial number is required."
+msgstr "कम से कम एक सीरियल नंबर आवश्यक है"
+
+#: draft/views.py:579 user_settings/database_messages.py:80
+msgid "Return date is required."
+msgstr "वापसी दिनांक आवश्यक है"
+
+#: draft/views.py:606
+#, python-format
+#| msgid "Confirmed Draft Return"
+msgid "Confirmed draft return #%(value0)s saved."
+msgstr "पुष्ट मसौदे की वापसी #%(value0)s सहेजा गया"
+
+#: draft/views.py:607
+#, python-format
+#| msgid "Confirmed Draft Return"
+msgid "Confirmed draft return #%(value0)s updated."
+msgstr "पुष्ट मसौदे की वापसी #%(value0)s अद्यतन हुआ"
+
+#: draft/views.py:612
+msgid "Failed to save the confirmed draft return, try again!"
+msgstr "सहेजना विफल: पुष्ट मसौदे की वापसी। फिर प्रयास करें"
+
+#: draft/views.py:632
+msgid "Confirmed draft return deleted."
+msgstr "पुष्ट मसौदे की वापसी हटाया गया"
+
+#: draft/views.py:636
+msgid "Failed to delete the confirmed draft return, try again!"
+msgstr "हटाना विफल: पुष्ट मसौदे की वापसी। फिर प्रयास करें"
+
+#: draft/views.py:678
+msgid "Failed to load the confirmed draft return, try again!"
+msgstr "लोड करना विफल: पुष्ट मसौदे की वापसी। फिर प्रयास करें"
+
+#: draft/views.py:700
+msgid "Failed to load confirmed draft returns, try again!"
+msgstr "लोड करना विफल: पुष्ट मसौदा वापसी। फिर प्रयास करें"
+
+#: draft/views.py:740
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Use Release Serials "
+"on the Draft Invoices screen instead."
+msgstr "सीरियल %(value0)s: मसौदे #%(value1)s में %(value2)s के लिए आरक्षित है, बिका नहीं। मसौदा स्क्रीन पर सीरियल मुक्त करें"
+
+#: draft/views.py:745
+#, python-format
+msgid "Serial \"%(value0)s\" is not currently sold, so it cannot be returned."
+msgstr "सीरियल %(value0)s: अभी बिका हुआ नहीं, इसलिए वापसी संभव नहीं"
+
+#: draft/views.py:750
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on an ordinary sale invoice, not from a "
+"draft. Use the Sale Return screen to return it."
+msgstr "सीरियल %(value0)s: सामान्य चालान से बिका था, मसौदे से नहीं। बिक्री वापसी स्क्रीन उपयोग करें"
+
+#: financee/security.py:68
+msgid "No active company is assigned to this user."
+msgstr "इस उपयोगकर्ता को सक्रिय कंपनी नहीं दी गई"
+
+#: financee/security.py:77
+msgid ""
+"Your company's subscription payment is overdue and access has been "
+"temporarily suspended. Access will resume as soon as the payment is "
+"received. Please contact your service provider."
+msgstr "कंपनी की सदस्यता का भुगतान बकाया है और पहुँच अस्थायी रूप से निलंबित है। भुगतान मिलते ही बहाल होगी। सेवा प्रदाता से संपर्क करें"
+
+#: financee/security.py:98
+msgid "This feature is not enabled for your company."
+msgstr "आपकी कंपनी के लिए यह सुविधा चालू नहीं"
+
+#: financee/security.py:185 financee/security.py:213
+msgid "Too many requests. Try again shortly."
+msgstr "बहुत अधिक अनुरोध; थोड़ी देर बाद प्रयास करें"
+
+#: items/views.py:500 items/views.py:550
+msgid "You do not have permission to Add New Items!"
+msgstr "नया वस्तुएँ — बनाना की अनुमति नहीं"
+
+#: items/views.py:513 items/views.py:628 items/views.py:672
+msgid "Item name is required."
+msgstr "वस्तु का नाम आवश्यक है"
+
+#: items/views.py:523
+#, python-format
+msgid "Item with the name '%(value0)s' already exists!"
+msgstr "वस्तु %(value0)s: पहले से मौजूद है"
+
+#: items/views.py:543 items/views.py:711
+msgid "You do not have permission to create items."
+msgstr "वस्तुएँ — बनाना की अनुमति नहीं"
+
+#: items/views.py:556
+#, python-format
+msgid "Item '%(value0)s' added successfully!"
+msgstr "वस्तु %(value0)s: जोड़ा गया सफल"
+
+#: items/views.py:561 items/views.py:717
+#, python-format
+msgid "Item '%(value0)s' already exists!"
+msgstr "वस्तु %(value0)s: पहले से मौजूद है"
+
+#: items/views.py:610
+msgid "No item selected to update. Please search and select an item first."
+msgstr "संपादन के लिए पहले वस्तु खोजकर चुनें"
+
+#: items/views.py:616 items/views.py:698
+msgid "You do not have permission to update items."
+msgstr "वस्तुएँ — अद्यतन करना की अनुमति नहीं"
+
+#: items/views.py:622
+msgid "You do not have permission to Update Items!"
+msgstr "वस्तुएँ — अद्यतन करना की अनुमति नहीं"
+
+#: items/views.py:647
+#, python-format
+msgid "Item '%(value0)s' updated successfully!"
+msgstr "वस्तु %(value0)s: सफलतापूर्वक अद्यतन"
+
+#: items/views.py:652 parties/views.py:694
+#, python-format
+msgid "An unexpected error occurred! %(value0)s"
+msgstr "अप्रत्याशित त्रुटि: %(value0)s"
+
+#: items/views.py:701
+#, python-format
+msgid "Item '%(value0)s' Updated successfully!"
+msgstr "वस्तु %(value0)s: सफलतापूर्वक अद्यतन"
+
+#: items/views.py:704 parties/views.py:748
+#, python-format
+msgid "An Unexpected Error Occured! %(value0)s"
+msgstr "अप्रत्याशित त्रुटि: %(value0)s"
+
+#: items/views.py:714
+#, python-format
+msgid "Item '%(value0)s' Added successfully!"
+msgstr "वस्तु %(value0)s: जोड़ा गया सफल"
+
+#: items/views.py:743 items/views.py:756
+msgid "You do not have permission to view Items!"
+msgstr "वस्तुएँ — देखना की अनुमति नहीं"
+
+#: month_close/views.py:45
+msgid "year and month are required"
+msgstr "सही वर्ष और महीना आवश्यक"
+
+#: month_close/views.py:55 month_close/views.py:76 opening_stock/views.py:47
+#: opening_stock/views.py:123 opening_stock/views.py:198
+#: owner_equity/views.py:53 owner_equity/views.py:102 set_opening/views.py:43
+msgid "POST required"
+msgstr "POST अनुरोध आवश्यक"
+
+#: month_close/views.py:57
+msgid "You do not have permission to close periods."
+msgstr "अवधि बंद करने की अनुमति नहीं"
+
+#: month_close/views.py:63 month_close/views.py:84
+msgid "Valid 'year' and 'month' are required."
+msgstr "सही वर्ष और महीना आवश्यक"
+
+#: month_close/views.py:78 opening_stock/views.py:156 owner_equity/views.py:104
+#: purchase/views.py:1279
+msgid "Permission denied."
+msgstr "अनुमति अस्वीकृत"
+
+#: opening_stock/views.py:49
+msgid "You do not have permission to add opening stock."
+msgstr "प्रारंभिक स्टॉक — बनाना की अनुमति नहीं"
+
+#: opening_stock/views.py:54
+msgid "Invalid request data."
+msgstr "अनुरोध डेटा अमान्य"
+
+#: opening_stock/views.py:59
+msgid "Add at least one item with serials."
+msgstr "कम से कम एक वस्तु सीरियल सहित जोड़ें"
+
+#: opening_stock/views.py:77
+msgid "Opening-stock data is invalid."
+msgstr "प्रारंभिक स्टॉक डेटा अमान्य"
+
+#: opening_stock/views.py:110 opening_stock/views.py:129
+msgid "Invalid id."
+msgstr "आईडी अमान्य"
+
+#: opening_stock/views.py:115
+msgid "Opening stock entry not found."
+msgstr "प्रारंभिक स्टॉक प्रविष्टि नहीं मिली"
+
+#: opening_stock/views.py:125
+msgid "You do not have permission to delete opening stock."
+msgstr "प्रारंभिक स्टॉक — हटाना की अनुमति नहीं"
+
+#: opening_stock/views.py:139
+msgid "Opening stock cannot be reversed after its quantity has been consumed."
+msgstr "मात्रा उपयोग होने के बाद प्रारंभिक स्टॉक नहीं उलट सकते"
+
+#: opening_stock/views.py:158 purchase/views.py:1282 sale/views.py:707
+msgid "POST required."
+msgstr "POST अनुरोध आवश्यक"
+
+#: opening_stock/views.py:162 purchase/views.py:1287 sale/views.py:713
+msgid "Invalid JSON."
+msgstr "अनुरोध का JSON अमान्य"
+
+#: opening_stock/views.py:165 purchase/views.py:1293
+msgid "'serials' must be a list."
+msgstr "serials एक सूची होनी चाहिए"
+
+#: opening_stock/views.py:200
+msgid "You do not have permission to reclassify."
+msgstr "— पुनर्वर्गीकरण की अनुमति नहीं"
+
+#: owner_equity/views.py:56
+msgid "You do not have permission to manage owner equity."
+msgstr "मालिक की पूँजी — प्रबंधन की अनुमति नहीं"
+
+#: owner_equity/views.py:67
+msgid "direction must be withdrawal or injection."
+msgstr "direction का मान withdrawal या injection हो"
+
+#: owner_equity/views.py:72 set_opening/views.py:59
+msgid "A valid 'amount' is required."
+msgstr "सही amount आवश्यक है"
+
+#: owner_equity/views.py:74
+msgid "Amount must be greater than 0."
+msgstr "राशि शून्य से अधिक होनी चाहिए"
+
+#: owner_equity/views.py:110
+msgid "A valid 'txn_id' is required."
+msgstr "सही txn_id आवश्यक है"
+
+#: parties/views.py:519 parties/views.py:569
+msgid "You do not have permission to Add New Parties!"
+msgstr "नया व्यावसायिक पक्ष — बनाना की अनुमति नहीं"
+
+#: parties/views.py:542
+#, python-format
+msgid "Party with the name '%(value0)s' already exists!"
+msgstr "व्यावसायिक पक्ष %(value0)s: पहले से मौजूद है"
+
+#: parties/views.py:562 parties/views.py:754
+msgid "You do not have permission to Add Parties."
+msgstr "व्यावसायिक पक्ष — बनाना की अनुमति नहीं"
+
+#: parties/views.py:575 parties/views.py:759
+#, python-format
+msgid "Party '%(value0)s' created successfully!"
+msgstr "व्यावसायिक पक्ष %(value0)s: बनाया गया सफल"
+
+#: parties/views.py:580 parties/views.py:762
+#, python-format
+msgid "Party '%(value0)s' already exists!"
+msgstr "व्यावसायिक पक्ष %(value0)s: पहले से मौजूद है"
+
+#: parties/views.py:654
+msgid "No party selected to update. Please search and select a party first."
+msgstr "संपादन के लिए पहले पक्ष खोजकर चुनें"
+
+#: parties/views.py:660 parties/views.py:737
+msgid "You do not have permission to Update Parties."
+msgstr "व्यावसायिक पक्ष — अद्यतन करना की अनुमति नहीं"
+
+#: parties/views.py:666 parties/views.py:740
+msgid "You do not have permission to Update Parties!"
+msgstr "व्यावसायिक पक्ष — अद्यतन करना की अनुमति नहीं"
+
+#: parties/views.py:689
+#, python-format
+msgid "Party '%(value0)s' updated successfully!"
+msgstr "व्यावसायिक पक्ष %(value0)s: सफलतापूर्वक अद्यतन"
+
+#: parties/views.py:745
+#, python-format
+msgid "Updated '%(value0)s' Sucessfully!"
+msgstr "%(value0)s सफलतापूर्वक अद्यतन"
+
+#: parties/views.py:771 parties/views.py:783
+msgid "You do not have permission to view Parties!"
+msgstr "व्यावसायिक पक्ष — देखना की अनुमति नहीं"
+
+#: payments/views.py:666
+msgid "You do not have permission to view payments."
+msgstr "भुगतान — देखना की अनुमति नहीं"
+
+#: payments/views.py:694 receipts/views.py:696
+msgid "Please Enter a party Name!"
+msgstr "पक्ष का नाम दर्ज करें"
+
+#: payments/views.py:715
+msgid "Payment date cannot be in the future."
+msgstr "भुगतान का दिनांक भविष्य का नहीं हो सकता"
+
+#: payments/views.py:722 payments/views.py:959 purchase/views.py:751
+#: purchase/views.py:1224 purchaseReturn/views.py:792
+#: purchaseReturn/views.py:1100 receipts/views.py:724 receipts/views.py:961
+#: sale/views.py:135 sale/views.py:824 saleReturn/views.py:787
+#: saleReturn/views.py:1104
+msgid "Invalid date. Please enter a valid date in YYYY-MM-DD format."
+msgstr "दिनांक अमान्य। YYYY-MM-DD उपयोग करें"
+
+#: payments/views.py:745 payments/views.py:768
+msgid "You do not have permission to Make or Update payments."
+msgstr "भुगतान बनाने या बदलने की अनुमति नहीं"
+
+#: payments/views.py:750
+msgid "You do not have permission to Create payments."
+msgstr "भुगतान — बनाना की अनुमति नहीं"
+
+#: payments/views.py:757
+#, python-format
+msgid "Transaction completed: %(value0)s paid to %(value1)s."
+msgstr "पूर्ण: %(value1)s को %(value0)s भुगतान"
+
+#: payments/views.py:763 payments/views.py:784 receipts/views.py:765
+#: receipts/views.py:786
+#, python-format
+msgid "An Unexpected Error occured Please Try Again! %(value0)s"
+msgstr "अप्रत्याशित त्रुटि। फिर प्रयास करें: %(value0)s"
+
+#: payments/views.py:773
+msgid "You do not have permission to Update payments."
+msgstr "भुगतान — अद्यतन करना की अनुमति नहीं"
+
+#: payments/views.py:778
+#, python-format
+msgid "Transaction Updated: %(value0)s paid to %(value1)s."
+msgstr "अद्यतन: %(value1)s को %(value0)s भुगतान"
+
+#: payments/views.py:786 receipts/views.py:788
+#, python-format
+msgid "No such Party exists with name '%(value0)s'!"
+msgstr "%(value0)s नाम का पक्ष मौजूद नहीं"
+
+#: payments/views.py:792 payments/views.py:798
+msgid "Navigate to Payment first which you want to delete"
+msgstr "पहले भुगतान चुनें"
+
+#: payments/views.py:804 payments/views.py:809
+msgid "You do not have permission to Delete payments."
+msgstr "भुगतान — हटाना की अनुमति नहीं"
+
+#: payments/views.py:815
+msgid "Payment delete Sucessfully."
+msgstr "भुगतान हटाया गया"
+
+#: payments/views.py:819
+msgid "Unable to delete this Payment! Try Again.."
+msgstr "हटाना विफल: भुगतान। फिर प्रयास करें"
+
+#: payments/views.py:837
+msgid "No payments found."
+msgstr "भुगतान नहीं मिला"
+
+#: payments/views.py:843
+msgid "Invalid last payment data"
+msgstr "अंतिम भुगतान अमान्य डेटा"
+
+#: payments/views.py:857
+msgid "No previous payment found."
+msgstr "पिछला भुगतान नहीं मिला"
+
+#: payments/views.py:873
+msgid "No next payment found."
+msgstr "अगला भुगतान नहीं मिला"
+
+#: payments/views.py:888
+msgid "No payment found."
+msgstr "भुगतान नहीं मिला"
+
+#: payments/views.py:898
+msgid "Invalid payment data format."
+msgstr "भुगतान डेटा प्रारूप अमान्य"
+
+#: payments/views.py:910
+msgid "No payment data found."
+msgstr "भुगतान डेटा नहीं मिला"
+
+#: payments/views.py:918 payments/views.py:980
+msgid "Failed to parse payment data."
+msgstr "पार्स करना विफल: भुगतान डेटा"
+
+#: payments/views.py:926 receipts/views.py:928
+msgid "Database error occurred."
+msgstr "डेटाबेस त्रुटि"
+
+#: payments/views.py:931 receipts/views.py:933 tenancy/middleware.py:156
+#: tenancy/middleware.py:173
+msgid "An unexpected error occurred."
+msgstr "एक अप्रत्याशित त्रुटि हुई।"
+
+#: payments/views.py:952 purchase/views.py:1217 purchaseReturn/views.py:1093
+#: receipts/views.py:954 sale/views.py:817 saleReturn/views.py:1097
+msgid "Dates can't be in Future"
+msgstr "भविष्य का दिनांक मान्य नहीं"
+
+#: purchase/views.py:690
+msgid "You do not have permission to View Purchase Invoices."
+msgstr "खरीद चालान — देखना की अनुमति नहीं"
+
+#: purchase/views.py:701 purchaseReturn/views.py:756 sale/views.py:85
+#: saleReturn/views.py:751
+msgid "Invalid JSON"
+msgstr "अनुरोध का JSON अमान्य"
+
+#: purchase/views.py:717 sale/views.py:101
+msgid "Date name is required."
+msgstr "दिनांक आवश्यक है"
+
+#: purchase/views.py:720
+msgid "Atlest one item is required to make a Purchase"
+msgstr "खरीद के लिए कम से कम एक वस्तु आवश्यक है"
+
+#: purchase/views.py:731 purchaseReturn/views.py:774 sale/views.py:115
+#: saleReturn/views.py:769
+#, python-format
+msgid "Party with '%(value0)s' Not exists!"
+msgstr "व्यावसायिक पक्ष %(value0)s: नहीं मिला"
+
+#: purchase/views.py:733
+msgid ""
+"Cash accounts can't be selected here. Choose Purchase Type = Cash Purchase "
+"instead."
+msgstr "यहाँ नकद खाता नहीं चुन सकते। खरीद प्रकार में नकद खरीद चुनें"
+
+#: purchase/views.py:736 purchaseReturn/views.py:777 sale/views.py:120
+#: saleReturn/views.py:772
+msgid "Invalid Party-Name"
+msgstr "पक्ष का नाम अमान्य"
+
+#: purchase/views.py:745
+msgid "Purchase date cannot be in the future."
+msgstr "खरीद का दिनांक भविष्य का नहीं हो सकता"
+
+#: purchase/views.py:769 sale/views.py:156
+#, python-format
+msgid "Item with '%(value0)s' Not exists!"
+msgstr "वस्तु %(value0)s: नहीं मिला"
+
+#: purchase/views.py:772 sale/views.py:159
+msgid "Invalid Item-name"
+msgstr "वस्तु का नाम अमान्य"
+
+#: purchase/views.py:778 purchase/views.py:781 sale/views.py:165
+#: sale/views.py:168
+msgid "Invalid Quantity"
+msgstr "मात्रा अमान्य"
+
+#: purchase/views.py:787 purchase/views.py:790 sale/views.py:204
+#: sale/views.py:228
+msgid "Invalid Price"
+msgstr "मूल्य अमान्य"
+
+#: purchase/views.py:821
+#, python-format
+msgid "Comment for serial '%(value0)s' is too long (max 500 characters)."
+msgstr "सीरियल %(value0)s की टिप्पणी लंबी है; अधिकतम 500 अक्षर"
+
+#: purchase/views.py:835
+#, python-format
+msgid "The Serial '%(value0)s' already exists in Stock!"
+msgstr "सीरियल %(value0)s: स्टॉक में पहले से मौजूद"
+
+#: purchase/views.py:840 sale/views.py:198 sale/views.py:232
+msgid "Invalid Serial Number!"
+msgstr "सीरियल नंबर अमान्य"
+
+#: purchase/views.py:845 sale/views.py:236
+msgid "Unexpected Error Please try again!"
+msgstr "अप्रत्याशित त्रुटि; फिर प्रयास करें"
+
+#: purchase/views.py:853
+msgid "You do not have permission to Purchase"
+msgstr "इस कार्रवाई की अनुमति नहीं: खरीद"
+
+#: purchase/views.py:860
+msgid "You do not have permission to Create Purchase"
+msgstr "खरीद — बनाना की अनुमति नहीं"
+
+#: purchase/views.py:880 purchase/views.py:990
+msgid ""
+"That is a cash account. Choose 'Cash Purchase' as the Purchase Type for cash "
+"purchases."
+msgstr "यह नकद खाता है; खरीद प्रकार नकद खरीद चुनें"
+
+#: purchase/views.py:902
+msgid "Purchase Successfull"
+msgstr "खरीद सफल"
+
+#: purchase/views.py:906
+#, python-format
+msgid "Failed to make Purchase, try again! %(value0)s"
+msgstr "बनाना विफल: खरीद। फिर प्रयास करें %(value0)s"
+
+#: purchase/views.py:957
+msgid "Update Failed Try Again!"
+msgstr "विफल अद्यतन करें। फिर प्रयास करें"
+
+#: purchase/views.py:962 purchase/views.py:969
+msgid "You do not have permission to Update Purchase"
+msgstr "खरीद — अद्यतन करना की अनुमति नहीं"
+
+#: purchase/views.py:974
+msgid "Purchase attachments saved successfully."
+msgstr "खरीद के संलग्नक सहेजे गए"
+
+#: purchase/views.py:1013 sale/views.py:397
+msgid "Update Successfull"
+msgstr "अद्यतन करें सफल"
+
+#: purchase/views.py:1019
+msgid "Failed to Update Purchase, try again!"
+msgstr "अद्यतन करना विफल: खरीद। फिर प्रयास करें"
+
+#: purchase/views.py:1024 sale/views.py:408
+msgid "Invalid request data!"
+msgstr "अनुरोध डेटा अमान्य"
+
+#: purchase/views.py:1029
+msgid "Navigate to Purchase Invoice first!"
+msgstr "पहले खरीद चालान चुनें"
+
+#: purchase/views.py:1065
+msgid "Failed to Delete Purchase, try again!"
+msgstr "हटाना विफल: खरीद। फिर प्रयास करें"
+
+#: purchase/views.py:1072 purchase/views.py:1079
+msgid "You do not have permission to Delete Purchase"
+msgstr "खरीद — हटाना की अनुमति नहीं"
+
+#: purchase/views.py:1085 purchaseReturn/views.py:922 sale/views.py:461
+#: saleReturn/views.py:917
+msgid "Deleted Successfully"
+msgstr "सफलतापूर्वक हटाया गया"
+
+#: purchase/views.py:1087
+msgid "Unable to delete this Purchase! Try Again.."
+msgstr "हटाना विफल: खरीद। फिर प्रयास करें"
+
+#: purchase/views.py:1112
+msgid "No Last Purchase!"
+msgstr "कोई अंतिम खरीद नहीं"
+
+#: purchase/views.py:1120
+msgid "Invalid Last Purchase data!"
+msgstr "अंतिम खरीद अमान्य डेटा"
+
+#: purchase/views.py:1123 purchase/views.py:1141
+msgid "Data base Connection Error While getting Previous Purchase!"
+msgstr "खरीद प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: purchase/views.py:1129
+msgid "Invalid Previous Purchase ID!"
+msgstr "पिछला खरीद अमान्य आईडी"
+
+#: purchase/views.py:1138
+msgid "No Previous Purchase Found"
+msgstr "पिछला खरीद नहीं मिला"
+
+#: purchase/views.py:1147 purchase/views.py:1157
+msgid "No Next Purchase Found"
+msgstr "अगला खरीद नहीं मिला"
+
+#: purchase/views.py:1160 purchase/views.py:1181
+msgid "Data base Connection Error While getting Next Purchase!"
+msgstr "खरीद प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: purchase/views.py:1168 purchase/views.py:1178
+msgid "No Purchase Found"
+msgstr "खरीद नहीं मिला"
+
+#: purchase/views.py:1186 purchaseReturn/views.py:1062 sale/views.py:559
+#: saleReturn/views.py:1066
+msgid "Data base Error!"
+msgstr "डेटाबेस त्रुटि"
+
+#: purchase/views.py:1193 purchase/views.py:1260
+msgid "Invalid purchase data format."
+msgstr "खरीद डेटा प्रारूप अमान्य"
+
+#: purchase/views.py:1232
+msgid "No Purchase Invoices found in the given date range!"
+msgstr "इस चयन के लिए कोई खरीद चालान नहीं"
+
+#: purchase/views.py:1235 purchase/views.py:1248
+msgid "Unable fetch Purchase Invoices, Check your Internet Connection!"
+msgstr "खरीद चालान लोड नहीं हुआ; इंटरनेट जाँचें"
+
+#: purchase/views.py:1245
+msgid "No Purchase Invoices found"
+msgstr "खरीद चालान नहीं मिला"
+
+#: purchase/views.py:1256 purchaseReturn/views.py:1132 sale/views.py:856
+#: saleReturn/views.py:1136
+msgid "Unexpected Error Occured, Please Try again!"
+msgstr "अप्रत्याशित त्रुटि; फिर प्रयास करें"
+
+#: purchaseReturn/views.py:745
+msgid "You do not have permission to View Purchase Return"
+msgstr "खरीद वापसी — देखना की अनुमति नहीं"
+
+#: purchaseReturn/views.py:786
+msgid "Purchase Return date cannot be in the future."
+msgstr "खरीद वापसी का दिनांक भविष्य का नहीं हो सकता"
+
+#: purchaseReturn/views.py:812 purchaseReturn/views.py:822
+#: purchaseReturn/views.py:951 purchaseReturn/views.py:963
+#, python-format
+msgid "The Serial '%(value0)s' does not exists in stock!"
+msgstr "सीरियल %(value0)s: स्टॉक में मौजूद नहीं"
+
+#: purchaseReturn/views.py:820
+#, python-format
+msgid ""
+"The serial number '%(value0)s' was purchased from %(value1)s, not from "
+"%(value2)s."
+msgstr "सीरियल %(value0)s, %(value1)s से खरीदा गया, %(value2)s से नहीं"
+
+#: purchaseReturn/views.py:825 saleReturn/views.py:820
+msgid "Invalid Serial Data!"
+msgstr "सीरियल अमान्य डेटा"
+
+#: purchaseReturn/views.py:834
+msgid "You do not have permission to Purchase Return"
+msgstr "इस कार्रवाई की अनुमति नहीं: खरीद वापसी"
+
+#: purchaseReturn/views.py:841
+msgid "You do not have permission to Create Purchase Return"
+msgstr "खरीद वापसी — बनाना की अनुमति नहीं"
+
+#: purchaseReturn/views.py:853
+msgid "Purchase Return Sucessfull"
+msgstr "खरीद वापसी सफल"
+
+#: purchaseReturn/views.py:864 purchaseReturn/views.py:871
+msgid "You do not have permission to Update Purchase Return"
+msgstr "खरीद वापसी — अद्यतन करना की अनुमति नहीं"
+
+#: purchaseReturn/views.py:876
+msgid "Purchase return attachments saved successfully."
+msgstr "खरीद वापसी के संलग्नक सहेजे गए"
+
+#: purchaseReturn/views.py:886
+msgid "Purchase-Return Updated Sucessfully"
+msgstr "खरीद वापसी अद्यतन हुआ"
+
+#: purchaseReturn/views.py:903 saleReturn/views.py:898
+msgid "Navigate to Return Invoice first"
+msgstr "पहले वापसी चालान चुनें"
+
+#: purchaseReturn/views.py:909 purchaseReturn/views.py:916
+msgid "You do not have permission to Delete Purchase Return"
+msgstr "खरीद वापसी — हटाना की अनुमति नहीं"
+
+#: purchaseReturn/views.py:941 saleReturn/views.py:936
+msgid "Invalid Serial Number"
+msgstr "सीरियल नंबर अमान्य"
+
+#: purchaseReturn/views.py:956 sale/views.py:633
+#, python-format
+msgid ""
+"Serial '%(value0)s' is reserved for \"%(value1)s\" on draft invoice "
+"#%(value2)s. Release it from that draft first, or convert that draft instead."
+msgstr "सीरियल %(value0)s: %(value1)s के लिए मसौदे #%(value2)s में आरक्षित है। पहले मुक्त करें या वही मसौदा बदलें"
+
+#: purchaseReturn/views.py:988
+msgid "No Last Purchase Return!"
+msgstr "कोई अंतिम खरीद वापसी नहीं"
+
+#: purchaseReturn/views.py:996
+msgid "Invalid Last Purchase-Return data!"
+msgstr "अंतिम खरीद वापसी अमान्य डेटा"
+
+#: purchaseReturn/views.py:999 purchaseReturn/views.py:1017
+msgid "Data base Connection Error While getting Previous Purchase-Return!"
+msgstr "खरीद वापसी प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: purchaseReturn/views.py:1005
+msgid "Invalid Previous Purchase-Return ID!"
+msgstr "पिछला खरीद वापसी अमान्य आईडी"
+
+#: purchaseReturn/views.py:1014
+msgid "No Previous Purchase-Return Found"
+msgstr "पिछला खरीद वापसी नहीं मिला"
+
+#: purchaseReturn/views.py:1023 purchaseReturn/views.py:1033
+msgid "No Next Purchase-Return Found"
+msgstr "अगला खरीद वापसी नहीं मिला"
+
+#: purchaseReturn/views.py:1036 purchaseReturn/views.py:1057
+msgid "Data base Connection Error While getting Next Purchase-Return!"
+msgstr "खरीद वापसी प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: purchaseReturn/views.py:1044 purchaseReturn/views.py:1054
+msgid "No Purchase-Return Found"
+msgstr "खरीद वापसी नहीं मिला"
+
+#: purchaseReturn/views.py:1069 purchaseReturn/views.py:1136
+msgid "Invalid purchase-return data format."
+msgstr "खरीद वापसी डेटा प्रारूप अमान्य"
+
+#: purchaseReturn/views.py:1108
+msgid "No Purchase-Return Invoices found in the given date range!"
+msgstr "इस चयन के लिए कोई खरीद वापसी चालान नहीं"
+
+#: purchaseReturn/views.py:1111 purchaseReturn/views.py:1124
+msgid "Unable fetch Purchase-Return Invoices, Check your Internet Connection!"
+msgstr "खरीद वापसी चालान लोड नहीं हुआ; इंटरनेट जाँचें"
+
+#: purchaseReturn/views.py:1121
+msgid "No Purchase-Return Invoices found"
+msgstr "खरीद वापसी चालान नहीं मिला"
+
+#: receipts/views.py:667
+msgid "You do not have permission to view receipts."
+msgstr "प्राप्तियाँ — देखना की अनुमति नहीं"
+
+#: receipts/views.py:717
+msgid "Receipt date cannot be in the future."
+msgstr "प्राप्ति का दिनांक भविष्य का नहीं हो सकता"
+
+#: receipts/views.py:747 receipts/views.py:770
+msgid "You do not have permission to Make or Update Receipts."
+msgstr "प्राप्ति बनाने या बदलने की अनुमति नहीं"
+
+#: receipts/views.py:752
+msgid "You do not have permission to Create receipts."
+msgstr "प्राप्तियाँ — बनाना की अनुमति नहीं"
+
+#: receipts/views.py:759
+#, python-format
+msgid "Transaction completed: %(value0)s received from %(value1)s."
+msgstr "पूर्ण: %(value1)s से %(value0)s प्राप्त"
+
+#: receipts/views.py:775
+msgid "You do not have permission to Update receipts."
+msgstr "प्राप्तियाँ — अद्यतन करना की अनुमति नहीं"
+
+#: receipts/views.py:780
+#, python-format
+msgid "Transaction Updated: %(value0)s received from %(value1)s."
+msgstr "अद्यतन: %(value1)s से %(value0)s प्राप्त"
+
+#: receipts/views.py:793 receipts/views.py:799
+msgid "Navigate to Receipt first which you want to delete"
+msgstr "पहले प्राप्ति चुनें"
+
+#: receipts/views.py:805
+msgid "You do not have permission to Delete Receipts."
+msgstr "प्राप्तियाँ — हटाना की अनुमति नहीं"
+
+#: receipts/views.py:810
+msgid "You do not have permission to Delete receipt."
+msgstr "प्राप्ति — हटाना की अनुमति नहीं"
+
+#: receipts/views.py:816
+msgid "Receipt delete Sucessfully."
+msgstr "प्राप्ति हटाया गया"
+
+#: receipts/views.py:820
+msgid "Unable to delete this Receipt! Try Again.."
+msgstr "हटाना विफल: प्राप्ति। फिर प्रयास करें"
+
+#: receipts/views.py:839
+msgid "No Receipts found."
+msgstr "प्राप्तियाँ नहीं मिला"
+
+#: receipts/views.py:845
+msgid "Invalid last Receipt data"
+msgstr "अंतिम प्राप्ति अमान्य डेटा"
+
+#: receipts/views.py:859
+msgid "No previous receipt found."
+msgstr "पिछला प्राप्ति नहीं मिला"
+
+#: receipts/views.py:875
+msgid "No next receipt found."
+msgstr "अगला प्राप्ति नहीं मिला"
+
+#: receipts/views.py:890
+msgid "No receipt found."
+msgstr "प्राप्ति नहीं मिला"
+
+#: receipts/views.py:900
+msgid "Invalid receipt data format."
+msgstr "प्राप्ति डेटा प्रारूप अमान्य"
+
+#: receipts/views.py:912
+msgid "No receipt data found."
+msgstr "प्राप्ति डेटा नहीं मिला"
+
+#: receipts/views.py:920 receipts/views.py:982
+msgid "Failed to parse receipt data."
+msgstr "पार्स करना विफल: प्राप्ति डेटा"
+
+#: reportmailer/views.py:25
+msgid "An active company membership is required."
+msgstr "सक्रिय कंपनी सदस्यता आवश्यक है"
+
+#: reportmailer/views.py:27
+msgid "Company report delivery is unavailable."
+msgstr "कंपनी रिपोर्ट भेजना उपलब्ध नहीं"
+
+#: reportmailer/views.py:29
+msgid "Report Email and Sale-wise Profit permissions are required."
+msgstr "रिपोर्ट ईमेल और बिक्रीवार लाभ की अनुमति आवश्यक"
+
+#: reportmailer/views.py:37
+msgid "The report email operation could not be completed."
+msgstr "रिपोर्ट ईमेल कार्रवाई पूरी नहीं हुई"
+
+#: reportmailer/views.py:42
+msgid "Request is too large."
+msgstr "अनुरोध बहुत बड़ा है"
+
+#: reportmailer/views.py:44
+msgid "Malformed JSON request."
+msgstr "अनुरोध का JSON अमान्य"
+
+#: reportmailer/views.py:45
+msgid "A JSON object is required."
+msgstr "JSON ऑब्जेक्ट आवश्यक है"
+
+#: reportmailer/views.py:50
+msgid "Enter a valid email address."
+msgstr "मान्य ईमेल पता दर्ज करें"
+
+#: reportmailer/views.py:53
+msgid "Use an ASCII mailbox address."
+msgstr "ASCII अक्षरों वाला ईमेल पता दें"
+
+#: reportmailer/views.py:60 reportmailer/views.py:106 reportmailer/views.py:108
+#, python-format
+msgid "Invalid %(value0)s."
+msgstr "%(value0)s अमान्य"
+
+#: reportmailer/views.py:66
+#, python-format
+msgid "%(value0)s must be true or false."
+msgstr "%(value0)s का मान true या false होना चाहिए"
+
+#: reportmailer/views.py:101
+msgid "This SMTP provider is not enabled by the service operator."
+msgstr "सेवा संचालक ने यह SMTP प्रदाता चालू नहीं किया"
+
+#: reportmailer/views.py:103
+msgid "Use a valid business time zone, such as Asia/Karachi."
+msgstr "सही समय क्षेत्र दें, जैसे Asia/Karachi"
+
+#: reportmailer/views.py:112 user_settings/database_messages.py:129
+msgid "Use port 587 with TLS, or port 465 with implicit TLS."
+msgstr "TLS के साथ 587 या अंतर्निहित TLS के साथ 465 पोर्ट उपयोग करें"
+
+#: reportmailer/views.py:115
+msgid "Invalid app password."
+msgstr "ऐप पासवर्ड अमान्य"
+
+#: reportmailer/views.py:119
+msgid "Sending mailbox saved."
+msgstr "मेलबॉक्स सहेजा गया"
+
+#: reportmailer/views.py:142
+msgid "Recipient list updated."
+msgstr "प्राप्तकर्ता सूची अद्यतन"
+
+#: reportmailer/views.py:156
+msgid "Use YYYY-MM-DD for the business day."
+msgstr "कार्यदिवस के लिए YYYY-MM-DD उपयोग करें"
+
+#: reportmailer/views.py:177
+msgid ""
+"Only the current scheduled business day can be re-armed. Use Send now for "
+"older reports."
+msgstr "केवल वर्तमान निर्धारित कार्यदिवस दोबारा तैयार होगा। पुरानी रिपोर्ट के लिए अभी भेजें उपयोग करें"
+
+#: reportmailer/views.py:181
+msgid "Day re-armed; delivery waits for the configured time and authorization."
+msgstr "दिन दोबारा तैयार है; भेजना निर्धारित समय और अनुमति की प्रतीक्षा में है"
+
+#: sale/views.py:74
+msgid "You do not have permission to View Sale Invoices."
+msgstr "बिक्री चालान — देखना की अनुमति नहीं"
+
+#: sale/views.py:104
+msgid "Atlest one item is required to make a Sale"
+msgstr "बिक्री के लिए कम से कम एक वस्तु आवश्यक है"
+
+#: sale/views.py:117
+msgid ""
+"Cash accounts can't be selected here. Choose Sale Type = Cash Sale instead."
+msgstr "यहाँ नकद खाता नहीं चुन सकते। बिक्री प्रकार में नकद बिक्री चुनें"
+
+#: sale/views.py:129
+msgid "Sale date cannot be in the future."
+msgstr "बिक्री का दिनांक भविष्य का नहीं हो सकता"
+
+#: sale/views.py:186
+#, python-format
+msgid "The Serial '%(value0)s' not exists in Stock!"
+msgstr "सीरियल %(value0)s: स्टॉक में मौजूद नहीं"
+
+#: sale/views.py:195
+#, python-format
+msgid ""
+"The serial '%(value0)s' does not belong to %(value1)s; it belongs to "
+"%(value2)s."
+msgstr "सीरियल %(value0)s, %(value1)s का नहीं, %(value2)s का है"
+
+#: sale/views.py:215
+msgid ""
+"The selling price is equal to the buying price. Do you want to continue?"
+msgstr "बिक्री और खरीद मूल्य बराबर हैं; जारी रखें?"
+
+#: sale/views.py:221
+msgid ""
+"The selling price is less than the buying price. Do you want to continue?"
+msgstr "बिक्री मूल्य खरीद से कम है; जारी रखें?"
+
+#: sale/views.py:224
+msgid "Invalid price from database."
+msgstr "डेटाबेस से अमान्य मूल्य मिला"
+
+#: sale/views.py:244
+msgid "You do not have permission to Sale"
+msgstr "इस कार्रवाई की अनुमति नहीं: बिक्री"
+
+#: sale/views.py:251
+msgid "You do not have permission to Create Sale"
+msgstr "बिक्री — बनाना की अनुमति नहीं"
+
+#: sale/views.py:272 sale/views.py:374
+msgid ""
+"That is a cash account. Choose 'Cash Sale' as the Sale Type for cash sales."
+msgstr "यह नकद खाता है; बिक्री प्रकार नकद बिक्री चुनें"
+
+#: sale/views.py:297
+msgid "Sale Successfull"
+msgstr "बिक्री सफल"
+
+#: sale/views.py:302
+msgid "Failed to make Sale, try again!"
+msgstr "बनाना विफल: बिक्री। फिर प्रयास करें"
+
+#: sale/views.py:340
+#, python-format
+msgid "Unable to update sale: %(value0)s"
+msgstr "अद्यतन करना विफल: बिक्री: %(value0)s"
+
+#: sale/views.py:346 sale/views.py:353
+msgid "You do not have permission to Update Sale"
+msgstr "बिक्री — अद्यतन करना की अनुमति नहीं"
+
+#: sale/views.py:358
+msgid "Sale attachments saved successfully."
+msgstr "बिक्री के संलग्नक सहेजे गए"
+
+#: sale/views.py:403
+msgid "Failed to Update Sale, try again!"
+msgstr "अद्यतन करना विफल: बिक्री। फिर प्रयास करें"
+
+#: sale/views.py:413
+msgid "Navigate to Sale Invoice first!"
+msgstr "पहले बिक्री चालान चुनें"
+
+#: sale/views.py:441
+msgid "Failed to Delete Sale, try again!"
+msgstr "हटाना विफल: बिक्री। फिर प्रयास करें"
+
+#: sale/views.py:448 sale/views.py:455
+msgid "You do not have permission to Delete Sale"
+msgstr "बिक्री — हटाना की अनुमति नहीं"
+
+#: sale/views.py:463
+msgid "Unable to delete this Sale! Try Again.."
+msgstr "हटाना विफल: बिक्री। फिर प्रयास करें"
+
+#: sale/views.py:485
+msgid "No Last Sale!"
+msgstr "कोई अंतिम बिक्री नहीं"
+
+#: sale/views.py:493
+msgid "Invalid Last Sale data!"
+msgstr "अंतिम बिक्री अमान्य डेटा"
+
+#: sale/views.py:496 sale/views.py:514
+msgid "Data base Connection Error While getting Previous Sale!"
+msgstr "बिक्री प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: sale/views.py:502
+msgid "Invalid Previous Sale ID!"
+msgstr "पिछला बिक्री अमान्य आईडी"
+
+#: sale/views.py:511
+msgid "No Previous Sale Found"
+msgstr "पिछला बिक्री नहीं मिला"
+
+#: sale/views.py:520 sale/views.py:530
+msgid "No Next Sale Found"
+msgstr "अगला बिक्री नहीं मिला"
+
+#: sale/views.py:533
+msgid "Data base Connection Error While getting Next Sale!"
+msgstr "बिक्री प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: sale/views.py:541 sale/views.py:551
+msgid "No Sale Found"
+msgstr "बिक्री नहीं मिला"
+
+#: sale/views.py:554
+msgid "Data base Connection Error While getting Sale!"
+msgstr "बिक्री प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: sale/views.py:566 sale/views.py:860
+msgid "Invalid sale data format."
+msgstr "बिक्री डेटा प्रारूप अमान्य"
+
+#: sale/views.py:621
+#, python-format
+msgid "Serial '%(value0)s' is not in stock (already sold or never received)."
+msgstr "सीरियल %(value0)s: स्टॉक में नहीं; पहले बिक चुका या कभी प्राप्त नहीं हुआ"
+
+#: sale/views.py:640
+#, python-format
+msgid "Serial '%(value0)s' has no linked item."
+msgstr "सीरियल %(value0)s: इससे कोई वस्तु जुड़ी नहीं"
+
+#: sale/views.py:665 sale/views.py:703
+msgid "You do not have permission to view sales."
+msgstr "बिक्री — देखना की अनुमति नहीं"
+
+#: sale/views.py:722
+msgid "Field 'raw' must be a string."
+msgstr "raw पाठ स्ट्रिंग होना चाहिए"
+
+#: sale/views.py:736
+msgid "Provide 'raw' text or a 'serials' list."
+msgstr "raw पाठ या serials सूची दें"
+
+#: sale/views.py:742
+msgid "No serial numbers were provided."
+msgstr "कोई सीरियल नंबर नहीं दिया गया"
+
+#: sale/views.py:832
+msgid "No Sale Invoices found in the given date range!"
+msgstr "इस चयन के लिए कोई बिक्री चालान नहीं"
+
+#: sale/views.py:835 sale/views.py:848
+msgid "Unable fetch Sale Invoices, Check your Internet Connection!"
+msgstr "बिक्री चालान लोड नहीं हुआ; इंटरनेट जाँचें"
+
+#: sale/views.py:845
+msgid "No Sale Invoices found"
+msgstr "बिक्री चालान नहीं मिला"
+
+#: saleReturn/views.py:740
+msgid "You do not have permission to View Sale Return"
+msgstr "बिक्री वापसी — देखना की अनुमति नहीं"
+
+#: saleReturn/views.py:781
+msgid "Sale Return date cannot be in the future."
+msgstr "बिक्री वापसी का दिनांक भविष्य का नहीं हो सकता"
+
+#: saleReturn/views.py:807 saleReturn/views.py:956
+#, python-format
+msgid "The Serial '%(value0)s' already exists in stock!"
+msgstr "सीरियल %(value0)s: स्टॉक में पहले से मौजूद"
+
+#: saleReturn/views.py:815
+#, python-format
+msgid ""
+"The serial number '%(value0)s' was sold to %(value1)s, not to %(value2)s."
+msgstr "सीरियल %(value0)s, %(value1)s को बिका, %(value2)s को नहीं"
+
+#: saleReturn/views.py:817 saleReturn/views.py:967
+#, python-format
+msgid "The Serial '%(value0)s' is Invalid!"
+msgstr "सीरियल %(value0)s: अमान्य है"
+
+#: saleReturn/views.py:829
+msgid "You do not have permission to Sale Return"
+msgstr "इस कार्रवाई की अनुमति नहीं: बिक्री वापसी"
+
+#: saleReturn/views.py:836
+msgid "You do not have permission to Create Sale Return"
+msgstr "बिक्री वापसी — बनाना की अनुमति नहीं"
+
+#: saleReturn/views.py:848
+msgid "Sale Return Sucessfull"
+msgstr "बिक्री वापसी सफल"
+
+#: saleReturn/views.py:859 saleReturn/views.py:866
+msgid "You do not have permission to Update Sale Return"
+msgstr "बिक्री वापसी — अद्यतन करना की अनुमति नहीं"
+
+#: saleReturn/views.py:871
+msgid "Sale return attachments saved successfully."
+msgstr "बिक्री वापसी के संलग्नक सहेजे गए"
+
+#: saleReturn/views.py:881
+msgid "Sale-Return Updated Sucessfully"
+msgstr "बिक्री वापसी अद्यतन हुआ"
+
+#: saleReturn/views.py:904 saleReturn/views.py:911
+msgid "You do not have permission to Delete Sale Return"
+msgstr "बिक्री वापसी — हटाना की अनुमति नहीं"
+
+#: saleReturn/views.py:953
+#, python-format
+msgid ""
+"Serial '%(value0)s' is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Use Release Serials "
+"on the Draft Invoices screen instead."
+msgstr "सीरियल %(value0)s: मसौदे #%(value1)s में %(value2)s के लिए आरक्षित है, बिका नहीं। मसौदा स्क्रीन पर सीरियल मुक्त करें"
+
+#: saleReturn/views.py:961
+#, python-format
+msgid ""
+"Serial '%(value0)s' was sold on draft-based invoice #%(value1)s. Use the "
+"Confirmed Draft Return screen to return it."
+msgstr "सीरियल %(value0)s: मसौदा चालान #%(value1)s से बिका। पुष्ट मसौदा वापसी स्क्रीन उपयोग करें"
+
+#: saleReturn/views.py:992
+msgid "No Last Sale-Return!"
+msgstr "कोई अंतिम बिक्री वापसी नहीं"
+
+#: saleReturn/views.py:1000
+msgid "Invalid Last Sale-Return data!"
+msgstr "अंतिम बिक्री वापसी अमान्य डेटा"
+
+#: saleReturn/views.py:1003 saleReturn/views.py:1021
+msgid "Data base Connection Error While getting Previous Sale-Return!"
+msgstr "बिक्री वापसी प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: saleReturn/views.py:1009
+msgid "Invalid Previous Sale-Return ID!"
+msgstr "पिछला बिक्री वापसी अमान्य आईडी"
+
+#: saleReturn/views.py:1018
+msgid "No Previous Sale-Return Found"
+msgstr "पिछला बिक्री वापसी नहीं मिला"
+
+#: saleReturn/views.py:1027 saleReturn/views.py:1037
+msgid "No Next Sale-Return Found"
+msgstr "अगला बिक्री वापसी नहीं मिला"
+
+#: saleReturn/views.py:1040 saleReturn/views.py:1061
+msgid "Data base Connection Error While getting Next Sale-Return!"
+msgstr "बिक्री वापसी प्राप्त करते समय डेटाबेस कनेक्शन त्रुटि"
+
+#: saleReturn/views.py:1048 saleReturn/views.py:1058
+msgid "No Sale-Return Found"
+msgstr "बिक्री वापसी नहीं मिला"
+
+#: saleReturn/views.py:1073 saleReturn/views.py:1140
+msgid "Invalid sale-return data format."
+msgstr "बिक्री वापसी डेटा प्रारूप अमान्य"
+
+#: saleReturn/views.py:1112
+msgid "No Sale-Return Invoices found in the given date range!"
+msgstr "इस चयन के लिए कोई बिक्री वापसी चालान नहीं"
+
+#: saleReturn/views.py:1115 saleReturn/views.py:1128
+msgid "Unable fetch Sale-Return Invoices, Check your Internet Connection!"
+msgstr "बिक्री वापसी चालान लोड नहीं हुआ; इंटरनेट जाँचें"
+
+#: saleReturn/views.py:1125
+msgid "No Sale-Return Invoices found"
+msgstr "बिक्री वापसी चालान नहीं मिला"
+
+#: sales_reports/views.py:52
+msgid "You do not have permission to view this report."
+msgstr "रिपोर्ट — देखना की अनुमति नहीं"
+
+#: sales_reports/views.py:56
+msgid "Valid 'from' and 'to' dates (YYYY-MM-DD) are required."
+msgstr "सही from और to दिनांक YYYY-MM-DD में आवश्यक"
+
+#: set_opening/views.py:46
+msgid "You do not have permission to set opening values."
+msgstr "प्रारंभिक मान निर्धारित करने की अनुमति नहीं"
+
+#: set_opening/views.py:61
+msgid "Opening cash cannot be negative."
+msgstr "प्रारंभिक नकद ऋणात्मक नहीं हो सकता"
+
+#: spotlight/policy.py:38
+msgid "Sale"
+msgstr "बिक्री"
+
+#: spotlight/policy.py:39 templates/home_templtes/home_template.html:687
+msgid "Purchase"
+msgstr "खरीद"
+
+#: spotlight/policy.py:40 templates/home_templtes/home_template.html:689
+msgid "Payment"
+msgstr "भुगतान"
+
+#: spotlight/policy.py:41 templates/home_templtes/home_template.html:688
+msgid "Receipt"
+msgstr "प्राप्ति"
+
+#: spotlight/policy.py:42 templates/base/base.html:162
+#: templates/contra_templates/contra.html:4
+#: templates/contra_templates/contra.html:24
+msgid "Contra Entry"
+msgstr "आंतरिक अंतरण प्रविष्टि"
+
+#: spotlight/policy.py:43 templates/base/base.html:167
+#: templates/sale_return_templates/sale_return_template.html:4
+#: templates/sale_return_templates/sale_return_template.html:150
+msgid "Sale Return"
+msgstr "बिक्री वापसी"
+
+#: spotlight/policy.py:44 templates/base/base.html:172
+#: templates/purchase_return_templates/purchase_return_template.html:4
+#: templates/purchase_return_templates/purchase_return_template.html:150
+msgid "Purchase Return"
+msgstr "खरीद वापसी"
+
+#: spotlight/policy.py:45 templates/draft_templates/convert_template.html:61
+#: templates/draft_templates/draft_template.html:4
+#: templates/draft_templates/draft_template.html:55
+msgid "Draft Invoice"
+msgstr "मसौदा चालान"
+
+#: spotlight/policy.py:46 templates/base/base.html:136
+#: templates/draft_templates/draft_return_template.html:4
+#: templates/draft_templates/draft_return_template.html:42
+msgid "Confirmed Draft Return"
+msgstr "पुष्ट मसौदे की वापसी"
+
+#: spotlight/policy.py:49 templates/base/base.html:182
+#: templates/home_templtes/home_template.html:351
+#: templates/parties_templates/parties.html:4
+#: templates/parties_templates/parties.html:28
+msgid "Parties"
+msgstr "व्यावसायिक पक्ष"
+
+#: spotlight/policy.py:50 templates/base/base.html:177
+#: templates/items_templates/items.html:4
+#: templates/items_templates/items.html:135
+#: templates/opening_stock_templates/opening_stock_template.html:81
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Items"
+msgstr "वस्तुएँ"
+
+#: spotlight/policy.py:53 templates/base/base.html:239
+#: templates/settings_templates/settings.html:3
+#: templates/settings_templates/settings.html:11
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+#: spotlight/policy.py:54 templates/base/base.html:116
+#: templates/home_templtes/home_template.html:4
+#: templates/home_templtes/home_template.html:280
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+#: spotlight/policy.py:56 templates/home_templtes/quick_actions.html:18
+#: templates/parties_templates/parties.html:40
+#: templates/parties_templates/parties.html:57
+msgid "Add Party"
+msgstr "व्यावसायिक पक्ष जोड़ें"
+
+#: spotlight/policy.py:57 templates/home_templtes/quick_actions.html:27
+#: templates/items_templates/add_new_item.html:12
+#: templates/items_templates/items.html:147
+#: templates/items_templates/items.html:165
+#: templates/items_templates/items.html:198
+#: templates/opening_stock_templates/opening_stock_template.html:83
+msgid "Add Item"
+msgstr "वस्तु जोड़ें"
+
+#: spotlight/policy.py:58 templates/base/base.html:131
+#: templates/draft_templates/convert_template.html:4
+#: templates/draft_templates/convert_template.html:35
+msgid "Confirm Draft"
+msgstr "मसौदे की पुष्टि"
+
+#: spotlight/policy.py:59 templates/base/base.html:141
+#: templates/draft_templates/pending_report_template.html:4
+msgid "Pending Drafts"
+msgstr "लंबित मसौदे"
+
+#: spotlight/policy.py:60 templates/base/base.html:225
+#: templates/opening_stock_templates/opening_stock_template.html:4
+#: templates/opening_stock_templates/opening_stock_template.html:41
+#: templates/opening_stock_templates/opening_stock_template.html:136
+msgid "Opening Stock"
+msgstr "प्रारंभिक स्टॉक"
+
+#: spotlight/policy.py:61
+#: templates/set_opening_templates/set_opening_template.html:31
+msgid "Opening Cash"
+msgstr "प्रारंभिक नकद"
+
+#: spotlight/policy.py:62 templates/base/base.html:207
+#: templates/month_close_templates/month_close_template.html:53
+#: templates/owner_equity_templates/owner_equity_template.html:4
+#: templates/owner_equity_templates/owner_equity_template.html:19
+msgid "Owner Equity"
+msgstr "मालिक की पूँजी"
+
+#: spotlight/policy.py:63 templates/base/base.html:212
+#: templates/month_close_templates/month_close_template.html:4
+#: templates/month_close_templates/month_close_template.html:18
+msgid "Month-End Close"
+msgstr "माह-अंत समापन"
+
+#: spotlight/policy.py:64 templates/activity_templates/team_activity.html:4
+#: templates/activity_templates/team_activity.html:22
+#: templates/base/base.html:229
+msgid "Team Activity"
+msgstr "टीम गतिविधि"
+
+#: spotlight/policy.py:65 templates/base/base.html:232
+#: templates/report_email_templates/report_email.html:4
+#: templates/report_email_templates/report_email.html:22
+msgid "Report Email"
+msgstr "रिपोर्ट ईमेल"
+
+#: spotlight/policy.py:70
+#: templates/display_report_templates/accounts_reports_template.html:41
+msgid "Party Ledger"
+msgstr "पक्ष की खाता-बही"
+
+#: spotlight/policy.py:71
+#: templates/display_report_templates/accounts_reports_template.html:35
+msgid "Detailed Ledger"
+msgstr "विस्तृत खाता-बही"
+
+#: spotlight/policy.py:72
+#: templates/display_report_templates/accounts_reports_template.html:47
+#: templates/home_templtes/home_template.html:57
+msgid "Cash Ledger"
+msgstr "नकद खाता-बही"
+
+#: spotlight/policy.py:73
+#: templates/display_report_templates/accounts_reports_template.html:53
+msgid "Trial Balance"
+msgstr "तलपट"
+
+#: spotlight/policy.py:74 templates/home_templtes/home_template.html:134
+#: templates/home_templtes/home_template.html:379
+msgid "Accounts Receivable"
+msgstr "प्राप्य खाते"
+
+#: spotlight/policy.py:75 templates/home_templtes/home_template.html:161
+#: templates/home_templtes/home_template.html:388
+msgid "Accounts Payable"
+msgstr "देय खाते"
+
+#: spotlight/policy.py:76
+#: templates/display_report_templates/stock_reports_template.html:35
+msgid "Stock Report"
+msgstr "स्टॉक रिपोर्ट"
+
+#: spotlight/policy.py:77
+#: templates/display_report_templates/stock_reports_template.html:41
+msgid "Stock Serial Wise"
+msgstr "सीरियल के अनुसार स्टॉक"
+
+#: spotlight/policy.py:78
+msgid "Stock Worth"
+msgstr "स्टॉक का मूल्य"
+
+#: spotlight/policy.py:79
+#: templates/display_report_templates/stock_reports_template.html:71
+msgid "Item History"
+msgstr "वस्तु इतिहास"
+
+#: spotlight/policy.py:80
+#: templates/display_report_templates/stock_reports_template.html:77
+msgid "Item Detail"
+msgstr "वस्तु विवरण"
+
+#: spotlight/policy.py:81
+#: templates/display_report_templates/stock_reports_template.html:47
+msgid "Serial Ledger"
+msgstr "सीरियल खाता-बही"
+
+#: spotlight/policy.py:82
+#: templates/display_report_templates/stock_reports_template.html:59
+msgid "Serial Ledger Purchase"
+msgstr "खरीद सीरियल खाता-बही"
+
+#: spotlight/policy.py:83
+#: templates/display_report_templates/stock_reports_template.html:65
+msgid "Serial Ledger Sale"
+msgstr "बिक्री सीरियल खाता-बही"
+
+#: spotlight/policy.py:84
+#: templates/display_report_templates/stock_reports_template.html:53
+msgid "Serial Ledger Sold Flag"
+msgstr "सीरियल खाता — बिक्री स्थिति"
+
+#: spotlight/policy.py:85
+#: templates/display_report_templates/stock_reports_template.html:89
+msgid "Item Last Purchase"
+msgstr "वस्तु की अंतिम खरीद"
+
+#: spotlight/policy.py:86
+#: templates/display_report_templates/stock_reports_template.html:95
+msgid "Items Last Sale"
+msgstr "वस्तु की अंतिम बिक्री"
+
+#: spotlight/policy.py:87
+#: templates/display_report_templates/monthly_reports_template.html:22
+#: templates/display_report_templates/monthly_reports_template.html:36
+msgid "Company Position"
+msgstr "कंपनी की वित्तीय स्थिति"
+
+#: spotlight/policy.py:88
+#: templates/display_report_templates/monthly_reports_template.html:22
+#: templates/display_report_templates/monthly_reports_template.html:42
+msgid "Income Statement"
+msgstr "आय विवरण"
+
+#: spotlight/policy.py:94
+#: templates/sales_reports_templates/sales_reports_template.html:32
+msgid "Sales Summary"
+msgstr "बिक्री सारांश"
+
+#: spotlight/policy.py:95
+#: templates/sales_reports_templates/sales_reports_template.html:34
+msgid "Product Profitability"
+msgstr "उत्पाद लाभप्रदता"
+
+#: spotlight/policy.py:96
+#: templates/sales_reports_templates/sales_reports_template.html:36
+msgid "Customer Profitability"
+msgstr "ग्राहक लाभप्रदता"
+
+#: spotlight/policy.py:97
+#: templates/sales_reports_templates/sales_reports_template.html:38
+msgid "Sales by Product"
+msgstr "उत्पाद के अनुसार बिक्री"
+
+#: spotlight/policy.py:98
+#: templates/sales_reports_templates/sales_reports_template.html:40
+msgid "Sales by Customer"
+msgstr "ग्राहक के अनुसार बिक्री"
+
+#: spotlight/policy.py:99
+#: templates/sales_reports_templates/sales_reports_template.html:42
+msgid "Sale-wise Profit"
+msgstr "बिक्री के अनुसार लाभ"
+
+#: spotlight/policy.py:100
+msgid "Sales Trend"
+msgstr "बिक्री रुझान"
+
+#: spotlight/policy.py:101
+#: templates/sales_reports_templates/sales_reports_template.html:46
+msgid "Invoice Register"
+msgstr "चालान रजिस्टर"
+
+#: spotlight/policy.py:108
+msgid "New sale"
+msgstr "नया बिक्री"
+
+#: spotlight/policy.py:109
+msgid "New purchase"
+msgstr "नया खरीद"
+
+#: spotlight/policy.py:110
+msgid "New payment"
+msgstr "नया भुगतान"
+
+#: spotlight/policy.py:111
+msgid "New receipt"
+msgstr "नया प्राप्ति"
+
+#: spotlight/policy.py:112
+msgid "New draft"
+msgstr "नया मसौदा"
+
+#: spotlight/views.py:34
+msgid "Sign in again to search."
+msgstr "खोज के लिए फिर साइन इन करें"
+
+#: spotlight/views.py:36
+msgid "Search is unavailable for this company."
+msgstr "इस कंपनी के लिए खोज उपलब्ध नहीं"
+
+#: spotlight/views.py:50
+msgid "Search took too long. Try a more specific query."
+msgstr "खोज में समय लगा; अधिक स्पष्ट शब्द दें"
+
+#: spotlight/views.py:67 spotlight/views.py:197
+msgid "Pages & reports"
+msgstr "पृष्ठ और रिपोर्ट"
+
+#: spotlight/views.py:84
+#: templates/opening_stock_templates/opening_stock_template.html:125
+msgid "In stock"
+msgstr "स्टॉक में"
+
+#: spotlight/views.py:84
+msgid "Out of stock"
+msgstr "स्टॉक में नहीं"
+
+#: spotlight/views.py:88
+msgid "Sold"
+msgstr "बिका हुआ"
+
+#: spotlight/views.py:90
+msgid "Returned to vendor"
+msgstr "आपूर्तिकर्ता को वापस"
+
+#: spotlight/views.py:94 templates/home_templtes/home_template.html:590
+msgid "Reserved"
+msgstr "आरक्षित"
+
+#: spotlight/views.py:179 spotlight/views.py:231
+msgid "Quick actions"
+msgstr "त्वरित कार्रवाइयाँ"
+
+#: spotlight/views.py:188
+msgid "Invalid result offset."
+msgstr "परिणाम का स्थान अमान्य"
+
+#: spotlight/views.py:192
+msgid "Unknown result group."
+msgstr "परिणाम समूह अज्ञात"
+
+#: spotlight/views.py:216
+#: templates/draft_templates/draft_return_template.html:156
+msgid "Serials"
+msgstr "सीरियल नंबर"
+
+#: spotlight/views.py:249
+msgid "Recently opened"
+msgstr "हाल में खोले गए"
+
+#: spotlight/views.py:259
+msgid "This page is unavailable."
+msgstr "यह पृष्ठ उपलब्ध नहीं"
+
+#: spotlight/views.py:264
+msgid "This action is unavailable."
+msgstr "यह कार्रवाई उपलब्ध नहीं"
+
+#: spotlight/views.py:267
+msgid "This record is unavailable."
+msgstr "यह रिकॉर्ड उपलब्ध नहीं"
+
+#: spotlight/views.py:271
+msgid "This record is no longer available."
+msgstr "यह रिकॉर्ड उपलब्ध नहीं"
+
+#: templates/activity_templates/team_activity.html:25
+msgid "· Work actions and sessions are shown separately."
+msgstr "काम की कार्रवाइयाँ और सत्र अलग दिखते हैं"
+
+#: templates/activity_templates/team_activity.html:28
+#: templates/activity_templates/team_activity.html:102
+msgid "User"
+msgstr "उपयोगकर्ता"
+
+#: templates/activity_templates/team_activity.html:32
+msgid "Period"
+msgstr "अवधि"
+
+#: templates/activity_templates/team_activity.html:39
+#: templates/draft_templates/draft_template.html:143
+#: templates/opening_stock_templates/opening_stock_template.html:92
+#: templates/sale_templates/sale_template.html:140
+msgid "Actions"
+msgstr "कार्रवाइयाँ"
+
+#: templates/activity_templates/team_activity.html:40
+msgid "Active days"
+msgstr "सक्रिय दिन"
+
+#: templates/activity_templates/team_activity.html:41
+msgid "Current streak"
+msgstr "लगातार सक्रिय दिन"
+
+#: templates/activity_templates/team_activity.html:42
+msgid "Longest streak"
+msgstr "सबसे लंबी निरंतर अवधि"
+
+#: templates/activity_templates/team_activity.html:43
+msgid "Per active day"
+msgstr "प्रति सक्रिय दिन"
+
+#: templates/activity_templates/team_activity.html:44
+#: templates/activity_templates/team_activity.html:103
+msgid "Last activity"
+msgstr "अंतिम गतिविधि"
+
+#: templates/activity_templates/team_activity.html:45
+#: templates/activity_templates/team_activity.html:103
+msgid "Last sign-in"
+msgstr "अंतिम साइन-इन"
+
+#: templates/activity_templates/team_activity.html:49
+msgid "Activity by day"
+msgstr "दिन के अनुसार गतिविधि"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Mon"
+msgstr "सोमवार"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Wed"
+msgstr "बुधवार"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Fri"
+msgstr "शुक्रवार"
+
+#: templates/activity_templates/team_activity.html:54
+msgid "Sun"
+msgstr "रविवार"
+
+#: templates/activity_templates/team_activity.html:55
+msgid ""
+"One square a day; the arrow keys move from day to day, Home and End go to "
+"the first and last"
+msgstr "हर दिन एक वर्ग; तीर से दिन बदलें, Home और End से पहले और अंतिम दिन पर जाएँ"
+
+#: templates/activity_templates/team_activity.html:60
+msgid ""
+"Days before this log began come from the old Entry By data and are "
+"approximate."
+msgstr "इस लॉग से पहले के दिन पुराने प्रविष्टिकर्ता डेटा से हैं और अनुमानित हैं"
+
+#: templates/activity_templates/team_activity.html:61
+msgid "Less"
+msgstr "घटाएँ"
+
+#: templates/activity_templates/team_activity.html:63
+msgid "More"
+msgstr "और"
+
+#: templates/activity_templates/team_activity.html:63
+msgid "25 · 26+ actions"
+msgstr "25 · 26+ कार्रवाइयाँ"
+
+#: templates/activity_templates/team_activity.html:69
+msgid "The day"
+msgstr "दिन"
+
+#: templates/activity_templates/team_activity.html:76
+msgid "Pick a square to see that day."
+msgstr "दिन देखने के लिए वर्ग चुनें"
+
+#: templates/activity_templates/team_activity.html:82
+msgid "What the work was"
+msgstr "काम का प्रकार"
+
+#: templates/activity_templates/team_activity.html:86
+msgid "When it was done"
+msgstr "काम का समय"
+
+#: templates/activity_templates/team_activity.html:93
+msgid "The team"
+msgstr "टीम"
+
+#: templates/activity_templates/team_activity.html:102
+#: templates/activity_templates/team_activity.html:117
+msgid "7 days"
+msgstr "7 दिन"
+
+#: templates/activity_templates/team_activity.html:102
+#: templates/activity_templates/team_activity.html:118
+msgid "30 days"
+msgstr "30 दिन"
+
+#: templates/activity_templates/team_activity.html:103
+msgid "Days worked (30)"
+msgstr "कार्य दिवस (30)"
+
+#: templates/activity_templates/team_activity.html:104
+msgid "Last 12 weeks"
+msgstr "पिछले 12 सप्ताह"
+
+#: templates/activity_templates/team_activity.html:113
+msgid "Watch list"
+msgstr "निगरानी सूची"
+
+#: templates/activity_templates/team_activity.html:115
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+msgid "Last"
+msgstr "अंतिम"
+
+#: templates/activity_templates/team_activity.html:119
+msgid "90 days"
+msgstr "90 दिन"
+
+#: templates/activity_templates/team_activity.html:125
+msgid ""
+"Every deletion; edits to documents dated more than 30 days before; work "
+"before 09:00; three or more failed sign-ins within ten minutes. From live "
+"history only."
+msgstr "हर हटाना, 30 दिन से पुराने दस्तावेज़ का संपादन, 09:00 से पहले काम और दस मिनट में कम से कम तीन विफल साइन-इन; केवल लाइव इतिहास से"
+
+#: templates/activity_templates/team_activity.html:126
+msgid "Show"
+msgstr "दिखाएँ"
+
+#: templates/activity_templates/team_activity.html:127
+#: templates/home_templtes/home_template.html:107
+#: templates/home_templtes/home_template.html:685
+msgid "All"
+msgstr "सभी"
+
+#: templates/activity_templates/team_activity.html:128
+msgid "Deletions"
+msgstr "हटाई गई प्रविष्टियाँ"
+
+#: templates/activity_templates/team_activity.html:129
+msgid "Old documents edited"
+msgstr "पुराने दस्तावेज़ संपादित"
+
+#: templates/activity_templates/team_activity.html:130
+msgid "Before opening time"
+msgstr "कार्य शुरू होने से पहले"
+
+#: templates/activity_templates/team_activity.html:131
+msgid "Failed sign-ins"
+msgstr "विफल साइन-इन"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "When"
+msgstr "कब"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "Who"
+msgstr "कौन"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "What happened"
+msgstr "क्या हुआ"
+
+#: templates/activity_templates/team_activity.html:135
+msgid "Detail"
+msgstr "विवरण"
+
+#: templates/admin/index.html:70
+msgid "Recent actions"
+msgstr "हाल की कार्रवाइयाँ"
+
+#: templates/admin/index.html:71
+msgid "My actions"
+msgstr "मेरी कार्रवाइयाँ"
+
+#: templates/admin/index.html:75
+msgid "None available"
+msgstr "कुछ उपलब्ध नहीं"
+
+#: templates/admin/index.html:82
+msgid "Unknown content"
+msgstr "अज्ञात सामग्री"
+
+#: templates/admin/user_activity.html:9
+#: templates/admin/user_activity_detail.html:9 templates/base/base.html:116
+#: templates/home_templtes/home_template.html:4
+msgid "Home"
+msgstr "मुखपृष्ठ"
+
+#: templates/authentication_templates/login_template.html:9
+msgid "Login | Financee"
+msgstr "लॉगिन — Financee"
+
+#: templates/authentication_templates/login_template.html:47
+msgid "Sign in to your account"
+msgstr "अपने खाते में साइन इन करें"
+
+#: templates/authentication_templates/login_template.html:57
+msgid "Username"
+msgstr "उपयोगकर्ता नाम"
+
+#: templates/authentication_templates/login_template.html:60
+msgid "Enter your username"
+msgstr "उपयोगकर्ता नाम दर्ज करें"
+
+#: templates/authentication_templates/login_template.html:66
+msgid "Password"
+msgstr "पासवर्ड"
+
+#: templates/authentication_templates/login_template.html:70
+msgid "Enter your password"
+msgstr "पासवर्ड दर्ज करें"
+
+#: templates/authentication_templates/login_template.html:72
+msgid "Toggle password visibility"
+msgstr "पासवर्ड दिखाएँ या छिपाएँ"
+
+#: templates/authentication_templates/login_template.html:72
+msgid "Show / hide password"
+msgstr "पासवर्ड दिखाएँ / छिपाएँ"
+
+#: templates/authentication_templates/login_template.html:80
+msgid "Sign In"
+msgstr "साइन इन"
+
+#: templates/authentication_templates/login_template.html:85
+msgid "All rights reserved"
+msgstr "सर्वाधिकार सुरक्षित"
+
+#: templates/base/base.html:101
+msgid "Search..."
+msgstr "खोजें…"
+
+#: templates/base/base.html:109 templates/base/base.html:366
+#: templates/base/base.html:368 templates/base/base.html:371
+msgid "Search everything"
+msgstr "सब कुछ खोजें"
+
+#: templates/base/base.html:109
+msgid "⌘ / Ctrl K"
+msgstr "⌘ / Ctrl K"
+
+#: templates/base/base.html:120 templates/home_templtes/home_template.html:299
+#: templates/home_templtes/home_template.html:686
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Sales"
+msgstr "बिक्री"
+
+#: templates/base/base.html:126
+#: templates/draft_templates/convert_template.html:23
+#: templates/draft_templates/draft_return_template.html:81
+#: templates/home_templtes/home_template.html:561
+msgid "Draft Invoices"
+msgstr "मसौदा चालान"
+
+#: templates/base/base.html:147
+msgid "Purchases"
+msgstr "खरीदारी"
+
+#: templates/base/base.html:152 templates/payments_templates/payment.html:4
+#: templates/payments_templates/payment.html:23
+msgid "Payments"
+msgstr "भुगतान"
+
+#: templates/base/base.html:157 templates/receipts_templates/receipt.html:4
+#: templates/receipts_templates/receipt.html:23
+msgid "Receipts"
+msgstr "प्राप्तियाँ"
+
+#: templates/base/base.html:187
+#: templates/display_report_templates/accounts_reports_template.html:4
+#: templates/display_report_templates/accounts_reports_template.html:20
+msgid "Accounts Reports"
+msgstr "लेखा रिपोर्ट"
+
+#: templates/base/base.html:192
+#: templates/display_report_templates/stock_reports_template.html:4
+#: templates/display_report_templates/stock_reports_template.html:20
+msgid "Stock Reports"
+msgstr "स्टॉक रिपोर्ट"
+
+#: templates/base/base.html:197
+#: templates/display_report_templates/monthly_reports_template.html:4
+#: templates/display_report_templates/monthly_reports_template.html:21
+msgid "Monthly Reports"
+msgstr "मासिक रिपोर्ट"
+
+#: templates/base/base.html:202
+#: templates/set_opening_templates/set_opening_template.html:4
+#: templates/set_opening_templates/set_opening_template.html:19
+msgid "Set Opening"
+msgstr "प्रारंभिक शेष निर्धारित करें"
+
+#: templates/base/base.html:219
+#: templates/sales_reports_templates/sales_reports_template.html:4
+#: templates/sales_reports_templates/sales_reports_template.html:19
+msgid "Sales Reports"
+msgstr "बिक्री रिपोर्ट"
+
+#: templates/base/base.html:248
+msgid "Dark Mode"
+msgstr "डार्क मोड"
+
+#: templates/base/base.html:251
+#: templates/tenancy_templates/subscription_suspended.html:49
+msgid "Logout"
+msgstr "लॉग आउट"
+
+#: templates/base/base.html:268
+msgid "Your subscription expired on"
+msgstr "सदस्यता समाप्त होने का दिनांक"
+
+#: templates/base/base.html:268
+msgid ". Access will be suspended on"
+msgstr "पहुँच निलंबित होने का दिनांक"
+
+#: templates/base/base.html:268
+msgid "— please arrange the renewal payment."
+msgstr "कृपया नवीनीकरण भुगतान करें"
+
+#: templates/base/base.html:270
+msgid "Your subscription expires on"
+msgstr "सदस्यता समाप्त होने का दिनांक"
+
+#: templates/base/base.html:271
+msgid "day"
+msgstr "दिन"
+
+#: templates/base/base.html:271
+msgid "left). Please arrange the renewal payment to avoid interruption."
+msgstr "शेष)। रुकावट से बचने के लिए नवीनीकरण भुगतान करें"
+
+#: templates/base/base.html:274
+msgid "Dismiss"
+msgstr "खारिज करें"
+
+#: templates/base/base.html:371
+msgid "Search names, serials, documents, pages…"
+msgstr "नाम, सीरियल, दस्तावेज़ या पृष्ठ खोजें"
+
+#: templates/base/base.html:372
+msgid "Close search"
+msgstr "खोजें… बंद करें"
+
+#: templates/base/base.html:372
+msgid "Esc"
+msgstr "ESC"
+
+#: templates/base/base.html:374
+msgid "Search results"
+msgstr "खोज परिणाम"
+
+#: templates/base/base.html:375
+msgid "↑ ↓ Navigate · Enter Open · Esc Close"
+msgstr "↑ ↓ जाएँ · Enter खोलें · Esc बंद करें"
+
+#: templates/base/base.html:375
+msgid "Clear recent records"
+msgstr "हाल के रिकॉर्ड साफ़ करें"
+
+#: templates/components/document_attachments.html:6
+msgid "Attachments"
+msgstr "संलग्नक"
+
+#: templates/components/document_attachments.html:8
+msgid "Image and PDF"
+msgstr "चित्र और PDF"
+
+#: templates/components/document_attachments.html:16
+msgid "Image"
+msgstr "चित्र"
+
+#: templates/components/document_attachments.html:17
+#: templates/components/document_attachments.html:35
+msgid "No new file selected"
+msgstr "नया संलग्न फ़ाइल चयनित नहीं"
+
+#: templates/components/document_attachments.html:23
+#: templates/components/document_attachments.html:41
+msgid "Choose"
+msgstr "चुनें"
+
+#: templates/components/document_attachments.html:26
+msgid "No image attached"
+msgstr "चित्र संलग्न नहीं"
+
+#: templates/components/document_attachments.html:44
+msgid "No PDF attached"
+msgstr "PDF संलग्न नहीं"
+
+#: templates/contra_templates/contra.html:25
+#: templates/payments_templates/payment.html:24
+#: templates/receipts_templates/receipt.html:24
+msgid "Last modified by"
+msgstr "अंतिम संपादनकर्ता"
+
+#: templates/contra_templates/contra.html:33
+msgid "View last 20 contra entries"
+msgstr "अंतिम 20 अंतरण देखें"
+
+#: templates/contra_templates/contra.html:34
+#: templates/payments_templates/payment.html:35
+#: templates/receipts_templates/receipt.html:35
+msgid "History"
+msgstr "इतिहास"
+
+#: templates/contra_templates/contra.html:36
+msgid "Filter by date range"
+msgstr "दिनांक सीमा फ़िल्टर करें"
+
+#: templates/contra_templates/contra.html:37
+#: templates/payments_templates/payment.html:39
+#: templates/receipts_templates/receipt.html:39
+msgid "Date-Wise"
+msgstr "दिनांक के अनुसार"
+
+#: templates/contra_templates/contra.html:39
+msgid "Start a new contra entry (Ctrl+N)"
+msgstr "नई आंतरिक अंतरण प्रविष्टि (Ctrl+N)"
+
+#: templates/contra_templates/contra.html:40
+#: templates/contra_templates/contra.html:145
+#: templates/payments_templates/payment.html:43
+#: templates/payments_templates/payment.html:164
+#: templates/receipts_templates/receipt.html:44
+#: templates/receipts_templates/receipt.html:166
+msgid "New"
+msgstr "नया"
+
+#: templates/contra_templates/contra.html:51
+#: templates/payments_templates/payment.html:56
+#: templates/receipts_templates/receipt.html:57
+msgid "New Entry"
+msgstr "नया प्रविष्टि"
+
+#: templates/contra_templates/contra.html:54
+#: templates/payments_templates/payment.html:61
+#: templates/receipts_templates/receipt.html:62
+msgid "Alt"
+msgstr "ALT"
+
+#: templates/contra_templates/contra.html:54
+#: templates/payments_templates/payment.html:61
+#: templates/receipts_templates/receipt.html:62
+msgid "browse records"
+msgstr "रिकॉर्ड देखें"
+
+#: templates/contra_templates/contra.html:54
+msgid "Ctrl"
+msgstr "CTRL"
+
+#: templates/contra_templates/contra.html:54
+msgid "N"
+msgstr "N"
+
+#: templates/contra_templates/contra.html:54
+msgid "new"
+msgstr "नया"
+
+#: templates/contra_templates/contra.html:66
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:589
+#: templates/opening_stock_templates/opening_stock_template.html:124
+#: templates/owner_equity_templates/owner_equity_template.html:63
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Date"
+msgstr "दिनांक"
+
+#: templates/contra_templates/contra.html:73
+#: templates/owner_equity_templates/owner_equity_template.html:59
+#: templates/owner_equity_templates/owner_equity_template.html:97
+#: templates/parties_templates/add_new_party.html:100
+#: templates/parties_templates/update_party.html:154
+#: templates/payments_templates/payment.html:100
+#: templates/receipts_templates/receipt.html:101
+msgid "Amount"
+msgstr "राशि"
+
+#: templates/contra_templates/contra.html:85
+msgid "From Party"
+msgstr "भेजने वाला पक्ष"
+
+#: templates/contra_templates/contra.html:85
+msgid "(balance decreases)"
+msgstr "शेष घटता है"
+
+#: templates/contra_templates/contra.html:88
+msgid "Receive from…"
+msgstr "से प्राप्त करें"
+
+#: templates/contra_templates/contra.html:100
+msgid "To Party"
+msgstr "प्राप्तकर्ता पक्ष"
+
+#: templates/contra_templates/contra.html:100
+msgid "(balance increases)"
+msgstr "शेष बढ़ता है"
+
+#: templates/contra_templates/contra.html:103
+msgid "Pay to…"
+msgstr "प्राप्तकर्ता"
+
+#: templates/contra_templates/contra.html:115
+#: templates/draft_templates/draft_return_template.html:114
+#: templates/draft_templates/draft_template.html:113
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:720
+#: templates/payments_templates/payment.html:121
+#: templates/purchase_return_templates/purchase_return_template.html:213
+#: templates/purchase_templates/purchasing_template.html:170
+#: templates/receipts_templates/receipt.html:122
+#: templates/sale_return_templates/sale_return_template.html:213
+#: templates/sale_templates/sale_template.html:105
+msgid "Description"
+msgstr "विवरण"
+
+#: templates/contra_templates/contra.html:115
+#: templates/draft_templates/draft_return_template.html:114
+#: templates/draft_templates/draft_template.html:113
+#: templates/items_templates/add_new_item.html:28
+#: templates/items_templates/add_new_item.html:32
+#: templates/items_templates/add_new_item.html:36
+#: templates/items_templates/add_new_item.html:40
+#: templates/items_templates/items.html:181
+#: templates/items_templates/items.html:185
+#: templates/items_templates/items.html:189
+#: templates/items_templates/items.html:193
+#: templates/items_templates/items.html:250
+#: templates/items_templates/items.html:254
+#: templates/items_templates/items.html:258
+#: templates/items_templates/items.html:262
+#: templates/items_templates/update_item.html:54
+#: templates/items_templates/update_item.html:57
+#: templates/items_templates/update_item.html:61
+#: templates/items_templates/update_item.html:65
+#: templates/parties_templates/parties.html:75
+#: templates/parties_templates/parties.html:79
+#: templates/parties_templates/parties.html:143
+#: templates/parties_templates/parties.html:147
+#: templates/payments_templates/payment.html:121
+#: templates/purchase_return_templates/purchase_return_template.html:213
+#: templates/purchase_templates/purchasing_template.html:170
+#: templates/receipts_templates/receipt.html:122
+#: templates/sale_return_templates/sale_return_template.html:213
+#: templates/sale_templates/sale_template.html:105
+msgid "(optional)"
+msgstr "वैकल्पिक"
+
+#: templates/contra_templates/contra.html:118
+msgid "Add a note or reference for this transfer…"
+msgstr "इस अंतरण के लिए टिप्पणी या संदर्भ जोड़ें…"
+
+#: templates/contra_templates/contra.html:127
+msgid "Save Contra"
+msgstr "आंतरिक अंतरण प्रविष्टि सहेजें"
+
+#: templates/contra_templates/contra.html:130
+#: templates/draft_templates/draft_return_template.html:169
+#: templates/draft_templates/draft_template.html:191
+#: templates/payments_templates/payment.html:142
+#: templates/purchase_return_templates/purchase_return_template.html:275
+#: templates/purchase_templates/purchasing_template.html:236
+#: templates/receipts_templates/receipt.html:144
+#: templates/sale_return_templates/sale_return_template.html:275
+#: templates/sale_templates/sale_template.html:177
+msgid "Delete"
+msgstr "हटाएँ"
+
+#: templates/contra_templates/contra.html:141
+#: templates/payments_templates/payment.html:158
+#: templates/receipts_templates/receipt.html:160
+msgid "Previous record (Alt+←)"
+msgstr "पिछला रिकॉर्ड (Alt)"
+
+#: templates/contra_templates/contra.html:142
+#: templates/draft_templates/draft_return_template.html:52
+#: templates/draft_templates/draft_template.html:66
+#: templates/payments_templates/payment.html:160
+#: templates/purchase_return_templates/purchase_return_template.html:160
+#: templates/purchase_templates/purchasing_template.html:123
+#: templates/receipts_templates/receipt.html:162
+#: templates/sale_return_templates/sale_return_template.html:160
+#: templates/sale_templates/sale_template.html:52
+msgid "Previous"
+msgstr "पिछला"
+
+#: templates/contra_templates/contra.html:147
+#: templates/payments_templates/payment.html:168
+#: templates/receipts_templates/receipt.html:170
+msgid "Next record (Alt+→)"
+msgstr "अगला रिकॉर्ड (Alt)"
+
+#: templates/contra_templates/contra.html:148
+#: templates/draft_templates/draft_return_template.html:55
+#: templates/draft_templates/draft_template.html:69
+#: templates/payments_templates/payment.html:169
+#: templates/purchase_return_templates/purchase_return_template.html:163
+#: templates/purchase_templates/purchasing_template.html:126
+#: templates/receipts_templates/receipt.html:171
+#: templates/sale_return_templates/sale_return_template.html:163
+#: templates/sale_templates/sale_template.html:55
+msgid "Next"
+msgstr "अगला"
+
+#: templates/display_report_templates/accounts_reports_template.html:21
+msgid "Ledgers, balances, receivables"
+msgstr "खाते, शेष, प्राप्य"
+
+#: templates/display_report_templates/accounts_reports_template.html:21
+msgid "payables"
+msgstr "देय"
+
+#: templates/display_report_templates/accounts_reports_template.html:29
+#: templates/display_report_templates/monthly_reports_template.html:30
+#: templates/sales_reports_templates/sales_reports_template.html:28
+msgid "Reports"
+msgstr "रिपोर्ट"
+
+#: templates/display_report_templates/accounts_reports_template.html:59
+#: templates/home_templtes/home_template.html:374
+msgid "Receivable"
+msgstr "प्राप्य"
+
+#: templates/display_report_templates/accounts_reports_template.html:65
+#: templates/home_templtes/home_template.html:374
+msgid "Payable"
+msgstr "देय"
+
+#: templates/display_report_templates/accounts_reports_template.html:80
+msgid "Select a party and date range, then click"
+msgstr "पक्ष और दिनांक सीमा चुनकर क्लिक करें"
+
+#: templates/display_report_templates/accounts_reports_template.html:80
+msgid "Generate Ledger"
+msgstr "खाता-बही बनाएँ"
+
+#: templates/display_report_templates/accounts_reports_template.html:107
+#: templates/display_report_templates/stock_reports_template.html:128
+msgid "Select a report to view results"
+msgstr "परिणाम के लिए रिपोर्ट चुनें"
+
+#: templates/display_report_templates/monthly_reports_template.html:58
+msgid "Select a report from the left panel"
+msgstr "परिणाम के लिए रिपोर्ट चुनें"
+
+#: templates/display_report_templates/stock_reports_template.html:21
+msgid "Item history, serial ledger, stock worth"
+msgstr "वस्तु इतिहास, सीरियल खाता, स्टॉक मूल्य"
+
+#: templates/display_report_templates/stock_reports_template.html:21
+msgid "more"
+msgstr "और"
+
+#: templates/display_report_templates/stock_reports_template.html:29
+msgid "Stock"
+msgstr "स्टॉक"
+
+#: templates/display_report_templates/stock_reports_template.html:83
+msgid "Stock Worth Report"
+msgstr "स्टॉक मूल्य रिपोर्ट"
+
+#: templates/draft_templates/convert_template.html:17
+msgid "Choose a Draft"
+msgstr "मसौदा चुनें"
+
+#: templates/draft_templates/convert_template.html:38
+#: templates/draft_templates/draft_return_template.html:90
+#: templates/draft_templates/draft_template.html:90
+#: templates/home_templtes/home_template.html:102
+#: templates/home_templtes/home_template.html:222
+#: templates/home_templtes/home_template.html:589
+#: templates/home_templtes/home_template.html:621
+msgid "Customer"
+msgstr "ग्राहक"
+
+#: templates/draft_templates/convert_template.html:53
+msgid "Tick the serials you are invoicing"
+msgstr "अभी चालान बनाने वाले सीरियल चुनें"
+
+#: templates/draft_templates/convert_template.html:53
+msgid "now"
+msgstr "अभी"
+
+#: templates/draft_templates/convert_template.html:53
+msgid ""
+"and set the agreed rate. This raises a real sale invoice: stock goes out, "
+"the journal posts and the customer's balance moves. Anything left unticked "
+"stays reserved for the next tranche."
+msgstr "और तय मूल्य दें। वास्तविक बिक्री चालान बनेगा, स्टॉक निकलेगा, जर्नल और ग्राहक शेष बदलेंगे। बिना चुने सीरियल अगले हिस्से के लिए आरक्षित रहेंगे"
+
+#: templates/draft_templates/convert_template.html:73
+msgid "Search by draft number or customer…"
+msgstr "मसौदा नंबर या ग्राहक खोजें"
+
+#: templates/draft_templates/convert_template.html:79
+#: templates/sale_templates/sale_template.html:97
+msgid "Sale Date"
+msgstr "बिक्री दिनांक"
+
+#: templates/draft_templates/convert_template.html:96
+msgid "Price this tranche"
+msgstr "इस हिस्से का मूल्य तय करें"
+
+#: templates/draft_templates/convert_template.html:100
+msgid "Select All"
+msgstr "सभी चुनें"
+
+#: templates/draft_templates/convert_template.html:103
+msgid "Clear"
+msgstr "साफ़ करें"
+
+#: templates/draft_templates/convert_template.html:110
+msgid "One rate per item line, exactly as a sale invoice works. A rate is"
+msgstr "बिक्री चालान की तरह हर मद का एक मूल्य। मूल्य"
+
+#: templates/draft_templates/convert_template.html:111
+msgid "required"
+msgstr "आवश्यक"
+
+#: templates/draft_templates/convert_template.html:111
+msgid "here — the draft's expected rate was only ever an expectation."
+msgstr "यहाँ; मसौदे का मूल्य केवल अनुमान था"
+
+#: templates/draft_templates/convert_template.html:117
+msgid "Choose a draft to begin."
+msgstr "शुरू करने के लिए मसौदा चुनें"
+
+#: templates/draft_templates/convert_template.html:126
+msgid "Invoicing Now"
+msgstr "चालान बनाया जा रहा है"
+
+#: templates/draft_templates/convert_template.html:130
+msgid "Staying Reserved"
+msgstr "आरक्षित रहेगा"
+
+#: templates/draft_templates/convert_template.html:134
+msgid "Invoice Amount ("
+msgstr "चालान राशि"
+
+#: templates/draft_templates/convert_template.html:140
+msgid "Raise Sale Invoice"
+msgstr "बिक्री चालान बनाएँ"
+
+#: templates/draft_templates/draft_return_template.html:23
+#: templates/purchase_return_templates/purchase_return_template.html:127
+#: templates/sale_return_templates/sale_return_template.html:127
+msgid "Return History"
+msgstr "वापसी इतिहास"
+
+#: templates/draft_templates/draft_return_template.html:26
+#: templates/draft_templates/draft_template.html:32
+#: templates/purchase_return_templates/purchase_return_template.html:130
+#: templates/purchase_templates/purchasing_template.html:93
+#: templates/sale_return_templates/sale_return_template.html:130
+#: templates/sale_templates/sale_template.html:22
+msgid "By Date Range"
+msgstr "दिनांक सीमा के अनुसार"
+
+#: templates/draft_templates/draft_return_template.html:31
+msgid "New Return"
+msgstr "नया वापसी"
+
+#: templates/draft_templates/draft_return_template.html:44
+#: templates/draft_templates/draft_template.html:58
+msgid "Entry By"
+msgstr "दर्ज करने वाला"
+
+#: templates/draft_templates/draft_return_template.html:68
+msgid "This returns goods that were"
+msgstr "यह उन वस्तुओं की वापसी है जो"
+
+#: templates/draft_templates/draft_return_template.html:68
+msgid "confirmed out of a draft"
+msgstr "मसौदे से पुष्ट"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid "priced, invoiced and delivered"
+msgstr "मूल्य तय, चालान बना और दिया गया"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid ""
+"and are now coming back. Serials sold on an ordinary sale belong on the Sale "
+"Return screen. Returned units go back to"
+msgstr "और अब लौट रहे हैं। सामान्य चालान के लिए बिक्री वापसी स्क्रीन लें। इकाइयाँ वापस जाएँगी"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid "free stock"
+msgstr "अनारक्षित स्टॉक"
+
+#: templates/draft_templates/draft_return_template.html:69
+msgid ", not back to their reservation."
+msgstr "उनके पुराने आरक्षण में नहीं"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "Still"
+msgstr "अभी भी"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "reserved"
+msgstr "आरक्षित"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "and not yet confirmed? There is nothing to return"
+msgstr "और अभी पुष्टि नहीं हुई? वापसी के लिए कुछ नहीं"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "a draft raises no invoice and moves no stock. Open the draft on"
+msgstr "मसौदा चालान या स्टॉक की आवाजाही नहीं बनाता। मसौदा यहाँ खोलें"
+
+#: templates/draft_templates/draft_return_template.html:81
+msgid "and use"
+msgstr "और उपयोग करें"
+
+#: templates/draft_templates/draft_return_template.html:82
+#: templates/draft_templates/draft_template.html:185
+msgid "Release Serials"
+msgstr "सीरियल मुक्त करें"
+
+#: templates/draft_templates/draft_return_template.html:82
+msgid "to put the unit back into free stock."
+msgstr "इकाई को मुक्त स्टॉक में लौटाने के लिए"
+
+#: templates/draft_templates/draft_return_template.html:98
+msgid "Fills from the first serial…"
+msgstr "पहले सीरियल से स्वतः भरेगा"
+
+#: templates/draft_templates/draft_return_template.html:101
+#: templates/purchase_return_templates/purchase_return_template.html:205
+#: templates/sale_return_templates/sale_return_template.html:205
+msgid "Return Date"
+msgstr "वापसी दिनांक"
+
+#: templates/draft_templates/draft_return_template.html:117
+#: templates/purchase_return_templates/purchase_return_template.html:216
+#: templates/sale_return_templates/sale_return_template.html:216
+msgid "Add a note for this return…"
+msgstr "इस वापसी के लिए टिप्पणी या संदर्भ जोड़ें…"
+
+#: templates/draft_templates/draft_return_template.html:125
+#: templates/purchase_return_templates/purchase_return_template.html:229
+#: templates/sale_return_templates/sale_return_template.html:229
+msgid "Serial Numbers to Return"
+msgstr "वापस करने के सीरियल"
+
+#: templates/draft_templates/draft_return_template.html:129
+#: templates/purchase_return_templates/purchase_return_template.html:233
+#: templates/sale_return_templates/sale_return_template.html:233
+msgid "Add Serial"
+msgstr "सीरियल जोड़ें"
+
+#: templates/draft_templates/draft_return_template.html:135
+#: templates/purchase_return_templates/purchase_return_template.html:240
+#: templates/sale_return_templates/sale_return_template.html:240
+msgid "Serial Number"
+msgstr "सीरियल नंबर"
+
+#: templates/draft_templates/draft_return_template.html:136
+#: templates/items_templates/items.html:173
+#: templates/items_templates/items.html:242
+#: templates/items_templates/items.html:306
+#: templates/opening_stock_templates/opening_stock_template.html:88
+#: templates/purchase_return_templates/purchase_return_template.html:241
+#: templates/purchase_templates/purchasing_template.html:192
+#: templates/sale_return_templates/sale_return_template.html:241
+msgid "Item Name"
+msgstr "वस्तु का नाम"
+
+#: templates/draft_templates/draft_return_template.html:137
+msgid "Sold Price"
+msgstr "बिक्री का वास्तविक मूल्य"
+
+#: templates/draft_templates/draft_return_template.html:138
+msgid "From Draft"
+msgstr "मसौदे से"
+
+#: templates/draft_templates/draft_return_template.html:144
+msgid ""
+"Enter a serial — the item, its sold price and the draft it came from fill "
+"automatically from the original sale."
+msgstr "सीरियल दर्ज करें; वस्तु, बिक्री मूल्य और मसौदा मूल बिक्री से स्वतः भरेंगे"
+
+#: templates/draft_templates/draft_return_template.html:160
+msgid "Return Amount ("
+msgstr "वापसी राशि"
+
+#: templates/draft_templates/draft_return_template.html:166
+#: templates/purchase_return_templates/purchase_return_template.html:272
+#: templates/sale_return_templates/sale_return_template.html:272
+msgid "Save Return"
+msgstr "वापसी सहेजें"
+
+#: templates/draft_templates/draft_template.html:29
+msgid "Draft History"
+msgstr "मसौदा इतिहास"
+
+#: templates/draft_templates/draft_template.html:38
+msgid "Download this draft as a Proforma Invoice"
+msgstr "इस मसौदे का प्रोफार्मा चालान डाउनलोड करें"
+
+#: templates/draft_templates/draft_template.html:39
+msgid "Proforma PDF"
+msgstr "प्रोफार्मा PDF"
+
+#: templates/draft_templates/draft_template.html:43
+msgid "New Draft"
+msgstr "नया मसौदा"
+
+#: templates/draft_templates/draft_template.html:57
+msgid "Open"
+msgstr "खोलें"
+
+#: templates/draft_templates/draft_template.html:82
+msgid "A draft"
+msgstr "मसौदा"
+
+#: templates/draft_templates/draft_template.html:82
+msgid "reserves"
+msgstr "आरक्षण"
+
+#: templates/draft_templates/draft_template.html:82
+msgid ""
+"these serial numbers for this customer. Nothing leaves stock, no invoice is "
+"raised and no balance moves until you confirm the rate and convert it."
+msgstr "इस ग्राहक के लिए ये सीरियल आरक्षित हैं। मूल्य की पुष्टि और परिवर्तन तक स्टॉक, चालान या शेष नहीं बदलता"
+
+#: templates/draft_templates/draft_template.html:100
+#: templates/sale_return_templates/sale_return_template.html:196
+msgid "Search customer name…"
+msgstr "ग्राहक का नाम खोजें"
+
+#: templates/draft_templates/draft_template.html:106
+msgid "Draft Date"
+msgstr "मसौदा दिनांक"
+
+#: templates/draft_templates/draft_template.html:116
+msgid "Add a note for this draft…"
+msgstr "इस मसौदा के लिए टिप्पणी या संदर्भ जोड़ें…"
+
+#: templates/draft_templates/draft_template.html:124
+msgid "Reserved Items"
+msgstr "आरक्षित वस्तुएँ"
+
+#: templates/draft_templates/draft_template.html:128
+#: templates/purchase_templates/purchasing_template.html:207
+#: templates/sale_templates/sale_template.html:125
+msgid "Add Item Row"
+msgstr "वस्तु पंक्ति जोड़ें"
+
+#: templates/draft_templates/draft_template.html:131
+#: templates/sale_templates/sale_template.html:127
+msgid "Paste multiple serials from Excel or CSV"
+msgstr "Excel या CSV से कई सीरियल चिपकाएँ"
+
+#: templates/draft_templates/draft_template.html:132
+#: templates/sale_templates/sale_template.html:128
+msgid "Bulk Paste Serials"
+msgstr "सीरियल नंबर एक साथ चिपकाएँ"
+
+#: templates/draft_templates/draft_template.html:138
+#: templates/sale_templates/sale_template.html:135
+msgid "Item Name (auto-filled)"
+msgstr "वस्तु का नाम (स्वतः भरा)"
+
+#: templates/draft_templates/draft_template.html:139
+msgid "Expected Rate"
+msgstr "अनुमानित मूल्य"
+
+#: templates/draft_templates/draft_template.html:140
+#: templates/opening_stock_templates/opening_stock_template.html:90
+#: templates/purchase_templates/purchasing_template.html:194
+#: templates/sale_templates/sale_template.html:137
+msgid "Qty"
+msgstr "मात्रा"
+
+#: templates/draft_templates/draft_template.html:142
+#: templates/sale_templates/sale_template.html:139
+msgid "Serial Numbers"
+msgstr "सीरियल नंबर"
+
+#: templates/draft_templates/draft_template.html:148
+msgid "Enter a serial number — the item name fills automatically. The"
+msgstr "सीरियल दर्ज करें; वस्तु का नाम स्वतः भरेगा।"
+
+#: templates/draft_templates/draft_template.html:149
+msgid "Expected Rate is optional"
+msgstr "अनुमानित मूल्य वैकल्पिक है"
+
+#: templates/draft_templates/draft_template.html:149
+msgid ""
+": leave it blank until the price is agreed, and set the final rate when you "
+"convert."
+msgstr "मूल्य तय होने तक खाली रखें और बदलते समय अंतिम मूल्य दर्ज करें"
+
+#: templates/draft_templates/draft_template.html:161
+msgid "Reserved Units"
+msgstr "आरक्षित इकाइयाँ"
+
+#: templates/draft_templates/draft_template.html:165
+msgid "Unpriced Lines"
+msgstr "बिना मूल्य की मदें"
+
+#: templates/draft_templates/draft_template.html:176
+msgid "Indicative Value ("
+msgstr "अनुमानित मूल्य"
+
+#: templates/draft_templates/draft_template.html:182
+msgid "Save Draft"
+msgstr "मसौदा सहेजें"
+
+#: templates/draft_templates/draft_template.html:188
+msgid "Cancel Draft"
+msgstr "मसौदा रद्द करें"
+
+#: templates/draft_templates/pending_report_template.html:22
+msgid "Pending Draft Invoices"
+msgstr "लंबित मसौदा चालान"
+
+#: templates/draft_templates/pending_report_template.html:23
+msgid "Stock reserved for customers on drafts not yet converted or released"
+msgstr "ग्राहकों के मसौदों में आरक्षित स्टॉक, अभी बदला या मुक्त नहीं"
+
+#: templates/draft_templates/pending_report_template.html:33
+msgid ""
+"Every draft with serials still reserved. These goods are held for a customer "
+"and cannot be sold to anyone else until the draft is converted or released."
+msgstr "आरक्षित सीरियल वाले सभी मसौदे। बदलने या मुक्त होने तक माल दूसरे ग्राहक को नहीं बेच सकते"
+
+#: templates/draft_templates/pending_report_template.html:39
+#: templates/sales_reports_templates/sales_reports_template.html:62
+msgid "From"
+msgstr "से"
+
+#: templates/draft_templates/pending_report_template.html:43
+#: templates/sales_reports_templates/sales_reports_template.html:66
+msgid "To"
+msgstr "तक"
+
+#: templates/draft_templates/pending_report_template.html:47
+#: templates/sales_reports_templates/sales_reports_template.html:82
+msgid "Generate"
+msgstr "बनाएँ"
+
+#: templates/draft_templates/pending_report_template.html:50
+msgid "All Open Drafts"
+msgstr "सभी खुले मसौदे"
+
+#: templates/home_templtes/home_template.html:34
+msgid "Smart Alerts"
+msgstr "स्मार्ट सूचनाएँ"
+
+#: templates/home_templtes/home_template.html:42
+msgid "Don't show again today"
+msgstr "आज फिर न दिखाएँ"
+
+#: templates/home_templtes/home_template.html:44
+msgid "Got it"
+msgstr "समझ गया"
+
+#: templates/home_templtes/home_template.html:61
+#: templates/home_templtes/home_template.html:454
+msgid "to"
+msgstr "तक"
+
+#: templates/home_templtes/home_template.html:63
+msgid "Load"
+msgstr "लोड करें"
+
+#: templates/home_templtes/home_template.html:65
+#: templates/home_templtes/home_template.html:112
+#: templates/home_templtes/home_template.html:139
+#: templates/home_templtes/home_template.html:166
+#: templates/home_templtes/home_template.html:194
+#: templates/home_templtes/home_template.html:227
+#: templates/home_templtes/home_template.html:254
+#: templates/home_templtes/home_template.html:423
+#: templates/purchase_return_templates/purchase_return_template.html:136
+#: templates/purchase_templates/purchasing_template.html:98
+#: templates/purchase_templates/purchasing_template.html:99
+#: templates/sale_return_templates/sale_return_template.html:136
+#: templates/sale_templates/sale_template.html:28
+msgid "Download PDF"
+msgstr "PDF डाउनलोड करें"
+
+#: templates/home_templtes/home_template.html:75
+msgid "Journal #"
+msgstr "जर्नल"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/home_templtes/home_template.html:147
+#: templates/home_templtes/home_template.html:174
+#: templates/home_templtes/home_template.html:262
+#: templates/home_templtes/home_template.html:668
+#: templates/parties_templates/parties.html:199
+#: templates/parties_templates/update_party.html:26
+msgid "Party"
+msgstr "व्यावसायिक पक्ष"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/parties_templates/add_new_party.html:113
+#: templates/parties_templates/parties.html:89
+#: templates/parties_templates/parties.html:157
+#: templates/parties_templates/update_party.html:167
+msgid "Debit"
+msgstr "डेबिट"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:120
+#: templates/parties_templates/add_new_party.html:114
+#: templates/parties_templates/parties.html:90
+#: templates/parties_templates/parties.html:158
+#: templates/parties_templates/update_party.html:168
+msgid "Credit"
+msgstr "क्रेडिट"
+
+#: templates/home_templtes/home_template.html:75
+#: templates/home_templtes/home_template.html:147
+#: templates/home_templtes/home_template.html:174
+#: templates/home_templtes/home_template.html:262
+#: templates/home_templtes/home_template.html:668
+msgid "Balance"
+msgstr "शेष"
+
+#: templates/home_templtes/home_template.html:78
+msgid "Select a date range and click Load"
+msgstr "अवधि चुनकर लोड करें दबाएँ"
+
+#: templates/home_templtes/home_template.html:96
+#: templates/home_templtes/home_template.html:356
+msgid "Party Balances"
+msgstr "पक्षों के शेष"
+
+#: templates/home_templtes/home_template.html:99
+#: templates/home_templtes/home_template.html:137
+#: templates/home_templtes/home_template.html:164
+#: templates/home_templtes/home_template.html:252
+msgid "Search party…"
+msgstr "व्यावसायिक पक्ष खोजें"
+
+#: templates/home_templtes/home_template.html:101
+#: templates/home_templtes/home_template.html:221
+msgid "All Types"
+msgstr "सभी प्रकार"
+
+#: templates/home_templtes/home_template.html:103
+#: templates/home_templtes/home_template.html:223
+#: templates/home_templtes/home_template.html:639
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Vendor"
+msgstr "आपूर्तिकर्ता"
+
+#: templates/home_templtes/home_template.html:104
+#: templates/home_templtes/home_template.html:224
+#: templates/parties_templates/add_new_party.html:61
+#: templates/parties_templates/parties.html:70
+#: templates/parties_templates/parties.html:138
+#: templates/parties_templates/update_party.html:114
+msgid "Both"
+msgstr "दोनों"
+
+#: templates/home_templtes/home_template.html:108
+msgid "Debit (Dr)"
+msgstr "डेबिट"
+
+#: templates/home_templtes/home_template.html:109
+msgid "Credit (Cr)"
+msgstr "क्रेडिट"
+
+#: templates/home_templtes/home_template.html:120
+#: templates/home_templtes/home_template.html:235
+#: templates/owner_equity_templates/owner_equity_template.html:48
+#: templates/owner_equity_templates/owner_equity_template.html:97
+#: templates/parties_templates/add_new_party.html:100
+#: templates/parties_templates/parties.html:200
+#: templates/parties_templates/update_party.html:154
+msgid "Type"
+msgstr "प्रकार"
+
+#: templates/home_templtes/home_template.html:120
+msgid "Net Balance"
+msgstr "शुद्ध शेष"
+
+#: templates/home_templtes/home_template.html:188
+#: templates/items_templates/items.html:153
+#: templates/items_templates/items.html:286
+msgid "All Items"
+msgstr "सभी वस्तुएँ"
+
+#: templates/home_templtes/home_template.html:191
+msgid "Search item or category…"
+msgstr "वस्तु या श्रेणी खोजें"
+
+#: templates/home_templtes/home_template.html:192
+msgid "All Categories"
+msgstr "सभी श्रेणियाँ"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+msgid "Item"
+msgstr "वस्तु"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+#: templates/home_templtes/home_template.html:720
+#: templates/items_templates/items.html:189
+#: templates/items_templates/items.html:258
+#: templates/items_templates/items.html:310
+msgid "Category"
+msgstr "श्रेणी"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/items_templates/items.html:193
+#: templates/items_templates/items.html:262
+#: templates/items_templates/items.html:311
+msgid "Brand"
+msgstr "ब्रांड"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/items_templates/items.html:177
+#: templates/items_templates/items.html:246
+#: templates/items_templates/items.html:307
+msgid "Sale Price"
+msgstr "बिक्री मूल्य"
+
+#: templates/home_templtes/home_template.html:202
+#: templates/home_templtes/home_template.html:497
+#: templates/home_templtes/home_template.html:520
+#: templates/home_templtes/home_template.html:543
+#: templates/opening_stock_templates/opening_stock_template.html:124
+msgid "Units"
+msgstr "इकाइयाँ"
+
+#: templates/home_templtes/home_template.html:216
+#: templates/home_templtes/home_template.html:365
+#: templates/parties_templates/parties.html:46
+#: templates/parties_templates/parties.html:180
+msgid "All Parties"
+msgstr "सभी व्यावसायिक पक्ष"
+
+#: templates/home_templtes/home_template.html:219
+msgid "Search name or contact…"
+msgstr "नाम या संपर्क खोजें"
+
+#: templates/home_templtes/home_template.html:235
+msgid "Name"
+msgstr "नाम"
+
+#: templates/home_templtes/home_template.html:235
+#: templates/parties_templates/parties.html:201
+msgid "Contact"
+msgstr "संपर्क जानकारी"
+
+#: templates/home_templtes/home_template.html:249
+msgid "Expense Party Balances"
+msgstr "खर्च पक्षों का शेष"
+
+#: templates/home_templtes/home_template.html:287
+msgid "View Alerts"
+msgstr "सूचनाएँ देखें"
+
+#: templates/home_templtes/home_template.html:292
+msgid "Finance"
+msgstr "वित्त"
+
+#: templates/home_templtes/home_template.html:292
+msgid "Inventory"
+msgstr "माल-सूची"
+
+#: templates/home_templtes/home_template.html:293
+msgid "Refresh All"
+msgstr "ताज़ा करें"
+
+#: templates/home_templtes/home_template.html:299
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Profit"
+msgstr "लाभ"
+
+#: templates/home_templtes/home_template.html:305
+msgid "Sales Today"
+msgstr "आज की बिक्री"
+
+#: templates/home_templtes/home_template.html:312
+msgid "Profit Today"
+msgstr "आज का लाभ"
+
+#: templates/home_templtes/home_template.html:314
+msgid "Gross margin (sold − cost)"
+msgstr "सकल मार्जिन (बिक्री − लागत)"
+
+#: templates/home_templtes/home_template.html:321
+msgid "Stock Units"
+msgstr "स्टॉक इकाइयाँ"
+
+#: templates/home_templtes/home_template.html:329
+msgid "Click to view cash ledger"
+msgstr "नकद खाता-बही देखने के लिए क्लिक करें"
+
+#: templates/home_templtes/home_template.html:335
+msgid "Cash Balance"
+msgstr "नकद शेष"
+
+#: templates/home_templtes/home_template.html:338
+msgid "Click to view ledger"
+msgstr "खाता-बही देखने के लिए क्लिक करें"
+
+#: templates/home_templtes/home_template.html:340
+msgid "Cash in hand"
+msgstr "हाथ में नकद"
+
+#: templates/home_templtes/home_template.html:351
+msgid "Balances"
+msgstr "शेष"
+
+#: templates/home_templtes/home_template.html:358
+msgid "Total parties with balance"
+msgstr "शेष वाले पक्षों की कुल संख्या"
+
+#: templates/home_templtes/home_template.html:367
+msgid "Customers, vendors"
+msgstr "ग्राहक और आपूर्तिकर्ता"
+
+#: templates/home_templtes/home_template.html:367
+msgid "both"
+msgstr "दोनों"
+
+#: templates/home_templtes/home_template.html:381
+#: templates/home_templtes/home_template.html:390
+msgid "Click to view detail"
+msgstr "विवरण देखने के लिए क्लिक करें"
+
+#: templates/home_templtes/home_template.html:399
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Expenses"
+msgstr "खर्चे"
+
+#: templates/home_templtes/home_template.html:405
+msgid "Expense Parties"
+msgstr "खर्च पक्ष"
+
+#: templates/home_templtes/home_template.html:407
+msgid "Click to view balances"
+msgstr "शेष देखने के लिए क्लिक करें"
+
+#: templates/home_templtes/home_template.html:415
+msgid "Expense Tracking"
+msgstr "खर्च निगरानी"
+
+#: templates/home_templtes/home_template.html:418
+#: templates/home_templtes/home_template.html:450
+#: templates/home_templtes/home_template.html:610
+#: templates/home_templtes/home_template.html:708
+msgid "MTD"
+msgstr "माह के आरंभ से अब तक"
+
+#: templates/home_templtes/home_template.html:419
+#: templates/home_templtes/home_template.html:451
+#: templates/home_templtes/home_template.html:611
+#: templates/home_templtes/home_template.html:709
+msgid "YTD"
+msgstr "वर्ष के आरंभ से अब तक"
+
+#: templates/home_templtes/home_template.html:420
+#: templates/home_templtes/home_template.html:449
+#: templates/home_templtes/home_template.html:508
+#: templates/home_templtes/home_template.html:531
+#: templates/home_templtes/home_template.html:710
+msgid "30D"
+msgstr "30 दिन"
+
+#: templates/home_templtes/home_template.html:429
+msgid "Today"
+msgstr "आज"
+
+#: templates/home_templtes/home_template.html:430
+msgid "This Month"
+msgstr "इस महीने"
+
+#: templates/home_templtes/home_template.html:431
+msgid "This Year"
+msgstr "इस वर्ष"
+
+#: templates/home_templtes/home_template.html:442
+#: templates/home_templtes/home_template.html:445
+#: templates/home_templtes/home_template.html:520
+msgid "Revenue"
+msgstr "राजस्व"
+
+#: templates/home_templtes/home_template.html:442
+#: templates/home_templtes/home_template.html:445
+msgid "Profit Trend"
+msgstr "लाभ का रुझान"
+
+#: templates/home_templtes/home_template.html:448
+#: templates/home_templtes/home_template.html:509
+msgid "7D"
+msgstr "7 दिन"
+
+#: templates/home_templtes/home_template.html:453
+msgid "From date"
+msgstr "आरंभ दिनांक"
+
+#: templates/home_templtes/home_template.html:455
+msgid "To date"
+msgstr "अंतिम दिनांक"
+
+#: templates/home_templtes/home_template.html:456
+msgid "Apply"
+msgstr "लागू करें"
+
+#: templates/home_templtes/home_template.html:458
+msgid "Download Report PDF"
+msgstr "रिपोर्ट PDF डाउनलोड करें"
+
+#: templates/home_templtes/home_template.html:464
+msgid "Total Revenue"
+msgstr "कुल राजस्व"
+
+#: templates/home_templtes/home_template.html:465
+msgid "Total Profit"
+msgstr "कुल लाभ"
+
+#: templates/home_templtes/home_template.html:466
+msgid "Avg Daily Revenue"
+msgstr "औसत दैनिक राजस्व"
+
+#: templates/home_templtes/home_template.html:467
+msgid "Peak Day"
+msgstr "सर्वाधिक बिक्री का दिन"
+
+#: templates/home_templtes/home_template.html:478
+msgid "Stock Overview"
+msgstr "स्टॉक अवलोकन"
+
+#: templates/home_templtes/home_template.html:482
+msgid "Low Stock Items"
+msgstr "कम स्टॉक वाली वस्तुएँ"
+
+#: templates/home_templtes/home_template.html:485
+msgid "Under 5"
+msgstr "5 से कम"
+
+#: templates/home_templtes/home_template.html:485
+msgid "Under 10"
+msgstr "10 से कम"
+
+#: templates/home_templtes/home_template.html:486
+msgid "Under 3"
+msgstr "3 से कम"
+
+#: templates/home_templtes/home_template.html:486
+msgid "Out of Stock"
+msgstr "स्टॉक में नहीं"
+
+#: templates/home_templtes/home_template.html:494
+msgid "Search…"
+msgstr "खोजें…"
+
+#: templates/home_templtes/home_template.html:497
+#: templates/purchase_return_templates/purchase_return_template.html:242
+#: templates/sale_return_templates/sale_return_template.html:242
+msgid "Price"
+msgstr "मूल्य"
+
+#: templates/home_templtes/home_template.html:505
+msgid "Fast Moving Items"
+msgstr "तेज़ी से बिकने वाली वस्तुएँ"
+
+#: templates/home_templtes/home_template.html:510
+#: templates/home_templtes/home_template.html:533
+msgid "90D"
+msgstr "90 दिन"
+
+#: templates/home_templtes/home_template.html:528
+msgid "Stale Stock"
+msgstr "पुराना रुका स्टॉक"
+
+#: templates/home_templtes/home_template.html:532
+msgid "60D"
+msgstr "60 दिन"
+
+#: templates/home_templtes/home_template.html:543
+msgid "Last Sold"
+msgstr "अंतिम बिक्री"
+
+#: templates/home_templtes/home_template.html:543
+#: templates/home_templtes/home_template.html:668
+msgid "Age"
+msgstr "अवधि"
+
+#: templates/home_templtes/home_template.html:565
+msgid "Stock Reserved on Drafts"
+msgstr "मसौदों में आरक्षित स्टॉक"
+
+#: templates/home_templtes/home_template.html:570
+msgid "Open Drafts"
+msgstr "खुले मसौदे"
+
+#: templates/home_templtes/home_template.html:574
+msgid "Units Reserved"
+msgstr "आरक्षित इकाइयाँ"
+
+#: templates/home_templtes/home_template.html:578
+msgid "Ageing"
+msgstr "अवधि"
+
+#: templates/home_templtes/home_template.html:582
+msgid "Oldest (days)"
+msgstr "सबसे पुराना (दिन)"
+
+#: templates/home_templtes/home_template.html:589
+msgid "Draft #"
+msgstr "मसौदा"
+
+#: templates/home_templtes/home_template.html:590
+msgid "Days Open"
+msgstr "खुले रहने के दिन"
+
+#: templates/home_templtes/home_template.html:602
+#: templates/home_templtes/home_template.html:606
+msgid "Top Customers"
+msgstr "प्रमुख ग्राहक"
+
+#: templates/home_templtes/home_template.html:602
+msgid "Vendors"
+msgstr "आपूर्तिकर्ता"
+
+#: templates/home_templtes/home_template.html:609
+msgid "All Time"
+msgstr "संपूर्ण अवधि"
+
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+msgid "Invoices"
+msgstr "चालान"
+
+#: templates/home_templtes/home_template.html:621
+#: templates/home_templtes/home_template.html:639
+#: templates/home_templtes/home_template.html:720
+msgid "Total"
+msgstr "कुल"
+
+#: templates/home_templtes/home_template.html:629
+msgid "Top Vendors"
+msgstr "प्रमुख आपूर्तिकर्ता"
+
+#: templates/home_templtes/home_template.html:650
+msgid "Receivables Aging"
+msgstr "प्राप्य राशि की अवधि"
+
+#: templates/home_templtes/home_template.html:653
+msgid "Receivables by Age"
+msgstr "प्राप्य राशि की अवधि"
+
+#: templates/home_templtes/home_template.html:662
+msgid "Overdue (60+ days)"
+msgstr "60 दिन से अधिक बकाया"
+
+#: templates/home_templtes/home_template.html:663
+msgid "Medium Risk (30-60 d)"
+msgstr "मध्यम जोखिम (30–60 दिन)"
+
+#: templates/home_templtes/home_template.html:664
+msgid "Fresh ("
+msgstr "नया"
+
+#: templates/home_templtes/home_template.html:664
+msgid "30 days)"
+msgstr "30 दिन"
+
+#: templates/home_templtes/home_template.html:668
+msgid "Last Activity"
+msgstr "अंतिम गतिविधि"
+
+#: templates/home_templtes/home_template.html:682
+msgid "Recent Transactions"
+msgstr "हाल के लेनदेन"
+
+#: templates/home_templtes/home_template.html:697
+msgid "Search party or type…"
+msgstr "पक्ष या प्रकार खोजें"
+
+#: templates/home_templtes/home_template.html:705
+msgid "Top Expense Descriptions"
+msgstr "प्रमुख खर्च विवरण"
+
+#: templates/home_templtes/home_template.html:740
+msgid "Welcome"
+msgstr "स्वागत है"
+
+#: templates/home_templtes/quick_actions.html:9
+msgid "Quick Actions"
+msgstr "त्वरित कार्रवाइयाँ"
+
+#: templates/home_templtes/quick_actions.html:12
+msgid "New Sale"
+msgstr "नया बिक्री"
+
+#: templates/home_templtes/quick_actions.html:15
+msgid "New Purchase"
+msgstr "नया खरीद"
+
+#: templates/home_templtes/quick_actions.html:21
+msgid "New Payment"
+msgstr "नया भुगतान"
+
+#: templates/home_templtes/quick_actions.html:24
+msgid "New Receipt"
+msgstr "नया प्राप्ति"
+
+#: templates/home_templtes/quick_actions.html:30
+msgid "View Items"
+msgstr "वस्तुएँ देखें"
+
+#: templates/home_templtes/quick_actions.html:31
+msgid "View Parties"
+msgstr "पक्ष देखें"
+
+#: templates/items_templates/add_new_item.html:4
+msgid "Add New Item"
+msgstr "नया वस्तु जोड़ें"
+
+#: templates/items_templates/add_new_item.html:19
+#: templates/items_templates/update_item.html:18
+#: templates/items_templates/update_item.html:46
+msgid "Item Name:"
+msgstr "वस्तु का नाम"
+
+#: templates/items_templates/add_new_item.html:20
+#: templates/items_templates/items.html:174
+#: templates/items_templates/update_item.html:19
+msgid "Enter item name"
+msgstr "वस्तु का नाम दर्ज करें"
+
+#: templates/items_templates/add_new_item.html:24
+#: templates/items_templates/update_item.html:50
+msgid "Sale Price:"
+msgstr "बिक्री मूल्य"
+
+#: templates/items_templates/add_new_item.html:25
+#: templates/items_templates/items.html:178
+msgid "Enter price"
+msgstr "मूल्य दर्ज करें"
+
+#: templates/items_templates/add_new_item.html:28
+#: templates/items_templates/update_item.html:54
+msgid "Storage:"
+msgstr "भंडारण"
+
+#: templates/items_templates/add_new_item.html:29
+#: templates/items_templates/items.html:182
+msgid "e.g. Warehouse A"
+msgstr "जैसे warehouse a"
+
+#: templates/items_templates/add_new_item.html:32
+#: templates/items_templates/update_item.html:57
+msgid "Item Code:"
+msgstr "वस्तु कोड"
+
+#: templates/items_templates/add_new_item.html:33
+msgid "Enter unique item code"
+msgstr "विशिष्ट वस्तु कोड दर्ज करें"
+
+#: templates/items_templates/add_new_item.html:36
+#: templates/items_templates/update_item.html:61
+msgid "Category:"
+msgstr "श्रेणी"
+
+#: templates/items_templates/add_new_item.html:37
+#: templates/items_templates/items.html:190
+msgid "e.g. Electronics"
+msgstr "जैसे इलेक्ट्रॉनिक्स"
+
+#: templates/items_templates/add_new_item.html:40
+#: templates/items_templates/update_item.html:65
+msgid "Brand:"
+msgstr "ब्रांड"
+
+#: templates/items_templates/add_new_item.html:41
+#: templates/items_templates/items.html:194
+msgid "e.g. Samsung"
+msgstr "जैसे samsung"
+
+#: templates/items_templates/add_new_item.html:45
+#: templates/items_templates/update_item.html:69
+msgid "Submit"
+msgstr "जमा करें"
+
+#: templates/items_templates/items.html:136
+#: templates/parties_templates/parties.html:29
+msgid "Add, update"
+msgstr "अद्यतन करें जोड़ें"
+
+#: templates/items_templates/items.html:136
+msgid "browse your item catalogue"
+msgstr "वस्तु सूची देखें"
+
+#: templates/items_templates/items.html:144
+#: templates/parties_templates/parties.html:37
+msgid "Manage"
+msgstr "प्रबंधित करें"
+
+#: templates/items_templates/items.html:150
+#: templates/items_templates/items.html:210
+msgid "Update Item"
+msgstr "वस्तु अद्यतन करें"
+
+#: templates/items_templates/items.html:167
+msgid "Register a new item in the catalogue."
+msgstr "सूची में नई वस्तु दर्ज करें"
+
+#: templates/items_templates/items.html:181
+#: templates/items_templates/items.html:250
+#: templates/items_templates/items.html:308
+msgid "Storage"
+msgstr "भंडारण"
+
+#: templates/items_templates/items.html:185
+#: templates/items_templates/items.html:254
+msgid "Item Code"
+msgstr "वस्तु कोड"
+
+#: templates/items_templates/items.html:186
+msgid "Unique item code"
+msgstr "विशिष्ट वस्तु कोड"
+
+#: templates/items_templates/items.html:212
+msgid "Search an existing item, then edit its details."
+msgstr "वस्तु खोजकर विवरण बदलें"
+
+#: templates/items_templates/items.html:216
+#: templates/items_templates/update_item.html:13
+msgid "Search Item"
+msgstr "वस्तु खोजें"
+
+#: templates/items_templates/items.html:217
+msgid "Type item name…"
+msgstr "वस्तु का नाम लिखें"
+
+#: templates/items_templates/items.html:223
+#: templates/items_templates/update_item.html:22
+#: templates/parties_templates/parties.html:116
+#: templates/parties_templates/update_party.html:58
+msgid "Search"
+msgstr "खोजें…"
+
+#: templates/items_templates/items.html:230
+#: templates/items_templates/update_item.html:29
+msgid "Edit Item"
+msgstr "वस्तु संपादित करें"
+
+#: templates/items_templates/items.html:234
+#: templates/items_templates/update_item.html:34
+#: templates/parties_templates/parties.html:124
+#: templates/parties_templates/update_party.html:75
+msgid "Added by:"
+msgstr "दर्ज करने वाला"
+
+#: templates/items_templates/items.html:267
+msgid "Save Changes"
+msgstr "परिवर्तन सहेजें"
+
+#: templates/items_templates/items.html:276
+msgid "Search for an item above to edit its details."
+msgstr "वस्तु खोजकर विवरण बदलें"
+
+#: templates/items_templates/items.html:288
+msgid "Full catalogue — who added each item and when."
+msgstr "पूरी सूची: हर वस्तु किसने और कब जोड़ी"
+
+#: templates/items_templates/items.html:293
+#: templates/parties_templates/parties.html:186
+msgid "Filter table…"
+msgstr "तालिका फ़िल्टर करें"
+
+#: templates/items_templates/items.html:297
+#: templates/opening_stock_templates/opening_stock_template.html:119
+#: templates/parties_templates/parties.html:190
+#: templates/report_email_templates/report_email.html:216
+msgid "Refresh"
+msgstr "ताज़ा करें"
+
+#: templates/items_templates/items.html:309
+msgid "Code"
+msgstr "कोड"
+
+#: templates/items_templates/items.html:312
+#: templates/parties_templates/parties.html:205
+msgid "Added / Updated By"
+msgstr "जोड़ने / संपादित करने वाला"
+
+#: templates/items_templates/items.html:313
+msgid "Added On"
+msgstr "प्रविष्टि दिनांक"
+
+#: templates/items_templates/items.html:314
+msgid "Last Updated"
+msgstr "अंतिम अद्यतन"
+
+#: templates/items_templates/items.html:318
+msgid "Loading items…"
+msgstr "वस्तुएँ लोड हो रहा है…"
+
+#: templates/items_templates/update_item.html:6
+msgid "Add / Edit Item"
+msgstr "वस्तु संपादित करें जोड़ें"
+
+#: templates/items_templates/update_item.html:26
+msgid "Item not found in database."
+msgstr "डेटाबेस में वस्तु नहीं मिली"
+
+#: templates/items_templates/update_item.html:29
+msgid "Select Item First"
+msgstr "पहले वस्तु चुनें"
+
+#: templates/month_close_templates/month_close_template.html:19
+msgid "Record each month's earned profit into Retained Earnings"
+msgstr "हर महीने का लाभ प्रतिधारित आय में दर्ज करें"
+
+#: templates/month_close_templates/month_close_template.html:29
+msgid "Profit Recognised"
+msgstr "मान्यता प्राप्त लाभ"
+
+#: templates/month_close_templates/month_close_template.html:33
+msgid "Retained Earnings Balance"
+msgstr "प्रतिधारित आय का शेष"
+
+#: templates/month_close_templates/month_close_template.html:41
+msgid "Open months (not yet closed)"
+msgstr "खुले महीने (अभी बंद नहीं)"
+
+#: templates/month_close_templates/month_close_template.html:44
+#: templates/month_close_templates/month_close_template.html:70
+#: templates/sales_reports_templates/sales_reports_template.html:74
+msgid "Month"
+msgstr "महीना"
+
+#: templates/month_close_templates/month_close_template.html:44
+msgid "Earned profit (preview)"
+msgstr "अर्जित लाभ (पूर्वावलोकन)"
+
+#: templates/month_close_templates/month_close_template.html:46
+msgid "Nothing to close"
+msgstr "बंद करना के लिए कुछ नहीं"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Closing a month posts"
+msgstr "महीना बंद करने की प्रविष्टि"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Debit Sales Revenue / Credit Cost of Goods Sold"
+msgstr "डेबिट बिक्री राजस्व / क्रेडिट बेचे गए माल की लागत"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "and moves the earned profit (Sales − COGS − Expenses) into"
+msgstr "और अर्जित लाभ (बिक्री − माल लागत − खर्च) स्थानांतरित करता है"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid "Retained Earnings"
+msgstr "प्रतिधारित आय"
+
+#: templates/month_close_templates/month_close_template.html:52
+msgid ""
+"— no cash is involved, and your Net Position is unchanged. Withdraw "
+"accumulated profit any time from the"
+msgstr "नकद और शुद्ध स्थिति नहीं बदलती। जमा लाभ कभी भी निकालें, यहाँ से"
+
+#: templates/month_close_templates/month_close_template.html:53
+msgid "page (choose Retained Earnings)."
+msgstr "पृष्ठ (प्रतिधारित आय चुनें)"
+
+#: templates/month_close_templates/month_close_template.html:58
+msgid "Closed months"
+msgstr "बंद किए गए महीने"
+
+#: templates/month_close_templates/month_close_template.html:70
+msgid "COGS"
+msgstr "बेचे गए माल की लागत"
+
+#: templates/month_close_templates/month_close_template.html:70
+msgid "Closed on"
+msgstr "बंद करने का दिनांक"
+
+#: templates/month_close_templates/month_close_template.html:72
+msgid "No months closed yet"
+msgstr "अभी कोई महीना बंद नहीं हुआ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:42
+msgid ""
+"Load the stock you already hold at go-live — serial-tracked, costed, and "
+"with no vendor payable."
+msgstr "आरंभ का मौजूदा स्टॉक सीरियल और लागत सहित दर्ज करें, बिना आपूर्तिकर्ता देय बनाए"
+
+#: templates/opening_stock_templates/opening_stock_template.html:48
+msgid "Opening Balance Equity"
+msgstr "प्रारंभिक शेष पूँजी"
+
+#: templates/opening_stock_templates/opening_stock_template.html:54
+msgid "Reclassify to Capital"
+msgstr "पूँजी में पुनर्वर्गीकृत करें"
+
+#: templates/opening_stock_templates/opening_stock_template.html:67
+msgid "Reference vendor"
+msgstr "संदर्भ आपूर्तिकर्ता"
+
+#: templates/opening_stock_templates/opening_stock_template.html:67
+msgid "(optional — no payable)"
+msgstr "वैकल्पिक — कोई देय राशि नहीं"
+
+#: templates/opening_stock_templates/opening_stock_template.html:69
+#: templates/purchase_return_templates/purchase_return_template.html:196
+#: templates/purchase_templates/purchasing_template.html:155
+msgid "Search vendor name…"
+msgstr "आपूर्तिकर्ता का नाम खोजें"
+
+#: templates/opening_stock_templates/opening_stock_template.html:75
+msgid "As-of date"
+msgstr "इस दिनांक तक"
+
+#: templates/opening_stock_templates/opening_stock_template.html:89
+msgid "Unit Cost"
+msgstr "प्रति इकाई लागत"
+
+#: templates/opening_stock_templates/opening_stock_template.html:91
+msgid "Serials + Comments"
+msgstr "सीरियल और टिप्पणियाँ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:97
+msgid "Select an item, then add serials. Use \\"
+msgstr "पहले वस्तु चुनें फिर सीरियल जोड़ें। उपयोग करें"
+
+#: templates/opening_stock_templates/opening_stock_template.html:105
+#: templates/purchase_templates/purchasing_template.html:219
+#: templates/sale_templates/sale_template.html:160
+msgid "Total Items"
+msgstr "कुल वस्तुएँ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:106
+msgid "Total Units"
+msgstr "कुल इकाइयाँ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:107
+msgid "Total Cost"
+msgstr "कुल लागत"
+
+#: templates/opening_stock_templates/opening_stock_template.html:110
+msgid "Save Opening Stock"
+msgstr "प्रारंभिक स्टॉक सहेजें"
+
+#: templates/opening_stock_templates/opening_stock_template.html:118
+msgid "Opening Stock Loads"
+msgstr "प्रारंभिक स्टॉक प्रविष्टियाँ"
+
+#: templates/opening_stock_templates/opening_stock_template.html:125
+msgid "Total cost"
+msgstr "कुल लागत"
+
+#: templates/opening_stock_templates/opening_stock_template.html:127
+#: templates/report_email_templates/report_email.html:33
+msgid "Loading…"
+msgstr "लोड हो रहा है…"
+
+#: templates/owner_equity_templates/owner_equity_template.html:20
+msgid "Owner withdrawals"
+msgstr "मालिक की निकासी"
+
+#: templates/owner_equity_templates/owner_equity_template.html:20
+msgid "capital injections"
+msgstr "जोड़ी गई पूँजी"
+
+#: templates/owner_equity_templates/owner_equity_template.html:32
+msgid "Capital Injected"
+msgstr "जोड़ी गई पूँजी"
+
+#: templates/owner_equity_templates/owner_equity_template.html:36
+msgid "Withdrawn"
+msgstr "निकाली गई राशि"
+
+#: templates/owner_equity_templates/owner_equity_template.html:40
+msgid "Net Contributed"
+msgstr "शुद्ध योगदान"
+
+#: templates/owner_equity_templates/owner_equity_template.html:50
+msgid "Withdrawal (owner takes money out)"
+msgstr "निकासी (मालिक धन निकालता है)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:51
+msgid "Capital injection (owner puts money in)"
+msgstr "पूँजी निवेश (मालिक धन जोड़ता है)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:55
+msgid "Capital account"
+msgstr "पूँजी खाता"
+
+#: templates/owner_equity_templates/owner_equity_template.html:67
+msgid "Note (optional)"
+msgstr "टिप्पणी (वैकल्पिक)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:68
+msgid "e.g. monthly drawing"
+msgstr "जैसे मासिक निकासी"
+
+#: templates/owner_equity_templates/owner_equity_template.html:71
+msgid "Record"
+msgstr "रिकॉर्ड"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "A withdrawal posts"
+msgstr "निकासी की प्रविष्टि"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "Debit Owner's Capital / Credit Cash"
+msgstr "डेबिट मालिक की पूँजी / क्रेडिट नकद"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "; a capital injection posts"
+msgstr "पूँजी निवेश की प्रविष्टि"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid "Debit Cash / Credit Owner's Capital"
+msgstr "डेबिट नकद / क्रेडिट मालिक की पूँजी"
+
+#: templates/owner_equity_templates/owner_equity_template.html:76
+msgid ""
+". No cash is invented and no party is involved, so the Company Position's "
+"Net Position moves by exactly this amount."
+msgstr "कोई नकद या पक्ष शामिल नहीं होता; कंपनी की शुद्ध वित्तीय स्थिति ठीक इसी राशि से बदलती है"
+
+#: templates/owner_equity_templates/owner_equity_template.html:80
+msgid "Recent owner-equity entries"
+msgstr "मालिक की पूँजी की हाल की प्रविष्टियाँ"
+
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Account"
+msgstr "खाता"
+
+#: templates/owner_equity_templates/owner_equity_template.html:97
+msgid "Note"
+msgstr "टिप्पणी (वैकल्पिक)"
+
+#: templates/owner_equity_templates/owner_equity_template.html:100
+msgid "No entries yet"
+msgstr "इस चयन के लिए कोई प्रविष्टियाँ नहीं"
+
+#: templates/parties_templates/add_new_party.html:8
+msgid "Add New Party"
+msgstr "नया व्यावसायिक पक्ष जोड़ें"
+
+#: templates/parties_templates/add_new_party.html:24
+#: templates/parties_templates/update_party.html:24
+msgid "Party Management"
+msgstr "पक्ष प्रबंधन"
+
+#: templates/parties_templates/add_new_party.html:26
+msgid "Add"
+msgstr "जोड़ें"
+
+#: templates/parties_templates/add_new_party.html:26
+msgid "New Party"
+msgstr "नया व्यावसायिक पक्ष"
+
+#: templates/parties_templates/add_new_party.html:27
+msgid "Register a new customer, supplier, or expense account"
+msgstr "नया ग्राहक, आपूर्तिकर्ता या खर्च खाता बनाएँ"
+
+#: templates/parties_templates/add_new_party.html:38
+#: templates/parties_templates/update_party.html:90
+msgid "Party Identity"
+msgstr "पक्ष की पहचान"
+
+#: templates/parties_templates/add_new_party.html:43
+#: templates/parties_templates/parties.html:64
+#: templates/parties_templates/parties.html:132
+#: templates/parties_templates/update_party.html:45
+#: templates/parties_templates/update_party.html:95
+#: templates/payments_templates/payment.html:83
+#: templates/receipts_templates/receipt.html:84
+msgid "Party Name"
+msgstr "पक्ष का नाम"
+
+#: templates/parties_templates/add_new_party.html:49
+#: templates/parties_templates/parties.html:65
+#: templates/parties_templates/update_party.html:102
+msgid "e.g. AHMED TRADERS"
+msgstr "जैसे ahmed traders"
+
+#: templates/parties_templates/add_new_party.html:57
+#: templates/parties_templates/parties.html:68
+#: templates/parties_templates/parties.html:136
+#: templates/parties_templates/update_party.html:110
+msgid "Party Type"
+msgstr "पक्ष का प्रकार"
+
+#: templates/parties_templates/add_new_party.html:62
+#: templates/parties_templates/parties.html:71
+#: templates/parties_templates/parties.html:139
+#: templates/parties_templates/update_party.html:115
+msgid "Expense"
+msgstr "खर्च"
+
+#: templates/parties_templates/add_new_party.html:70
+#: templates/parties_templates/parties.html:75
+#: templates/parties_templates/parties.html:143
+#: templates/parties_templates/update_party.html:123
+msgid "Contact Info"
+msgstr "संपर्क जानकारी"
+
+#: templates/parties_templates/add_new_party.html:76
+#: templates/parties_templates/parties.html:76
+#: templates/parties_templates/update_party.html:130
+msgid "e.g. 0300-1234567"
+msgstr "जैसे 0300 1234567"
+
+#: templates/parties_templates/add_new_party.html:83
+#: templates/parties_templates/parties.html:79
+#: templates/parties_templates/parties.html:147
+#: templates/parties_templates/parties.html:202
+#: templates/parties_templates/update_party.html:137
+msgid "Address"
+msgstr "पता"
+
+#: templates/parties_templates/add_new_party.html:89
+#: templates/parties_templates/parties.html:80
+#: templates/parties_templates/update_party.html:143
+msgid "Street, City, Country…"
+msgstr "गली, शहर, देश"
+
+#: templates/parties_templates/add_new_party.html:95
+#: templates/parties_templates/parties.html:83
+#: templates/parties_templates/parties.html:151
+#: templates/parties_templates/parties.html:203
+#: templates/parties_templates/update_party.html:149
+msgid "Opening Balance"
+msgstr "प्रारंभिक शेष"
+
+#: templates/parties_templates/add_new_party.html:123
+#: templates/parties_templates/parties.html:95
+#: templates/parties_templates/update_party.html:177
+msgid "Save Party"
+msgstr "व्यावसायिक पक्ष सहेजें"
+
+#: templates/parties_templates/parties.html:29
+msgid "browse customers, suppliers"
+msgstr "ग्राहक और आपूर्तिकर्ता देखें"
+
+#: templates/parties_templates/parties.html:29
+msgid "expense accounts"
+msgstr "खर्च खाते"
+
+#: templates/parties_templates/parties.html:43
+#: templates/parties_templates/parties.html:105
+#: templates/parties_templates/parties.html:163
+#: templates/parties_templates/update_party.html:177
+msgid "Update Party"
+msgstr "व्यावसायिक पक्ष अद्यतन करें"
+
+#: templates/parties_templates/parties.html:58
+msgid "Register a new customer, supplier, or expense account."
+msgstr "नया ग्राहक, आपूर्तिकर्ता या खर्च खाता बनाएँ"
+
+#: templates/parties_templates/parties.html:87
+#: templates/parties_templates/parties.html:155
+msgid "Balance Type"
+msgstr "शेष का प्रकार"
+
+#: templates/parties_templates/parties.html:106
+msgid "Search an existing party, then edit its details."
+msgstr "पक्ष खोजकर विवरण बदलें"
+
+#: templates/parties_templates/parties.html:110
+#: templates/parties_templates/update_party.html:39
+msgid "Search Party"
+msgstr "व्यावसायिक पक्ष खोजें"
+
+#: templates/parties_templates/parties.html:111
+msgid "Type party name…"
+msgstr "पक्ष का नाम लिखें"
+
+#: templates/parties_templates/parties.html:121
+msgid "Edit Party"
+msgstr "व्यावसायिक पक्ष संपादित करें"
+
+#: templates/parties_templates/parties.html:171
+msgid "Search for a party above to edit its details."
+msgstr "पक्ष खोजकर विवरण बदलें"
+
+#: templates/parties_templates/parties.html:181
+msgid "Full directory — who added each party and when."
+msgstr "पूरी सूची: हर पक्ष किसने और कब जोड़ा"
+
+#: templates/parties_templates/parties.html:204
+msgid "Bal. Type"
+msgstr "शेष का प्रकार"
+
+#: templates/parties_templates/parties.html:206
+msgid "Created On"
+msgstr "बनाने का दिनांक"
+
+#: templates/parties_templates/parties.html:207
+msgid "Action"
+msgstr "कार्रवाइयाँ"
+
+#: templates/parties_templates/parties.html:211
+msgid "Loading parties…"
+msgstr "व्यावसायिक पक्ष लोड हो रहा है…"
+
+#: templates/parties_templates/update_party.html:8
+msgid "Update / Add Party"
+msgstr "व्यावसायिक पक्ष जोड़ें अद्यतन करें"
+
+#: templates/parties_templates/update_party.html:26
+msgid "Edit"
+msgstr "संपादित करें"
+
+#: templates/parties_templates/update_party.html:26
+msgid "Update"
+msgstr "अद्यतन करें"
+
+#: templates/parties_templates/update_party.html:27
+msgid "Search for an existing party or add a new one below"
+msgstr "मौजूदा पक्ष खोजें या नीचे नया जोड़ें"
+
+#: templates/parties_templates/update_party.html:33
+msgid "No party found matching your search. Try a different name."
+msgstr "पक्ष नहीं मिला; दूसरा नाम आज़माएँ"
+
+#: templates/parties_templates/update_party.html:51
+msgid "Start typing a party name…"
+msgstr "पक्ष का नाम लिखना शुरू करें"
+
+#: templates/parties_templates/update_party.html:70
+msgid "Editing:"
+msgstr "रिकॉर्ड संपादन"
+
+#: templates/payments_templates/payment.html:33
+msgid "View last 20 payments"
+msgstr "अंतिम 20 भुगतान देखें"
+
+#: templates/payments_templates/payment.html:37
+msgid "Filter payments by date range"
+msgstr "भुगतान फ़िल्टर करें"
+
+#: templates/payments_templates/payment.html:41
+msgid "Start a new payment entry (Ctrl+N)"
+msgstr "नया भुगतान (Ctrl+N)"
+
+#: templates/payments_templates/payment.html:59
+#: templates/receipts_templates/receipt.html:60
+msgid "navigate fields"
+msgstr "फ़ील्ड में जाएँ"
+
+#: templates/payments_templates/payment.html:60
+#: templates/receipts_templates/receipt.html:61
+msgid "Enter"
+msgstr "ENTER"
+
+#: templates/payments_templates/payment.html:60
+#: templates/receipts_templates/receipt.html:61
+msgid "next field"
+msgstr "अगला फ़ील्ड"
+
+#: templates/payments_templates/payment.html:74
+msgid "Payment Date"
+msgstr "भुगतान दिनांक"
+
+#: templates/payments_templates/payment.html:86
+#: templates/receipts_templates/receipt.html:87
+msgid "Type to search party…"
+msgstr "पक्ष खोजने के लिए लिखें"
+
+#: templates/payments_templates/payment.html:111
+msgid "Payment Method"
+msgstr "भुगतान विधि"
+
+#: templates/payments_templates/payment.html:124
+msgid "Add a note or reference for this payment…"
+msgstr "इस भुगतान के लिए टिप्पणी या संदर्भ जोड़ें…"
+
+#: templates/payments_templates/payment.html:136
+msgid "Save Payment"
+msgstr "भुगतान सहेजें"
+
+#: templates/purchase_return_templates/purchase_return_template.html:135
+#: templates/sale_return_templates/sale_return_template.html:135
+msgid "Download current return as PDF"
+msgstr "वर्तमान वापसी का PDF डाउनलोड करें"
+
+#: templates/purchase_return_templates/purchase_return_template.html:174
+#: templates/sale_return_templates/sale_return_template.html:174
+msgid "Return Type"
+msgstr "वापसी का प्रकार"
+
+#: templates/purchase_return_templates/purchase_return_template.html:177
+msgid "Credit Purchase Return"
+msgstr "उधार खरीद वापसी"
+
+#: templates/purchase_return_templates/purchase_return_template.html:180
+msgid "Cash Purchase Return"
+msgstr "नकद खरीद वापसी"
+
+#: templates/purchase_return_templates/purchase_return_template.html:182
+#: templates/sale_return_templates/sale_return_template.html:182
+msgid "● Cash"
+msgstr "नकद"
+
+#: templates/purchase_return_templates/purchase_return_template.html:189
+#: templates/purchase_templates/purchasing_template.html:152
+msgid "Vendor / Party"
+msgstr "आपूर्तिकर्ता / व्यावसायिक पक्ष"
+
+#: templates/purchase_return_templates/purchase_return_template.html:248
+msgid ""
+"Enter a serial number — item name and price will fill automatically from the "
+"original purchase."
+msgstr "सीरियल दर्ज करें; नाम और मूल्य मूल खरीद से स्वतः भरेंगे"
+
+#: templates/purchase_return_templates/purchase_return_template.html:262
+#: templates/sale_return_templates/sale_return_template.html:262
+msgid "Total Serials"
+msgstr "कुल सीरियल नंबर"
+
+#: templates/purchase_return_templates/purchase_return_template.html:266
+#: templates/sale_return_templates/sale_return_template.html:266
+msgid "Return Amount"
+msgstr "वापसी राशि"
+
+#: templates/purchase_templates/purchasing_template.html:4
+#: templates/purchase_templates/purchasing_template.html:113
+msgid "Purchase Invoice"
+msgstr "खरीद चालान"
+
+#: templates/purchase_templates/purchasing_template.html:90
+msgid "Purchase History"
+msgstr "खरीद इतिहास"
+
+#: templates/purchase_templates/purchasing_template.html:137
+msgid "Purchase Type"
+msgstr "खरीद का प्रकार"
+
+#: templates/purchase_templates/purchasing_template.html:140
+msgid "Credit Purchase"
+msgstr "उधार खरीद"
+
+#: templates/purchase_templates/purchasing_template.html:143
+msgid "Cash Purchase"
+msgstr "नकद खरीद"
+
+#: templates/purchase_templates/purchasing_template.html:145
+#: templates/sale_templates/sale_template.html:74
+msgid "● Paid (Cash)"
+msgstr "भुगतान किया (नकद)"
+
+#: templates/purchase_templates/purchasing_template.html:162
+msgid "Purchase Date"
+msgstr "खरीद दिनांक"
+
+#: templates/purchase_templates/purchasing_template.html:173
+#: templates/sale_templates/sale_template.html:108
+msgid "Add a note for this invoice…"
+msgstr "इस चालान के लिए टिप्पणी या संदर्भ जोड़ें…"
+
+#: templates/purchase_templates/purchasing_template.html:186
+#: templates/sale_templates/sale_template.html:121
+msgid "Line Items"
+msgstr "मदें"
+
+#: templates/purchase_templates/purchasing_template.html:193
+#: templates/sale_templates/sale_template.html:136
+msgid "Unit Price"
+msgstr "इकाई मूल्य"
+
+#: templates/purchase_templates/purchasing_template.html:200
+msgid "Select item name first, then add serials. Use \\"
+msgstr "पहले वस्तु चुनें फिर सीरियल जोड़ें। उपयोग करें"
+
+#: templates/purchase_templates/purchasing_template.html:223
+#: templates/sale_templates/sale_template.html:164
+msgid "Total Qty"
+msgstr "कुल मात्रा"
+
+#: templates/purchase_templates/purchasing_template.html:227
+#: templates/sale_templates/sale_template.html:168
+msgid "Invoice Amount"
+msgstr "चालान राशि"
+
+#: templates/purchase_templates/purchasing_template.html:233
+msgid "Save Purchase"
+msgstr "खरीद सहेजें"
+
+#: templates/receipts_templates/receipt.html:33
+msgid "View last 20 receipts"
+msgstr "अंतिम 20 प्राप्तियाँ देखें"
+
+#: templates/receipts_templates/receipt.html:37
+msgid "Filter receipts by date range"
+msgstr "प्राप्तियाँ फ़िल्टर करें"
+
+#: templates/receipts_templates/receipt.html:41
+msgid "Start a new receipt entry (Ctrl+N)"
+msgstr "नई प्राप्ति (Ctrl+N)"
+
+#: templates/receipts_templates/receipt.html:75
+msgid "Receipt Date"
+msgstr "प्राप्ति दिनांक"
+
+#: templates/receipts_templates/receipt.html:112
+msgid "Receipt Method"
+msgstr "प्राप्ति विधि"
+
+#: templates/receipts_templates/receipt.html:125
+msgid "Add a note or reference for this receipt…"
+msgstr "इस प्राप्ति के लिए टिप्पणी या संदर्भ जोड़ें…"
+
+#: templates/receipts_templates/receipt.html:138
+msgid "Save Receipt"
+msgstr "प्राप्ति सहेजें"
+
+#: templates/report_email_templates/report_email.html:16
+msgid ""
+"Local review: all report mail is captured in the local inbox. No external "
+"SMTP delivery."
+msgstr "स्थानीय समीक्षा: सभी रिपोर्ट स्थानीय इनबॉक्स में; बाहरी SMTP नहीं"
+
+#: templates/report_email_templates/report_email.html:23
+msgid "· Sale-wise Profit in"
+msgstr "बिक्रीवार लाभ में"
+
+#: templates/report_email_templates/report_email.html:35
+msgid "Checking the delivery schedule…"
+msgstr "भेजने का समय जाँचा जा रहा है…"
+
+#: templates/report_email_templates/report_email.html:37
+msgid "Let the schedule send it again"
+msgstr "समय-सारणी से फिर भेजें"
+
+#: templates/report_email_templates/report_email.html:41
+msgid "Next delivery in"
+msgstr "अगला भेजना"
+
+#: templates/report_email_templates/report_email.html:48
+msgid "Report Email sections"
+msgstr "रिपोर्ट ईमेल अनुभाग"
+
+#: templates/report_email_templates/report_email.html:51
+msgid "Sending mailbox"
+msgstr "भेजने वाला मेलबॉक्स"
+
+#: templates/report_email_templates/report_email.html:55
+msgid "Recipients"
+msgstr "प्राप्तकर्ता"
+
+#: templates/report_email_templates/report_email.html:60
+msgid "Delivery log"
+msgstr "भेजने का इतिहास"
+
+#: templates/report_email_templates/report_email.html:69
+msgid "The mailbox reports are sent from"
+msgstr "कंपनी का मेलबॉक्स जिससे रिपोर्ट भेजी जाती है"
+
+#: templates/report_email_templates/report_email.html:73
+msgid "Daily delivery on"
+msgstr "दैनिक भेजना चालू"
+
+#: templates/report_email_templates/report_email.html:79
+msgid "Sending address"
+msgstr "भेजने का पता"
+
+#: templates/report_email_templates/report_email.html:80
+msgid "reports@yourcompany.com"
+msgstr "reports@yourcompany.com"
+
+#: templates/report_email_templates/report_email.html:81
+msgid "The company mailbox the report is sent"
+msgstr "कंपनी का मेलबॉक्स जिससे रिपोर्ट भेजी जाती है"
+
+#: templates/report_email_templates/report_email.html:81
+msgid "from"
+msgstr "से"
+
+#: templates/report_email_templates/report_email.html:81
+msgid ". One only."
+msgstr "केवल एक"
+
+#: templates/report_email_templates/report_email.html:85
+msgid "Display name"
+msgstr "प्रदर्शन नाम"
+
+#: templates/report_email_templates/report_email.html:86
+msgid "Financee Reports"
+msgstr "Financee रिपोर्ट"
+
+#: templates/report_email_templates/report_email.html:87
+msgid "What recipients see in the From line."
+msgstr "प्राप्तकर्ता को भेजने वाले की पंक्ति में दिखेगा"
+
+#: templates/report_email_templates/report_email.html:91
+msgid "App password"
+msgstr "ऐप पासवर्ड"
+
+#: templates/report_email_templates/report_email.html:93
+msgid "Enter the 16-character app password"
+msgstr "16 अक्षरों का ऐप पासवर्ड दर्ज करें"
+
+#: templates/report_email_templates/report_email.html:95
+msgid "Show the app password"
+msgstr "ऐप पासवर्ड दिखाएँ"
+
+#: templates/report_email_templates/report_email.html:99
+msgid "For Gmail this is an"
+msgstr "Gmail के लिए यह है"
+
+#: templates/report_email_templates/report_email.html:99
+msgid "app password"
+msgstr "ऐप पासवर्ड"
+
+#: templates/report_email_templates/report_email.html:99
+msgid ", not the account password."
+msgstr "खाते का पासवर्ड नहीं"
+
+#: templates/report_email_templates/report_email.html:104
+msgid "Send at"
+msgstr "भेजने का समय"
+
+#: templates/report_email_templates/report_email.html:106
+msgid "Every day, in the time zone beside it."
+msgstr "हर दिन, दिए गए समय क्षेत्र के अनुसार"
+
+#: templates/report_email_templates/report_email.html:110
+msgid "Business time zone"
+msgstr "व्यावसायिक समय क्षेत्र"
+
+#: templates/report_email_templates/report_email.html:111
+msgid "Asia/Karachi"
+msgstr "Asia/Karachi"
+
+#: templates/report_email_templates/report_email.html:113
+msgid "Decides which day counts as “yesterday”."
+msgstr "यह तय करता है कि कौन सा दिन कल माना जाएगा"
+
+#: templates/report_email_templates/report_email.html:115
+msgid "Clear stored app password when saving"
+msgstr "सहेजते समय पुराना ऐप पासवर्ड मिटाएँ"
+
+#: templates/report_email_templates/report_email.html:122
+msgid "Mail server"
+msgstr "मेल सर्वर"
+
+#: templates/report_email_templates/report_email.html:123
+msgid "smtp.gmail.com : 587 · TLS"
+msgstr "smtp.gmail.com : 587 · TLS"
+
+#: templates/report_email_templates/report_email.html:128
+msgid "SMTP server"
+msgstr "SMTP सर्वर"
+
+#: templates/report_email_templates/report_email.html:129
+msgid "smtp.gmail.com"
+msgstr "smtp.gmail.com"
+
+#: templates/report_email_templates/report_email.html:133
+msgid "Port"
+msgstr "पोर्ट"
+
+#: templates/report_email_templates/report_email.html:140
+msgid "Use TLS"
+msgstr "TLS उपयोग करें"
+
+#: templates/report_email_templates/report_email.html:142
+msgid "TLS on port 587; uncheck only for implicit TLS on port 465."
+msgstr "पोर्ट 587 पर TLS; केवल पोर्ट 465 के अंतर्निहित TLS हेतु अनचेक करें"
+
+#: templates/report_email_templates/report_email.html:151
+msgid "Send test email"
+msgstr "परीक्षण ईमेल भेजें"
+
+#: templates/report_email_templates/report_email.html:154
+msgid "Save mailbox"
+msgstr "मेलबॉक्स सहेजें"
+
+#: templates/report_email_templates/report_email.html:162
+msgid "Send a report by hand"
+msgstr "रिपोर्ट हाथ से भेजें"
+
+#: templates/report_email_templates/report_email.html:166
+msgid "Business day"
+msgstr "कार्यदिवस"
+
+#: templates/report_email_templates/report_email.html:168
+msgid "Leave empty for yesterday."
+msgstr "बीते दिन के लिए खाली छोड़ें"
+
+#: templates/report_email_templates/report_email.html:171
+msgid "Send now"
+msgstr "अभी भेजें"
+
+#: templates/report_email_templates/report_email.html:175
+msgid ""
+"A manual send is logged separately, so re-sending a day by hand never stops "
+"that day's scheduled delivery from going out."
+msgstr "हाथ से भेजना अलग दर्ज होता है; इससे उसी दिन का निर्धारित भेजना नहीं रुकता"
+
+#: templates/report_email_templates/report_email.html:184
+msgid "Who receives the report"
+msgstr "रिपोर्ट पाने वाले"
+
+#: templates/report_email_templates/report_email.html:189
+msgid "Email address"
+msgstr "ईमेल पता"
+
+#: templates/report_email_templates/report_email.html:190
+msgid "owner@yourcompany.com"
+msgstr "owner@yourcompany.com"
+
+#: templates/report_email_templates/report_email.html:193
+msgid "Label"
+msgstr "लेबल"
+
+#: templates/report_email_templates/report_email.html:193
+msgid "optional"
+msgstr "वैकल्पिक"
+
+#: templates/report_email_templates/report_email.html:194
+msgid "Owner"
+msgstr "मालिक"
+
+#: templates/report_email_templates/report_email.html:197
+msgid "Add recipient"
+msgstr "प्राप्तकर्ता जोड़ें"
+
+#: templates/report_email_templates/report_email.html:204
+msgid ""
+"No recipients yet. Add at least one and the daily report has somewhere to go."
+msgstr "कोई प्राप्तकर्ता नहीं; दैनिक रिपोर्ट के लिए कम से कम एक जोड़ें"
+
+#: templates/report_email_templates/report_email.html:214
+msgid "Every delivery attempt"
+msgstr "भेजने का हर प्रयास"
+
+#: templates/report_email_templates/report_email.html:219
+msgid ""
+"Unknown means SMTP may have accepted the message. Check the inbox before re-"
+"arming. Superseded rows remain as history."
+msgstr "अज्ञात का मतलब SMTP ने संदेश स्वीकार किया हो सकता है। दोबारा तैयार करने से पहले इनबॉक्स जाँचें। बदले रिकॉर्ड इतिहास में रहते हैं"
+
+#: templates/report_email_templates/report_email.html:224
+msgid "Loading the delivery log…"
+msgstr "भेजने का इतिहास लोड हो रहा है…"
+
+#: templates/report_email_templates/report_email.html:228
+msgid "Newer"
+msgstr "नया"
+
+#: templates/report_email_templates/report_email.html:228
+msgid "Older"
+msgstr "पुराना"
+
+#: templates/sale_return_templates/sale_return_template.html:177
+msgid "Credit Sale Return"
+msgstr "उधार बिक्री वापसी"
+
+#: templates/sale_return_templates/sale_return_template.html:180
+msgid "Cash Sale Return"
+msgstr "नकद बिक्री वापसी"
+
+#: templates/sale_return_templates/sale_return_template.html:189
+#: templates/sale_templates/sale_template.html:81
+msgid "Customer / Party"
+msgstr "ग्राहक / व्यावसायिक पक्ष"
+
+#: templates/sale_return_templates/sale_return_template.html:248
+msgid ""
+"Enter a serial number — item name and price will fill automatically from the "
+"original sale."
+msgstr "सीरियल दर्ज करें; नाम और मूल्य मूल बिक्री से स्वतः भरेंगे"
+
+#: templates/sale_templates/sale_template.html:4
+#: templates/sale_templates/sale_template.html:42
+msgid "Sale Invoice"
+msgstr "बिक्री चालान"
+
+#: templates/sale_templates/sale_template.html:19
+msgid "Sale History"
+msgstr "बिक्री इतिहास"
+
+#: templates/sale_templates/sale_template.html:27
+msgid "Download current invoice as PDF"
+msgstr "वर्तमान चालान का PDF डाउनलोड करें"
+
+#: templates/sale_templates/sale_template.html:66
+msgid "Sale Type"
+msgstr "बिक्री का प्रकार"
+
+#: templates/sale_templates/sale_template.html:69
+msgid "Credit Sale"
+msgstr "उधार बिक्री"
+
+#: templates/sale_templates/sale_template.html:72
+msgid "Cash Sale"
+msgstr "नकद बिक्री"
+
+#: templates/sale_templates/sale_template.html:88
+msgid "Search party name…"
+msgstr "पक्ष का नाम खोजें"
+
+#: templates/sale_templates/sale_template.html:146
+msgid ""
+"Enter a serial number — item name fills automatically. Paste multiple "
+"serials at once from Excel."
+msgstr "सीरियल दर्ज करें; वस्तु का नाम स्वतः भरेगा। Excel से कई सीरियल चिपकाएँ"
+
+#: templates/sale_templates/sale_template.html:174
+msgid "Save Sale"
+msgstr "बिक्री सहेजें"
+
+#: templates/sales_reports_templates/sales_reports_template.html:20
+msgid "Summary, profitability, trends"
+msgstr "सारांश, लाभप्रदता, रुझान"
+
+#: templates/sales_reports_templates/sales_reports_template.html:20
+msgid "registers"
+msgstr "रजिस्टर"
+
+#: templates/sales_reports_templates/sales_reports_template.html:44
+msgid "Sales Trend Dashboard"
+msgstr "बिक्री रुझान"
+
+#: templates/sales_reports_templates/sales_reports_template.html:55
+msgid "Select a report"
+msgstr "रिपोर्ट चुनें"
+
+#: templates/sales_reports_templates/sales_reports_template.html:70
+msgid "Group by"
+msgstr "समूह बनाएँ"
+
+#: templates/sales_reports_templates/sales_reports_template.html:72
+msgid "Day"
+msgstr "दिन"
+
+#: templates/sales_reports_templates/sales_reports_template.html:73
+msgid "Week"
+msgstr "सप्ताह"
+
+#: templates/sales_reports_templates/sales_reports_template.html:78
+msgid "This month"
+msgstr "इस महीने"
+
+#: templates/sales_reports_templates/sales_reports_template.html:79
+msgid "Last month"
+msgstr "पिछला महीना"
+
+#: templates/sales_reports_templates/sales_reports_template.html:80
+msgid "This year"
+msgstr "इस वर्ष"
+
+#: templates/sales_reports_templates/sales_reports_template.html:115
+msgid "Pick a report on the left, choose a date range, and hit Generate."
+msgstr "रिपोर्ट और दिनांक सीमा चुनकर बनाएँ दबाएँ"
+
+#: templates/set_opening_templates/set_opening_template.html:20
+msgid "Opening balances"
+msgstr "प्रारंभिक शेष"
+
+#: templates/set_opening_templates/set_opening_template.html:20
+msgid "starting positions"
+msgstr "प्रारंभिक स्थिति"
+
+#: templates/set_opening_templates/set_opening_template.html:28
+msgid "Opening"
+msgstr "प्रारंभिक"
+
+#: templates/set_opening_templates/set_opening_template.html:44
+msgid "Current opening cash in hand:"
+msgstr "वर्तमान प्रारंभिक नकद शेष"
+
+#: templates/set_opening_templates/set_opening_template.html:50
+msgid "Opening Cash in Hand"
+msgstr "हाथ में प्रारंभिक नकद"
+
+#: templates/set_opening_templates/set_opening_template.html:54
+msgid "Save"
+msgstr "सहेजें"
+
+#: templates/set_opening_templates/set_opening_template.html:60
+msgid ""
+"This records the company's starting cash position. It posts a balanced "
+"opening entry and updates the cash balance everywhere. Re-saving updates the "
+"same entry (it does not add up)."
+msgstr "कंपनी का प्रारंभिक नकद संतुलित प्रविष्टि से दर्ज होगा और हर जगह शेष बदलेगा। फिर सहेजना उसी प्रविष्टि को बदलेगा, राशि जोड़ेगा नहीं"
+
+#: templates/settings_templates/settings.html:10
+msgid "YOUR WORKSPACE"
+msgstr "आपका कार्यक्षेत्र"
+
+#: templates/settings_templates/settings.html:12
+msgid "Make Financee feel right for you."
+msgstr "Financee को अपनी पसंद के अनुसार बनाएँ।"
+
+#: templates/settings_templates/settings.html:17
+msgid "Appearance"
+msgstr "दिखावट"
+
+#: templates/settings_templates/settings.html:17
+msgid "Choose a comfortable theme for your workspace."
+msgstr "अपने कार्यक्षेत्र के लिए आरामदायक थीम चुनें।"
+
+#: templates/settings_templates/settings.html:20
+msgid "Color theme"
+msgstr "रंग थीम"
+
+#: templates/settings_templates/settings.html:24
+msgid "Dark"
+msgstr "डार्क"
+
+#: templates/settings_templates/settings.html:25
+msgid "A softer view in low light."
+msgstr "कम रोशनी में आँखों के लिए आरामदायक।"
+
+#: templates/settings_templates/settings.html:30
+msgid "Light"
+msgstr "लाइट"
+
+#: templates/settings_templates/settings.html:31
+msgid "A bright, clear workspace."
+msgstr "एक उज्ज्वल और स्पष्ट कार्यक्षेत्र।"
+
+#: templates/settings_templates/settings.html:39
+msgid "Language"
+msgstr "भाषा"
+
+#: templates/settings_templates/settings.html:39
+msgid "Choose the language used throughout Financee."
+msgstr "पूरे Financee में उपयोग की जाने वाली भाषा चुनें।"
+
+#: templates/settings_templates/settings.html:43
+msgid "Display language"
+msgstr "प्रदर्शन भाषा"
+
+#: templates/settings_templates/settings.html:52
+msgid "Save language"
+msgstr "भाषा सहेजें"
+
+#: templates/settings_templates/settings.html:54
+msgid ""
+"Language changes apply after saving. Your business data stays as entered."
+msgstr "भाषा परिवर्तन सहेजने के बाद लागू होगा। आपका व्यावसायिक डेटा जैसा दर्ज किया गया है वैसा ही रहेगा।"
+
+#: templates/settings_templates/settings.html:58
+msgid "Display preferences are saved in this browser."
+msgstr "प्रदर्शन प्राथमिकताएँ इस ब्राउज़र में सहेजी जाती हैं।"
+
+#: templates/tenancy_templates/subscription_suspended.html:9
+msgid "Account Suspended — Financee"
+msgstr "खाता निलंबित — Financee"
+
+#: templates/tenancy_templates/subscription_suspended.html:39
+msgid "Account Suspended"
+msgstr "खाता निलंबित"
+
+#: templates/tenancy_templates/subscription_suspended.html:45
+msgid ""
+"If the payment has already been made, please allow a short time for it to be "
+"confirmed, or contact your service provider directly."
+msgstr "भुगतान हो चुका है तो पुष्टि के लिए थोड़ा समय दें या सेवा प्रदाता से संपर्क करें"
+
+#: user_settings/database_messages.py:9
+#, python-format
+msgid "\"%(value0)s\" is already on the recipient list."
+msgstr "%(value0)s: प्राप्तकर्ता सूची में पहले से है"
+
+#: user_settings/database_messages.py:10
+#, python-format
+msgid "\"%(value0)s\" is not a valid email address."
+msgstr "%(value0)s: मान्य ईमेल पता नहीं है"
+
+#: user_settings/database_messages.py:11
+#, python-format
+msgid ""
+"A blank serial number was submitted for item \"%(value0)s\". Please remove "
+"empty serial entries."
+msgstr "वस्तु %(value0)s के लिए खाली सीरियल दिया गया है। खाली प्रविष्टियाँ हटाएँ"
+
+#: user_settings/database_messages.py:12
+msgid "A delivery is in progress. Refresh before re-arming."
+msgstr "भेजना जारी है। दोबारा तैयार करने से पहले ताज़ा करें"
+
+#: user_settings/database_messages.py:13
+#, python-format
+msgid ""
+"A final rate is required for item \"%(value0)s\" before it can be invoiced. "
+"The rate on a draft is only an expectation."
+msgstr "वस्तु %(value0)s के चालान के लिए अंतिम मूल्य आवश्यक है; मसौदे का मूल्य केवल अनुमान है"
+
+#: user_settings/database_messages.py:14
+msgid "A recipient email address is required."
+msgstr "प्राप्तकर्ता का ईमेल पता आवश्यक है"
+
+#: user_settings/database_messages.py:15
+msgid "A recipient must be identified before it can be changed."
+msgstr "बदलने से पहले प्राप्तकर्ता चुनें"
+
+#: user_settings/database_messages.py:16
+msgid "A sending email address is required."
+msgstr "भेजने वाला ईमेल पता आवश्यक है"
+
+#: user_settings/database_messages.py:17
+msgid "At least one item is required to create a draft invoice."
+msgstr "मसौदा चालान के लिए कम से कम एक वस्तु आवश्यक है"
+
+#: user_settings/database_messages.py:18
+msgid "At least one serial number is required to release from a draft invoice."
+msgstr "मसौदे से मुक्त करने के लिए कम से कम एक सीरियल आवश्यक है"
+
+#: user_settings/database_messages.py:20
+msgid "At most 50 recipients can be configured."
+msgstr "अधिकतम 50 प्राप्तकर्ता निर्धारित कर सकते हैं"
+
+#: user_settings/database_messages.py:21
+msgid "Both start_date and end_date must be provided"
+msgstr "start_date और end_date दोनों दें"
+
+#: user_settings/database_messages.py:22
+msgid "Both start_date and end_date must be provided in JSON"
+msgstr "start_date और end_date दोनों दें"
+
+#: user_settings/database_messages.py:23
+#, python-format
+msgid ""
+"Cannot delete purchase invoice %(value0)s because one or more of its serials "
+"have purchase-return history."
+msgstr "खरीद चालान %(value0)s नहीं हटा सकते; किसी सीरियल का खरीद वापसी इतिहास है"
+
+#: user_settings/database_messages.py:24
+#, python-format
+msgid ""
+"Cannot delete purchase invoice %(value0)s because one or more of its serials "
+"have sale history."
+msgstr "खरीद चालान %(value0)s नहीं हटा सकते; किसी सीरियल का बिक्री इतिहास है"
+
+#: user_settings/database_messages.py:25
+#, python-format
+msgid ""
+"Cannot delete this sale return: serial %(value0)s has since been re-sold. "
+"Reverse the later sale first."
+msgstr "वापसी नहीं हटा सकते; सीरियल %(value0)s फिर बिक चुका है। पहले बाद वाली बिक्री उलटें"
+
+#: user_settings/database_messages.py:26
+#, python-format
+msgid ""
+"Cannot modify sale invoice %(value0)s because one or more serials have sale "
+"return history."
+msgstr "बिक्री चालान %(value0)s नहीं बदल सकते; किसी सीरियल का बिक्री वापसी इतिहास है"
+
+#: user_settings/database_messages.py:27
+#, python-format
+msgid "Cannot reserve unit %(value0)s: it does not exist."
+msgstr "इकाई %(value0)s आरक्षित नहीं कर सकते; यह मौजूद नहीं है"
+
+#: user_settings/database_messages.py:28
+#, python-format
+msgid ""
+"Cannot update this sale return: serial %(value0)s has since been re-sold. "
+"Reverse the later sale first."
+msgstr "वापसी नहीं बदल सकते; सीरियल %(value0)s फिर बिक चुका है। पहले बाद वाली बिक्री उलटें"
+
+#: user_settings/database_messages.py:29
+msgid "Cash account not found"
+msgstr "नकद खाता नहीं मिला"
+
+#: user_settings/database_messages.py:30
+msgid "Cash account not found in Chart of Accounts"
+msgstr "खातों की सूची में नकद खाता नहीं मिला"
+
+#: user_settings/database_messages.py:31
+msgid "Cash account not found in ChartOfAccounts"
+msgstr "खातों की सूची में नकद खाता नहीं मिला"
+
+#: user_settings/database_messages.py:32
+#, python-format
+msgid "Confirmed draft return %(value0)s was not found."
+msgstr "पुष्ट मसौदे की वापसी %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:33
+#, python-format
+msgid "Contra ID %(value0)s not found"
+msgstr "आंतरिक अंतरण प्रविष्टि आईडी %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:34
+#, python-format
+msgid "Customer \"%(value0)s\" does not exist. Please check the party name."
+msgstr "ग्राहक %(value0)s मौजूद नहीं। पक्ष का नाम जाँचें"
+
+#: user_settings/database_messages.py:35
+#, python-format
+msgid "Customer \"%(value0)s\" not found in Parties table."
+msgstr "ग्राहक %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:36
+#, python-format
+msgid "Customer %(value0)s not found"
+msgstr "ग्राहक %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:38
+#, python-format
+msgid ""
+"Draft invoice %(value0)s has already had %(value1)s unit(s) invoiced and can "
+"no longer be edited. Release the remaining serials instead, or raise a new "
+"draft."
+msgstr "मसौदे %(value0)s से %(value1)s इकाइयों का चालान बन चुका है; संपादन संभव नहीं। बाकी सीरियल मुक्त करें या नया मसौदा बनाएँ"
+
+#: user_settings/database_messages.py:39
+#, python-format
+msgid ""
+"Draft invoice %(value0)s has already had %(value1)s unit(s) invoiced and "
+"cannot be deleted. Cancel it instead, which releases whatever is still "
+"reserved and keeps the record of what was sold."
+msgstr "मसौदे %(value0)s से %(value1)s इकाइयों का चालान बन चुका है; हटा नहीं सकते। रद्द करने से बाकी सीरियल मुक्त होंगे और बिक्री रिकॉर्ड रहेगा"
+
+#: user_settings/database_messages.py:40
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and can no longer be converted."
+msgstr "मसौदा चालान %(value0)s: स्थिति %(value1)s है; अब चालान में नहीं बदल सकते"
+
+#: user_settings/database_messages.py:41
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and can no longer be edited."
+msgstr "मसौदा चालान %(value0)s: स्थिति %(value1)s है; अब संपादन नहीं कर सकते"
+
+#: user_settings/database_messages.py:42
+#, python-format
+msgid "Draft invoice %(value0)s is %(value1)s and holds nothing to release."
+msgstr "मसौदा चालान %(value0)s: स्थिति %(value1)s है; मुक्त करने के लिए कोई सीरियल नहीं"
+
+#: user_settings/database_messages.py:43
+#, python-format
+msgid "Draft invoice %(value0)s is already %(value1)s."
+msgstr "मसौदा चालान %(value0)s: पहले से %(value1)s है"
+
+#: user_settings/database_messages.py:44
+#, python-format
+msgid "Draft invoice %(value0)s was not found."
+msgstr "मसौदा चालान %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:45
+#, python-format
+msgid ""
+"Equity account \"%(value0)s\" not found (must be an Equity-type account)"
+msgstr "पूँजी खाता %(value0)s नहीं मिला; प्रकार Equity होना चाहिए"
+
+#: user_settings/database_messages.py:46
+#, python-format
+msgid ""
+"Expected rate for item \"%(value0)s\" must be a valid non-negative number, "
+"or left blank until it is agreed."
+msgstr "वस्तु %(value0)s का अनुमानित मूल्य सही गैर-ऋणात्मक संख्या हो या तय होने तक खाली रहे"
+
+#: user_settings/database_messages.py:47
+msgid "From and To party cannot be the same"
+msgstr "भेजने और प्राप्त करने वाला पक्ष एक नहीं हो सकता"
+
+#: user_settings/database_messages.py:48
+#, python-format
+msgid "From party %(value0)s not found"
+msgstr "भेजने वाला पक्ष %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:49
+msgid "Invalid amount"
+msgstr "राशि अमान्य"
+
+#: user_settings/database_messages.py:50
+msgid "Invalid amount: must be > 0"
+msgstr "राशि अमान्य; शून्य से अधिक सही संख्या दर्ज करें"
+
+#: user_settings/database_messages.py:51
+msgid "Invalid delivery source."
+msgstr "भेजने का स्रोत अमान्य"
+
+#: user_settings/database_messages.py:52
+msgid "Invalid sender name or address length."
+msgstr "भेजने वाले के नाम या पते की लंबाई अमान्य"
+
+#: user_settings/database_messages.py:53
+#, python-format
+msgid "Item \"%(value0)s\" does not exist. Please create the item first."
+msgstr "वस्तु %(value0)s मौजूद नहीं; पहले वस्तु बनाएँ"
+
+#: user_settings/database_messages.py:54
+#, python-format
+msgid "Item \"%(value0)s\" not found in Items table"
+msgstr "वस्तु %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:55
+#, python-format
+msgid "Item \"%(value0)s\" not found in Items table for update_sale_invoice"
+msgstr "चालान संपादन के लिए वस्तु %(value0)s नहीं मिली"
+
+#: user_settings/database_messages.py:56
+msgid "Item name is missing for one of the draft rows."
+msgstr "एक पंक्ति में वस्तु का नाम नहीं है"
+
+#: user_settings/database_messages.py:57
+msgid "Item name is missing for one of the rows being converted."
+msgstr "एक पंक्ति में वस्तु का नाम नहीं है"
+
+#: user_settings/database_messages.py:58
+#, python-format
+msgid "No AP account found for party %(value0)s"
+msgstr "%(value0)s का AP खाता नहीं मिला"
+
+#: user_settings/database_messages.py:59
+#, python-format
+msgid "No AP account found for vendor %(value0)s"
+msgstr "%(value0)s का AP खाता नहीं मिला"
+
+#: user_settings/database_messages.py:60
+#, python-format
+msgid "No AR account found for customer %(value0)s"
+msgstr "%(value0)s का AR खाता नहीं मिला"
+
+#: user_settings/database_messages.py:61
+#, python-format
+msgid "No AR account found for party %(value0)s"
+msgstr "%(value0)s का AR खाता नहीं मिला"
+
+#: user_settings/database_messages.py:62
+msgid "Nothing to re-arm for this day."
+msgstr "इस दिन दोबारा तैयार करने को कुछ नहीं"
+
+#: user_settings/database_messages.py:63
+msgid "Opening cash cannot be negative"
+msgstr "प्रारंभिक नकद ऋणात्मक नहीं हो सकता"
+
+#: user_settings/database_messages.py:64
+msgid "Owner's Capital account not found in COA"
+msgstr "मालिक की पूँजी का खाता नहीं मिला"
+
+#: user_settings/database_messages.py:65
+msgid "Owner's Capital account not found in ChartOfAccounts"
+msgstr "मालिक की पूँजी का खाता नहीं मिला"
+
+#: user_settings/database_messages.py:66
+#, python-format
+msgid ""
+"Party \"%(value0)s\" is not a customer (its party type is %(value1)s), so it "
+"cannot hold a draft invoice. A draft is invoiced as a credit sale to a "
+"customer. Set this party's type to Customer or Both under Parties, or pick a "
+"different customer."
+msgstr "पक्ष %(value0)s ग्राहक नहीं; प्रकार %(value1)s है, इसलिए मसौदा नहीं बन सकता। मसौदा ग्राहक की उधार बिक्री बनता है। प्रकार Customer या Both करें या दूसरा ग्राहक चुनें"
+
+#: user_settings/database_messages.py:67
+#, python-format
+msgid "Party \"%(value0)s\" not found"
+msgstr "व्यावसायिक पक्ष %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:68
+#, python-format
+msgid "Payment ID %(value0)s not found"
+msgstr "भुगतान आईडी %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:69
+#, python-format
+msgid "Period %(value0)s-%(value1)s is already closed"
+msgstr "अवधि %(value0)s-%(value1)s पहले से बंद"
+
+#: user_settings/database_messages.py:70
+#| msgid "Please select a supported language."
+msgid "Please select a customer for this draft invoice."
+msgstr "इस मसौदे के लिए ग्राहक चुनें"
+
+#: user_settings/database_messages.py:71
+#, python-format
+msgid "Purchase Return %(value0)s not found"
+msgstr "खरीद वापसी %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:72
+#, python-format
+msgid ""
+"Quantity (%(value0)s) does not match the number of serial numbers "
+"(%(value1)s) for item \"%(value2)s\". Please provide exactly one serial "
+"number per unit."
+msgstr "वस्तु %(value2)s की मात्रा %(value0)s और सीरियल संख्या %(value1)s अलग हैं; हर इकाई के लिए एक सीरियल दें"
+
+#: user_settings/database_messages.py:73
+#, python-format
+msgid ""
+"Quantity (%(value0)s) does not match the number of serials (%(value1)s) for "
+"item \"%(value2)s\"."
+msgstr "वस्तु %(value2)s की मात्रा %(value0)s सीरियलों की संख्या %(value1)s से मेल नहीं खाती"
+
+#: user_settings/database_messages.py:74
+#, python-format
+msgid ""
+"Quantity for item \"%(value0)s\" must be a whole number greater than zero."
+msgstr "वस्तु %(value0)s की मात्रा शून्य से बड़ी पूर्ण संख्या हो"
+
+#: user_settings/database_messages.py:75
+#, python-format
+msgid ""
+"Quantity for item \"%(value0)s\" must equal the number of serial numbers "
+"being invoiced (%(value1)s)."
+msgstr "वस्तु %(value0)s की मात्रा चालान के सीरियल %(value1)s के बराबर हो"
+
+#: user_settings/database_messages.py:76
+#, python-format
+msgid "Receipt ID %(value0)s not found"
+msgstr "प्राप्ति आईडी %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:77
+msgid "Retained Earnings account not found in ChartOfAccounts"
+msgstr "प्रतिधारित आय खाता नहीं मिला"
+
+#: user_settings/database_messages.py:78
+#, python-format
+msgid ""
+"Return date %(value0)s is before serial \"%(value1)s\" was sold on "
+"%(value2)s."
+msgstr "वापसी दिनांक %(value0)s, सीरियल %(value1)s की बिक्री %(value2)s से पहले है"
+
+#: user_settings/database_messages.py:79
+msgid "Return date cannot be in the future."
+msgstr "वापसी का दिनांक भविष्य का नहीं हो सकता"
+
+#: user_settings/database_messages.py:81
+#, python-format
+msgid "SMTP port \"%(value0)s\" is not a whole number."
+msgstr "SMTP पोर्ट %(value0)s पूर्ण संख्या नहीं"
+
+#: user_settings/database_messages.py:82
+#, python-format
+msgid "SMTP port must be between 1 and 65535; %(value0)s was given."
+msgstr "SMTP पोर्ट 1 से 65535 हो; %(value0)s दिया गया"
+
+#: user_settings/database_messages.py:83
+#, python-format
+msgid "SMTP server \"%(value0)s\" is not a valid host name."
+msgstr "SMTP सर्वर %(value0)s का होस्ट नाम अमान्य"
+
+#: user_settings/database_messages.py:85
+#, python-format
+msgid "Sale price for item \"%(value0)s\" must be a number greater than zero."
+msgstr "वस्तु %(value0)s का बिक्री मूल्य शून्य से अधिक हो"
+
+#: user_settings/database_messages.py:86
+#, python-format
+msgid ""
+"Sale return %(value0)s belongs to Confirmed Draft Return #%(value1)s. Delete "
+"it from the Confirmed Draft Return screen."
+msgstr "वापसी %(value0)s पुष्ट मसौदा वापसी #%(value1)s की है; उसकी स्क्रीन से हटाएँ"
+
+#: user_settings/database_messages.py:87
+#, python-format
+msgid "Sale return %(value0)s not found"
+msgstr "बिक्री वापसी %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:89
+#, python-format
+msgid "Sending address \"%(value0)s\" is not a valid email address."
+msgstr "भेजने का पता %(value0)s: मान्य ईमेल पता नहीं है"
+
+#: user_settings/database_messages.py:90
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" appears more than once in this conversion. Each serial "
+"can only be invoiced once."
+msgstr "सीरियल %(value0)s: बदलाव में दोहराया गया; हर सीरियल का चालान एक बार ही हो सकता है"
+
+#: user_settings/database_messages.py:91
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" appears more than once in this draft. Each serial "
+"number can only be reserved once."
+msgstr "सीरियल %(value0)s: मसौदे में दोहराया गया; हर सीरियल एक बार ही आरक्षित होगा"
+
+#: user_settings/database_messages.py:92
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" belongs to draft invoice #%(value1)s, not #%(value2)s."
+msgstr "सीरियल %(value0)s: मसौदे #%(value1)s का है, #%(value2)s का नहीं"
+
+#: user_settings/database_messages.py:93
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" does not belong to item \"%(value1)s\". Please check "
+"the serial number."
+msgstr "सीरियल %(value0)s: वस्तु %(value1)s का नहीं; सीरियल जाँचें"
+
+#: user_settings/database_messages.py:94
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" does not exist in the system. Please check the serial "
+"number."
+msgstr "सीरियल %(value0)s: सिस्टम में नहीं है; सीरियल जाँचें"
+
+#: user_settings/database_messages.py:95
+#, python-format
+msgid "Serial \"%(value0)s\" has already been invoiced from this draft."
+msgstr "सीरियल %(value0)s: इस मसौदे से पहले ही चालान बन चुका है"
+
+#: user_settings/database_messages.py:96
+#, python-format
+msgid "Serial \"%(value0)s\" is already reserved on another draft invoice."
+msgstr "सीरियल %(value0)s: दूसरे मसौदे में पहले से आरक्षित है"
+
+#: user_settings/database_messages.py:97
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not available in stock, so it cannot be reserved on "
+"a draft invoice. It may already be sold or returned to the vendor."
+msgstr "सीरियल %(value0)s: स्टॉक में उपलब्ध नहीं, आरक्षित नहीं कर सकते; शायद बिक चुका या आपूर्तिकर्ता को लौट चुका"
+
+#: user_settings/database_messages.py:98
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not currently reserved on draft invoice %(value1)s."
+msgstr "सीरियल %(value0)s: अभी मसौदे #%(value1)s में आरक्षित नहीं"
+
+#: user_settings/database_messages.py:99
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is not on any draft invoice, so it cannot be "
+"converted. Sell it from the Sale screen instead."
+msgstr "सीरियल %(value0)s: किसी मसौदे में नहीं है, इसलिए बदल नहीं सकते। बिक्री स्क्रीन से बेचें"
+
+#: user_settings/database_messages.py:100
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved for customer \"%(value1)s\" on draft "
+"invoice #%(value2)s. Release it from that draft before changing the purchase "
+"it was bought on."
+msgstr "सीरियल %(value0)s: ग्राहक %(value1)s के लिए मसौदे #%(value2)s में आरक्षित है। मूल खरीद बदलने से पहले वहाँ से मुक्त करें"
+
+#: user_settings/database_messages.py:101
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved for customer \"%(value1)s\" on draft "
+"invoice #%(value2)s. Release it from that draft first, or convert that draft "
+"instead."
+msgstr "सीरियल %(value0)s: ग्राहक %(value1)s के लिए मसौदे #%(value2)s में आरक्षित है। पहले वहाँ से मुक्त करें या वही मसौदा बदलें"
+
+#: user_settings/database_messages.py:102
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on draft invoice #%(value1)s for "
+"\"%(value2)s\", not sold, so there is nothing to return. Open that draft and "
+"use Release Serials to put the unit back into free stock."
+msgstr "सीरियल %(value0)s: मसौदे #%(value1)s में %(value2)s के लिए आरक्षित है, बिका नहीं। मसौदा स्क्रीन पर सीरियल मुक्त करें"
+
+#: user_settings/database_messages.py:103
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" is reserved on this draft under item \"%(value1)s\", "
+"not \"%(value2)s\"."
+msgstr "सीरियल %(value0)s: इस मसौदे में वस्तु %(value1)s के अंतर्गत आरक्षित है, %(value2)s के नहीं"
+
+#: user_settings/database_messages.py:104
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was released from this draft and is no longer reserved "
+"for this customer."
+msgstr "सीरियल %(value0)s: इस मसौदे से मुक्त हो चुका और अब इस ग्राहक के लिए आरक्षित नहीं"
+
+#: user_settings/database_messages.py:105
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on draft-based invoice #%(value1)s. Use the "
+"Confirmed Draft Return screen to return it."
+msgstr "सीरियल %(value0)s: मसौदा चालान #%(value1)s से बिका। पुष्ट मसौदा वापसी स्क्रीन उपयोग करें"
+
+#: user_settings/database_messages.py:106
+#, python-format
+msgid ""
+"Serial \"%(value0)s\" was sold on ordinary sale invoice #%(value1)s, not "
+"from a draft. Use the Sale Return screen to return it."
+msgstr "सीरियल %(value0)s: सामान्य चालान #%(value1)s से बिका, मसौदे से नहीं। बिक्री वापसी स्क्रीन उपयोग करें"
+
+#: user_settings/database_messages.py:107
+#, python-format
+msgid ""
+"Serial %(value0)s does not belong to vendor %(value1)s (return %(value2)s)"
+msgstr "सीरियल %(value0)s आपूर्तिकर्ता %(value1)s का नहीं (वापसी %(value2)s)"
+
+#: user_settings/database_messages.py:108
+#, python-format
+msgid "Serial %(value0)s is not currently in stock"
+msgstr "सीरियल %(value0)s: अभी स्टॉक में नहीं है"
+
+#: user_settings/database_messages.py:109
+#, python-format
+msgid "Serial %(value0)s is not currently sold (nothing to return)"
+msgstr "सीरियल %(value0)s: अभी बिका हुआ नहीं; वापस करने को कुछ नहीं"
+
+#: user_settings/database_messages.py:110
+#, python-format
+msgid "Serial %(value0)s is not in stock or not found for this vendor"
+msgstr "सीरियल %(value0)s: इस आपूर्तिकर्ता के उपलब्ध स्टॉक में नहीं"
+
+#: user_settings/database_messages.py:111
+#, python-format
+msgid "Serial %(value0)s not found for this vendor"
+msgstr "सीरियल %(value0)s: इस आपूर्तिकर्ता के लिए नहीं मिला"
+
+#: user_settings/database_messages.py:112
+#, python-format
+msgid "Serial %(value0)s not found for this vendor or not currently in stock"
+msgstr "सीरियल %(value0)s: इस आपूर्तिकर्ता के उपलब्ध स्टॉक में नहीं"
+
+#: user_settings/database_messages.py:113
+#, python-format
+msgid "Serial %(value0)s not found in PurchaseUnits"
+msgstr "सीरियल %(value0)s: खरीद इकाइयों में नहीं मिला"
+
+#: user_settings/database_messages.py:114
+#, python-format
+msgid "Serial %(value0)s not found in SoldUnits"
+msgstr "सीरियल %(value0)s: बिकी इकाइयों में नहीं मिला"
+
+#: user_settings/database_messages.py:115
+#, python-format
+msgid ""
+"Serial %(value0)s not found in SoldUnits or is not currently in Sold status"
+msgstr "सीरियल %(value0)s: बिकी इकाइयों में नहीं मिला या अभी बिक्री स्थिति में नहीं है"
+
+#: user_settings/database_messages.py:116
+#, python-format
+msgid "Serial %(value0)s not found or already sold"
+msgstr "सीरियल %(value0)s: नहीं मिला या पहले बिक चुका है"
+
+#: user_settings/database_messages.py:117
+#, python-format
+msgid "Serial %(value0)s was not sold to %(value1)s"
+msgstr "सीरियल %(value0)s: %(value1)s को नहीं बेचा गया था"
+
+#: user_settings/database_messages.py:118
+#, python-format
+msgid "Serial %(value0)s was not sold to this customer"
+msgstr "सीरियल %(value0)s: इस ग्राहक को नहीं बेचा गया था"
+
+#: user_settings/database_messages.py:119
+#, python-format
+msgid "Serial %(value0)s was purchased from a different vendor"
+msgstr "सीरियल %(value0)s: दूसरे आपूर्तिकर्ता से खरीदा गया था"
+
+#: user_settings/database_messages.py:120
+#, python-format
+msgid "Serial numbers are missing for item \"%(value0)s\"."
+msgstr "वस्तु %(value0)s के सीरियल नहीं दिए"
+
+#: user_settings/database_messages.py:121
+msgid "That recipient no longer exists. Refresh the page and try again."
+msgstr "प्राप्तकर्ता अब नहीं है; पृष्ठ ताज़ा कर फिर प्रयास करें"
+
+#: user_settings/database_messages.py:122
+msgid "The selected customer does not exist. Please choose a valid customer."
+msgstr "चुना ग्राहक मौजूद नहीं; सही ग्राहक चुनें"
+
+#: user_settings/database_messages.py:123
+#, python-format
+msgid "The send hour must be between 0 and 23; %(value0)s was given."
+msgstr "भेजने का घंटा 0 से 23 हो; %(value0)s दिया गया"
+
+#: user_settings/database_messages.py:124
+#, python-format
+msgid "The send minute must be between 0 and 59; %(value0)s was given."
+msgstr "भेजने का मिनट 0 से 59 हो; %(value0)s दिया गया"
+
+#: user_settings/database_messages.py:125
+msgid "The send time must be given as an hour and a minute."
+msgstr "भेजने का समय घंटे और मिनट में दें"
+
+#: user_settings/database_messages.py:126
+msgid ""
+"This party is a reserved cash account and cannot hold a draft invoice. A "
+"draft always reserves goods for a named customer."
+msgstr "यह आरक्षित नकद खाता है; मसौदा नहीं रख सकता। मसौदा नामित ग्राहक के लिए माल आरक्षित करता है"
+
+#: user_settings/database_messages.py:127
+#, python-format
+msgid ""
+"Time zone \"%(value0)s\" is not recognised. Use a name like Asia/Karachi."
+msgstr "समय क्षेत्र %(value0)s अज्ञात; Asia/Karachi जैसा नाम दें"
+
+#: user_settings/database_messages.py:128
+#, python-format
+msgid "To party %(value0)s not found"
+msgstr "प्राप्तकर्ता पक्ष %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:130
+#, python-format
+msgid "Vendor \"%(value0)s\" not found"
+msgstr "आपूर्तिकर्ता %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:131
+#, python-format
+msgid "Vendor \"%(value0)s\" not found in Parties table."
+msgstr "आपूर्तिकर्ता %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:132
+#, python-format
+msgid "Vendor \"%(value0)s\" not found."
+msgstr "आपूर्तिकर्ता %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:133
+#, python-format
+msgid "Vendor %(value0)s not found"
+msgstr "आपूर्तिकर्ता %(value0)s नहीं मिला"
+
+#: user_settings/database_messages.py:134
+#, python-format
+msgid "activity_events is append-only: %(value0)s refused"
+msgstr "activity_events में केवल जोड़ सकते हैं; %(value0)s अस्वीकार"
+
+#: user_settings/database_messages.py:135
+msgid "amount must be greater than 0"
+msgstr "राशि शून्य से अधिक होनी चाहिए"
+
+#: user_settings/database_messages.py:136
+msgid "direction must be withdrawal or injection"
+msgstr "direction का मान withdrawal या injection हो"
+
+#: user_settings/database_messages.py:137
+#, python-format
+msgid "get_cash_party_id: kind must be sale|purchase, got %(value0)s"
+msgstr "get_cash_party_id: प्रकार sale या purchase हो; %(value0)s मिला"
+
+#: user_settings/database_messages.py:138
+msgid "month must be between 1 and 12"
+msgstr "महीना 1 से 12 हो"
+
+#: user_settings/views.py:20
+msgid "Please select a supported language."
+msgstr "कृपया उपलब्ध भाषाओं में से एक चुनें।"

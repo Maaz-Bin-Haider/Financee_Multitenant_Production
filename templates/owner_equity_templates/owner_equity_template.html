@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Owner Equity{% endblock title %}
+{% block title %}{% translate "Owner Equity" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/owner_equity.css' %}">
@@ -16,8 +16,8 @@
     <i class="fa-solid fa-user-tie"></i>
   </div>
   <div>
-    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">Owner Equity</h2>
-    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">Owner withdrawals &amp; capital injections</p>
+    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">{% translate "Owner Equity" %}</h2>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% translate "Owner withdrawals" %} &amp; {% translate "capital injections" %}</p>
   </div>
 </div>
 
@@ -29,15 +29,15 @@
     <!-- Summary stat cards -->
     <div class="oe-stats">
       <div class="oe-stat">
-        <span class="oe-stat-label">Capital Injected</span>
+        <span class="oe-stat-label">{% translate "Capital Injected" %}</span>
         <span class="oe-stat-value oe-stat-in" id="oe-total-inj">—</span>
       </div>
       <div class="oe-stat">
-        <span class="oe-stat-label">Withdrawn</span>
+        <span class="oe-stat-label">{% translate "Withdrawn" %}</span>
         <span class="oe-stat-value oe-stat-out" id="oe-total-wd">—</span>
       </div>
       <div class="oe-stat oe-stat-net">
-        <span class="oe-stat-label">Net Contributed</span>
+        <span class="oe-stat-label">{% translate "Net Contributed" %}</span>
         <span class="oe-stat-value" id="oe-net">—</span>
       </div>
     </div>
@@ -45,42 +45,39 @@
     <div class="form-section">
       <div class="oe-form">
         <div class="filter-field">
-          <label for="oe-direction">Type</label>
+          <label for="oe-direction">{% translate "Type" %}</label>
           <select id="oe-direction">
-            <option value="withdrawal">Withdrawal (owner takes money out)</option>
-            <option value="injection">Capital injection (owner puts money in)</option>
+            <option value="withdrawal">{% translate "Withdrawal (owner takes money out)" %}</option>
+            <option value="injection">{% translate "Capital injection (owner puts money in)" %}</option>
           </select>
         </div>
         <div class="filter-field">
-          <label for="oe-account">Capital account</label>
+          <label for="oe-account">{% translate "Capital account" %}</label>
           <select id="oe-account"></select>
         </div>
         <div class="filter-field">
-          <label for="oe-amount">Amount</label>
+          <label for="oe-amount">{% translate "Amount" %}</label>
           <input type="number" id="oe-amount" step="0.01" min="0" placeholder="0.00">
         </div>
         <div class="filter-field">
-          <label for="oe-date">Date</label>
+          <label for="oe-date">{% translate "Date" %}</label>
           <input type="date" id="oe-date">
         </div>
         <div class="filter-field oe-grow">
-          <label for="oe-desc">Note (optional)</label>
-          <input type="text" id="oe-desc" placeholder="e.g. monthly drawing">
+          <label for="oe-desc">{% translate "Note (optional)" %}</label>
+          <input type="text" id="oe-desc" placeholder="{% translate "e.g. monthly drawing" %}">
         </div>
         <button type="button" class="generate-btn" id="oe-save-btn">
-          <i class="fa-solid fa-floppy-disk"></i> Record
+          <i class="fa-solid fa-floppy-disk"></i> {% translate "Record" %}
         </button>
       </div>
 
       <p class="oe-hint">
-        A withdrawal posts <strong>Debit Owner's Capital / Credit Cash</strong>; a capital
-        injection posts <strong>Debit Cash / Credit Owner's Capital</strong>. No cash is
-        invented and no party is involved, so the Company Position's Net Position moves by
-        exactly this amount.
+        {% translate "A withdrawal posts" %} <strong>{% translate "Debit Owner's Capital / Credit Cash" %}</strong>{% translate "; a capital injection posts" %} <strong>{% translate "Debit Cash / Credit Owner's Capital" %}</strong>{% translate ". No cash is invented and no party is involved, so the Company Position's Net Position moves by exactly this amount." %}
       </p>
 
       <div class="oe-list-header">
-        <h3 class="oe-list-title">Recent owner-equity entries</h3>
+        <h3 class="oe-list-title">{% translate "Recent owner-equity entries" %}</h3>
         <div class="table-actions">
           {% if features.pdf_export.subs.reports %}
           <button type="button" id="oe-download-pdf" class="btn-download">
@@ -97,10 +94,10 @@
       <div class="oe-table-wrap">
         <table class="oe-table">
           <thead>
-            <tr><th>Date</th><th>Type</th><th>Account</th><th>Amount</th><th>Note</th><th></th></tr>
+            <tr><th>{% translate "Date" %}</th><th>{% translate "Type" %}</th><th>{% translate "Account" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Note" %}</th><th></th></tr>
           </thead>
           <tbody id="oe-tbody">
-            <tr><td colspan="6" class="oe-empty">No entries yet</td></tr>
+            <tr><td colspan="6" class="oe-empty">{% translate "No entries yet" %}</td></tr>
           </tbody>
         </table>
       </div>

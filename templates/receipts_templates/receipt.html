@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Receipts{% endblock title %}
+{% block title %}{% translate "Receipts" %}{% endblock title %}
 
 {% block SeperateCssFile %}
   <link rel="stylesheet" href="{% static 'css/payment.css' %}">
@@ -20,8 +20,8 @@
         <i class="fa-solid fa-receipt"></i>
       </div>
       <div>
-        <h2>Receipts</h2>
-        <div id="entryByBadge" style="display:none;" title="Last modified by">
+        <h2>{% translate "Receipts" %}</h2>
+        <div id="entryByBadge" style="display:none;" title="{% translate "Last modified by" %}">
           <i class="fa-solid fa-user-pen"></i>
           <span id="entryByName">—</span>
         </div>
@@ -30,18 +30,18 @@
 
     <!-- Quick Actions -->
     <div class="action-bar">
-      <button class="action-btn" id="btnOldReceipts" title="View last 20 receipts">
+      <button class="action-btn" id="btnOldReceipts" title="{% translate "View last 20 receipts" %}">
         <i class="fa-solid fa-clock-rotate-left"></i>
-        History
+        {% translate "History" %}
       </button>
-      <button class="action-btn" id="btnCustomerReceipts" title="Filter receipts by date range">
+      <button class="action-btn" id="btnCustomerReceipts" title="{% translate "Filter receipts by date range" %}">
         <i class="fa-solid fa-calendar-days"></i>
-        Date-Wise
+        {% translate "Date-Wise" %}
       </button>
-      <button class="btn-new-entry" id="btnNewEntry" title="Start a new receipt entry (Ctrl+N)" type="button"
+      <button class="btn-new-entry" id="btnNewEntry" title="{% translate "Start a new receipt entry (Ctrl+N)" %}" type="button"
               style="background: var(--brand-success-light); color: var(--brand-success); border-color: rgba(5,150,105,0.25);">
         <i class="fa-solid fa-plus"></i>
-        New
+        {% translate "New" %}
       </button>
     </div>
   </div>
@@ -54,12 +54,12 @@
     <div class="form-status-bar" id="formStatusBar">
       <div class="status-mode mode-new" id="statusMode">
         <span class="status-dot"></span>
-        <span id="statusText">New Entry</span>
+        <span id="statusText">{% translate "New Entry" %}</span>
       </div>
       <span class="shortcut-hint">
-        <kbd>↑</kbd><kbd>↓</kbd> navigate fields &nbsp;·&nbsp;
-        <kbd>Enter</kbd> next field &nbsp;·&nbsp;
-        <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> browse records
+        <kbd>↑</kbd><kbd>↓</kbd> {% translate "navigate fields" %} &nbsp;·&nbsp;
+        <kbd>{% translate "Enter" %}</kbd> {% translate "next field" %} &nbsp;·&nbsp;
+        <kbd>{% translate "Alt" %}</kbd>+<kbd>←</kbd><kbd>→</kbd> {% translate "browse records" %}
       </span>
     </div>
 
@@ -72,7 +72,7 @@
           <div class="form-group">
             <label for="receipt_date">
               <i class="fa-regular fa-calendar" style="margin-right:4px;"></i>
-              Receipt Date
+              {% translate "Receipt Date" %}
             </label>
             <input type="date" id="receipt_date" name="receipt_date"
                    value="{{ receipt_date }}" required>
@@ -81,10 +81,10 @@
           <div class="form-group autocomplete-container">
             <label for="search_name">
               <i class="fa-solid fa-building" style="margin-right:4px;"></i>
-              Party Name
+              {% translate "Party Name" %}
             </label>
             <input type="text" id="search_name" name="search_name"
-                   placeholder="Type to search party…"
+                   placeholder="{% translate "Type to search party…" %}"
                    autocomplete="off"
                    data-autocomplete-url="{% url 'parties:autocomplete_party' %}"
                    value="{{ party_name }}">
@@ -98,7 +98,7 @@
           <div class="form-group">
             <label for="amount">
               <i class="fa-solid fa-coins" style="margin-right:4px;"></i>
-              Amount
+              {% translate "Amount" %}
             </label>
             <input type="number" id="amount" name="amount"
                    step="0.0001" min="0"
@@ -109,7 +109,7 @@
           <div class="form-group">
             <label for="method">
               <i class="fa-solid fa-wallet" style="margin-right:4px;"></i>
-              Receipt Method
+              {% translate "Receipt Method" %}
             </label>
             <input type="text" id="method" name="method" value="Cash" readonly>
           </div>
@@ -119,10 +119,10 @@
         <div class="form-group">
           <label for="description">
             <i class="fa-regular fa-note-sticky" style="margin-right:4px;"></i>
-            Description <span style="font-weight:400;color:var(--text-tertiary);">(optional)</span>
+            {% translate "Description" %} <span style="font-weight:400;color:var(--text-tertiary);">{% translate "(optional)" %}</span>
           </label>
           <textarea id="description" name="description" data-smart-description maxlength="1000"
-                    placeholder="Add a note or reference for this receipt…">{{ description }}</textarea>
+                    placeholder="{% translate "Add a note or reference for this receipt…" %}">{{ description }}</textarea>
         </div>
 
         {% if features.attachments.enabled %}
@@ -135,13 +135,13 @@
                   class="save-and-update-btn" id="submitBtn"
                   style="background: var(--brand-success); box-shadow: 0 2px 6px rgba(5,150,105,0.28);">
             <i class="fa-solid fa-floppy-disk"></i>
-            Save Receipt
+            {% translate "Save Receipt" %}
           </button>
 
           <button type="submit" name="action" value="delete"
                   class="delete-btn" id="deleteBtn">
             <i class="fa-solid fa-trash-can"></i>
-            Delete
+            {% translate "Delete" %}
           </button>
         </div>
 
@@ -157,18 +157,18 @@
   <!-- ====== NAVIGATION BUTTONS ====== -->
   <div class="nav-btn-group">
     <button class="nav-btn" type="button" onclick="navigateReceipt('previous')"
-            title="Previous record (Alt+←)">
+            title="{% translate "Previous record (Alt+←)" %}">
       <i class="fa-solid fa-chevron-left"></i>
-      Previous
+      {% translate "Previous" %}
     </button>
 
     <span class="record-id-chip" id="recordIdChip">
-      {% if receipt_id %}#{{ receipt_id }}{% else %}New{% endif %}
+      {% if receipt_id %}#{{ receipt_id }}{% else %}{% translate "New" %}{% endif %}
     </span>
 
     <button class="nav-btn" type="button" onclick="navigateReceipt('next')"
-            title="Next record (Alt+→)">
-      Next
+            title="{% translate "Next record (Alt+→)" %}">
+      {% translate "Next" %}
       <i class="fa-solid fa-chevron-right"></i>
     </button>
   </div>
@@ -220,7 +220,8 @@
 
 <!-- Django Messages -->
 {% if messages %}
-<script>
+<script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+
   document.addEventListener("DOMContentLoaded", function () {
     {% for message in messages %}
       {% if message.tags == 'success' %}
@@ -238,7 +239,7 @@
       //     popup.addEventListener("mouseleave", Swal.resumeTimer);
       //   }
       // });
-      Alerts.success("{{ message|escapejs }}", { title: "Done!" });
+      Alerts.success("{{ message|escapejs }}", { title: financeeGettext("Done!") });
       {% elif message.tags == 'error' %}
       // Swal.fire({
       //   title: "Error",
@@ -256,7 +257,7 @@
       //   confirmButtonColor: "#2563eb",
       //   confirmButtonText: "OK"
       // });
-      Alerts.notify("{{ message|escapejs }}", { title: "Notice" });
+      Alerts.notify("{{ message|escapejs }}", { title: financeeGettext("Notice") });
       {% endif %}
     {% endfor %}
   });

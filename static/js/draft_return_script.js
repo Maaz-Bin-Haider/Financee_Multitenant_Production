@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 /*
  * Confirmed Draft Return screen.
  *
@@ -54,8 +57,8 @@ async function readJSON(response) {
   return {
     success: false,
     message: response.ok
-      ? "The server sent an unexpected answer. Reload the page and try again."
-      : `The server refused the request (${response.status}). Reload the page and try again.`,
+      ? financeeGettext("The server sent an unexpected answer. Reload the page and try again.")
+      : financeeFormat("The server refused the request (%(value0)s). Reload the page and try again.", {value0: (response.status)}),
   };
 }
 
@@ -63,7 +66,7 @@ async function requestJSON(url, options) {
   try {
     return await readJSON(await fetch(url, options));
   } catch (error) {
-    return { success: false, message: "Could not reach the server. Check the connection and try again." };
+    return { success: false, message: financeeGettext("Could not reach the server. Check the connection and try again.") };
   }
 }
 
@@ -133,16 +136,16 @@ function addSerialRow(autoFocus = true, prefill) {
   const row = document.createElement("div");
   row.className = "dr-serial-row";
   row.innerHTML = `
-    <input type="text" class="dr-serial" placeholder="Enter serial number"
+    <input type="text" class="dr-serial" placeholder="${financeeHtml("Enter serial number")}"
            value="${escapeHtml(data.serial_number || "")}" autocomplete="off"
-           spellcheck="false" aria-label="Serial number">
+           spellcheck="false" aria-label="${financeeHtml("Serial number")}">
     <input type="text" class="dr-item" readonly placeholder="—"
-           value="${escapeHtml(data.item_name || "")}" aria-label="Item name">
+           value="${escapeHtml(data.item_name || "")}" aria-label="${financeeHtml("Item name")}">
     <input type="text" class="dr-price" readonly placeholder="—"
-           value="${data.sold_price != null ? escapeHtml(money(data.sold_price)) : ""}" aria-label="Sold price">
+           value="${data.sold_price != null ? escapeHtml(money(data.sold_price)) : ""}" aria-label="${financeeHtml("Sold price")}">
     <input type="text" class="dr-draft" readonly placeholder="—"
-           value="${data.draft_invoice_id ? "#" + escapeHtml(data.draft_invoice_id) : ""}" aria-label="From draft">
-    <button type="button" class="custom-btn remove-serial" title="Remove this serial">
+           value="${data.draft_invoice_id ? "#" + escapeHtml(data.draft_invoice_id) : ""}" aria-label="${financeeHtml("From draft")}">
+    <button type="button" class="custom-btn remove-serial" title="${financeeHtml("Remove this serial")}">
       <i class="fa-solid fa-xmark"></i>
     </button>`;
   if (data.sold_price != null) { row.dataset.soldPrice = String(data.sold_price); }
@@ -178,8 +181,8 @@ async function lookupSerial(input, row) {
 
   const already = allSerials().filter((s) => s === serial);
   if (already.length > 1) {
-    Alerts.warning(`Serial "${serial}" is already on this return.`,
-                   { title: "Already on this return" });
+    Alerts.warning(financeeFormat("Serial \"%(value0)s\" is already on this return.", {value0: (serial)}),
+                   { title: financeeGettext("Already on this return") });
     input.value = "";
     clearRow(row);
     recalc();
@@ -192,7 +195,7 @@ async function lookupSerial(input, row) {
   if (input.value.trim() !== serial) { return false; }
 
   if (!result.success) {
-    Alerts.error(result.message, { title: "Cannot return this serial" });
+    Alerts.error(result.message, { title: financeeGettext("Cannot return this serial") });
     input.value = "";
     clearRow(row);
     recalc();
@@ -204,9 +207,9 @@ async function lookupSerial(input, row) {
      refused here rather than by a confusing database message. */
   const partyField = document.getElementById("party_name");
   if (partyField.value && result.customer_name && partyField.value !== result.customer_name) {
-    Alerts.error(`Serial "${serial}" was sold to ${result.customer_name}, but this `
-                 + `return is for ${partyField.value}. Return it on its own document.`,
-                 { title: "Different customer" });
+    Alerts.error(financeeFormat("Serial \"%(value0)s\" was sold to %(value1)s, but this ", {value0: (serial), value1: (result.customer_name)})
+                 + financeeFormat("return is for %(value0)s. Return it on its own document.", {value0: (partyField.value)}),
+                 { title: financeeGettext("Different customer") });
     input.value = "";
     clearRow(row);
     recalc();
@@ -261,12 +264,12 @@ async function submitReturn(event) {
   if (savingReturn) { return; }
   const serials = allSerials();
   if (!serials.length) {
-    Alerts.warning("Enter at least one serial number.", { title: "Nothing to return" });
+    Alerts.warning(financeeGettext("Enter at least one serial number."), { title: financeeGettext("Nothing to return") });
     return;
   }
   const returnDate = document.getElementById("return_date").value;
   if (!returnDate) {
-    Alerts.warning("Pick the date of this return.", { title: "Return date required" });
+    Alerts.warning(financeeGettext("Pick the date of this return."), { title: financeeGettext("Return date required") });
     return;
   }
 
@@ -290,30 +293,30 @@ async function submitReturn(event) {
     : Boolean(existingId);
 
   if (!result.success) {
-    Alerts.error(result.message, { title: wasUpdate ? "Return not updated" : "Return not saved" });
+    Alerts.error(result.message, { title: wasUpdate ? financeeGettext("Return not updated") : financeeGettext("Return not saved") });
     return;
   }
 
   /* Back to a blank screen, as the draft screen does after a save. The number
      is in the message and Previous still reaches it. */
   newReturn();
-  Alerts.success(result.message, { title: wasUpdate ? "Return updated" : "Return saved" });
+  Alerts.success(result.message, { title: wasUpdate ? financeeGettext("Return updated") : financeeGettext("Return saved") });
 }
 
 async function deleteReturn() {
   const id = document.getElementById("current_return_id").value;
-  if (!id) { Alerts.notify("This return has not been saved yet.", { title: "Nothing to delete" }); return; }
+  if (!id) { Alerts.notify(financeeGettext("This return has not been saved yet."), { title: financeeGettext("Nothing to delete") }); return; }
   const confirmed = await Alerts.confirm({
-    title: "Delete this return?",
-    text: "The serials go back to the customer's sale and leave free stock again.",
-    confirmText: "Delete",
+    title: financeeGettext("Delete this return?"),
+    text: financeeGettext("The serials go back to the customer's sale and leave free stock again."),
+    confirmText: financeeGettext("Delete"),
     danger: true,
   });
   if (!confirmed) { return; }
   const result = await postJSON(DR_URLS.del, { draft_return_id: id });
-  if (!result.success) { Alerts.error(result.message, { title: "Not deleted" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Not deleted") }); return; }
   newReturn();
-  Alerts.success(result.message, { title: "Return deleted" });
+  Alerts.success(result.message, { title: financeeGettext("Return deleted") });
 }
 
 /* ── navigation ───────────────────────────────────────────────────────── */
@@ -323,8 +326,8 @@ function setSaveLabel(isExisting) {
   const button = document.getElementById("saveBtn");
   if (!button) { return; }
   button.innerHTML = isExisting
-    ? '<i class="fa-solid fa-pen-to-square"></i> Update Return'
-    : '<i class="fa-solid fa-floppy-disk"></i> Save Return';
+    ? ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Return") + "")
+    : ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Return") + "");
 }
 
 function refreshDescriptions() {
@@ -359,16 +362,16 @@ async function loadReturn(nav, id) {
   const params = new URLSearchParams({ nav });
   if (id) { params.set("draft_return_id", id); }
   const result = await getJSON(`${DR_URLS.get}?${params.toString()}`);
-  if (!result.success) { Alerts.error(result.message, { title: "Could not load" }); return false; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Could not load") }); return false; }
   if (!result.draft_return) {
     /* "current" asks for one number (a History pick, a ?open= link); the
        others walk the list. */
     if (nav === "current") {
-      Alerts.notify(`There is no return #${id}.`, { title: "Not found" });
+      Alerts.notify(financeeFormat("There is no return #%(value0)s.", {value0: (id)}), { title: financeeGettext("Not found") });
     } else if (nav !== "last") {
-      Alerts.notify("There is no return that way.", { title: "End of the list" });
+      Alerts.notify(financeeGettext("There is no return that way."), { title: financeeGettext("End of the list") });
     } else {
-      Alerts.notify("There is no confirmed draft return yet.", { title: "No returns" });
+      Alerts.notify(financeeGettext("There is no confirmed draft return yet."), { title: financeeGettext("No returns") });
     }
     return false;
   }
@@ -414,27 +417,27 @@ async function returnHistory() { await showSummary({}); }
 async function returnDateWise() {
   const today = todayISO();
   const answer = await Alerts.dialog({
-    title: "📅 Select Date Range",
+    title: financeeGettext("📅 Select Date Range"),
     html: `
       <div class="draft-range">
-        <label for="fromDate">From Date</label>
+        <label for="fromDate">${financeeHtml("From Date")}</label>
         <input type="date" id="fromDate" class="swal2-input">
-        <label for="toDate">To Date</label>
+        <label for="toDate">${financeeHtml("To Date")}</label>
         <input type="date" id="toDate" class="swal2-input" value="${today}">
       </div>`,
     focusConfirm: false,
     showCancelButton: true,
-    confirmButtonText: "Fetch Returns",
+    confirmButtonText: financeeGettext("Fetch Returns"),
     confirmButtonColor: Alerts.PALETTE.primary,
     preConfirm: () => {
       const from = document.getElementById("fromDate").value;
       const to = document.getElementById("toDate").value;
       if (!from || !to) {
-        Alerts.raw.showValidationMessage("Pick both dates.");
+        Alerts.raw.showValidationMessage(financeeGettext("Pick both dates."));
         return false;
       }
       if (from > to) {
-        Alerts.raw.showValidationMessage("The From date is after the To date.");
+        Alerts.raw.showValidationMessage(financeeGettext("The From date is after the To date."));
         return false;
       }
       return { start_date: from, end_date: to };
@@ -450,15 +453,15 @@ let historyRange = {};
 
 function savePdf(options, filename) {
   if (!window.jspdf || !window.jspdf.jsPDF || typeof FinanceePdf === "undefined") {
-    Alerts.error("The PDF library did not load. Check the connection and reload the page.",
-                 { title: "PDF unavailable" });
+    Alerts.error(financeeGettext("The PDF library did not load. Check the connection and reload the page."),
+                 { title: financeeGettext("PDF unavailable") });
     return;
   }
   try {
     FinanceePdf.save(Object.assign(options, { jsPDF: window.jspdf.jsPDF, filename }));
   } catch (error) {
-    Alerts.error("The PDF could not be built. Reload the page and try again.",
-                 { title: "PDF failed" });
+    Alerts.error(financeeGettext("The PDF could not be built. Reload the page and try again."),
+                 { title: financeeGettext("PDF failed") });
   }
 }
 
@@ -483,9 +486,9 @@ function returnHistoryPdf() {
 
 async function showSummary(range) {
   const result = await postJSON(DR_URLS.summary, range);
-  if (!result.success) { Alerts.error(result.message, { title: "Could not load" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Could not load") }); return; }
   const rows = result.returns || [];
-  if (!rows.length) { Alerts.notify("Nothing to show for that range.", { title: "No returns" }); return; }
+  if (!rows.length) { Alerts.notify(financeeGettext("Nothing to show for that range."), { title: financeeGettext("No returns") }); return; }
 
   historyRows = rows;
   historyRange = range || {};
@@ -506,21 +509,21 @@ async function showSummary(range) {
   const html = `
     <div class="draft-history">
       <div class="sh-bar">
-        <input type="text" class="sh-search" placeholder="🔍 Search by customer…"
-               aria-label="Search by customer">
-        ${documentPdfAllowed() ? `<button type="button" class="sh-pdf"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>` : ""}
+        <input type="text" class="sh-search" placeholder="${financeeHtml("🔍 Search by customer…")}"
+               aria-label="${financeeHtml("Search by customer")}">
+        ${documentPdfAllowed() ? `<button type="button" class="sh-pdf"><i class="fa-solid fa-file-pdf"></i> ${financeeHtml("Export PDF")}</button>` : ""}
       </div>
       <div class="sh-wrap">
         <table class="sh-table">
-          <thead><tr><th>#</th><th>Return</th><th>Date</th><th>Customer</th>
-            <th>From Draft</th><th class="num">Amount (${escapeHtml(currencyCode())})</th></tr></thead>
+          <thead><tr><th>#</th><th>${financeeHtml("Return")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Customer")}</th>
+            <th>${financeeHtml("From Draft")}</th><th class="num">${financeeHtml("Amount (")}${escapeHtml(currencyCode())})</th></tr></thead>
           <tbody>${body}</tbody>
         </table>
       </div>
     </div>`;
 
   Alerts.dialog({
-    title: "📜 Return History",
+    title: financeeGettext("📜 Return History"),
     html,
     width: "780px",
     focusConfirm: false,
@@ -565,7 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (number) {
       loadReturn("current", number);
     } else {
-      Alerts.notify(`There is no return #${linked.slice(0, 40)}.`, { title: "Not found" });
+      Alerts.notify(financeeFormat("There is no return #%(value0)s.", {value0: (linked.slice(0, 40))}), { title: financeeGettext("Not found") });
     }
   }
 });

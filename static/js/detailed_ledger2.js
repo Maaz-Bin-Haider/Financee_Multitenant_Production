@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 // // // ============================================================
 // // //  detailed_ledger2.js  –  Professional Party Ledger Renderer
 // // // ============================================================
@@ -3743,16 +3746,16 @@
 
 /* ── Transaction metadata ─────────────────────────────────── */
 const TXN_META = {
-  "Sale Invoice":     { badge: "txn-sale",     icon: "↑", label: "Sale"           },
-  "Purchase Invoice": { badge: "txn-purchase",  icon: "↓", label: "Purchase"       },
-  "Receipt":          { badge: "txn-receipt",   icon: "⬇", label: "Receipt"        },
-  "Payment":          { badge: "txn-payment",   icon: "⬆", label: "Payment"        },
-  "Sale Return":      { badge: "txn-sret",      icon: "↩", label: "Sale Return"    },
-  "Purchase Return":  { badge: "txn-pret",      icon: "↪", label: "Purch. Return"  },
-  "Contra Entry":     { badge: "txn-contra",    icon: "⇄", label: "Contra Entry"   },
+  "Sale Invoice":     { badge: "txn-sale",     icon: "↑", label: financeeGettext("Sale")           },
+  "Purchase Invoice": { badge: "txn-purchase",  icon: "↓", label: financeeGettext("Purchase")       },
+  "Receipt":          { badge: "txn-receipt",   icon: "⬇", label: financeeGettext("Receipt")        },
+  "Payment":          { badge: "txn-payment",   icon: "⬆", label: financeeGettext("Payment")        },
+  "Sale Return":      { badge: "txn-sret",      icon: "↩", label: financeeGettext("Sale Return")    },
+  "Purchase Return":  { badge: "txn-pret",      icon: "↪", label: financeeGettext("Purch. Return")  },
+  "Contra Entry":     { badge: "txn-contra",    icon: "⇄", label: financeeGettext("Contra Entry")   },
 };
 function getTxnMeta(type) {
-  return TXN_META[type] || { badge: "txn-misc", icon: "•", label: type || "Entry" };
+  return TXN_META[type] || { badge: "txn-misc", icon: "•", label: type || financeeGettext("Entry") };
 }
 
 /* ── Number formatter ─────────────────────────────────────── */
@@ -3797,7 +3800,7 @@ function getCSRFToken() {
 ================================================================ */
 function buildInvoicePanel(rawDetail) {
   const d = parseInvoiceDetails(rawDetail);
-  if (!d) return `<div class="dp-empty">No detail available for this entry.</div>`;
+  if (!d) return `<div class="dp-empty">${financeeHtml("No detail available for this entry.")}</div>`;
 
   const type = d.type || "";
   const meta = getTxnMeta(type);
@@ -3814,7 +3817,7 @@ function buildInvoicePanel(rawDetail) {
 
   /* ── Items table for invoices ── */
   function invoiceItemsTable(items) {
-    if (!items || !items.length) return `<p class="dp-none">No line items.</p>`;
+    if (!items || !items.length) return `<p class="dp-none">${financeeHtml("No line items.")}</p>`;
     const rows = items.map((it, i) => `
       <tr class="${i % 2 === 0 ? "dp-row-even" : "dp-row-odd"}">
         <td class="dp-td dp-td-num">${i + 1}</td>
@@ -3830,14 +3833,14 @@ function buildInvoicePanel(rawDetail) {
       <table class="dp-items-table">
         <thead><tr>
           <th class="dp-th dp-th-num">#</th>
-          <th class="dp-th">Item &amp; Serials</th>
-          <th class="dp-th dp-th-r">Qty</th>
-          <th class="dp-th dp-th-r">Unit Price</th>
-          <th class="dp-th dp-th-r">Total</th>
+          <th class="dp-th">${financeeHtml("Item")} &amp; ${financeeHtml("Serials")}</th>
+          <th class="dp-th dp-th-r">${financeeHtml("Qty")}</th>
+          <th class="dp-th dp-th-r">${financeeHtml("Unit Price")}</th>
+          <th class="dp-th dp-th-r">${financeeHtml("Total")}</th>
         </tr></thead>
         <tbody>${rows}</tbody>
         <tfoot><tr>
-          <td colspan="4" class="dp-td dp-tfoot-label">Grand Total</td>
+          <td colspan="4" class="dp-td dp-tfoot-label">${financeeHtml("Grand Total")}</td>
           <td class="dp-td dp-td-r dp-tfoot-total">${fmt(d.total_amount)}</td>
         </tr></tfoot>
       </table>`;
@@ -3845,14 +3848,14 @@ function buildInvoicePanel(rawDetail) {
 
   /* ── Items table for Purchase Return ── */
   function prItemsTable(items) {
-    if (!items || !items.length) return `<p class="dp-none">No line items.</p>`;
+    if (!items || !items.length) return `<p class="dp-none">${financeeHtml("No line items.")}</p>`;
     return `
       <table class="dp-items-table">
         <thead><tr>
           <th class="dp-th dp-th-num">#</th>
-          <th class="dp-th">Item</th>
-          <th class="dp-th">Serial Number</th>
-          <th class="dp-th dp-th-r">Unit Price</th>
+          <th class="dp-th">${financeeHtml("Item")}</th>
+          <th class="dp-th">${financeeHtml("Serial Number")}</th>
+          <th class="dp-th dp-th-r">${financeeHtml("Unit Price")}</th>
         </tr></thead>
         <tbody>${items.map((it, i) => `
           <tr class="${i % 2 === 0 ? "dp-row-even" : "dp-row-odd"}">
@@ -3863,7 +3866,7 @@ function buildInvoicePanel(rawDetail) {
           </tr>`).join("")}
         </tbody>
         <tfoot><tr>
-          <td colspan="3" class="dp-td dp-tfoot-label">Grand Total</td>
+          <td colspan="3" class="dp-td dp-tfoot-label">${financeeHtml("Grand Total")}</td>
           <td class="dp-td dp-td-r dp-tfoot-total">${fmt(d.total_amount)}</td>
         </tr></tfoot>
       </table>`;
@@ -3871,15 +3874,15 @@ function buildInvoicePanel(rawDetail) {
 
   /* ── Items table for Sale Return ── */
   function srItemsTable(items) {
-    if (!items || !items.length) return `<p class="dp-none">No line items.</p>`;
+    if (!items || !items.length) return `<p class="dp-none">${financeeHtml("No line items.")}</p>`;
     return `
       <table class="dp-items-table">
         <thead><tr>
           <th class="dp-th dp-th-num">#</th>
-          <th class="dp-th">Item</th>
-          <th class="dp-th">Serial Number</th>
-          <th class="dp-th dp-th-r">Sold Price</th>
-          <th class="dp-th dp-th-r">Cost Price</th>
+          <th class="dp-th">${financeeHtml("Item")}</th>
+          <th class="dp-th">${financeeHtml("Serial Number")}</th>
+          <th class="dp-th dp-th-r">${financeeHtml("Sold Price")}</th>
+          <th class="dp-th dp-th-r">${financeeHtml("Cost Price")}</th>
         </tr></thead>
         <tbody>${items.map((it, i) => `
           <tr class="${i % 2 === 0 ? "dp-row-even" : "dp-row-odd"}">
@@ -3891,7 +3894,7 @@ function buildInvoicePanel(rawDetail) {
           </tr>`).join("")}
         </tbody>
         <tfoot><tr>
-          <td colspan="4" class="dp-td dp-tfoot-label">Grand Total</td>
+          <td colspan="4" class="dp-td dp-tfoot-label">${financeeHtml("Grand Total")}</td>
           <td class="dp-td dp-td-r dp-tfoot-total">${fmt(d.total_amount)}</td>
         </tr></tfoot>
       </table>`;
@@ -3923,7 +3926,7 @@ function buildInvoicePanel(rawDetail) {
             <span class="dp-sf-val">${escHtml(partyVal || "—")}</span>
           </span>
           <span class="dp-strip-field">
-            <span class="dp-sf-label">Date</span>
+            <span class="dp-sf-label">${financeeHtml("Date")}</span>
             <span class="dp-sf-val">${dateVal || "—"}</span>
           </span>
         </div>
@@ -3947,7 +3950,7 @@ function buildInvoicePanel(rawDetail) {
     return topStrip("Receipt", d.receipt_id, "Party", d.party, d.receipt_date, "Amount", d.amount)
          + `<div class="dp-body">${paymentCard([
               ["Method",      d.method],
-              ["Reference #", d.reference_no],
+              [financeeGettext("Reference #"), d.reference_no],
               ["Notes",       d.notes],
               ["Description", d.description],
             ])}</div>`;
@@ -3956,7 +3959,7 @@ function buildInvoicePanel(rawDetail) {
     return topStrip("Payment", d.payment_id, "Party", d.party, d.payment_date, "Amount", d.amount)
          + `<div class="dp-body">${paymentCard([
               ["Method",      d.method],
-              ["Reference #", d.reference_no],
+              [financeeGettext("Reference #"), d.reference_no],
               ["Notes",       d.notes],
               ["Description", d.description],
             ])}</div>`;
@@ -3970,17 +3973,17 @@ function buildInvoicePanel(rawDetail) {
          + `<div class="dp-body">${srItemsTable(d.items)}</div>`;
 
   } else if (type === "Contra Entry") {
-    return topStrip("Contra", d.contra_id, "From → To", `${d.from_party} → ${d.to_party}`, d.contra_date, "Amount", d.amount)
+    return topStrip("Contra", d.contra_id, financeeGettext("From → To"), `${d.from_party} → ${d.to_party}`, d.contra_date, "Amount", d.amount)
          + `<div class="dp-body">${paymentCard([
-              ["From (credited)", d.from_party],
-              ["To (debited)",    d.to_party],
+              [financeeGettext("From (credited)"), d.from_party],
+              [financeeGettext("To (debited)"),    d.to_party],
               ["Method",          d.method],
-              ["Reference #",     d.reference_no],
+              [financeeGettext("Reference #"),     d.reference_no],
               ["Description",     d.description],
             ])}</div>`;
 
   } else {
-    return `<div class="dp-empty">Unknown transaction type: ${escHtml(type)}</div>`;
+    return `<div class="dp-empty">${financeeHtml("Unknown transaction type:")} ${escHtml(type)}</div>`;
   }
 }
 
@@ -3992,7 +3995,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
   if (!container) return;
 
   if (!rows || rows.length === 0) {
-    container.innerHTML = `<div class="ledger2-empty">No transactions found for <strong>${escHtml(partyName)}</strong> in this period.</div>`;
+    container.innerHTML = `<div class="ledger2-empty">${financeeHtml("No transactions found for")} <strong>${escHtml(partyName)}</strong> ${financeeHtml("in this period.")}</div>`;
     return;
   }
 
@@ -4017,8 +4020,8 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
     <tr class="opening-bal-row">
       <td class="col-date ob-date">${fromDate}</td>
       <td class="col-jid">—</td>
-      <td class="col-type"><span class="txn-badge txn-opening">⊙ Opening</span></td>
-      <td class="col-desc ob-label">Opening Balance (brought forward)</td>
+      <td class="col-type"><span class="txn-badge txn-opening">${financeeHtml("⊙ Opening")}</span></td>
+      <td class="col-desc ob-label">${financeeHtml("Opening Balance (brought forward)")}</td>
       <td class="col-debit  text-right">${openingBal > 0 ? fmt(openingBal)  : ""}</td>
       <td class="col-credit text-right">${openingBal < 0 ? fmt(Math.abs(openingBal)) : ""}</td>
       <td class="col-bal text-right">
@@ -4047,7 +4050,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
     if (rowMonth !== lastMonth) {
       lastMonth = rowMonth;
       const monthLabel = r.entry_date
-        ? new Date(r.entry_date + "T00:00:00").toLocaleDateString("en-PK", { month: "long", year: "numeric" })
+        ? new Date(r.entry_date + "T00:00:00").toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { month: "long", year: "numeric" })
         : "";
       separator = `<tr class="month-sep-row"><td colspan="9"><span class="month-sep-label">📅 ${monthLabel}</span></td></tr>`;
     }
@@ -4078,7 +4081,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
       </td>
       <td class="col-toggle">
         ${hasDetail
-          ? `<button class="expand-btn" onclick="toggleDetail('${detailId}', this)" title="View details">
+          ? `<button class="expand-btn" onclick="toggleDetail('${detailId}', this)" title="${financeeHtml("View details")}">
                <span class="expand-icon">▼</span>
              </button>`
           : ""}
@@ -4095,8 +4098,8 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
   }).join("");
 
   const closingClass = closingBal > 0 ? "bal-dr" : closingBal < 0 ? "bal-cr" : "bal-zero";
-  const closingLabel = closingBal > 0 ? "Debit Balance (Party owes you)"
-                     : closingBal < 0 ? "Credit Balance (You owe party)" : "Nil";
+  const closingLabel = closingBal > 0 ? financeeGettext("Debit Balance (Party owes you)")
+                     : closingBal < 0 ? financeeGettext("Credit Balance (You owe party)") : "Nil";
 
   container.innerHTML = `
     <div class="ledger2-header-bar">
@@ -4107,20 +4110,20 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
       <div class="ledger2-summary-chips">
         ${hasOpeningBal ? `
         <div class="summary-chip chip-opening ${obClass}">
-          <span class="chip-label">Opening Balance</span>
+          <span class="chip-label">${financeeHtml("Opening Balance")}</span>
           <span class="chip-value">${fmt(Math.abs(openingBal))}</span>
-          <span class="chip-sub">${openingBal > 0 ? "Debit b/f" : "Credit b/f"}</span>
+          <span class="chip-sub">${openingBal > 0 ? financeeGettext("Debit b/f") : financeeGettext("Credit b/f")}</span>
         </div>` : ""}
         <div class="summary-chip chip-debit">
-          <span class="chip-label">Total Debit</span>
+          <span class="chip-label">${financeeHtml("Total Debit")}</span>
           <span class="chip-value">${fmt(totalDebit)}</span>
         </div>
         <div class="summary-chip chip-credit">
-          <span class="chip-label">Total Credit</span>
+          <span class="chip-label">${financeeHtml("Total Credit")}</span>
           <span class="chip-value">${fmt(totalCredit)}</span>
         </div>
         <div class="summary-chip chip-balance ${closingClass}">
-          <span class="chip-label">Closing Balance</span>
+          <span class="chip-label">${financeeHtml("Closing Balance")}</span>
           <span class="chip-value">${fmt(Math.abs(closingBal))}</span>
           <span class="chip-sub">${closingLabel}</span>
         </div>
@@ -4131,26 +4134,26 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
       <table class="ledger2-table" id="ledger2Table">
         <thead>
           <tr>
-            <th class="col-date">Date</th>
-            <th class="col-jid">J#</th>
-            <th class="col-type">Type</th>
-            <th class="col-desc">Description</th>
-            <th class="col-debit  text-right">Debit</th>
-            <th class="col-credit text-right">Credit</th>
-            <th class="col-bal   text-right">Balance</th>
-            <th class="col-entry-by">Entry By</th>
+            <th class="col-date">${financeeHtml("Date")}</th>
+            <th class="col-jid">${financeeHtml("J#")}</th>
+            <th class="col-type">${financeeHtml("Type")}</th>
+            <th class="col-desc">${financeeHtml("Description")}</th>
+            <th class="col-debit  text-right">${financeeHtml("Debit")}</th>
+            <th class="col-credit text-right">${financeeHtml("Credit")}</th>
+            <th class="col-bal   text-right">${financeeHtml("Balance")}</th>
+            <th class="col-entry-by">${financeeHtml("Entry By")}</th>
             <th class="col-toggle"></th>
           </tr>
         </thead>
         <tbody>${openingRow}${rowsHtml}</tbody>
         <tfoot>
           <tr class="ledger2-foot">
-            <td colspan="4" class="foot-label">Totals</td>
+            <td colspan="4" class="foot-label">${financeeHtml("Totals")}</td>
             <td class="text-right foot-total">${fmt(totalDebit)}</td>
             <td class="text-right foot-total">${fmt(totalCredit)}</td>
             <td class="text-right foot-balance ${closingClass}">
               ${fmt(Math.abs(closingBal))}
-              <span class="bal-dr-cr">${closingBal > 0 ? "Dr" : closingBal < 0 ? "Cr" : ""}</span>
+              <span class="bal-dr-cr">${closingBal > 0 ? financeeGettext("Dr") : closingBal < 0 ? financeeGettext("Cr") : ""}</span>
             </td>
             <td colspan="2"></td>
           </tr>
@@ -4160,12 +4163,12 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
 
     <div class="ledger2-actions">
       ${window.financeeFeatureEnabled && !financeeFeatureEnabled("pdf_export", "reports") ? "" : `
-      <button class="l2-btn l2-btn-pdf"     onclick="downloadLedger2PDF(false)">📄 PDF — Summary</button>
-      <button class="l2-btn l2-btn-pdf-det" onclick="downloadLedger2PDF(true)">📋 PDF — With Details</button>`}
+      <button class="l2-btn l2-btn-pdf"     onclick="downloadLedger2PDF(false)">${financeeHtml("📄 PDF — Summary")}</button>
+      <button class="l2-btn l2-btn-pdf-det" onclick="downloadLedger2PDF(true)">${financeeHtml("📋 PDF — With Details")}</button>`}
       ${window.financeeFeatureEnabled && !financeeFeatureEnabled("excel_export") ? "" : `
-      <button class="l2-btn l2-btn-csv"     onclick="downloadLedger2CSV()">📊 Download CSV</button>`}
-      <button class="l2-btn l2-btn-expand"  onclick="expandAllDetails()">⊞ Expand All</button>
-      <button class="l2-btn l2-btn-collapse"onclick="collapseAllDetails()">⊟ Collapse All</button>
+      <button class="l2-btn l2-btn-csv"     onclick="downloadLedger2CSV()">${financeeHtml("📊 Download CSV")}</button>`}
+      <button class="l2-btn l2-btn-expand"  onclick="expandAllDetails()">${financeeHtml("⊞ Expand All")}</button>
+      <button class="l2-btn l2-btn-collapse"onclick="collapseAllDetails()">${financeeHtml("⊟ Collapse All")}</button>
     </div>`;
 
   window._ledger2Data = { rows, partyName, fromDate, toDate, totalDebit, totalCredit, closingBal };
@@ -4206,11 +4209,11 @@ function fetchDetailedLedger2() {
 
   if (!partyName || !fromDate || !toDate) {
     // Swal.fire("Missing Fields", "Please fill in all fields.", "warning"); return;
-    Alerts.warning("Please fill in all fields.", { title: "Missing Fields" }); return;
+    Alerts.warning(financeeGettext("Please fill in all fields."), { title: financeeGettext("Missing Fields") }); return;
   }
 
   // Swal.fire({ title: "Loading Ledger…", didOpen: () => Swal.showLoading(), allowOutsideClick: false });
-  Alerts.loading("Loading Ledger…");
+  Alerts.loading(financeeGettext("Loading Ledger…"));
 
   fetch("/accountsReports/detailed-ledger2/", {
     method: "POST",
@@ -4225,7 +4228,7 @@ function fetchDetailedLedger2() {
       renderDetailedLedger2(data, partyName, fromDate, toDate);
     })
     // .catch(() => Swal.fire("Error", "Failed to fetch ledger data.", "error"));
-    .catch(() => Alerts.error("Failed to fetch ledger data."));
+    .catch(() => Alerts.error(financeeGettext("Failed to fetch ledger data.")));
 }
 
 /* ================================================================
@@ -4238,10 +4241,11 @@ function downloadLedger2PDF(withDetails) {
   const { jsPDF } = window.jspdf;
   const d = window._ledger2Data;
   // if (!d) { Swal.fire("No Data", "Generate the ledger first.", "warning"); return; }
-  if (!d) { Alerts.warning("Generate the ledger first.", { title: "No Data" }); return; }
+  if (!d) { Alerts.warning(financeeGettext("Generate the ledger first."), { title: financeeGettext("No Data") }); return; }
 
   const orientation = withDetails ? "p" : "l";
   const doc  = new jsPDF(orientation, "pt", "a4");
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   const pageW = doc.internal.pageSize.width;
   const pageH = doc.internal.pageSize.height;
 
@@ -4251,10 +4255,10 @@ function downloadLedger2PDF(withDetails) {
     doc.rect(0, 0, pageW, 52, "F");
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(14); doc.setFont("helvetica", "bold");
-    doc.text(`Party Ledger  —  ${d.partyName}`, 18, 22);
+    doc.text(financeeFormat("Party Ledger  —  %(value0)s", {value0: (d.partyName)}), 18, 22);
     doc.setFontSize(8); doc.setFont("helvetica", "normal");
     doc.text(`Period: ${d.fromDate}  →  ${d.toDate}`, 18, 37);
-    const sumTxt = `Total Debit: ${fmt(d.totalDebit)}    Total Credit: ${fmt(d.totalCredit)}    Closing: ${fmt(Math.abs(d.closingBal))} ${d.closingBal > 0 ? "Dr" : d.closingBal < 0 ? "Cr" : ""}`;
+    const sumTxt = financeeFormat("Total Debit: %(value0)s    Total Credit: %(value1)s    Closing: %(value2)s %(value3)s", {value0: (fmt(d.totalDebit)), value1: (fmt(d.totalCredit)), value2: (fmt(Math.abs(d.closingBal))), value3: (d.closingBal > 0 ? "Dr" : d.closingBal < 0 ? "Cr" : "")});
     doc.text(sumTxt, pageW - 18, 37, { align: "right" });
     doc.setTextColor(0);
   }
@@ -4264,8 +4268,8 @@ function downloadLedger2PDF(withDetails) {
     for (let i = 1; i <= total; i++) {
       doc.setPage(i);
       doc.setFontSize(7); doc.setTextColor(140);
-      doc.text(`Page ${i} of ${total}`, pageW - 18, pageH - 12, { align: "right" });
-      doc.text(`Generated: ${new Date().toLocaleString("en-PK")}`, 18, pageH - 12);
+      doc.text(financeeFormat("Page %(value0)s of %(value1)s", {value0: (i), value1: (total)}), pageW - 18, pageH - 12, { align: "right" });
+      doc.text(`Generated: ${new Date().toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"))}`, 18, pageH - 12);
       doc.setTextColor(0);
     }
   }
@@ -4292,7 +4296,7 @@ function downloadLedger2PDF(withDetails) {
     });
 
     doc.autoTable({
-      head: [["Date", "J#", "Type", "Description", "Debit", "Credit", "Balance"]],
+      head: [[financeeGettext("Date"), financeeGettext("J#"), financeeGettext("Type"), financeeGettext("Description"), financeeGettext("Debit"), financeeGettext("Credit"), financeeGettext("Balance")]],
       body: tableRows,
       startY: 60,
       theme: "grid",
@@ -4360,12 +4364,12 @@ function downloadLedger2PDF(withDetails) {
     doc.rect(MARGIN, curY, CONTENT, 20, "F");
     doc.setTextColor(255);
     doc.setFontSize(8); doc.setFont("helvetica", "bold");
-    doc.text(`${meta.icon}  ${type}   |   J# ${r.journal_id || ""}   |   ${r.entry_date || ""}`, MARGIN + 6, curY + 13);
+    doc.text(financeeFormat("%(value0)s  %(value1)s   |   J# %(value2)s   |   %(value3)s", {value0: (meta.icon), value1: (type), value2: (r.journal_id || ""), value3: (r.entry_date || "")}), MARGIN + 6, curY + 13);
 
     const drCrTxt = [
       parseFloat(r.debit  || 0) > 0 ? `Dr: ${fmt(r.debit)}`  : "",
       parseFloat(r.credit || 0) > 0 ? `Cr: ${fmt(r.credit)}` : "",
-      `Bal: ${fmt(Math.abs(bal))} ${bal > 0 ? "Dr" : bal < 0 ? "Cr" : ""}`,
+      `${financeeHtml("Bal:")} ${fmt(Math.abs(bal))} ${bal > 0 ? "Dr" : bal < 0 ? "Cr" : ""}`,
     ].filter(Boolean).join("   ");
     doc.setFont("helvetica", "normal");
     doc.text(drCrTxt, MARGIN + CONTENT - 6, curY + 13, { align: "right" });
@@ -4394,7 +4398,7 @@ function downloadLedger2PDF(withDetails) {
         ["Date",        inv.receipt_date || inv.payment_date || "—"],
         ["Amount",      fmt(inv.amount)],
         ["Method",      inv.method || "—"],
-        ["Reference #", inv.reference_no || "—"],
+        [financeeGettext("Reference #"), inv.reference_no || "—"],
         ...(inv.notes       ? [["Notes",       inv.notes]]       : []),
         ...(inv.description ? [["Description", inv.description]] : []),
       ];
@@ -4432,7 +4436,7 @@ function downloadLedger2PDF(withDetails) {
       const pLabel = ["Sale Invoice", "Sale Return"].includes(type) ? "Customer" : "Vendor";
       const pVal   = inv.customer || inv.vendor || "—";
       const dVal   = inv.invoice_date || inv.return_date || "—";
-      doc.text(`${pLabel}: ${pVal}   |   Date: ${dVal}   |   Total: ${fmt(inv.total_amount)}`, MARGIN + 6, curY + 12);
+      doc.text(financeeFormat("%(value0)s: %(value1)s   |   Date: %(value2)s   |   Total: %(value3)s", {value0: (pLabel), value1: (pVal), value2: (dVal), value3: (fmt(inv.total_amount))}), MARGIN + 6, curY + 12);
       doc.setTextColor(0);
       curY += 18;
 
@@ -4440,10 +4444,10 @@ function downloadLedger2PDF(withDetails) {
       const isPurchRet = type === "Purchase Return";
 
       const iHead = isSaleRet
-        ? ["#", "Item", "Serial", "Sold Price", "Cost Price"]
+        ? ["#", "Item", "Serial", financeeGettext("Sold Price"), financeeGettext("Cost Price")]
         : isPurchRet
-        ? ["#", "Item", "Serial", "Unit Price"]
-        : ["#", "Item", "Serials", "Qty", "Unit Price", "Total"];
+        ? ["#", "Item", "Serial", financeeGettext("Unit Price")]
+        : ["#", "Item", "Serials", "Qty", financeeGettext("Unit Price"), "Total"];
 
       const iBody = items.map((it, i) => {
         const sNum   = it.serial_number || "";
@@ -4495,10 +4499,10 @@ function downloadLedger2CSV() {
   const d = window._ledger2Data;
   if (!d) return;
   const lines = [
-    ["Party Ledger", d.partyName],
-    ["Period", `${d.fromDate} to ${d.toDate}`],
+    [financeeGettext("Party Ledger"), d.partyName],
+    ["Period", financeeFormat("%(value0)s to %(value1)s", {value0: (d.fromDate), value1: (d.toDate)})],
     [],
-    ["Date", "Journal ID", "Type", "Description", "Debit", "Credit", "Balance", "Dr/Cr"],
+    ["Date", financeeGettext("Journal ID"), "Type", "Description", "Debit", "Credit", "Balance", "Dr/Cr"],
   ];
   d.rows.forEach(r => {
     const inv  = parseInvoiceDetails(r.invoice_details);
@@ -4565,20 +4569,20 @@ function renderLedger2Form() {
   document.getElementById("ledger2-form-area").innerHTML = `
     <div class="l2-form-row">
       <div class="l2-field autocomplete-container" style="position:relative; flex:2;">
-        <label class="l2-label" for="l2_party_name">Party Name</label>
-        <input type="text" id="l2_party_name" class="l2-input" placeholder="Search party…" autocomplete="off">
+        <label class="l2-label" for="l2_party_name">${financeeHtml("Party Name")}</label>
+        <input type="text" id="l2_party_name" class="l2-input" placeholder="${financeeHtml("Search party…")}" autocomplete="off">
         <div id="l2_suggestions" class="suggestions-dropdown"></div>
       </div>
       <div class="l2-field">
-        <label class="l2-label" for="l2_from_date">From Date</label>
+        <label class="l2-label" for="l2_from_date">${financeeHtml("From Date")}</label>
         <input type="date" id="l2_from_date" class="l2-input" value="${yearStart}">
       </div>
       <div class="l2-field">
-        <label class="l2-label" for="l2_to_date">To Date</label>
+        <label class="l2-label" for="l2_to_date">${financeeHtml("To Date")}</label>
         <input type="date" id="l2_to_date" class="l2-input" value="${today}">
       </div>
       <div class="l2-field l2-field-btn">
-        <button class="l2-generate-btn" onclick="fetchDetailedLedger2()">Generate Ledger</button>
+        <button class="l2-generate-btn" onclick="fetchDetailedLedger2()">${financeeHtml("Generate Ledger")}</button>
       </div>
     </div>`;
   initLedger2Autocomplete();
@@ -4600,14 +4604,14 @@ function selectReport(type) {
   if (type === "ledger2") {
     renderLedger2Form();
     document.getElementById("ledger2-container").innerHTML =
-      `<div class="ledger2-empty">Enter a party name and date range, then click <strong>Generate Ledger</strong>.</div>`;
+      `<div class="ledger2-empty">${financeeHtml("Enter a party name and date range, then click")} <strong>${financeeHtml("Generate Ledger")}</strong>.</div>`;
     return;
   }
 
   const $formSection = $("#report-form-container");
   $formSection.empty();
   $("#reportHeader").html("");
-  $("#reportBody").html(`<tr><td class="no-data">Loading...</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Loading...")}</td></tr>`);
 
   if      (type === "ledger")      renderLedgerForm();
   else if (type === "cash-ledger") renderCashLedgerForm();

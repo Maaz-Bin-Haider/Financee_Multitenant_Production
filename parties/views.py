@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from activity.recorder import record as record_activity
 # from django.shortcuts import render,redirect
 # from django.db import connection,IntegrityError
@@ -515,7 +516,7 @@ from django.contrib.auth.decorators import login_required
 @login_required
 def create_new_party(request):
     if not request.user.has_perm("auth.view_party"):
-        messages.error(request, "You do not have permission to Add New Parties!")
+        messages.error(request, gettext("You do not have permission to Add New Parties!"))
         return redirect("home:home")
     
     if request.method == 'POST':
@@ -528,7 +529,7 @@ def create_new_party(request):
 
         # Validate required input before using it (prevents 500 on missing field).
         if not party_name or not party_name.strip():
-            return JsonResponse({"status": "error", "message": "Party name is required."})
+            return JsonResponse({"status": "error", "message": gettext("Party name is required.")})
         party_name = party_name.strip()
 
         with connection.cursor() as cursor:
@@ -538,7 +539,7 @@ def create_new_party(request):
             if exists:
                 return JsonResponse({
                     "status": "error",
-                    "message": f"Party with the name '{party_name}' already exists!"
+                    "message": gettext("Party with the name '%(value0)s' already exists!") % {'value0': f'{party_name}'}
                 })
 
             # Insert new party
@@ -558,25 +559,25 @@ def create_new_party(request):
                 if request.user.groups.filter(name="view_only_users").exists():
                     return JsonResponse({
                         "status": "error",
-                        "message": "You do not have permission to Add Parties."
+                        "message": gettext("You do not have permission to Add Parties.")
                     })
                 
                 #  Access check for Create parties Right
                 if not request.user.has_perm("auth.create_party"):
                     return JsonResponse({
                         "status": "error",
-                        "message": "You do not have permission to Add New Parties!"
+                        "message": gettext("You do not have permission to Add New Parties!")
                     })
 
                 cursor.execute("SELECT add_party_from_json(%s);", [json_data])
                 return JsonResponse({
                     "status": "success",
-                    "message": f"Party '{party_name}' created successfully!"
+                    "message": gettext("Party '%(value0)s' created successfully!") % {'value0': f'{party_name}'}
                 })
             except IntegrityError:
                 return JsonResponse({
                     "status": "error",
-                    "message": f"Party '{party_name}' already exists!"
+                    "message": gettext("Party '%(value0)s' already exists!") % {'value0': f'{party_name}'}
                 })
 
     return render(request, "parties_templates/add_new_party.html")
@@ -650,25 +651,25 @@ def update_party(request):
             if not party_id:
                 return JsonResponse({
                     "status": "error",
-                    "message": "No party selected to update. Please search and select a party first."
+                    "message": gettext("No party selected to update. Please search and select a party first.")
                 })
 
             if request.user.groups.filter(name="view_only_users").exists():
                 return JsonResponse({
                     "status": "error",
-                    "message": "You do not have permission to Update Parties."
+                    "message": gettext("You do not have permission to Update Parties.")
                 })
 
             if not request.user.has_perm("auth.update_party"):
                 return JsonResponse({
                     "status": "error",
-                    "message": "You do not have permission to Update Parties!"
+                    "message": gettext("You do not have permission to Update Parties!")
                 })
 
             if not (request.POST.get("party_name") or "").strip():
                 return JsonResponse({
                     "status": "error",
-                    "message": "Party name is required."
+                    "message": gettext("Party name is required.")
                 })
 
             data = {
@@ -685,12 +686,12 @@ def update_party(request):
                     cursor.execute("SELECT update_party_from_json(%s,%s)", [int(party_id), json.dumps(data)])
                 return JsonResponse({
                     "status": "success",
-                    "message": f"Party '{data['party_name']}' updated successfully!"
+                    "message": gettext("Party '%(value0)s' updated successfully!") % {'value0': f"{data['party_name']}"}
                 })
             except Exception as e:
                 return JsonResponse({
                     "status": "error",
-                    "message": f"An unexpected error occurred! {e}"
+                    "message": gettext('An unexpected error occurred! %(value0)s') % {'value0': f'{e}'}
                 })
 
     # ──────────────────────────────────────────────────────────────────
@@ -710,7 +711,7 @@ def update_party(request):
     if request.method == 'POST':
         party_id = request.POST.get('party_id')
         if not (request.POST.get('party_name') or "").strip():
-            messages.error(request, "Party name is required.")
+            messages.error(request, gettext("Party name is required."))
             return render(request, "parties_templates/update_party.html", context)
         data = {
             "party_name": (request.POST.get('party_name') or "").strip().upper(),
@@ -733,32 +734,32 @@ def update_party(request):
                     if request.user.groups.filter(name="view_only_users").exists():
                         return JsonResponse({
                             "status": "error",
-                            "message": "You do not have permission to Update Parties."
+                            "message": gettext("You do not have permission to Update Parties.")
                         })
                     if not request.user.has_perm("auth.update_party"):
-                        messages.error(request, "You do not have permission to Update Parties!")
+                        messages.error(request, gettext("You do not have permission to Update Parties!"))
                         return redirect("home:home")
                     data["created_by_id"] = request.user.id
                     json_data = json.dumps(data)
                     cursor.execute("SELECT update_party_from_json(%s,%s)",[int(party_id),json_data])
-                    messages.success(request,f"Updated '{data['party_name']}' Sucessfully!")
+                    messages.success(request,gettext("Updated '%(value0)s' Sucessfully!") % {'value0': f"{data['party_name']}"})
                     record_activity(request, 'update', 'party', party_id, 'Party · update')
                 except Exception as e:
-                    messages.error(request, f"An Unexpected Error Occured! {e}")
+                    messages.error(request, gettext('An Unexpected Error Occured! %(value0)s') % {'value0': f'{e}'})
             else:
                 try:
                     if request.user.groups.filter(name="view_only_users").exists():
                         return JsonResponse({
                             "status": "error",
-                            "message": "You do not have permission to Add Parties."
+                            "message": gettext("You do not have permission to Add Parties.")
                         })
                     data["created_by_id"] = request.user.id
                     json_data = json.dumps(data)
                     cursor.execute("SELECT add_party_from_json(%s);", [json_data])
-                    messages.success(request, f"Party '{data['party_name']}' created successfully!")
+                    messages.success(request, gettext("Party '%(value0)s' created successfully!") % {'value0': f"{data['party_name']}"})
                     record_activity(request, 'create', 'party', party_id, 'Party · create')
                 except IntegrityError:
-                    messages.error(request, f"Party '{data['party_name']}' already exists!")
+                    messages.error(request, gettext("Party '%(value0)s' already exists!") % {'value0': f"{data['party_name']}"})
 
 
     return render(request,"parties_templates/update_party.html",context)
@@ -767,7 +768,7 @@ def update_party(request):
 @login_required
 def parties_hub(request):
     if not request.user.has_perm("auth.view_party"):
-        messages.error(request, "You do not have permission to view Parties!")
+        messages.error(request, gettext("You do not have permission to view Parties!"))
         return redirect("home:home")
     return render(request, "parties_templates/parties.html")
 
@@ -779,7 +780,7 @@ def parties_list_json(request):
     it, and the creation date.
     """
     if not request.user.has_perm("auth.view_party"):
-        return JsonResponse({"status": "error", "message": "You do not have permission to view Parties!"}, status=403)
+        return JsonResponse({"status": "error", "message": gettext("You do not have permission to view Parties!")}, status=403)
 
     with connection.cursor() as cursor:
         cursor.execute("""

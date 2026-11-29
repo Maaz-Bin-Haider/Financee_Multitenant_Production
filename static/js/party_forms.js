@@ -1,3 +1,4 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 // /* ============================================================
 //    party_forms.js  —  Unified JS for Add Party & Update Party
 //    Deps: jQuery 3.6+, SweetAlert2 11+
@@ -303,7 +304,7 @@ $(function () {
 
       // Loading state
       $btn.addClass("loading");
-      $btnText.text("Saving…");
+      $btnText.text(financeeGettext("Saving…"));
 
       const formData = new FormData(this);
 
@@ -329,7 +330,7 @@ $(function () {
             //   timerProgressBar: true,
             //   customClass: { popup: "swal-party" },
             // }).then(() => location.reload());
-            Alerts.success(data.message, { title: "Party Created" }).then(() => location.reload());
+            Alerts.success(data.message, { title: financeeGettext("Party Created") }).then(() => location.reload());
           } else {
             // Swal.fire({
             //   icon: "error",
@@ -338,7 +339,7 @@ $(function () {
             //   confirmButtonText: "Got it",
             //   customClass: { popup: "swal-party" },
             // });
-            Alerts.error(data.message, { title: "Could Not Save" });
+            Alerts.error(data.message, { title: financeeGettext("Could Not Save") });
           }
         })
         .catch(() => {
@@ -351,7 +352,7 @@ $(function () {
           //   confirmButtonText: "OK",
           //   customClass: { popup: "swal-party" },
           // });
-          Alerts.error("Something went wrong. Please try again.", { title: "Network Error" });
+          Alerts.error(financeeGettext("Something went wrong. Please try again."), { title: financeeGettext("Network Error") });
         });
     });
   }
@@ -377,7 +378,7 @@ $(function () {
     //   customClass: { popup: "swal-party" },
     // });
     if (level === "success") {
-      Alerts.success(text, { title: "Updated Successfully" });
+      Alerts.success(text, { title: financeeGettext("Updated Successfully") });
     } else {
       Alerts.error(text);
     }

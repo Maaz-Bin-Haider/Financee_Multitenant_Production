@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Contra Entry{% endblock title %}
+{% block title %}{% translate "Contra Entry" %}{% endblock title %}
 
 {% block SeperateCssFile %}
   <link rel="stylesheet" href="{% static 'css/payment.css' %}">
@@ -21,8 +21,8 @@
         <i class="fa-solid fa-right-left"></i>
       </div>
       <div>
-        <h2>Contra Entry</h2>
-        <div id="entryByBadge" style="display:none;" title="Last modified by">
+        <h2>{% translate "Contra Entry" %}</h2>
+        <div id="entryByBadge" style="display:none;" title="{% translate "Last modified by" %}">
           <i class="fa-solid fa-user-pen"></i>
           <span id="entryByName">—</span>
         </div>
@@ -30,14 +30,14 @@
     </div>
 
     <div class="action-bar">
-      <button class="action-btn" id="btnOldContras" title="View last 20 contra entries">
-        <i class="fa-solid fa-clock-rotate-left"></i> History
+      <button class="action-btn" id="btnOldContras" title="{% translate "View last 20 contra entries" %}">
+        <i class="fa-solid fa-clock-rotate-left"></i> {% translate "History" %}
       </button>
-      <button class="action-btn" id="btnContrasDateWise" title="Filter by date range">
-        <i class="fa-solid fa-calendar-days"></i> Date-Wise
+      <button class="action-btn" id="btnContrasDateWise" title="{% translate "Filter by date range" %}">
+        <i class="fa-solid fa-calendar-days"></i> {% translate "Date-Wise" %}
       </button>
-      <button class="btn-new-entry" id="btnNewEntry" title="Start a new contra entry (Ctrl+N)" type="button">
-        <i class="fa-solid fa-plus"></i> New
+      <button class="btn-new-entry" id="btnNewEntry" title="{% translate "Start a new contra entry (Ctrl+N)" %}" type="button">
+        <i class="fa-solid fa-plus"></i> {% translate "New" %}
       </button>
     </div>
   </div>
@@ -48,10 +48,10 @@
     <div class="form-status-bar" id="formStatusBar">
       <div class="status-mode mode-new" id="statusMode">
         <span class="status-dot"></span>
-        <span id="statusText">New Entry</span>
+        <span id="statusText">{% translate "New Entry" %}</span>
       </div>
       <span class="shortcut-hint">
-        <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> browse records &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>N</kbd> new
+        <kbd>{% translate "Alt" %}</kbd>+<kbd>←</kbd><kbd>→</kbd> {% translate "browse records" %} &nbsp;·&nbsp; <kbd>{% translate "Ctrl" %}</kbd>+<kbd>{% translate "N" %}</kbd> {% translate "new" %}
       </span>
     </div>
 
@@ -63,14 +63,14 @@
         <div class="form-row">
           <div class="form-group">
             <label for="contra_date">
-              <i class="fa-regular fa-calendar" style="margin-right:4px;"></i> Date
+              <i class="fa-regular fa-calendar" style="margin-right:4px;"></i> {% translate "Date" %}
             </label>
             <input type="date" id="contra_date" name="contra_date" value="{{ contra_date }}" required>
           </div>
 
           <div class="form-group">
             <label for="amount">
-              <i class="fa-solid fa-coins" style="margin-right:4px;"></i> Amount
+              <i class="fa-solid fa-coins" style="margin-right:4px;"></i> {% translate "Amount" %}
             </label>
             <input type="number" id="amount" name="amount" step="0.0001" min="0"
                    placeholder="0.00" value="{{ amount }}" required>
@@ -82,10 +82,10 @@
           <div class="form-group autocomplete-container">
             <label for="from_search_name">
               <i class="fa-solid fa-arrow-up-from-bracket" style="margin-right:4px;"></i>
-              From Party <span class="contra-hint">(balance decreases)</span>
+              {% translate "From Party" %} <span class="contra-hint">{% translate "(balance decreases)" %}</span>
             </label>
             <input type="text" id="from_search_name" name="from_search_name"
-                   placeholder="Receive from…" autocomplete="off"
+                   placeholder="{% translate "Receive from…" %}" autocomplete="off"
                    data-autocomplete-url="{% url 'parties:autocomplete_party' %}"
                    value="{{ from_party_name }}">
             <div id="from_suggestions" class="suggestions-box" style="display:none;"></div>
@@ -97,10 +97,10 @@
           <div class="form-group autocomplete-container">
             <label for="to_search_name">
               <i class="fa-solid fa-arrow-down-to-bracket" style="margin-right:4px;"></i>
-              To Party <span class="contra-hint">(balance increases)</span>
+              {% translate "To Party" %} <span class="contra-hint">{% translate "(balance increases)" %}</span>
             </label>
             <input type="text" id="to_search_name" name="to_search_name"
-                   placeholder="Pay to…" autocomplete="off"
+                   placeholder="{% translate "Pay to…" %}" autocomplete="off"
                    data-autocomplete-url="{% url 'parties:autocomplete_party' %}"
                    value="{{ to_party_name }}">
             <div id="to_suggestions" class="suggestions-box" style="display:none;"></div>
@@ -112,10 +112,10 @@
         <div class="form-group">
           <label for="description">
             <i class="fa-regular fa-note-sticky" style="margin-right:4px;"></i>
-            Description <span style="font-weight:400;color:var(--text-tertiary);">(optional)</span>
+            {% translate "Description" %} <span style="font-weight:400;color:var(--text-tertiary);">{% translate "(optional)" %}</span>
           </label>
           <textarea id="description" name="description" data-smart-description maxlength="1000"
-                    placeholder="Add a note or reference for this transfer…">{{ description }}</textarea>
+                    placeholder="{% translate "Add a note or reference for this transfer…" %}">{{ description }}</textarea>
         </div>
 
         {% if features.attachments.enabled %}
@@ -124,10 +124,10 @@
 
         <div class="btn-row">
           <button type="submit" name="action" value="submit" class="save-and-update-btn" id="submitBtn">
-            <i class="fa-solid fa-floppy-disk"></i> Save Contra
+            <i class="fa-solid fa-floppy-disk"></i> {% translate "Save Contra" %}
           </button>
           <button type="submit" name="action" value="delete" class="delete-btn" id="deleteBtn">
-            <i class="fa-solid fa-trash-can"></i> Delete
+            <i class="fa-solid fa-trash-can"></i> {% translate "Delete" %}
           </button>
         </div>
       </form>
@@ -138,14 +138,14 @@
 
   <!-- ====== NAVIGATION ====== -->
   <div class="nav-btn-group">
-    <button class="nav-btn" type="button" onclick="navigateContra('previous')" title="Previous record (Alt+←)">
-      <i class="fa-solid fa-chevron-left"></i> Previous
+    <button class="nav-btn" type="button" onclick="navigateContra('previous')" title="{% translate "Previous record (Alt+←)" %}">
+      <i class="fa-solid fa-chevron-left"></i> {% translate "Previous" %}
     </button>
     <span class="record-id-chip" id="recordIdChip">
-      {% if contra_id %}#{{ contra_id }}{% else %}New{% endif %}
+      {% if contra_id %}#{{ contra_id }}{% else %}{% translate "New" %}{% endif %}
     </span>
-    <button class="nav-btn" type="button" onclick="navigateContra('next')" title="Next record (Alt+→)">
-      Next <i class="fa-solid fa-chevron-right"></i>
+    <button class="nav-btn" type="button" onclick="navigateContra('next')" title="{% translate "Next record (Alt+→)" %}">
+      {% translate "Next" %} <i class="fa-solid fa-chevron-right"></i>
     </button>
   </div>
 
@@ -185,19 +185,20 @@
 </script>
 
 {% if messages %}
-<script>
+<script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+
   document.addEventListener("DOMContentLoaded", function () {
     {% for message in messages %}
       {% if message.tags == 'success' %}
       // Swal.fire({ title: "Done!", text: "{{ message|escapejs }}", icon: "success", timer: 2500,
       //   showConfirmButton: false, timerProgressBar: true, toast: true, position: "top-end" });
-      Alerts.success("{{ message|escapejs }}", { title: "Done!" });
+      Alerts.success("{{ message|escapejs }}", { title: financeeGettext("Done!") });
       {% elif message.tags == 'error' %}
       // Swal.fire({ title: "Error", text: "{{ message|escapejs }}", icon: "error", confirmButtonColor: "#dc2626" });
       Alerts.error("{{ message|escapejs }}");
       {% else %}
       // Swal.fire({ title: "Notice", text: "{{ message|escapejs }}", icon: "info", confirmButtonColor: "#2563eb" });
-      Alerts.notify("{{ message|escapejs }}", { title: "Notice" });
+      Alerts.notify("{{ message|escapejs }}", { title: financeeGettext("Notice") });
       {% endif %}
     {% endfor %}
   });

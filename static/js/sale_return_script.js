@@ -1,3 +1,6 @@
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 // // ------------------------------
 // //  Sale Return Script
 // // ------------------------------
@@ -557,7 +560,7 @@ function addSerial(autoFocus = true) {
   // Serial input (editable)
   const serialInput = document.createElement("input");
   serialInput.type = "text";
-  serialInput.placeholder = "Enter Serial Number";
+  serialInput.placeholder = financeeGettext("Enter Serial Number");
   serialInput.className = "serial-input";
   serialInput.oninput = updateCount;
   serialInput.onkeydown = handleEnterKey;
@@ -565,14 +568,14 @@ function addSerial(autoFocus = true) {
   // Item name (readonly)
   const itemInput = document.createElement("input");
   itemInput.type = "text";
-  itemInput.placeholder = "Item Name";
+  itemInput.placeholder = financeeGettext("Item Name");
   itemInput.className = "item-name-input";
   itemInput.readOnly = true;
 
   // Price (readonly)
   const itemPrice = document.createElement("input");
   itemPrice.type = "text";
-  itemPrice.placeholder = "Price";
+  itemPrice.placeholder = financeeGettext("Price");
   itemPrice.className = "item-price-input";
   itemPrice.readOnly = true;
 
@@ -580,7 +583,7 @@ function addSerial(autoFocus = true) {
   const removeBtn = document.createElement("button");
   removeBtn.type = "button";
   removeBtn.className = "return-row-remove";
-  removeBtn.title = "Remove this serial";
+  removeBtn.title = financeeGettext("Remove this serial");
   removeBtn.innerHTML = "×";
   removeBtn.onclick = () => { row.remove(); updateCount(); };
 
@@ -601,14 +604,14 @@ function addSerial(autoFocus = true) {
           itemPrice.value  = "";
           serialInput.classList.remove("serial-valid");
           // Swal.fire({ icon: "error", title: "Not Found", text: data.message || "Serial not found." });
-          Alerts.error(data.message || "Serial not found.", {
-            title: data.reserved ? "Reserved on a Draft" : data.from_draft ? "Sold from a Draft" : "Not Found",
+          Alerts.error(data.message || financeeGettext("Serial not found."), {
+            title: data.reserved ? financeeGettext("Reserved on a Draft") : data.from_draft ? financeeGettext("Sold from a Draft") : financeeGettext("Not Found"),
           });
         }
         recalcAmount();
       })
       // .catch(() => Swal.fire({ icon: "error", title: "Error", text: "Failed to fetch serial details." }));
-      .catch(() => Alerts.error("Failed to fetch serial details."));
+      .catch(() => Alerts.error(financeeGettext("Failed to fetch serial details.")));
   });
 
   row.appendChild(serialInput);
@@ -645,7 +648,7 @@ function submitSaleReturn(event) {
   const customer = document.getElementById("search_name").value.trim();
   if (!customer) {
     // Swal.fire({ icon: "warning", title: "Missing Customer", text: "Enter a customer name first." });
-    Alerts.warning("Enter a customer name first.", { title: "Missing Customer" });
+    Alerts.warning(financeeGettext("Enter a customer name first."), { title: financeeGettext("Missing Customer") });
     return;
   }
 
@@ -655,7 +658,7 @@ function submitSaleReturn(event) {
 
   if (serials.length === 0) {
     // Swal.fire({ icon: "warning", title: "No Serials", text: "Enter at least one serial number." });
-    Alerts.warning("Enter at least one serial number.", { title: "No Serials" });
+    Alerts.warning(financeeGettext("Enter at least one serial number."), { title: financeeGettext("No Serials") });
     return;
   }
 
@@ -688,7 +691,7 @@ function submitSaleReturn(event) {
       Alerts.error(data.message);
   })
   // .catch(err => Swal.fire({ icon: "error", title: "Network Error", text: err.message }));
-  .catch(err => Alerts.error(err.message, { title: "Network Error" }));
+  .catch(err => Alerts.error(err.message, { title: financeeGettext("Network Error") }));
 }
 
 // ── renderSaleReturnData — populate card from navigation response ─────────────
@@ -712,8 +715,8 @@ function renderSaleReturnData(data) {
   // Save/Update button label
   const saveBtn = document.getElementById("saveBtn");
   if (saveBtn) saveBtn.innerHTML = data.sales_return_id
-    ? '<i class="fa-solid fa-pen-to-square"></i> Update Return'
-    : '<i class="fa-solid fa-floppy-disk"></i> Save Return';
+    ? ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Return") + "")
+    : ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Return") + "");
 
   // Rebuild serial rows
   const container = document.getElementById("serials");
@@ -771,7 +774,7 @@ async function navigateSaleReturn(action) {
       // return Swal.fire({ icon: "error", title: "End of Records",
       //   text: data.message || "No more sale returns in this direction.", icon: "info",
       //   toast: true, position: "top-end", timer: 2000, showConfirmButton: false });
-      return Alerts.notify(data.message || "No more sale returns in this direction.", { title: "End of Records" });
+      return Alerts.notify(data.message || financeeGettext("No more sale returns in this direction."), { title: financeeGettext("End of Records") });
 
     if (typeof data === "string") data = JSON.parse(data);
     renderSaleReturnData(data);
@@ -796,9 +799,9 @@ function confirmDelete(e) {
   // }).then(result => {
   //   if (result.isConfirmed) {
   Alerts.confirm({
-    title: "Are you sure?",
-    text:  "This sale return will be permanently deleted!",
-    confirmText: "Yes, delete it!", danger: true,
+    title: financeeGettext("Are you sure?"),
+    text:  financeeGettext("This sale return will be permanently deleted!"),
+    confirmText: financeeGettext("Yes, delete it!"), danger: true,
   }).then(confirmed => {
     if (confirmed) {
       deleteBtn.removeEventListener("click", confirmDelete);
@@ -887,7 +890,7 @@ async function fetchSaleReturnSummary(from = null, to = null) {
 
     if (!data.success && !Array.isArray(data))
       // return Swal.fire({ icon: "error", title: "Error", text: data.message || "Failed to fetch summary." });
-      return Alerts.error(data.message || "Failed to fetch summary.");
+      return Alerts.error(data.message || financeeGettext("Failed to fetch summary."));
 
     let rows = "";
     if (Array.isArray(data) && data.length > 0) {
@@ -905,7 +908,7 @@ async function fetchSaleReturnSummary(from = null, to = null) {
           </tr>`;
       });
     } else {
-      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">No records found</td></tr>`;
+      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
     }
 
     const html = `
@@ -918,17 +921,17 @@ async function fetchSaleReturnSummary(from = null, to = null) {
         .sr-table th,.sr-table td { padding:8px 10px; border-bottom:1px solid #e5e7eb; }
         .sr-table th { background:var(--tint-blue); font-weight:600; color:var(--ink-blue); }
       </style>
-      <input class="sr-search" placeholder="🔍 Search by customer…" oninput="filterSaleReturnTable(this.value)">
+      <input class="sr-search" placeholder="${financeeHtml("🔍 Search by customer…")}" oninput="filterSaleReturnTable(this.value)">
       <div class="sr-wrap">
         <table class="sr-table">
-          <thead><tr><th>#</th><th>Return ID</th><th>Date</th><th>Customer</th><th style="text-align:right;">Amount</th></tr></thead>
+          <thead><tr><th>#</th><th>${financeeHtml("Return ID")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Customer")}</th><th style="text-align:right;">${financeeHtml("Amount")}</th></tr></thead>
           <tbody id="saleReturnSummaryBody">${rows}</tbody>
         </table>
       </div>`;
 
     Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
-      title: "↩️ Sale Return History", html, width: "750px",
-      confirmButtonText: "Close", showConfirmButton: true,
+      title: financeeGettext("↩️ Sale Return History"), html, width: "750px",
+      confirmButtonText: financeeGettext("Close"), showConfirmButton: true,
       allowEscapeKey: true, allowOutsideClick: false,
       didOpen: popup => {
         const input = popup.querySelector(".sr-search");
@@ -937,7 +940,7 @@ async function fetchSaleReturnSummary(from = null, to = null) {
     });
   } catch (err) {
     // Swal.fire({ icon: "error", title: "Network Error", text: err.message });
-    Alerts.error(err.message, { title: "Network Error" });
+    Alerts.error(err.message, { title: financeeGettext("Network Error") });
   }
 }
 
@@ -953,16 +956,16 @@ function saleReturnHistory()  { fetchSaleReturnSummary(); }
 function saleReturnDateWise() {
   const today = new Date().toISOString().split("T")[0];
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-    title: "📅 Select Date Range",
-    html: `<label>From Date</label><br>
+    title: financeeGettext("📅 Select Date Range"),
+    html: `<label>${financeeHtml("From Date")}</label><br>
            <input type="date" id="fromDate" class="swal2-input" style="width:70%">
-           <br><label>To Date</label><br>
+           <br><label>${financeeHtml("To Date")}</label><br>
            <input type="date" id="toDate" class="swal2-input" style="width:70%" value="${today}">`,
-    focusConfirm: false, showCancelButton: true, confirmButtonText: "Fetch Sale Returns",
+    focusConfirm: false, showCancelButton: true, confirmButtonText: financeeGettext("Fetch Sale Returns"),
     preConfirm: () => {
       const from = document.getElementById("fromDate").value;
       const to   = document.getElementById("toDate").value;
-      if (!from || !to) { Swal.showValidationMessage("⚠️ Both dates are required"); return false; }
+      if (!from || !to) { Swal.showValidationMessage(financeeGettext("⚠️ Both dates are required")); return false; }
       return { from, to };
     }
   }).then(r => { if (r.isConfirmed) fetchSaleReturnSummary(r.value.from, r.value.to); });
@@ -978,7 +981,7 @@ function viewSaleReturnDetails(id) {
 function downloadReturnPDF() {
   const { jsPDF } = window.jspdf;
   // if (!jsPDF) { Swal.fire({ icon: "error", title: "PDF Error", text: "PDF library not loaded." }); return; }
-  if (!jsPDF) { Alerts.error("PDF library not loaded.", { title: "PDF Error" }); return; }
+  if (!jsPDF) { Alerts.error(financeeGettext("PDF library not loaded."), { title: financeeGettext("PDF Error") }); return; }
 
   const returnId  = document.getElementById("current_return_id").value || "NEW";
   const customer  = document.getElementById("search_name").value || "—";
@@ -987,6 +990,7 @@ function downloadReturnPDF() {
   const totalAmt  = document.getElementById("totalReturnAmount")?.textContent || "0.00";
 
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   const W = 210, margin = 18;
 
   // Header band
@@ -994,22 +998,22 @@ function downloadReturnPDF() {
   doc.rect(0, 0, W, 36, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(18); doc.setFont("helvetica", "bold");
-  doc.text("Sale Return Invoice", margin, 16);
+  doc.text(financeeGettext("Sale Return Invoice"), margin, 16);
   doc.setFontSize(10); doc.setFont("helvetica", "normal");
-  doc.text(`Return #${returnId}`, margin, 24);
-  doc.text(`Date: ${date}`, margin, 30);
+  doc.text(financeeFormat("Return #%(value0)s", {value0: (returnId)}), margin, 24);
+  doc.text(financeeGettext("Date") + ": " + date, margin, 30);
 
   // Meta
   doc.setTextColor(30, 30, 30);
   let y = 48;
   doc.setFontSize(10); doc.setFont("helvetica", "bold");
-  doc.text("Customer:", margin, y); doc.setFont("helvetica", "normal"); doc.text(customer, margin + 28, y);
+  doc.text(financeeGettext("Customer:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(customer, margin + 28, y);
   y += 8;
   doc.setFont("helvetica", "bold");
-  doc.text("Total Serials:", margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
+  doc.text(financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
   y += 8;
   doc.setFont("helvetica", "bold");
-  doc.text("Return Amount:", margin, y); doc.setFont("helvetica", "normal"); doc.text(`PKR ${totalAmt}`, margin + 38, y);
+  doc.text(financeeGettext("Return Amount:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(financeeFormat("PKR %(value0)s", {value0: (totalAmt)}), margin + 38, y);
   y += 14;
 
   // Table header
@@ -1017,9 +1021,9 @@ function downloadReturnPDF() {
   doc.rect(margin, y, W - margin * 2, 8, "F");
   doc.setFont("helvetica", "bold"); doc.setFontSize(9);
   doc.text("#",         margin + 2,  y + 5.5);
-  doc.text("Serial",   margin + 10, y + 5.5);
-  doc.text("Item",     margin + 60, y + 5.5);
-  doc.text("Price",    margin + 130, y + 5.5);
+  doc.text(financeeGettext("Serial"),   margin + 10, y + 5.5);
+  doc.text(financeeGettext("Item"),     margin + 60, y + 5.5);
+  doc.text(financeeGettext("Price"),    margin + 130, y + 5.5);
   y += 10;
 
   const rows = document.querySelectorAll("#serials .return-serial-row");
@@ -1047,8 +1051,8 @@ function downloadReturnPDF() {
   doc.line(margin, y, W - margin, y);
   y += 6;
   doc.setFontSize(8); doc.setTextColor(130, 130, 130);
-  doc.text("Generated by Financee Accounting Management", margin, y);
-  doc.text(`PKR ${totalAmt}`, W - margin, y, { align: "right" });
+  doc.text(financeeGettext("Generated by Financee Accounting Management"), margin, y);
+  doc.text(financeeFormat("PKR %(value0)s", {value0: (totalAmt)}), W - margin, y, { align: "right" });
 
   doc.save(`SaleReturn_${returnId}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");

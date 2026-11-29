@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 import json
 import logging
 import mimetypes
@@ -83,7 +84,7 @@ def get_tenant_schema():
 
 def check_document_type(document_type):
     if document_type not in DOCUMENT_CONFIG:
-        raise ValidationError("Unsupported document type.")
+        raise ValidationError(gettext("Unsupported document type."))
     return DOCUMENT_CONFIG[document_type]
 
 
@@ -109,16 +110,16 @@ def validate_upload(uploaded_file, file_kind):
 
     if file_kind == "image":
         if ext not in IMAGE_EXTENSIONS or not content_type.startswith("image/"):
-            raise ValidationError("Image attachment must be JPG, PNG, WEBP, or GIF.")
+            raise ValidationError(gettext("Image attachment must be JPG, PNG, WEBP, or GIF."))
         if uploaded_file.size > MAX_IMAGE_SIZE:
-            raise ValidationError("Image attachment must be 10 MB or smaller.")
+            raise ValidationError(gettext("Image attachment must be 10 MB or smaller."))
     elif file_kind == "pdf":
         if ext not in PDF_EXTENSIONS or content_type != "application/pdf":
-            raise ValidationError("PDF attachment must be a PDF file.")
+            raise ValidationError(gettext("PDF attachment must be a PDF file."))
         if uploaded_file.size > MAX_PDF_SIZE:
-            raise ValidationError("PDF attachment must be 20 MB or smaller.")
+            raise ValidationError(gettext("PDF attachment must be 20 MB or smaller."))
     else:
-        raise ValidationError("Unsupported attachment type.")
+        raise ValidationError(gettext("Unsupported attachment type."))
 
 
 def attachments_feature_enabled(request):
@@ -131,11 +132,11 @@ def validate_request_attachments(request):
     if not request.FILES:
         return
     if not attachments_feature_enabled(request):
-        raise ValidationError("Document attachments are not enabled for your company.")
+        raise ValidationError(gettext("Document attachments are not enabled for your company."))
     if len(request.FILES.getlist("attachment_image")) > 1:
-        raise ValidationError("Only one image attachment is allowed.")
+        raise ValidationError(gettext("Only one image attachment is allowed."))
     if len(request.FILES.getlist("attachment_pdf")) > 1:
-        raise ValidationError("Only one PDF attachment is allowed.")
+        raise ValidationError(gettext("Only one PDF attachment is allowed."))
     validate_upload(request.FILES.get("attachment_image"), "image")
     validate_upload(request.FILES.get("attachment_pdf"), "pdf")
 
@@ -227,7 +228,7 @@ def save_document_attachments(request, document_type, document_id):
     if not attachments_feature_enabled(request):
         return
     if not document_exists(document_type, document_id):
-        raise ValidationError("Cannot attach files to a missing document.")
+        raise ValidationError(gettext("Cannot attach files to a missing document."))
 
     files = {
         "image": request.FILES.get("attachment_image"),

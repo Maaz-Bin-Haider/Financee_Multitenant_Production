@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 (function () {
   const instances = new Map();
 
@@ -98,13 +101,13 @@
 
   function notify(message) {
     if (window.Alerts && Alerts.notify) {
-      Alerts.notify(message, { title: "Description" });
+      Alerts.notify(message, { title: financeeGettext("Description") });
     }
   }
 
   function buildPreview(table) {
     const [headers, ...bodyRows] = table.rows;
-    const head = headers.map((cell, index) => `<th contenteditable="true" spellcheck="false">${escapeHtml(cell || `Column ${index + 1}`)}</th>`).join("");
+    const head = headers.map((cell, index) => `<th contenteditable="true" spellcheck="false">${escapeHtml(cell || financeeFormat("Column %(value0)s", {value0: (index + 1)}))}</th>`).join("");
     const body = bodyRows.map((row) => `
       <tr>${row.map((cell) => `<td contenteditable="true" spellcheck="false">${escapeHtml(cell)}</td>`).join("")}</tr>
     `).join("");
@@ -116,15 +119,15 @@
         </table>
       </div>
       <div class="smart-description-preview-foot">
-        <span>${table.rows.length - 1} row${table.rows.length - 1 === 1 ? "" : "s"}</span>
-        <span>${table.rows[0].length} column${table.rows[0].length === 1 ? "" : "s"}</span>
+        <span>${table.rows.length - 1} ${financeeHtml("row")}${table.rows.length - 1 === 1 ? "" : "s"}</span>
+        <span>${table.rows[0].length} ${financeeHtml("column")}${table.rows[0].length === 1 ? "" : "s"}</span>
       </div>
     `;
   }
 
   function buildModalTable(table) {
     const [headers, ...bodyRows] = table.rows;
-    const head = headers.map((cell, index) => `<th contenteditable="true" spellcheck="false">${escapeHtml(cell || `Column ${index + 1}`)}</th>`).join("");
+    const head = headers.map((cell, index) => `<th contenteditable="true" spellcheck="false">${escapeHtml(cell || financeeFormat("Column %(value0)s", {value0: (index + 1)}))}</th>`).join("");
     const body = bodyRows.map((row) => `
       <tr>${row.map((cell) => `<td contenteditable="true" spellcheck="false">${escapeHtml(cell)}</td>`).join("")}</tr>
     `).join("");
@@ -132,7 +135,7 @@
       <div class="smart-description-modal-body" data-sd-modal-kind="table">
         <div class="smart-description-modal-hint">
           <i class="fa-solid fa-table-cells"></i>
-          Edit cells directly. Apply keeps the same spreadsheet-friendly format.
+          ${financeeHtml("Edit cells directly. Apply keeps the same spreadsheet-friendly format.")}
         </div>
         <div class="smart-description-table-scroll smart-description-modal-table-scroll">
           <table class="smart-description-table smart-description-modal-table">
@@ -149,7 +152,7 @@
       <div class="smart-description-modal-body" data-sd-modal-kind="text">
         <div class="smart-description-modal-hint">
           <i class="fa-solid fa-align-left"></i>
-          Write or paste normal notes, CSV, or spreadsheet rows.
+          ${financeeHtml("Write or paste normal notes, CSV, or spreadsheet rows.")}
         </div>
         <textarea class="smart-description-modal-textarea" spellcheck="true">${escapeHtml(value || "")}</textarea>
       </div>
@@ -172,18 +175,18 @@
     toolbar.className = "smart-description-toolbar";
     toolbar.innerHTML = `
       <div class="smart-description-meta">
-        <span class="smart-description-chip"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Smart note</span></span>
+        <span class="smart-description-chip"><i class="fa-solid fa-wand-magic-sparkles"></i><span>${financeeHtml("Smart note")}</span></span>
         <span class="smart-description-count">0 / ${textarea.maxLength > 0 ? textarea.maxLength : "∞"}</span>
       </div>
       <div class="smart-description-actions">
-        <button type="button" class="smart-description-btn" data-sd-action="copy" title="Copy description">
-          <i class="fa-solid fa-copy"></i><span>Copy</span>
+        <button type="button" class="smart-description-btn" data-sd-action="copy" title="${financeeHtml("Copy description")}">
+          <i class="fa-solid fa-copy"></i><span>${financeeHtml("Copy")}</span>
         </button>
-        <button type="button" class="smart-description-btn" data-sd-action="raw" title="Edit raw description">
-          <i class="fa-solid fa-pen-to-square"></i><span>Edit</span>
+        <button type="button" class="smart-description-btn" data-sd-action="raw" title="${financeeHtml("Edit raw description")}">
+          <i class="fa-solid fa-pen-to-square"></i><span>${financeeHtml("Edit")}</span>
         </button>
-        <button type="button" class="smart-description-btn" data-sd-action="expand" title="Expand description">
-          <i class="fa-solid fa-up-right-and-down-left-from-center"></i><span>Expand</span>
+        <button type="button" class="smart-description-btn" data-sd-action="expand" title="${financeeHtml("Expand description")}">
+          <i class="fa-solid fa-up-right-and-down-left-from-center"></i><span>${financeeHtml("Expand")}</span>
         </button>
       </div>
     `;
@@ -219,9 +222,9 @@
         preview.innerHTML = table ? buildPreview(table) : "";
         rawBtn.style.display = table ? "inline-flex" : "none";
         rawBtn.classList.toggle("is-active", Boolean(table && rawVisible));
-        rawBtn.title = rawVisible ? "Hide raw description" : "Edit raw description";
-        rawBtn.querySelector("span").textContent = rawVisible ? "Hide raw" : "Edit raw";
-        copyBtn.title = table ? "Copy table as spreadsheet text" : "Copy description";
+        rawBtn.title = rawVisible ? financeeGettext("Hide raw description") : financeeGettext("Edit raw description");
+        rawBtn.querySelector("span").textContent = rawVisible ? financeeGettext("Hide raw") : financeeGettext("Edit raw");
+        copyBtn.title = table ? financeeGettext("Copy table as spreadsheet text") : financeeGettext("Copy description");
         autosize(textarea, shell.classList.contains("is-expanded"));
       },
     };
@@ -249,7 +252,7 @@
     copyBtn.addEventListener("click", function () {
       const text = currentTable ? toTsv(currentTable) : (textarea.value || "");
       if (!text.trim()) {
-        notify("There is no description to copy.");
+        notify(financeeGettext("There is no description to copy."));
         return;
       }
       copyText(text).then(() => {
@@ -258,7 +261,7 @@
         copyBtn.classList.add("is-copied");
         const label = copyBtn.querySelector("span");
         const old = label.textContent;
-        label.textContent = "Copied";
+        label.textContent = financeeGettext("Copied");
         window.setTimeout(() => { label.textContent = old; }, 1200);
       });
     });
@@ -275,12 +278,12 @@
 
       const table = currentTable || parseTable(textarea.value || "");
       Swal.fire({
-        title: "Description",
+        title: financeeGettext("Description"),
         html: table ? buildModalTable(table) : buildModalText(textarea.value || ""),
         width: Math.min(window.innerWidth - 32, 980),
         showCancelButton: true,
-        confirmButtonText: "Apply",
-        cancelButtonText: "Close",
+        confirmButtonText: financeeGettext("Apply"),
+        cancelButtonText: financeeGettext("Close"),
         confirmButtonColor: "#2563eb",
         cancelButtonColor: "#64748b",
         focusConfirm: false,

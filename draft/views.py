@@ -17,6 +17,7 @@ exactly one function in this system that creates a sale and its journal.
 TenantSchemaMiddleware has already activated the user's company and applied
 the per-company ``draft_invoices`` feature flag before any view here runs.
 """
+from django.utils.translation import gettext
 
 import json
 
@@ -39,7 +40,7 @@ def _feature_off():
     """404 before any cursor opens, so a switched-off feature does not confirm
     that the endpoint exists."""
     return JsonResponse(
-        {"success": False, "message": "Draft invoices are currently switched off."},
+        {"success": False, "message": gettext("Draft invoices are currently switched off.")},
         status=404,
     )
 
@@ -107,9 +108,9 @@ def _positive_int(value, field):
     try:
         number = int(str(value).strip())
     except (TypeError, ValueError):
-        raise ValueError(f"{field} must be a whole number.")
+        raise ValueError(gettext('%(value0)s must be a whole number.') % {'value0': f'{field}'})
     if number <= 0:
-        raise ValueError(f"{field} must be greater than zero.")
+        raise ValueError(gettext('%(value0)s must be greater than zero.') % {'value0': f'{field}'})
     return number
 
 
@@ -131,7 +132,7 @@ def _page(request, permission, denied_message, template):
     """A screen: redirect away (as every other screen here does) when the
     feature is off or the permission is missing."""
     if not draft_sales_enabled():
-        messages.error(request, "Draft invoices are currently switched off.")
+        messages.error(request, gettext("Draft invoices are currently switched off."))
         return redirect("home:home")
     if not request.user.has_perm(f"auth.{permission}"):
         messages.error(request, denied_message)
@@ -147,7 +148,7 @@ def _page(request, permission, denied_message, template):
 @require_GET
 def draft_page(request):
     return _page(request, "view_draft_invoice",
-                 "You do not have permission to view Draft Invoices!",
+                 gettext("You do not have permission to view Draft Invoices!"),
                  "draft_templates/draft_template.html")
 
 
@@ -158,7 +159,7 @@ def convert_page(request):
     who may reserve goods is not thereby somebody who may decide what they sell
     for."""
     return _page(request, "confirm_draft_invoice",
-                 "You do not have permission to confirm Draft Invoices!",
+                 gettext("You do not have permission to confirm Draft Invoices!"),
                  "draft_templates/convert_template.html")
 
 
@@ -166,7 +167,7 @@ def convert_page(request):
 @require_GET
 def draft_return_page(request):
     return _page(request, "view_draft_return",
-                 "You do not have permission to view Confirmed Draft Returns!",
+                 gettext("You do not have permission to view Confirmed Draft Returns!"),
                  "draft_templates/draft_return_template.html")
 
 
@@ -174,7 +175,7 @@ def draft_return_page(request):
 @require_GET
 def pending_report_page(request):
     return _page(request, "view_pending_drafts_report",
-                 "You do not have permission to open the Pending Drafts Report!",
+                 gettext("You do not have permission to open the Pending Drafts Report!"),
                  "draft_templates/pending_report_template.html")
 
 
@@ -211,11 +212,11 @@ def save_draft(request):
     party_name = (data.get("party_name") or "").strip()
     draft_date = (data.get("draft_date") or "").strip()
     if not party_name:
-        return JsonResponse({"success": False, "message": "Please select a customer."})
+        return JsonResponse({"success": False, "message": gettext("Please select a customer.")})
     if not draft_date:
-        return JsonResponse({"success": False, "message": "Draft date is required."})
+        return JsonResponse({"success": False, "message": gettext("Draft date is required.")})
     if not items or not isinstance(items, list):
-        return JsonResponse({"success": False, "message": "At least one item is required."})
+        return JsonResponse({"success": False, "message": gettext("At least one item is required.")})
 
     description = (data.get("description") or "").strip() or None
 
@@ -225,7 +226,7 @@ def save_draft(request):
             row = cursor.fetchone()
             if not row:
                 return JsonResponse(
-                    {"success": False, "message": f"Party '{party_name}' not found in Parties."})
+                    {"success": False, "message": gettext("Party '%(value0)s' not found in Parties.") % {'value0': f'{party_name}'}})
             party_id = row[0]
 
             if draft_id:
@@ -248,13 +249,13 @@ def save_draft(request):
             "success": True,
             "draft_invoice_id": saved_id,
             "created": created,
-            "message": (f"Draft invoice #{saved_id} saved."
-                        if created else f"Draft invoice #{saved_id} updated."),
+            "message": (gettext('Draft invoice #%(value0)s saved.') % {'value0': f'{saved_id}'}
+                        if created else gettext('Draft invoice #%(value0)s updated.') % {'value0': f'{saved_id}'}),
         })
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to save the draft invoice, try again!")})
+             "message": user_db_error(exc, gettext("Failed to save the draft invoice, try again!"))})
 
 
 def _draft_id_from(request):
@@ -282,11 +283,11 @@ def delete_draft(request):
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT delete_draft(%s::bigint)", [draft_id])
-        return JsonResponse({"success": True, "message": "Draft invoice deleted."})
+        return JsonResponse({"success": True, "message": gettext("Draft invoice deleted.")})
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to delete the draft invoice, try again!")})
+             "message": user_db_error(exc, gettext("Failed to delete the draft invoice, try again!"))})
 
 
 @login_required
@@ -305,7 +306,7 @@ def release_units(request):
         return JsonResponse({"success": False, "message": str(exc)}, status=400)
     if not serials or not isinstance(serials, list):
         return JsonResponse(
-            {"success": False, "message": "Select at least one serial number to release."})
+            {"success": False, "message": gettext("Select at least one serial number to release.")})
 
     try:
         with connection.cursor() as cursor:
@@ -313,11 +314,11 @@ def release_units(request):
                            [draft_id, json.dumps(serials), request.user.id])
             released = cursor.fetchone()[0]
         return JsonResponse({"success": True, "released": released,
-                             "message": f"{released} serial(s) released."})
+                             "message": gettext('%(value0)s serial(s) released.') % {'value0': f'{released}'}})
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to release the serial numbers, try again!")})
+             "message": user_db_error(exc, gettext("Failed to release the serial numbers, try again!"))})
 
 
 @login_required
@@ -336,11 +337,11 @@ def cancel_draft(request):
             cursor.execute("SELECT cancel_draft(%s::bigint, %s)", [draft_id, request.user.id])
             released = cursor.fetchone()[0]
         return JsonResponse({"success": True, "released": released,
-                             "message": f"Draft cancelled; {released} serial(s) released."})
+                             "message": gettext('Draft cancelled; %(value0)s serial(s) released.') % {'value0': f'{released}'}})
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to cancel the draft invoice, try again!")})
+             "message": user_db_error(exc, gettext("Failed to cancel the draft invoice, try again!"))})
 
 
 # ---------------------------------------------------------------------------
@@ -371,9 +372,9 @@ def convert_draft(request):
     if not items or not isinstance(items, list):
         return JsonResponse(
             {"success": False,
-             "message": "Select at least one serial number to convert into a sale invoice."})
+             "message": gettext("Select at least one serial number to convert into a sale invoice.")})
     if not invoice_date:
-        return JsonResponse({"success": False, "message": "Sale date is required."})
+        return JsonResponse({"success": False, "message": gettext("Sale date is required.")})
 
     try:
         with connection.cursor() as cursor:
@@ -382,11 +383,11 @@ def convert_draft(request):
                 [draft_id, json.dumps(items), invoice_date, request.user.id])
             invoice_id = cursor.fetchone()[0]
         return JsonResponse({"success": True, "sales_invoice_id": invoice_id,
-                             "message": f"Sale invoice {invoice_id} created from this draft."})
+                             "message": gettext('Sale invoice %(value0)s created from this draft.') % {'value0': f'{invoice_id}'}})
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to convert the draft invoice, try again!")})
+             "message": user_db_error(exc, gettext("Failed to convert the draft invoice, try again!"))})
 
 
 # ---------------------------------------------------------------------------
@@ -410,7 +411,7 @@ def get_draft(request):
 
     nav = (request.GET.get("nav") or "current").strip().lower()
     if nav not in ("last", "current", "previous", "next"):
-        return JsonResponse({"success": False, "message": "Unknown navigation direction."})
+        return JsonResponse({"success": False, "message": gettext("Unknown navigation direction.")})
 
     try:
         with connection.cursor() as cursor:
@@ -432,7 +433,7 @@ def get_draft(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to load the draft invoice, try again!")})
+             "message": user_db_error(exc, gettext("Failed to load the draft invoice, try again!"))})
 
 
 @login_required
@@ -454,7 +455,7 @@ def draft_summary(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to load draft invoices, try again!")})
+             "message": user_db_error(exc, gettext("Failed to load draft invoices, try again!"))})
 
 
 @login_required
@@ -470,7 +471,7 @@ def serial_lookup(request):
     except _BadPayload as exc:
         return JsonResponse({"success": False, "message": str(exc)}, status=400)
     if not serial:
-        return JsonResponse({"success": False, "message": "Serial number is required."})
+        return JsonResponse({"success": False, "message": gettext("Serial number is required.")})
 
     try:
         with connection.cursor() as cursor:
@@ -480,7 +481,7 @@ def serial_lookup(request):
                 "FROM get_serial_number_details(%s)", [serial])
             row = cursor.fetchone()
         if not row:
-            return JsonResponse({"success": False, "message": f"Serial '{serial}' not found."})
+            return JsonResponse({"success": False, "message": gettext("Serial '%(value0)s' not found.") % {'value0': f'{serial}'}})
 
         item_name, in_stock, purchase_price, status, reserved, reserved_for, draft_id = row
         if reserved:
@@ -489,15 +490,12 @@ def serial_lookup(request):
                 "reserved": True,
                 "reserved_for": reserved_for,
                 "reserved_draft_id": draft_id,
-                "message": f'Serial "{serial}" is already reserved for '
-                           f'"{reserved_for}" on draft invoice #{draft_id}.',
+                "message": gettext('Serial "%(value0)s" is already reserved for "%(value1)s" on draft invoice #%(value2)s.') % {'value0': f'{serial}', 'value1': f'{reserved_for}', 'value2': f'{draft_id}'},
             })
         if not in_stock:
             return JsonResponse({
                 "success": False,
-                "message": f'Serial "{serial}" is not available in stock, so it '
-                           f'cannot be reserved. It may already be sold or returned '
-                           f'to the vendor.',
+                "message": gettext('Serial "%(value0)s" is not available in stock, so it cannot be reserved. It may already be sold or returned to the vendor.') % {'value0': f'{serial}'},
             })
         return JsonResponse({
             "success": True,
@@ -509,7 +507,7 @@ def serial_lookup(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, f"Invalid serial number '{serial}'.")})
+             "message": user_db_error(exc, gettext("Invalid serial number '%(value0)s'.") % {'value0': f'{serial}'})})
 
 
 # ---------------------------------------------------------------------------
@@ -536,7 +534,7 @@ def pending_report(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to build the pending drafts report.")})
+             "message": user_db_error(exc, gettext("Failed to build the pending drafts report."))})
 
 
 # ---------------------------------------------------------------------------
@@ -575,12 +573,12 @@ def save_draft_return(request):
 
     if not serials or not isinstance(serials, list):
         return JsonResponse(
-            {"success": False, "message": "At least one serial number is required."})
+            {"success": False, "message": gettext("At least one serial number is required.")})
     # Validated here and again in the procedure: the date must reach the books.
     if not return_date:
-        return JsonResponse({"success": False, "message": "Return date is required."})
+        return JsonResponse({"success": False, "message": gettext("Return date is required.")})
     if not return_id and not party_name:
-        return JsonResponse({"success": False, "message": "Please select a customer."})
+        return JsonResponse({"success": False, "message": gettext("Please select a customer.")})
 
     try:
         with transaction.atomic(), connection.cursor() as cursor:
@@ -605,13 +603,13 @@ def save_draft_return(request):
             "success": True,
             "draft_return_id": saved_id,
             "created": created,
-            "message": (f"Confirmed draft return #{saved_id} saved."
-                        if created else f"Confirmed draft return #{saved_id} updated."),
+            "message": (gettext('Confirmed draft return #%(value0)s saved.') % {'value0': f'{saved_id}'}
+                        if created else gettext('Confirmed draft return #%(value0)s updated.') % {'value0': f'{saved_id}'}),
         })
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to save the confirmed draft return, try again!")})
+             "message": user_db_error(exc, gettext("Failed to save the confirmed draft return, try again!"))})
 
 
 @login_required
@@ -631,11 +629,11 @@ def delete_draft_return(request):
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT delete_draft_return(%s::bigint)", [return_id])
-        return JsonResponse({"success": True, "message": "Confirmed draft return deleted."})
+        return JsonResponse({"success": True, "message": gettext("Confirmed draft return deleted.")})
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to delete the confirmed draft return, try again!")})
+             "message": user_db_error(exc, gettext("Failed to delete the confirmed draft return, try again!"))})
 
 
 _RETURN_NAVIGATION = {
@@ -654,7 +652,7 @@ def get_draft_return(request):
 
     nav = (request.GET.get("nav") or "current").strip().lower()
     if nav not in ("last", "current", "previous", "next"):
-        return JsonResponse({"success": False, "message": "Unknown navigation direction."})
+        return JsonResponse({"success": False, "message": gettext("Unknown navigation direction.")})
 
     try:
         with connection.cursor() as cursor:
@@ -677,7 +675,7 @@ def get_draft_return(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to load the confirmed draft return, try again!")})
+             "message": user_db_error(exc, gettext("Failed to load the confirmed draft return, try again!"))})
 
 
 @login_required
@@ -699,7 +697,7 @@ def draft_return_summary(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, "Failed to load confirmed draft returns, try again!")})
+             "message": user_db_error(exc, gettext("Failed to load confirmed draft returns, try again!"))})
 
 
 @login_required
@@ -719,7 +717,7 @@ def draft_return_lookup(request):
     except _BadPayload as exc:
         return JsonResponse({"success": False, "message": str(exc)}, status=400)
     if not serial:
-        return JsonResponse({"success": False, "message": "Serial number is required."})
+        return JsonResponse({"success": False, "message": gettext("Serial number is required.")})
 
     try:
         with connection.cursor() as cursor:
@@ -732,28 +730,24 @@ def draft_return_lookup(request):
                 [serial])
             row = cursor.fetchone()
         if not row:
-            return JsonResponse({"success": False, "message": f"Serial '{serial}' not found."})
+            return JsonResponse({"success": False, "message": gettext("Serial '%(value0)s' not found.") % {'value0': f'{serial}'}})
 
         (item_name, sold_price, customer, status, from_draft, draft_id,
          reserved, reserved_for, reserved_draft_id) = row
         if reserved:
             return JsonResponse({
                 "success": False,
-                "message": f'Serial "{serial}" is reserved on draft invoice '
-                           f'#{reserved_draft_id} for "{reserved_for}", not sold, so there '
-                           f'is nothing to return. Use Release Serials on the Draft '
-                           f'Invoices screen instead.',
+                "message": gettext('Serial "%(value0)s" is reserved on draft invoice #%(value1)s for "%(value2)s", not sold, so there is nothing to return. Use Release Serials on the Draft Invoices screen instead.') % {'value0': f'{serial}', 'value1': f'{reserved_draft_id}', 'value2': f'{reserved_for}'},
             })
         if status != "Sold":
             return JsonResponse({
                 "success": False,
-                "message": f'Serial "{serial}" is not currently sold, so it cannot be returned.',
+                "message": gettext('Serial "%(value0)s" is not currently sold, so it cannot be returned.') % {'value0': f'{serial}'},
             })
         if not from_draft:
             return JsonResponse({
                 "success": False,
-                "message": f'Serial "{serial}" was sold on an ordinary sale invoice, '
-                           f'not from a draft. Use the Sale Return screen to return it.',
+                "message": gettext('Serial "%(value0)s" was sold on an ordinary sale invoice, not from a draft. Use the Sale Return screen to return it.') % {'value0': f'{serial}'},
             })
         return JsonResponse({
             "success": True,
@@ -766,4 +760,4 @@ def draft_return_lookup(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, f"Invalid serial number '{serial}'.")})
+             "message": user_db_error(exc, gettext("Invalid serial number '%(value0)s'.") % {'value0': f'{serial}'})})

@@ -1,4 +1,5 @@
 from functools import wraps
+from django.utils.translation import gettext
 from django.conf import settings
 from django.db import DatabaseError, connection, transaction
 from django.http import JsonResponse
@@ -20,13 +21,13 @@ def guarded(view):
     def wrapped(request,*args,**kwargs):
         if not request.user.is_authenticated:
             from django.shortcuts import redirect
-            return redirect('authentication:login') if request.path=='/activity/' else JsonResponse({'error':'Sign in again.'},status=401)
-        if not enabled(request): return JsonResponse({'error':'Team activity is unavailable for this account.'},status=403)
+            return redirect('authentication:login') if request.path=='/activity/' else JsonResponse({'error':gettext('Sign in again.')},status=401)
+        if not enabled(request): return JsonResponse({'error':gettext('Team activity is unavailable for this account.')},status=403)
         from spotlight.views import scope
         from django.utils.crypto import constant_time_compare
         offered=request.headers.get('X-Activity-Scope')
         if offered and not constant_time_compare(offered,scope(request)):
-            return JsonResponse({'error':'Your session changed. Reload this page.'},status=409)
+            return JsonResponse({'error':gettext('Your session changed. Reload this page.')},status=409)
         limited=rate_limit_response(request,'team_activity',limit=120,window=60)
         if limited is not None:return limited
         try:

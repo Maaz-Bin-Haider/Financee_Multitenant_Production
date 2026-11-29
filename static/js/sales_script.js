@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 // /* ============================================================
 //    SALE PAGE — COMPLETE SCRIPT
 //    Features:
@@ -818,7 +821,7 @@
 //   doc.setFontSize(9);
 //   doc.text(`Invoice #: ${invoiceId || "DRAFT"}`, PR, 14, { align: "right" });
 //   doc.text(`Date: ${saleDate || new Date().toLocaleDateString()}`, PR, 22, { align: "right" });
-//   doc.text(`Customer: ${partyName}`, PR, 30, { align: "right" });
+//   doc.text(financeeGettext("Customer:") + " " + partyName, PR, 30, { align: "right" });
 
 //   y = 52;
 
@@ -1083,12 +1086,12 @@ function getCSRFToken() {
 // ── Serial lookup (backend) ─────────────────────────────────────────────────
 function fetchItemBySerial(serial) {
   serial = _norm(serial);
-  if (!serial) return Promise.resolve({ success: false, message: "Empty serial." });
+  if (!serial) return Promise.resolve({ success: false, message: financeeGettext("Empty serial.") });
   if (_serialLookupCache.has(serial)) return _serialLookupCache.get(serial);
   const p = fetch(`/sale/lookup/${encodeURIComponent(serial)}/`, {
     method: "GET",
     headers: { "X-Requested-With": "XMLHttpRequest" },
-  }).then(r => r.json()).catch(() => ({ success: false, message: "Network error." }));
+  }).then(r => r.json()).catch(() => ({ success: false, message: financeeGettext("Network error.") }));
   _serialLookupCache.set(serial, p);
   return p;
 }
@@ -1150,7 +1153,7 @@ function setItemNameDisplay(row, name) {
       display.textContent = name;
       display.classList.remove("empty");
     } else {
-      display.innerHTML   = '<span style="font-style:italic;color:#9ca3af;">— awaiting serial —</span>';
+      display.innerHTML   = ("<span style=\"font-style:italic;color:#9ca3af;\">" + financeeHtml("— awaiting serial —") + "</span>");
       display.classList.add("empty");
     }
   }
@@ -1180,7 +1183,7 @@ function handleSerialCommit(input, row) {
   if (existing.has(raw.toUpperCase())) {
     // Swal.fire({ icon: "warning", title: "Duplicate Serial",
     //   text: `Serial '${raw}' is already added to this invoice.` });
-    Alerts.warning(`Serial '${raw}' is already added to this invoice.`, { title: "Duplicate Serial" });
+    Alerts.warning(financeeFormat("Serial '%(value0)s' is already added to this invoice.", {value0: (raw)}), { title: financeeGettext("Duplicate Serial") });
     input.value = "";
     updateQty(row);
     input.focus();
@@ -1193,8 +1196,8 @@ function handleSerialCommit(input, row) {
     if (!data || !data.success) {
       // Swal.fire({ icon: "error", title: "Serial Not Found",
       //   text: (data && data.message) || `Serial '${raw}' could not be found in stock.` });
-      Alerts.error((data && data.message) || `Serial '${raw}' could not be found in stock.`,
-        { title: (data && data.reserved) ? "Reserved on a Draft" : "Serial Not Found" });
+      Alerts.error((data && data.message) || financeeFormat("Serial '%(value0)s' could not be found in stock.", {value0: (raw)}),
+        { title: (data && data.reserved) ? financeeGettext("Reserved on a Draft") : financeeGettext("Serial Not Found") });
       invalidateSerialCache(raw);
       input.value = "";
       updateQty(row);
@@ -1214,7 +1217,7 @@ function handleSerialCommit(input, row) {
       updateQty(row);
       // Swal.fire({ icon: "info", title: "Serial Belongs to Another Item",
       //   html: `Serial <b>${escapeHtml(raw)}</b> belongs to <b>${escapeHtml(data.item_name)}</b>, not this row.<br>It has been moved to the correct row.` });
-      Alerts.notify(`Serial ${raw} belongs to ${data.item_name}, not this row. It has been moved to the correct row.`, { title: "Serial Belongs to Another Item" });
+      Alerts.notify(financeeFormat("Serial %(value0)s belongs to %(value1)s, not this row. It has been moved to the correct row.", {value0: (raw), value1: (data.item_name)}), { title: financeeGettext("Serial Belongs to Another Item") });
       addSerialToItem(data.item_name, raw);
       return;
     }
@@ -1277,7 +1280,7 @@ function addSerial(row, autoFocus = true) {
   const serialsDiv = row.querySelector(".serials");
   const input = document.createElement("input");
   input.type        = "text";
-  input.placeholder = "Enter serial…";
+  input.placeholder = financeeGettext("Enter serial…");
   input.oninput     = () => updateQty(row);
   input.onkeydown   = (e) => handleEnterKey(e, input);
 
@@ -1325,7 +1328,7 @@ function addItemRow(shouldFocus = true) {
     <div class="item_name_field">
       <input type="text" class="item_name" value="" style="display:none;" autocomplete="off">
       <div class="item-name-display empty">
-        <span style="font-style:italic;color:#9ca3af;">— awaiting serial —</span>
+        <span style="font-style:italic;color:#9ca3af;">${financeeHtml("— awaiting serial —")}</span>
       </div>
     </div>
 
@@ -1343,9 +1346,9 @@ function addItemRow(shouldFocus = true) {
 
     <!-- Row-level action buttons -->
     <div class="row-actions">
-      <button type="button" class="custom-btn add-serial">＋ Serial</button>
-      <button type="button" class="custom-btn remove-serial">− Serial</button>
-      <button type="button" class="custom-btn remove-item">✕ Remove</button>
+      <button type="button" class="custom-btn add-serial">${financeeHtml("＋ Serial")}</button>
+      <button type="button" class="custom-btn remove-serial">${financeeHtml("− Serial")}</button>
+      <button type="button" class="custom-btn remove-item">${financeeHtml("✕ Remove")}</button>
     </div>
   `;
 
@@ -1370,24 +1373,24 @@ function addItemRow(shouldFocus = true) {
 // ── Bulk serial dialog ───────────────────────────────────────────────────────
 function openBulkSerialsDialog() {
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-    title: "📋 Bulk Paste Serials",
+    title: financeeGettext("📋 Bulk Paste Serials"),
     html: `
       <div style="text-align:left;font-size:13px;color:var(--text-primary);margin-bottom:10px;line-height:1.5;">
-        Paste serial numbers separated by <b>newline, tab, comma, or semicolon</b>.<br>
-        Works directly with Excel column copy (Ctrl+C → Ctrl+V).
+        ${financeeHtml("Paste serial numbers separated by")} <b>${financeeHtml("newline, tab, comma, or semicolon")}</b>.<br>
+        ${financeeHtml("Works directly with Excel column copy (Ctrl+C → Ctrl+V).")}
       </div>
       <textarea id="bulkSerialsTextarea"
         style="width:100%;min-height:200px;padding:12px;font-family:'DM Mono',monospace;
                font-size:13px;border:1.5px solid #e5e7eb;border-radius:10px;resize:vertical;
                background:var(--tint-blue);color:var(--ink-blue);"
-        placeholder="SN001&#10;SN002&#10;SN003&#10;…"></textarea>
+        placeholder="${financeeHtml("SN001 SN002 SN003 …")}"></textarea>
       <div style="margin-top:8px;font-size:12px;color:#9ca3af;">
-        Items will be grouped by their item type automatically.
+        ${financeeHtml("Items will be grouped by their item type automatically.")}
       </div>
     `,
     showCancelButton: true,
-    confirmButtonText: "Process Serials",
-    cancelButtonText: "Cancel",
+    confirmButtonText: financeeGettext("Process Serials"),
+    cancelButtonText: financeeGettext("Cancel"),
     confirmButtonColor: "#2563eb",
     focusConfirm: false,
     width: "540px",
@@ -1395,7 +1398,7 @@ function openBulkSerialsDialog() {
       const ta   = document.getElementById("bulkSerialsTextarea");
       const text = (ta && ta.value) || "";
       if (!text.trim()) {
-        Swal.showValidationMessage("⚠️ Please paste at least one serial number.");
+        Swal.showValidationMessage(financeeGettext("⚠️ Please paste at least one serial number."));
         return false;
       }
       return text;
@@ -1417,7 +1420,7 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
   // Show loading
   // Swal.fire({ title: "Processing serials…", allowOutsideClick: false,
   //   didOpen: () => Swal.showLoading() });
-  Alerts.loading("Processing serials…");
+  Alerts.loading(financeeGettext("Processing serials…"));
 
   fetch("/sale/bulk-lookup/", {
     method: "POST",
@@ -1429,7 +1432,7 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
     if (!data || !data.success) {
       // Swal.fire({ icon: "error", title: "Bulk Lookup Failed",
       //   text: (data && data.message) || "Unable to process pasted serials." });
-      Alerts.error((data && data.message) || "Unable to process pasted serials.", { title: "Bulk Lookup Failed" });
+      Alerts.error((data && data.message) || financeeGettext("Unable to process pasted serials."), { title: financeeGettext("Bulk Lookup Failed") });
       return;
     }
 
@@ -1492,7 +1495,7 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
     const invalidHtml = invalid.length ? `
       <details style="margin-top:10px;text-align:left;">
         <summary style="cursor:pointer;color:var(--ink-red);font-size:13px;">
-          ❌ Show ${invalid.length} invalid serial${invalid.length>1?"s":""}
+          ${financeeHtml("❌ Show")} ${invalid.length} ${financeeHtml("invalid serial")}${invalid.length>1?"s":""}
         </summary>
         <ul style="max-height:160px;overflow:auto;margin:6px 0 0 16px;padding:0;font-size:12px;color:var(--ink-blue);">
           ${invalid.map(i=>`<li><code>${escapeHtml(i.serial)}</code> — ${escapeHtml(i.reason)}</li>`).join("")}
@@ -1503,24 +1506,24 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
     const dupHtml = totalDupes ? `
       <details style="margin-top:8px;text-align:left;">
         <summary style="cursor:pointer;color:var(--ink-amber);font-size:13px;">
-          ⚠️ Show ${totalDupes} duplicate${totalDupes>1?"s":""}
-          ${intraPasteDupes ? `(${intraPasteDupes} within pasted text, ${skippedDuplicates.length} already in form)` : ""}
+          ${financeeHtml("⚠️ Show")} ${totalDupes} ${financeeHtml("duplicate")}${totalDupes>1?"s":""}
+          ${intraPasteDupes ? financeeFormat("(%(value0)s within pasted text, %(value1)s already in form)", {value0: (intraPasteDupes), value1: (skippedDuplicates.length)}) : ""}
         </summary>
         <ul style="max-height:120px;overflow:auto;margin:6px 0 0 16px;padding:0;font-size:12px;color:var(--ink-blue);">
-          ${intraPasteDupes ? `<li style="color:var(--ink-amber);"><i>${intraPasteDupes} duplicate(s) removed from pasted text</i></li>` : ""}
-          ${skippedDuplicates.map(s=>`<li><code>${escapeHtml(s)}</code> — already in form</li>`).join("")}
+          ${intraPasteDupes ? `<li style="color:var(--ink-amber);"><i>${intraPasteDupes} ${financeeHtml("duplicate(s) removed from pasted text")}</i></li>` : ""}
+          ${skippedDuplicates.map(s=>`<li><code>${escapeHtml(s)}</code> ${financeeHtml("— already in form")}</li>`).join("")}
         </ul>
       </details>` : "";
 
     Alerts.dialog({  /* was Swal.fire — centered rich-content result summary */
       icon: accepted.length ? (invalid.length?"warning":"success") : "error",
-      title: "Bulk Serial Result",
+      title: financeeGettext("Bulk Serial Result"),
       html: `
         <div style="text-align:left;line-height:1.8;font-size:14px;">
-          <div>📥 Total pasted: <b>${data.total_input}</b></div>
-          <div>✅ Added to invoice: <b style="color:var(--ink-green);">${accepted.length}</b></div>
-          <div>⚠️ Duplicates skipped: <b style="color:var(--ink-amber);">${totalDupes}</b></div>
-          <div>❌ Invalid / not in stock: <b style="color:var(--ink-red);">${invalid.length}</b></div>
+          <div>${financeeHtml("📥 Total pasted:")} <b>${data.total_input}</b></div>
+          <div>${financeeHtml("✅ Added to invoice:")} <b style="color:var(--ink-green);">${accepted.length}</b></div>
+          <div>${financeeHtml("⚠️ Duplicates skipped:")} <b style="color:var(--ink-amber);">${totalDupes}</b></div>
+          <div>${financeeHtml("❌ Invalid / not in stock:")} <b style="color:var(--ink-red);">${invalid.length}</b></div>
           ${dupHtml}${invalidHtml}
         </div>
       `,
@@ -1528,7 +1531,7 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
   }).catch(() => {
     Swal.close();
     // Swal.fire({ icon: "error", title: "Network Error", text: "Could not contact server." });
-    Alerts.error("Could not contact server.", { title: "Network Error" });
+    Alerts.error(financeeGettext("Could not contact server."), { title: financeeGettext("Network Error") });
   });
 }
 
@@ -1546,7 +1549,7 @@ function buildAndSubmit(event) {
   if (!partyName) {
     // Swal.fire({ icon: "warning", title: "Missing Customer",
     //   text: "Please select a customer / party name before saving." });
-    Alerts.warning("Please select a customer / party name before saving.", { title: "Missing Customer" });
+    Alerts.warning(financeeGettext("Please select a customer / party name before saving."), { title: financeeGettext("Missing Customer") });
     document.getElementById("search_name").focus();
     return;
   }
@@ -1566,7 +1569,7 @@ function buildAndSubmit(event) {
   if (items.length === 0) {
     // Swal.fire({ icon: "warning", title: "No Valid Items",
     //   text: "Add at least one item row with a serial number and a price > 0." });
-    Alerts.warning("Add at least one item row with a serial number and a price > 0.", { title: "No Valid Items" });
+    Alerts.warning("Add at least one item row with a serial number and a price > 0.", { title: financeeGettext("No Valid Items") });
     return;
   }
 
@@ -1596,7 +1599,7 @@ function _submitSale(payload) {
   fetch("/sale/sales/", options)
   .then(async res => {
     if (!res.ok) {
-      let msg = "Server error.";
+      let msg = financeeGettext("Server error.");
       try { const e = await res.json(); if (e.message) msg = e.message; } catch {}
       throw new Error(msg);
     }
@@ -1608,9 +1611,9 @@ function _submitSale(payload) {
       //   text: data.message || "Selling price ≤ buying price. Continue?",
       //   showCancelButton: true, confirmButtonText: "Yes, proceed",
       //   cancelButtonText: "Cancel", confirmButtonColor: "#2563eb" })
-      Alerts.confirm({ title: "Confirm Sale",
-        text: data.message || "Selling price ≤ buying price. Continue?",
-        confirmText: "Yes, proceed" })
+      Alerts.confirm({ title: financeeGettext("Confirm Sale"),
+        text: data.message || financeeGettext("Selling price ≤ buying price. Continue?"),
+        confirmText: financeeGettext("Yes, proceed") })
       .then(confirmed => {
         if (confirmed) { payload.force = true; _submitSale(payload); }
       });
@@ -1618,18 +1621,18 @@ function _submitSale(payload) {
       // Swal.fire({ icon: "success", title: "Success",
       //   text: data.message || "Sale saved successfully.",
       //   timer: 1600, showConfirmButton: false })
-      Alerts.success(data.message || "Sale saved successfully.")
+      Alerts.success(data.message || financeeGettext("Sale saved successfully."))
       .then(() => window.location.reload());
     } else {
       // Swal.fire({ icon: "error", title: "Error",
       //   text: data.message || "Something went wrong." });
-      Alerts.error(data.message || "Something went wrong.");
+      Alerts.error(data.message || financeeGettext("Something went wrong."));
     }
   })
   .catch(err => {
     // Swal.fire({ icon: "error", title: "Submission Failed",
     //   text: err.message || "An unexpected error occurred." });
-    Alerts.error(err.message || "An unexpected error occurred.", { title: "Submission Failed" });
+    Alerts.error(err.message || financeeGettext("An unexpected error occurred."), { title: financeeGettext("Submission Failed") });
   });
 }
 
@@ -1651,9 +1654,9 @@ function confirmDelete(event) {
   // }).then(result => {
   //   if (result.isConfirmed) {
   Alerts.confirm({
-    title: "Delete this Sale?",
-    text: "This action cannot be undone.",
-    confirmText: "Yes, delete", danger: true,
+    title: financeeGettext("Delete this Sale?"),
+    text: financeeGettext("This action cannot be undone."),
+    confirmText: financeeGettext("Yes, delete"), danger: true,
   }).then(confirmed => {
     if (confirmed) {
       deleteButton.removeEventListener("click", confirmDelete);
@@ -1750,7 +1753,7 @@ async function navigateSale(action) {
     let data = await response.json();
     if (data.success === false) {
       // Swal.fire({ icon: "info", title: "Navigation", text: data.message || "No sale found." });
-      Alerts.notify(data.message || "No sale found.", { title: "Navigation" });
+      Alerts.notify(data.message || financeeGettext("No sale found."), { title: financeeGettext("Navigation") });
       return;
     }
     if (typeof data === "string") data = JSON.parse(data);
@@ -1760,7 +1763,7 @@ async function navigateSale(action) {
     renderSaleData(data);
   } catch (err) {
     // Swal.fire({ icon: "error", title: "Error", text: "Failed to fetch sale data." });
-    Alerts.error("Failed to fetch sale data.");
+    Alerts.error(financeeGettext("Failed to fetch sale data."));
   }
 }
 
@@ -1788,8 +1791,8 @@ function renderSaleData(data) {
   const saveBtn = document.getElementById("saveBtn");
   if (saveBtn) {
     saveBtn.innerHTML = data.sales_invoice_id
-      ? '<i class="fa-solid fa-pen-to-square"></i> Update Sale'
-      : '<i class="fa-solid fa-floppy-disk"></i> Save Sale';
+      ? ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Sale") + "")
+      : ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Sale") + "");
   }
 
   // Rebuild items
@@ -1804,7 +1807,7 @@ function renderSaleData(data) {
         <div class="item_name_field">
           <input type="text" class="item_name" value="${escapeHtml(item.item_name||"")}" style="display:none;" autocomplete="off">
           <div class="item-name-display ${item.item_name?'':'empty'}">
-            ${item.item_name ? escapeHtml(item.item_name) : '<span style="font-style:italic;color:#9ca3af;">— awaiting serial —</span>'}
+            ${item.item_name ? escapeHtml(item.item_name) : ("<span style=\"font-style:italic;color:#9ca3af;\">" + financeeHtml("— awaiting serial —") + "</span>")}
           </div>
         </div>
         <input type="number" class="unit_price" step="0.01" min="0" placeholder="0.00" value="${item.unit_price || 0}">
@@ -1812,9 +1815,9 @@ function renderSaleData(data) {
         <div></div>
         <div class="serials"></div>
         <div class="row-actions">
-          <button type="button" class="custom-btn add-serial">＋ Serial</button>
-          <button type="button" class="custom-btn remove-serial">− Serial</button>
-          <button type="button" class="custom-btn remove-item">✕ Remove</button>
+          <button type="button" class="custom-btn add-serial">${financeeHtml("＋ Serial")}</button>
+          <button type="button" class="custom-btn remove-serial">${financeeHtml("− Serial")}</button>
+          <button type="button" class="custom-btn remove-item">${financeeHtml("✕ Remove")}</button>
         </div>
       `;
 
@@ -1828,7 +1831,7 @@ function renderSaleData(data) {
         item.serials.forEach(serial => {
           const inp       = document.createElement("input");
           inp.type        = "text";
-          inp.placeholder = "Serial";
+          inp.placeholder = financeeGettext("Serial");
           inp.value       = serial;
           inp.classList.add("serial-valid");
           inp.oninput     = () => updateQty(row);
@@ -1879,7 +1882,7 @@ function downloadInvoicePDF() {
 
   if (!partyName) {
     // Swal.fire({ icon: "warning", title: "No Customer", text: "Please fill in the customer name before downloading." });
-    Alerts.warning("Please fill in the customer name before downloading.", { title: "No Customer" });
+    Alerts.warning(financeeGettext("Please fill in the customer name before downloading."), { title: financeeGettext("No Customer") });
     return;
   }
 
@@ -1896,13 +1899,14 @@ function downloadInvoicePDF() {
 
   if (items.length === 0) {
     // Swal.fire({ icon: "warning", title: "Nothing to Export", text: "Add at least one item with serials and price." });
-    Alerts.warning("Add at least one item with serials and price.", { title: "Nothing to Export" });
+    Alerts.warning(financeeGettext("Add at least one item with serials and price."), { title: financeeGettext("Nothing to Export") });
     return;
   }
 
   // Use jsPDF
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
 
   const W = 210, PL = 14, PR = 196;
   let y = 0;
@@ -1915,16 +1919,16 @@ function downloadInvoicePDF() {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(22);
-  doc.text("SALE INVOICE", PL, 18);
+  doc.text(financeeGettext("SALE INVOICE"), PL, 18);
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  doc.text("Financee Accounting System", PL, 26);
+  doc.text(financeeGettext("Financee Accounting System"), PL, 26);
 
   // Invoice meta (top-right)
   doc.setFontSize(9);
-  doc.text(`Invoice #: ${invoiceId || "DRAFT"}`, PR, 14, { align: "right" });
-  doc.text(`Date: ${saleDate || new Date().toLocaleDateString()}`, PR, 22, { align: "right" });
-  doc.text(`Customer: ${partyName}`, PR, 30, { align: "right" });
+  doc.text(financeeGettext("Invoice #") + ": " + (invoiceId || financeeGettext("DRAFT")), PR, 14, { align: "right" });
+  doc.text(financeeGettext("Date") + ": " + (saleDate || new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"))), PR, 22, { align: "right" });
+  doc.text(financeeGettext("Customer:") + " " + partyName, PR, 30, { align: "right" });
 
   y = 52;
 
@@ -1934,7 +1938,7 @@ function downloadInvoicePDF() {
   doc.setTextColor(30, 58, 95);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text(`Total Qty: ${totalQty}   ·   Total Items: ${items.length}   ·   Invoice Amount: PKR ${amount}`, PL, y + 1);
+  doc.text(financeeFormat("Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: PKR %(value2)s", {value0: (totalQty), value1: (items.length), value2: (amount)}), PL, y + 1);
 
   y += 12;
 
@@ -1945,10 +1949,10 @@ function downloadInvoicePDF() {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   doc.text("#",    PL,  y + 5.5);
-  doc.text("ITEM", PL + 10, y + 5.5);
-  doc.text("QTY",  PL + 80, y + 5.5);
-  doc.text("UNIT PRICE", PL + 100, y + 5.5);
-  doc.text("SUBTOTAL",   PR, y + 5.5, { align: "right" });
+  doc.text(financeeGettext("ITEM"), PL + 10, y + 5.5);
+  doc.text(financeeGettext("QTY"),  PL + 80, y + 5.5);
+  doc.text(financeeGettext("UNIT PRICE"), PL + 100, y + 5.5);
+  doc.text(financeeGettext("SUBTOTAL"),   PR, y + 5.5, { align: "right" });
 
   y += 10;
 
@@ -1972,8 +1976,8 @@ function downloadInvoicePDF() {
     doc.text(item.name, PL + 10, y + 3.5);
     doc.setFont("helvetica", "normal");
     doc.text(String(item.qty), PL + 80, y + 3.5);
-    doc.text(`PKR ${item.price.toFixed(2)}`, PL + 100, y + 3.5);
-    doc.text(`PKR ${item.subtotal.toFixed(2)}`, PR, y + 3.5, { align: "right" });
+    doc.text(financeeFormat("PKR %(value0)s", {value0: (item.price.toFixed(2))}), PL + 100, y + 3.5);
+    doc.text(financeeFormat("PKR %(value0)s", {value0: (item.subtotal.toFixed(2))}), PR, y + 3.5, { align: "right" });
 
     // Serials in small gray text
     if (item.serials.length) {
@@ -2002,14 +2006,14 @@ function downloadInvoicePDF() {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.text(`TOTAL AMOUNT:  PKR ${amount}`, PR, y + 7, { align: "right" });
+  doc.text(financeeFormat("TOTAL AMOUNT:  PKR %(value0)s", {value0: (amount)}), PR, y + 7, { align: "right" });
 
   // ── Footer ──
   doc.setFontSize(7.5);
   doc.setTextColor(150, 150, 150);
   doc.setFont("helvetica", "normal");
-  doc.text("Generated by Financee Developed by Maaz Rehan", W / 2, 290, { align: "center" });
-  doc.text(`Printed on ${new Date().toLocaleString()}`, W / 2, 294, { align: "center" });
+  doc.text(financeeGettext("Generated by Financee Developed by Maaz Rehan"), W / 2, 290, { align: "center" });
+  doc.text(financeeFormat("Printed on %(value0)s", {value0: (new Date().toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")))}), W / 2, 294, { align: "center" });
 
   const filename = invoiceId ? `Sale_Invoice_${invoiceId}.pdf` : `Sale_Invoice_DRAFT_${Date.now()}.pdf`;
   doc.save(filename);
@@ -2028,7 +2032,7 @@ async function fetchSaleSummary(from = null, to = null) {
 
     if (!data.success && !Array.isArray(data)) {
       // Swal.fire({ icon: "error", title: "Error", text: data.message || "Failed to fetch." });
-      Alerts.error(data.message || "Failed to fetch.");
+      Alerts.error(data.message || financeeGettext("Failed to fetch."));
       return;
     }
 
@@ -2049,7 +2053,7 @@ async function fetchSaleSummary(from = null, to = null) {
           </tr>`;
       });
     } else {
-      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">No records found</td></tr>`;
+      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
     }
 
     const html = `
@@ -2064,10 +2068,10 @@ async function fetchSaleSummary(from = null, to = null) {
         .sh-table td { padding:8px 10px;border-bottom:1px solid #f3f4f6;color:var(--ink-blue); }
         .sh-table .sale-row:hover td { background:var(--tint-blue);color:var(--ink-blue); }
       </style>
-      <input type="text" class="sh-search" placeholder="🔍 Search by customer…" onkeyup="filterSaleTable(this.value)">
+      <input type="text" class="sh-search" placeholder="${financeeHtml("🔍 Search by customer…")}" onkeyup="filterSaleTable(this.value)">
       <div class="sh-wrap">
         <table class="sh-table">
-          <thead><tr><th>#</th><th>Invoice</th><th>Date</th><th>Customer</th><th>Amount</th></tr></thead>
+          <thead><tr><th>#</th><th>${financeeHtml("Invoice")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Customer")}</th><th>${financeeHtml("Amount")}</th></tr></thead>
           <tbody id="saleSummaryBody">${rows}</tbody>
         </table>
       </div>
@@ -2088,9 +2092,9 @@ async function fetchSaleSummary(from = null, to = null) {
 
     disableBg();
     Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
-      title: "📜 Sale History",
+      title: financeeGettext("📜 Sale History"),
       html, width: "720px",
-      confirmButtonText: "Close",
+      confirmButtonText: financeeGettext("Close"),
       confirmButtonColor: "#2563eb",
       focusConfirm: false,
       allowOutsideClick: false,
@@ -2108,7 +2112,7 @@ async function fetchSaleSummary(from = null, to = null) {
     });
   } catch (err) {
     // Swal.fire({ icon: "error", title: "Network Error", text: err.message || "Cannot fetch history." });
-    Alerts.error(err.message || "Cannot fetch history.", { title: "Network Error" });
+    Alerts.error(err.message || financeeGettext("Cannot fetch history."), { title: financeeGettext("Network Error") });
   }
 }
 
@@ -2123,23 +2127,23 @@ function saleHistory()   { fetchSaleSummary(); }
 function saleDateWise()  {
   const today = new Date().toISOString().split("T")[0];
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-    title: "📅 Select Date Range",
+    title: financeeGettext("📅 Select Date Range"),
     html: `
       <div style="text-align:left;margin:8px 0;">
-        <label style="font-size:13px;color:var(--text-primary);">From Date</label>
+        <label style="font-size:13px;color:var(--text-primary);">${financeeHtml("From Date")}</label>
         <input type="date" id="fromDate" class="swal2-input" style="width:100%;margin:4px 0 12px;">
-        <label style="font-size:13px;color:var(--text-primary);">To Date</label>
+        <label style="font-size:13px;color:var(--text-primary);">${financeeHtml("To Date")}</label>
         <input type="date" id="toDate" class="swal2-input" style="width:100%;margin:4px 0;" value="${today}">
       </div>
     `,
     focusConfirm: false,
     showCancelButton: true,
-    confirmButtonText: "Fetch Sales",
+    confirmButtonText: financeeGettext("Fetch Sales"),
     confirmButtonColor: "#2563eb",
     preConfirm: () => {
       const f = document.getElementById("fromDate").value;
       const t = document.getElementById("toDate").value;
-      if (!f || !t) { Swal.showValidationMessage("⚠️ Both dates are required"); return false; }
+      if (!f || !t) { Swal.showValidationMessage(financeeGettext("⚠️ Both dates are required")); return false; }
       return { fromDate: f, toDate: t };
     },
   }).then(r => { if (r.isConfirmed) fetchSaleSummary(r.value.fromDate, r.value.toDate); });

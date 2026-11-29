@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 import json
 from datetime import datetime
 from django.shortcuts import render, redirect
@@ -48,11 +49,11 @@ def _dates(request):
 
 def _report(request, perm, sql, with_granularity=False):
     if not request.user.has_perm(perm):
-        return JsonResponse({"error": "You do not have permission to view this report."}, status=403)
+        return JsonResponse({"error": gettext("You do not have permission to view this report.")}, status=403)
     try:
         f, t, g = _dates(request)
     except (ValueError, TypeError):
-        return JsonResponse({"error": "Valid 'from' and 'to' dates (YYYY-MM-DD) are required."}, status=400)
+        return JsonResponse({"error": gettext("Valid 'from' and 'to' dates (YYYY-MM-DD) are required.")}, status=400)
     try:
         params = [f, t, g] if with_granularity else [f, t]
         return JsonResponse(_scalar_json(sql, params), safe=False)
@@ -64,7 +65,7 @@ def _report(request, perm, sql, with_granularity=False):
 def sales_reports_page(request):
     # Page is visible if the user can see at least one report.
     if not any(request.user.has_perm(p) for p in PERMS.values()):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     return render(request, "sales_reports_templates/sales_reports_template.html")
 

@@ -102,11 +102,13 @@ sales_sidebar_condition = next(
 # _serial_purchasing now lists serials reserved on a draft invoice in its
 # edit/delete refusal (validate_purchase_update2/delete report them). Nothing
 # else in the four serial document views changed.
+# Re-pinned 2026-11-29: gettext wrappers and named interpolation in user-facing
+# responses only. Posting SQL and serial lifecycle guards are unchanged.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "ef4e0f37877b97e96b21978677e4745360c8720f1ab2a676e79f6cf5e6c04079",
-    "sale/views.py": "c385a60296ef81904dfc6d99d68f6b317a209fd45aa1d5b37fd764c24b6d91d4",
-    "purchaseReturn/views.py": "8355ff92824990af9c6a19a571d916886227a8886e91112d2db9e0cdd01b5875",
-    "saleReturn/views.py": "06e7cd03c2be1c88cb6bbb83cef1b795e914e3ebc1cad5a098a9b414ae1cb080",
+    "purchase/views.py": "63c1060439ed08c5345f99ac0621761074184955be0baa708a5bc0d97b0b58cb",
+    "sale/views.py": "61fb593cb9bd80a7e5f55c346f2eaeaabce96cc6e2d4fa0aa692e596f35d53cf",
+    "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
+    "saleReturn/views.py": "60041de1a730cee90f74c69ec70d6dadaa08837224699318c0e7a5d5be2da025",
 }
 
 
@@ -153,8 +155,10 @@ bootstrap_tenant_section = bootstrap[
 ]
 
 checks = {
-    "12 serial document implementations are source-identical to deployed Phase 1":
+    "12 serial document implementations match the Settings translation baseline":
         all(function_hash(path) == expected for path, expected in SERIAL_FUNCTION_BASELINES.items()),
+    # Re-pinned 2026-11-29 for Settings, explicit template/browser translation
+    # hooks, RTL layout and Unicode PDF text. No tenant SQL changes.
     # Re-pinned 2026-10-23 for the deliberate Phase 1 dark-theme port.
     # SQL and the serial document implementations remain unchanged.
     # Re-pinned 2026-10-02 for per-module feature switches (223 -> 225):
@@ -165,9 +169,9 @@ checks = {
     # draft cross-links follow their screen switches; financee_admin.css nests
     # the admin sub-switches.
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
-    "235 serial UI source files match the purchase sizing baseline":
-        len(serial_ui_paths) == 235
-        and files_hash(serial_ui_paths) == "30c67947a100d5b7dbd5c8241cecf80a48af2e2906b8a17adf4e348cafc1fbbd",
+    "241 serial UI source files match the Settings translation baseline":
+        len(serial_ui_paths) == 241
+        and files_hash(serial_ui_paths) == "93749f79d068c034188bff85fca020ce73281c1858ccb0ed5cf10e95823f99b5",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

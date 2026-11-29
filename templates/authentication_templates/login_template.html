@@ -1,10 +1,13 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | Financee</title>
+  <title>{% translate "Login | Financee" %}</title>
+  <script src="{% url 'javascript-catalog' %}"></script>
 
   <!-- Same theme contract as base/base.html: dark unless 'light' is explicitly stored.
        This page does not extend that template, so it carries its own copy;
@@ -29,6 +32,7 @@
   <script src="{% static 'js/alerts.js' %}"></script>
   <!-- Login CSS -->
   <link rel="stylesheet" href="{% static 'css/login_styling.css' %}">
+  <link rel="stylesheet" href="{% static 'css/locale.css' %}">
 </head>
 <body>
 
@@ -40,7 +44,7 @@
         <i class="fa-solid fa-coins"></i>
       </div>
       <h1>Financee</h1>
-      <p>Sign in to your account</p>
+      <p>{% translate "Sign in to your account" %}</p>
     </div>
 
     <!-- Login Form -->
@@ -50,22 +54,22 @@
       <div class="auth-form-group mb-3">
         <label for="username">
           <i class="fa-solid fa-user" style="margin-right:4px;font-size:0.78rem;"></i>
-          Username
+          {% translate "Username" %}
         </label>
         <input type="text" class="form-control" name="username" id="username"
-               placeholder="Enter your username" required autocomplete="username">
+               placeholder="{% translate "Enter your username" %}" required autocomplete="username">
       </div>
 
       <div class="auth-form-group mb-3">
         <label for="password">
           <i class="fa-solid fa-lock" style="margin-right:4px;font-size:0.78rem;"></i>
-          Password
+          {% translate "Password" %}
         </label>
         <div class="password-wrapper">
           <input type="password" class="form-control" name="password" id="password"
-                 placeholder="Enter your password" required autocomplete="current-password">
+                 placeholder="{% translate "Enter your password" %}" required autocomplete="current-password">
           <button class="toggle-btn" type="button" id="togglePassword"
-                  aria-label="Toggle password visibility" title="Show / hide password">
+                  aria-label="{% translate "Toggle password visibility" %}" title="{% translate "Show / hide password" %}">
             <i class="fa-regular fa-eye" id="toggleIcon"></i>
           </button>
         </div>
@@ -73,16 +77,17 @@
 
       <button type="submit" class="btn btn-primary w-100 mt-2" id="loginBtn">
         <i class="fa-solid fa-right-to-bracket"></i>
-        Sign In
+        {% translate "Sign In" %}
       </button>
     </form>
 
     <div class="auth-footer-note">
-      &copy; {% now "Y" %} Financee &nbsp;·&nbsp; All rights reserved
+      &copy; {% now "Y" %} Financee &nbsp;·&nbsp; {% translate "All rights reserved" %}
     </div>
   </div>
 
-  <script>
+  <script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+
     // Password toggle
     const toggleBtn  = document.getElementById('togglePassword');
     const passwordEl = document.getElementById('password');
@@ -122,7 +127,7 @@
           //   timer: 1400,
           //   timerProgressBar: true
           // }).then(() => {
-          Alerts.success(data.message, { title: 'Welcome back!' }).then(() => {
+          Alerts.success(data.message, { title: financeeGettext('Welcome back!') }).then(() => {
             window.location.href = data.redirect_url || "{% url 'home:home' %}";
           });
         } else {
@@ -133,7 +138,7 @@
           //   confirmButtonColor: '#dc2626',
           //   confirmButtonText: 'Try again'
           // });
-          Alerts.error(data.message, { title: 'Login Failed' });
+          Alerts.error(data.message, { title: financeeGettext('Login Failed') });
           btn.classList.remove('loading');
           btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
         }
@@ -144,7 +149,7 @@
         //   text: 'Could not reach the server. Please try again.',
         //   confirmButtonColor: '#dc2626'
         // });
-        Alerts.error('Could not reach the server. Please try again.', { title: 'Connection Error' });
+        Alerts.error(financeeGettext('Could not reach the server. Please try again.'), { title: financeeGettext('Connection Error') });
         btn.classList.remove('loading');
         btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
       }

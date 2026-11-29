@@ -1,3 +1,5 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 // ============================================================
 // Owner Equity — section script
 // Record owner withdrawals & capital injections against an
@@ -61,21 +63,21 @@ async function oeLoadList() {
     const tb = document.getElementById("oe-tbody");
     const rows = d.transactions || [];
     if (!rows.length) {
-      tb.innerHTML = `<tr><td colspan="6" class="oe-empty">No entries yet</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="6" class="oe-empty">${financeeHtml("No entries yet")}</td></tr>`;
       return;
     }
     tb.innerHTML = rows.map((t) => {
       const isWd = t.direction === "withdrawal";
       const badge = isWd
-        ? `<span class="oe-badge oe-out">Withdrawal</span>`
-        : `<span class="oe-badge oe-in">Injection</span>`;
+        ? `<span class="oe-badge oe-out">${financeeHtml("Withdrawal")}</span>`
+        : `<span class="oe-badge oe-in">${financeeHtml("Injection")}</span>`;
       return `<tr>
         <td>${t.txn_date || ""}</td>
         <td>${badge}</td>
         <td>${t.account || ""}</td>
         <td class="oe-amt ${isWd ? "oe-amt-out" : "oe-amt-in"}">${isWd ? "−" : "+"}${oeFmt(t.amount)}</td>
         <td>${t.description ? t.description : "—"}</td>
-        <td><button class="oe-del" title="Delete" onclick="oeDelete(${t.txn_id})"><i class="fa-solid fa-trash"></i></button></td>
+        <td><button class="oe-del" title="${financeeHtml("Delete")}" onclick="oeDelete(${t.txn_id})"><i class="fa-solid fa-trash"></i></button></td>
       </tr>`;
     }).join("");
   } catch (e) { /* ignore */ }
@@ -90,7 +92,7 @@ async function oeSave() {
 
   if (isNaN(amount) || amount <= 0) {
     // Swal.fire("Invalid amount", "Enter an amount greater than 0.", "warning");
-    Alerts.warning("Enter an amount greater than 0.", { title: "Invalid amount" });
+    Alerts.warning(financeeGettext("Enter an amount greater than 0."), { title: financeeGettext("Invalid amount") });
     return;
   }
 
@@ -108,17 +110,17 @@ async function oeSave() {
     const d = await r.json();
     if (!r.ok || d.status !== "success") {
       // Swal.fire("Error", d.message || "Could not save.", "error");
-      Alerts.error(d.message || "Could not save.");
+      Alerts.error(d.message || financeeGettext("Could not save."));
     } else {
       document.getElementById("oe-amount").value = "";
       document.getElementById("oe-desc").value = "";
       await oeLoadList();
       // Swal.fire({ icon: "success", title: "Recorded", timer: 1100, showConfirmButton: false });
-      Alerts.success("", { title: "Recorded" });
+      Alerts.success("", { title: financeeGettext("Recorded") });
     }
   } catch (e) {
     // Swal.fire("Error", "Request failed. " + e.message, "error");
-    Alerts.error("Request failed. " + e.message);
+    Alerts.error(financeeGettext("Request failed. ") + e.message);
   } finally {
     btn.disabled = false;
   }
@@ -133,9 +135,9 @@ async function oeDelete(txnId) {
   // });
   // if (!ok.isConfirmed) return;
   const ok = await Alerts.confirm({
-    title: "Delete this entry?",
-    text: "Its journal entry will be removed too.",
-    confirmText: "Delete", danger: true,
+    title: financeeGettext("Delete this entry?"),
+    text: financeeGettext("Its journal entry will be removed too."),
+    confirmText: financeeGettext("Delete"), danger: true,
   });
   if (!ok) return;
   try {
@@ -147,29 +149,30 @@ async function oeDelete(txnId) {
     const d = await r.json();
     if (!r.ok || d.status !== "success") {
       // Swal.fire("Error", d.message || "Could not delete.", "error");
-      Alerts.error(d.message || "Could not delete.");
+      Alerts.error(d.message || financeeGettext("Could not delete."));
     } else {
       await oeLoadList();
     }
   } catch (e) {
     // Swal.fire("Error", "Request failed. " + e.message, "error");
-    Alerts.error("Request failed. " + e.message);
+    Alerts.error(financeeGettext("Request failed. ") + e.message);
   }
 }
 
 /* ─────────────────────────── Export: PDF / CSV ─────────────────────────── */
 function oeExportPDF() {
   // if (!_oeRows.length) { Swal.fire("Nothing to export", "There are no entries yet.", "info"); return; }
-  if (!_oeRows.length) { Alerts.notify("There are no entries yet.", { title: "Nothing to export" }); return; }
+  if (!_oeRows.length) { Alerts.notify(financeeGettext("There are no entries yet."), { title: financeeGettext("Nothing to export") }); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  doc.setFontSize(15); doc.text("Owner Equity — Withdrawals & Capital", 14, 18);
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
+  doc.setFontSize(15); doc.text(financeeGettext("Owner Equity — Withdrawals & Capital"), 14, 18);
   doc.setFontSize(10);
-  doc.text("Generated " + new Date().toLocaleDateString("en-PK"), 14, 25);
+  doc.text(financeeGettext("Generated ") + new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")), 14, 25);
 
   doc.autoTable({
     startY: 32,
-    head: [["Date", "Type", "Account", "Amount", "Note"]],
+    head: [[financeeGettext("Date"), financeeGettext("Type"), financeeGettext("Account"), financeeGettext("Amount"), financeeGettext("Note")]],
     body: _oeRows.map((t) => [
       t.txn_date || "",
       t.direction === "withdrawal" ? "Withdrawal" : "Injection",
@@ -184,9 +187,9 @@ function oeExportPDF() {
   doc.autoTable({
     startY: doc.lastAutoTable.finalY + 6,
     body: [
-      ["Capital injected", oeFmt(_oeSummary.total_injections)],
+      [financeeGettext("Capital injected"), oeFmt(_oeSummary.total_injections)],
       ["Withdrawn", oeFmt(_oeSummary.total_withdrawals)],
-      ["Net contributed", oeFmt(_oeSummary.net_contributed)],
+      [financeeGettext("Net contributed"), oeFmt(_oeSummary.net_contributed)],
     ],
     theme: "plain",
     styles: { fontStyle: "bold" },
@@ -198,7 +201,7 @@ function oeExportPDF() {
 
 function oeExportCSV() {
   // if (!_oeRows.length) { Swal.fire("Nothing to export", "There are no entries yet.", "info"); return; }
-  if (!_oeRows.length) { Alerts.notify("There are no entries yet.", { title: "Nothing to export" }); return; }
+  if (!_oeRows.length) { Alerts.notify(financeeGettext("There are no entries yet."), { title: financeeGettext("Nothing to export") }); return; }
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const rows = [["Date", "Type", "Account", "Amount", "Note"].map(esc)];
   _oeRows.forEach((t) => {
@@ -206,9 +209,9 @@ function oeExportCSV() {
     rows.push([t.txn_date || "", t.direction, t.account || "", signed, t.description || ""].map(esc));
   });
   rows.push([]);
-  rows.push(["Capital injected", _oeSummary.total_injections].map(esc));
+  rows.push([financeeGettext("Capital injected"), _oeSummary.total_injections].map(esc));
   rows.push(["Withdrawn", _oeSummary.total_withdrawals].map(esc));
-  rows.push(["Net contributed", _oeSummary.net_contributed].map(esc));
+  rows.push([financeeGettext("Net contributed"), _oeSummary.net_contributed].map(esc));
 
   const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");

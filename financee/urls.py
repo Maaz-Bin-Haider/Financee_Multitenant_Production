@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.shortcuts import redirect
+from django.views.i18n import JavaScriptCatalog
+from django.views.decorators.cache import never_cache
 
 from financee.admin_site import financee_admin_site
 
@@ -48,6 +50,8 @@ def redirect_to_home(request):
         return redirect('authentication:login')
 
 urlpatterns = [
+    path('settings/', include('user_settings.urls', namespace='user_settings')),
+    path('i18n/catalog.js', never_cache(JavaScriptCatalog.as_view()), name='javascript-catalog'),
     path('', redirect_to_home, name='home_redirect'),
     path('admin/', financee_admin_site.urls),
     path('parties/', include(parties_urls,namespace='parties')),

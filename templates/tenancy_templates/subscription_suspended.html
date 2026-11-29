@@ -1,10 +1,12 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Account Suspended — Financee</title>
+  <title>{% translate "Account Suspended — Financee" %}</title>
 
   <!-- Same theme contract as base/base.html: dark unless 'light' is explicitly stored.
        This page does not extend that template, so it carries its own copy
@@ -24,6 +26,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <link rel="stylesheet" href="{% static 'css/subscription.css' %}">
+  <link rel="stylesheet" href="{% static 'css/locale.css' %}">
 </head>
 <body class="suspended-body">
   <div class="suspended-card">
@@ -33,18 +36,17 @@
     <div class="suspended-icon">
       <i class="fa-solid fa-lock"></i>
     </div>
-    <h1>Account Suspended</h1>
+    <h1>{% translate "Account Suspended" %}</h1>
     {% if company %}
     <p class="suspended-company">{{ company.name }}</p>
     {% endif %}
     <p class="suspended-message">{{ message }}</p>
     <p class="suspended-hint">
-      If the payment has already been made, please allow a short time for it to
-      be confirmed, or contact your service provider directly.
+      {% translate "If the payment has already been made, please allow a short time for it to be confirmed, or contact your service provider directly." %}
     </p>
     <div class="suspended-actions">
       <a href="{% url 'authentication:logout' %}" class="suspended-logout">
-        <i class="fa-solid fa-right-from-bracket"></i> Logout
+        <i class="fa-solid fa-right-from-bracket"></i> {% translate "Logout" %}
       </a>
     </div>
   </div>

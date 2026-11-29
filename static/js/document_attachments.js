@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 (function () {
   const state = {
     docType: null,
@@ -13,7 +16,7 @@
 
   function notify(message) {
     if (window.Alerts && Alerts.notify) {
-      Alerts.notify(message, { title: "Attachment" });
+      Alerts.notify(message, { title: financeeGettext("Attachment") });
     } else {
       alert(message);
     }
@@ -22,9 +25,9 @@
   function confirmReplace(message) {
     if (window.Alerts && Alerts.confirm) {
       return Alerts.confirm({
-        title: "Replace attachment?",
+        title: financeeGettext("Replace attachment?"),
         text: message,
-        confirmText: "Continue",
+        confirmText: financeeGettext("Continue"),
       });
     }
     return Promise.resolve(window.confirm(message));
@@ -54,7 +57,7 @@
     if (!label) return;
 
     if (!file) {
-      label.textContent = "No new file selected";
+      label.textContent = financeeGettext("No new file selected");
       label.classList.remove("has-selection");
       if (card) card.classList.remove("is-selected");
       return;
@@ -75,21 +78,21 @@
     if (!el) return;
     if (!attachment) {
       el.classList.remove("has-file");
-      el.innerHTML = `<span class="attachment-name attachment-empty">No ${kind === "image" ? "image" : "PDF"} attached</span>`;
+      el.innerHTML = `<span class="attachment-name attachment-empty">${kind === "image" ? financeeHtml("No image attached") : financeeHtml("No PDF attached")}</span>`;
       return;
     }
-    const fileName = escapeHtml(attachment.file_name || "Attached file");
+    const fileName = escapeHtml(attachment.file_name || financeeGettext("Attached file"));
     const previewUrl = escapeHtml(attachment.preview_url || "#");
     const downloadUrl = escapeHtml(attachment.download_url || "#");
     el.classList.add("has-file");
     el.innerHTML = `
       <span class="attachment-name" title="${fileName}">${fileName}</span>
       <span class="attachment-actions">
-        <a href="${previewUrl}" target="_blank" rel="noopener" title="Preview attachment" aria-label="Preview attachment">
-          <i class="fa-solid fa-eye"></i><span>Preview</span>
+        <a href="${previewUrl}" target="_blank" rel="noopener" title="${financeeHtml("Preview attachment")}" aria-label="${financeeHtml("Preview attachment")}">
+          <i class="fa-solid fa-eye"></i><span>${financeeHtml("Preview")}</span>
         </a>
-        <a href="${downloadUrl}" title="Download attachment" aria-label="Download attachment">
-          <i class="fa-solid fa-arrow-down"></i><span>Download</span>
+        <a href="${downloadUrl}" title="${financeeHtml("Download attachment")}" aria-label="${financeeHtml("Download attachment")}">
+          <i class="fa-solid fa-arrow-down"></i><span>${financeeHtml("Download")}</span>
         </a>
       </span>
     `;
@@ -135,7 +138,7 @@
         renderStatus("image", state.current.image);
         renderStatus("pdf", state.current.pdf);
       })
-      .catch((err) => console.error("Attachment metadata error:", err))
+      .catch((err) => console.error(financeeGettext("Attachment metadata error:"), err))
       .finally(() => {
         if (panel) delete panel.dataset.loading;
       });
@@ -195,7 +198,7 @@
     const kinds = replacementKinds();
     if (!kinds.length || state.confirmed) return Promise.resolve(true);
     const label = kinds.map((kind) => (kind === "image" ? "image" : "PDF")).join(" and ");
-    return confirmReplace(`By uploading a new ${label}, the old ${label} will be replaced.`).then((confirmed) => {
+    return confirmReplace(financeeFormat("By uploading a new %(value0)s, the old %(value1)s will be replaced.", {value0: (label), value1: (label)})).then((confirmed) => {
       state.confirmed = Boolean(confirmed);
       return Boolean(confirmed);
     });

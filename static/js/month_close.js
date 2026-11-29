@@ -1,3 +1,6 @@
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 // ============================================================
 // Month-End Close — section script
 // Records each month's earned profit (Sales − COGS − Expenses)
@@ -29,13 +32,13 @@ function mcFmt(n) {
 function mcMonthName(year, month) {
   const d = new Date(Number(year), Number(month) - 1, 1);
   if (isNaN(d)) return `${month}/${year}`;
-  return d.toLocaleString("en-PK", { month: "long", year: "numeric" });
+  return d.toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { month: "long", year: "numeric" });
 }
 
 function mcDate(ts) {
   if (!ts) return "—";
   const d = new Date(ts);
-  return isNaN(d) ? String(ts).slice(0, 10) : d.toLocaleDateString("en-PK");
+  return isNaN(d) ? String(ts).slice(0, 10) : d.toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"));
 }
 
 function mcProfitCell(value) {
@@ -64,7 +67,7 @@ async function mcLoadOverview() {
     const openTb = document.getElementById("mc-open-tbody");
     const open = d.open || [];
     if (!open.length) {
-      openTb.innerHTML = `<tr><td colspan="3" class="mc-empty">Nothing to close — all months with activity are closed</td></tr>`;
+      openTb.innerHTML = `<tr><td colspan="3" class="mc-empty">${financeeHtml("Nothing to close — all months with activity are closed")}</td></tr>`;
     } else {
       openTb.innerHTML = open.map((m) => `
         <tr>
@@ -72,7 +75,7 @@ async function mcLoadOverview() {
           <td class="mc-num">${mcProfitCell(m.profit)}</td>
           <td style="text-align:right;">
             <button class="mc-close-btn" onclick="mcClose(${m.year}, ${m.month})">
-              <i class="fa-solid fa-lock"></i> Close
+              <i class="fa-solid fa-lock"></i> ${financeeHtml("Close")}
             </button>
           </td>
         </tr>`).join("");
@@ -81,7 +84,7 @@ async function mcLoadOverview() {
     // ----- closed months -----
     const closedTb = document.getElementById("mc-closed-tbody");
     if (!_mcClosed.length) {
-      closedTb.innerHTML = `<tr><td colspan="7" class="mc-empty">No months closed yet</td></tr>`;
+      closedTb.innerHTML = `<tr><td colspan="7" class="mc-empty">${financeeHtml("No months closed yet")}</td></tr>`;
     } else {
       closedTb.innerHTML = _mcClosed.map((m) => `
         <tr>
@@ -92,7 +95,7 @@ async function mcLoadOverview() {
           <td class="mc-num">${mcProfitCell(m.profit)}</td>
           <td>${mcDate(m.closed_at)}</td>
           <td style="text-align:right;">
-            <button class="mc-reverse" title="Reverse this close" onclick="mcReverse(${m.year}, ${m.month})">
+            <button class="mc-reverse" title="${financeeHtml("Reverse this close")}" onclick="mcReverse(${m.year}, ${m.month})">
               <i class="fa-solid fa-rotate-left"></i>
             </button>
           </td>
@@ -112,11 +115,11 @@ async function mcClose(year, month) {
   // });
   // if (!ok.isConfirmed) return;
   const ok = await Alerts.confirm({
-    title: `Close ${label}?`,
+    title: financeeFormat("Close %(value0)s?", {value0: (label)}),
     icon: "question",
-    html: `This posts a closing entry moving that month's earned profit into <b>Retained Earnings</b>. ` +
+    html: `${financeeHtml("This posts a closing entry moving that month's earned profit into")} <b>${financeeHtml("Retained Earnings")}</b>. ` +
           `No cash is moved and your Net Position is unchanged. You can reverse it later.`,
-    confirmText: "Close month",
+    confirmText: financeeGettext("Close month"),
   });
   if (!ok) return;
   try {
@@ -128,7 +131,7 @@ async function mcClose(year, month) {
     const d = await r.json();
     if (!r.ok || d.status !== "success") {
       // Swal.fire("Error", d.message || "Could not close the month.", "error");
-      Alerts.error(d.message || "Could not close the month.");
+      Alerts.error(d.message || financeeGettext("Could not close the month."));
     } else {
       const p = d.result || {};
       await mcLoadOverview();
@@ -138,11 +141,11 @@ async function mcClose(year, month) {
       //   text: `Profit recognised: ${mcFmt(p.profit)}`,
       //   timer: 1600, showConfirmButton: false,
       // });
-      Alerts.success(`Profit recognised: ${mcFmt(p.profit)}`, { title: `${label} closed` });
+      Alerts.success(financeeFormat("Profit recognised: %(value0)s", {value0: (mcFmt(p.profit))}), { title: financeeFormat("%(value0)s closed", {value0: (label)}) });
     }
   } catch (e) {
     // Swal.fire("Error", "Request failed. " + e.message, "error");
-    Alerts.error("Request failed. " + e.message);
+    Alerts.error(financeeGettext("Request failed. ") + e.message);
   }
 }
 
@@ -156,9 +159,9 @@ async function mcReverse(year, month) {
   // });
   // if (!ok.isConfirmed) return;
   const ok = await Alerts.confirm({
-    title: `Reverse close for ${label}?`,
-    text: "The closing entry will be removed and the month re-opened. Retained Earnings is restored.",
-    confirmText: "Reverse", danger: true,
+    title: financeeFormat("Reverse close for %(value0)s?", {value0: (label)}),
+    text: financeeGettext("The closing entry will be removed and the month re-opened. Retained Earnings is restored."),
+    confirmText: financeeGettext("Reverse"), danger: true,
   });
   if (!ok) return;
   try {
@@ -170,31 +173,32 @@ async function mcReverse(year, month) {
     const d = await r.json();
     if (!r.ok || d.status !== "success") {
       // Swal.fire("Error", d.message || "Could not reverse the close.", "error");
-      Alerts.error(d.message || "Could not reverse the close.");
+      Alerts.error(d.message || financeeGettext("Could not reverse the close."));
     } else {
       await mcLoadOverview();
       // Swal.fire({ icon: "success", title: "Re-opened", timer: 1100, showConfirmButton: false });
-      Alerts.success("", { title: "Re-opened" });
+      Alerts.success("", { title: financeeGettext("Re-opened") });
     }
   } catch (e) {
     // Swal.fire("Error", "Request failed. " + e.message, "error");
-    Alerts.error("Request failed. " + e.message);
+    Alerts.error(financeeGettext("Request failed. ") + e.message);
   }
 }
 
 /* ─────────────────────────── Export: PDF / CSV ─────────────────────────── */
 function mcExportPDF() {
   // if (!_mcClosed.length) { Swal.fire("Nothing to export", "No months have been closed yet.", "info"); return; }
-  if (!_mcClosed.length) { Alerts.notify("No months have been closed yet.", { title: "Nothing to export" }); return; }
+  if (!_mcClosed.length) { Alerts.notify(financeeGettext("No months have been closed yet."), { title: financeeGettext("Nothing to export") }); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  doc.setFontSize(15); doc.text("Month-End Close — Profit Log", 14, 18);
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
+  doc.setFontSize(15); doc.text(financeeGettext("Month-End Close — Profit Log"), 14, 18);
   doc.setFontSize(10);
-  doc.text("Generated " + new Date().toLocaleDateString("en-PK"), 14, 25);
+  doc.text(financeeGettext("Generated ") + new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")), 14, 25);
 
   doc.autoTable({
     startY: 32,
-    head: [["Month", "Sales", "COGS", "Expenses", "Profit", "Closed on"]],
+    head: [[financeeGettext("Month"), financeeGettext("Sales"), financeeGettext("COGS"), financeeGettext("Expenses"), financeeGettext("Profit"), financeeGettext("Closed on")]],
     body: _mcClosed.map((m) => [
       mcMonthName(m.year, m.month),
       mcFmt(m.sales),
@@ -211,8 +215,8 @@ function mcExportPDF() {
   doc.autoTable({
     startY: doc.lastAutoTable.finalY + 6,
     body: [
-      ["Total profit recognised", mcFmt(_mcTotals.total_closed_profit)],
-      ["Retained Earnings balance", mcFmt(_mcTotals.retained_earnings_balance)],
+      [financeeGettext("Total profit recognised"), mcFmt(_mcTotals.total_closed_profit)],
+      [financeeGettext("Retained Earnings balance"), mcFmt(_mcTotals.retained_earnings_balance)],
     ],
     theme: "plain",
     styles: { fontStyle: "bold" },
@@ -224,9 +228,9 @@ function mcExportPDF() {
 
 function mcExportCSV() {
   // if (!_mcClosed.length) { Swal.fire("Nothing to export", "No months have been closed yet.", "info"); return; }
-  if (!_mcClosed.length) { Alerts.notify("No months have been closed yet.", { title: "Nothing to export" }); return; }
+  if (!_mcClosed.length) { Alerts.notify(financeeGettext("No months have been closed yet."), { title: financeeGettext("Nothing to export") }); return; }
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const rows = [["Month", "Sales", "COGS", "Expenses", "Profit", "Closed on"].map(esc)];
+  const rows = [["Month", "Sales", "COGS", "Expenses", "Profit", financeeGettext("Closed on")].map(esc)];
   _mcClosed.forEach((m) => {
     rows.push([
       mcMonthName(m.year, m.month),
@@ -234,8 +238,8 @@ function mcExportCSV() {
     ].map(esc));
   });
   rows.push([]);
-  rows.push(["Total profit recognised", _mcTotals.total_closed_profit].map(esc));
-  rows.push(["Retained Earnings balance", _mcTotals.retained_earnings_balance].map(esc));
+  rows.push([financeeGettext("Total profit recognised"), _mcTotals.total_closed_profit].map(esc));
+  rows.push([financeeGettext("Retained Earnings balance"), _mcTotals.retained_earnings_balance].map(esc));
 
   const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");

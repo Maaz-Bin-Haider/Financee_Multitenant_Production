@@ -1,7 +1,7 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Payments{% endblock title %}
+{% block title %}{% translate "Payments" %}{% endblock title %}
 
 {% block SeperateCssFile %}
   <link rel="stylesheet" href="{% static 'css/payment.css' %}">
@@ -20,8 +20,8 @@
         <i class="fa-solid fa-credit-card"></i>
       </div>
       <div>
-        <h2>Payments</h2>
-        <div id="entryByBadge" style="display:none;" title="Last modified by">
+        <h2>{% translate "Payments" %}</h2>
+        <div id="entryByBadge" style="display:none;" title="{% translate "Last modified by" %}">
           <i class="fa-solid fa-user-pen"></i>
           <span id="entryByName">—</span>
         </div>
@@ -30,17 +30,17 @@
 
     <!-- Quick Actions -->
     <div class="action-bar">
-      <button class="action-btn" id="btnOldPayments" title="View last 20 payments">
+      <button class="action-btn" id="btnOldPayments" title="{% translate "View last 20 payments" %}">
         <i class="fa-solid fa-clock-rotate-left"></i>
-        History
+        {% translate "History" %}
       </button>
-      <button class="action-btn" id="btnVendorPayments" title="Filter payments by date range">
+      <button class="action-btn" id="btnVendorPayments" title="{% translate "Filter payments by date range" %}">
         <i class="fa-solid fa-calendar-days"></i>
-        Date-Wise
+        {% translate "Date-Wise" %}
       </button>
-      <button class="btn-new-entry" id="btnNewEntry" title="Start a new payment entry (Ctrl+N)" type="button">
+      <button class="btn-new-entry" id="btnNewEntry" title="{% translate "Start a new payment entry (Ctrl+N)" %}" type="button">
         <i class="fa-solid fa-plus"></i>
-        New
+        {% translate "New" %}
       </button>
     </div>
   </div>
@@ -53,12 +53,12 @@
     <div class="form-status-bar" id="formStatusBar">
       <div class="status-mode mode-new" id="statusMode">
         <span class="status-dot"></span>
-        <span id="statusText">New Entry</span>
+        <span id="statusText">{% translate "New Entry" %}</span>
       </div>
       <span class="shortcut-hint">
-        <kbd>↑</kbd><kbd>↓</kbd> navigate fields &nbsp;·&nbsp;
-        <kbd>Enter</kbd> next field &nbsp;·&nbsp;
-        <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> browse records
+        <kbd>↑</kbd><kbd>↓</kbd> {% translate "navigate fields" %} &nbsp;·&nbsp;
+        <kbd>{% translate "Enter" %}</kbd> {% translate "next field" %} &nbsp;·&nbsp;
+        <kbd>{% translate "Alt" %}</kbd>+<kbd>←</kbd><kbd>→</kbd> {% translate "browse records" %}
       </span>
     </div>
 
@@ -71,7 +71,7 @@
           <div class="form-group">
             <label for="payment_date">
               <i class="fa-regular fa-calendar" style="margin-right:4px;"></i>
-              Payment Date
+              {% translate "Payment Date" %}
             </label>
             <input type="date" id="payment_date" name="payment_date"
                    value="{{ payment_date }}" required>
@@ -80,10 +80,10 @@
           <div class="form-group autocomplete-container">
             <label for="search_name">
               <i class="fa-solid fa-building" style="margin-right:4px;"></i>
-              Party Name
+              {% translate "Party Name" %}
             </label>
             <input type="text" id="search_name" name="search_name"
-                   placeholder="Type to search party…"
+                   placeholder="{% translate "Type to search party…" %}"
                    autocomplete="off"
                    data-autocomplete-url="{% url 'parties:autocomplete_party' %}"
                    value="{{ party_name }}">
@@ -97,7 +97,7 @@
           <div class="form-group">
             <label for="amount">
               <i class="fa-solid fa-coins" style="margin-right:4px;"></i>
-              Amount
+              {% translate "Amount" %}
             </label>
             <input type="number" id="amount" name="amount"
                    step="0.0001" min="0"
@@ -108,7 +108,7 @@
           <div class="form-group">
             <label for="method">
               <i class="fa-solid fa-wallet" style="margin-right:4px;"></i>
-              Payment Method
+              {% translate "Payment Method" %}
             </label>
             <input type="text" id="method" name="method" value="Cash" readonly>
           </div>
@@ -118,10 +118,10 @@
         <div class="form-group">
           <label for="description">
             <i class="fa-regular fa-note-sticky" style="margin-right:4px;"></i>
-            Description <span style="font-weight:400;color:var(--text-tertiary);">(optional)</span>
+            {% translate "Description" %} <span style="font-weight:400;color:var(--text-tertiary);">{% translate "(optional)" %}</span>
           </label>
           <textarea id="description" name="description" data-smart-description maxlength="1000"
-                    placeholder="Add a note or reference for this payment…">{{ description }}</textarea>
+                    placeholder="{% translate "Add a note or reference for this payment…" %}">{{ description }}</textarea>
         </div>
 
         {% if features.attachments.enabled %}
@@ -133,13 +133,13 @@
           <button type="submit" name="action" value="submit"
                   class="save-and-update-btn" id="submitBtn">
             <i class="fa-solid fa-floppy-disk"></i>
-            Save Payment
+            {% translate "Save Payment" %}
           </button>
 
           <button type="submit" name="action" value="delete"
                   class="delete-btn" id="deleteBtn">
             <i class="fa-solid fa-trash-can"></i>
-            Delete
+            {% translate "Delete" %}
           </button>
         </div>
 
@@ -155,18 +155,18 @@
   <!-- ====== NAVIGATION BUTTONS ====== -->
   <div class="nav-btn-group">
     <button class="nav-btn" type="button" onclick="navigatePayment('previous')"
-            title="Previous record (Alt+←)">
+            title="{% translate "Previous record (Alt+←)" %}">
       <i class="fa-solid fa-chevron-left"></i>
-      Previous
+      {% translate "Previous" %}
     </button>
 
     <span class="record-id-chip" id="recordIdChip">
-      {% if payment_id %}#{{ payment_id }}{% else %}New{% endif %}
+      {% if payment_id %}#{{ payment_id }}{% else %}{% translate "New" %}{% endif %}
     </span>
 
     <button class="nav-btn" type="button" onclick="navigatePayment('next')"
-            title="Next record (Alt+→)">
-      Next
+            title="{% translate "Next record (Alt+→)" %}">
+      {% translate "Next" %}
       <i class="fa-solid fa-chevron-right"></i>
     </button>
   </div>
@@ -218,7 +218,8 @@
 
 <!-- Django Messages -->
 {% if messages %}
-<script>
+<script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+
   document.addEventListener("DOMContentLoaded", function () {
     {% for message in messages %}
       {% if message.tags == 'success' %}
@@ -236,7 +237,7 @@
       //     popup.addEventListener("mouseleave", Swal.resumeTimer);
       //   }
       // });
-      Alerts.success("{{ message|escapejs }}", { title: "Done!" });
+      Alerts.success("{{ message|escapejs }}", { title: financeeGettext("Done!") });
       {% elif message.tags == 'error' %}
       // Swal.fire({
       //   title: "Error",
@@ -254,7 +255,7 @@
       //   confirmButtonColor: "#2563eb",
       //   confirmButtonText: "OK"
       // });
-      Alerts.notify("{{ message|escapejs }}", { title: "Notice" });
+      Alerts.notify("{{ message|escapejs }}", { title: financeeGettext("Notice") });
       {% endif %}
     {% endfor %}
   });

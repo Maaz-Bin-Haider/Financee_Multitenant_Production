@@ -1,0 +1,4566 @@
+# Financee interface translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Financee\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+
+#: static/js/accounts_reports.js:13
+msgid "Report"
+msgstr "रिपोर्ट"
+
+#: static/js/accounts_reports.js:69
+msgid "Select a report to view results"
+msgstr "परिणाम के लिए रिपोर्ट चुनें"
+
+#: static/js/accounts_reports.js:85 static/js/accounts_reports.js:114
+#: static/js/contra_page.js:310 static/js/detailed_ledger2.js:4577
+#: static/js/draft_return_script.js:423 static/js/draft_script.js:678
+#: static/js/payments_page.js:816 static/js/purchase_return_script.js:1092
+#: static/js/purchasing_script.js:3984 static/js/receipts_page.js:812
+#: static/js/sale_return_script.js:960 static/js/sales_script.js:2133
+#: static/js/stock_reports.js:78
+msgid "From Date"
+msgstr "आरंभ दिनांक"
+
+#: static/js/accounts_reports.js:89 static/js/accounts_reports.js:118
+#: static/js/contra_page.js:314 static/js/detailed_ledger2.js:4581
+#: static/js/draft_return_script.js:425 static/js/draft_script.js:680
+#: static/js/payments_page.js:820 static/js/purchase_return_script.js:1094
+#: static/js/purchasing_script.js:3986 static/js/receipts_page.js:816
+#: static/js/sale_return_script.js:962 static/js/sales_script.js:2135
+#: static/js/stock_reports.js:82
+msgid "To Date"
+msgstr "अंतिम दिनांक"
+
+#: static/js/accounts_reports.js:93 static/js/accounts_reports.js:122
+#: static/js/stock_reports.js:86 static/js/stock_reports.js:103
+#: static/js/stock_reports.js:121
+msgid "Generate"
+msgstr "बनाएँ"
+
+#: static/js/accounts_reports.js:98
+msgid "Set a date range and click Generate"
+msgstr "दिनांक सीमा चुनकर बनाएँ दबाएँ"
+
+#: static/js/accounts_reports.js:108 static/js/detailed_ledger2.js:4572
+msgid "Party Name"
+msgstr "पक्ष का नाम"
+
+#: static/js/accounts_reports.js:109
+msgid "Type to search party…"
+msgstr "पक्ष खोजने के लिए लिखें"
+
+#: static/js/accounts_reports.js:127
+msgid "Enter party name and date range, then click Generate"
+msgstr "पक्ष और दिनांक सीमा देकर बनाएँ पर क्लिक करें"
+
+#: static/js/accounts_reports.js:139
+msgid "Please select both dates."
+msgstr "आरंभ और अंत दोनों दिनांक चुनें"
+
+#: static/js/accounts_reports.js:139 static/js/accounts_reports.js:162
+#: static/js/detailed_ledger2.js:4212
+msgid "Missing Fields"
+msgstr "फ़ील्ड अनुपस्थित"
+
+#: static/js/accounts_reports.js:141 static/js/home_script.js:417
+msgid "Cash Ledger"
+msgstr "नकद खाता-बही"
+
+#: static/js/accounts_reports.js:141
+msgid "Cash account transactions"
+msgstr "नकद खाते के लेनदेन"
+
+#: static/js/accounts_reports.js:143
+msgid "Fetching Cash Ledger…"
+msgstr "नकद खाता-बही लोड करें"
+
+#: static/js/accounts_reports.js:154
+msgid "Unable to fetch cash ledger data."
+msgstr "लोड करना विफल: नकद खाता-बही डेटा"
+
+#: static/js/accounts_reports.js:162
+msgid "Please fill all fields."
+msgstr "सभी फ़ील्ड दर्ज करें"
+
+#: static/js/accounts_reports.js:164 static/js/detailed_ledger2.js:4502
+msgid "Party Ledger"
+msgstr "पक्ष की खाता-बही"
+
+#: static/js/accounts_reports.js:164
+msgid "Account statement for %(value0)s"
+msgstr "%(value0)s का खाता विवरण"
+
+#: static/js/accounts_reports.js:166
+msgid "Fetching Ledger…"
+msgstr "खाता-बही लोड करें"
+
+#: static/js/accounts_reports.js:177
+msgid "Unable to fetch ledger data."
+msgstr "लोड करना विफल: खाता-बही डेटा"
+
+#: static/js/accounts_reports.js:181
+msgid "Trial Balance"
+msgstr "तलपट"
+
+#: static/js/accounts_reports.js:181
+msgid "Summary of all account balances"
+msgstr "सभी खातों के शेष का सारांश"
+
+#: static/js/accounts_reports.js:182
+msgid "Loading Trial Balance…"
+msgstr "तलपट लोड हो रहा है…"
+
+#: static/js/accounts_reports.js:190
+msgid "Unable to fetch trial balance."
+msgstr "लोड करना विफल: तलपट"
+
+#: static/js/accounts_reports.js:194 static/js/home_script.js:993
+msgid "Accounts Receivable"
+msgstr "प्राप्य खाते"
+
+#: static/js/accounts_reports.js:194
+msgid "Outstanding amounts owed to us"
+msgstr "हमारी शेष प्राप्य राशि"
+
+#: static/js/accounts_reports.js:195
+msgid "Loading Receivables…"
+msgstr "प्राप्य लोड हो रहा है…"
+
+#: static/js/accounts_reports.js:203
+msgid "Unable to fetch Receivable."
+msgstr "लोड करना विफल: प्राप्य"
+
+#: static/js/accounts_reports.js:207 static/js/home_script.js:994
+msgid "Accounts Payable"
+msgstr "देय खाते"
+
+#: static/js/accounts_reports.js:207
+msgid "Outstanding amounts we owe"
+msgstr "हमारी शेष देय राशि"
+
+#: static/js/accounts_reports.js:208
+msgid "Loading Payables…"
+msgstr "देय लोड हो रहा है…"
+
+#: static/js/accounts_reports.js:216
+msgid "Unable to fetch Payable."
+msgstr "लोड करना विफल: देय"
+
+#: static/js/accounts_reports.js:230 static/js/purchase_return_script.js:1043
+#: static/js/purchasing_script.js:3907 static/js/sale_return_script.js:911
+#: static/js/sales_script.js:2056 static/js/stock_reports.js:225
+msgid "No records found"
+msgstr "कोई रिकॉर्ड नहीं मिला"
+
+#: static/js/accounts_reports.js:270 static/js/stock_reports.js:249
+msgid "Filter results…"
+msgstr "परिणाम फ़िल्टर करें"
+
+#: static/js/accounts_reports.js:272 static/js/smart_description.js:122
+#: static/js/stock_reports.js:251
+msgid "row"
+msgstr "पंक्ति"
+
+#: static/js/accounts_reports.js:323 static/js/accounts_reports.js:437
+#: static/js/stock_reports.js:289 static/js/stock_reports.js:372
+msgid "No records"
+msgstr "कोई रिकॉर्ड नहीं"
+
+#: static/js/accounts_reports.js:327 static/js/stock_reports.js:293
+msgid "Nothing visible to export."
+msgstr "निर्यात के लिए डेटा नहीं"
+
+#: static/js/accounts_reports.js:327 static/js/accounts_reports.js:412
+#: static/js/detailed_ledger2.js:4244 static/js/stock_reports.js:293
+#: static/js/stock_reports.js:356
+msgid "No Data"
+msgstr "नहीं डेटा"
+
+#: static/js/accounts_reports.js:358 static/js/stock_reports.js:318
+msgid "Generated: %(value0)s   Page %(value1)s of %(value2)s"
+msgstr "निर्माण: %(value0)s — पृष्ठ %(value1)s / %(value2)s"
+
+#: static/js/accounts_reports.js:370 static/js/stock_reports.js:326
+msgid "Financee  —  Confidential"
+msgstr "Financee — गोपनीय"
+
+#: static/js/accounts_reports.js:371 static/js/detailed_ledger2.js:4271
+#: static/js/report_pdf.js:270 static/js/stock_reports.js:327
+msgid "Page %(value0)s of %(value1)s"
+msgstr "पृष्ठ %(value0)s / %(value1)s"
+
+#: static/js/accounts_reports.js:412
+msgid "No data to export."
+msgstr "निर्यात के लिए डेटा नहीं"
+
+#: static/js/accounts_reports.js:420 static/js/stock_reports.js:360
+msgid "%(value0)s Report"
+msgstr "%(value0)s रिपोर्ट"
+
+#: static/js/accounts_reports.js:476
+msgid "Autocomplete:"
+msgstr "स्वतः पूर्ण"
+
+#: static/js/alerts.js:70
+msgid "Success"
+msgstr "सफलता"
+
+#: static/js/alerts.js:87
+msgid "Error"
+msgstr "त्रुटि"
+
+#: static/js/alerts.js:101 user_settings/inline_catalog.js:275
+#: user_settings/inline_catalog.js:869 user_settings/inline_catalog.js:976
+msgid "Notice"
+msgstr "सूचना"
+
+#: static/js/alerts.js:118
+msgid "Warning"
+msgstr "चेतावनी"
+
+#: static/js/alerts.js:135 static/js/purchase_return_script.js:934
+#: static/js/sale_return_script.js:802
+msgid "Are you sure?"
+msgstr "क्या आप सुनिश्चित हैं?"
+
+#: static/js/alerts.js:142
+msgid "Confirm"
+msgstr "पुष्टि करें"
+
+#: static/js/alerts.js:143 static/js/opening_stock_page.js:250
+#: static/js/purchasing_script.js:3234 static/js/sales_script.js:1393
+msgid "Cancel"
+msgstr "रद्द करें"
+
+#: static/js/alerts.js:155
+msgid "Please wait…"
+msgstr "कृपया प्रतीक्षा करें…"
+
+#: static/js/alerts.js:171 static/js/contra_page.js:269
+#: static/js/month_close.js:78 static/js/payments_page.js:756
+#: static/js/purchase_return_script.js:1066 static/js/purchasing_script.js:3951
+#: static/js/receipts_page.js:752 static/js/sale_return_script.js:934
+#: static/js/sales_script.js:2097 static/js/smart_description.js:286
+msgid "Close"
+msgstr "बंद करें"
+
+#: static/js/contra_page.js:21 static/js/payments_page.js:433
+#: static/js/receipts_page.js:430
+msgid "Editing Record"
+msgstr "रिकॉर्ड संपादन"
+
+#: static/js/contra_page.js:22
+msgid "Update Contra"
+msgstr "आंतरिक अंतरण प्रविष्टि अद्यतन करें"
+
+#: static/js/contra_page.js:27 static/js/payments_page.js:441
+#: static/js/receipts_page.js:438
+msgid "New Entry"
+msgstr "नया प्रविष्टि"
+
+#: static/js/contra_page.js:28
+msgid "Save Contra"
+msgstr "आंतरिक अंतरण प्रविष्टि सहेजें"
+
+#: static/js/contra_page.js:36 static/js/payments_page.js:453
+#: static/js/receipts_page.js:450
+msgid "New"
+msgstr "नया"
+
+#: static/js/contra_page.js:75 static/js/payments_page.js:591
+#: static/js/receipts_page.js:588
+msgid "Balance Receivable: "
+msgstr "प्राप्य शेष: "
+
+#: static/js/contra_page.js:76 static/js/payments_page.js:594
+#: static/js/receipts_page.js:591
+msgid "Balance Payable: "
+msgstr "देय शेष: "
+
+#: static/js/contra_page.js:77 static/js/payments_page.js:597
+#: static/js/receipts_page.js:594
+msgid "Balance: 0.00 (Settled)"
+msgstr "शेष: 0.00 (समायोजित)"
+
+#: static/js/contra_page.js:115
+msgid "Autocomplete error:"
+msgstr "स्वतः पूर्ण त्रुटि"
+
+#: static/js/contra_page.js:184
+msgid "You are at the first contra entry."
+msgstr "यह पहला आंतरिक अंतरण प्रविष्टि है"
+
+#: static/js/contra_page.js:184
+msgid "You are at the latest contra entry."
+msgstr "यह नवीनतम आंतरिक अंतरण प्रविष्टि है"
+
+#: static/js/contra_page.js:184 static/js/payments_page.js:633
+#: static/js/purchase_return_script.js:906 static/js/receipts_page.js:629
+#: static/js/sale_return_script.js:777
+msgid "End of Records"
+msgstr "रिकॉर्ड समाप्त"
+
+#: static/js/contra_page.js:189 static/js/payments_page.js:638
+#: static/js/receipts_page.js:634
+msgid "Navigation error:"
+msgstr "नेविगेशन त्रुटि"
+
+#: static/js/contra_page.js:211
+msgid "Delete this contra entry?"
+msgstr "यह आंतरिक अंतरण प्रविष्टि हटाएँ?"
+
+#: static/js/contra_page.js:212
+msgid "This will reverse the transfer. This action cannot be undone."
+msgstr "अंतरण उलटेगा; यह कार्रवाई वापस नहीं कर सकते"
+
+#: static/js/contra_page.js:213 static/js/payments_page.js:669
+#: static/js/purchasing_script.js:3461 static/js/receipts_page.js:665
+#: static/js/sales_script.js:1659
+msgid "Yes, delete"
+msgstr "हाँ, हटाएँ"
+
+#: static/js/contra_page.js:228 static/js/payments_page.js:693
+#: static/js/receipts_page.js:689 static/js/stock_reports.js:42
+msgid "Loading…"
+msgstr "लोड हो रहा है…"
+
+#: static/js/contra_page.js:233
+msgid "No entries match this query."
+msgstr "इस चयन के लिए कोई प्रविष्टियाँ नहीं"
+
+#: static/js/contra_page.js:233
+msgid "No Contra Entries Found"
+msgstr "आंतरिक अंतरण प्रविष्टियाँ नहीं मिला"
+
+#: static/js/contra_page.js:239 static/js/payments_page.js:710
+#: static/js/receipts_page.js:706
+msgid "🔍 Search by party or ref #"
+msgstr "पक्ष या संदर्भ नंबर से खोजें"
+
+#: static/js/contra_page.js:261 static/js/payments_page.js:741
+#: static/js/receipts_page.js:737
+msgid "No description"
+msgstr "कोई विवरण नहीं"
+
+#: static/js/contra_page.js:268
+msgid "🔁 Contra History"
+msgstr "आंतरिक अंतरण इतिहास"
+
+#: static/js/contra_page.js:296
+msgid "Could not load contra entries. Please try again."
+msgstr "लोड करना विफल: आंतरिक अंतरण प्रविष्टियाँ। फिर प्रयास करें"
+
+#: static/js/contra_page.js:306 static/js/payments_page.js:812
+#: static/js/receipts_page.js:808
+msgid "Filter by Date Range"
+msgstr "दिनांक सीमा फ़िल्टर करें"
+
+#: static/js/contra_page.js:319
+msgid "Fetch Entries"
+msgstr "प्रविष्टियाँ लोड करें"
+
+#: static/js/contra_page.js:323 static/js/payments_page.js:834
+#: static/js/receipts_page.js:830
+msgid "⚠ Both dates are required"
+msgstr "आरंभ और अंत दोनों दिनांक चुनें"
+
+#: static/js/contra_page.js:324 static/js/payments_page.js:838
+#: static/js/receipts_page.js:834
+msgid "⚠ From date cannot be after To date"
+msgstr "आरंभ दिनांक अंतिम दिनांक के बाद नहीं हो सकता"
+
+#: static/js/dark_mode.js:51
+msgid "Light Mode"
+msgstr "लाइट मोड"
+
+#: static/js/dark_mode.js:51
+msgid "Dark Mode"
+msgstr "डार्क मोड"
+
+#: static/js/detailed_ledger2.js:3749 static/js/sales_reports.js:86
+#: static/js/team_activity.js:138
+msgid "Sale"
+msgstr "बिक्री"
+
+#: static/js/detailed_ledger2.js:3750 static/js/team_activity.js:138
+msgid "Purchase"
+msgstr "खरीद"
+
+#: static/js/detailed_ledger2.js:3751 static/js/team_activity.js:142
+msgid "Receipt"
+msgstr "प्राप्ति"
+
+#: static/js/detailed_ledger2.js:3752 static/js/team_activity.js:142
+msgid "Payment"
+msgstr "भुगतान"
+
+#: static/js/detailed_ledger2.js:3753 static/js/team_activity.js:139
+msgid "Sale Return"
+msgstr "बिक्री वापसी"
+
+#: static/js/detailed_ledger2.js:3754
+msgid "Purch. Return"
+msgstr "खरीद वापसी"
+
+#: static/js/detailed_ledger2.js:3755 static/js/team_activity.js:143
+msgid "Contra Entry"
+msgstr "आंतरिक अंतरण प्रविष्टि"
+
+#: static/js/detailed_ledger2.js:3758
+msgid "Entry"
+msgstr "प्रविष्टि"
+
+#: static/js/detailed_ledger2.js:3803
+msgid "No detail available for this entry."
+msgstr "इस प्रविष्टि का विवरण उपलब्ध नहीं"
+
+#: static/js/detailed_ledger2.js:3820 static/js/detailed_ledger2.js:3851
+#: static/js/detailed_ledger2.js:3877
+msgid "No line items."
+msgstr "कोई मदें नहीं"
+
+#: static/js/detailed_ledger2.js:3836 static/js/detailed_ledger2.js:3856
+#: static/js/detailed_ledger2.js:3882 static/js/draft_reports.js:436
+#: static/js/purchase_return_script.js:1157
+#: static/js/sale_return_script.js:1025 static/js/team_activity.js:140
+msgid "Item"
+msgstr "वस्तु"
+
+#: static/js/detailed_ledger2.js:3836
+msgid "Serials"
+msgstr "सीरियल नंबर"
+
+#: static/js/detailed_ledger2.js:3837 static/js/draft_reports.js:436
+msgid "Qty"
+msgstr "मात्रा"
+
+#: static/js/detailed_ledger2.js:3838 static/js/detailed_ledger2.js:3858
+#: static/js/detailed_ledger2.js:4449 static/js/detailed_ledger2.js:4450
+msgid "Unit Price"
+msgstr "इकाई मूल्य"
+
+#: static/js/detailed_ledger2.js:3839 static/js/sales_reports.js:275
+msgid "Total"
+msgstr "कुल"
+
+#: static/js/detailed_ledger2.js:3843 static/js/detailed_ledger2.js:3869
+#: static/js/detailed_ledger2.js:3897
+msgid "Grand Total"
+msgstr "महायोग"
+
+#: static/js/detailed_ledger2.js:3857 static/js/detailed_ledger2.js:3883
+msgid "Serial Number"
+msgstr "सीरियल नंबर"
+
+#: static/js/detailed_ledger2.js:3884 static/js/detailed_ledger2.js:4447
+msgid "Sold Price"
+msgstr "बिक्री का वास्तविक मूल्य"
+
+#: static/js/detailed_ledger2.js:3885 static/js/detailed_ledger2.js:4447
+msgid "Cost Price"
+msgstr "लागत मूल्य"
+
+#: static/js/detailed_ledger2.js:3929 static/js/detailed_ledger2.js:4137
+#: static/js/detailed_ledger2.js:4299 static/js/draft_reports.js:88
+#: static/js/draft_return_script.js:518 static/js/draft_script.js:776
+#: static/js/home_script.js:320 static/js/home_script.js:422
+#: static/js/home_script.js:1021 static/js/locale_ui.js:18
+#: static/js/owner_equity.js:175 static/js/purchase_return_script.js:1059
+#: static/js/purchase_return_script.js:1136 static/js/purchasing_script.js:3776
+#: static/js/purchasing_script.js:3928 static/js/sale_return_script.js:927
+#: static/js/sale_return_script.js:1004 static/js/sales_reports.js:84
+#: static/js/sales_reports.js:107 static/js/sales_script.js:1930
+#: static/js/sales_script.js:2074
+msgid "Date"
+msgstr "दिनांक"
+
+#: static/js/detailed_ledger2.js:3953 static/js/detailed_ledger2.js:3962
+#: static/js/detailed_ledger2.js:3981 static/js/detailed_ledger2.js:4401
+msgid "Reference #"
+msgstr "संदर्भ"
+
+#: static/js/detailed_ledger2.js:3976
+msgid "From → To"
+msgstr "से / तक"
+
+#: static/js/detailed_ledger2.js:3978
+msgid "From (credited)"
+msgstr "से (क्रेडिट)"
+
+#: static/js/detailed_ledger2.js:3979
+msgid "To (debited)"
+msgstr "को (डेबिट)"
+
+#: static/js/detailed_ledger2.js:3986
+msgid "Unknown transaction type:"
+msgstr "लेनदेन प्रकार अज्ञात"
+
+#: static/js/detailed_ledger2.js:3998
+msgid "No transactions found for"
+msgstr "इसके लिए लेनदेन नहीं मिला:"
+
+#: static/js/detailed_ledger2.js:3998
+msgid "in this period."
+msgstr "इस अवधि में"
+
+#: static/js/detailed_ledger2.js:4023
+msgid "⊙ Opening"
+msgstr "प्रारंभिक"
+
+#: static/js/detailed_ledger2.js:4024
+msgid "Opening Balance (brought forward)"
+msgstr "पिछली अवधि से प्रारंभिक शेष"
+
+#: static/js/detailed_ledger2.js:4084
+msgid "View details"
+msgstr "विवरण देखें"
+
+#: static/js/detailed_ledger2.js:4101
+msgid "Debit Balance (Party owes you)"
+msgstr "डेबिट शेष (पक्ष आपका देनदार है)"
+
+#: static/js/detailed_ledger2.js:4102
+msgid "Credit Balance (You owe party)"
+msgstr "क्रेडिट शेष (आप पक्ष के देनदार हैं)"
+
+#: static/js/detailed_ledger2.js:4113
+msgid "Opening Balance"
+msgstr "प्रारंभिक शेष"
+
+#: static/js/detailed_ledger2.js:4115
+msgid "Debit b/f"
+msgstr "पिछला डेबिट शेष"
+
+#: static/js/detailed_ledger2.js:4115
+msgid "Credit b/f"
+msgstr "पिछला क्रेडिट शेष"
+
+#: static/js/detailed_ledger2.js:4118
+msgid "Total Debit"
+msgstr "कुल डेबिट"
+
+#: static/js/detailed_ledger2.js:4122
+msgid "Total Credit"
+msgstr "कुल क्रेडिट"
+
+#: static/js/detailed_ledger2.js:4126 static/js/home_script.js:393
+msgid "Closing Balance"
+msgstr "अंतिम शेष"
+
+#: static/js/detailed_ledger2.js:4138 static/js/detailed_ledger2.js:4299
+msgid "J#"
+msgstr "J"
+
+#: static/js/detailed_ledger2.js:4139 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:1021 static/js/locale_ui.js:18
+#: static/js/owner_equity.js:175
+msgid "Type"
+msgstr "प्रकार"
+
+#: static/js/detailed_ledger2.js:4140 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:10
+#: static/js/smart_description.js:104 static/js/smart_description.js:281
+msgid "Description"
+msgstr "विवरण"
+
+#: static/js/detailed_ledger2.js:4141 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:11
+msgid "Debit"
+msgstr "डेबिट"
+
+#: static/js/detailed_ledger2.js:4142 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:11
+msgid "Credit"
+msgstr "क्रेडिट"
+
+#: static/js/detailed_ledger2.js:4143 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:12
+msgid "Balance"
+msgstr "शेष"
+
+#: static/js/detailed_ledger2.js:4144 static/js/locale_ui.js:12
+msgid "Entry By"
+msgstr "दर्ज करने वाला"
+
+#: static/js/detailed_ledger2.js:4151
+msgid "Totals"
+msgstr "कुल"
+
+#: static/js/detailed_ledger2.js:4156
+msgid "Dr"
+msgstr "डेबिट"
+
+#: static/js/detailed_ledger2.js:4156
+msgid "Cr"
+msgstr "क्रेडिट"
+
+#: static/js/detailed_ledger2.js:4166
+msgid "📄 PDF — Summary"
+msgstr "PDF — सारांश"
+
+#: static/js/detailed_ledger2.js:4167
+msgid "📋 PDF — With Details"
+msgstr "PDF — विवरण सहित"
+
+#: static/js/detailed_ledger2.js:4169
+msgid "📊 Download CSV"
+msgstr "CSV डाउनलोड करें"
+
+#: static/js/detailed_ledger2.js:4170
+msgid "⊞ Expand All"
+msgstr "विस्तार करें"
+
+#: static/js/detailed_ledger2.js:4171
+msgid "⊟ Collapse All"
+msgstr "सभी समेटें"
+
+#: static/js/detailed_ledger2.js:4212
+msgid "Please fill in all fields."
+msgstr "सभी फ़ील्ड दर्ज करें"
+
+#: static/js/detailed_ledger2.js:4216
+msgid "Loading Ledger…"
+msgstr "खाता-बही लोड हो रहा है…"
+
+#: static/js/detailed_ledger2.js:4231
+msgid "Failed to fetch ledger data."
+msgstr "लोड करना विफल: खाता-बही डेटा"
+
+#: static/js/detailed_ledger2.js:4244
+msgid "Generate the ledger first."
+msgstr "पहले खाता-बही बनाएँ"
+
+#: static/js/detailed_ledger2.js:4258
+msgid "Party Ledger  —  %(value0)s"
+msgstr "पक्ष की खाता-बही: %(value0)s"
+
+#: static/js/detailed_ledger2.js:4261
+msgid "Total Debit: %(value0)s    Total Credit: %(value1)s    Closing: %(value2)s %(value3)s"
+msgstr "कुल डेबिट: %(value0)s — क्रेडिट: %(value1)s — अंतिम: %(value2)s %(value3)s"
+
+#: static/js/detailed_ledger2.js:4367
+msgid "%(value0)s  %(value1)s   |   J# %(value2)s   |   %(value3)s"
+msgstr "%(value0)s %(value1)s — जर्नल #%(value2)s — %(value3)s"
+
+#: static/js/detailed_ledger2.js:4372
+msgid "Bal:"
+msgstr "शेष"
+
+#: static/js/detailed_ledger2.js:4439
+msgid "%(value0)s: %(value1)s   |   Date: %(value2)s   |   Total: %(value3)s"
+msgstr "%(value0)s: %(value1)s — दिनांक: %(value2)s — कुल: %(value3)s"
+
+#: static/js/detailed_ledger2.js:4503 static/js/team_activity.js:342
+#: static/js/team_activity.js:740
+msgid "%(value0)s to %(value1)s"
+msgstr "%(value0)s से %(value1)s तक"
+
+#: static/js/detailed_ledger2.js:4505 static/js/locale_ui.js:10
+msgid "Journal ID"
+msgstr "जर्नल आईडी"
+
+#: static/js/detailed_ledger2.js:4573
+msgid "Search party…"
+msgstr "व्यावसायिक पक्ष खोजें"
+
+#: static/js/detailed_ledger2.js:4585 static/js/detailed_ledger2.js:4607
+msgid "Generate Ledger"
+msgstr "खाता-बही बनाएँ"
+
+#: static/js/detailed_ledger2.js:4607
+msgid "Enter a party name and date range, then click"
+msgstr "पक्ष और दिनांक सीमा चुनकर क्लिक करें"
+
+#: static/js/detailed_ledger2.js:4614
+msgid "Loading..."
+msgstr "लोड हो रहा है…"
+
+#: static/js/document_attachments.js:19
+msgid "Attachment"
+msgstr "संलग्नक"
+
+#: static/js/document_attachments.js:28
+msgid "Replace attachment?"
+msgstr "संलग्नक बदलें"
+
+#: static/js/document_attachments.js:30
+msgid "Continue"
+msgstr "जारी रखें"
+
+#: static/js/document_attachments.js:60
+msgid "No new file selected"
+msgstr "नया संलग्न फ़ाइल चयनित नहीं"
+
+#: static/js/document_attachments.js:81
+msgid "No image attached"
+msgstr "चित्र संलग्न नहीं"
+
+#: static/js/document_attachments.js:81
+msgid "No PDF attached"
+msgstr "PDF संलग्न नहीं"
+
+#: static/js/document_attachments.js:84
+msgid "Attached file"
+msgstr "संलग्न फ़ाइल"
+
+#: static/js/document_attachments.js:91
+msgid "Preview attachment"
+msgstr "संलग्नक देखें"
+
+#: static/js/document_attachments.js:92
+msgid "Preview"
+msgstr "पूर्वावलोकन"
+
+#: static/js/document_attachments.js:94
+msgid "Download attachment"
+msgstr "संलग्नक डाउनलोड करें"
+
+#: static/js/document_attachments.js:95
+msgid "Download"
+msgstr "डाउनलोड"
+
+#: static/js/document_attachments.js:141
+msgid "Attachment metadata error:"
+msgstr "संलग्नक जानकारी त्रुटि"
+
+#: static/js/document_attachments.js:201
+msgid "By uploading a new %(value0)s, the old %(value1)s will be replaced."
+msgstr "नया %(value0)s अपलोड करने से पुराना %(value1)s बदल जाएगा"
+
+#: static/js/draft_convert.js:60 static/js/draft_return_script.js:60
+#: static/js/draft_script.js:68
+msgid "The server sent an unexpected answer. Reload the page and try again."
+msgstr "सर्वर का उत्तर अप्रत्याशित है; पृष्ठ फिर लोड करें"
+
+#: static/js/draft_convert.js:61 static/js/draft_return_script.js:61
+#: static/js/draft_script.js:69
+msgid "The server refused the request (%(value0)s). Reload the page and try again."
+msgstr "सर्वर ने अनुरोध अस्वीकार किया (%(value0)s); पृष्ठ फिर लोड करें"
+
+#: static/js/draft_convert.js:69 static/js/draft_return_script.js:69
+#: static/js/draft_script.js:77 static/js/pending_drafts_page.js:68
+msgid "Could not reach the server. Check the connection and try again."
+msgstr "सर्वर से संपर्क नहीं हुआ। कनेक्शन जाँचें और फिर प्रयास करें"
+
+#: static/js/draft_convert.js:148 static/js/draft_convert.js:409
+#: static/js/draft_return_script.js:365 static/js/draft_return_script.js:489
+#: static/js/draft_script.js:589 static/js/draft_script.js:745
+msgid "Could not load"
+msgstr "लोड करना विफल"
+
+#: static/js/draft_convert.js:150 static/js/draft_convert.js:535
+#: static/js/draft_script.js:595 static/js/draft_script.js:939
+msgid "There is no draft #%(value0)s."
+msgstr "मसौदा #%(value0)s नहीं मिला"
+
+#: static/js/draft_convert.js:150 static/js/draft_convert.js:535
+#: static/js/draft_return_script.js:370 static/js/draft_return_script.js:571
+#: static/js/draft_script.js:595 static/js/draft_script.js:939
+#: static/js/opening_stock_page.js:418 static/js/parties_dash.js:196
+#: user_settings/inline_catalog.js:614
+msgid "Not found"
+msgstr "नहीं मिला"
+
+#: static/js/draft_convert.js:156
+msgid "Draft #%(value0)s is %(value1)s. "
+msgstr "मसौदे #%(value0)s की स्थिति %(value1)s है "
+
+#: static/js/draft_convert.js:157
+msgid "Only an open draft can be converted."
+msgstr "केवल खुला मसौदा बदला जा सकता है"
+
+#: static/js/draft_convert.js:157
+msgid "Nothing to convert"
+msgstr "बदलना के लिए कुछ नहीं"
+
+#: static/js/draft_convert.js:181
+msgid "Nothing is still reserved on this draft."
+msgstr "इस मसौदे में कोई सीरियल आरक्षित नहीं"
+
+#: static/js/draft_convert.js:210
+msgid "cost"
+msgstr "लागत"
+
+#: static/js/draft_convert.js:218
+msgid "of"
+msgstr "में से"
+
+#: static/js/draft_convert.js:218
+msgid "selected"
+msgstr "चयनित"
+
+#: static/js/draft_convert.js:221
+msgid "Agreed Rate ("
+msgstr "तय मूल्य"
+
+#: static/js/draft_convert.js:223
+msgid "Required"
+msgstr "आवश्यक"
+
+#: static/js/draft_convert.js:226
+msgid "expected"
+msgstr "अनुमानित"
+
+#: static/js/draft_convert.js:227
+msgid "no expected rate was set"
+msgstr "अनुमानित मूल्य तय नहीं हुआ"
+
+#: static/js/draft_convert.js:298
+msgid "%(value0)s serial(s) would sell below cost at %(value1)s: "
+msgstr "%(value0)s सीरियल %(value1)s पर लागत से कम बिकेंगे: "
+
+#: static/js/draft_convert.js:340
+msgid "Tick the serials you are invoicing now."
+msgstr "अभी चालान बनाने वाले सीरियल चुनें"
+
+#: static/js/draft_convert.js:340
+msgid "Nothing selected"
+msgstr "कुछ चयनित नहीं"
+
+#: static/js/draft_convert.js:345
+msgid "Pick the date of this sale."
+msgstr "इस बिक्री का दिनांक चुनें"
+
+#: static/js/draft_convert.js:345
+msgid "Sale date required"
+msgstr "बिक्री दिनांक आवश्यक"
+
+#: static/js/draft_convert.js:354
+msgid "%(value0)s — cost %(value1)s, "
+msgstr "%(value0)s — लागत %(value1)s, "
+
+#: static/js/draft_convert.js:355
+msgid "selling %(value0)s"
+msgstr "बिक्री मूल्य %(value0)s"
+
+#: static/js/draft_convert.js:358
+msgid "%(value0)s serial(s) below cost"
+msgstr "%(value0)s सीरियल लागत से कम मूल्य पर"
+
+#: static/js/draft_convert.js:359
+msgid "Raise the invoice anyway?"
+msgstr "बिक्री चालान बनाएँ?"
+
+#: static/js/draft_convert.js:360
+msgid "Yes, invoice it"
+msgstr "हाँ, चालान बनाएँ"
+
+#: static/js/draft_convert.js:371
+msgid "Raise this sale invoice?"
+msgstr "बिक्री चालान बनाएँ?"
+
+#: static/js/draft_convert.js:372
+msgid "unit(s) will be invoiced and leave stock."
+msgstr "इकाइयों का चालान बनेगा और स्टॉक से निकलेंगी"
+
+#: static/js/draft_convert.js:373
+msgid "unit(s) stay reserved for later."
+msgstr "इकाइयाँ बाद के लिए आरक्षित रहेंगी"
+
+#: static/js/draft_convert.js:374
+msgid "Invoice amount"
+msgstr "चालान राशि"
+
+#: static/js/draft_convert.js:375
+msgid "Raise invoice"
+msgstr "बिक्री चालान बनाएँ"
+
+#: static/js/draft_convert.js:392
+msgid "Not converted"
+msgstr "बदला नहीं"
+
+#: static/js/draft_convert.js:396
+msgid "Sale invoice created"
+msgstr "बिक्री चालान बनाया गया"
+
+#: static/js/draft_convert.js:422
+msgid "reserved"
+msgstr "आरक्षित"
+
+#: static/js/draft_convert.js:423
+msgid "d old"
+msgstr "दिन पुराना"
+
+#: static/js/draft_convert.js:430
+msgid "No draft has anything still reserved."
+msgstr "इस चयन के मसौदों में कोई सीरियल आरक्षित नहीं"
+
+#: static/js/draft_convert.js:430
+msgid "Nothing to confirm"
+msgstr "पुष्टि करना के लिए कुछ नहीं"
+
+#: static/js/draft_convert.js:434 static/js/draft_script.js:776
+#: static/js/team_activity.js:141
+msgid "Draft"
+msgstr "मसौदा"
+
+#: static/js/draft_convert.js:434 static/js/draft_reports.js:89
+#: static/js/draft_return_script.js:518 static/js/draft_script.js:776
+#: static/js/locale_ui.js:23 static/js/sale_return_script.js:927
+#: static/js/sales_reports.js:50 static/js/sales_reports.js:73
+#: static/js/sales_reports.js:85 static/js/sales_reports.js:108
+#: static/js/sales_script.js:2074
+msgid "Customer"
+msgstr "ग्राहक"
+
+#: static/js/draft_convert.js:434 static/js/draft_reports.js:91
+#: static/js/draft_script.js:777
+msgid "Reserved"
+msgstr "आरक्षित"
+
+#: static/js/draft_convert.js:434 static/js/locale_ui.js:30
+msgid "Age"
+msgstr "अवधि"
+
+#: static/js/draft_convert.js:437 static/js/draft_reports.js:140
+msgid "Open Drafts"
+msgstr "खुले मसौदे"
+
+#: static/js/draft_convert.js:483
+msgid "No open draft matches that."
+msgstr "कोई मिलता खुला मसौदा नहीं"
+
+#: static/js/draft_reports.js:87
+msgid "Draft #"
+msgstr "मसौदा"
+
+#: static/js/draft_reports.js:90 static/js/draft_script.js:777
+#: static/js/locale_ui.js:19
+msgid "Status"
+msgstr "स्थिति"
+
+#: static/js/draft_reports.js:92
+msgid "Unpriced"
+msgstr "बिना मूल्य"
+
+#: static/js/draft_reports.js:93
+msgid "Indicative"
+msgstr "अनुमानित"
+
+#: static/js/draft_reports.js:94
+msgid "Days Open"
+msgstr "खुले रहने के दिन"
+
+#: static/js/draft_reports.js:125
+msgid "Indicative value is understated: "
+msgstr "अनुमानित मूल्य कम दिखाया गया है: "
+
+#: static/js/draft_reports.js:126
+msgid " reserved unit(s) have no agreed rate yet and contribute nothing to it."
+msgstr " आरक्षित इकाइयों का मूल्य तय नहीं, इसलिए राशि में शामिल नहीं"
+
+#: static/js/draft_reports.js:133
+msgid " draft(s) have been open for "
+msgstr " मसौदे खुले हुए हैं, अवधि "
+
+#: static/js/draft_reports.js:134
+msgid " days or more."
+msgstr " दिन या अधिक"
+
+#: static/js/draft_reports.js:142 static/js/draft_reports.js:432
+msgid "Reserved Units"
+msgstr "आरक्षित इकाइयाँ"
+
+#: static/js/draft_reports.js:150 static/js/draft_reports.js:433
+msgid "Unpriced Units"
+msgstr "बिना मूल्य की इकाइयाँ"
+
+#: static/js/draft_reports.js:234 static/js/locale_ui.js:22
+msgid "Reserved units"
+msgstr "आरक्षित इकाइयाँ"
+
+#: static/js/draft_reports.js:235
+msgid "Indicative value"
+msgstr "अनुमानित मूल्य"
+
+#: static/js/draft_reports.js:238
+msgid "Drafts with no rate yet"
+msgstr "अभी बिना मूल्य वाले मसौदे"
+
+#: static/js/draft_reports.js:245
+msgid "Drafts dated "
+msgstr "मसौदों का दिनांक "
+
+#: static/js/draft_reports.js:247
+msgid "All drafts"
+msgstr "सभी मसौदे"
+
+#: static/js/draft_reports.js:253
+msgid " draft(s) carry at least one line with no agreed rate. "
+msgstr " मसौदों में कम से कम एक मद का मूल्य तय नहीं "
+
+#: static/js/draft_reports.js:254
+msgid "Those lines are excluded from the indicative value, so the total "
+msgstr "ये मदें अनुमानित मूल्य में शामिल नहीं, इसलिए कुल "
+
+#: static/js/draft_reports.js:255
+msgid "below is a floor rather than the expected invoice."
+msgstr "नीचे न्यूनतम राशि है, अनुमानित चालान नहीं"
+
+#: static/js/draft_reports.js:259
+msgid "Draft Invoice History"
+msgstr "मसौदा इतिहास"
+
+#: static/js/draft_reports.js:274 static/js/draft_return_script.js:519
+msgid "From Draft"
+msgstr "मसौदे से"
+
+#: static/js/draft_reports.js:308
+msgid "Drafts involved"
+msgstr "संबंधित मसौदे"
+
+#: static/js/draft_reports.js:309
+msgid "Returned value"
+msgstr "वापसी का मूल्य"
+
+#: static/js/draft_reports.js:315
+msgid "Returns dated "
+msgstr "वापसी का दिनांक "
+
+#: static/js/draft_reports.js:317
+msgid "All confirmed draft returns"
+msgstr "सभी पुष्ट मसौदा वापसी"
+
+#: static/js/draft_reports.js:323
+msgid "Confirmed Draft Return History"
+msgstr "पुष्ट मसौदे की वापसी इतिहास"
+
+#: static/js/draft_reports.js:339
+msgid "Pending Draft Invoices"
+msgstr "लंबित मसौदा चालान"
+
+#: static/js/draft_reports.js:341 static/js/pending_drafts_page.js:212
+msgid "All open drafts"
+msgstr "सभी खुले मसौदे"
+
+#: static/js/draft_reports.js:413
+msgid "PROFORMA ONLY - this is not a tax invoice and no payment is due "
+msgstr "केवल प्रोफार्मा — कर चालान नहीं, भुगतान देय नहीं "
+
+#: static/js/draft_reports.js:415
+msgid "rate is agreed."
+msgstr "मूल्य तय हो"
+
+#: static/js/draft_reports.js:418
+msgid " unit(s) here have no agreed rate yet, so the value shown is incomplete."
+msgstr " इकाइयों का मूल्य तय नहीं; दिखाई राशि अधूरी है"
+
+#: static/js/draft_reports.js:427
+msgid "Proforma Invoice"
+msgstr "प्रोफार्मा चालान"
+
+#: static/js/draft_reports.js:436
+msgid "Expected Rate"
+msgstr "अनुमानित मूल्य"
+
+#: static/js/draft_reports.js:436 static/js/home_script.js:1021
+#: static/js/locale_ui.js:19 static/js/monthly_reports.js:259
+#: static/js/monthly_reports.js:265 static/js/monthly_reports.js:302
+#: static/js/owner_equity.js:175 static/js/purchase_return_script.js:1059
+#: static/js/purchasing_script.js:3928 static/js/sale_return_script.js:927
+#: static/js/sales_reports.js:109 static/js/sales_script.js:2074
+msgid "Amount"
+msgstr "राशि"
+
+#: static/js/draft_reports.js:436
+msgid "Serial Numbers"
+msgstr "सीरियल नंबर"
+
+#: static/js/draft_return_script.js:139
+msgid "Enter serial number"
+msgstr "सीरियल नंबर दर्ज करें"
+
+#: static/js/draft_return_script.js:141 static/js/locale_ui.js:13
+#: static/js/locale_ui.js:34
+msgid "Serial number"
+msgstr "सीरियल नंबर"
+
+#: static/js/draft_return_script.js:143 static/js/locale_ui.js:14
+#: static/js/locale_ui.js:33 static/js/purchasing_script.js:3341
+#: static/js/purchasing_script.js:3680
+msgid "Item name"
+msgstr "वस्तु का नाम"
+
+#: static/js/draft_return_script.js:145 static/js/locale_ui.js:27
+msgid "Sold price"
+msgstr "बिक्री का वास्तविक मूल्य"
+
+#: static/js/draft_return_script.js:147
+msgid "From draft"
+msgstr "मसौदे से"
+
+#: static/js/draft_return_script.js:148 static/js/purchase_return_script.js:715
+#: static/js/sale_return_script.js:586
+msgid "Remove this serial"
+msgstr "सीरियल हटाएँ"
+
+#: static/js/draft_return_script.js:184
+msgid "Serial \"%(value0)s\" is already on this return."
+msgstr "सीरियल %(value0)s: इस वापसी में पहले से है"
+
+#: static/js/draft_return_script.js:185
+msgid "Already on this return"
+msgstr "इस वापसी में पहले से है"
+
+#: static/js/draft_return_script.js:198
+msgid "Cannot return this serial"
+msgstr "यह सीरियल वापस नहीं कर सकते"
+
+#: static/js/draft_return_script.js:210
+msgid "Serial \"%(value0)s\" was sold to %(value1)s, but this "
+msgstr "सीरियल %(value0)s: %(value1)s को बिका था, लेकिन यह "
+
+#: static/js/draft_return_script.js:211
+msgid "return is for %(value0)s. Return it on its own document."
+msgstr "वापसी %(value0)s की है; उसके अपने दस्तावेज़ पर लौटाएँ"
+
+#: static/js/draft_return_script.js:212
+msgid "Different customer"
+msgstr "अलग ग्राहक"
+
+#: static/js/draft_return_script.js:267 static/js/purchase_return_script.js:790
+#: static/js/sale_return_script.js:661
+msgid "Enter at least one serial number."
+msgstr "कम से कम एक सीरियल दर्ज करें"
+
+#: static/js/draft_return_script.js:267
+msgid "Nothing to return"
+msgstr "वापस करना के लिए कुछ नहीं"
+
+#: static/js/draft_return_script.js:272
+msgid "Pick the date of this return."
+msgstr "इस वापसी का दिनांक चुनें"
+
+#: static/js/draft_return_script.js:272
+msgid "Return date required"
+msgstr "वापसी दिनांक आवश्यक"
+
+#: static/js/draft_return_script.js:296
+msgid "Return not updated"
+msgstr "वापसी अद्यतन नहीं हुआ"
+
+#: static/js/draft_return_script.js:296
+msgid "Return not saved"
+msgstr "वापसी सहेजा नहीं गया"
+
+#: static/js/draft_return_script.js:303
+msgid "Return updated"
+msgstr "वापसी अद्यतन हुआ"
+
+#: static/js/draft_return_script.js:303
+msgid "Return saved"
+msgstr "वापसी सहेजा गया"
+
+#: static/js/draft_return_script.js:308
+msgid "This return has not been saved yet."
+msgstr "यह वापसी अभी सहेजी नहीं गई"
+
+#: static/js/draft_return_script.js:308 static/js/draft_script.js:472
+msgid "Nothing to delete"
+msgstr "हटाना के लिए कुछ नहीं"
+
+#: static/js/draft_return_script.js:310
+msgid "Delete this return?"
+msgstr "यह वापसी हटाएँ?"
+
+#: static/js/draft_return_script.js:311
+msgid "The serials go back to the customer's sale and leave free stock again."
+msgstr "सीरियल फिर ग्राहक की बिक्री में जाएँगे और मुक्त स्टॉक से निकलेंगे"
+
+#: static/js/draft_return_script.js:312 static/js/draft_script.js:476
+#: static/js/opening_stock_page.js:396 static/js/opening_stock_page.js:451
+#: static/js/owner_equity.js:80 static/js/owner_equity.js:140
+msgid "Delete"
+msgstr "हटाएँ"
+
+#: static/js/draft_return_script.js:317 static/js/draft_script.js:481
+msgid "Not deleted"
+msgstr "हटाया नहीं"
+
+#: static/js/draft_return_script.js:319
+msgid "Return deleted"
+msgstr "वापसी हटाया गया"
+
+#: static/js/draft_return_script.js:329 static/js/purchase_return_script.js:847
+#: static/js/sale_return_script.js:718
+msgid "Update Return"
+msgstr "वापसी अद्यतन करें"
+
+#: static/js/draft_return_script.js:330 static/js/purchase_return_script.js:848
+#: static/js/sale_return_script.js:719
+msgid "Save Return"
+msgstr "वापसी सहेजें"
+
+#: static/js/draft_return_script.js:370 static/js/draft_return_script.js:571
+msgid "There is no return #%(value0)s."
+msgstr "वापसी #%(value0)s नहीं मिली"
+
+#: static/js/draft_return_script.js:372
+msgid "There is no return that way."
+msgstr "इस दिशा में वापसी नहीं"
+
+#: static/js/draft_return_script.js:372 static/js/draft_script.js:597
+msgid "End of the list"
+msgstr "सूची समाप्त"
+
+#: static/js/draft_return_script.js:374
+msgid "There is no confirmed draft return yet."
+msgstr "अभी पुष्ट मसौदा वापसी नहीं"
+
+#: static/js/draft_return_script.js:374 static/js/draft_return_script.js:491
+msgid "No returns"
+msgstr "कोई वापसी नहीं"
+
+#: static/js/draft_return_script.js:420 static/js/draft_script.js:675
+#: static/js/purchase_return_script.js:1091 static/js/purchasing_script.js:3981
+#: static/js/sale_return_script.js:959 static/js/sales_script.js:2130
+msgid "📅 Select Date Range"
+msgstr "दिनांक सीमा चुनें"
+
+#: static/js/draft_return_script.js:430
+msgid "Fetch Returns"
+msgstr "वापसी लोड करें"
+
+#: static/js/draft_return_script.js:436 static/js/draft_script.js:691
+msgid "Pick both dates."
+msgstr "दोनों दिनांक चुनें"
+
+#: static/js/draft_return_script.js:440 static/js/draft_script.js:695
+#: static/js/pending_drafts_page.js:84
+msgid "The From date is after the To date."
+msgstr "आरंभ दिनांक अंतिम दिनांक के बाद नहीं हो सकता"
+
+#: static/js/draft_return_script.js:456 static/js/draft_script.js:712
+#: static/js/pending_drafts_page.js:194
+msgid "The PDF library did not load. Check the connection and reload the page."
+msgstr "PDF नहीं बना; कनेक्शन जाँचकर पृष्ठ फिर लोड करें"
+
+#: static/js/draft_return_script.js:457 static/js/draft_script.js:713
+#: static/js/pending_drafts_page.js:195
+msgid "PDF unavailable"
+msgstr "PDF लाइब्रेरी उपलब्ध नहीं"
+
+#: static/js/draft_return_script.js:463 static/js/draft_script.js:719
+#: static/js/pending_drafts_page.js:206
+msgid "The PDF could not be built. Reload the page and try again."
+msgstr "PDF नहीं बना; कनेक्शन जाँचकर पृष्ठ फिर लोड करें"
+
+#: static/js/draft_return_script.js:464 static/js/draft_script.js:720
+#: static/js/pending_drafts_page.js:207
+msgid "PDF failed"
+msgstr "PDF विफल"
+
+#: static/js/draft_return_script.js:491 static/js/draft_script.js:747
+msgid "Nothing to show for that range."
+msgstr "इस अवधि में कोई रिकॉर्ड नहीं"
+
+#: static/js/draft_return_script.js:512 static/js/draft_script.js:770
+#: static/js/sale_return_script.js:924 static/js/sales_script.js:2071
+msgid "🔍 Search by customer…"
+msgstr "ग्राहक खोजें"
+
+#: static/js/draft_return_script.js:513 static/js/draft_script.js:771
+msgid "Search by customer"
+msgstr "ग्राहक खोजें"
+
+#: static/js/draft_return_script.js:514 static/js/draft_script.js:772
+msgid "Export PDF"
+msgstr "PDF निर्यात करें"
+
+#: static/js/draft_return_script.js:518
+msgid "Return"
+msgstr "वापसी"
+
+#: static/js/draft_return_script.js:519
+msgid "Amount ("
+msgstr "राशि"
+
+#: static/js/draft_return_script.js:526
+msgid "📜 Return History"
+msgstr "वापसी इतिहास"
+
+#: static/js/draft_script.js:151 static/js/sales_script.js:1156
+#: static/js/sales_script.js:1331 static/js/sales_script.js:1810
+msgid "— awaiting serial —"
+msgstr "सीरियल की प्रतीक्षा"
+
+#: static/js/draft_script.js:153
+msgid "Optional"
+msgstr "वैकल्पिक"
+
+#: static/js/draft_script.js:158 static/js/opening_stock_page.js:295
+#: static/js/purchasing_script.js:3318 static/js/sales_script.js:1349
+#: static/js/sales_script.js:1818
+msgid "＋ Serial"
+msgstr "सीरियल"
+
+#: static/js/draft_script.js:159 static/js/opening_stock_page.js:296
+#: static/js/purchasing_script.js:3319 static/js/sales_script.js:1350
+#: static/js/sales_script.js:1819
+msgid "− Serial"
+msgstr "सीरियल"
+
+#: static/js/draft_script.js:160 static/js/opening_stock_page.js:298
+#: static/js/purchasing_script.js:3323 static/js/sales_script.js:1351
+#: static/js/sales_script.js:1820
+msgid "✕ Remove"
+msgstr "हटाएँ"
+
+#: static/js/draft_script.js:181 static/js/sales_script.js:1283
+msgid "Enter serial…"
+msgstr "सीरियल नंबर दर्ज करें"
+
+#: static/js/draft_script.js:272
+msgid "Serial \"%(value0)s\" is already on this draft."
+msgstr "सीरियल %(value0)s: इस मसौदे में पहले से है"
+
+#: static/js/draft_script.js:273
+msgid "Already on this draft"
+msgstr "इस मसौदे में पहले से है"
+
+#: static/js/draft_script.js:287
+msgid "Reserved for another customer"
+msgstr "दूसरे ग्राहक के लिए आरक्षित"
+
+#: static/js/draft_script.js:289
+msgid "Serial unavailable"
+msgstr "सीरियल उपलब्ध नहीं"
+
+#: static/js/draft_script.js:314
+msgid "%(value0)s is a %(value1)s, not a %(value2)s."
+msgstr "%(value0)s का प्रकार %(value1)s है, %(value2)s नहीं"
+
+#: static/js/draft_script.js:315
+msgid "Filed on its own line"
+msgstr "अलग पंक्ति में दर्ज"
+
+#: static/js/draft_script.js:360
+msgid "%(value0)s serial(s) not added"
+msgstr "%(value0)s सीरियल नहीं जोड़े गए"
+
+#: static/js/draft_script.js:366 static/js/sales_script.js:1376
+msgid "📋 Bulk Paste Serials"
+msgstr "सीरियल नंबर एक साथ चिपकाएँ"
+
+#: static/js/draft_script.js:368
+msgid "Paste one serial per line, or straight from an Excel column…"
+msgstr "हर पंक्ति में एक सीरियल या सीधे Excel स्तंभ से चिपकाएँ"
+
+#: static/js/draft_script.js:370
+msgid "Add"
+msgstr "जोड़ें"
+
+#: static/js/draft_script.js:427
+msgid "Add at least one serial number."
+msgstr "कम से कम एक सीरियल दर्ज करें"
+
+#: static/js/draft_script.js:427
+msgid "Nothing to reserve"
+msgstr "आरक्षित करना के लिए कुछ नहीं"
+
+#: static/js/draft_script.js:453
+msgid "Draft not updated"
+msgstr "मसौदा अद्यतन नहीं हुआ"
+
+#: static/js/draft_script.js:453
+msgid "Draft not saved"
+msgstr "मसौदा सहेजा नहीं गया"
+
+#: static/js/draft_script.js:461
+msgid "Draft updated"
+msgstr "मसौदा अद्यतन हुआ"
+
+#: static/js/draft_script.js:461
+msgid "Draft saved"
+msgstr "मसौदा सहेजा गया"
+
+#: static/js/draft_script.js:472 static/js/draft_script.js:488
+#: static/js/draft_script.js:506
+msgid "This draft has not been saved yet."
+msgstr "यह मसौदा अभी सहेजा नहीं गया"
+
+#: static/js/draft_script.js:474
+msgid "Delete this draft?"
+msgstr "यह मसौदा हटाएँ?"
+
+#: static/js/draft_script.js:475
+msgid "Every reserved serial returns to free stock. This cannot be undone."
+msgstr "सभी आरक्षित सीरियल मुक्त स्टॉक में लौटेंगे। इसे वापस नहीं कर सकते"
+
+#: static/js/draft_script.js:483
+msgid "Draft deleted"
+msgstr "मसौदा हटाया गया"
+
+#: static/js/draft_script.js:488
+msgid "Nothing to cancel"
+msgstr "रद्द करना के लिए कुछ नहीं"
+
+#: static/js/draft_script.js:490
+msgid "Cancel this draft?"
+msgstr "यह मसौदा रद्द करें?"
+
+#: static/js/draft_script.js:491
+msgid "Everything still reserved is released to free stock. Any tranche already "
+msgstr "सभी शेष आरक्षित स्टॉक मुक्त होंगे। पहले से "
+
+#: static/js/draft_script.js:492
+msgid "invoiced stays exactly as it is."
+msgstr "चालान बना हिस्सा वैसा ही रहेगा"
+
+#: static/js/draft_script.js:493
+msgid "Cancel draft"
+msgstr "मसौदा रद्द करें"
+
+#: static/js/draft_script.js:494
+msgid "Keep it"
+msgstr "रखें"
+
+#: static/js/draft_script.js:499
+msgid "Not cancelled"
+msgstr "रद्द नहीं"
+
+#: static/js/draft_script.js:501
+msgid "Draft cancelled"
+msgstr "मसौदा रद्द हुआ"
+
+#: static/js/draft_script.js:506
+msgid "Nothing to release"
+msgstr "मुक्त करना के लिए कुछ नहीं"
+
+#: static/js/draft_script.js:508
+msgid "Release serials"
+msgstr "सीरियल मुक्त करें"
+
+#: static/js/draft_script.js:509
+msgid "These return to free stock and can then be sold to anyone."
+msgstr "ये मुक्त स्टॉक में लौटकर किसी को भी बेचे जा सकते हैं"
+
+#: static/js/draft_script.js:511
+msgid "One serial per line…"
+msgstr "हर पंक्ति में एक सीरियल"
+
+#: static/js/draft_script.js:513 static/js/draft_script.js:524
+msgid "Release"
+msgstr "सीरियल मुक्त करें"
+
+#: static/js/draft_script.js:522
+msgid "Release %(value0)s serial(s)?"
+msgstr "%(value0)s सीरियल मुक्त करें?"
+
+#: static/js/draft_script.js:523
+msgid "%(value0)s will leave draft #%(value1)s and go back to free stock, where anyone can sell them."
+msgstr "%(value0)s मसौदे #%(value1)s से मुक्त स्टॉक में लौटेंगे और बेचे जा सकेंगे"
+
+#: static/js/draft_script.js:530
+msgid "Not released"
+msgstr "मुक्त नहीं"
+
+#: static/js/draft_script.js:532 static/js/team_activity.js:125
+msgid "Released"
+msgstr "मुक्त किया गया"
+
+#: static/js/draft_script.js:543
+msgid "Update Draft"
+msgstr "मसौदा अद्यतन करें"
+
+#: static/js/draft_script.js:544
+msgid "Save Draft"
+msgstr "मसौदा सहेजें"
+
+#: static/js/draft_script.js:597
+msgid "There is no draft that way."
+msgstr "इस दिशा में मसौदा नहीं"
+
+#: static/js/draft_script.js:599
+msgid "There is no open draft yet."
+msgstr "अभी खुला मसौदा नहीं"
+
+#: static/js/draft_script.js:599 static/js/draft_script.js:747
+msgid "No drafts"
+msgstr "कोई मसौदे नहीं"
+
+#: static/js/draft_script.js:685
+msgid "Fetch Drafts"
+msgstr "मसौदे लोड करें"
+
+#: static/js/draft_script.js:778
+msgid "Indicative ("
+msgstr "अनुमानित"
+
+#: static/js/draft_script.js:785
+msgid "📜 Draft History"
+msgstr "मसौदा इतिहास"
+
+#: static/js/draft_script.js:908
+msgid "Save the draft first."
+msgstr "पहले मसौदा सहेजें"
+
+#: static/js/draft_script.js:908
+msgid "Nothing to print"
+msgstr "प्रिंट करना के लिए कुछ नहीं"
+
+#: static/js/home_script.js:55
+msgid "No data available"
+msgstr "कोई डेटा उपलब्ध नहीं"
+
+#: static/js/home_script.js:185
+msgid " invoices today"
+msgstr " आज के चालान"
+
+#: static/js/home_script.js:228 static/js/home_script.js:320
+#: static/js/locale_ui.js:18 static/js/sales_reports.js:39
+#: static/js/sales_reports.js:51 static/js/sales_reports.js:63
+#: static/js/sales_reports.js:74 static/js/sales_reports.js:98
+#: static/js/sales_reports.js:346
+msgid "Revenue"
+msgstr "राजस्व"
+
+#: static/js/home_script.js:233 static/js/home_script.js:320
+#: static/js/locale_ui.js:17 static/js/month_close.js:201
+#: static/js/report_email.js:206 static/js/sales_reports.js:40
+#: static/js/sales_reports.js:52 static/js/sales_reports.js:87
+#: static/js/sales_reports.js:99 static/js/sales_reports.js:347
+msgid "Profit"
+msgstr "लाभ"
+
+#: static/js/home_script.js:285
+msgid "Revenue & Profit Trend Report"
+msgstr "राजस्व और लाभ का रुझान"
+
+#: static/js/home_script.js:287 static/js/home_script.js:1019
+#: static/js/home_script.js:1037
+msgid "Generated: "
+msgstr "निर्मित "
+
+#: static/js/home_script.js:292
+msgid "Total Revenue"
+msgstr "कुल राजस्व"
+
+#: static/js/home_script.js:293
+msgid "Total Profit"
+msgstr "कुल लाभ"
+
+#: static/js/home_script.js:294
+msgid "Avg Daily Revenue"
+msgstr "औसत दैनिक राजस्व"
+
+#: static/js/home_script.js:295
+msgid "Peak Day"
+msgstr "सर्वाधिक बिक्री का दिन"
+
+#: static/js/home_script.js:298 static/js/sales_reports.js:230
+msgid "Metric"
+msgstr "मापदंड"
+
+#: static/js/home_script.js:298 static/js/sales_reports.js:230
+msgid "Value"
+msgstr "मूल्य"
+
+#: static/js/home_script.js:317
+msgid "Daily Breakdown"
+msgstr "दैनिक विवरण"
+
+#: static/js/home_script.js:370
+msgid "No cash transactions in this period"
+msgstr "इस अवधि में नकद लेनदेन नहीं"
+
+#: static/js/home_script.js:383
+msgid "Total Inflow"
+msgstr "कुल आने वाली राशि"
+
+#: static/js/home_script.js:388
+msgid "Total Outflow"
+msgstr "कुल जाने वाली राशि"
+
+#: static/js/home_script.js:419
+msgid "Period: %(value0)s to %(value1)s  |  Generated: %(value2)s"
+msgstr "अवधि: %(value0)s से %(value1)s — निर्माण: %(value2)s"
+
+#: static/js/home_script.js:422
+msgid "Journal #"
+msgstr "जर्नल"
+
+#: static/js/home_script.js:422 static/js/home_script.js:1021
+#: static/js/locale_ui.js:11 static/js/team_activity.js:140
+msgid "Party"
+msgstr "व्यावसायिक पक्ष"
+
+#: static/js/home_script.js:441
+msgid " total items"
+msgstr " कुल वस्तुएँ"
+
+#: static/js/home_script.js:452
+msgid "All items sufficiently stocked ✓"
+msgstr "सभी वस्तुओं का स्टॉक पर्याप्त"
+
+#: static/js/home_script.js:476
+msgid "No sales in this period"
+msgstr "इस चयन के लिए कोई बिक्री नहीं"
+
+#: static/js/home_script.js:502
+msgid "No stale items ✓"
+msgstr "कोई रुका स्टॉक नहीं"
+
+#: static/js/home_script.js:507
+msgid "Never sold"
+msgstr "कभी नहीं बिका"
+
+#: static/js/home_script.js:508 static/js/home_script.js:874
+msgid "N/A"
+msgstr "N/A"
+
+#: static/js/home_script.js:508
+msgid "d"
+msgstr "दिन"
+
+#: static/js/home_script.js:509
+msgid "units"
+msgstr "इकाइयाँ"
+
+#: static/js/home_script.js:528
+msgid "No customer data"
+msgstr "कोई ग्राहक नहीं डेटा"
+
+#: static/js/home_script.js:543
+msgid "No vendor data"
+msgstr "कोई आपूर्तिकर्ता नहीं डेटा"
+
+#: static/js/home_script.js:584
+msgid "No entries in this bucket"
+msgstr "इस चयन के लिए कोई प्रविष्टियाँ नहीं"
+
+#: static/js/home_script.js:591 static/js/team_activity.js:337
+#: static/js/team_activity.js:338
+msgid "days"
+msgstr "दिन"
+
+#: static/js/home_script.js:614
+msgid "No recent transactions"
+msgstr "कोई हाल के लेनदेन नहीं"
+
+#: static/js/home_script.js:656
+msgid "No expense data"
+msgstr "कोई खर्च नहीं डेटा"
+
+#: static/js/home_script.js:669 static/js/home_script.js:836
+msgid "No data"
+msgstr "नहीं डेटा"
+
+#: static/js/home_script.js:702
+msgid "Total parties with balance"
+msgstr "शेष वाले पक्षों की कुल संख्या"
+
+#: static/js/home_script.js:715
+msgid "No party balances"
+msgstr "कोई पक्षों के शेष नहीं"
+
+#: static/js/home_script.js:728 static/js/home_script.js:841
+msgid "(Cr)"
+msgstr "क्रेडिट"
+
+#: static/js/home_script.js:728 static/js/home_script.js:841
+msgid "(Dr)"
+msgstr "डेबिट"
+
+#: static/js/home_script.js:773
+msgid "No receivables"
+msgstr "कोई प्राप्य नहीं"
+
+#: static/js/home_script.js:805
+msgid "No payables"
+msgstr "कोई देय नहीं"
+
+#: static/js/home_script.js:870
+msgid "No items found"
+msgstr "वस्तुएँ नहीं मिला"
+
+#: static/js/home_script.js:919
+msgid "No parties found"
+msgstr "व्यावसायिक पक्ष नहीं मिला"
+
+#: static/js/home_script.js:992
+msgid "Party Balances"
+msgstr "पक्षों के शेष"
+
+#: static/js/home_script.js:995
+msgid "Items List"
+msgstr "वस्तु सूची"
+
+#: static/js/home_script.js:996
+msgid "Parties List"
+msgstr "पक्षों की सूची"
+
+#: static/js/home_script.js:997
+msgid "Expense Party Balances"
+msgstr "खर्च पक्षों का शेष"
+
+#: static/js/home_script.js:1009
+msgid "Low Stock Items"
+msgstr "कम स्टॉक वाली वस्तुएँ"
+
+#: static/js/home_script.js:1009
+msgid "Fast Moving Items"
+msgstr "तेज़ी से बिकने वाली वस्तुएँ"
+
+#: static/js/home_script.js:1009
+msgid "Stale Stock"
+msgstr "पुराना रुका स्टॉक"
+
+#: static/js/home_script.js:1010
+msgid "Top Customers"
+msgstr "प्रमुख ग्राहक"
+
+#: static/js/home_script.js:1010
+msgid "Top Vendors"
+msgstr "प्रमुख आपूर्तिकर्ता"
+
+#: static/js/home_script.js:1010
+msgid "Receivables Aging"
+msgstr "प्राप्य राशि की अवधि"
+
+#: static/js/home_script.js:1011
+msgid "Recent Transactions"
+msgstr "हाल के लेनदेन"
+
+#: static/js/home_script.js:1011
+msgid "Top Expense Descriptions"
+msgstr "प्रमुख खर्च विवरण"
+
+#: static/js/home_script.js:1082
+msgid "Nothing reserved"
+msgstr "कुछ आरक्षित नहीं"
+
+#: static/js/locale_ui.js:10
+msgid "Entry date"
+msgstr "प्रविष्टि दिनांक"
+
+#: static/js/locale_ui.js:11
+msgid "Account type"
+msgstr "खाते का प्रकार"
+
+#: static/js/locale_ui.js:12
+msgid "Running balance"
+msgstr "चलता शेष"
+
+#: static/js/locale_ui.js:13
+msgid "Invoice details"
+msgstr "चालान विवरण"
+
+#: static/js/locale_ui.js:13 static/js/locale_ui.js:34
+msgid "Serial comment"
+msgstr "सीरियल टिप्पणी"
+
+#: static/js/locale_ui.js:14 static/js/locale_ui.js:33
+msgid "Item ID"
+msgstr "वस्तु आईडी"
+
+#: static/js/locale_ui.js:14 static/js/sales_reports.js:38
+#: static/js/sales_reports.js:62
+msgid "Brand"
+msgstr "ब्रांड"
+
+#: static/js/locale_ui.js:14
+msgid "Model"
+msgstr "मॉडल"
+
+#: static/js/locale_ui.js:15
+msgid "Transaction date"
+msgstr "लेनदेन दिनांक"
+
+#: static/js/locale_ui.js:15
+msgid "Particulars"
+msgstr "विवरण"
+
+#: static/js/locale_ui.js:15
+msgid "Reference"
+msgstr "संदर्भ"
+
+#: static/js/locale_ui.js:16
+msgid "Quantity in"
+msgstr "आने वाली मात्रा"
+
+#: static/js/locale_ui.js:16
+msgid "Quantity out"
+msgstr "जाने वाली मात्रा"
+
+#: static/js/locale_ui.js:16 static/js/locale_ui.js:33
+#: static/js/purchasing_script.js:3346 static/js/purchasing_script.js:3686
+msgid "Quantity"
+msgstr "मात्रा"
+
+#: static/js/locale_ui.js:17
+msgid "Purchase price"
+msgstr "खरीद मूल्य"
+
+#: static/js/locale_ui.js:17
+msgid "Sale price"
+msgstr "बिक्री मूल्य"
+
+#: static/js/locale_ui.js:18 static/js/sales_reports.js:40
+#: static/js/sales_reports.js:52 static/js/sales_reports.js:86
+msgid "Cost"
+msgstr "लागत"
+
+#: static/js/locale_ui.js:18
+msgid "Name"
+msgstr "नाम"
+
+#: static/js/locale_ui.js:19 static/js/report_email.js:205
+#: static/js/sales_reports.js:39 static/js/sales_reports.js:51
+#: static/js/sales_reports.js:63 static/js/sales_reports.js:74
+#: static/js/sales_reports.js:98 static/js/sales_reports.js:109
+msgid "Units"
+msgstr "इकाइयाँ"
+
+#: static/js/locale_ui.js:19
+msgid "Total units"
+msgstr "कुल इकाइयाँ"
+
+#: static/js/locale_ui.js:20
+msgid "Units in stock"
+msgstr "स्टॉक की इकाइयाँ"
+
+#: static/js/locale_ui.js:20
+msgid "Units sold"
+msgstr "बिकी इकाइयाँ"
+
+#: static/js/locale_ui.js:20
+msgid "Total value"
+msgstr "कुल मूल्य"
+
+#: static/js/locale_ui.js:21
+msgid "Stock value"
+msgstr "स्टॉक का मूल्य"
+
+#: static/js/locale_ui.js:21
+msgid "Total stock value"
+msgstr "कुल स्टॉक का मूल्य"
+
+#: static/js/locale_ui.js:21
+msgid "Stock worth"
+msgstr "स्टॉक का मूल्य"
+
+#: static/js/locale_ui.js:22
+msgid "Total quantity"
+msgstr "कुल मात्रा"
+
+#: static/js/locale_ui.js:22
+msgid "In stock"
+msgstr "स्टॉक में"
+
+#: static/js/locale_ui.js:23
+msgid "Available units"
+msgstr "उपलब्ध इकाइयाँ"
+
+#: static/js/locale_ui.js:23 static/js/purchase_return_script.js:1059
+#: static/js/purchasing_script.js:3928 static/js/sales_reports.js:88
+msgid "Vendor"
+msgstr "आपूर्तिकर्ता"
+
+#: static/js/locale_ui.js:24
+msgid "Invoice date"
+msgstr "चालान दिनांक"
+
+#: static/js/locale_ui.js:24
+msgid "Invoice ID"
+msgstr "चालान आईडी"
+
+#: static/js/locale_ui.js:24
+msgid "Reference number"
+msgstr "संदर्भ नंबर"
+
+#: static/js/locale_ui.js:25
+msgid "Invoice number"
+msgstr "चालान नंबर"
+
+#: static/js/locale_ui.js:25
+msgid "Total amount"
+msgstr "कुल राशि"
+
+#: static/js/locale_ui.js:25
+msgid "Sale date"
+msgstr "बिक्री दिनांक"
+
+#: static/js/locale_ui.js:26
+msgid "Purchase date"
+msgstr "खरीद दिनांक"
+
+#: static/js/locale_ui.js:26
+msgid "Return date"
+msgstr "वापसी दिनांक"
+
+#: static/js/locale_ui.js:26 static/js/purchasing_script.js:3345
+#: static/js/purchasing_script.js:3685
+msgid "Unit price"
+msgstr "इकाई मूल्य"
+
+#: static/js/locale_ui.js:27
+msgid "Total cost"
+msgstr "कुल लागत"
+
+#: static/js/locale_ui.js:27
+msgid "Total profit"
+msgstr "कुल लाभ"
+
+#: static/js/locale_ui.js:28
+msgid "Total sales"
+msgstr "कुल बिक्री"
+
+#: static/js/locale_ui.js:28 static/js/sales_reports.js:41
+#: static/js/sales_reports.js:53 static/js/sales_reports.js:200
+msgid "Margin"
+msgstr "लाभ मार्जिन"
+
+#: static/js/locale_ui.js:28 static/js/sales_reports.js:228
+msgid "Margin %"
+msgstr "लाभ मार्जिन"
+
+#: static/js/locale_ui.js:29
+msgid "Opening balance"
+msgstr "प्रारंभिक शेष"
+
+#: static/js/locale_ui.js:29
+msgid "Closing balance"
+msgstr "अंतिम शेष"
+
+#: static/js/locale_ui.js:30
+msgid "Receivable"
+msgstr "प्राप्य"
+
+#: static/js/locale_ui.js:30
+msgid "Payable"
+msgstr "देय"
+
+#: static/js/locale_ui.js:30
+msgid "Days"
+msgstr "दिन"
+
+#: static/js/locale_ui.js:31
+msgid "Last purchase date"
+msgstr "अंतिम खरीद दिनांक"
+
+#: static/js/locale_ui.js:31
+msgid "Last sale date"
+msgstr "अंतिम बिक्री दिनांक"
+
+#: static/js/locale_ui.js:32
+msgid "Last purchase price"
+msgstr "अंतिम खरीद मूल्य"
+
+#: static/js/locale_ui.js:32
+msgid "Last sale price"
+msgstr "अंतिम बिक्री मूल्य"
+
+#: static/js/month_close.js:70
+msgid "Nothing to close — all months with activity are closed"
+msgstr "सभी सक्रिय महीने बंद हैं; और बंद करने को कुछ नहीं"
+
+#: static/js/month_close.js:87
+msgid "No months closed yet"
+msgstr "अभी कोई महीना बंद नहीं हुआ"
+
+#: static/js/month_close.js:98
+msgid "Reverse this close"
+msgstr "यह समापन उलटें"
+
+#: static/js/month_close.js:118
+msgid "Close %(value0)s?"
+msgstr "%(value0)s बंद करें"
+
+#: static/js/month_close.js:120
+msgid "This posts a closing entry moving that month's earned profit into"
+msgstr "यह समापन प्रविष्टि से महीने का लाभ स्थानांतरित करेगा"
+
+#: static/js/month_close.js:120
+msgid "Retained Earnings"
+msgstr "प्रतिधारित आय"
+
+#: static/js/month_close.js:122
+msgid "Close month"
+msgstr "महीना बंद करें"
+
+#: static/js/month_close.js:134
+msgid "Could not close the month."
+msgstr "बंद करना विफल: महीना"
+
+#: static/js/month_close.js:144
+msgid "Profit recognised: %(value0)s"
+msgstr "मान्यता प्राप्त लाभ: %(value0)s"
+
+#: static/js/month_close.js:144
+msgid "%(value0)s closed"
+msgstr "%(value0)s बंद हुआ"
+
+#: static/js/month_close.js:148 static/js/month_close.js:184
+#: static/js/owner_equity.js:123 static/js/owner_equity.js:158
+#: static/js/sales_reports.js:183
+msgid "Request failed. "
+msgstr "अनुरोध विफल "
+
+#: static/js/month_close.js:162
+msgid "Reverse close for %(value0)s?"
+msgstr "%(value0)s का समापन उलटें?"
+
+#: static/js/month_close.js:163
+msgid "The closing entry will be removed and the month re-opened. Retained Earnings is restored."
+msgstr "समापन प्रविष्टि हटेगी, महीना फिर खुलेगा और प्रतिधारित आय बहाल होगी"
+
+#: static/js/month_close.js:164
+msgid "Reverse"
+msgstr "उलटें"
+
+#: static/js/month_close.js:176
+msgid "Could not reverse the close."
+msgstr "उलटना विफल: बंद करें"
+
+#: static/js/month_close.js:180
+msgid "Re-opened"
+msgstr "फिर खोला गया"
+
+#: static/js/month_close.js:191 static/js/month_close.js:231
+msgid "No months have been closed yet."
+msgstr "अभी कोई महीना बंद नहीं हुआ"
+
+#: static/js/month_close.js:191 static/js/month_close.js:231
+#: static/js/owner_equity.js:165 static/js/owner_equity.js:204
+#: static/js/sales_reports.js:363 static/js/sales_reports.js:424
+msgid "Nothing to export"
+msgstr "निर्यात करना के लिए कुछ नहीं"
+
+#: static/js/month_close.js:195
+msgid "Month-End Close — Profit Log"
+msgstr "माह-अंत समापन — लाभ विवरण"
+
+#: static/js/month_close.js:197 static/js/owner_equity.js:171
+#: static/js/report_pdf.js:228
+msgid "Generated "
+msgstr "निर्मित "
+
+#: static/js/month_close.js:201
+msgid "Month"
+msgstr "महीना"
+
+#: static/js/month_close.js:201 static/js/monthly_reports.js:214
+msgid "Sales"
+msgstr "बिक्री"
+
+#: static/js/month_close.js:201
+msgid "COGS"
+msgstr "बेचे गए माल की लागत"
+
+#: static/js/month_close.js:201 static/js/monthly_reports.js:232
+msgid "Expenses"
+msgstr "खर्चे"
+
+#: static/js/month_close.js:201 static/js/month_close.js:233
+msgid "Closed on"
+msgstr "बंद करने का दिनांक"
+
+#: static/js/month_close.js:218 static/js/month_close.js:241
+msgid "Total profit recognised"
+msgstr "कुल मान्यता प्राप्त लाभ"
+
+#: static/js/month_close.js:219 static/js/month_close.js:242
+msgid "Retained Earnings balance"
+msgstr "प्रतिधारित आय का शेष"
+
+#: static/js/monthly_reports.js:38
+msgid "Generating report…"
+msgstr "रिपोर्ट बन रही है…"
+
+#: static/js/monthly_reports.js:62
+msgid "As of date"
+msgstr "इस दिनांक तक"
+
+#: static/js/monthly_reports.js:66
+msgid "Generate Position"
+msgstr "वित्तीय स्थिति बनाएँ"
+
+#: static/js/monthly_reports.js:74
+msgid "Please choose an as-of date."
+msgstr "इस दिनांक तक चुनें"
+
+#: static/js/monthly_reports.js:74
+msgid "Missing date"
+msgstr "दिनांक अनुपस्थित"
+
+#: static/js/monthly_reports.js:76
+msgid "Fetching company position…"
+msgstr "कंपनी की वित्तीय स्थिति लोड करें"
+
+#: static/js/monthly_reports.js:86 static/js/monthly_reports.js:182
+msgid "Request failed."
+msgstr "अनुरोध विफल"
+
+#: static/js/monthly_reports.js:92 static/js/monthly_reports.js:188
+msgid "Could not fetch data. "
+msgstr "लोड करना विफल डेटा "
+
+#: static/js/monthly_reports.js:99
+msgid "No assets"
+msgstr "कोई परिसंपत्तियाँ नहीं"
+
+#: static/js/monthly_reports.js:103
+msgid "No liabilities"
+msgstr "कोई देनदारियाँ नहीं"
+
+#: static/js/monthly_reports.js:110 static/js/monthly_reports.js:203
+msgid "Print"
+msgstr "प्रिंट करें"
+
+#: static/js/monthly_reports.js:115 static/js/monthly_reports.js:255
+#: static/js/monthly_reports.js:336
+msgid "Company Position"
+msgstr "कंपनी की वित्तीय स्थिति"
+
+#: static/js/monthly_reports.js:116
+msgid "As of"
+msgstr "इस दिनांक तक"
+
+#: static/js/monthly_reports.js:120 static/js/monthly_reports.js:259
+msgid "Assets"
+msgstr "परिसंपत्तियाँ"
+
+#: static/js/monthly_reports.js:123 static/js/monthly_reports.js:261
+msgid "Total Assets"
+msgstr "कुल परिसंपत्तियाँ"
+
+#: static/js/monthly_reports.js:127 static/js/monthly_reports.js:265
+msgid "Liabilities"
+msgstr "देनदारियाँ"
+
+#: static/js/monthly_reports.js:130 static/js/monthly_reports.js:267
+msgid "Total Liabilities"
+msgstr "कुल देनदारियाँ"
+
+#: static/js/monthly_reports.js:136 static/js/monthly_reports.js:272
+msgid "Net Position (Assets − Liabilities)"
+msgstr "शुद्ध स्थिति (परिसंपत्तियाँ − देनदारियाँ)"
+
+#: static/js/monthly_reports.js:151
+msgid "From date"
+msgstr "आरंभ दिनांक"
+
+#: static/js/monthly_reports.js:155
+msgid "To date"
+msgstr "अंतिम दिनांक"
+
+#: static/js/monthly_reports.js:159
+msgid "Generate Statement"
+msgstr "विवरण-पत्र बनाएँ"
+
+#: static/js/monthly_reports.js:169
+msgid "Please choose both dates."
+msgstr "आरंभ और अंत दोनों दिनांक चुनें"
+
+#: static/js/monthly_reports.js:169
+msgid "Missing dates"
+msgstr "दिनांक अनुपस्थित"
+
+#: static/js/monthly_reports.js:170
+msgid "From date must be before To date."
+msgstr "आरंभ दिनांक अंतिम दिनांक के बाद नहीं हो सकता"
+
+#: static/js/monthly_reports.js:170
+msgid "Invalid range"
+msgstr "सीमा अमान्य"
+
+#: static/js/monthly_reports.js:172
+msgid "Fetching income statement…"
+msgstr "आय विवरण लोड करें"
+
+#: static/js/monthly_reports.js:198
+msgid "No expenses"
+msgstr "कोई खर्चे नहीं"
+
+#: static/js/monthly_reports.js:208 static/js/monthly_reports.js:285
+#: static/js/monthly_reports.js:337
+msgid "Income Statement"
+msgstr "आय विवरण"
+
+#: static/js/monthly_reports.js:216 static/js/monthly_reports.js:292
+msgid "Gross Sales"
+msgstr "सकल बिक्री"
+
+#: static/js/monthly_reports.js:217 static/js/monthly_reports.js:293
+msgid "Less: Sales Returns"
+msgstr "घटाएँ: बिक्री वापसी"
+
+#: static/js/monthly_reports.js:218 static/js/monthly_reports.js:294
+msgid "Total Sales"
+msgstr "कुल बिक्री"
+
+#: static/js/monthly_reports.js:223
+msgid "Purchases"
+msgstr "खरीदारी"
+
+#: static/js/monthly_reports.js:225 static/js/monthly_reports.js:295
+msgid "Gross Purchases"
+msgstr "सकल खरीद"
+
+#: static/js/monthly_reports.js:226 static/js/monthly_reports.js:296
+msgid "Less: Purchase Returns"
+msgstr "घटाएँ: खरीद वापसी"
+
+#: static/js/monthly_reports.js:227 static/js/monthly_reports.js:297
+msgid "Total Purchases"
+msgstr "कुल खरीदारी"
+
+#: static/js/monthly_reports.js:235 static/js/monthly_reports.js:304
+msgid "Total Expenses"
+msgstr "कुल खर्चे"
+
+#: static/js/monthly_reports.js:240 static/js/monthly_reports.js:309
+msgid "Net Profit"
+msgstr "शुद्ध लाभ"
+
+#: static/js/monthly_reports.js:240 static/js/monthly_reports.js:309
+msgid "Net Loss"
+msgstr "शुद्ध हानि"
+
+#: static/js/monthly_reports.js:240
+msgid "(Sales − Purchases − Expenses)"
+msgstr "बिक्री − खरीद − खर्च"
+
+#: static/js/monthly_reports.js:256
+msgid "As of "
+msgstr "इस दिनांक तक "
+
+#: static/js/monthly_reports.js:302
+msgid "Expense"
+msgstr "खर्च"
+
+#: static/js/opening_stock_page.js:158 static/js/purchasing_script.js:3071
+msgid "Duplicate"
+msgstr "दोहराया गया"
+
+#: static/js/opening_stock_page.js:159 static/js/purchasing_script.js:3076
+msgid "In Stock!"
+msgstr "स्टॉक में"
+
+#: static/js/opening_stock_page.js:160 static/js/purchasing_script.js:3081
+msgid "Prev. System"
+msgstr "पहले सिस्टम में मौजूद"
+
+#: static/js/opening_stock_page.js:202 static/js/purchasing_script.js:3148
+msgid "Serial number…"
+msgstr "सीरियल नंबर"
+
+#: static/js/opening_stock_page.js:205 static/js/purchasing_script.js:3154
+msgid "Comment"
+msgstr "टिप्पणी"
+
+#: static/js/opening_stock_page.js:240
+msgid "Please choose an item before pasting bulk serials."
+msgstr "सीरियल चिपकाने से पहले वस्तु चुनें"
+
+#: static/js/opening_stock_page.js:240 static/js/purchasing_script.js:3215
+msgid "Select Item First"
+msgstr "पहले वस्तु चुनें"
+
+#: static/js/opening_stock_page.js:244
+msgid "📋 Bulk Paste — "
+msgstr "एक साथ चिपकाएँ "
+
+#: static/js/opening_stock_page.js:246 static/js/purchasing_script.js:3223
+msgid "Paste serial numbers (newline, tab, comma, or semicolon separated)."
+msgstr "सीरियल नई पंक्ति, टैब, कॉमा या सेमीकोलन से अलग कर चिपकाएँ"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "Each serial gets a default comment"
+msgstr "हर सीरियल को मूल टिप्पणी मिलती है"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "\"All Ok\""
+msgstr "All Ok"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid ". Duplicates"
+msgstr "दोहराया गया"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "stock conflicts are highlighted automatically."
+msgstr "स्टॉक विरोध स्वतः दिखाए जाते हैं"
+
+#: static/js/opening_stock_page.js:249
+msgid "SN001 SN002 SN003"
+msgstr "SN001 SN002 SN003 …"
+
+#: static/js/opening_stock_page.js:250 static/js/purchasing_script.js:3233
+msgid "Add Serials"
+msgstr "सीरियल नंबर जोड़ें"
+
+#: static/js/opening_stock_page.js:254 static/js/purchasing_script.js:3241
+msgid "⚠️ Paste at least one serial number."
+msgstr "कम से कम एक सीरियल चिपकाएँ"
+
+#: static/js/opening_stock_page.js:271 static/js/purchasing_script.js:3293
+#: static/js/sales_script.js:1520
+msgid "Bulk Serial Result"
+msgstr "सामूहिक सीरियल परिणाम"
+
+#: static/js/opening_stock_page.js:273 static/js/purchasing_script.js:3296
+#: static/js/sales_script.js:1523
+msgid "📥 Total pasted:"
+msgstr "कुल चिपकाए गए"
+
+#: static/js/opening_stock_page.js:274 static/js/purchasing_script.js:3297
+msgid "✅ Added:"
+msgstr "जोड़ा गया"
+
+#: static/js/opening_stock_page.js:275 static/js/purchasing_script.js:3298
+#: static/js/sales_script.js:1525
+msgid "⚠️ Duplicates skipped:"
+msgstr "दोहराए गए छोड़े गए"
+
+#: static/js/opening_stock_page.js:288 static/js/purchasing_script.js:3341
+msgid "Search item name…"
+msgstr "वस्तु का नाम खोजें"
+
+#: static/js/opening_stock_page.js:297
+msgid "Paste bulk serials"
+msgstr "सीरियल एक साथ चिपकाएँ"
+
+#: static/js/opening_stock_page.js:297 static/js/purchasing_script.js:3321
+msgid "Bulk"
+msgstr "एक साथ"
+
+#: static/js/opening_stock_page.js:335
+msgid "Please choose an item for every row."
+msgstr "हर पंक्ति में वस्तु चुनें"
+
+#: static/js/opening_stock_page.js:336
+msgid "Enter a valid unit cost for "
+msgstr "सही इकाई लागत दर्ज करें, इसके लिए "
+
+#: static/js/opening_stock_page.js:337
+msgid "Enter at least one serial number for "
+msgstr "कम से कम एक सीरियल दें, इसके लिए "
+
+#: static/js/opening_stock_page.js:345
+msgid "Duplicate serial in this entry: "
+msgstr "इस प्रविष्टि में दोहराया सीरियल: "
+
+#: static/js/opening_stock_page.js:356
+msgid "Check your entries"
+msgstr "अपनी प्रविष्टियाँ जाँचें"
+
+#: static/js/opening_stock_page.js:357
+msgid "Add at least one item with serials."
+msgstr "कम से कम एक वस्तु सीरियल सहित जोड़ें"
+
+#: static/js/opening_stock_page.js:357
+msgid "Nothing to save"
+msgstr "सहेजना के लिए कुछ नहीं"
+
+#: static/js/opening_stock_page.js:369
+msgid "%(value0)s unit(s) across %(value1)s item(s) — total %(value2)s."
+msgstr "%(value1)s वस्तुओं की %(value0)s इकाइयाँ — कुल %(value2)s"
+
+#: static/js/opening_stock_page.js:369
+msgid "Opening stock saved"
+msgstr "प्रारंभिक स्टॉक सहेजा गया"
+
+#: static/js/opening_stock_page.js:373 static/js/purchasing_script.js:3431
+#: static/js/sales_script.js:1629
+msgid "Something went wrong."
+msgstr "कुछ त्रुटि हुई"
+
+#: static/js/opening_stock_page.js:373
+msgid "Could not save"
+msgstr "सहेजना विफल"
+
+#: static/js/opening_stock_page.js:390
+msgid "No opening stock loaded yet."
+msgstr "अभी प्रारंभिक स्टॉक दर्ज नहीं"
+
+#: static/js/opening_stock_page.js:402
+msgid "sold"
+msgstr "बिका हुआ"
+
+#: static/js/opening_stock_page.js:405
+msgid "View"
+msgstr "देखें"
+
+#: static/js/opening_stock_page.js:411
+msgid "Could not load."
+msgstr "लोड करना विफल"
+
+#: static/js/opening_stock_page.js:419
+msgid "Opening Stock #"
+msgstr "प्रारंभिक स्टॉक"
+
+#: static/js/opening_stock_page.js:423
+msgid " · sold"
+msgstr " बिका हुआ"
+
+#: static/js/opening_stock_page.js:432
+msgid "As-of"
+msgstr "इस दिनांक तक"
+
+#: static/js/opening_stock_page.js:432
+msgid "· Total"
+msgstr "कुल"
+
+#: static/js/opening_stock_page.js:432
+msgid "· by"
+msgstr "द्वारा"
+
+#: static/js/opening_stock_page.js:449
+msgid "Delete this opening stock?"
+msgstr "यह प्रारंभिक स्टॉक हटाएँ?"
+
+#: static/js/opening_stock_page.js:450
+msgid "This removes the units and reverses the opening entry. Blocked if any unit was already sold."
+msgstr "इकाइयाँ हटेंगी और प्रारंभिक प्रविष्टि उलटेगी; कोई इकाई बिकने पर अनुमति नहीं"
+
+#: static/js/opening_stock_page.js:457 static/js/team_activity.js:124
+msgid "Deleted"
+msgstr "हटाया गया"
+
+#: static/js/opening_stock_page.js:461
+msgid "Cannot delete"
+msgstr "हटाना विफल"
+
+#: static/js/opening_stock_page.js:478
+msgid "Pending — sweep into Owner's Capital once all opening balances are entered."
+msgstr "लंबित — सभी प्रारंभिक शेष दर्ज होने पर मालिक की पूँजी में ले जाएँ"
+
+#: static/js/opening_stock_page.js:481
+msgid "Cleared to Owner's Capital."
+msgstr "मालिक की पूँजी में समायोजित"
+
+#: static/js/opening_stock_page.js:497
+msgid "Reclassify to Owner's Capital?"
+msgstr "मालिक की पूँजी में ले जाएँ?"
+
+#: static/js/opening_stock_page.js:498
+msgid "Move the entire Opening Balance Equity into Owner's Capital in one journal entry. Do this only after all opening balances (stock, parties, cash) are entered."
+msgstr "सारा प्रारंभिक शेष पूँजी एक प्रविष्टि से मालिक की पूँजी में ले जाएँ। पहले स्टॉक, पक्ष और नकद के सभी प्रारंभिक शेष दर्ज करें"
+
+#: static/js/opening_stock_page.js:499
+msgid "Reclassify"
+msgstr "पुनर्वर्गीकृत करें"
+
+#: static/js/opening_stock_page.js:506
+msgid "Moved %(value0)s into Owner's Capital."
+msgstr "%(value0)s मालिक की पूँजी में स्थानांतरित"
+
+#: static/js/opening_stock_page.js:507
+msgid "Already cleared"
+msgstr "पहले ही समायोजित"
+
+#: static/js/opening_stock_page.js:507
+msgid "Reclassified"
+msgstr "पुनर्वर्गीकृत"
+
+#: static/js/opening_stock_page.js:511
+msgid "Could not reclassify"
+msgstr "पुनर्वर्गीकरण विफल"
+
+#: static/js/owner_equity.js:66
+msgid "No entries yet"
+msgstr "इस चयन के लिए कोई प्रविष्टियाँ नहीं"
+
+#: static/js/owner_equity.js:72
+msgid "Withdrawal"
+msgstr "निकासी"
+
+#: static/js/owner_equity.js:73
+msgid "Injection"
+msgstr "पूँजी निवेश"
+
+#: static/js/owner_equity.js:95
+msgid "Enter an amount greater than 0."
+msgstr "शून्य से अधिक राशि दर्ज करें"
+
+#: static/js/owner_equity.js:95
+msgid "Invalid amount"
+msgstr "राशि अमान्य"
+
+#: static/js/owner_equity.js:113
+msgid "Could not save."
+msgstr "सहेजना विफल"
+
+#: static/js/owner_equity.js:119
+msgid "Recorded"
+msgstr "दर्ज किया गया"
+
+#: static/js/owner_equity.js:138
+msgid "Delete this entry?"
+msgstr "यह प्रविष्टि हटाएँ?"
+
+#: static/js/owner_equity.js:139
+msgid "Its journal entry will be removed too."
+msgstr "इसकी जर्नल प्रविष्टि भी हटेगी"
+
+#: static/js/owner_equity.js:152
+msgid "Could not delete."
+msgstr "हटाना विफल"
+
+#: static/js/owner_equity.js:165 static/js/owner_equity.js:204
+msgid "There are no entries yet."
+msgstr "अभी कोई प्रविष्टि नहीं"
+
+#: static/js/owner_equity.js:169
+msgid "Owner Equity — Withdrawals & Capital"
+msgstr "मालिक की पूँजी — निकासी और निवेश"
+
+#: static/js/owner_equity.js:175
+msgid "Account"
+msgstr "खाता"
+
+#: static/js/owner_equity.js:175
+msgid "Note"
+msgstr "टिप्पणी (वैकल्पिक)"
+
+#: static/js/owner_equity.js:190 static/js/owner_equity.js:212
+msgid "Capital injected"
+msgstr "जोड़ी गई पूँजी"
+
+#: static/js/owner_equity.js:192 static/js/owner_equity.js:214
+msgid "Net contributed"
+msgstr "शुद्ध योगदान"
+
+#: static/js/parties_dash.js:68 user_settings/inline_catalog.js:655
+msgid "Something went wrong while saving."
+msgstr "सहेजते समय त्रुटि हुई"
+
+#: static/js/parties_dash.js:182
+msgid "Please type a party name to search."
+msgstr "खोज के लिए पक्ष का नाम लिखें"
+
+#: static/js/parties_dash.js:182 user_settings/inline_catalog.js:600
+msgid "Enter a name"
+msgstr "नाम दर्ज करें"
+
+#: static/js/parties_dash.js:196
+msgid "' was not found."
+msgstr "नहीं मिला"
+
+#: static/js/parties_dash.js:201
+msgid "Could not search for the party."
+msgstr "पक्ष खोज नहीं सके"
+
+#: static/js/parties_dash.js:212
+msgid "Please search and select a party first."
+msgstr "पहले पक्ष खोजकर चुनें"
+
+#: static/js/parties_dash.js:212
+msgid "No party selected"
+msgstr "व्यावसायिक पक्ष चयनित नहीं"
+
+#: static/js/parties_dash.js:236
+msgid "Something went wrong while updating."
+msgstr "अद्यतन करते समय त्रुटि हुई"
+
+#: static/js/parties_dash.js:244
+msgid "Loading parties…"
+msgstr "व्यावसायिक पक्ष लोड हो रहा है…"
+
+#: static/js/parties_dash.js:249
+msgid "Could not load parties."
+msgstr "लोड करना विफल: व्यावसायिक पक्ष"
+
+#: static/js/parties_dash.js:254
+msgid "No parties have been added yet."
+msgstr "अभी कोई पक्ष नहीं जोड़ा गया"
+
+#: static/js/parties_dash.js:273 static/js/smart_description.js:186
+msgid "Edit"
+msgstr "संपादित करें"
+
+#: static/js/parties_dash.js:290
+msgid "Could not load parties. Please try again."
+msgstr "लोड करना विफल: व्यावसायिक पक्ष। फिर प्रयास करें"
+
+#: static/js/party_forms.js:307 static/js/set_opening.js:58
+msgid "Saving…"
+msgstr "सहेजा जा रहा है…"
+
+#: static/js/party_forms.js:333
+msgid "Party Created"
+msgstr "व्यावसायिक पक्ष बनाया गया"
+
+#: static/js/party_forms.js:342
+msgid "Could Not Save"
+msgstr "सहेजना विफल"
+
+#: static/js/party_forms.js:355
+msgid "Something went wrong. Please try again."
+msgstr "कुछ त्रुटि हुई। फिर प्रयास करें"
+
+#: static/js/party_forms.js:355 static/js/purchase_return_script.js:823
+#: static/js/purchase_return_script.js:1075 static/js/purchasing_script.js:3436
+#: static/js/purchasing_script.js:3966 static/js/sale_return_script.js:694
+#: static/js/sale_return_script.js:943 static/js/sales_script.js:1534
+#: static/js/sales_script.js:2115
+msgid "Network Error"
+msgstr "नेटवर्क त्रुटि"
+
+#: static/js/party_forms.js:381
+msgid "Updated Successfully"
+msgstr "सफलतापूर्वक अद्यतन"
+
+#: static/js/payments_page.js:435
+msgid "Update Payment"
+msgstr "भुगतान अद्यतन करें"
+
+#: static/js/payments_page.js:443
+msgid "Save Payment"
+msgstr "भुगतान सहेजें"
+
+#: static/js/payments_page.js:527 static/js/receipts_page.js:524
+msgid "Autocomplete AJAX error:"
+msgstr "स्वतः पूर्ण त्रुटि"
+
+#: static/js/payments_page.js:633
+msgid "You are at the first payment."
+msgstr "यह पहला भुगतान है"
+
+#: static/js/payments_page.js:633
+msgid "You are at the latest payment."
+msgstr "यह नवीनतम भुगतान है"
+
+#: static/js/payments_page.js:667
+msgid "Delete this payment?"
+msgstr "यह भुगतान हटाएँ?"
+
+#: static/js/payments_page.js:668 static/js/receipts_page.js:664
+#: static/js/sales_script.js:1658
+msgid "This action cannot be undone."
+msgstr "यह कार्रवाई वापस नहीं कर सकते"
+
+#: static/js/payments_page.js:703
+msgid "No payments match this query."
+msgstr "इस चयन के लिए कोई भुगतान नहीं"
+
+#: static/js/payments_page.js:703
+msgid "No Payments Found"
+msgstr "भुगतान नहीं मिला"
+
+#: static/js/payments_page.js:752
+msgid "📑 Payment History"
+msgstr "भुगतान इतिहास"
+
+#: static/js/payments_page.js:798
+msgid "Could not load payments. Please try again."
+msgstr "लोड करना विफल: भुगतान। फिर प्रयास करें"
+
+#: static/js/payments_page.js:827
+msgid "Fetch Payments"
+msgstr "भुगतान लोड करें"
+
+#: static/js/pending_drafts_page.js:65
+msgid "The report could not be built (%(value0)s). Reload the page and try again."
+msgstr "रिपोर्ट नहीं बनी (%(value0)s); पृष्ठ फिर लोड करें"
+
+#: static/js/pending_drafts_page.js:80
+msgid "Pick both dates, or use All Open Drafts."
+msgstr "दोनों दिनांक चुनें या सभी खुले मसौदे देखें"
+
+#: static/js/pending_drafts_page.js:80 static/js/pending_drafts_page.js:84
+msgid "Date range"
+msgstr "दिनांक सीमा"
+
+#: static/js/pending_drafts_page.js:93
+msgid "Could not run"
+msgstr "चलाना विफल"
+
+#: static/js/pending_drafts_page.js:124
+msgid "No draft has serials reserved for this range."
+msgstr "इस चयन के मसौदों में कोई सीरियल आरक्षित नहीं"
+
+#: static/js/pending_drafts_page.js:213
+msgid "%(value0)s to "
+msgstr "%(value0)s से "
+
+#: static/js/purchase_return_script.js:692 static/js/sale_return_script.js:563
+msgid "Enter Serial Number"
+msgstr "सीरियल नंबर दर्ज करें"
+
+#: static/js/purchase_return_script.js:700 static/js/sale_return_script.js:571
+#: static/js/stock_reports.js:72 static/js/stock_reports.js:115
+msgid "Item Name"
+msgstr "वस्तु का नाम"
+
+#: static/js/purchase_return_script.js:707
+#: static/js/purchase_return_script.js:1158 static/js/sale_return_script.js:578
+#: static/js/sale_return_script.js:1026
+msgid "Price"
+msgstr "मूल्य"
+
+#: static/js/purchase_return_script.js:736
+msgid "Serial not found in stock."
+msgstr "सीरियल स्टॉक में नहीं मिला"
+
+#: static/js/purchase_return_script.js:737 static/js/sale_return_script.js:608
+#: static/js/sales_script.js:1200
+msgid "Reserved on a Draft"
+msgstr "मसौदे में आरक्षित"
+
+#: static/js/purchase_return_script.js:737 static/js/sale_return_script.js:608
+msgid "Not Found"
+msgstr "नहीं मिला"
+
+#: static/js/purchase_return_script.js:743 static/js/sale_return_script.js:614
+msgid "Failed to fetch serial details."
+msgstr "लोड करना विफल: सीरियल विवरण"
+
+#: static/js/purchase_return_script.js:780
+msgid "Enter a party name first."
+msgstr "पहले पक्ष का नाम चुनें"
+
+#: static/js/purchase_return_script.js:780
+msgid "Missing Party"
+msgstr "व्यावसायिक पक्ष अनुपस्थित"
+
+#: static/js/purchase_return_script.js:790 static/js/sale_return_script.js:661
+msgid "No Serials"
+msgstr "कोई सीरियल नंबर नहीं"
+
+#: static/js/purchase_return_script.js:816
+msgid "Return saved successfully!"
+msgstr "वापसी सहेजा गया"
+
+#: static/js/purchase_return_script.js:820
+msgid "Failed to save return."
+msgstr "सहेजना विफल: वापसी"
+
+#: static/js/purchase_return_script.js:906
+msgid "No more purchase returns in this direction."
+msgstr "इस दिशा में और खरीद वापसी नहीं"
+
+#: static/js/purchase_return_script.js:935
+msgid "This purchase return will be permanently deleted!"
+msgstr "यह खरीद वापसी स्थायी रूप से हटेगी"
+
+#: static/js/purchase_return_script.js:936 static/js/sale_return_script.js:804
+msgid "Yes, delete it!"
+msgstr "हाँ, हटाएँ"
+
+#: static/js/purchase_return_script.js:1025 static/js/sale_return_script.js:893
+msgid "Failed to fetch summary."
+msgstr "लोड करना विफल: सारांश"
+
+#: static/js/purchase_return_script.js:1056 static/js/purchasing_script.js:3923
+msgid "🔍 Search by vendor…"
+msgstr "आपूर्तिकर्ता खोजें"
+
+#: static/js/purchase_return_script.js:1059 static/js/sale_return_script.js:927
+msgid "Return ID"
+msgstr "वापसी आईडी"
+
+#: static/js/purchase_return_script.js:1065
+msgid "↩️ Purchase Return History"
+msgstr "खरीद वापसी इतिहास"
+
+#: static/js/purchase_return_script.js:1096
+msgid "Fetch Purchase Returns"
+msgstr "खरीद वापसी लोड करें"
+
+#: static/js/purchase_return_script.js:1100 static/js/sale_return_script.js:968
+#: static/js/sales_script.js:2146
+msgid "⚠️ Both dates are required"
+msgstr "आरंभ और अंत दोनों दिनांक चुनें"
+
+#: static/js/purchase_return_script.js:1116 static/js/sale_return_script.js:984
+msgid "PDF library not loaded."
+msgstr "PDF लाइब्रेरी उपलब्ध नहीं"
+
+#: static/js/purchase_return_script.js:1116 static/js/sale_return_script.js:984
+msgid "PDF Error"
+msgstr "PDF त्रुटि"
+
+#: static/js/purchase_return_script.js:1133
+msgid "Purchase Return Invoice"
+msgstr "खरीद वापसी चालान"
+
+#: static/js/purchase_return_script.js:1135
+#: static/js/sale_return_script.js:1003
+msgid "Return #%(value0)s"
+msgstr "वापसी: %(value0)s"
+
+#: static/js/purchase_return_script.js:1142 static/js/purchasing_script.js:3777
+msgid "Vendor:"
+msgstr "आपूर्तिकर्ता"
+
+#: static/js/purchase_return_script.js:1145
+#: static/js/sale_return_script.js:1013
+msgid "Total Serials:"
+msgstr "कुल सीरियल नंबर"
+
+#: static/js/purchase_return_script.js:1148
+#: static/js/sale_return_script.js:1016
+msgid "Return Amount:"
+msgstr "वापसी राशि"
+
+#: static/js/purchase_return_script.js:1148
+#: static/js/purchase_return_script.js:1187 static/js/purchasing_script.js:3826
+#: static/js/purchasing_script.js:3827 static/js/sale_return_script.js:1016
+#: static/js/sale_return_script.js:1055 static/js/sales_script.js:1979
+#: static/js/sales_script.js:1980
+msgid "PKR %(value0)s"
+msgstr "PKR %(value0)s"
+
+#: static/js/purchase_return_script.js:1156
+#: static/js/sale_return_script.js:1024 static/js/sales_reports.js:85
+#: static/js/sales_script.js:1834
+msgid "Serial"
+msgstr "सीरियल"
+
+#: static/js/purchase_return_script.js:1186
+msgid "Generated Generated by Financee Accounting Management"
+msgstr "Financee लेखा प्रणाली द्वारा निर्मित"
+
+#: static/js/purchasing_script.js:3215
+msgid "Please choose an item name before pasting bulk serials."
+msgstr "सीरियल चिपकाने से पहले वस्तु चुनें"
+
+#: static/js/purchasing_script.js:3220
+msgid "📋 Bulk Paste — %(value0)s"
+msgstr "एक साथ चिपकाएँ — %(value0)s"
+
+#: static/js/purchasing_script.js:3230 static/js/sales_script.js:1386
+msgid "SN001 SN002 SN003 …"
+msgstr "SN001 SN002 SN003 …"
+
+#: static/js/purchasing_script.js:3287
+msgid "%(value0)s duplicate(s) within pasted text"
+msgstr "चिपकाए पाठ में %(value0)s दोहराव"
+
+#: static/js/purchasing_script.js:3288
+msgid "%(value0)s already in another row"
+msgstr "%(value0)s पहले से दूसरी पंक्ति में है"
+
+#: static/js/purchasing_script.js:3303
+msgid "⚠️ Stock conflicts are shown inline in red/purple on the serial fields."
+msgstr "स्टॉक विरोध सीरियल फ़ील्ड में लाल या बैंगनी दिखते हैं"
+
+#: static/js/purchasing_script.js:3316
+msgid "Serials + Comments"
+msgstr "सीरियल और टिप्पणियाँ"
+
+#: static/js/purchasing_script.js:3320
+msgid "Paste bulk serials for this item"
+msgstr "इस वस्तु के सीरियल एक साथ चिपकाएँ"
+
+#: static/js/purchasing_script.js:3377
+msgid "Please enter a vendor / party name."
+msgstr "आपूर्तिकर्ता / पक्ष का नाम दर्ज करें"
+
+#: static/js/purchasing_script.js:3377
+msgid "Missing Vendor"
+msgstr "आपूर्तिकर्ता अनुपस्थित"
+
+#: static/js/purchasing_script.js:3401 static/js/sales_script.js:1572
+msgid "No Valid Items"
+msgstr "कोई वस्तुएँ नहीं"
+
+#: static/js/purchasing_script.js:3426
+msgid "Purchase saved!"
+msgstr "खरीद सहेजा गया"
+
+#: static/js/purchasing_script.js:3436
+msgid "Could not reach server."
+msgstr "सर्वर से संपर्क विफल"
+
+#: static/js/purchasing_script.js:3460
+msgid "Delete this Purchase?"
+msgstr "यह खरीद हटाएँ?"
+
+#: static/js/purchasing_script.js:3460
+msgid "This cannot be undone."
+msgstr "यह कार्रवाई वापस नहीं कर सकते"
+
+#: static/js/purchasing_script.js:3628
+msgid "Not found."
+msgstr "नहीं मिला"
+
+#: static/js/purchasing_script.js:3628 static/js/sales_script.js:1756
+msgid "Navigation"
+msgstr "नेविगेशन"
+
+#: static/js/purchasing_script.js:3638
+msgid "Failed to load purchase data."
+msgstr "लोड करना विफल: खरीद डेटा"
+
+#: static/js/purchasing_script.js:3664
+msgid "Update Purchase"
+msgstr "खरीद अद्यतन करें"
+
+#: static/js/purchasing_script.js:3665
+msgid "Save Purchase"
+msgstr "खरीद सहेजें"
+
+#: static/js/purchasing_script.js:3733
+msgid "Fill in the vendor name before downloading."
+msgstr "डाउनलोड से पहले आपूर्तिकर्ता नाम दर्ज करें"
+
+#: static/js/purchasing_script.js:3733
+msgid "No Vendor"
+msgstr "कोई आपूर्तिकर्ता नहीं"
+
+#: static/js/purchasing_script.js:3754
+msgid "Add items with serials and price first."
+msgstr "पहले सीरियल और मूल्य सहित कम से कम एक वस्तु जोड़ें"
+
+#: static/js/purchasing_script.js:3754 static/js/sales_script.js:1902
+msgid "Nothing to Export"
+msgstr "निर्यात करना के लिए कुछ नहीं"
+
+#: static/js/purchasing_script.js:3770
+msgid "PURCHASE INVOICE"
+msgstr "खरीद चालान"
+
+#: static/js/purchasing_script.js:3773
+msgid "Finance Management System"
+msgstr "वित्त प्रबंधन प्रणाली"
+
+#: static/js/purchasing_script.js:3775 static/js/sales_reports.js:107
+#: static/js/sales_script.js:1929
+msgid "Invoice #"
+msgstr "चालान"
+
+#: static/js/purchasing_script.js:3775 static/js/sales_script.js:1929
+msgid "DRAFT"
+msgstr "मसौदा"
+
+#: static/js/purchasing_script.js:3787 static/js/sales_script.js:1941
+msgid "Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: PKR %(value2)s"
+msgstr "कुल मात्रा: %(value0)s — वस्तुएँ: %(value1)s — चालान राशि: PKR %(value2)s"
+
+#: static/js/purchasing_script.js:3798 static/js/sales_script.js:1952
+msgid "ITEM"
+msgstr "वस्तु"
+
+#: static/js/purchasing_script.js:3799 static/js/sales_script.js:1953
+msgid "QTY"
+msgstr "मात्रा"
+
+#: static/js/purchasing_script.js:3800 static/js/sales_script.js:1954
+msgid "UNIT PRICE"
+msgstr "इकाई मूल्य"
+
+#: static/js/purchasing_script.js:3801 static/js/sales_script.js:1955
+msgid "SUBTOTAL"
+msgstr "उप-योग"
+
+#: static/js/purchasing_script.js:3859 static/js/sales_script.js:2009
+msgid "TOTAL AMOUNT:  PKR %(value0)s"
+msgstr "कुल राशि: PKR %(value0)s"
+
+#: static/js/purchasing_script.js:3865
+msgid "Generated by Finance Management System"
+msgstr "वित्त प्रबंधन प्रणाली द्वारा निर्मित"
+
+#: static/js/purchasing_script.js:3866 static/js/sales_script.js:2016
+msgid "Printed on %(value0)s"
+msgstr "प्रिंट: %(value0)s"
+
+#: static/js/purchasing_script.js:3887 static/js/sales_script.js:2035
+msgid "Failed to fetch."
+msgstr "लोड करना विफल"
+
+#: static/js/purchasing_script.js:3928 static/js/sales_script.js:2074
+msgid "Invoice"
+msgstr "चालान"
+
+#: static/js/purchasing_script.js:3950
+msgid "📜 Purchase History"
+msgstr "खरीद इतिहास"
+
+#: static/js/purchasing_script.js:3966
+msgid "Cannot fetch."
+msgstr "लोड करना विफल"
+
+#: static/js/purchasing_script.js:3992
+msgid "Fetch Purchases"
+msgstr "खरीदारी लोड करें"
+
+#: static/js/purchasing_script.js:3996
+msgid "⚠️ Both dates required"
+msgstr "आरंभ और अंत दोनों दिनांक चुनें"
+
+#: static/js/receipts_page.js:432
+msgid "Update Receipt"
+msgstr "प्राप्ति अद्यतन करें"
+
+#: static/js/receipts_page.js:440
+msgid "Save Receipt"
+msgstr "प्राप्ति सहेजें"
+
+#: static/js/receipts_page.js:629
+msgid "You are at the first receipt."
+msgstr "यह पहला प्राप्ति है"
+
+#: static/js/receipts_page.js:629
+msgid "You are at the latest receipt."
+msgstr "यह नवीनतम प्राप्ति है"
+
+#: static/js/receipts_page.js:663
+msgid "Delete this receipt?"
+msgstr "यह प्राप्ति हटाएँ?"
+
+#: static/js/receipts_page.js:699
+msgid "No receipts match this query."
+msgstr "इस चयन के लिए कोई प्राप्तियाँ नहीं"
+
+#: static/js/receipts_page.js:699
+msgid "No Receipts Found"
+msgstr "प्राप्तियाँ नहीं मिला"
+
+#: static/js/receipts_page.js:748
+msgid "📑 Receipt History"
+msgstr "प्राप्ति इतिहास"
+
+#: static/js/receipts_page.js:794
+msgid "Could not load receipts. Please try again."
+msgstr "लोड करना विफल: प्राप्तियाँ। फिर प्रयास करें"
+
+#: static/js/receipts_page.js:823
+msgid "Fetch Receipts"
+msgstr "प्राप्तियाँ लोड करें"
+
+#: static/js/report_email.js:129
+msgid "Not configured"
+msgstr "निर्धारित नहीं"
+
+#: static/js/report_email.js:130
+msgid "No sending mailbox yet. Add one below and the daily report can start going out."
+msgstr "दैनिक रिपोर्ट के लिए नीचे भेजने वाला मेलबॉक्स जोड़ें"
+
+#: static/js/report_email.js:134
+msgid "Authorization required"
+msgstr "अनुमति आवश्यक"
+
+#: static/js/report_email.js:134
+msgid "An authorized company member must save this mailbox again."
+msgstr "अधिकृत कंपनी सदस्य यह मेलबॉक्स फिर सहेजे"
+
+#: static/js/report_email.js:137
+msgid "Check the inbox"
+msgstr "इनबॉक्स देखें"
+
+#: static/js/report_email.js:137
+msgid "The last delivery outcome is unknown. Reconcile the inbox before re-arming to avoid a duplicate."
+msgstr "पिछला परिणाम अज्ञात; दोहराव से बचने के लिए फिर तैयार करने से पहले इनबॉक्स जाँचें"
+
+#: static/js/report_email.js:140
+msgid "Delivery in progress"
+msgstr "भेजा जा रहा है"
+
+#: static/js/report_email.js:140
+msgid "The worker has reserved this day's delivery. Refresh shortly."
+msgstr "वर्कर ने आज का भेजना आरक्षित किया; थोड़ी देर बाद ताज़ा करें"
+
+#: static/js/report_email.js:143
+msgid "No app password"
+msgstr "कोई ऐप पासवर्ड नहीं"
+
+#: static/js/report_email.js:144
+msgid "%(value0)s has no app password stored, so nothing can be sent."
+msgstr "%(value0)s का ऐप पासवर्ड नहीं; भेजना संभव नहीं"
+
+#: static/js/report_email.js:148
+msgid "No recipients"
+msgstr "कोई प्राप्तकर्ता नहीं"
+
+#: static/js/report_email.js:149
+msgid "The mailbox is ready, but there is nobody to send to yet."
+msgstr "मेलबॉक्स तैयार, लेकिन अभी प्राप्तकर्ता नहीं"
+
+#: static/js/report_email.js:153
+msgid "Paused"
+msgstr "रुका हुआ"
+
+#: static/js/report_email.js:154
+msgid "Daily delivery is switched off. %(value0)s recipient is waiting."
+msgstr "दैनिक भेजना बंद; %(value0)s प्राप्तकर्ता प्रतीक्षा में हैं"
+
+#: static/js/report_email.js:154
+msgid "Daily delivery is switched off. %(value0)s recipients are waiting."
+msgstr "दैनिक भेजना बंद; %(value0)s प्राप्तकर्ता प्रतीक्षा में हैं"
+
+#: static/js/report_email.js:158
+msgid "%(value0)s recipient"
+msgstr "%(value0)s प्राप्तकर्ता"
+
+#: static/js/report_email.js:158
+msgid "%(value0)s recipients"
+msgstr "%(value0)s प्राप्तकर्ता"
+
+#: static/js/report_email.js:166 static/js/report_email.js:584
+msgid "Delivered"
+msgstr "भेजा गया"
+
+#: static/js/report_email.js:167
+msgid "%(value0)s went out to %(value1)s"
+msgstr "%(value0)s को %(value1)s पर भेजा गया"
+
+#: static/js/report_email.js:168
+msgid " at %(value0)s"
+msgstr " %(value0)s पर"
+
+#: static/js/report_email.js:168
+msgid "%(value0)s. Nothing more is due today — the next "
+msgstr "%(value0)s। आज और कुछ भेजना शेष नहीं — अगला "
+
+#: static/js/report_email.js:169
+msgid "report is tomorrow's at %(value0)s."
+msgstr "अगली रिपोर्ट कल %(value0)s पर है"
+
+#: static/js/report_email.js:174
+msgid "Waiting to retry"
+msgstr "पुनः प्रयास की प्रतीक्षा"
+
+#: static/js/report_email.js:174
+msgid "Delivery will retry after the 30-minute gap, at or after the configured time. Check the log for the last result."
+msgstr "निर्धारित समय पर या बाद में 30 मिनट के अंतर से फिर प्रयास होगा; अंतिम परिणाम लॉग में देखें"
+
+#: static/js/report_email.js:178
+msgid "Retries spent"
+msgstr "पुनः प्रयास समाप्त"
+
+#: static/js/report_email.js:179
+msgid "%(value0)s could not be delivered after "
+msgstr "%(value0)s इतने प्रयासों के बाद नहीं भेजा जा सका: "
+
+#: static/js/report_email.js:180
+msgid "%(value0)s attempt. "
+msgstr "प्रयास: %(value0)s "
+
+#: static/js/report_email.js:180
+msgid "%(value0)s attempts. "
+msgstr "प्रयास: %(value0)s "
+
+#: static/js/report_email.js:181
+msgid "Check the delivery log, then use Send now — the schedule resumes tomorrow."
+msgstr "लॉग जाँचकर अभी भेजें उपयोग करें; समय-सारणी कल बहाल होगी"
+
+#: static/js/report_email.js:187
+msgid "Delivery due"
+msgstr "भेजने का समय हो गया"
+
+#: static/js/report_email.js:187
+msgid "%(value0)s is due for %(value1)s. The worker sends it on its next check."
+msgstr "%(value0)s, %(value1)s के लिए भेजना शेष है; वर्कर अगली जाँच में भेजेगा"
+
+#: static/js/report_email.js:190
+msgid "Armed"
+msgstr "भेजने के लिए तैयार"
+
+#: static/js/report_email.js:193
+msgid "Yesterday's Sale-wise Profit report"
+msgstr "बीते दिन की बिक्रीवार लाभ रिपोर्ट"
+
+#: static/js/report_email.js:191
+msgid "%(value0)s and goes to %(value1)s at %(value2)s."
+msgstr "%(value0)s और %(value2)s पर %(value1)s को जाएगी"
+
+#: static/js/report_email.js:200
+msgid "When"
+msgstr "कब"
+
+#: static/js/report_email.js:201
+msgid "Business Day"
+msgstr "कार्यदिवस"
+
+#: static/js/report_email.js:202
+msgid "Result"
+msgstr "परिणाम"
+
+#: static/js/report_email.js:203
+msgid "Trigger"
+msgstr "ट्रिगर"
+
+#: static/js/report_email.js:204
+msgid "Recipients"
+msgstr "प्राप्तकर्ता"
+
+#: static/js/report_email.js:207
+msgid "Detail"
+msgstr "विवरण"
+
+#: static/js/report_email.js:305
+msgid "Request failed (%(value0)s)."
+msgstr "अनुरोध विफल: %(value0)s"
+
+#: static/js/report_email.js:398
+msgid "•••••••••••••••• — stored. Type to replace it."
+msgstr "संग्रहित; बदलने के लिए लिखें"
+
+#: static/js/report_email.js:399
+msgid "An app password is stored. Leave this empty to keep it, "
+msgstr "ऐप पासवर्ड संग्रहित; रखने के लिए खाली छोड़ें "
+
+#: static/js/report_email.js:400
+msgid "or type a new one to replace it."
+msgstr "या बदलने के लिए नया लिखें"
+
+#: static/js/report_email.js:403
+msgid "Enter the 16-character app password"
+msgstr "16 अक्षरों का ऐप पासवर्ड दर्ज करें"
+
+#: static/js/report_email.js:404
+msgid "For Gmail this is an"
+msgstr "Gmail के लिए यह है"
+
+#: static/js/report_email.js:404
+msgid "app password"
+msgstr "ऐप पासवर्ड"
+
+#: static/js/report_email.js:405
+msgid "not the account password."
+msgstr "खाते का पासवर्ड नहीं"
+
+#: static/js/report_email.js:412 static/js/report_email.js:730
+msgid "implicit TLS"
+msgstr "अंतर्निहित TLS"
+
+#: static/js/report_email.js:412 static/js/report_email.js:730
+msgid "TLS"
+msgstr "TLS"
+
+#: static/js/report_email.js:453 static/js/report_email.js:510
+msgid "That does not look like an email address."
+msgstr "यह मान्य ईमेल पता नहीं लगता"
+
+#: static/js/report_email.js:488
+msgid "receiving the daily report"
+msgstr "दैनिक रिपोर्ट प्राप्त करना"
+
+#: static/js/report_email.js:495
+msgid "Pause"
+msgstr "रोकें"
+
+#: static/js/report_email.js:495
+msgid "Resume"
+msgstr "फिर शुरू करें"
+
+#: static/js/report_email.js:544
+msgid "Recipient paused."
+msgstr "प्राप्तकर्ता रोका गया"
+
+#: static/js/report_email.js:544
+msgid "Recipient resumed."
+msgstr "प्राप्तकर्ता बहाल"
+
+#: static/js/report_email.js:554
+msgid "Remove recipient?"
+msgstr "प्राप्तकर्ता हटाएँ"
+
+#: static/js/report_email.js:555
+msgid "will stop receiving the daily report."
+msgstr "को दैनिक रिपोर्ट मिलना बंद होगा"
+
+#: static/js/report_email.js:557
+msgid "Remove"
+msgstr "हटाएँ"
+
+#: static/js/report_email.js:557
+msgid "Keep"
+msgstr "रखें"
+
+#: static/js/report_email.js:585
+msgid "Failed"
+msgstr "विफल"
+
+#: static/js/report_email.js:586
+msgid "Unknown"
+msgstr "अज्ञात"
+
+#: static/js/report_email.js:587
+msgid "Last delivery"
+msgstr "अंतिम भेजना"
+
+#: static/js/report_email.js:597
+msgid "Nothing has been sent yet. Use"
+msgstr "अभी कुछ नहीं भेजा गया। उपयोग करें"
+
+#: static/js/report_email.js:597
+msgid "Send test email"
+msgstr "परीक्षण ईमेल भेजें"
+
+#: static/js/report_email.js:597
+msgid "to prove the mailbox works."
+msgstr "मेलबॉक्स जाँचने के लिए"
+
+#: static/js/report_email.js:612
+msgid "none"
+msgstr "कोई नहीं"
+
+#: static/js/report_email.js:627
+msgid "%(value0)s–%(value1)s of %(value2)s"
+msgstr "%(value2)s में से %(value0)s–%(value1)s"
+
+#: static/js/report_email.js:658
+msgid "Re-arm after checking the inbox?"
+msgstr "इनबॉक्स जाँचकर दोबारा तैयार करें?"
+
+#: static/js/report_email.js:659
+msgid "The schedule will deliver"
+msgstr "समय-सारणी भेजेगी"
+
+#: static/js/report_email.js:659
+msgid "once more."
+msgstr "एक बार और"
+
+#: static/js/report_email.js:660
+msgid "Check the inbox first, especially after an unknown result. Earlier attempts remain in the log. Delivery still waits for the configured time."
+msgstr "पहले इनबॉक्स जाँचें, विशेषकर अज्ञात परिणाम पर। पुराने प्रयास लॉग में रहेंगे; भेजना निर्धारित समय पर होगा"
+
+#: static/js/report_email.js:662
+msgid "Re-arm"
+msgstr "दोबारा तैयार करें"
+
+#: static/js/report_email.js:662
+msgid "Leave it"
+msgstr "रखें"
+
+#: static/js/report_email.js:772
+msgid "Daily delivery switched on."
+msgstr "दैनिक भेजना चालू हुआ"
+
+#: static/js/report_email.js:772
+msgid "Daily delivery paused."
+msgstr "दैनिक भेजना रुका हुआ"
+
+#: static/js/report_pdf.js:269
+msgid "Generated by Financee ERP   ·   Developed by Maaz Rehan"
+msgstr "Financee ERP द्वारा निर्मित — विकास: माज़ रेहान"
+
+#: static/js/sale_return_script.js:607
+msgid "Serial not found."
+msgstr "सीरियल नहीं मिला"
+
+#: static/js/sale_return_script.js:608
+msgid "Sold from a Draft"
+msgstr "मसौदे से बिका"
+
+#: static/js/sale_return_script.js:651
+msgid "Enter a customer name first."
+msgstr "पहले ग्राहक का नाम दर्ज करें"
+
+#: static/js/sale_return_script.js:651 static/js/sales_script.js:1552
+msgid "Missing Customer"
+msgstr "ग्राहक अनुपस्थित"
+
+#: static/js/sale_return_script.js:777
+msgid "No more sale returns in this direction."
+msgstr "इस दिशा में और बिक्री वापसी नहीं"
+
+#: static/js/sale_return_script.js:803
+msgid "This sale return will be permanently deleted!"
+msgstr "यह बिक्री वापसी स्थायी रूप से हटेगी"
+
+#: static/js/sale_return_script.js:933
+msgid "↩️ Sale Return History"
+msgstr "बिक्री वापसी इतिहास"
+
+#: static/js/sale_return_script.js:964
+msgid "Fetch Sale Returns"
+msgstr "बिक्री वापसी लोड करें"
+
+#: static/js/sale_return_script.js:1001
+msgid "Sale Return Invoice"
+msgstr "बिक्री वापसी चालान"
+
+#: static/js/sale_return_script.js:1010 static/js/sales_script.js:1931
+msgid "Customer:"
+msgstr "ग्राहक"
+
+#: static/js/sale_return_script.js:1054
+msgid "Generated by Financee Accounting Management"
+msgstr "Financee लेखा प्रणाली द्वारा निर्मित"
+
+#: static/js/sales_reports.js:31
+msgid "Sales Summary"
+msgstr "बिक्री सारांश"
+
+#: static/js/sales_reports.js:32
+msgid "Net totals for the selected period (returned serials excluded)"
+msgstr "चुनी अवधि के शुद्ध योग (वापस सीरियल छोड़कर)"
+
+#: static/js/sales_reports.js:35
+msgid "Product Profitability"
+msgstr "उत्पाद लाभप्रदता"
+
+#: static/js/sales_reports.js:36
+msgid "Revenue, cost, profit & margin by product"
+msgstr "उत्पाद के अनुसार राजस्व, लागत, लाभ और मार्जिन"
+
+#: static/js/sales_reports.js:38 static/js/sales_reports.js:62
+#: static/js/sales_reports.js:84
+msgid "Product"
+msgstr "उत्पाद"
+
+#: static/js/sales_reports.js:44
+msgid "Profit — top 10 products"
+msgstr "लाभ — प्रमुख 10 उत्पाद"
+
+#: static/js/sales_reports.js:47
+msgid "Customer Profitability"
+msgstr "ग्राहक लाभप्रदता"
+
+#: static/js/sales_reports.js:48
+msgid "Revenue, cost, profit & margin by customer"
+msgstr "ग्राहक के अनुसार राजस्व, लागत, लाभ और मार्जिन"
+
+#: static/js/sales_reports.js:50 static/js/sales_reports.js:73
+#: static/js/sales_reports.js:97 static/js/sales_reports.js:201
+msgid "Invoices"
+msgstr "चालान"
+
+#: static/js/sales_reports.js:56
+msgid "Profit — top 10 customers"
+msgstr "लाभ — प्रमुख 10 ग्राहक"
+
+#: static/js/sales_reports.js:59
+msgid "Sales by Product"
+msgstr "उत्पाद के अनुसार बिक्री"
+
+#: static/js/sales_reports.js:60
+msgid "Units sold & revenue share by product"
+msgstr "उत्पाद के अनुसार बिकी इकाइयाँ और राजस्व हिस्सा"
+
+#: static/js/sales_reports.js:64 static/js/sales_reports.js:75
+msgid "% of sales"
+msgstr "% बिक्री का"
+
+#: static/js/sales_reports.js:67
+msgid "Revenue — top 10 products"
+msgstr "राजस्व — प्रमुख 10 उत्पाद"
+
+#: static/js/sales_reports.js:70
+msgid "Sales by Customer"
+msgstr "ग्राहक के अनुसार बिक्री"
+
+#: static/js/sales_reports.js:71
+msgid "Invoices, units & revenue share by customer"
+msgstr "ग्राहक के अनुसार चालान, इकाइयाँ और राजस्व हिस्सा"
+
+#: static/js/sales_reports.js:78
+msgid "Revenue — top 10 customers"
+msgstr "राजस्व — प्रमुख 10 ग्राहक"
+
+#: static/js/sales_reports.js:81
+msgid "Sale-wise Profit"
+msgstr "बिक्री के अनुसार लाभ"
+
+#: static/js/sales_reports.js:82
+msgid "Per-serial profit (returned serials excluded)"
+msgstr "प्रति सीरियल लाभ (वापस सीरियल छोड़कर)"
+
+#: static/js/sales_reports.js:87
+msgid "P %"
+msgstr "P"
+
+#: static/js/sales_reports.js:94
+msgid "Sales Trend Dashboard"
+msgstr "बिक्री रुझान"
+
+#: static/js/sales_reports.js:95
+msgid "Revenue & profit over time"
+msgstr "समय के साथ राजस्व और लाभ"
+
+#: static/js/sales_reports.js:97
+msgid "Period"
+msgstr "अवधि"
+
+#: static/js/sales_reports.js:104
+msgid "Invoice Register"
+msgstr "चालान रजिस्टर"
+
+#: static/js/sales_reports.js:105
+msgid "Sales invoices issued in the period (gross, as invoiced)"
+msgstr "अवधि के बिक्री चालान (चालान अनुसार सकल)"
+
+#: static/js/sales_reports.js:108
+msgid "Items"
+msgstr "वस्तुएँ"
+
+#: static/js/sales_reports.js:151
+msgid "Loading"
+msgstr "लोड हो रहा है…"
+
+#: static/js/sales_reports.js:165
+msgid "Please choose a from and to date."
+msgstr "आरंभ और अंत दोनों दिनांक चुनें"
+
+#: static/js/sales_reports.js:165
+msgid "Pick dates"
+msgstr "दोनों दिनांक चुनें"
+
+#: static/js/sales_reports.js:166
+msgid "‘From’ is after ‘To’."
+msgstr "आरंभ दिनांक अंतिम दिनांक के बाद नहीं हो सकता"
+
+#: static/js/sales_reports.js:166
+msgid "Check dates"
+msgstr "दिनांक जाँचें"
+
+#: static/js/sales_reports.js:172
+msgid "Crunching numbers…"
+msgstr "गणना हो रही है…"
+
+#: static/js/sales_reports.js:177
+msgid "Could not load the report."
+msgstr "लोड करना विफल: रिपोर्ट"
+
+#: static/js/sales_reports.js:197 static/js/sales_reports.js:227
+msgid "Net Sales"
+msgstr "शुद्ध बिक्री"
+
+#: static/js/sales_reports.js:198 static/js/sales_reports.js:219
+#: static/js/sales_reports.js:227
+msgid "Cost of Sales"
+msgstr "बेचे गए माल की लागत"
+
+#: static/js/sales_reports.js:199 static/js/sales_reports.js:219
+#: static/js/sales_reports.js:227
+msgid "Gross Profit"
+msgstr "सकल लाभ"
+
+#: static/js/sales_reports.js:202 static/js/sales_reports.js:228
+msgid "Units Sold"
+msgstr "बिकी इकाइयाँ"
+
+#: static/js/sales_reports.js:203 static/js/sales_reports.js:229
+msgid "Avg Invoice"
+msgstr "औसत चालान"
+
+#: static/js/sales_reports.js:204
+msgid "Returns (in period)"
+msgstr "अवधि की वापसी"
+
+#: static/js/sales_reports.js:223
+msgid "Revenue composition"
+msgstr "राजस्व का विभाजन"
+
+#: static/js/sales_reports.js:229
+msgid "Returns count"
+msgstr "वापसी की संख्या"
+
+#: static/js/sales_reports.js:229
+msgid "Returns value"
+msgstr "वापसी का मूल्य"
+
+#: static/js/sales_reports.js:270
+msgid "No data for this period"
+msgstr "इस चयन के लिए कोई डेटा नहीं"
+
+#: static/js/sales_reports.js:351
+msgid "Revenue & profit trend"
+msgstr "राजस्व और लाभ का रुझान"
+
+#: static/js/sales_reports.js:363 static/js/sales_reports.js:424
+msgid "Generate a report first."
+msgstr "पहले रिपोर्ट बनाएँ"
+
+#: static/js/sales_reports.js:406
+msgid "%(value0)s  to  %(value1)s"
+msgstr "%(value0)s से %(value1)s तक"
+
+#: static/js/sales_reports.js:411
+msgid "Generated by Financee Accounts System"
+msgstr "Financee लेखा प्रणाली द्वारा निर्मित"
+
+#: static/js/sales_reports.js:413
+msgid "Developed by Maaz"
+msgstr "माज़ द्वारा विकसित"
+
+#: static/js/sales_reports.js:415
+msgid "%(value0)s   ·   Page %(value1)s"
+msgstr "%(value0)s — पृष्ठ %(value1)s"
+
+#: static/js/sales_script.js:1089
+msgid "Empty serial."
+msgstr "खाली सीरियल"
+
+#: static/js/sales_script.js:1094
+msgid "Network error."
+msgstr "नेटवर्क त्रुटि"
+
+#: static/js/sales_script.js:1186
+msgid "Serial '%(value0)s' is already added to this invoice."
+msgstr "सीरियल %(value0)s: इस चालान में पहले से जुड़ा है"
+
+#: static/js/sales_script.js:1186
+msgid "Duplicate Serial"
+msgstr "दोहराया सीरियल"
+
+#: static/js/sales_script.js:1199
+msgid "Serial '%(value0)s' could not be found in stock."
+msgstr "सीरियल %(value0)s: स्टॉक में नहीं मिला"
+
+#: static/js/sales_script.js:1200
+msgid "Serial Not Found"
+msgstr "सीरियल नहीं मिला"
+
+#: static/js/sales_script.js:1220
+msgid "Serial %(value0)s belongs to %(value1)s, not this row. It has been moved to the correct row."
+msgstr "सीरियल %(value0)s, %(value1)s का है; सही पंक्ति में ले जाया गया"
+
+#: static/js/sales_script.js:1220
+msgid "Serial Belongs to Another Item"
+msgstr "सीरियल दूसरी वस्तु का है"
+
+#: static/js/sales_script.js:1379
+msgid "Paste serial numbers separated by"
+msgstr "सीरियल इनसे अलग कर चिपकाएँ:"
+
+#: static/js/sales_script.js:1379
+msgid "newline, tab, comma, or semicolon"
+msgstr "नई पंक्ति, टैब, कॉमा या सेमीकोलन"
+
+#: static/js/sales_script.js:1380
+msgid "Works directly with Excel column copy (Ctrl+C → Ctrl+V)."
+msgstr "Excel स्तंभ की कॉपी से सीधे काम करता है (Ctrl+C → Ctrl+V)"
+
+#: static/js/sales_script.js:1388
+msgid "Items will be grouped by their item type automatically."
+msgstr "वस्तुएँ प्रकार के अनुसार स्वतः समूहित होंगी"
+
+#: static/js/sales_script.js:1392
+msgid "Process Serials"
+msgstr "सीरियल संसाधित हो रहे हैं…"
+
+#: static/js/sales_script.js:1401
+msgid "⚠️ Please paste at least one serial number."
+msgstr "कम से कम एक सीरियल चिपकाएँ"
+
+#: static/js/sales_script.js:1423
+msgid "Processing serials…"
+msgstr "सीरियल संसाधित हो रहे हैं…"
+
+#: static/js/sales_script.js:1435
+msgid "Unable to process pasted serials."
+msgstr "चिपकाए सीरियल संसाधित नहीं हुए"
+
+#: static/js/sales_script.js:1435
+msgid "Bulk Lookup Failed"
+msgstr "सामूहिक खोज विफल"
+
+#: static/js/sales_script.js:1498
+msgid "❌ Show"
+msgstr "दिखाएँ"
+
+#: static/js/sales_script.js:1498
+msgid "invalid serial"
+msgstr "सीरियल अमान्य"
+
+#: static/js/sales_script.js:1509
+msgid "⚠️ Show"
+msgstr "दिखाएँ"
+
+#: static/js/sales_script.js:1509
+msgid "duplicate"
+msgstr "दोहराया गया"
+
+#: static/js/sales_script.js:1510
+msgid "(%(value0)s within pasted text, %(value1)s already in form)"
+msgstr "चिपकाए पाठ में %(value0)s, फ़ॉर्म में पहले से %(value1)s"
+
+#: static/js/sales_script.js:1513
+msgid "duplicate(s) removed from pasted text"
+msgstr "चिपकाए पाठ से दोहराव हटे"
+
+#: static/js/sales_script.js:1514
+msgid "— already in form"
+msgstr "फ़ॉर्म में पहले से है"
+
+#: static/js/sales_script.js:1524
+msgid "✅ Added to invoice:"
+msgstr "चालान में जोड़े गए"
+
+#: static/js/sales_script.js:1526
+msgid "❌ Invalid / not in stock:"
+msgstr "अमान्य / स्टॉक में नहीं"
+
+#: static/js/sales_script.js:1534
+msgid "Could not contact server."
+msgstr "सर्वर से संपर्क विफल"
+
+#: static/js/sales_script.js:1552
+msgid "Please select a customer / party name before saving."
+msgstr "सहेजने से पहले ग्राहक / पक्ष चुनें"
+
+#: static/js/sales_script.js:1602
+msgid "Server error."
+msgstr "सर्वर त्रुटि"
+
+#: static/js/sales_script.js:1614
+msgid "Confirm Sale"
+msgstr "बिक्री की पुष्टि"
+
+#: static/js/sales_script.js:1615
+msgid "Selling price ≤ buying price. Continue?"
+msgstr "बिक्री मूल्य खरीद से अधिक नहीं; जारी रखें?"
+
+#: static/js/sales_script.js:1616
+msgid "Yes, proceed"
+msgstr "हाँ, आगे बढ़ें"
+
+#: static/js/sales_script.js:1624
+msgid "Sale saved successfully."
+msgstr "बिक्री सहेजा गया"
+
+#: static/js/sales_script.js:1635
+msgid "An unexpected error occurred."
+msgstr "एक अप्रत्याशित त्रुटि हुई।"
+
+#: static/js/sales_script.js:1635
+msgid "Submission Failed"
+msgstr "जमा करना विफल"
+
+#: static/js/sales_script.js:1657
+msgid "Delete this Sale?"
+msgstr "यह बिक्री हटाएँ?"
+
+#: static/js/sales_script.js:1756
+msgid "No sale found."
+msgstr "बिक्री नहीं मिला"
+
+#: static/js/sales_script.js:1766
+msgid "Failed to fetch sale data."
+msgstr "लोड करना विफल: बिक्री डेटा"
+
+#: static/js/sales_script.js:1794
+msgid "Update Sale"
+msgstr "बिक्री अद्यतन करें"
+
+#: static/js/sales_script.js:1795
+msgid "Save Sale"
+msgstr "बिक्री सहेजें"
+
+#: static/js/sales_script.js:1885
+msgid "Please fill in the customer name before downloading."
+msgstr "डाउनलोड से पहले ग्राहक नाम दर्ज करें"
+
+#: static/js/sales_script.js:1885
+msgid "No Customer"
+msgstr "कोई ग्राहक नहीं"
+
+#: static/js/sales_script.js:1902
+msgid "Add at least one item with serials and price."
+msgstr "पहले सीरियल और मूल्य सहित कम से कम एक वस्तु जोड़ें"
+
+#: static/js/sales_script.js:1922
+msgid "SALE INVOICE"
+msgstr "बिक्री चालान"
+
+#: static/js/sales_script.js:1925
+msgid "Financee Accounting System"
+msgstr "Financee लेखा प्रणाली"
+
+#: static/js/sales_script.js:2015
+msgid "Generated by Financee Developed by Maaz Rehan"
+msgstr "Financee द्वारा निर्मित — विकास: माज़ रेहान"
+
+#: static/js/sales_script.js:2095
+msgid "📜 Sale History"
+msgstr "बिक्री इतिहास"
+
+#: static/js/sales_script.js:2115
+msgid "Cannot fetch history."
+msgstr "लोड करना विफल: इतिहास"
+
+#: static/js/sales_script.js:2141
+msgid "Fetch Sales"
+msgstr "बिक्री लोड करें"
+
+#: static/js/set_opening.js:55
+msgid "Enter a valid amount (≥ 0)"
+msgstr "सही गैर-ऋणात्मक राशि दर्ज करें"
+
+#: static/js/set_opening.js:75
+msgid "Saved ✓"
+msgstr "सहेजा गया"
+
+#: static/js/set_opening.js:79
+msgid "Saved as "
+msgstr "इस रूप में सहेजा "
+
+#: static/js/set_opening.js:79
+msgid "Opening cash saved"
+msgstr "प्रारंभिक नकद सहेजा गया"
+
+#: static/js/set_opening.js:82
+msgid "Could not save opening cash."
+msgstr "सहेजना विफल: प्रारंभिक नकद"
+
+#: static/js/set_opening.js:88
+msgid "Network error"
+msgstr "नेटवर्क त्रुटि"
+
+#: static/js/smart_description.js:110 static/js/smart_description.js:130
+msgid "Column %(value0)s"
+msgstr "स्तंभ %(value0)s"
+
+#: static/js/smart_description.js:123
+msgid "column"
+msgstr "स्तंभ"
+
+#: static/js/smart_description.js:138
+msgid "Edit cells directly. Apply keeps the same spreadsheet-friendly format."
+msgstr "कक्षों में सीधे संपादन करें; लागू करने पर स्प्रेडशीट प्रारूप बना रहता है"
+
+#: static/js/smart_description.js:155
+msgid "Write or paste normal notes, CSV, or spreadsheet rows."
+msgstr "साधारण टिप्पणी, CSV या स्प्रेडशीट पंक्तियाँ लिखें या चिपकाएँ"
+
+#: static/js/smart_description.js:178
+msgid "Smart note"
+msgstr "स्मार्ट टिप्पणी"
+
+#: static/js/smart_description.js:182 static/js/smart_description.js:227
+msgid "Copy description"
+msgstr "विवरण कॉपी करें"
+
+#: static/js/smart_description.js:183
+msgid "Copy"
+msgstr "कॉपी करें"
+
+#: static/js/smart_description.js:185 static/js/smart_description.js:225
+msgid "Edit raw description"
+msgstr "मूल विवरण संपादित करें"
+
+#: static/js/smart_description.js:188
+msgid "Expand description"
+msgstr "विवरण विस्तार करें"
+
+#: static/js/smart_description.js:189
+msgid "Expand"
+msgstr "विस्तार करें"
+
+#: static/js/smart_description.js:225
+msgid "Hide raw description"
+msgstr "मूल पाठ छिपाएँ"
+
+#: static/js/smart_description.js:226
+msgid "Hide raw"
+msgstr "मूल पाठ छिपाएँ"
+
+#: static/js/smart_description.js:226
+msgid "Edit raw"
+msgstr "मूल पाठ संपादित करें"
+
+#: static/js/smart_description.js:227
+msgid "Copy table as spreadsheet text"
+msgstr "तालिका को स्प्रेडशीट पाठ की तरह कॉपी करें"
+
+#: static/js/smart_description.js:255
+msgid "There is no description to copy."
+msgstr "कॉपी करने के लिए विवरण नहीं"
+
+#: static/js/smart_description.js:264
+msgid "Copied"
+msgstr "कॉपी किया गया"
+
+#: static/js/smart_description.js:285
+msgid "Apply"
+msgstr "लागू करें"
+
+#: static/js/spotlight.js:51 static/js/spotlight.js:57
+#: static/js/spotlight.js:62 static/js/spotlight.js:139
+#: static/js/team_activity.js:301
+msgid "Your session changed. Reload this page."
+msgstr "सत्र बदला; पृष्ठ फिर लोड करें"
+
+#: static/js/spotlight.js:59
+msgid "Search is unavailable. Reload this page."
+msgstr "खोज उपलब्ध नहीं; पृष्ठ फिर लोड करें"
+
+#: static/js/spotlight.js:61
+msgid "Search could not finish. Try again."
+msgstr "खोज पूरी नहीं हुई; फिर प्रयास करें"
+
+#: static/js/spotlight.js:92
+msgid "Bought from "
+msgstr "से खरीदा "
+
+#: static/js/spotlight.js:93
+msgid "Sold to "
+msgstr "को बेचा "
+
+#: static/js/spotlight.js:94
+msgid "Reserved for "
+msgstr "के लिए आरक्षित "
+
+#: static/js/spotlight.js:99
+msgid " in stock"
+msgstr " स्टॉक में"
+
+#: static/js/spotlight.js:106
+msgid "Show more "
+msgstr "और दिखाएँ "
+
+#: static/js/spotlight.js:114
+msgid "Type at least two characters to find records."
+msgstr "खोज के लिए कम से कम दो अक्षर लिखें"
+
+#: static/js/spotlight.js:114
+msgid "No matches. Try a name, serial or document number."
+msgstr "कोई परिणाम नहीं; नाम, सीरियल या दस्तावेज़ नंबर आज़माएँ"
+
+#: static/js/spotlight.js:120 static/js/spotlight.js:122
+msgid "Searching…"
+msgstr "खोज जारी है…"
+
+#: static/js/spotlight.js:156
+msgid "This serial has no document you can open."
+msgstr "इस सीरियल का खोलने योग्य दस्तावेज़ नहीं"
+
+#: static/js/spotlight.js:213 static/js/spotlight.js:224
+#: static/js/spotlight.js:231
+msgid "Invalid record link."
+msgstr "रिकॉर्ड लिंक अमान्य"
+
+#: static/js/spotlight.js:221
+msgid "This record is no longer available."
+msgstr "यह रिकॉर्ड उपलब्ध नहीं"
+
+#: static/js/spotlight.js:226
+msgid "This action is unavailable on this page."
+msgstr "यह कार्रवाई उपलब्ध नहीं"
+
+#: static/js/spotlight.js:233
+msgid "This record is unavailable on this page."
+msgstr "यह रिकॉर्ड उपलब्ध नहीं"
+
+#: static/js/spotlight.js:239
+msgid "Record link"
+msgstr "रिकॉर्ड लिंक"
+
+#: static/js/stock_reports.js:12
+msgid "Stock Report"
+msgstr "स्टॉक रिपोर्ट"
+
+#: static/js/stock_reports.js:48 static/js/stock_reports.js:185
+msgid "Serial Ledger"
+msgstr "सीरियल खाता-बही"
+
+#: static/js/stock_reports.js:49 static/js/stock_reports.js:186
+msgid "Serial Ledger — Sold Flag"
+msgstr "सीरियल खाता — बिक्री स्थिति"
+
+#: static/js/stock_reports.js:50 static/js/stock_reports.js:187
+msgid "Serial Ledger — Purchase"
+msgstr "खरीद सीरियल खाता-बही"
+
+#: static/js/stock_reports.js:51 static/js/stock_reports.js:188
+msgid "Serial Ledger — Sale"
+msgstr "बिक्री सीरियल खाता-बही"
+
+#: static/js/stock_reports.js:52
+msgid "Stock Summary"
+msgstr "स्टॉक सारांश"
+
+#: static/js/stock_reports.js:52
+msgid "All items current stock"
+msgstr "सभी वस्तुओं का वर्तमान स्टॉक"
+
+#: static/js/stock_reports.js:54
+msgid "Item Last Purchase"
+msgstr "वस्तु की अंतिम खरीद"
+
+#: static/js/stock_reports.js:54
+msgid "Most recent purchase per item"
+msgstr "हर वस्तु की नवीनतम खरीद"
+
+#: static/js/stock_reports.js:55
+msgid "Item Last Sale"
+msgstr "वस्तु की अंतिम बिक्री"
+
+#: static/js/stock_reports.js:55
+msgid "Most recent sale per item"
+msgstr "हर वस्तु की नवीनतम बिक्री"
+
+#: static/js/stock_reports.js:56
+msgid "Stock Serial Wise"
+msgstr "सीरियल के अनुसार स्टॉक"
+
+#: static/js/stock_reports.js:56
+msgid "All serials and their status"
+msgstr "सभी सीरियल और उनकी स्थिति"
+
+#: static/js/stock_reports.js:57
+msgid "Stock Worth Report"
+msgstr "स्टॉक मूल्य रिपोर्ट"
+
+#: static/js/stock_reports.js:57
+msgid "Valuation of current stock"
+msgstr "वर्तमान स्टॉक का मूल्यांकन"
+
+#: static/js/stock_reports.js:73 static/js/stock_reports.js:116
+msgid "Type to search item…"
+msgstr "वस्तु खोजने के लिए लिखें"
+
+#: static/js/stock_reports.js:91
+msgid "Enter item name and date range, then click Generate"
+msgstr "वस्तु और दिनांक सीमा देकर बनाएँ पर क्लिक करें"
+
+#: static/js/stock_reports.js:99
+msgid "Serial No."
+msgstr "सीरियल नंबर"
+
+#: static/js/stock_reports.js:100
+msgid "e.g. IP15-001"
+msgstr "जैसे ip15 001"
+
+#: static/js/stock_reports.js:108
+msgid "Enter serial number and click Generate"
+msgstr "सीरियल देकर बनाएँ पर क्लिक करें"
+
+#: static/js/stock_reports.js:126
+msgid "Enter item name and click Generate"
+msgstr "वस्तु का नाम देकर बनाएँ पर क्लिक करें"
+
+#: static/js/stock_reports.js:136 static/js/stock_reports.js:172
+msgid "Loading %(value0)s…"
+msgstr "%(value0)s लोड हो रहा है…"
+
+#: static/js/stock_reports.js:142
+msgid "Unable to fetch data."
+msgstr "लोड करना विफल डेटा"
+
+#: static/js/stock_reports.js:150 static/js/stock_reports.js:193
+msgid "Please enter an item name."
+msgstr "वस्तु का नाम दर्ज करें"
+
+#: static/js/stock_reports.js:150 static/js/stock_reports.js:193
+msgid "Missing Item"
+msgstr "वस्तु अनुपस्थित"
+
+#: static/js/stock_reports.js:152
+msgid "Item History"
+msgstr "वस्तु इतिहास"
+
+#: static/js/stock_reports.js:152
+msgid "History for: %(value0)s"
+msgstr "%(value0)s के लिए इतिहास"
+
+#: static/js/stock_reports.js:154
+msgid "Loading item history…"
+msgstr "वस्तु इतिहास लोड हो रहा है…"
+
+#: static/js/stock_reports.js:164
+msgid "Unable to fetch item history."
+msgstr "लोड करना विफल: वस्तु इतिहास"
+
+#: static/js/stock_reports.js:170
+msgid "Please enter a serial number."
+msgstr "सीरियल नंबर दर्ज करें"
+
+#: static/js/stock_reports.js:170
+msgid "Missing Serial"
+msgstr "सीरियल अनुपस्थित"
+
+#: static/js/stock_reports.js:182
+msgid "Unable to fetch serial ledger."
+msgstr "लोड करना विफल: सीरियल खाता-बही"
+
+#: static/js/stock_reports.js:194
+msgid "Item Detail"
+msgstr "वस्तु विवरण"
+
+#: static/js/stock_reports.js:194
+msgid "Detail for: %(value0)s"
+msgstr "%(value0)s का विवरण"
+
+#: static/js/stock_reports.js:195
+msgid "Loading item detail…"
+msgstr "वस्तु विवरण लोड हो रहा है…"
+
+#: static/js/stock_reports.js:205
+msgid "Unable to fetch item detail."
+msgstr "लोड करना विफल: वस्तु विवरण"
+
+#: static/js/stock_reports.js:356
+msgid "Nothing to export."
+msgstr "निर्यात करना के लिए कुछ नहीं"
+
+#: static/js/team_activity.js:36
+msgid "Jan"
+msgstr "जनवरी"
+
+#: static/js/team_activity.js:36
+msgid "Feb"
+msgstr "फ़रवरी"
+
+#: static/js/team_activity.js:36
+msgid "Mar"
+msgstr "मार्च"
+
+#: static/js/team_activity.js:36
+msgid "Apr"
+msgstr "अप्रैल"
+
+#: static/js/team_activity.js:36
+msgid "May"
+msgstr "मई"
+
+#: static/js/team_activity.js:36
+msgid "Jun"
+msgstr "जून"
+
+#: static/js/team_activity.js:36
+msgid "Jul"
+msgstr "जुलाई"
+
+#: static/js/team_activity.js:36
+msgid "Aug"
+msgstr "अगस्त"
+
+#: static/js/team_activity.js:36
+msgid "Sep"
+msgstr "सितंबर"
+
+#: static/js/team_activity.js:36
+msgid "Oct"
+msgstr "अक्टूबर"
+
+#: static/js/team_activity.js:36
+msgid "Nov"
+msgstr "नवंबर"
+
+#: static/js/team_activity.js:36
+msgid "Dec"
+msgstr "दिसंबर"
+
+#: static/js/team_activity.js:37
+msgid "Mon"
+msgstr "सोमवार"
+
+#: static/js/team_activity.js:37
+msgid "Tue"
+msgstr "मंगलवार"
+
+#: static/js/team_activity.js:37
+msgid "Wed"
+msgstr "बुधवार"
+
+#: static/js/team_activity.js:37
+msgid "Thu"
+msgstr "गुरुवार"
+
+#: static/js/team_activity.js:37
+msgid "Fri"
+msgstr "शुक्रवार"
+
+#: static/js/team_activity.js:37
+msgid "Sat"
+msgstr "शनिवार"
+
+#: static/js/team_activity.js:37
+msgid "Sun"
+msgstr "रविवार"
+
+#: static/js/team_activity.js:95
+msgid "sale"
+msgstr "बिक्री"
+
+#: static/js/team_activity.js:95
+msgid "sales"
+msgstr "बिक्री"
+
+#: static/js/team_activity.js:95
+msgid "purchase"
+msgstr "खरीद"
+
+#: static/js/team_activity.js:95
+msgid "purchases"
+msgstr "खरीदारी"
+
+#: static/js/team_activity.js:96
+msgid "sale return"
+msgstr "बिक्री वापसी"
+
+#: static/js/team_activity.js:96
+msgid "sale returns"
+msgstr "बिक्री वापसी"
+
+#: static/js/team_activity.js:96
+msgid "purchase return"
+msgstr "खरीद वापसी"
+
+#: static/js/team_activity.js:96
+msgid "purchase returns"
+msgstr "खरीद वापसी"
+
+#: static/js/team_activity.js:97
+msgid "payment"
+msgstr "भुगतान"
+
+#: static/js/team_activity.js:97
+msgid "payments"
+msgstr "भुगतान"
+
+#: static/js/team_activity.js:97
+msgid "receipt"
+msgstr "प्राप्ति"
+
+#: static/js/team_activity.js:97
+msgid "receipts"
+msgstr "प्राप्तियाँ"
+
+#: static/js/team_activity.js:98
+msgid "contra entry"
+msgstr "आंतरिक अंतरण प्रविष्टि"
+
+#: static/js/team_activity.js:98
+msgid "contra entries"
+msgstr "आंतरिक अंतरण प्रविष्टियाँ"
+
+#: static/js/team_activity.js:98
+msgid "draft"
+msgstr "मसौदा"
+
+#: static/js/team_activity.js:98
+msgid "drafts"
+msgstr "मसौदे"
+
+#: static/js/team_activity.js:99
+msgid "draft return"
+msgstr "मसौदा वापसी"
+
+#: static/js/team_activity.js:99
+msgid "draft returns"
+msgstr "मसौदा वापसी"
+
+#: static/js/team_activity.js:99
+msgid "party"
+msgstr "व्यावसायिक पक्ष"
+
+#: static/js/team_activity.js:99
+msgid "parties"
+msgstr "व्यावसायिक पक्ष"
+
+#: static/js/team_activity.js:100
+msgid "item"
+msgstr "वस्तु"
+
+#: static/js/team_activity.js:100
+msgid "items"
+msgstr "वस्तुएँ"
+
+#: static/js/team_activity.js:100
+msgid "opening stock action"
+msgstr "प्रारंभिक स्टॉक कार्रवाई"
+
+#: static/js/team_activity.js:100
+msgid "opening stock actions"
+msgstr "प्रारंभिक स्टॉक कार्रवाई"
+
+#: static/js/team_activity.js:101
+msgid "opening cash action"
+msgstr "प्रारंभिक नकद कार्रवाई"
+
+#: static/js/team_activity.js:101
+msgid "opening cash actions"
+msgstr "प्रारंभिक नकद कार्रवाई"
+
+#: static/js/team_activity.js:101
+msgid "equity action"
+msgstr "पूँजी कार्रवाई"
+
+#: static/js/team_activity.js:101
+msgid "equity actions"
+msgstr "पूँजी कार्रवाई"
+
+#: static/js/team_activity.js:101
+msgid "period close action"
+msgstr "अवधि समापन कार्रवाई"
+
+#: static/js/team_activity.js:101
+msgid "period close actions"
+msgstr "अवधि समापन कार्रवाई"
+
+#: static/js/team_activity.js:102
+msgid "report run"
+msgstr "रिपोर्ट चलाना"
+
+#: static/js/team_activity.js:102
+msgid "report runs"
+msgstr "रिपोर्ट चलाना"
+
+#: static/js/team_activity.js:102
+msgid "download"
+msgstr "डाउनलोड"
+
+#: static/js/team_activity.js:102
+msgid "downloads"
+msgstr "डाउनलोड"
+
+#: static/js/team_activity.js:113
+msgid "%(value0)s · no activity"
+msgstr "%(value0)s — कोई गतिविधि नहीं"
+
+#: static/js/team_activity.js:118
+msgid "%(value0)s · %(value1)s action"
+msgstr "%(value0)s — कार्रवाइयाँ: %(value1)s"
+
+#: static/js/team_activity.js:119
+msgid "%(value0)s · %(value1)s actions"
+msgstr "%(value0)s — कार्रवाइयाँ: %(value1)s"
+
+#: static/js/team_activity.js:120
+msgid " (approximate)"
+msgstr " अनुमानित"
+
+#: static/js/team_activity.js:124
+msgid "Created"
+msgstr "बनाया गया"
+
+#: static/js/team_activity.js:124
+msgid "Edited"
+msgstr "संपादित"
+
+#: static/js/team_activity.js:124
+msgid "Cancelled"
+msgstr "रद्द"
+
+#: static/js/team_activity.js:125
+msgid "Converted"
+msgstr "बदला गया"
+
+#: static/js/team_activity.js:125
+msgid "Ran"
+msgstr "चलाया गया"
+
+#: static/js/team_activity.js:125
+msgid "Downloaded"
+msgstr "डाउनलोड किया गया"
+
+#: static/js/team_activity.js:139
+msgid "Purchase Return"
+msgstr "खरीद वापसी"
+
+#: static/js/team_activity.js:141
+msgid "Confirmed Draft Return"
+msgstr "पुष्ट मसौदे की वापसी"
+
+#: static/js/team_activity.js:145
+msgid "Signed in"
+msgstr "साइन इन किया"
+
+#: static/js/team_activity.js:146
+msgid "Signed out"
+msgstr "साइन आउट किया"
+
+#: static/js/team_activity.js:154
+msgid "Never"
+msgstr "कभी नहीं"
+
+#: static/js/team_activity.js:156
+msgid "Today %(value0)s"
+msgstr "आज: %(value0)s"
+
+#: static/js/team_activity.js:157
+msgid "Yesterday %(value0)s"
+msgstr "बीते दिन %(value0)s"
+
+#: static/js/team_activity.js:171
+msgid "Edited an old document"
+msgstr "पुराना दस्तावेज़ संपादित"
+
+#: static/js/team_activity.js:172
+msgid "Before opening time"
+msgstr "कार्य शुरू होने से पहले"
+
+#: static/js/team_activity.js:173
+msgid "Failed sign-ins"
+msgstr "विफल साइन-इन"
+
+#: static/js/team_activity.js:178
+msgid "%(value0)s (dated %(value1)s)"
+msgstr "%(value0)s (दिनांक %(value1)s)"
+
+#: static/js/team_activity.js:179
+msgid "%(value0)s (%(value1)s in ten minutes)"
+msgstr "%(value0)s (दस मिनट में %(value1)s)"
+
+#: static/js/team_activity.js:219
+msgid "Your session changed. Reload this page to view activity."
+msgstr "सत्र बदला; पृष्ठ फिर लोड करें"
+
+#: static/js/team_activity.js:253
+msgid "Last 12 months"
+msgstr "पिछले 12 महीने"
+
+#: static/js/team_activity.js:305
+msgid "The page could not load this."
+msgstr "पृष्ठ यह सामग्री लोड नहीं कर सका"
+
+#: static/js/team_activity.js:315 static/js/team_activity.js:316
+msgid "Loading activity…"
+msgstr "गतिविधि लोड हो रहा है…"
+
+#: static/js/team_activity.js:337 static/js/team_activity.js:338
+msgid "day"
+msgstr "दिन"
+
+#: static/js/team_activity.js:437
+msgid " · %(value0)s to %(value1)s"
+msgstr " %(value0)s से %(value1)s तक"
+
+#: static/js/team_activity.js:441
+msgid "Showing the first 1,000 events for this day."
+msgstr "इस दिन की पहली 1,000 घटनाएँ दिखाई गईं"
+
+#: static/js/team_activity.js:446
+msgid "Approximate: from the old Entry By data. An edit used to move a document's author and time, and deletes were not kept."
+msgstr "अनुमानित: पुराने प्रविष्टिकर्ता डेटा से। संपादन लेखक और समय बदलता था; हटाने का रिकॉर्ड नहीं रखा जाता था"
+
+#: static/js/team_activity.js:452
+msgid "Nothing recorded on this day."
+msgstr "इस दिन कोई प्रविष्टि नहीं"
+
+#: static/js/team_activity.js:460
+msgid "Sign-ins"
+msgstr "साइन-इन"
+
+#: static/js/team_activity.js:501
+msgid "No work in this period."
+msgstr "इस अवधि में कोई काम नहीं"
+
+#: static/js/team_activity.js:585
+msgid "Idle"
+msgstr "निष्क्रिय"
+
+#: static/js/team_activity.js:586
+msgid "Nothing in the last %(value0)s days"
+msgstr "पिछले %(value0)s दिन में कुछ नहीं"
+
+#: static/js/team_activity.js:592
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+#: static/js/team_activity.js:601
+#| msgid " · %(value0)s to %(value1)s"
+msgid "Week of %(value0)s: %(value1)s"
+msgstr "%(value0)s से शुरू सप्ताह: %(value1)s"
+
+#: static/js/team_activity.js:651
+msgid "Nothing to watch in this period."
+msgstr "इस अवधि में कोई रिकॉर्ड नहीं"
+
+#: static/js/team_activity.js:686
+msgid "Time zone"
+msgstr "समय क्षेत्र"
+
+#: static/js/team_activity.js:708
+msgid "Last 7 days"
+msgstr "पिछले 7 दिन"
+
+#: static/js/team_activity.js:708
+msgid "Last 30 days"
+msgstr "पिछले 30 दिन"
+
+#: static/js/team_activity.js:708
+msgid "Days worked (30)"
+msgstr "कार्य दिवस (30)"
+
+#: static/js/team_activity.js:708
+msgid "Last activity"
+msgstr "अंतिम गतिविधि"
+
+#: static/js/team_activity.js:708
+msgid "Last sign-in"
+msgstr "अंतिम साइन-इन"
+
+#: static/js/team_activity.js:714 static/js/team_activity.js:715
+msgid "Team Activity"
+msgstr "टीम गतिविधि"
+
+#: static/js/team_activity.js:715
+msgid "As of %(value0)s"
+msgstr "%(value0)s तक"
+
+#: static/js/team_activity.js:723
+msgid "from %(value0)s"
+msgstr "से: %(value0)s"
+
+#: static/js/team_activity.js:727
+msgid "Activity of %(value0)s"
+msgstr "%(value0)s की गतिविधि"
+
+#: static/js/team_activity.js:734
+msgid "What happened"
+msgstr "क्या हुआ"
+
+#: static/js/team_activity.js:738
+msgid "Activity Watch List"
+msgstr "गतिविधि निगरानी सूची"
+
+#: static/js/user_settings.js:13
+msgid "Theme saved."
+msgstr "थीम सहेजी गई।"
+
+#: static/js/user_settings.js:13
+msgid "Theme changed. Browser storage is unavailable, so this choice lasts for this page only."
+msgstr "थीम बदली गई। ब्राउज़र स्टोरेज उपलब्ध नहीं है, इसलिए यह विकल्प केवल इस पृष्ठ तक रहेगा।"
+
+#: user_settings/inline_catalog.js:64
+msgid "Welcome back!"
+msgstr "स्वागत है"
+
+#: user_settings/inline_catalog.js:75
+msgid "Login Failed"
+msgstr "लॉगिन विफल"
+
+#: user_settings/inline_catalog.js:86
+msgid "Could not reach the server. Please try again."
+msgstr "सर्वर से संपर्क नहीं हुआ। कनेक्शन जाँचें और फिर प्रयास करें"
+
+#: user_settings/inline_catalog.js:86
+msgid "Connection Error"
+msgstr "कनेक्शन त्रुटि"
+
+#: user_settings/inline_catalog.js:184
+msgid "Access Denied"
+msgstr "पहुँच अस्वीकृत।"
+
+#: user_settings/inline_catalog.js:202
+msgid "Network response was not ok"
+msgstr "नेटवर्क उत्तर सही नहीं"
+
+#: user_settings/inline_catalog.js:210
+msgid "Fetch error:"
+msgstr "त्रुटि लोड करें"
+
+#: user_settings/inline_catalog.js:269 user_settings/inline_catalog.js:851
+#: user_settings/inline_catalog.js:958
+msgid "Done!"
+msgstr "पूर्ण"
+
+#: user_settings/inline_catalog.js:423 user_settings/inline_catalog.js:479
+msgid "Something went wrong while submitting the form."
+msgstr "सहेजते समय त्रुटि हुई"
+
+#: user_settings/inline_catalog.js:600
+msgid "Please type an item name to search."
+msgstr "खोज के लिए वस्तु का नाम लिखें"
+
+#: user_settings/inline_catalog.js:619
+msgid "Could not search for the item."
+msgstr "वस्तु खोज नहीं सके"
+
+#: user_settings/inline_catalog.js:631
+msgid "Please search and select an item first."
+msgstr "पहले वस्तु खोजकर चुनें"
+
+#: user_settings/inline_catalog.js:631
+msgid "No item selected"
+msgstr "वस्तु चयनित नहीं"
+
+#: user_settings/inline_catalog.js:675
+msgid "Could not load items."
+msgstr "लोड करना विफल: वस्तुएँ"

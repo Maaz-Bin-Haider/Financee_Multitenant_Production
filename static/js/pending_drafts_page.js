@@ -1,3 +1,6 @@
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 /*
  * Pending Drafts report screen.
  *
@@ -59,10 +62,10 @@ async function fetchPending(body) {
     return {
       success: false,
       message: (data && data.message)
-        || `The report could not be built (${response.status}). Reload the page and try again.`,
+        || financeeFormat("The report could not be built (%(value0)s). Reload the page and try again.", {value0: (response.status)}),
     };
   } catch (error) {
-    return { success: false, message: "Could not reach the server. Check the connection and try again." };
+    return { success: false, message: financeeGettext("Could not reach the server. Check the connection and try again.") };
   }
 }
 
@@ -74,11 +77,11 @@ async function runPendingReport(event, all) {
     const to = document.getElementById("to_date").value;
     if (from || to) {
       if (!from || !to) {
-        Alerts.warning("Pick both dates, or use All Open Drafts.", { title: "Date range" });
+        Alerts.warning(financeeGettext("Pick both dates, or use All Open Drafts."), { title: financeeGettext("Date range") });
         return;
       }
       if (from > to) {
-        Alerts.warning("The From date is after the To date.", { title: "Date range" });
+        Alerts.warning(financeeGettext("The From date is after the To date."), { title: financeeGettext("Date range") });
         return;
       }
       range = { start_date: from, end_date: to };
@@ -87,7 +90,7 @@ async function runPendingReport(event, all) {
 
   const data = await fetchPending(range);
   if (data.success === false) {
-    Alerts.error(data.message, { title: "Could not run" });
+    Alerts.error(data.message, { title: financeeGettext("Could not run") });
     return;
   }
   pendingPayload = data;
@@ -118,7 +121,7 @@ function render() {
         return `<td${cls}>${escapeHtml(cell)}</td>`;
       }).join("") + "</tr>";
     }).join("")
-    : `<tr><td colspan="${labels.length}" class="no-data">No draft has serials reserved for this range.</td></tr>`;
+    : `<tr><td colspan="${labels.length}" class="no-data">${financeeHtml("No draft has serials reserved for this range.")}</td></tr>`;
 
   /* The warning survives onto the screen, into the CSV and into the PDF. */
   const notes = DraftReports.pendingNotes(pendingPayload.summary);
@@ -188,8 +191,8 @@ function downloadPendingCsv() {
 function downloadPendingPdf() {
   if (!pdfAllowed()) { return; }
   if (!window.jspdf || !window.jspdf.jsPDF || typeof FinanceePdf === "undefined") {
-    Alerts.error("The PDF library did not load. Check the connection and reload the page.",
-                 { title: "PDF unavailable" });
+    Alerts.error(financeeGettext("The PDF library did not load. Check the connection and reload the page."),
+                 { title: financeeGettext("PDF unavailable") });
     return;
   }
   const options = DraftReports.pendingPdfOptions(pendingPayload, {
@@ -200,14 +203,14 @@ function downloadPendingPdf() {
     /* FinanceePdf.save builds and saves through the shared theme. */
     FinanceePdf.save(Object.assign(options, { filename: "Pending_Drafts.pdf" }));
   } catch (error) {
-    Alerts.error("The PDF could not be built. Reload the page and try again.",
-                 { title: "PDF failed" });
+    Alerts.error(financeeGettext("The PDF could not be built. Reload the page and try again."),
+                 { title: financeeGettext("PDF failed") });
   }
 }
 
 function reportContext() {
-  if (!pendingRange.start_date || !pendingRange.end_date) { return "All open drafts"; }
-  return `${DraftReports.formatDate(pendingRange.start_date)} to `
+  if (!pendingRange.start_date || !pendingRange.end_date) { return financeeGettext("All open drafts"); }
+  return financeeFormat("%(value0)s to ", {value0: (DraftReports.formatDate(pendingRange.start_date))})
     + `${DraftReports.formatDate(pendingRange.end_date)}`;
 }
 

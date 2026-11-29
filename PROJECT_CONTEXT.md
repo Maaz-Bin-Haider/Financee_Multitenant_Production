@@ -1,10 +1,34 @@
 # Project Context
 
-Last updated: 2026-10-24
+Last updated: 2026-11-29
 
 This file is the persistent engineering context for Financee. Update it on every meaningful project change, especially changes to architecture, routes, permissions, tenant SQL, deployment behavior, environment variables, tests, or data model assumptions.
 
 ## Session Resume Checkpoint
+
+- **Settings/language main push authorized (2026-11-29):** after reviewing the
+  local Settings module, the owner explicitly instructed pushing to `main`
+  and watching CI complete and pass. This supersedes the Settings local-only
+  push stop; local-only translation remains in effect. Push the reviewed
+  implementation, catalogues and tests, preserve unrelated untracked files,
+  and monitor the exact pushed SHA. Protected staging/production approvals
+  remain owner-controlled.
+
+- **Settings/language module local implementation (2026-11-29):** the owner requested
+  personal dark-mode/language settings and whole-application Urdu, Arabic,
+  Hindi and Persian alongside English. `/settings/` and the locale machinery
+  are implemented locally. The owner explicitly chose local-only translations;
+  no interface text was sent to a translation service. All 2,127 distinct
+  extracted messages now have Urdu, Arabic, Hindi and Persian translations,
+  including both Django/browser domains and curated database errors. Catalogue
+  completeness, fuzzy-entry and placeholder-parity checks run in CI. See
+  `tests/SETTINGS_LANGUAGE_REVIEW.md`. Original untracked
+  `output/`, `tmp/` and `tests/demo_seed.py` are unrelated user files.
+  The clean disposable build passed all 25 regression modules; Settings request,
+  Node, all 24 screens in all five locales, desktop/mobile preferences, live
+  localized validation and four-script invoice PDF visual checks also passed.
+  Financial values and identifiers stayed unchanged; no migrations are needed.
+  The isolated review is on port 8196; production has not been changed.
 
 - **Purchase sizing main push authorized (2026-10-24):** following local
   handoff `9e8f868`, the owner instructed "now push to main and watch CI to

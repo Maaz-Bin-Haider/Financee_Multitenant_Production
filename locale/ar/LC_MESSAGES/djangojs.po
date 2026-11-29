@@ -1,0 +1,4566 @@
+# Financee interface translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Financee\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+
+#: static/js/accounts_reports.js:13
+msgid "Report"
+msgstr "تقرير"
+
+#: static/js/accounts_reports.js:69
+msgid "Select a report to view results"
+msgstr "اختر تقريرًا لعرض النتائج"
+
+#: static/js/accounts_reports.js:85 static/js/accounts_reports.js:114
+#: static/js/contra_page.js:310 static/js/detailed_ledger2.js:4577
+#: static/js/draft_return_script.js:423 static/js/draft_script.js:678
+#: static/js/payments_page.js:816 static/js/purchase_return_script.js:1092
+#: static/js/purchasing_script.js:3984 static/js/receipts_page.js:812
+#: static/js/sale_return_script.js:960 static/js/sales_script.js:2133
+#: static/js/stock_reports.js:78
+msgid "From Date"
+msgstr "تاريخ البداية"
+
+#: static/js/accounts_reports.js:89 static/js/accounts_reports.js:118
+#: static/js/contra_page.js:314 static/js/detailed_ledger2.js:4581
+#: static/js/draft_return_script.js:425 static/js/draft_script.js:680
+#: static/js/payments_page.js:820 static/js/purchase_return_script.js:1094
+#: static/js/purchasing_script.js:3986 static/js/receipts_page.js:816
+#: static/js/sale_return_script.js:962 static/js/sales_script.js:2135
+#: static/js/stock_reports.js:82
+msgid "To Date"
+msgstr "تاريخ النهاية"
+
+#: static/js/accounts_reports.js:93 static/js/accounts_reports.js:122
+#: static/js/stock_reports.js:86 static/js/stock_reports.js:103
+#: static/js/stock_reports.js:121
+msgid "Generate"
+msgstr "إنشاء"
+
+#: static/js/accounts_reports.js:98
+msgid "Set a date range and click Generate"
+msgstr "حدد النطاق وانقر إنشاء"
+
+#: static/js/accounts_reports.js:108 static/js/detailed_ledger2.js:4572
+msgid "Party Name"
+msgstr "اسم جهة التعامل"
+
+#: static/js/accounts_reports.js:109
+msgid "Type to search party…"
+msgstr "اكتب للبحث عن جهة"
+
+#: static/js/accounts_reports.js:127
+msgid "Enter party name and date range, then click Generate"
+msgstr "حدد الجهة والنطاق الزمني وانقر إنشاء"
+
+#: static/js/accounts_reports.js:139
+msgid "Please select both dates."
+msgstr "اختر تاريخي البداية والنهاية"
+
+#: static/js/accounts_reports.js:139 static/js/accounts_reports.js:162
+#: static/js/detailed_ledger2.js:4212
+msgid "Missing Fields"
+msgstr "الحقول مفقود"
+
+#: static/js/accounts_reports.js:141 static/js/home_script.js:417
+msgid "Cash Ledger"
+msgstr "دفتر النقدية"
+
+#: static/js/accounts_reports.js:141
+msgid "Cash account transactions"
+msgstr "حركات الحساب النقدي"
+
+#: static/js/accounts_reports.js:143
+msgid "Fetching Cash Ledger…"
+msgstr "تحميل دفتر النقدية"
+
+#: static/js/accounts_reports.js:154
+msgid "Unable to fetch cash ledger data."
+msgstr "بيانات تعذّر التحميل: دفتر النقدية"
+
+#: static/js/accounts_reports.js:162
+msgid "Please fill all fields."
+msgstr "أدخل جميع الحقول"
+
+#: static/js/accounts_reports.js:164 static/js/detailed_ledger2.js:4502
+msgid "Party Ledger"
+msgstr "دفتر جهة التعامل"
+
+#: static/js/accounts_reports.js:164
+msgid "Account statement for %(value0)s"
+msgstr "كشف حساب %(value0)s"
+
+#: static/js/accounts_reports.js:166
+msgid "Fetching Ledger…"
+msgstr "تحميل دفتر الأستاذ"
+
+#: static/js/accounts_reports.js:177
+msgid "Unable to fetch ledger data."
+msgstr "بيانات تعذّر التحميل: دفتر الأستاذ"
+
+#: static/js/accounts_reports.js:181
+msgid "Trial Balance"
+msgstr "ميزان المراجعة"
+
+#: static/js/accounts_reports.js:181
+msgid "Summary of all account balances"
+msgstr "ملخص أرصدة كل الحسابات"
+
+#: static/js/accounts_reports.js:182
+msgid "Loading Trial Balance…"
+msgstr "جارٍ تحميل ميزان المراجعة…"
+
+#: static/js/accounts_reports.js:190
+msgid "Unable to fetch trial balance."
+msgstr "تعذّر التحميل: ميزان المراجعة"
+
+#: static/js/accounts_reports.js:194 static/js/home_script.js:993
+msgid "Accounts Receivable"
+msgstr "الحسابات المدينة"
+
+#: static/js/accounts_reports.js:194
+msgid "Outstanding amounts owed to us"
+msgstr "المبالغ المتبقية لنا"
+
+#: static/js/accounts_reports.js:195
+msgid "Loading Receivables…"
+msgstr "جارٍ تحميل مستحق القبض…"
+
+#: static/js/accounts_reports.js:203
+msgid "Unable to fetch Receivable."
+msgstr "تعذّر التحميل: مستحق القبض"
+
+#: static/js/accounts_reports.js:207 static/js/home_script.js:994
+msgid "Accounts Payable"
+msgstr "الحسابات الدائنة"
+
+#: static/js/accounts_reports.js:207
+msgid "Outstanding amounts we owe"
+msgstr "المبالغ المتبقية علينا"
+
+#: static/js/accounts_reports.js:208
+msgid "Loading Payables…"
+msgstr "جارٍ تحميل مستحق الدفع…"
+
+#: static/js/accounts_reports.js:216
+msgid "Unable to fetch Payable."
+msgstr "تعذّر التحميل: مستحق الدفع"
+
+#: static/js/accounts_reports.js:230 static/js/purchase_return_script.js:1043
+#: static/js/purchasing_script.js:3907 static/js/sale_return_script.js:911
+#: static/js/sales_script.js:2056 static/js/stock_reports.js:225
+msgid "No records found"
+msgstr "لم يتم العثور على سجلات"
+
+#: static/js/accounts_reports.js:270 static/js/stock_reports.js:249
+msgid "Filter results…"
+msgstr "تصفية النتائج"
+
+#: static/js/accounts_reports.js:272 static/js/smart_description.js:122
+#: static/js/stock_reports.js:251
+msgid "row"
+msgstr "صف"
+
+#: static/js/accounts_reports.js:323 static/js/accounts_reports.js:437
+#: static/js/stock_reports.js:289 static/js/stock_reports.js:372
+msgid "No records"
+msgstr "لا سجلات"
+
+#: static/js/accounts_reports.js:327 static/js/stock_reports.js:293
+msgid "Nothing visible to export."
+msgstr "لا بيانات للتصدير"
+
+#: static/js/accounts_reports.js:327 static/js/accounts_reports.js:412
+#: static/js/detailed_ledger2.js:4244 static/js/stock_reports.js:293
+#: static/js/stock_reports.js:356
+msgid "No Data"
+msgstr "بيانات لا"
+
+#: static/js/accounts_reports.js:358 static/js/stock_reports.js:318
+msgid "Generated: %(value0)s   Page %(value1)s of %(value2)s"
+msgstr "أُنشئ: %(value0)s — الصفحة %(value1)s من %(value2)s"
+
+#: static/js/accounts_reports.js:370 static/js/stock_reports.js:326
+msgid "Financee  —  Confidential"
+msgstr "Financee — سري"
+
+#: static/js/accounts_reports.js:371 static/js/detailed_ledger2.js:4271
+#: static/js/report_pdf.js:270 static/js/stock_reports.js:327
+msgid "Page %(value0)s of %(value1)s"
+msgstr "الصفحة %(value0)s من %(value1)s"
+
+#: static/js/accounts_reports.js:412
+msgid "No data to export."
+msgstr "لا بيانات للتصدير"
+
+#: static/js/accounts_reports.js:420 static/js/stock_reports.js:360
+msgid "%(value0)s Report"
+msgstr "تقرير %(value0)s"
+
+#: static/js/accounts_reports.js:476
+msgid "Autocomplete:"
+msgstr "الإكمال التلقائي"
+
+#: static/js/alerts.js:70
+msgid "Success"
+msgstr "نجاح"
+
+#: static/js/alerts.js:87
+msgid "Error"
+msgstr "خطأ"
+
+#: static/js/alerts.js:101 user_settings/inline_catalog.js:275
+#: user_settings/inline_catalog.js:869 user_settings/inline_catalog.js:976
+msgid "Notice"
+msgstr "تنبيه"
+
+#: static/js/alerts.js:118
+msgid "Warning"
+msgstr "تحذير"
+
+#: static/js/alerts.js:135 static/js/purchase_return_script.js:934
+#: static/js/sale_return_script.js:802
+msgid "Are you sure?"
+msgstr "هل أنت متأكد؟"
+
+#: static/js/alerts.js:142
+msgid "Confirm"
+msgstr "تأكيد"
+
+#: static/js/alerts.js:143 static/js/opening_stock_page.js:250
+#: static/js/purchasing_script.js:3234 static/js/sales_script.js:1393
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: static/js/alerts.js:155
+msgid "Please wait…"
+msgstr "يرجى الانتظار…"
+
+#: static/js/alerts.js:171 static/js/contra_page.js:269
+#: static/js/month_close.js:78 static/js/payments_page.js:756
+#: static/js/purchase_return_script.js:1066 static/js/purchasing_script.js:3951
+#: static/js/receipts_page.js:752 static/js/sale_return_script.js:934
+#: static/js/sales_script.js:2097 static/js/smart_description.js:286
+msgid "Close"
+msgstr "إغلاق"
+
+#: static/js/contra_page.js:21 static/js/payments_page.js:433
+#: static/js/receipts_page.js:430
+msgid "Editing Record"
+msgstr "تحرير السجل"
+
+#: static/js/contra_page.js:22
+msgid "Update Contra"
+msgstr "تحديث قيد تحويل داخلي"
+
+#: static/js/contra_page.js:27 static/js/payments_page.js:441
+#: static/js/receipts_page.js:438
+msgid "New Entry"
+msgstr "قيد جديد"
+
+#: static/js/contra_page.js:28
+msgid "Save Contra"
+msgstr "حفظ قيد تحويل داخلي"
+
+#: static/js/contra_page.js:36 static/js/payments_page.js:453
+#: static/js/receipts_page.js:450
+msgid "New"
+msgstr "جديد"
+
+#: static/js/contra_page.js:75 static/js/payments_page.js:591
+#: static/js/receipts_page.js:588
+msgid "Balance Receivable: "
+msgstr "الرصيد المستحق قبضه: "
+
+#: static/js/contra_page.js:76 static/js/payments_page.js:594
+#: static/js/receipts_page.js:591
+msgid "Balance Payable: "
+msgstr "الرصيد المستحق دفعه: "
+
+#: static/js/contra_page.js:77 static/js/payments_page.js:597
+#: static/js/receipts_page.js:594
+msgid "Balance: 0.00 (Settled)"
+msgstr "الرصيد: 0.00 (مسوّى)"
+
+#: static/js/contra_page.js:115
+msgid "Autocomplete error:"
+msgstr "خطأ الإكمال التلقائي"
+
+#: static/js/contra_page.js:184
+msgid "You are at the first contra entry."
+msgstr "هذا أول قيد تحويل داخلي"
+
+#: static/js/contra_page.js:184
+msgid "You are at the latest contra entry."
+msgstr "هذا أحدث قيد تحويل داخلي"
+
+#: static/js/contra_page.js:184 static/js/payments_page.js:633
+#: static/js/purchase_return_script.js:906 static/js/receipts_page.js:629
+#: static/js/sale_return_script.js:777
+msgid "End of Records"
+msgstr "نهاية السجلات"
+
+#: static/js/contra_page.js:189 static/js/payments_page.js:638
+#: static/js/receipts_page.js:634
+msgid "Navigation error:"
+msgstr "خطأ في التنقل"
+
+#: static/js/contra_page.js:211
+msgid "Delete this contra entry?"
+msgstr "هل تريد حذف قيد تحويل داخلي؟"
+
+#: static/js/contra_page.js:212
+msgid "This will reverse the transfer. This action cannot be undone."
+msgstr "سيعكس التحويل؛ لا يمكن التراجع"
+
+#: static/js/contra_page.js:213 static/js/payments_page.js:669
+#: static/js/purchasing_script.js:3461 static/js/receipts_page.js:665
+#: static/js/sales_script.js:1659
+msgid "Yes, delete"
+msgstr "نعم، احذف"
+
+#: static/js/contra_page.js:228 static/js/payments_page.js:693
+#: static/js/receipts_page.js:689 static/js/stock_reports.js:42
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#: static/js/contra_page.js:233
+msgid "No entries match this query."
+msgstr "لا يوجد القيود لهذا الاختيار"
+
+#: static/js/contra_page.js:233
+msgid "No Contra Entries Found"
+msgstr "لم يتم العثور على قيود التحويل الداخلي"
+
+#: static/js/contra_page.js:239 static/js/payments_page.js:710
+#: static/js/receipts_page.js:706
+msgid "🔍 Search by party or ref #"
+msgstr "البحث بالجهة أو رقم المرجع"
+
+#: static/js/contra_page.js:261 static/js/payments_page.js:741
+#: static/js/receipts_page.js:737
+msgid "No description"
+msgstr "لا يوجد الوصف"
+
+#: static/js/contra_page.js:268
+msgid "🔁 Contra History"
+msgstr "سجل التحويلات الداخلية"
+
+#: static/js/contra_page.js:296
+msgid "Could not load contra entries. Please try again."
+msgstr "تعذّر التحميل: قيود التحويل الداخلي. حاول مجددًا"
+
+#: static/js/contra_page.js:306 static/js/payments_page.js:812
+#: static/js/receipts_page.js:808
+msgid "Filter by Date Range"
+msgstr "تصفية النطاق الزمني"
+
+#: static/js/contra_page.js:319
+msgid "Fetch Entries"
+msgstr "تحميل القيود"
+
+#: static/js/contra_page.js:323 static/js/payments_page.js:834
+#: static/js/receipts_page.js:830
+msgid "⚠ Both dates are required"
+msgstr "اختر تاريخي البداية والنهاية"
+
+#: static/js/contra_page.js:324 static/js/payments_page.js:838
+#: static/js/receipts_page.js:834
+msgid "⚠ From date cannot be after To date"
+msgstr "لا يمكن أن يأتي تاريخ البداية بعد النهاية"
+
+#: static/js/dark_mode.js:51
+msgid "Light Mode"
+msgstr "الوضع الفاتح"
+
+#: static/js/dark_mode.js:51
+msgid "Dark Mode"
+msgstr "الوضع الداكن"
+
+#: static/js/detailed_ledger2.js:3749 static/js/sales_reports.js:86
+#: static/js/team_activity.js:138
+msgid "Sale"
+msgstr "بيع"
+
+#: static/js/detailed_ledger2.js:3750 static/js/team_activity.js:138
+msgid "Purchase"
+msgstr "شراء"
+
+#: static/js/detailed_ledger2.js:3751 static/js/team_activity.js:142
+msgid "Receipt"
+msgstr "قبض"
+
+#: static/js/detailed_ledger2.js:3752 static/js/team_activity.js:142
+msgid "Payment"
+msgstr "دفعة"
+
+#: static/js/detailed_ledger2.js:3753 static/js/team_activity.js:139
+msgid "Sale Return"
+msgstr "مرتجع مبيعات"
+
+#: static/js/detailed_ledger2.js:3754
+msgid "Purch. Return"
+msgstr "مرتجعات المشتريات"
+
+#: static/js/detailed_ledger2.js:3755 static/js/team_activity.js:143
+msgid "Contra Entry"
+msgstr "قيد تحويل داخلي"
+
+#: static/js/detailed_ledger2.js:3758
+msgid "Entry"
+msgstr "قيد"
+
+#: static/js/detailed_ledger2.js:3803
+msgid "No detail available for this entry."
+msgstr "لا تفاصيل لهذا القيد"
+
+#: static/js/detailed_ledger2.js:3820 static/js/detailed_ledger2.js:3851
+#: static/js/detailed_ledger2.js:3877
+msgid "No line items."
+msgstr "لا يوجد بنود الفاتورة"
+
+#: static/js/detailed_ledger2.js:3836 static/js/detailed_ledger2.js:3856
+#: static/js/detailed_ledger2.js:3882 static/js/draft_reports.js:436
+#: static/js/purchase_return_script.js:1157
+#: static/js/sale_return_script.js:1025 static/js/team_activity.js:140
+msgid "Item"
+msgstr "صنف"
+
+#: static/js/detailed_ledger2.js:3836
+msgid "Serials"
+msgstr "الأرقام التسلسلية"
+
+#: static/js/detailed_ledger2.js:3837 static/js/draft_reports.js:436
+msgid "Qty"
+msgstr "الكمية"
+
+#: static/js/detailed_ledger2.js:3838 static/js/detailed_ledger2.js:3858
+#: static/js/detailed_ledger2.js:4449 static/js/detailed_ledger2.js:4450
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#: static/js/detailed_ledger2.js:3839 static/js/sales_reports.js:275
+msgid "Total"
+msgstr "الإجمالي"
+
+#: static/js/detailed_ledger2.js:3843 static/js/detailed_ledger2.js:3869
+#: static/js/detailed_ledger2.js:3897
+msgid "Grand Total"
+msgstr "المجموع الكلي"
+
+#: static/js/detailed_ledger2.js:3857 static/js/detailed_ledger2.js:3883
+msgid "Serial Number"
+msgstr "الرقم التسلسلي"
+
+#: static/js/detailed_ledger2.js:3884 static/js/detailed_ledger2.js:4447
+msgid "Sold Price"
+msgstr "سعر البيع الفعلي"
+
+#: static/js/detailed_ledger2.js:3885 static/js/detailed_ledger2.js:4447
+msgid "Cost Price"
+msgstr "سعر التكلفة"
+
+#: static/js/detailed_ledger2.js:3929 static/js/detailed_ledger2.js:4137
+#: static/js/detailed_ledger2.js:4299 static/js/draft_reports.js:88
+#: static/js/draft_return_script.js:518 static/js/draft_script.js:776
+#: static/js/home_script.js:320 static/js/home_script.js:422
+#: static/js/home_script.js:1021 static/js/locale_ui.js:18
+#: static/js/owner_equity.js:175 static/js/purchase_return_script.js:1059
+#: static/js/purchase_return_script.js:1136 static/js/purchasing_script.js:3776
+#: static/js/purchasing_script.js:3928 static/js/sale_return_script.js:927
+#: static/js/sale_return_script.js:1004 static/js/sales_reports.js:84
+#: static/js/sales_reports.js:107 static/js/sales_script.js:1930
+#: static/js/sales_script.js:2074
+msgid "Date"
+msgstr "التاريخ"
+
+#: static/js/detailed_ledger2.js:3953 static/js/detailed_ledger2.js:3962
+#: static/js/detailed_ledger2.js:3981 static/js/detailed_ledger2.js:4401
+msgid "Reference #"
+msgstr "المرجع"
+
+#: static/js/detailed_ledger2.js:3976
+msgid "From → To"
+msgstr "من / إلى"
+
+#: static/js/detailed_ledger2.js:3978
+msgid "From (credited)"
+msgstr "من (دائن)"
+
+#: static/js/detailed_ledger2.js:3979
+msgid "To (debited)"
+msgstr "إلى (مدين)"
+
+#: static/js/detailed_ledger2.js:3986
+msgid "Unknown transaction type:"
+msgstr "نوع حركة غير معروف"
+
+#: static/js/detailed_ledger2.js:3998
+msgid "No transactions found for"
+msgstr "لا حركات لـ"
+
+#: static/js/detailed_ledger2.js:3998
+msgid "in this period."
+msgstr "خلال هذه الفترة"
+
+#: static/js/detailed_ledger2.js:4023
+msgid "⊙ Opening"
+msgstr "افتتاحي"
+
+#: static/js/detailed_ledger2.js:4024
+msgid "Opening Balance (brought forward)"
+msgstr "الرصيد الافتتاحي المرحّل"
+
+#: static/js/detailed_ledger2.js:4084
+msgid "View details"
+msgstr "عرض التفاصيل"
+
+#: static/js/detailed_ledger2.js:4101
+msgid "Debit Balance (Party owes you)"
+msgstr "رصيد مدين (الجهة مدينة لك)"
+
+#: static/js/detailed_ledger2.js:4102
+msgid "Credit Balance (You owe party)"
+msgstr "رصيد دائن (أنت مدين للجهة)"
+
+#: static/js/detailed_ledger2.js:4113
+msgid "Opening Balance"
+msgstr "الرصيد الافتتاحي"
+
+#: static/js/detailed_ledger2.js:4115
+msgid "Debit b/f"
+msgstr "رصيد مدين مرحّل"
+
+#: static/js/detailed_ledger2.js:4115
+msgid "Credit b/f"
+msgstr "رصيد دائن مرحّل"
+
+#: static/js/detailed_ledger2.js:4118
+msgid "Total Debit"
+msgstr "إجمالي مدين"
+
+#: static/js/detailed_ledger2.js:4122
+msgid "Total Credit"
+msgstr "إجمالي دائن"
+
+#: static/js/detailed_ledger2.js:4126 static/js/home_script.js:393
+msgid "Closing Balance"
+msgstr "الرصيد الختامي"
+
+#: static/js/detailed_ledger2.js:4138 static/js/detailed_ledger2.js:4299
+msgid "J#"
+msgstr "J"
+
+#: static/js/detailed_ledger2.js:4139 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:1021 static/js/locale_ui.js:18
+#: static/js/owner_equity.js:175
+msgid "Type"
+msgstr "النوع"
+
+#: static/js/detailed_ledger2.js:4140 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:10
+#: static/js/smart_description.js:104 static/js/smart_description.js:281
+msgid "Description"
+msgstr "الوصف"
+
+#: static/js/detailed_ledger2.js:4141 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:11
+msgid "Debit"
+msgstr "مدين"
+
+#: static/js/detailed_ledger2.js:4142 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:11
+msgid "Credit"
+msgstr "دائن"
+
+#: static/js/detailed_ledger2.js:4143 static/js/detailed_ledger2.js:4299
+#: static/js/home_script.js:422 static/js/locale_ui.js:12
+msgid "Balance"
+msgstr "الرصيد"
+
+#: static/js/detailed_ledger2.js:4144 static/js/locale_ui.js:12
+msgid "Entry By"
+msgstr "أُدخل بواسطة"
+
+#: static/js/detailed_ledger2.js:4151
+msgid "Totals"
+msgstr "الإجمالي"
+
+#: static/js/detailed_ledger2.js:4156
+msgid "Dr"
+msgstr "مدين"
+
+#: static/js/detailed_ledger2.js:4156
+msgid "Cr"
+msgstr "دائن"
+
+#: static/js/detailed_ledger2.js:4166
+msgid "📄 PDF — Summary"
+msgstr "PDF — ملخص"
+
+#: static/js/detailed_ledger2.js:4167
+msgid "📋 PDF — With Details"
+msgstr "PDF — مع التفاصيل"
+
+#: static/js/detailed_ledger2.js:4169
+msgid "📊 Download CSV"
+msgstr "تنزيل CSV"
+
+#: static/js/detailed_ledger2.js:4170
+msgid "⊞ Expand All"
+msgstr "توسيع"
+
+#: static/js/detailed_ledger2.js:4171
+msgid "⊟ Collapse All"
+msgstr "طي الكل"
+
+#: static/js/detailed_ledger2.js:4212
+msgid "Please fill in all fields."
+msgstr "أدخل جميع الحقول"
+
+#: static/js/detailed_ledger2.js:4216
+msgid "Loading Ledger…"
+msgstr "جارٍ تحميل دفتر الأستاذ…"
+
+#: static/js/detailed_ledger2.js:4231
+msgid "Failed to fetch ledger data."
+msgstr "بيانات تعذّر التحميل: دفتر الأستاذ"
+
+#: static/js/detailed_ledger2.js:4244
+msgid "Generate the ledger first."
+msgstr "أنشئ دفتر الأستاذ أولًا"
+
+#: static/js/detailed_ledger2.js:4258
+msgid "Party Ledger  —  %(value0)s"
+msgstr "دفتر جهة التعامل: %(value0)s"
+
+#: static/js/detailed_ledger2.js:4261
+msgid "Total Debit: %(value0)s    Total Credit: %(value1)s    Closing: %(value2)s %(value3)s"
+msgstr "إجمالي المدين: %(value0)s — الدائن: %(value1)s — الختامي: %(value2)s %(value3)s"
+
+#: static/js/detailed_ledger2.js:4367
+msgid "%(value0)s  %(value1)s   |   J# %(value2)s   |   %(value3)s"
+msgstr "%(value0)s %(value1)s — القيد #%(value2)s — %(value3)s"
+
+#: static/js/detailed_ledger2.js:4372
+msgid "Bal:"
+msgstr "الأرصدة"
+
+#: static/js/detailed_ledger2.js:4439
+msgid "%(value0)s: %(value1)s   |   Date: %(value2)s   |   Total: %(value3)s"
+msgstr "%(value0)s: %(value1)s — التاريخ: %(value2)s — الإجمالي: %(value3)s"
+
+#: static/js/detailed_ledger2.js:4503 static/js/team_activity.js:342
+#: static/js/team_activity.js:740
+msgid "%(value0)s to %(value1)s"
+msgstr "من %(value0)s إلى %(value1)s"
+
+#: static/js/detailed_ledger2.js:4505 static/js/locale_ui.js:10
+msgid "Journal ID"
+msgstr "معرّف القيد"
+
+#: static/js/detailed_ledger2.js:4573
+msgid "Search party…"
+msgstr "البحث عن جهة التعامل"
+
+#: static/js/detailed_ledger2.js:4585 static/js/detailed_ledger2.js:4607
+msgid "Generate Ledger"
+msgstr "إنشاء دفتر الأستاذ"
+
+#: static/js/detailed_ledger2.js:4607
+msgid "Enter a party name and date range, then click"
+msgstr "حدد الجهة والنطاق الزمني ثم انقر"
+
+#: static/js/detailed_ledger2.js:4614
+msgid "Loading..."
+msgstr "جارٍ التحميل…"
+
+#: static/js/document_attachments.js:19
+msgid "Attachment"
+msgstr "المرفقات"
+
+#: static/js/document_attachments.js:28
+msgid "Replace attachment?"
+msgstr "استبدال المرفق"
+
+#: static/js/document_attachments.js:30
+msgid "Continue"
+msgstr "متابعة"
+
+#: static/js/document_attachments.js:60
+msgid "No new file selected"
+msgstr "لم يتم تحديد الملف المرفق جديد"
+
+#: static/js/document_attachments.js:81
+msgid "No image attached"
+msgstr "لا يوجد صورة مرفق"
+
+#: static/js/document_attachments.js:81
+msgid "No PDF attached"
+msgstr "لا يوجد PDF مرفق"
+
+#: static/js/document_attachments.js:84
+msgid "Attached file"
+msgstr "الملف المرفق"
+
+#: static/js/document_attachments.js:91
+msgid "Preview attachment"
+msgstr "معاينة المرفق"
+
+#: static/js/document_attachments.js:92
+msgid "Preview"
+msgstr "معاينة"
+
+#: static/js/document_attachments.js:94
+msgid "Download attachment"
+msgstr "تنزيل المرفقات"
+
+#: static/js/document_attachments.js:95
+msgid "Download"
+msgstr "تنزيل"
+
+#: static/js/document_attachments.js:141
+msgid "Attachment metadata error:"
+msgstr "خطأ في معلومات المرفق"
+
+#: static/js/document_attachments.js:201
+msgid "By uploading a new %(value0)s, the old %(value1)s will be replaced."
+msgstr "سيستبدل رفع %(value0)s جديد ملف %(value1)s القديم"
+
+#: static/js/draft_convert.js:60 static/js/draft_return_script.js:60
+#: static/js/draft_script.js:68
+msgid "The server sent an unexpected answer. Reload the page and try again."
+msgstr "استجابة غير متوقعة من الخادم؛ أعد تحميل الصفحة"
+
+#: static/js/draft_convert.js:61 static/js/draft_return_script.js:61
+#: static/js/draft_script.js:69
+msgid "The server refused the request (%(value0)s). Reload the page and try again."
+msgstr "رفض الخادم الطلب (%(value0)s)؛ أعد تحميل الصفحة"
+
+#: static/js/draft_convert.js:69 static/js/draft_return_script.js:69
+#: static/js/draft_script.js:77 static/js/pending_drafts_page.js:68
+msgid "Could not reach the server. Check the connection and try again."
+msgstr "تعذّر الاتصال بالخادم؛ تحقق من الاتصال وحاول مجددًا"
+
+#: static/js/draft_convert.js:148 static/js/draft_convert.js:409
+#: static/js/draft_return_script.js:365 static/js/draft_return_script.js:489
+#: static/js/draft_script.js:589 static/js/draft_script.js:745
+msgid "Could not load"
+msgstr "تعذّر التحميل"
+
+#: static/js/draft_convert.js:150 static/js/draft_convert.js:535
+#: static/js/draft_script.js:595 static/js/draft_script.js:939
+msgid "There is no draft #%(value0)s."
+msgstr "المسودة #%(value0)s غير موجودة"
+
+#: static/js/draft_convert.js:150 static/js/draft_convert.js:535
+#: static/js/draft_return_script.js:370 static/js/draft_return_script.js:571
+#: static/js/draft_script.js:595 static/js/draft_script.js:939
+#: static/js/opening_stock_page.js:418 static/js/parties_dash.js:196
+#: user_settings/inline_catalog.js:614
+msgid "Not found"
+msgstr "غير موجود"
+
+#: static/js/draft_convert.js:156
+msgid "Draft #%(value0)s is %(value1)s. "
+msgstr "حالة المسودة #%(value0)s هي %(value1)s "
+
+#: static/js/draft_convert.js:157
+msgid "Only an open draft can be converted."
+msgstr "يمكن تحويل مسودة مفتوحة فقط"
+
+#: static/js/draft_convert.js:157
+msgid "Nothing to convert"
+msgstr "لا يوجد شيء من أجل التحويل"
+
+#: static/js/draft_convert.js:181
+msgid "Nothing is still reserved on this draft."
+msgstr "لا أرقام محجوزة بهذه المسودة"
+
+#: static/js/draft_convert.js:210
+msgid "cost"
+msgstr "التكلفة"
+
+#: static/js/draft_convert.js:218
+msgid "of"
+msgstr "من"
+
+#: static/js/draft_convert.js:218
+msgid "selected"
+msgstr "محدد"
+
+#: static/js/draft_convert.js:221
+msgid "Agreed Rate ("
+msgstr "السعر المتفق عليه"
+
+#: static/js/draft_convert.js:223
+msgid "Required"
+msgstr "مطلوب"
+
+#: static/js/draft_convert.js:226
+msgid "expected"
+msgstr "متوقع"
+
+#: static/js/draft_convert.js:227
+msgid "no expected rate was set"
+msgstr "لم يُحدد سعر متوقع"
+
+#: static/js/draft_convert.js:298
+msgid "%(value0)s serial(s) would sell below cost at %(value1)s: "
+msgstr "ستُباع %(value0)s أرقام تسلسلية بأقل من التكلفة بسعر %(value1)s: "
+
+#: static/js/draft_convert.js:340
+msgid "Tick the serials you are invoicing now."
+msgstr "حدد الأرقام التي تفوترها الآن"
+
+#: static/js/draft_convert.js:340
+msgid "Nothing selected"
+msgstr "لم يُحدد شيء"
+
+#: static/js/draft_convert.js:345
+msgid "Pick the date of this sale."
+msgstr "اختر تاريخ البيع"
+
+#: static/js/draft_convert.js:345
+msgid "Sale date required"
+msgstr "تاريخ البيع مطلوب"
+
+#: static/js/draft_convert.js:354
+msgid "%(value0)s — cost %(value1)s, "
+msgstr "%(value0)s — التكلفة %(value1)s، "
+
+#: static/js/draft_convert.js:355
+msgid "selling %(value0)s"
+msgstr "سعر البيع %(value0)s"
+
+#: static/js/draft_convert.js:358
+msgid "%(value0)s serial(s) below cost"
+msgstr "%(value0)s أرقام تسلسلية بأقل من التكلفة"
+
+#: static/js/draft_convert.js:359
+msgid "Raise the invoice anyway?"
+msgstr "هل تريد إصدار فاتورة البيع؟"
+
+#: static/js/draft_convert.js:360
+msgid "Yes, invoice it"
+msgstr "نعم، أصدر الفاتورة"
+
+#: static/js/draft_convert.js:371
+msgid "Raise this sale invoice?"
+msgstr "هل تريد إصدار فاتورة البيع؟"
+
+#: static/js/draft_convert.js:372
+msgid "unit(s) will be invoiced and leave stock."
+msgstr "وحدات ستُفوتر وتغادر المخزون"
+
+#: static/js/draft_convert.js:373
+msgid "unit(s) stay reserved for later."
+msgstr "وحدات تبقى محجوزة للاحق"
+
+#: static/js/draft_convert.js:374
+msgid "Invoice amount"
+msgstr "مبلغ الفاتورة"
+
+#: static/js/draft_convert.js:375
+msgid "Raise invoice"
+msgstr "إصدار فاتورة بيع"
+
+#: static/js/draft_convert.js:392
+msgid "Not converted"
+msgstr "لم يُحوّل"
+
+#: static/js/draft_convert.js:396
+msgid "Sale invoice created"
+msgstr "تم إنشاء فاتورة بيع"
+
+#: static/js/draft_convert.js:422
+msgid "reserved"
+msgstr "محجوز"
+
+#: static/js/draft_convert.js:423
+msgid "d old"
+msgstr "يوم مضى"
+
+#: static/js/draft_convert.js:430
+msgid "No draft has anything still reserved."
+msgstr "لا أرقام محجوزة في مسودات هذا الاختيار"
+
+#: static/js/draft_convert.js:430
+msgid "Nothing to confirm"
+msgstr "لا يوجد شيء من أجل التأكيد"
+
+#: static/js/draft_convert.js:434 static/js/draft_script.js:776
+#: static/js/team_activity.js:141
+msgid "Draft"
+msgstr "مسودة"
+
+#: static/js/draft_convert.js:434 static/js/draft_reports.js:89
+#: static/js/draft_return_script.js:518 static/js/draft_script.js:776
+#: static/js/locale_ui.js:23 static/js/sale_return_script.js:927
+#: static/js/sales_reports.js:50 static/js/sales_reports.js:73
+#: static/js/sales_reports.js:85 static/js/sales_reports.js:108
+#: static/js/sales_script.js:2074
+msgid "Customer"
+msgstr "العميل"
+
+#: static/js/draft_convert.js:434 static/js/draft_reports.js:91
+#: static/js/draft_script.js:777
+msgid "Reserved"
+msgstr "محجوز"
+
+#: static/js/draft_convert.js:434 static/js/locale_ui.js:30
+msgid "Age"
+msgstr "العمر"
+
+#: static/js/draft_convert.js:437 static/js/draft_reports.js:140
+msgid "Open Drafts"
+msgstr "المسودات المفتوحة"
+
+#: static/js/draft_convert.js:483
+msgid "No open draft matches that."
+msgstr "لا مسودة مفتوحة مطابقة"
+
+#: static/js/draft_reports.js:87
+msgid "Draft #"
+msgstr "مسودة"
+
+#: static/js/draft_reports.js:90 static/js/draft_script.js:777
+#: static/js/locale_ui.js:19
+msgid "Status"
+msgstr "الحالة"
+
+#: static/js/draft_reports.js:92
+msgid "Unpriced"
+msgstr "غير مسعّر"
+
+#: static/js/draft_reports.js:93
+msgid "Indicative"
+msgstr "متوقع"
+
+#: static/js/draft_reports.js:94
+msgid "Days Open"
+msgstr "أيام البقاء مفتوحًا"
+
+#: static/js/draft_reports.js:125
+msgid "Indicative value is understated: "
+msgstr "القيمة التقديرية أقل من الفعلية: "
+
+#: static/js/draft_reports.js:126
+msgid " reserved unit(s) have no agreed rate yet and contribute nothing to it."
+msgstr " وحدات محجوزة بلا سعر متفق عليه ولا تساهم بالقيمة"
+
+#: static/js/draft_reports.js:133
+msgid " draft(s) have been open for "
+msgstr " مسودات مفتوحة منذ "
+
+#: static/js/draft_reports.js:134
+msgid " days or more."
+msgstr " أيام أو أكثر"
+
+#: static/js/draft_reports.js:142 static/js/draft_reports.js:432
+msgid "Reserved Units"
+msgstr "الوحدات المحجوزة"
+
+#: static/js/draft_reports.js:150 static/js/draft_reports.js:433
+msgid "Unpriced Units"
+msgstr "وحدات غير مسعّرة"
+
+#: static/js/draft_reports.js:234 static/js/locale_ui.js:22
+msgid "Reserved units"
+msgstr "الوحدات المحجوزة"
+
+#: static/js/draft_reports.js:235
+msgid "Indicative value"
+msgstr "القيمة التقديرية"
+
+#: static/js/draft_reports.js:238
+msgid "Drafts with no rate yet"
+msgstr "مسودات دون سعر بعد"
+
+#: static/js/draft_reports.js:245
+msgid "Drafts dated "
+msgstr "مسودات بتاريخ "
+
+#: static/js/draft_reports.js:247
+msgid "All drafts"
+msgstr "جميع المسودات"
+
+#: static/js/draft_reports.js:253
+msgid " draft(s) carry at least one line with no agreed rate. "
+msgstr " مسودات تحتوي بندًا واحدًا على الأقل دون سعر متفق عليه "
+
+#: static/js/draft_reports.js:254
+msgid "Those lines are excluded from the indicative value, so the total "
+msgstr "تُستثنى هذه البنود من القيمة التقديرية، لذلك الإجمالي "
+
+#: static/js/draft_reports.js:255
+msgid "below is a floor rather than the expected invoice."
+msgstr "أدناه حد أدنى وليس الفاتورة المتوقعة"
+
+#: static/js/draft_reports.js:259
+msgid "Draft Invoice History"
+msgstr "سجل المسودات"
+
+#: static/js/draft_reports.js:274 static/js/draft_return_script.js:519
+msgid "From Draft"
+msgstr "من المسودة"
+
+#: static/js/draft_reports.js:308
+msgid "Drafts involved"
+msgstr "المسودات المعنية"
+
+#: static/js/draft_reports.js:309
+msgid "Returned value"
+msgstr "قيمة المرتجعات"
+
+#: static/js/draft_reports.js:315
+msgid "Returns dated "
+msgstr "مرتجعات بتاريخ "
+
+#: static/js/draft_reports.js:317
+msgid "All confirmed draft returns"
+msgstr "جميع مرتجعات المسودات المؤكدة"
+
+#: static/js/draft_reports.js:323
+msgid "Confirmed Draft Return History"
+msgstr "سجل مرتجع مسودة مؤكدة"
+
+#: static/js/draft_reports.js:339
+msgid "Pending Draft Invoices"
+msgstr "مسودات الفواتير المعلقة"
+
+#: static/js/draft_reports.js:341 static/js/pending_drafts_page.js:212
+msgid "All open drafts"
+msgstr "جميع المسودات المفتوحة"
+
+#: static/js/draft_reports.js:413
+msgid "PROFORMA ONLY - this is not a tax invoice and no payment is due "
+msgstr "فاتورة أولية فقط؛ ليست ضريبية ولا يستحق دفع "
+
+#: static/js/draft_reports.js:415
+msgid "rate is agreed."
+msgstr "يُتفق على السعر"
+
+#: static/js/draft_reports.js:418
+msgid " unit(s) here have no agreed rate yet, so the value shown is incomplete."
+msgstr " وحدات دون سعر متفق عليه؛ القيمة المعروضة غير مكتملة"
+
+#: static/js/draft_reports.js:427
+msgid "Proforma Invoice"
+msgstr "فاتورة أولية"
+
+#: static/js/draft_reports.js:436
+msgid "Expected Rate"
+msgstr "السعر المتوقع"
+
+#: static/js/draft_reports.js:436 static/js/home_script.js:1021
+#: static/js/locale_ui.js:19 static/js/monthly_reports.js:259
+#: static/js/monthly_reports.js:265 static/js/monthly_reports.js:302
+#: static/js/owner_equity.js:175 static/js/purchase_return_script.js:1059
+#: static/js/purchasing_script.js:3928 static/js/sale_return_script.js:927
+#: static/js/sales_reports.js:109 static/js/sales_script.js:2074
+msgid "Amount"
+msgstr "المبلغ"
+
+#: static/js/draft_reports.js:436
+msgid "Serial Numbers"
+msgstr "الأرقام التسلسلية"
+
+#: static/js/draft_return_script.js:139
+msgid "Enter serial number"
+msgstr "أدخل الرقم التسلسلي"
+
+#: static/js/draft_return_script.js:141 static/js/locale_ui.js:13
+#: static/js/locale_ui.js:34
+msgid "Serial number"
+msgstr "الرقم التسلسلي"
+
+#: static/js/draft_return_script.js:143 static/js/locale_ui.js:14
+#: static/js/locale_ui.js:33 static/js/purchasing_script.js:3341
+#: static/js/purchasing_script.js:3680
+msgid "Item name"
+msgstr "اسم الصنف"
+
+#: static/js/draft_return_script.js:145 static/js/locale_ui.js:27
+msgid "Sold price"
+msgstr "سعر البيع الفعلي"
+
+#: static/js/draft_return_script.js:147
+msgid "From draft"
+msgstr "من المسودة"
+
+#: static/js/draft_return_script.js:148 static/js/purchase_return_script.js:715
+#: static/js/sale_return_script.js:586
+msgid "Remove this serial"
+msgstr "إزالة تسلسل"
+
+#: static/js/draft_return_script.js:184
+msgid "Serial \"%(value0)s\" is already on this return."
+msgstr "تسلسل %(value0)s: موجود بالفعل في هذا المرتجع"
+
+#: static/js/draft_return_script.js:185
+msgid "Already on this return"
+msgstr "موجود بالفعل في هذا المرتجع"
+
+#: static/js/draft_return_script.js:198
+msgid "Cannot return this serial"
+msgstr "لا يمكن إرجاع هذا الرقم التسلسلي"
+
+#: static/js/draft_return_script.js:210
+msgid "Serial \"%(value0)s\" was sold to %(value1)s, but this "
+msgstr "تسلسل %(value0)s: بيع إلى %(value1)s، لكن هذا "
+
+#: static/js/draft_return_script.js:211
+msgid "return is for %(value0)s. Return it on its own document."
+msgstr "المرتجع لـ %(value0)s؛ أرجعه بمستنده الخاص"
+
+#: static/js/draft_return_script.js:212
+msgid "Different customer"
+msgstr "عميل مختلف"
+
+#: static/js/draft_return_script.js:267 static/js/purchase_return_script.js:790
+#: static/js/sale_return_script.js:661
+msgid "Enter at least one serial number."
+msgstr "أدخل رقمًا تسلسليًا واحدًا على الأقل"
+
+#: static/js/draft_return_script.js:267
+msgid "Nothing to return"
+msgstr "لا يوجد شيء من أجل الإرجاع"
+
+#: static/js/draft_return_script.js:272
+msgid "Pick the date of this return."
+msgstr "اختر تاريخ المرتجع"
+
+#: static/js/draft_return_script.js:272
+msgid "Return date required"
+msgstr "تاريخ المرتجع مطلوب"
+
+#: static/js/draft_return_script.js:296
+msgid "Return not updated"
+msgstr "لم يتم تحديث مرتجع"
+
+#: static/js/draft_return_script.js:296
+msgid "Return not saved"
+msgstr "لم يتم حفظ مرتجع"
+
+#: static/js/draft_return_script.js:303
+msgid "Return updated"
+msgstr "تم تحديث مرتجع"
+
+#: static/js/draft_return_script.js:303
+msgid "Return saved"
+msgstr "تم حفظ مرتجع"
+
+#: static/js/draft_return_script.js:308
+msgid "This return has not been saved yet."
+msgstr "لم يُحفظ المرتجع بعد"
+
+#: static/js/draft_return_script.js:308 static/js/draft_script.js:472
+msgid "Nothing to delete"
+msgstr "لا يوجد شيء من أجل الحذف"
+
+#: static/js/draft_return_script.js:310
+msgid "Delete this return?"
+msgstr "هل تريد حذف مرتجع؟"
+
+#: static/js/draft_return_script.js:311
+msgid "The serials go back to the customer's sale and leave free stock again."
+msgstr "تعود الأرقام لبيع العميل وتغادر المخزون الحر مجددًا"
+
+#: static/js/draft_return_script.js:312 static/js/draft_script.js:476
+#: static/js/opening_stock_page.js:396 static/js/opening_stock_page.js:451
+#: static/js/owner_equity.js:80 static/js/owner_equity.js:140
+msgid "Delete"
+msgstr "حذف"
+
+#: static/js/draft_return_script.js:317 static/js/draft_script.js:481
+msgid "Not deleted"
+msgstr "لم يُحذف"
+
+#: static/js/draft_return_script.js:319
+msgid "Return deleted"
+msgstr "تم حذف مرتجع"
+
+#: static/js/draft_return_script.js:329 static/js/purchase_return_script.js:847
+#: static/js/sale_return_script.js:718
+msgid "Update Return"
+msgstr "تحديث مرتجع"
+
+#: static/js/draft_return_script.js:330 static/js/purchase_return_script.js:848
+#: static/js/sale_return_script.js:719
+msgid "Save Return"
+msgstr "حفظ مرتجع"
+
+#: static/js/draft_return_script.js:370 static/js/draft_return_script.js:571
+msgid "There is no return #%(value0)s."
+msgstr "المرتجع #%(value0)s غير موجود"
+
+#: static/js/draft_return_script.js:372
+msgid "There is no return that way."
+msgstr "لا مرتجع بهذا الاتجاه"
+
+#: static/js/draft_return_script.js:372 static/js/draft_script.js:597
+msgid "End of the list"
+msgstr "نهاية القائمة"
+
+#: static/js/draft_return_script.js:374
+msgid "There is no confirmed draft return yet."
+msgstr "لا مرتجعات مسودة مؤكدة بعد"
+
+#: static/js/draft_return_script.js:374 static/js/draft_return_script.js:491
+msgid "No returns"
+msgstr "لا يوجد المرتجعات"
+
+#: static/js/draft_return_script.js:420 static/js/draft_script.js:675
+#: static/js/purchase_return_script.js:1091 static/js/purchasing_script.js:3981
+#: static/js/sale_return_script.js:959 static/js/sales_script.js:2130
+msgid "📅 Select Date Range"
+msgstr "اختر النطاق الزمني"
+
+#: static/js/draft_return_script.js:430
+msgid "Fetch Returns"
+msgstr "تحميل المرتجعات"
+
+#: static/js/draft_return_script.js:436 static/js/draft_script.js:691
+msgid "Pick both dates."
+msgstr "اختر التاريخين"
+
+#: static/js/draft_return_script.js:440 static/js/draft_script.js:695
+#: static/js/pending_drafts_page.js:84
+msgid "The From date is after the To date."
+msgstr "لا يمكن أن يأتي تاريخ البداية بعد النهاية"
+
+#: static/js/draft_return_script.js:456 static/js/draft_script.js:712
+#: static/js/pending_drafts_page.js:194
+msgid "The PDF library did not load. Check the connection and reload the page."
+msgstr "تعذّر إنشاء PDF؛ تحقق من الاتصال وأعد تحميل الصفحة"
+
+#: static/js/draft_return_script.js:457 static/js/draft_script.js:713
+#: static/js/pending_drafts_page.js:195
+msgid "PDF unavailable"
+msgstr "مكتبة PDF غير متاحة"
+
+#: static/js/draft_return_script.js:463 static/js/draft_script.js:719
+#: static/js/pending_drafts_page.js:206
+msgid "The PDF could not be built. Reload the page and try again."
+msgstr "تعذّر إنشاء PDF؛ تحقق من الاتصال وأعد تحميل الصفحة"
+
+#: static/js/draft_return_script.js:464 static/js/draft_script.js:720
+#: static/js/pending_drafts_page.js:207
+msgid "PDF failed"
+msgstr "فشل PDF"
+
+#: static/js/draft_return_script.js:491 static/js/draft_script.js:747
+msgid "Nothing to show for that range."
+msgstr "لا سجلات بهذه الفترة"
+
+#: static/js/draft_return_script.js:512 static/js/draft_script.js:770
+#: static/js/sale_return_script.js:924 static/js/sales_script.js:2071
+msgid "🔍 Search by customer…"
+msgstr "البحث عن العميل"
+
+#: static/js/draft_return_script.js:513 static/js/draft_script.js:771
+msgid "Search by customer"
+msgstr "البحث عن العميل"
+
+#: static/js/draft_return_script.js:514 static/js/draft_script.js:772
+msgid "Export PDF"
+msgstr "تصدير PDF"
+
+#: static/js/draft_return_script.js:518
+msgid "Return"
+msgstr "مرتجع"
+
+#: static/js/draft_return_script.js:519
+msgid "Amount ("
+msgstr "المبلغ"
+
+#: static/js/draft_return_script.js:526
+msgid "📜 Return History"
+msgstr "سجل المرتجعات"
+
+#: static/js/draft_script.js:151 static/js/sales_script.js:1156
+#: static/js/sales_script.js:1331 static/js/sales_script.js:1810
+msgid "— awaiting serial —"
+msgstr "بانتظار الرقم التسلسلي"
+
+#: static/js/draft_script.js:153
+msgid "Optional"
+msgstr "اختياري"
+
+#: static/js/draft_script.js:158 static/js/opening_stock_page.js:295
+#: static/js/purchasing_script.js:3318 static/js/sales_script.js:1349
+#: static/js/sales_script.js:1818
+msgid "＋ Serial"
+msgstr "تسلسل"
+
+#: static/js/draft_script.js:159 static/js/opening_stock_page.js:296
+#: static/js/purchasing_script.js:3319 static/js/sales_script.js:1350
+#: static/js/sales_script.js:1819
+msgid "− Serial"
+msgstr "تسلسل"
+
+#: static/js/draft_script.js:160 static/js/opening_stock_page.js:298
+#: static/js/purchasing_script.js:3323 static/js/sales_script.js:1351
+#: static/js/sales_script.js:1820
+msgid "✕ Remove"
+msgstr "إزالة"
+
+#: static/js/draft_script.js:181 static/js/sales_script.js:1283
+msgid "Enter serial…"
+msgstr "أدخل الرقم التسلسلي"
+
+#: static/js/draft_script.js:272
+msgid "Serial \"%(value0)s\" is already on this draft."
+msgstr "تسلسل %(value0)s: موجود بالفعل في هذه المسودة"
+
+#: static/js/draft_script.js:273
+msgid "Already on this draft"
+msgstr "موجود بالفعل في هذه المسودة"
+
+#: static/js/draft_script.js:287
+msgid "Reserved for another customer"
+msgstr "محجوز لعميل آخر"
+
+#: static/js/draft_script.js:289
+msgid "Serial unavailable"
+msgstr "الرقم التسلسلي غير متاح"
+
+#: static/js/draft_script.js:314
+msgid "%(value0)s is a %(value1)s, not a %(value2)s."
+msgstr "نوع %(value0)s هو %(value1)s وليس %(value2)s"
+
+#: static/js/draft_script.js:315
+msgid "Filed on its own line"
+msgstr "مسجّل في سطر مستقل"
+
+#: static/js/draft_script.js:360
+msgid "%(value0)s serial(s) not added"
+msgstr "لم تتم إضافة %(value0)s أرقام تسلسلية"
+
+#: static/js/draft_script.js:366 static/js/sales_script.js:1376
+msgid "📋 Bulk Paste Serials"
+msgstr "لصق الأرقام التسلسلية جماعيًا"
+
+#: static/js/draft_script.js:368
+msgid "Paste one serial per line, or straight from an Excel column…"
+msgstr "الصق رقمًا بكل سطر أو مباشرة من عمود Excel"
+
+#: static/js/draft_script.js:370
+msgid "Add"
+msgstr "إضافة"
+
+#: static/js/draft_script.js:427
+msgid "Add at least one serial number."
+msgstr "أدخل رقمًا تسلسليًا واحدًا على الأقل"
+
+#: static/js/draft_script.js:427
+msgid "Nothing to reserve"
+msgstr "لا يوجد شيء من أجل الحجز"
+
+#: static/js/draft_script.js:453
+msgid "Draft not updated"
+msgstr "لم يتم تحديث مسودة"
+
+#: static/js/draft_script.js:453
+msgid "Draft not saved"
+msgstr "لم يتم حفظ مسودة"
+
+#: static/js/draft_script.js:461
+msgid "Draft updated"
+msgstr "تم تحديث مسودة"
+
+#: static/js/draft_script.js:461
+msgid "Draft saved"
+msgstr "تم حفظ مسودة"
+
+#: static/js/draft_script.js:472 static/js/draft_script.js:488
+#: static/js/draft_script.js:506
+msgid "This draft has not been saved yet."
+msgstr "لم تُحفظ هذه المسودة بعد"
+
+#: static/js/draft_script.js:474
+msgid "Delete this draft?"
+msgstr "هل تريد حذف مسودة؟"
+
+#: static/js/draft_script.js:475
+msgid "Every reserved serial returns to free stock. This cannot be undone."
+msgstr "تعود جميع الأرقام المحجوزة للمخزون الحر؛ لا يمكن التراجع"
+
+#: static/js/draft_script.js:483
+msgid "Draft deleted"
+msgstr "تم حذف مسودة"
+
+#: static/js/draft_script.js:488
+msgid "Nothing to cancel"
+msgstr "لا يوجد شيء من أجل الإلغاء"
+
+#: static/js/draft_script.js:490
+msgid "Cancel this draft?"
+msgstr "هل تريد إلغاء هذه المسودة؟"
+
+#: static/js/draft_script.js:491
+msgid "Everything still reserved is released to free stock. Any tranche already "
+msgstr "يُحرّر كل المحجوز للمخزون الحر. أي دفعة سبق "
+
+#: static/js/draft_script.js:492
+msgid "invoiced stays exactly as it is."
+msgstr "فُوترت تبقى كما هي"
+
+#: static/js/draft_script.js:493
+msgid "Cancel draft"
+msgstr "إلغاء مسودة"
+
+#: static/js/draft_script.js:494
+msgid "Keep it"
+msgstr "إبقاء"
+
+#: static/js/draft_script.js:499
+msgid "Not cancelled"
+msgstr "لم يُلغَ"
+
+#: static/js/draft_script.js:501
+msgid "Draft cancelled"
+msgstr "تم إلغاء مسودة"
+
+#: static/js/draft_script.js:506
+msgid "Nothing to release"
+msgstr "لا يوجد شيء من أجل التحرير"
+
+#: static/js/draft_script.js:508
+msgid "Release serials"
+msgstr "تحرير الأرقام التسلسلية"
+
+#: static/js/draft_script.js:509
+msgid "These return to free stock and can then be sold to anyone."
+msgstr "تعود للمخزون الحر ويمكن بيعها لأي عميل"
+
+#: static/js/draft_script.js:511
+msgid "One serial per line…"
+msgstr "رقم تسلسلي بكل سطر"
+
+#: static/js/draft_script.js:513 static/js/draft_script.js:524
+msgid "Release"
+msgstr "تحرير الأرقام التسلسلية"
+
+#: static/js/draft_script.js:522
+msgid "Release %(value0)s serial(s)?"
+msgstr "تحرير %(value0)s أرقام تسلسلية؟"
+
+#: static/js/draft_script.js:523
+msgid "%(value0)s will leave draft #%(value1)s and go back to free stock, where anyone can sell them."
+msgstr "ستخرج %(value0)s من المسودة #%(value1)s وتعود للمخزون الحر لتصبح متاحة للبيع"
+
+#: static/js/draft_script.js:530
+msgid "Not released"
+msgstr "لم يُحرّر"
+
+#: static/js/draft_script.js:532 static/js/team_activity.js:125
+msgid "Released"
+msgstr "تم التحرير"
+
+#: static/js/draft_script.js:543
+msgid "Update Draft"
+msgstr "تحديث مسودة"
+
+#: static/js/draft_script.js:544
+msgid "Save Draft"
+msgstr "حفظ مسودة"
+
+#: static/js/draft_script.js:597
+msgid "There is no draft that way."
+msgstr "لا مسودة بهذا الاتجاه"
+
+#: static/js/draft_script.js:599
+msgid "There is no open draft yet."
+msgstr "لا مسودات مفتوحة بعد"
+
+#: static/js/draft_script.js:599 static/js/draft_script.js:747
+msgid "No drafts"
+msgstr "لا يوجد مسودات"
+
+#: static/js/draft_script.js:685
+msgid "Fetch Drafts"
+msgstr "تحميل مسودات"
+
+#: static/js/draft_script.js:778
+msgid "Indicative ("
+msgstr "متوقع"
+
+#: static/js/draft_script.js:785
+msgid "📜 Draft History"
+msgstr "سجل المسودات"
+
+#: static/js/draft_script.js:908
+msgid "Save the draft first."
+msgstr "احفظ المسودة أولًا"
+
+#: static/js/draft_script.js:908
+msgid "Nothing to print"
+msgstr "لا يوجد شيء من أجل الطباعة"
+
+#: static/js/home_script.js:55
+msgid "No data available"
+msgstr "لا توجد بيانات متاحة"
+
+#: static/js/home_script.js:185
+msgid " invoices today"
+msgstr " فواتير اليوم"
+
+#: static/js/home_script.js:228 static/js/home_script.js:320
+#: static/js/locale_ui.js:18 static/js/sales_reports.js:39
+#: static/js/sales_reports.js:51 static/js/sales_reports.js:63
+#: static/js/sales_reports.js:74 static/js/sales_reports.js:98
+#: static/js/sales_reports.js:346
+msgid "Revenue"
+msgstr "الإيرادات"
+
+#: static/js/home_script.js:233 static/js/home_script.js:320
+#: static/js/locale_ui.js:17 static/js/month_close.js:201
+#: static/js/report_email.js:206 static/js/sales_reports.js:40
+#: static/js/sales_reports.js:52 static/js/sales_reports.js:87
+#: static/js/sales_reports.js:99 static/js/sales_reports.js:347
+msgid "Profit"
+msgstr "الربح"
+
+#: static/js/home_script.js:285
+msgid "Revenue & Profit Trend Report"
+msgstr "اتجاه الإيرادات والربح"
+
+#: static/js/home_script.js:287 static/js/home_script.js:1019
+#: static/js/home_script.js:1037
+msgid "Generated: "
+msgstr "أُنشئ "
+
+#: static/js/home_script.js:292
+msgid "Total Revenue"
+msgstr "إجمالي الإيرادات"
+
+#: static/js/home_script.js:293
+msgid "Total Profit"
+msgstr "إجمالي الربح"
+
+#: static/js/home_script.js:294
+msgid "Avg Daily Revenue"
+msgstr "متوسط الإيراد اليومي"
+
+#: static/js/home_script.js:295
+msgid "Peak Day"
+msgstr "يوم الذروة"
+
+#: static/js/home_script.js:298 static/js/sales_reports.js:230
+msgid "Metric"
+msgstr "المؤشر"
+
+#: static/js/home_script.js:298 static/js/sales_reports.js:230
+msgid "Value"
+msgstr "القيمة"
+
+#: static/js/home_script.js:317
+msgid "Daily Breakdown"
+msgstr "التفصيل اليومي"
+
+#: static/js/home_script.js:370
+msgid "No cash transactions in this period"
+msgstr "لا حركات نقدية بهذه الفترة"
+
+#: static/js/home_script.js:383
+msgid "Total Inflow"
+msgstr "إجمالي التدفق الداخل"
+
+#: static/js/home_script.js:388
+msgid "Total Outflow"
+msgstr "إجمالي التدفق الخارج"
+
+#: static/js/home_script.js:419
+msgid "Period: %(value0)s to %(value1)s  |  Generated: %(value2)s"
+msgstr "الفترة: %(value0)s إلى %(value1)s — أُنشئ: %(value2)s"
+
+#: static/js/home_script.js:422
+msgid "Journal #"
+msgstr "دفتر اليومية"
+
+#: static/js/home_script.js:422 static/js/home_script.js:1021
+#: static/js/locale_ui.js:11 static/js/team_activity.js:140
+msgid "Party"
+msgstr "جهة التعامل"
+
+#: static/js/home_script.js:441
+msgid " total items"
+msgstr " إجمالي الأصناف"
+
+#: static/js/home_script.js:452
+msgid "All items sufficiently stocked ✓"
+msgstr "مخزون جميع الأصناف كافٍ"
+
+#: static/js/home_script.js:476
+msgid "No sales in this period"
+msgstr "لا يوجد المبيعات لهذا الاختيار"
+
+#: static/js/home_script.js:502
+msgid "No stale items ✓"
+msgstr "لا أصناف راكدة"
+
+#: static/js/home_script.js:507
+msgid "Never sold"
+msgstr "لم يُبع مطلقًا"
+
+#: static/js/home_script.js:508 static/js/home_script.js:874
+msgid "N/A"
+msgstr "N/A"
+
+#: static/js/home_script.js:508
+msgid "d"
+msgstr "أيام"
+
+#: static/js/home_script.js:509
+msgid "units"
+msgstr "وحدات"
+
+#: static/js/home_script.js:528
+msgid "No customer data"
+msgstr "بيانات لا يوجد العميل"
+
+#: static/js/home_script.js:543
+msgid "No vendor data"
+msgstr "بيانات لا يوجد المورد"
+
+#: static/js/home_script.js:584
+msgid "No entries in this bucket"
+msgstr "لا يوجد القيود لهذا الاختيار"
+
+#: static/js/home_script.js:591 static/js/team_activity.js:337
+#: static/js/team_activity.js:338
+msgid "days"
+msgstr "أيام"
+
+#: static/js/home_script.js:614
+msgid "No recent transactions"
+msgstr "لا يوجد الحركات الأخيرة"
+
+#: static/js/home_script.js:656
+msgid "No expense data"
+msgstr "بيانات لا يوجد مصروف"
+
+#: static/js/home_script.js:669 static/js/home_script.js:836
+msgid "No data"
+msgstr "بيانات لا"
+
+#: static/js/home_script.js:702
+msgid "Total parties with balance"
+msgstr "عدد الجهات ذات الرصيد"
+
+#: static/js/home_script.js:715
+msgid "No party balances"
+msgstr "لا يوجد أرصدة جهات التعامل"
+
+#: static/js/home_script.js:728 static/js/home_script.js:841
+msgid "(Cr)"
+msgstr "دائن"
+
+#: static/js/home_script.js:728 static/js/home_script.js:841
+msgid "(Dr)"
+msgstr "مدين"
+
+#: static/js/home_script.js:773
+msgid "No receivables"
+msgstr "لا يوجد مستحق القبض"
+
+#: static/js/home_script.js:805
+msgid "No payables"
+msgstr "لا يوجد مستحق الدفع"
+
+#: static/js/home_script.js:870
+msgid "No items found"
+msgstr "لم يتم العثور على الأصناف"
+
+#: static/js/home_script.js:919
+msgid "No parties found"
+msgstr "لم يتم العثور على جهات التعامل"
+
+#: static/js/home_script.js:992
+msgid "Party Balances"
+msgstr "أرصدة جهات التعامل"
+
+#: static/js/home_script.js:995
+msgid "Items List"
+msgstr "قائمة الأصناف"
+
+#: static/js/home_script.js:996
+msgid "Parties List"
+msgstr "قائمة جهات التعامل"
+
+#: static/js/home_script.js:997
+msgid "Expense Party Balances"
+msgstr "أرصدة جهات المصروفات"
+
+#: static/js/home_script.js:1009
+msgid "Low Stock Items"
+msgstr "أصناف منخفضة المخزون"
+
+#: static/js/home_script.js:1009
+msgid "Fast Moving Items"
+msgstr "الأصناف سريعة الحركة"
+
+#: static/js/home_script.js:1009
+msgid "Stale Stock"
+msgstr "مخزون راكد"
+
+#: static/js/home_script.js:1010
+msgid "Top Customers"
+msgstr "أفضل العملاء"
+
+#: static/js/home_script.js:1010
+msgid "Top Vendors"
+msgstr "أفضل الموردين"
+
+#: static/js/home_script.js:1010
+msgid "Receivables Aging"
+msgstr "أعمار الذمم المدينة"
+
+#: static/js/home_script.js:1011
+msgid "Recent Transactions"
+msgstr "الحركات الأخيرة"
+
+#: static/js/home_script.js:1011
+msgid "Top Expense Descriptions"
+msgstr "أهم أوصاف المصروفات"
+
+#: static/js/home_script.js:1082
+msgid "Nothing reserved"
+msgstr "لا شيء محجوز"
+
+#: static/js/locale_ui.js:10
+msgid "Entry date"
+msgstr "تاريخ الإدخال"
+
+#: static/js/locale_ui.js:11
+msgid "Account type"
+msgstr "نوع الحساب"
+
+#: static/js/locale_ui.js:12
+msgid "Running balance"
+msgstr "الرصيد التراكمي"
+
+#: static/js/locale_ui.js:13
+msgid "Invoice details"
+msgstr "تفاصيل الفاتورة"
+
+#: static/js/locale_ui.js:13 static/js/locale_ui.js:34
+msgid "Serial comment"
+msgstr "ملاحظة الرقم التسلسلي"
+
+#: static/js/locale_ui.js:14 static/js/locale_ui.js:33
+msgid "Item ID"
+msgstr "معرّف الصنف"
+
+#: static/js/locale_ui.js:14 static/js/sales_reports.js:38
+#: static/js/sales_reports.js:62
+msgid "Brand"
+msgstr "العلامة التجارية"
+
+#: static/js/locale_ui.js:14
+msgid "Model"
+msgstr "الطراز"
+
+#: static/js/locale_ui.js:15
+msgid "Transaction date"
+msgstr "تاريخ الحركة"
+
+#: static/js/locale_ui.js:15
+msgid "Particulars"
+msgstr "البيان"
+
+#: static/js/locale_ui.js:15
+msgid "Reference"
+msgstr "المرجع"
+
+#: static/js/locale_ui.js:16
+msgid "Quantity in"
+msgstr "الكمية الواردة"
+
+#: static/js/locale_ui.js:16
+msgid "Quantity out"
+msgstr "الكمية الصادرة"
+
+#: static/js/locale_ui.js:16 static/js/locale_ui.js:33
+#: static/js/purchasing_script.js:3346 static/js/purchasing_script.js:3686
+msgid "Quantity"
+msgstr "الكمية"
+
+#: static/js/locale_ui.js:17
+msgid "Purchase price"
+msgstr "سعر الشراء"
+
+#: static/js/locale_ui.js:17
+msgid "Sale price"
+msgstr "سعر البيع"
+
+#: static/js/locale_ui.js:18 static/js/sales_reports.js:40
+#: static/js/sales_reports.js:52 static/js/sales_reports.js:86
+msgid "Cost"
+msgstr "التكلفة"
+
+#: static/js/locale_ui.js:18
+msgid "Name"
+msgstr "الاسم"
+
+#: static/js/locale_ui.js:19 static/js/report_email.js:205
+#: static/js/sales_reports.js:39 static/js/sales_reports.js:51
+#: static/js/sales_reports.js:63 static/js/sales_reports.js:74
+#: static/js/sales_reports.js:98 static/js/sales_reports.js:109
+msgid "Units"
+msgstr "وحدات"
+
+#: static/js/locale_ui.js:19
+msgid "Total units"
+msgstr "إجمالي وحدات"
+
+#: static/js/locale_ui.js:20
+msgid "Units in stock"
+msgstr "الوحدات بالمخزون"
+
+#: static/js/locale_ui.js:20
+msgid "Units sold"
+msgstr "الوحدات المباعة"
+
+#: static/js/locale_ui.js:20
+msgid "Total value"
+msgstr "إجمالي القيمة"
+
+#: static/js/locale_ui.js:21
+msgid "Stock value"
+msgstr "قيمة المخزون"
+
+#: static/js/locale_ui.js:21
+msgid "Total stock value"
+msgstr "إجمالي قيمة المخزون"
+
+#: static/js/locale_ui.js:21
+msgid "Stock worth"
+msgstr "قيمة المخزون"
+
+#: static/js/locale_ui.js:22
+msgid "Total quantity"
+msgstr "إجمالي الكمية"
+
+#: static/js/locale_ui.js:22
+msgid "In stock"
+msgstr "متوفر بالمخزون"
+
+#: static/js/locale_ui.js:23
+msgid "Available units"
+msgstr "الوحدات المتاحة"
+
+#: static/js/locale_ui.js:23 static/js/purchase_return_script.js:1059
+#: static/js/purchasing_script.js:3928 static/js/sales_reports.js:88
+msgid "Vendor"
+msgstr "المورد"
+
+#: static/js/locale_ui.js:24
+msgid "Invoice date"
+msgstr "تاريخ الفاتورة"
+
+#: static/js/locale_ui.js:24
+msgid "Invoice ID"
+msgstr "معرّف الفاتورة"
+
+#: static/js/locale_ui.js:24
+msgid "Reference number"
+msgstr "رقم المرجع"
+
+#: static/js/locale_ui.js:25
+msgid "Invoice number"
+msgstr "رقم الفاتورة"
+
+#: static/js/locale_ui.js:25
+msgid "Total amount"
+msgstr "إجمالي المبلغ"
+
+#: static/js/locale_ui.js:25
+msgid "Sale date"
+msgstr "تاريخ البيع"
+
+#: static/js/locale_ui.js:26
+msgid "Purchase date"
+msgstr "تاريخ الشراء"
+
+#: static/js/locale_ui.js:26
+msgid "Return date"
+msgstr "تاريخ المرتجع"
+
+#: static/js/locale_ui.js:26 static/js/purchasing_script.js:3345
+#: static/js/purchasing_script.js:3685
+msgid "Unit price"
+msgstr "سعر الوحدة"
+
+#: static/js/locale_ui.js:27
+msgid "Total cost"
+msgstr "إجمالي التكلفة"
+
+#: static/js/locale_ui.js:27
+msgid "Total profit"
+msgstr "إجمالي الربح"
+
+#: static/js/locale_ui.js:28
+msgid "Total sales"
+msgstr "إجمالي المبيعات"
+
+#: static/js/locale_ui.js:28 static/js/sales_reports.js:41
+#: static/js/sales_reports.js:53 static/js/sales_reports.js:200
+msgid "Margin"
+msgstr "هامش الربح"
+
+#: static/js/locale_ui.js:28 static/js/sales_reports.js:228
+msgid "Margin %"
+msgstr "هامش الربح"
+
+#: static/js/locale_ui.js:29
+msgid "Opening balance"
+msgstr "الرصيد الافتتاحي"
+
+#: static/js/locale_ui.js:29
+msgid "Closing balance"
+msgstr "الرصيد الختامي"
+
+#: static/js/locale_ui.js:30
+msgid "Receivable"
+msgstr "مستحق القبض"
+
+#: static/js/locale_ui.js:30
+msgid "Payable"
+msgstr "مستحق الدفع"
+
+#: static/js/locale_ui.js:30
+msgid "Days"
+msgstr "أيام"
+
+#: static/js/locale_ui.js:31
+msgid "Last purchase date"
+msgstr "تاريخ آخر شراء"
+
+#: static/js/locale_ui.js:31
+msgid "Last sale date"
+msgstr "تاريخ آخر بيع"
+
+#: static/js/locale_ui.js:32
+msgid "Last purchase price"
+msgstr "سعر آخر شراء"
+
+#: static/js/locale_ui.js:32
+msgid "Last sale price"
+msgstr "سعر آخر بيع"
+
+#: static/js/month_close.js:70
+msgid "Nothing to close — all months with activity are closed"
+msgstr "كل الأشهر النشطة مقفلة؛ لا شيء لإقفاله"
+
+#: static/js/month_close.js:87
+msgid "No months closed yet"
+msgstr "لم يُقفل أي شهر بعد"
+
+#: static/js/month_close.js:98
+msgid "Reverse this close"
+msgstr "عكس هذا الإقفال"
+
+#: static/js/month_close.js:118
+msgid "Close %(value0)s?"
+msgstr "إغلاق %(value0)s"
+
+#: static/js/month_close.js:120
+msgid "This posts a closing entry moving that month's earned profit into"
+msgstr "يسجّل قيدًا ينقل ربح الشهر إلى"
+
+#: static/js/month_close.js:120
+msgid "Retained Earnings"
+msgstr "الأرباح المحتجزة"
+
+#: static/js/month_close.js:122
+msgid "Close month"
+msgstr "إغلاق شهر"
+
+#: static/js/month_close.js:134
+msgid "Could not close the month."
+msgstr "تعذّر الإقفال: شهر"
+
+#: static/js/month_close.js:144
+msgid "Profit recognised: %(value0)s"
+msgstr "الربح المعترف به: %(value0)s"
+
+#: static/js/month_close.js:144
+msgid "%(value0)s closed"
+msgstr "تم إغلاق %(value0)s"
+
+#: static/js/month_close.js:148 static/js/month_close.js:184
+#: static/js/owner_equity.js:123 static/js/owner_equity.js:158
+#: static/js/sales_reports.js:183
+msgid "Request failed. "
+msgstr "فشل الطلب "
+
+#: static/js/month_close.js:162
+msgid "Reverse close for %(value0)s?"
+msgstr "عكس إقفال %(value0)s؟"
+
+#: static/js/month_close.js:163
+msgid "The closing entry will be removed and the month re-opened. Retained Earnings is restored."
+msgstr "سيُحذف قيد الإقفال ويُعاد فتح الشهر وتُستعاد الأرباح المحتجزة"
+
+#: static/js/month_close.js:164
+msgid "Reverse"
+msgstr "عكس"
+
+#: static/js/month_close.js:176
+msgid "Could not reverse the close."
+msgstr "تعذّر العكس: إغلاق"
+
+#: static/js/month_close.js:180
+msgid "Re-opened"
+msgstr "أُعيد فتحه"
+
+#: static/js/month_close.js:191 static/js/month_close.js:231
+msgid "No months have been closed yet."
+msgstr "لم يُقفل أي شهر بعد"
+
+#: static/js/month_close.js:191 static/js/month_close.js:231
+#: static/js/owner_equity.js:165 static/js/owner_equity.js:204
+#: static/js/sales_reports.js:363 static/js/sales_reports.js:424
+msgid "Nothing to export"
+msgstr "لا يوجد شيء من أجل التصدير"
+
+#: static/js/month_close.js:195
+msgid "Month-End Close — Profit Log"
+msgstr "إقفال الشهر — سجل الربح"
+
+#: static/js/month_close.js:197 static/js/owner_equity.js:171
+#: static/js/report_pdf.js:228
+msgid "Generated "
+msgstr "أُنشئ "
+
+#: static/js/month_close.js:201
+msgid "Month"
+msgstr "شهر"
+
+#: static/js/month_close.js:201 static/js/monthly_reports.js:214
+msgid "Sales"
+msgstr "المبيعات"
+
+#: static/js/month_close.js:201
+msgid "COGS"
+msgstr "تكلفة البضاعة المباعة"
+
+#: static/js/month_close.js:201 static/js/monthly_reports.js:232
+msgid "Expenses"
+msgstr "المصروفات"
+
+#: static/js/month_close.js:201 static/js/month_close.js:233
+msgid "Closed on"
+msgstr "تاريخ الإقفال"
+
+#: static/js/month_close.js:218 static/js/month_close.js:241
+msgid "Total profit recognised"
+msgstr "إجمالي الربح المعترف به"
+
+#: static/js/month_close.js:219 static/js/month_close.js:242
+msgid "Retained Earnings balance"
+msgstr "رصيد الأرباح المحتجزة"
+
+#: static/js/monthly_reports.js:38
+msgid "Generating report…"
+msgstr "جارٍ إنشاء التقرير…"
+
+#: static/js/monthly_reports.js:62
+msgid "As of date"
+msgstr "حتى تاريخ"
+
+#: static/js/monthly_reports.js:66
+msgid "Generate Position"
+msgstr "إنشاء المركز المالي"
+
+#: static/js/monthly_reports.js:74
+msgid "Please choose an as-of date."
+msgstr "اختر حتى تاريخ"
+
+#: static/js/monthly_reports.js:74
+msgid "Missing date"
+msgstr "التاريخ مفقود"
+
+#: static/js/monthly_reports.js:76
+msgid "Fetching company position…"
+msgstr "تحميل المركز المالي للشركة"
+
+#: static/js/monthly_reports.js:86 static/js/monthly_reports.js:182
+msgid "Request failed."
+msgstr "فشل الطلب"
+
+#: static/js/monthly_reports.js:92 static/js/monthly_reports.js:188
+msgid "Could not fetch data. "
+msgstr "بيانات تعذّر التحميل "
+
+#: static/js/monthly_reports.js:99
+msgid "No assets"
+msgstr "لا يوجد الأصول"
+
+#: static/js/monthly_reports.js:103
+msgid "No liabilities"
+msgstr "لا يوجد الالتزامات"
+
+#: static/js/monthly_reports.js:110 static/js/monthly_reports.js:203
+msgid "Print"
+msgstr "طباعة"
+
+#: static/js/monthly_reports.js:115 static/js/monthly_reports.js:255
+#: static/js/monthly_reports.js:336
+msgid "Company Position"
+msgstr "المركز المالي للشركة"
+
+#: static/js/monthly_reports.js:116
+msgid "As of"
+msgstr "حتى تاريخ"
+
+#: static/js/monthly_reports.js:120 static/js/monthly_reports.js:259
+msgid "Assets"
+msgstr "الأصول"
+
+#: static/js/monthly_reports.js:123 static/js/monthly_reports.js:261
+msgid "Total Assets"
+msgstr "إجمالي الأصول"
+
+#: static/js/monthly_reports.js:127 static/js/monthly_reports.js:265
+msgid "Liabilities"
+msgstr "الالتزامات"
+
+#: static/js/monthly_reports.js:130 static/js/monthly_reports.js:267
+msgid "Total Liabilities"
+msgstr "إجمالي الالتزامات"
+
+#: static/js/monthly_reports.js:136 static/js/monthly_reports.js:272
+msgid "Net Position (Assets − Liabilities)"
+msgstr "صافي المركز (الأصول − الالتزامات)"
+
+#: static/js/monthly_reports.js:151
+msgid "From date"
+msgstr "تاريخ البداية"
+
+#: static/js/monthly_reports.js:155
+msgid "To date"
+msgstr "تاريخ النهاية"
+
+#: static/js/monthly_reports.js:159
+msgid "Generate Statement"
+msgstr "إنشاء الكشف"
+
+#: static/js/monthly_reports.js:169
+msgid "Please choose both dates."
+msgstr "اختر تاريخي البداية والنهاية"
+
+#: static/js/monthly_reports.js:169
+msgid "Missing dates"
+msgstr "التواريخ مفقود"
+
+#: static/js/monthly_reports.js:170
+msgid "From date must be before To date."
+msgstr "لا يمكن أن يأتي تاريخ البداية بعد النهاية"
+
+#: static/js/monthly_reports.js:170
+msgid "Invalid range"
+msgstr "النطاق غير صالح"
+
+#: static/js/monthly_reports.js:172
+msgid "Fetching income statement…"
+msgstr "تحميل قائمة الدخل"
+
+#: static/js/monthly_reports.js:198
+msgid "No expenses"
+msgstr "لا يوجد المصروفات"
+
+#: static/js/monthly_reports.js:208 static/js/monthly_reports.js:285
+#: static/js/monthly_reports.js:337
+msgid "Income Statement"
+msgstr "قائمة الدخل"
+
+#: static/js/monthly_reports.js:216 static/js/monthly_reports.js:292
+msgid "Gross Sales"
+msgstr "إجمالي المبيعات"
+
+#: static/js/monthly_reports.js:217 static/js/monthly_reports.js:293
+msgid "Less: Sales Returns"
+msgstr "ناقص: مرتجعات المبيعات"
+
+#: static/js/monthly_reports.js:218 static/js/monthly_reports.js:294
+msgid "Total Sales"
+msgstr "إجمالي المبيعات"
+
+#: static/js/monthly_reports.js:223
+msgid "Purchases"
+msgstr "المشتريات"
+
+#: static/js/monthly_reports.js:225 static/js/monthly_reports.js:295
+msgid "Gross Purchases"
+msgstr "إجمالي المشتريات"
+
+#: static/js/monthly_reports.js:226 static/js/monthly_reports.js:296
+msgid "Less: Purchase Returns"
+msgstr "ناقص: مرتجعات المشتريات"
+
+#: static/js/monthly_reports.js:227 static/js/monthly_reports.js:297
+msgid "Total Purchases"
+msgstr "إجمالي المشتريات"
+
+#: static/js/monthly_reports.js:235 static/js/monthly_reports.js:304
+msgid "Total Expenses"
+msgstr "إجمالي المصروفات"
+
+#: static/js/monthly_reports.js:240 static/js/monthly_reports.js:309
+msgid "Net Profit"
+msgstr "صافي الربح"
+
+#: static/js/monthly_reports.js:240 static/js/monthly_reports.js:309
+msgid "Net Loss"
+msgstr "صافي الخسارة"
+
+#: static/js/monthly_reports.js:240
+msgid "(Sales − Purchases − Expenses)"
+msgstr "المبيعات − المشتريات − المصروفات"
+
+#: static/js/monthly_reports.js:256
+msgid "As of "
+msgstr "حتى تاريخ "
+
+#: static/js/monthly_reports.js:302
+msgid "Expense"
+msgstr "مصروف"
+
+#: static/js/opening_stock_page.js:158 static/js/purchasing_script.js:3071
+msgid "Duplicate"
+msgstr "مكرر"
+
+#: static/js/opening_stock_page.js:159 static/js/purchasing_script.js:3076
+msgid "In Stock!"
+msgstr "متوفر بالمخزون"
+
+#: static/js/opening_stock_page.js:160 static/js/purchasing_script.js:3081
+msgid "Prev. System"
+msgstr "موجود سابقًا بالنظام"
+
+#: static/js/opening_stock_page.js:202 static/js/purchasing_script.js:3148
+msgid "Serial number…"
+msgstr "الرقم التسلسلي"
+
+#: static/js/opening_stock_page.js:205 static/js/purchasing_script.js:3154
+msgid "Comment"
+msgstr "ملاحظة"
+
+#: static/js/opening_stock_page.js:240
+msgid "Please choose an item before pasting bulk serials."
+msgstr "اختر الصنف قبل لصق الأرقام جماعيًا"
+
+#: static/js/opening_stock_page.js:240 static/js/purchasing_script.js:3215
+msgid "Select Item First"
+msgstr "اختر الصنف أولًا"
+
+#: static/js/opening_stock_page.js:244
+msgid "📋 Bulk Paste — "
+msgstr "لصق جماعي "
+
+#: static/js/opening_stock_page.js:246 static/js/purchasing_script.js:3223
+msgid "Paste serial numbers (newline, tab, comma, or semicolon separated)."
+msgstr "الصق الأرقام مفصولة بسطر أو تبويب أو فاصلة أو فاصلة منقوطة"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "Each serial gets a default comment"
+msgstr "يحصل كل رقم على ملاحظة افتراضية"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "\"All Ok\""
+msgstr "All Ok"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid ". Duplicates"
+msgstr "مكرر"
+
+#: static/js/opening_stock_page.js:247 static/js/purchasing_script.js:3224
+msgid "stock conflicts are highlighted automatically."
+msgstr "تُميّز تعارضات المخزون تلقائيًا"
+
+#: static/js/opening_stock_page.js:249
+msgid "SN001 SN002 SN003"
+msgstr "SN001 SN002 SN003 …"
+
+#: static/js/opening_stock_page.js:250 static/js/purchasing_script.js:3233
+msgid "Add Serials"
+msgstr "إضافة الأرقام التسلسلية"
+
+#: static/js/opening_stock_page.js:254 static/js/purchasing_script.js:3241
+msgid "⚠️ Paste at least one serial number."
+msgstr "الصق رقمًا واحدًا على الأقل"
+
+#: static/js/opening_stock_page.js:271 static/js/purchasing_script.js:3293
+#: static/js/sales_script.js:1520
+msgid "Bulk Serial Result"
+msgstr "نتيجة الأرقام التسلسلية الجماعية"
+
+#: static/js/opening_stock_page.js:273 static/js/purchasing_script.js:3296
+#: static/js/sales_script.js:1523
+msgid "📥 Total pasted:"
+msgstr "إجمالي الملصق"
+
+#: static/js/opening_stock_page.js:274 static/js/purchasing_script.js:3297
+msgid "✅ Added:"
+msgstr "تمت الإضافة"
+
+#: static/js/opening_stock_page.js:275 static/js/purchasing_script.js:3298
+#: static/js/sales_script.js:1525
+msgid "⚠️ Duplicates skipped:"
+msgstr "تم تخطي المكررات"
+
+#: static/js/opening_stock_page.js:288 static/js/purchasing_script.js:3341
+msgid "Search item name…"
+msgstr "البحث عن اسم الصنف"
+
+#: static/js/opening_stock_page.js:297
+msgid "Paste bulk serials"
+msgstr "لصق الأرقام التسلسلية جماعيًا"
+
+#: static/js/opening_stock_page.js:297 static/js/purchasing_script.js:3321
+msgid "Bulk"
+msgstr "جماعي"
+
+#: static/js/opening_stock_page.js:335
+msgid "Please choose an item for every row."
+msgstr "اختر صنفًا لكل صف"
+
+#: static/js/opening_stock_page.js:336
+msgid "Enter a valid unit cost for "
+msgstr "أدخل تكلفة وحدة صالحة لـ "
+
+#: static/js/opening_stock_page.js:337
+msgid "Enter at least one serial number for "
+msgstr "أدخل رقمًا واحدًا على الأقل لـ "
+
+#: static/js/opening_stock_page.js:345
+msgid "Duplicate serial in this entry: "
+msgstr "رقم مكرر في هذا القيد: "
+
+#: static/js/opening_stock_page.js:356
+msgid "Check your entries"
+msgstr "تحقق من إدخالاتك"
+
+#: static/js/opening_stock_page.js:357
+msgid "Add at least one item with serials."
+msgstr "أضف صنفًا واحدًا على الأقل مع الأرقام"
+
+#: static/js/opening_stock_page.js:357
+msgid "Nothing to save"
+msgstr "لا يوجد شيء من أجل الحفظ"
+
+#: static/js/opening_stock_page.js:369
+msgid "%(value0)s unit(s) across %(value1)s item(s) — total %(value2)s."
+msgstr "%(value0)s وحدات في %(value1)s أصناف — الإجمالي %(value2)s"
+
+#: static/js/opening_stock_page.js:369
+msgid "Opening stock saved"
+msgstr "تم حفظ المخزون الافتتاحي"
+
+#: static/js/opening_stock_page.js:373 static/js/purchasing_script.js:3431
+#: static/js/sales_script.js:1629
+msgid "Something went wrong."
+msgstr "حدث خطأ ما"
+
+#: static/js/opening_stock_page.js:373
+msgid "Could not save"
+msgstr "تعذّر الحفظ"
+
+#: static/js/opening_stock_page.js:390
+msgid "No opening stock loaded yet."
+msgstr "لم يُدخل مخزون افتتاحي بعد"
+
+#: static/js/opening_stock_page.js:402
+msgid "sold"
+msgstr "مباع"
+
+#: static/js/opening_stock_page.js:405
+msgid "View"
+msgstr "عرض"
+
+#: static/js/opening_stock_page.js:411
+msgid "Could not load."
+msgstr "تعذّر التحميل"
+
+#: static/js/opening_stock_page.js:419
+msgid "Opening Stock #"
+msgstr "المخزون الافتتاحي"
+
+#: static/js/opening_stock_page.js:423
+msgid " · sold"
+msgstr " مباع"
+
+#: static/js/opening_stock_page.js:432
+msgid "As-of"
+msgstr "حتى تاريخ"
+
+#: static/js/opening_stock_page.js:432
+msgid "· Total"
+msgstr "الإجمالي"
+
+#: static/js/opening_stock_page.js:432
+msgid "· by"
+msgstr "بواسطة"
+
+#: static/js/opening_stock_page.js:449
+msgid "Delete this opening stock?"
+msgstr "هل تريد حذف المخزون الافتتاحي؟"
+
+#: static/js/opening_stock_page.js:450
+msgid "This removes the units and reverses the opening entry. Blocked if any unit was already sold."
+msgstr "يحذف الوحدات ويعكس القيد الافتتاحي؛ يُمنع إن بيعت أي وحدة"
+
+#: static/js/opening_stock_page.js:457 static/js/team_activity.js:124
+msgid "Deleted"
+msgstr "تم الحذف"
+
+#: static/js/opening_stock_page.js:461
+msgid "Cannot delete"
+msgstr "تعذّر الحذف"
+
+#: static/js/opening_stock_page.js:478
+msgid "Pending — sweep into Owner's Capital once all opening balances are entered."
+msgstr "معلّق؛ انقله لرأس مال المالك بعد إدخال كل الأرصدة الافتتاحية"
+
+#: static/js/opening_stock_page.js:481
+msgid "Cleared to Owner's Capital."
+msgstr "تمت التسوية إلى رأس مال المالك"
+
+#: static/js/opening_stock_page.js:497
+msgid "Reclassify to Owner's Capital?"
+msgstr "إعادة التصنيف لرأس مال المالك؟"
+
+#: static/js/opening_stock_page.js:498
+msgid "Move the entire Opening Balance Equity into Owner's Capital in one journal entry. Do this only after all opening balances (stock, parties, cash) are entered."
+msgstr "انقل كامل حقوق الرصيد الافتتاحي إلى رأس مال المالك بقيد واحد، بعد إدخال جميع أرصدة المخزون والجهات والنقد"
+
+#: static/js/opening_stock_page.js:499
+msgid "Reclassify"
+msgstr "إعادة التصنيف"
+
+#: static/js/opening_stock_page.js:506
+msgid "Moved %(value0)s into Owner's Capital."
+msgstr "نُقل %(value0)s إلى رأس مال المالك"
+
+#: static/js/opening_stock_page.js:507
+msgid "Already cleared"
+msgstr "تمت التسوية بالفعل"
+
+#: static/js/opening_stock_page.js:507
+msgid "Reclassified"
+msgstr "أُعيد التصنيف"
+
+#: static/js/opening_stock_page.js:511
+msgid "Could not reclassify"
+msgstr "تعذّر إعادة التصنيف"
+
+#: static/js/owner_equity.js:66
+msgid "No entries yet"
+msgstr "لا يوجد القيود لهذا الاختيار"
+
+#: static/js/owner_equity.js:72
+msgid "Withdrawal"
+msgstr "سحب"
+
+#: static/js/owner_equity.js:73
+msgid "Injection"
+msgstr "إضافة رأس مال"
+
+#: static/js/owner_equity.js:95
+msgid "Enter an amount greater than 0."
+msgstr "أدخل مبلغًا أكبر من صفر"
+
+#: static/js/owner_equity.js:95
+msgid "Invalid amount"
+msgstr "المبلغ غير صالح"
+
+#: static/js/owner_equity.js:113
+msgid "Could not save."
+msgstr "تعذّر الحفظ"
+
+#: static/js/owner_equity.js:119
+msgid "Recorded"
+msgstr "تم التسجيل"
+
+#: static/js/owner_equity.js:138
+msgid "Delete this entry?"
+msgstr "هل تريد حذف قيد؟"
+
+#: static/js/owner_equity.js:139
+msgid "Its journal entry will be removed too."
+msgstr "سيُحذف قيد اليومية المرتبط أيضًا"
+
+#: static/js/owner_equity.js:152
+msgid "Could not delete."
+msgstr "تعذّر الحذف"
+
+#: static/js/owner_equity.js:165 static/js/owner_equity.js:204
+msgid "There are no entries yet."
+msgstr "لا قيود بعد"
+
+#: static/js/owner_equity.js:169
+msgid "Owner Equity — Withdrawals & Capital"
+msgstr "حقوق الملكية — السحوبات ورأس المال"
+
+#: static/js/owner_equity.js:175
+msgid "Account"
+msgstr "حساب"
+
+#: static/js/owner_equity.js:175
+msgid "Note"
+msgstr "ملاحظة (اختيارية)"
+
+#: static/js/owner_equity.js:190 static/js/owner_equity.js:212
+msgid "Capital injected"
+msgstr "رأس المال المضاف"
+
+#: static/js/owner_equity.js:192 static/js/owner_equity.js:214
+msgid "Net contributed"
+msgstr "صافي المساهمات"
+
+#: static/js/parties_dash.js:68 user_settings/inline_catalog.js:655
+msgid "Something went wrong while saving."
+msgstr "حدث خطأ أثناء الحفظ"
+
+#: static/js/parties_dash.js:182
+msgid "Please type a party name to search."
+msgstr "اكتب اسم الجهة للبحث"
+
+#: static/js/parties_dash.js:182 user_settings/inline_catalog.js:600
+msgid "Enter a name"
+msgstr "أدخل اسمًا"
+
+#: static/js/parties_dash.js:196
+msgid "' was not found."
+msgstr "غير موجود"
+
+#: static/js/parties_dash.js:201
+msgid "Could not search for the party."
+msgstr "تعذّر البحث عن الجهة"
+
+#: static/js/parties_dash.js:212
+msgid "Please search and select a party first."
+msgstr "ابحث عن جهة وحددها أولًا"
+
+#: static/js/parties_dash.js:212
+msgid "No party selected"
+msgstr "لم يتم تحديد جهة التعامل"
+
+#: static/js/parties_dash.js:236
+msgid "Something went wrong while updating."
+msgstr "حدث خطأ أثناء التحديث"
+
+#: static/js/parties_dash.js:244
+msgid "Loading parties…"
+msgstr "جارٍ تحميل جهات التعامل…"
+
+#: static/js/parties_dash.js:249
+msgid "Could not load parties."
+msgstr "تعذّر التحميل: جهات التعامل"
+
+#: static/js/parties_dash.js:254
+msgid "No parties have been added yet."
+msgstr "لم تُضف أي جهة بعد"
+
+#: static/js/parties_dash.js:273 static/js/smart_description.js:186
+msgid "Edit"
+msgstr "تعديل"
+
+#: static/js/parties_dash.js:290
+msgid "Could not load parties. Please try again."
+msgstr "تعذّر التحميل: جهات التعامل. حاول مجددًا"
+
+#: static/js/party_forms.js:307 static/js/set_opening.js:58
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
+
+#: static/js/party_forms.js:333
+msgid "Party Created"
+msgstr "تم إنشاء جهة التعامل"
+
+#: static/js/party_forms.js:342
+msgid "Could Not Save"
+msgstr "تعذّر الحفظ"
+
+#: static/js/party_forms.js:355
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ ما. حاول مجددًا"
+
+#: static/js/party_forms.js:355 static/js/purchase_return_script.js:823
+#: static/js/purchase_return_script.js:1075 static/js/purchasing_script.js:3436
+#: static/js/purchasing_script.js:3966 static/js/sale_return_script.js:694
+#: static/js/sale_return_script.js:943 static/js/sales_script.js:1534
+#: static/js/sales_script.js:2115
+msgid "Network Error"
+msgstr "خطأ في الشبكة"
+
+#: static/js/party_forms.js:381
+msgid "Updated Successfully"
+msgstr "تم التحديث بنجاح"
+
+#: static/js/payments_page.js:435
+msgid "Update Payment"
+msgstr "تحديث دفعة"
+
+#: static/js/payments_page.js:443
+msgid "Save Payment"
+msgstr "حفظ دفعة"
+
+#: static/js/payments_page.js:527 static/js/receipts_page.js:524
+msgid "Autocomplete AJAX error:"
+msgstr "خطأ الإكمال التلقائي"
+
+#: static/js/payments_page.js:633
+msgid "You are at the first payment."
+msgstr "هذا أول دفعة"
+
+#: static/js/payments_page.js:633
+msgid "You are at the latest payment."
+msgstr "هذا أحدث دفعة"
+
+#: static/js/payments_page.js:667
+msgid "Delete this payment?"
+msgstr "هل تريد حذف دفعة؟"
+
+#: static/js/payments_page.js:668 static/js/receipts_page.js:664
+#: static/js/sales_script.js:1658
+msgid "This action cannot be undone."
+msgstr "لا يمكن التراجع عن هذا الإجراء"
+
+#: static/js/payments_page.js:703
+msgid "No payments match this query."
+msgstr "لا يوجد المدفوعات لهذا الاختيار"
+
+#: static/js/payments_page.js:703
+msgid "No Payments Found"
+msgstr "لم يتم العثور على المدفوعات"
+
+#: static/js/payments_page.js:752
+msgid "📑 Payment History"
+msgstr "سجل المدفوعات"
+
+#: static/js/payments_page.js:798
+msgid "Could not load payments. Please try again."
+msgstr "تعذّر التحميل: المدفوعات. حاول مجددًا"
+
+#: static/js/payments_page.js:827
+msgid "Fetch Payments"
+msgstr "تحميل المدفوعات"
+
+#: static/js/pending_drafts_page.js:65
+msgid "The report could not be built (%(value0)s). Reload the page and try again."
+msgstr "تعذّر إنشاء التقرير (%(value0)s)؛ أعد تحميل الصفحة"
+
+#: static/js/pending_drafts_page.js:80
+msgid "Pick both dates, or use All Open Drafts."
+msgstr "اختر التاريخين أو جميع المسودات المفتوحة"
+
+#: static/js/pending_drafts_page.js:80 static/js/pending_drafts_page.js:84
+msgid "Date range"
+msgstr "النطاق الزمني"
+
+#: static/js/pending_drafts_page.js:93
+msgid "Could not run"
+msgstr "تعذّر التشغيل"
+
+#: static/js/pending_drafts_page.js:124
+msgid "No draft has serials reserved for this range."
+msgstr "لا أرقام محجوزة في مسودات هذا الاختيار"
+
+#: static/js/pending_drafts_page.js:213
+msgid "%(value0)s to "
+msgstr "من %(value0)s "
+
+#: static/js/purchase_return_script.js:692 static/js/sale_return_script.js:563
+msgid "Enter Serial Number"
+msgstr "أدخل الرقم التسلسلي"
+
+#: static/js/purchase_return_script.js:700 static/js/sale_return_script.js:571
+#: static/js/stock_reports.js:72 static/js/stock_reports.js:115
+msgid "Item Name"
+msgstr "اسم الصنف"
+
+#: static/js/purchase_return_script.js:707
+#: static/js/purchase_return_script.js:1158 static/js/sale_return_script.js:578
+#: static/js/sale_return_script.js:1026
+msgid "Price"
+msgstr "السعر"
+
+#: static/js/purchase_return_script.js:736
+msgid "Serial not found in stock."
+msgstr "الرقم غير موجود بالمخزون"
+
+#: static/js/purchase_return_script.js:737 static/js/sale_return_script.js:608
+#: static/js/sales_script.js:1200
+msgid "Reserved on a Draft"
+msgstr "محجوز في مسودة"
+
+#: static/js/purchase_return_script.js:737 static/js/sale_return_script.js:608
+msgid "Not Found"
+msgstr "غير موجود"
+
+#: static/js/purchase_return_script.js:743 static/js/sale_return_script.js:614
+msgid "Failed to fetch serial details."
+msgstr "تعذّر التحميل: تفاصيل التسلسل"
+
+#: static/js/purchase_return_script.js:780
+msgid "Enter a party name first."
+msgstr "اختر اسم جهة التعامل أولًا"
+
+#: static/js/purchase_return_script.js:780
+msgid "Missing Party"
+msgstr "جهة التعامل مفقود"
+
+#: static/js/purchase_return_script.js:790 static/js/sale_return_script.js:661
+msgid "No Serials"
+msgstr "لا يوجد الأرقام التسلسلية"
+
+#: static/js/purchase_return_script.js:816
+msgid "Return saved successfully!"
+msgstr "تم حفظ مرتجع"
+
+#: static/js/purchase_return_script.js:820
+msgid "Failed to save return."
+msgstr "تعذّر الحفظ: مرتجع"
+
+#: static/js/purchase_return_script.js:906
+msgid "No more purchase returns in this direction."
+msgstr "لا مزيد من مرتجعات المشتريات بهذا الاتجاه"
+
+#: static/js/purchase_return_script.js:935
+msgid "This purchase return will be permanently deleted!"
+msgstr "سيُحذف مرتجع المشتريات نهائيًا"
+
+#: static/js/purchase_return_script.js:936 static/js/sale_return_script.js:804
+msgid "Yes, delete it!"
+msgstr "نعم، احذف"
+
+#: static/js/purchase_return_script.js:1025 static/js/sale_return_script.js:893
+msgid "Failed to fetch summary."
+msgstr "تعذّر التحميل: الملخص"
+
+#: static/js/purchase_return_script.js:1056 static/js/purchasing_script.js:3923
+msgid "🔍 Search by vendor…"
+msgstr "البحث عن المورد"
+
+#: static/js/purchase_return_script.js:1059 static/js/sale_return_script.js:927
+msgid "Return ID"
+msgstr "معرّف المرتجع"
+
+#: static/js/purchase_return_script.js:1065
+msgid "↩️ Purchase Return History"
+msgstr "سجل مرتجع مشتريات"
+
+#: static/js/purchase_return_script.js:1096
+msgid "Fetch Purchase Returns"
+msgstr "تحميل مرتجعات المشتريات"
+
+#: static/js/purchase_return_script.js:1100 static/js/sale_return_script.js:968
+#: static/js/sales_script.js:2146
+msgid "⚠️ Both dates are required"
+msgstr "اختر تاريخي البداية والنهاية"
+
+#: static/js/purchase_return_script.js:1116 static/js/sale_return_script.js:984
+msgid "PDF library not loaded."
+msgstr "مكتبة PDF غير متاحة"
+
+#: static/js/purchase_return_script.js:1116 static/js/sale_return_script.js:984
+msgid "PDF Error"
+msgstr "خطأ في PDF"
+
+#: static/js/purchase_return_script.js:1133
+msgid "Purchase Return Invoice"
+msgstr "فاتورة مرتجع مشتريات"
+
+#: static/js/purchase_return_script.js:1135
+#: static/js/sale_return_script.js:1003
+msgid "Return #%(value0)s"
+msgstr "مرتجع: %(value0)s"
+
+#: static/js/purchase_return_script.js:1142 static/js/purchasing_script.js:3777
+msgid "Vendor:"
+msgstr "المورد"
+
+#: static/js/purchase_return_script.js:1145
+#: static/js/sale_return_script.js:1013
+msgid "Total Serials:"
+msgstr "إجمالي الأرقام التسلسلية"
+
+#: static/js/purchase_return_script.js:1148
+#: static/js/sale_return_script.js:1016
+msgid "Return Amount:"
+msgstr "مبلغ المرتجع"
+
+#: static/js/purchase_return_script.js:1148
+#: static/js/purchase_return_script.js:1187 static/js/purchasing_script.js:3826
+#: static/js/purchasing_script.js:3827 static/js/sale_return_script.js:1016
+#: static/js/sale_return_script.js:1055 static/js/sales_script.js:1979
+#: static/js/sales_script.js:1980
+msgid "PKR %(value0)s"
+msgstr "PKR %(value0)s"
+
+#: static/js/purchase_return_script.js:1156
+#: static/js/sale_return_script.js:1024 static/js/sales_reports.js:85
+#: static/js/sales_script.js:1834
+msgid "Serial"
+msgstr "تسلسل"
+
+#: static/js/purchase_return_script.js:1186
+msgid "Generated Generated by Financee Accounting Management"
+msgstr "أُنشئ بواسطة نظام Financee المحاسبي"
+
+#: static/js/purchasing_script.js:3215
+msgid "Please choose an item name before pasting bulk serials."
+msgstr "اختر الصنف قبل لصق الأرقام جماعيًا"
+
+#: static/js/purchasing_script.js:3220
+msgid "📋 Bulk Paste — %(value0)s"
+msgstr "لصق جماعي — %(value0)s"
+
+#: static/js/purchasing_script.js:3230 static/js/sales_script.js:1386
+msgid "SN001 SN002 SN003 …"
+msgstr "SN001 SN002 SN003 …"
+
+#: static/js/purchasing_script.js:3287
+msgid "%(value0)s duplicate(s) within pasted text"
+msgstr "%(value0)s مكرر داخل النص الملصق"
+
+#: static/js/purchasing_script.js:3288
+msgid "%(value0)s already in another row"
+msgstr "%(value0)s موجود بالفعل في صف آخر"
+
+#: static/js/purchasing_script.js:3303
+msgid "⚠️ Stock conflicts are shown inline in red/purple on the serial fields."
+msgstr "تظهر تعارضات المخزون بالأحمر أو الأرجواني في حقول التسلسل"
+
+#: static/js/purchasing_script.js:3316
+msgid "Serials + Comments"
+msgstr "الأرقام التسلسلية والملاحظات"
+
+#: static/js/purchasing_script.js:3320
+msgid "Paste bulk serials for this item"
+msgstr "الصق أرقام هذا الصنف جماعيًا"
+
+#: static/js/purchasing_script.js:3377
+msgid "Please enter a vendor / party name."
+msgstr "أدخل اسم المورد أو الجهة"
+
+#: static/js/purchasing_script.js:3377
+msgid "Missing Vendor"
+msgstr "المورد مفقود"
+
+#: static/js/purchasing_script.js:3401 static/js/sales_script.js:1572
+msgid "No Valid Items"
+msgstr "لا يوجد الأصناف"
+
+#: static/js/purchasing_script.js:3426
+msgid "Purchase saved!"
+msgstr "تم حفظ شراء"
+
+#: static/js/purchasing_script.js:3436
+msgid "Could not reach server."
+msgstr "تعذّر الاتصال بالخادم"
+
+#: static/js/purchasing_script.js:3460
+msgid "Delete this Purchase?"
+msgstr "هل تريد حذف شراء؟"
+
+#: static/js/purchasing_script.js:3460
+msgid "This cannot be undone."
+msgstr "لا يمكن التراجع عن هذا الإجراء"
+
+#: static/js/purchasing_script.js:3628
+msgid "Not found."
+msgstr "غير موجود"
+
+#: static/js/purchasing_script.js:3628 static/js/sales_script.js:1756
+msgid "Navigation"
+msgstr "التنقل"
+
+#: static/js/purchasing_script.js:3638
+msgid "Failed to load purchase data."
+msgstr "بيانات تعذّر التحميل: شراء"
+
+#: static/js/purchasing_script.js:3664
+msgid "Update Purchase"
+msgstr "تحديث شراء"
+
+#: static/js/purchasing_script.js:3665
+msgid "Save Purchase"
+msgstr "حفظ شراء"
+
+#: static/js/purchasing_script.js:3733
+msgid "Fill in the vendor name before downloading."
+msgstr "أدخل اسم المورد قبل التنزيل"
+
+#: static/js/purchasing_script.js:3733
+msgid "No Vendor"
+msgstr "لا يوجد المورد"
+
+#: static/js/purchasing_script.js:3754
+msgid "Add items with serials and price first."
+msgstr "أضف صنفًا واحدًا على الأقل مع الأرقام والسعر"
+
+#: static/js/purchasing_script.js:3754 static/js/sales_script.js:1902
+msgid "Nothing to Export"
+msgstr "لا يوجد شيء من أجل التصدير"
+
+#: static/js/purchasing_script.js:3770
+msgid "PURCHASE INVOICE"
+msgstr "فاتورة شراء"
+
+#: static/js/purchasing_script.js:3773
+msgid "Finance Management System"
+msgstr "نظام الإدارة المالية"
+
+#: static/js/purchasing_script.js:3775 static/js/sales_reports.js:107
+#: static/js/sales_script.js:1929
+msgid "Invoice #"
+msgstr "فاتورة"
+
+#: static/js/purchasing_script.js:3775 static/js/sales_script.js:1929
+msgid "DRAFT"
+msgstr "مسودة"
+
+#: static/js/purchasing_script.js:3787 static/js/sales_script.js:1941
+msgid "Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: PKR %(value2)s"
+msgstr "إجمالي الكمية: %(value0)s — الأصناف: %(value1)s — المبلغ: PKR %(value2)s"
+
+#: static/js/purchasing_script.js:3798 static/js/sales_script.js:1952
+msgid "ITEM"
+msgstr "صنف"
+
+#: static/js/purchasing_script.js:3799 static/js/sales_script.js:1953
+msgid "QTY"
+msgstr "الكمية"
+
+#: static/js/purchasing_script.js:3800 static/js/sales_script.js:1954
+msgid "UNIT PRICE"
+msgstr "سعر الوحدة"
+
+#: static/js/purchasing_script.js:3801 static/js/sales_script.js:1955
+msgid "SUBTOTAL"
+msgstr "المجموع الفرعي"
+
+#: static/js/purchasing_script.js:3859 static/js/sales_script.js:2009
+msgid "TOTAL AMOUNT:  PKR %(value0)s"
+msgstr "إجمالي المبلغ: PKR %(value0)s"
+
+#: static/js/purchasing_script.js:3865
+msgid "Generated by Finance Management System"
+msgstr "أُنشئ بواسطة نظام الإدارة المالية"
+
+#: static/js/purchasing_script.js:3866 static/js/sales_script.js:2016
+msgid "Printed on %(value0)s"
+msgstr "طُبع في %(value0)s"
+
+#: static/js/purchasing_script.js:3887 static/js/sales_script.js:2035
+msgid "Failed to fetch."
+msgstr "تعذّر التحميل"
+
+#: static/js/purchasing_script.js:3928 static/js/sales_script.js:2074
+msgid "Invoice"
+msgstr "فاتورة"
+
+#: static/js/purchasing_script.js:3950
+msgid "📜 Purchase History"
+msgstr "سجل المشتريات"
+
+#: static/js/purchasing_script.js:3966
+msgid "Cannot fetch."
+msgstr "تعذّر التحميل"
+
+#: static/js/purchasing_script.js:3992
+msgid "Fetch Purchases"
+msgstr "تحميل المشتريات"
+
+#: static/js/purchasing_script.js:3996
+msgid "⚠️ Both dates required"
+msgstr "اختر تاريخي البداية والنهاية"
+
+#: static/js/receipts_page.js:432
+msgid "Update Receipt"
+msgstr "تحديث قبض"
+
+#: static/js/receipts_page.js:440
+msgid "Save Receipt"
+msgstr "حفظ قبض"
+
+#: static/js/receipts_page.js:629
+msgid "You are at the first receipt."
+msgstr "هذا أول قبض"
+
+#: static/js/receipts_page.js:629
+msgid "You are at the latest receipt."
+msgstr "هذا أحدث قبض"
+
+#: static/js/receipts_page.js:663
+msgid "Delete this receipt?"
+msgstr "هل تريد حذف قبض؟"
+
+#: static/js/receipts_page.js:699
+msgid "No receipts match this query."
+msgstr "لا يوجد المقبوضات لهذا الاختيار"
+
+#: static/js/receipts_page.js:699
+msgid "No Receipts Found"
+msgstr "لم يتم العثور على المقبوضات"
+
+#: static/js/receipts_page.js:748
+msgid "📑 Receipt History"
+msgstr "سجل المقبوضات"
+
+#: static/js/receipts_page.js:794
+msgid "Could not load receipts. Please try again."
+msgstr "تعذّر التحميل: المقبوضات. حاول مجددًا"
+
+#: static/js/receipts_page.js:823
+msgid "Fetch Receipts"
+msgstr "تحميل المقبوضات"
+
+#: static/js/report_email.js:129
+msgid "Not configured"
+msgstr "غير مُعدّ"
+
+#: static/js/report_email.js:130
+msgid "No sending mailbox yet. Add one below and the daily report can start going out."
+msgstr "أضف صندوق إرسال أدناه لبدء التقرير اليومي"
+
+#: static/js/report_email.js:134
+msgid "Authorization required"
+msgstr "التفويض مطلوب"
+
+#: static/js/report_email.js:134
+msgid "An authorized company member must save this mailbox again."
+msgstr "يجب أن يحفظ عضو شركة مخوّل هذا الصندوق مجددًا"
+
+#: static/js/report_email.js:137
+msgid "Check the inbox"
+msgstr "تحقق من صندوق الوارد"
+
+#: static/js/report_email.js:137
+msgid "The last delivery outcome is unknown. Reconcile the inbox before re-arming to avoid a duplicate."
+msgstr "نتيجة الإرسال الأخير مجهولة؛ راجع الوارد قبل إعادة التجهيز لتجنب التكرار"
+
+#: static/js/report_email.js:140
+msgid "Delivery in progress"
+msgstr "جارٍ الإرسال"
+
+#: static/js/report_email.js:140
+msgid "The worker has reserved this day's delivery. Refresh shortly."
+msgstr "حجز العامل إرسال اليوم؛ حدّث بعد قليل"
+
+#: static/js/report_email.js:143
+msgid "No app password"
+msgstr "لا يوجد كلمة مرور التطبيق"
+
+#: static/js/report_email.js:144
+msgid "%(value0)s has no app password stored, so nothing can be sent."
+msgstr "لا كلمة مرور تطبيق مخزنة لـ %(value0)s؛ الإرسال متعذر"
+
+#: static/js/report_email.js:148
+msgid "No recipients"
+msgstr "لا يوجد المستلمون"
+
+#: static/js/report_email.js:149
+msgid "The mailbox is ready, but there is nobody to send to yet."
+msgstr "الصندوق جاهز لكن لا مستلم بعد"
+
+#: static/js/report_email.js:153
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#: static/js/report_email.js:154
+msgid "Daily delivery is switched off. %(value0)s recipient is waiting."
+msgstr "الإرسال اليومي متوقف؛ %(value0)s مستلمون بالانتظار"
+
+#: static/js/report_email.js:154
+msgid "Daily delivery is switched off. %(value0)s recipients are waiting."
+msgstr "الإرسال اليومي متوقف؛ %(value0)s مستلمون بالانتظار"
+
+#: static/js/report_email.js:158
+msgid "%(value0)s recipient"
+msgstr "المستلمون: %(value0)s"
+
+#: static/js/report_email.js:158
+msgid "%(value0)s recipients"
+msgstr "المستلمون: %(value0)s"
+
+#: static/js/report_email.js:166 static/js/report_email.js:584
+msgid "Delivered"
+msgstr "تم الإرسال"
+
+#: static/js/report_email.js:167
+msgid "%(value0)s went out to %(value1)s"
+msgstr "أُرسل %(value0)s إلى %(value1)s"
+
+#: static/js/report_email.js:168
+msgid " at %(value0)s"
+msgstr " عند %(value0)s"
+
+#: static/js/report_email.js:168
+msgid "%(value0)s. Nothing more is due today — the next "
+msgstr "%(value0)s. لا يوجد إرسال آخر مستحق اليوم — التالي "
+
+#: static/js/report_email.js:169
+msgid "report is tomorrow's at %(value0)s."
+msgstr "التقرير التالي غدًا عند %(value0)s"
+
+#: static/js/report_email.js:174
+msgid "Waiting to retry"
+msgstr "انتظار إعادة المحاولة"
+
+#: static/js/report_email.js:174
+msgid "Delivery will retry after the 30-minute gap, at or after the configured time. Check the log for the last result."
+msgstr "تُعاد المحاولة بعد 30 دقيقة عند الموعد المحدد أو بعده؛ راجع آخر نتيجة بالسجل"
+
+#: static/js/report_email.js:178
+msgid "Retries spent"
+msgstr "استُنفدت المحاولات"
+
+#: static/js/report_email.js:179
+msgid "%(value0)s could not be delivered after "
+msgstr "تعذّر إرسال %(value0)s بعد "
+
+#: static/js/report_email.js:180
+msgid "%(value0)s attempt. "
+msgstr "المحاولات: %(value0)s "
+
+#: static/js/report_email.js:180
+msgid "%(value0)s attempts. "
+msgstr "المحاولات: %(value0)s "
+
+#: static/js/report_email.js:181
+msgid "Check the delivery log, then use Send now — the schedule resumes tomorrow."
+msgstr "راجع سجل الإرسال ثم استخدم إرسال الآن؛ يستأنف الجدول غدًا"
+
+#: static/js/report_email.js:187
+msgid "Delivery due"
+msgstr "حان موعد الإرسال"
+
+#: static/js/report_email.js:187
+msgid "%(value0)s is due for %(value1)s. The worker sends it on its next check."
+msgstr "حان إرسال %(value0)s إلى %(value1)s؛ يرسله العامل بالفحص التالي"
+
+#: static/js/report_email.js:190
+msgid "Armed"
+msgstr "جاهز للإرسال"
+
+#: static/js/report_email.js:193
+msgid "Yesterday's Sale-wise Profit report"
+msgstr "تقرير الربح حسب البيع لأمس"
+
+#: static/js/report_email.js:191
+msgid "%(value0)s and goes to %(value1)s at %(value2)s."
+msgstr "%(value0)s ويُرسل إلى %(value1)s عند %(value2)s"
+
+#: static/js/report_email.js:200
+msgid "When"
+msgstr "متى"
+
+#: static/js/report_email.js:201
+msgid "Business Day"
+msgstr "يوم العمل"
+
+#: static/js/report_email.js:202
+msgid "Result"
+msgstr "النتيجة"
+
+#: static/js/report_email.js:203
+msgid "Trigger"
+msgstr "المشغّل"
+
+#: static/js/report_email.js:204
+msgid "Recipients"
+msgstr "المستلمون"
+
+#: static/js/report_email.js:207
+msgid "Detail"
+msgstr "التفاصيل"
+
+#: static/js/report_email.js:305
+msgid "Request failed (%(value0)s)."
+msgstr "فشل الطلب: %(value0)s"
+
+#: static/js/report_email.js:398
+msgid "•••••••••••••••• — stored. Type to replace it."
+msgstr "محفوظة؛ اكتب لاستبدالها"
+
+#: static/js/report_email.js:399
+msgid "An app password is stored. Leave this empty to keep it, "
+msgstr "كلمة مرور التطبيق محفوظة؛ اتركه فارغًا للاحتفاظ بها "
+
+#: static/js/report_email.js:400
+msgid "or type a new one to replace it."
+msgstr "أو اكتب بديلًا جديدًا"
+
+#: static/js/report_email.js:403
+msgid "Enter the 16-character app password"
+msgstr "أدخل كلمة مرور التطبيق المكونة من 16 حرفًا"
+
+#: static/js/report_email.js:404
+msgid "For Gmail this is an"
+msgstr "في Gmail تكون هذه"
+
+#: static/js/report_email.js:404
+msgid "app password"
+msgstr "كلمة مرور التطبيق"
+
+#: static/js/report_email.js:405
+msgid "not the account password."
+msgstr "وليس كلمة مرور الحساب"
+
+#: static/js/report_email.js:412 static/js/report_email.js:730
+msgid "implicit TLS"
+msgstr "TLS ضمني"
+
+#: static/js/report_email.js:412 static/js/report_email.js:730
+msgid "TLS"
+msgstr "TLS"
+
+#: static/js/report_email.js:453 static/js/report_email.js:510
+msgid "That does not look like an email address."
+msgstr "لا يبدو عنوان بريد صالحًا"
+
+#: static/js/report_email.js:488
+msgid "receiving the daily report"
+msgstr "استلام التقرير اليومي"
+
+#: static/js/report_email.js:495
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+#: static/js/report_email.js:495
+msgid "Resume"
+msgstr "استئناف"
+
+#: static/js/report_email.js:544
+msgid "Recipient paused."
+msgstr "تم إيقاف المستلم"
+
+#: static/js/report_email.js:544
+msgid "Recipient resumed."
+msgstr "تم استئناف المستلم"
+
+#: static/js/report_email.js:554
+msgid "Remove recipient?"
+msgstr "إزالة المستلم"
+
+#: static/js/report_email.js:555
+msgid "will stop receiving the daily report."
+msgstr "سيتوقف عن استلام التقرير اليومي"
+
+#: static/js/report_email.js:557
+msgid "Remove"
+msgstr "إزالة"
+
+#: static/js/report_email.js:557
+msgid "Keep"
+msgstr "إبقاء"
+
+#: static/js/report_email.js:585
+msgid "Failed"
+msgstr "فشل"
+
+#: static/js/report_email.js:586
+msgid "Unknown"
+msgstr "غير معروف"
+
+#: static/js/report_email.js:587
+msgid "Last delivery"
+msgstr "آخر إرسال"
+
+#: static/js/report_email.js:597
+msgid "Nothing has been sent yet. Use"
+msgstr "لم يُرسل شيء بعد. استخدم"
+
+#: static/js/report_email.js:597
+msgid "Send test email"
+msgstr "إرسال بريد تجريبي"
+
+#: static/js/report_email.js:597
+msgid "to prove the mailbox works."
+msgstr "للتأكد من عمل صندوق البريد"
+
+#: static/js/report_email.js:612
+msgid "none"
+msgstr "لا شيء"
+
+#: static/js/report_email.js:627
+msgid "%(value0)s–%(value1)s of %(value2)s"
+msgstr "%(value0)s–%(value1)s من %(value2)s"
+
+#: static/js/report_email.js:658
+msgid "Re-arm after checking the inbox?"
+msgstr "إعادة التجهيز بعد التحقق من الوارد؟"
+
+#: static/js/report_email.js:659
+msgid "The schedule will deliver"
+msgstr "سيُرسل الجدول"
+
+#: static/js/report_email.js:659
+msgid "once more."
+msgstr "مرة أخرى"
+
+#: static/js/report_email.js:660
+msgid "Check the inbox first, especially after an unknown result. Earlier attempts remain in the log. Delivery still waits for the configured time."
+msgstr "راجع الوارد أولًا خصوصًا بعد نتيجة مجهولة. تبقى المحاولات بالسجل وينتظر الإرسال موعده"
+
+#: static/js/report_email.js:662
+msgid "Re-arm"
+msgstr "إعادة التجهيز"
+
+#: static/js/report_email.js:662
+msgid "Leave it"
+msgstr "إبقاء"
+
+#: static/js/report_email.js:772
+msgid "Daily delivery switched on."
+msgstr "تم تفعيل الإرسال اليومي"
+
+#: static/js/report_email.js:772
+msgid "Daily delivery paused."
+msgstr "الإرسال اليومي متوقف"
+
+#: static/js/report_pdf.js:269
+msgid "Generated by Financee ERP   ·   Developed by Maaz Rehan"
+msgstr "أُنشئ بواسطة Financee ERP — تطوير معاذ ريحان"
+
+#: static/js/sale_return_script.js:607
+msgid "Serial not found."
+msgstr "لم يتم العثور على تسلسل"
+
+#: static/js/sale_return_script.js:608
+msgid "Sold from a Draft"
+msgstr "بيع من مسودة"
+
+#: static/js/sale_return_script.js:651
+msgid "Enter a customer name first."
+msgstr "أدخل اسم العميل أولًا"
+
+#: static/js/sale_return_script.js:651 static/js/sales_script.js:1552
+msgid "Missing Customer"
+msgstr "العميل مفقود"
+
+#: static/js/sale_return_script.js:777
+msgid "No more sale returns in this direction."
+msgstr "لا مزيد من مرتجعات المبيعات بهذا الاتجاه"
+
+#: static/js/sale_return_script.js:803
+msgid "This sale return will be permanently deleted!"
+msgstr "سيُحذف مرتجع المبيعات نهائيًا"
+
+#: static/js/sale_return_script.js:933
+msgid "↩️ Sale Return History"
+msgstr "سجل مرتجع مبيعات"
+
+#: static/js/sale_return_script.js:964
+msgid "Fetch Sale Returns"
+msgstr "تحميل مرتجعات المبيعات"
+
+#: static/js/sale_return_script.js:1001
+msgid "Sale Return Invoice"
+msgstr "فاتورة مرتجع مبيعات"
+
+#: static/js/sale_return_script.js:1010 static/js/sales_script.js:1931
+msgid "Customer:"
+msgstr "العميل"
+
+#: static/js/sale_return_script.js:1054
+msgid "Generated by Financee Accounting Management"
+msgstr "أُنشئ بواسطة نظام Financee المحاسبي"
+
+#: static/js/sales_reports.js:31
+msgid "Sales Summary"
+msgstr "ملخص المبيعات"
+
+#: static/js/sales_reports.js:32
+msgid "Net totals for the selected period (returned serials excluded)"
+msgstr "صافي إجماليات الفترة المحددة (دون الأرقام المرتجعة)"
+
+#: static/js/sales_reports.js:35
+msgid "Product Profitability"
+msgstr "ربحية المنتجات"
+
+#: static/js/sales_reports.js:36
+msgid "Revenue, cost, profit & margin by product"
+msgstr "الإيرادات والتكلفة والربح والهامش حسب المنتج"
+
+#: static/js/sales_reports.js:38 static/js/sales_reports.js:62
+#: static/js/sales_reports.js:84
+msgid "Product"
+msgstr "المنتج"
+
+#: static/js/sales_reports.js:44
+msgid "Profit — top 10 products"
+msgstr "الربح — أفضل 10 منتجات"
+
+#: static/js/sales_reports.js:47
+msgid "Customer Profitability"
+msgstr "ربحية العملاء"
+
+#: static/js/sales_reports.js:48
+msgid "Revenue, cost, profit & margin by customer"
+msgstr "الإيرادات والتكلفة والربح والهامش حسب العميل"
+
+#: static/js/sales_reports.js:50 static/js/sales_reports.js:73
+#: static/js/sales_reports.js:97 static/js/sales_reports.js:201
+msgid "Invoices"
+msgstr "الفواتير"
+
+#: static/js/sales_reports.js:56
+msgid "Profit — top 10 customers"
+msgstr "الربح — أفضل 10 عملاء"
+
+#: static/js/sales_reports.js:59
+msgid "Sales by Product"
+msgstr "المبيعات حسب المنتج"
+
+#: static/js/sales_reports.js:60
+msgid "Units sold & revenue share by product"
+msgstr "الوحدات المباعة وحصة الإيراد حسب المنتج"
+
+#: static/js/sales_reports.js:64 static/js/sales_reports.js:75
+msgid "% of sales"
+msgstr "% من المبيعات"
+
+#: static/js/sales_reports.js:67
+msgid "Revenue — top 10 products"
+msgstr "الإيرادات — أفضل 10 منتجات"
+
+#: static/js/sales_reports.js:70
+msgid "Sales by Customer"
+msgstr "المبيعات حسب العميل"
+
+#: static/js/sales_reports.js:71
+msgid "Invoices, units & revenue share by customer"
+msgstr "الفواتير والوحدات وحصة الإيرادات حسب العميل"
+
+#: static/js/sales_reports.js:78
+msgid "Revenue — top 10 customers"
+msgstr "الإيرادات — أفضل 10 عملاء"
+
+#: static/js/sales_reports.js:81
+msgid "Sale-wise Profit"
+msgstr "الربح حسب عملية البيع"
+
+#: static/js/sales_reports.js:82
+msgid "Per-serial profit (returned serials excluded)"
+msgstr "الربح لكل رقم (دون المرتجعات)"
+
+#: static/js/sales_reports.js:87
+msgid "P %"
+msgstr "P"
+
+#: static/js/sales_reports.js:94
+msgid "Sales Trend Dashboard"
+msgstr "اتجاه المبيعات"
+
+#: static/js/sales_reports.js:95
+msgid "Revenue & profit over time"
+msgstr "الإيرادات والربح عبر الزمن"
+
+#: static/js/sales_reports.js:97
+msgid "Period"
+msgstr "الفترة"
+
+#: static/js/sales_reports.js:104
+msgid "Invoice Register"
+msgstr "سجل الفواتير"
+
+#: static/js/sales_reports.js:105
+msgid "Sales invoices issued in the period (gross, as invoiced)"
+msgstr "فواتير الفترة (الإجمالي كما فُوتر)"
+
+#: static/js/sales_reports.js:108
+msgid "Items"
+msgstr "الأصناف"
+
+#: static/js/sales_reports.js:151
+msgid "Loading"
+msgstr "جارٍ التحميل…"
+
+#: static/js/sales_reports.js:165
+msgid "Please choose a from and to date."
+msgstr "اختر تاريخي البداية والنهاية"
+
+#: static/js/sales_reports.js:165
+msgid "Pick dates"
+msgstr "اختر التاريخين"
+
+#: static/js/sales_reports.js:166
+msgid "‘From’ is after ‘To’."
+msgstr "لا يمكن أن يأتي تاريخ البداية بعد النهاية"
+
+#: static/js/sales_reports.js:166
+msgid "Check dates"
+msgstr "تحقق من التواريخ"
+
+#: static/js/sales_reports.js:172
+msgid "Crunching numbers…"
+msgstr "جارٍ إجراء الحسابات…"
+
+#: static/js/sales_reports.js:177
+msgid "Could not load the report."
+msgstr "تعذّر التحميل: تقرير"
+
+#: static/js/sales_reports.js:197 static/js/sales_reports.js:227
+msgid "Net Sales"
+msgstr "صافي المبيعات"
+
+#: static/js/sales_reports.js:198 static/js/sales_reports.js:219
+#: static/js/sales_reports.js:227
+msgid "Cost of Sales"
+msgstr "تكلفة البضاعة المباعة"
+
+#: static/js/sales_reports.js:199 static/js/sales_reports.js:219
+#: static/js/sales_reports.js:227
+msgid "Gross Profit"
+msgstr "الربح الإجمالي"
+
+#: static/js/sales_reports.js:202 static/js/sales_reports.js:228
+msgid "Units Sold"
+msgstr "الوحدات المباعة"
+
+#: static/js/sales_reports.js:203 static/js/sales_reports.js:229
+msgid "Avg Invoice"
+msgstr "متوسط الفاتورة"
+
+#: static/js/sales_reports.js:204
+msgid "Returns (in period)"
+msgstr "مرتجعات الفترة"
+
+#: static/js/sales_reports.js:223
+msgid "Revenue composition"
+msgstr "توزيع الإيرادات"
+
+#: static/js/sales_reports.js:229
+msgid "Returns count"
+msgstr "عدد المرتجعات"
+
+#: static/js/sales_reports.js:229
+msgid "Returns value"
+msgstr "قيمة المرتجعات"
+
+#: static/js/sales_reports.js:270
+msgid "No data for this period"
+msgstr "لا يوجد البيانات لهذا الاختيار"
+
+#: static/js/sales_reports.js:351
+msgid "Revenue & profit trend"
+msgstr "اتجاه الإيرادات والربح"
+
+#: static/js/sales_reports.js:363 static/js/sales_reports.js:424
+msgid "Generate a report first."
+msgstr "أنشئ تقريرًا أولًا"
+
+#: static/js/sales_reports.js:406
+msgid "%(value0)s  to  %(value1)s"
+msgstr "من %(value0)s إلى %(value1)s"
+
+#: static/js/sales_reports.js:411
+msgid "Generated by Financee Accounts System"
+msgstr "أُنشئ بواسطة نظام Financee المحاسبي"
+
+#: static/js/sales_reports.js:413
+msgid "Developed by Maaz"
+msgstr "طوّره معاذ"
+
+#: static/js/sales_reports.js:415
+msgid "%(value0)s   ·   Page %(value1)s"
+msgstr "%(value0)s — الصفحة %(value1)s"
+
+#: static/js/sales_script.js:1089
+msgid "Empty serial."
+msgstr "رقم تسلسلي فارغ"
+
+#: static/js/sales_script.js:1094
+msgid "Network error."
+msgstr "خطأ في الشبكة"
+
+#: static/js/sales_script.js:1186
+msgid "Serial '%(value0)s' is already added to this invoice."
+msgstr "تسلسل %(value0)s: مضاف بالفعل لهذه الفاتورة"
+
+#: static/js/sales_script.js:1186
+msgid "Duplicate Serial"
+msgstr "رقم تسلسلي مكرر"
+
+#: static/js/sales_script.js:1199
+msgid "Serial '%(value0)s' could not be found in stock."
+msgstr "تسلسل %(value0)s: غير موجود بالمخزون"
+
+#: static/js/sales_script.js:1200
+msgid "Serial Not Found"
+msgstr "لم يتم العثور على تسلسل"
+
+#: static/js/sales_script.js:1220
+msgid "Serial %(value0)s belongs to %(value1)s, not this row. It has been moved to the correct row."
+msgstr "الرقم %(value0)s يتبع %(value1)s؛ نُقل للصف الصحيح"
+
+#: static/js/sales_script.js:1220
+msgid "Serial Belongs to Another Item"
+msgstr "الرقم يتبع صنفًا آخر"
+
+#: static/js/sales_script.js:1379
+msgid "Paste serial numbers separated by"
+msgstr "الصق أرقامًا مفصولة بـ"
+
+#: static/js/sales_script.js:1379
+msgid "newline, tab, comma, or semicolon"
+msgstr "سطر جديد أو تبويب أو فاصلة أو فاصلة منقوطة"
+
+#: static/js/sales_script.js:1380
+msgid "Works directly with Excel column copy (Ctrl+C → Ctrl+V)."
+msgstr "يعمل مع نسخ عمود Excel مباشرة (Ctrl+C → Ctrl+V)"
+
+#: static/js/sales_script.js:1388
+msgid "Items will be grouped by their item type automatically."
+msgstr "تُجمع الأصناف تلقائيًا حسب نوعها"
+
+#: static/js/sales_script.js:1392
+msgid "Process Serials"
+msgstr "جارٍ معالجة الأرقام التسلسلية…"
+
+#: static/js/sales_script.js:1401
+msgid "⚠️ Please paste at least one serial number."
+msgstr "الصق رقمًا واحدًا على الأقل"
+
+#: static/js/sales_script.js:1423
+msgid "Processing serials…"
+msgstr "جارٍ معالجة الأرقام التسلسلية…"
+
+#: static/js/sales_script.js:1435
+msgid "Unable to process pasted serials."
+msgstr "تعذّرت معالجة الأرقام الملصقة"
+
+#: static/js/sales_script.js:1435
+msgid "Bulk Lookup Failed"
+msgstr "فشل البحث الجماعي"
+
+#: static/js/sales_script.js:1498
+msgid "❌ Show"
+msgstr "عرض"
+
+#: static/js/sales_script.js:1498
+msgid "invalid serial"
+msgstr "تسلسل غير صالح"
+
+#: static/js/sales_script.js:1509
+msgid "⚠️ Show"
+msgstr "عرض"
+
+#: static/js/sales_script.js:1509
+msgid "duplicate"
+msgstr "مكرر"
+
+#: static/js/sales_script.js:1510
+msgid "(%(value0)s within pasted text, %(value1)s already in form)"
+msgstr "%(value0)s داخل النص الملصق، و%(value1)s في النموذج مسبقًا"
+
+#: static/js/sales_script.js:1513
+msgid "duplicate(s) removed from pasted text"
+msgstr "أُزيلت المكررات من النص الملصق"
+
+#: static/js/sales_script.js:1514
+msgid "— already in form"
+msgstr "موجود مسبقًا بالنموذج"
+
+#: static/js/sales_script.js:1524
+msgid "✅ Added to invoice:"
+msgstr "أُضيفت للفاتورة"
+
+#: static/js/sales_script.js:1526
+msgid "❌ Invalid / not in stock:"
+msgstr "غير صالح / غير متاح"
+
+#: static/js/sales_script.js:1534
+msgid "Could not contact server."
+msgstr "تعذّر الاتصال بالخادم"
+
+#: static/js/sales_script.js:1552
+msgid "Please select a customer / party name before saving."
+msgstr "اختر العميل أو الجهة قبل الحفظ"
+
+#: static/js/sales_script.js:1602
+msgid "Server error."
+msgstr "خطأ في الخادم"
+
+#: static/js/sales_script.js:1614
+msgid "Confirm Sale"
+msgstr "تأكيد البيع"
+
+#: static/js/sales_script.js:1615
+msgid "Selling price ≤ buying price. Continue?"
+msgstr "سعر البيع لا يتجاوز الشراء؛ متابعة؟"
+
+#: static/js/sales_script.js:1616
+msgid "Yes, proceed"
+msgstr "نعم، متابعة"
+
+#: static/js/sales_script.js:1624
+msgid "Sale saved successfully."
+msgstr "تم حفظ بيع"
+
+#: static/js/sales_script.js:1635
+msgid "An unexpected error occurred."
+msgstr "حدث خطأ غير متوقع."
+
+#: static/js/sales_script.js:1635
+msgid "Submission Failed"
+msgstr "فشل الإرسال"
+
+#: static/js/sales_script.js:1657
+msgid "Delete this Sale?"
+msgstr "هل تريد حذف بيع؟"
+
+#: static/js/sales_script.js:1756
+msgid "No sale found."
+msgstr "لم يتم العثور على بيع"
+
+#: static/js/sales_script.js:1766
+msgid "Failed to fetch sale data."
+msgstr "بيانات تعذّر التحميل: بيع"
+
+#: static/js/sales_script.js:1794
+msgid "Update Sale"
+msgstr "تحديث بيع"
+
+#: static/js/sales_script.js:1795
+msgid "Save Sale"
+msgstr "حفظ بيع"
+
+#: static/js/sales_script.js:1885
+msgid "Please fill in the customer name before downloading."
+msgstr "أدخل اسم العميل قبل التنزيل"
+
+#: static/js/sales_script.js:1885
+msgid "No Customer"
+msgstr "لا يوجد العميل"
+
+#: static/js/sales_script.js:1902
+msgid "Add at least one item with serials and price."
+msgstr "أضف صنفًا واحدًا على الأقل مع الأرقام والسعر"
+
+#: static/js/sales_script.js:1922
+msgid "SALE INVOICE"
+msgstr "فاتورة بيع"
+
+#: static/js/sales_script.js:1925
+msgid "Financee Accounting System"
+msgstr "نظام Financee المحاسبي"
+
+#: static/js/sales_script.js:2015
+msgid "Generated by Financee Developed by Maaz Rehan"
+msgstr "أُنشئ بواسطة Financee — تطوير معاذ ريحان"
+
+#: static/js/sales_script.js:2095
+msgid "📜 Sale History"
+msgstr "سجل المبيعات"
+
+#: static/js/sales_script.js:2115
+msgid "Cannot fetch history."
+msgstr "تعذّر التحميل: السجل"
+
+#: static/js/sales_script.js:2141
+msgid "Fetch Sales"
+msgstr "تحميل المبيعات"
+
+#: static/js/set_opening.js:55
+msgid "Enter a valid amount (≥ 0)"
+msgstr "أدخل مبلغًا صالحًا غير سالب"
+
+#: static/js/set_opening.js:75
+msgid "Saved ✓"
+msgstr "تم الحفظ"
+
+#: static/js/set_opening.js:79
+msgid "Saved as "
+msgstr "حُفظ باسم "
+
+#: static/js/set_opening.js:79
+msgid "Opening cash saved"
+msgstr "تم حفظ النقد الافتتاحي"
+
+#: static/js/set_opening.js:82
+msgid "Could not save opening cash."
+msgstr "تعذّر الحفظ: النقد الافتتاحي"
+
+#: static/js/set_opening.js:88
+msgid "Network error"
+msgstr "خطأ في الشبكة"
+
+#: static/js/smart_description.js:110 static/js/smart_description.js:130
+msgid "Column %(value0)s"
+msgstr "العمود %(value0)s"
+
+#: static/js/smart_description.js:123
+msgid "column"
+msgstr "العمود"
+
+#: static/js/smart_description.js:138
+msgid "Edit cells directly. Apply keeps the same spreadsheet-friendly format."
+msgstr "عدّل الخلايا مباشرة؛ يحافظ التطبيق على التنسيق المناسب للجداول"
+
+#: static/js/smart_description.js:155
+msgid "Write or paste normal notes, CSV, or spreadsheet rows."
+msgstr "اكتب أو الصق ملاحظات أو CSV أو صفوف جدول"
+
+#: static/js/smart_description.js:178
+msgid "Smart note"
+msgstr "ملاحظة ذكية"
+
+#: static/js/smart_description.js:182 static/js/smart_description.js:227
+msgid "Copy description"
+msgstr "نسخ الوصف"
+
+#: static/js/smart_description.js:183
+msgid "Copy"
+msgstr "نسخ"
+
+#: static/js/smart_description.js:185 static/js/smart_description.js:225
+msgid "Edit raw description"
+msgstr "تحرير الوصف الأصلي"
+
+#: static/js/smart_description.js:188
+msgid "Expand description"
+msgstr "توسيع الوصف"
+
+#: static/js/smart_description.js:189
+msgid "Expand"
+msgstr "توسيع"
+
+#: static/js/smart_description.js:225
+msgid "Hide raw description"
+msgstr "إخفاء النص الأصلي"
+
+#: static/js/smart_description.js:226
+msgid "Hide raw"
+msgstr "إخفاء النص الأصلي"
+
+#: static/js/smart_description.js:226
+msgid "Edit raw"
+msgstr "تحرير النص الأصلي"
+
+#: static/js/smart_description.js:227
+msgid "Copy table as spreadsheet text"
+msgstr "نسخ الجدول كنص لجداول البيانات"
+
+#: static/js/smart_description.js:255
+msgid "There is no description to copy."
+msgstr "لا وصف لنسخه"
+
+#: static/js/smart_description.js:264
+msgid "Copied"
+msgstr "تم النسخ"
+
+#: static/js/smart_description.js:285
+msgid "Apply"
+msgstr "تطبيق"
+
+#: static/js/spotlight.js:51 static/js/spotlight.js:57
+#: static/js/spotlight.js:62 static/js/spotlight.js:139
+#: static/js/team_activity.js:301
+msgid "Your session changed. Reload this page."
+msgstr "تغيّرت جلستك؛ أعد تحميل الصفحة"
+
+#: static/js/spotlight.js:59
+msgid "Search is unavailable. Reload this page."
+msgstr "البحث غير متاح؛ أعد تحميل الصفحة"
+
+#: static/js/spotlight.js:61
+msgid "Search could not finish. Try again."
+msgstr "لم يكتمل البحث؛ حاول مجددًا"
+
+#: static/js/spotlight.js:92
+msgid "Bought from "
+msgstr "اشتُري من "
+
+#: static/js/spotlight.js:93
+msgid "Sold to "
+msgstr "بيع إلى "
+
+#: static/js/spotlight.js:94
+msgid "Reserved for "
+msgstr "محجوز لـ "
+
+#: static/js/spotlight.js:99
+msgid " in stock"
+msgstr " متوفر بالمخزون"
+
+#: static/js/spotlight.js:106
+msgid "Show more "
+msgstr "عرض المزيد "
+
+#: static/js/spotlight.js:114
+msgid "Type at least two characters to find records."
+msgstr "اكتب حرفين على الأقل للبحث"
+
+#: static/js/spotlight.js:114
+msgid "No matches. Try a name, serial or document number."
+msgstr "لا نتائج؛ جرّب اسمًا أو تسلسلًا أو رقم مستند"
+
+#: static/js/spotlight.js:120 static/js/spotlight.js:122
+msgid "Searching…"
+msgstr "جارٍ البحث…"
+
+#: static/js/spotlight.js:156
+msgid "This serial has no document you can open."
+msgstr "لا مستند متاح لهذا الرقم"
+
+#: static/js/spotlight.js:213 static/js/spotlight.js:224
+#: static/js/spotlight.js:231
+msgid "Invalid record link."
+msgstr "رابط السجل غير صالح"
+
+#: static/js/spotlight.js:221
+msgid "This record is no longer available."
+msgstr "هذا السجل غير متاح"
+
+#: static/js/spotlight.js:226
+msgid "This action is unavailable on this page."
+msgstr "هذا الإجراء غير متاح"
+
+#: static/js/spotlight.js:233
+msgid "This record is unavailable on this page."
+msgstr "هذا السجل غير متاح"
+
+#: static/js/spotlight.js:239
+msgid "Record link"
+msgstr "رابط السجل"
+
+#: static/js/stock_reports.js:12
+msgid "Stock Report"
+msgstr "تقرير المخزون"
+
+#: static/js/stock_reports.js:48 static/js/stock_reports.js:185
+msgid "Serial Ledger"
+msgstr "دفتر الأرقام التسلسلية"
+
+#: static/js/stock_reports.js:49 static/js/stock_reports.js:186
+msgid "Serial Ledger — Sold Flag"
+msgstr "دفتر التسلسل — حالة البيع"
+
+#: static/js/stock_reports.js:50 static/js/stock_reports.js:187
+msgid "Serial Ledger — Purchase"
+msgstr "دفتر تسلسل المشتريات"
+
+#: static/js/stock_reports.js:51 static/js/stock_reports.js:188
+msgid "Serial Ledger — Sale"
+msgstr "دفتر تسلسل المبيعات"
+
+#: static/js/stock_reports.js:52
+msgid "Stock Summary"
+msgstr "ملخص المخزون"
+
+#: static/js/stock_reports.js:52
+msgid "All items current stock"
+msgstr "المخزون الحالي لجميع الأصناف"
+
+#: static/js/stock_reports.js:54
+msgid "Item Last Purchase"
+msgstr "آخر شراء للصنف"
+
+#: static/js/stock_reports.js:54
+msgid "Most recent purchase per item"
+msgstr "أحدث شراء لكل صنف"
+
+#: static/js/stock_reports.js:55
+msgid "Item Last Sale"
+msgstr "آخر بيع للصنف"
+
+#: static/js/stock_reports.js:55
+msgid "Most recent sale per item"
+msgstr "أحدث بيع لكل صنف"
+
+#: static/js/stock_reports.js:56
+msgid "Stock Serial Wise"
+msgstr "المخزون حسب التسلسل"
+
+#: static/js/stock_reports.js:56
+msgid "All serials and their status"
+msgstr "جميع الأرقام التسلسلية وحالاتها"
+
+#: static/js/stock_reports.js:57
+msgid "Stock Worth Report"
+msgstr "تقرير قيمة المخزون"
+
+#: static/js/stock_reports.js:57
+msgid "Valuation of current stock"
+msgstr "تقييم المخزون الحالي"
+
+#: static/js/stock_reports.js:73 static/js/stock_reports.js:116
+msgid "Type to search item…"
+msgstr "اكتب للبحث عن صنف"
+
+#: static/js/stock_reports.js:91
+msgid "Enter item name and date range, then click Generate"
+msgstr "حدد الصنف والنطاق الزمني وانقر إنشاء"
+
+#: static/js/stock_reports.js:99
+msgid "Serial No."
+msgstr "الأرقام التسلسلية"
+
+#: static/js/stock_reports.js:100
+msgid "e.g. IP15-001"
+msgstr "مثلًا ip15 001"
+
+#: static/js/stock_reports.js:108
+msgid "Enter serial number and click Generate"
+msgstr "أدخل الرقم وانقر إنشاء"
+
+#: static/js/stock_reports.js:126
+msgid "Enter item name and click Generate"
+msgstr "أدخل اسم الصنف وانقر إنشاء"
+
+#: static/js/stock_reports.js:136 static/js/stock_reports.js:172
+msgid "Loading %(value0)s…"
+msgstr "جارٍ تحميل %(value0)s…"
+
+#: static/js/stock_reports.js:142
+msgid "Unable to fetch data."
+msgstr "بيانات تعذّر التحميل"
+
+#: static/js/stock_reports.js:150 static/js/stock_reports.js:193
+msgid "Please enter an item name."
+msgstr "أدخل اسم الصنف"
+
+#: static/js/stock_reports.js:150 static/js/stock_reports.js:193
+msgid "Missing Item"
+msgstr "صنف مفقود"
+
+#: static/js/stock_reports.js:152
+msgid "Item History"
+msgstr "سجل الصنف"
+
+#: static/js/stock_reports.js:152
+msgid "History for: %(value0)s"
+msgstr "السجل لـ %(value0)s"
+
+#: static/js/stock_reports.js:154
+msgid "Loading item history…"
+msgstr "جارٍ تحميل سجل الصنف…"
+
+#: static/js/stock_reports.js:164
+msgid "Unable to fetch item history."
+msgstr "تعذّر التحميل: سجل الصنف"
+
+#: static/js/stock_reports.js:170
+msgid "Please enter a serial number."
+msgstr "أدخل الرقم التسلسلي"
+
+#: static/js/stock_reports.js:170
+msgid "Missing Serial"
+msgstr "تسلسل مفقود"
+
+#: static/js/stock_reports.js:182
+msgid "Unable to fetch serial ledger."
+msgstr "تعذّر التحميل: دفتر الأرقام التسلسلية"
+
+#: static/js/stock_reports.js:194
+msgid "Item Detail"
+msgstr "تفاصيل الصنف"
+
+#: static/js/stock_reports.js:194
+msgid "Detail for: %(value0)s"
+msgstr "تفاصيل %(value0)s"
+
+#: static/js/stock_reports.js:195
+msgid "Loading item detail…"
+msgstr "جارٍ تحميل تفاصيل الصنف…"
+
+#: static/js/stock_reports.js:205
+msgid "Unable to fetch item detail."
+msgstr "تعذّر التحميل: تفاصيل الصنف"
+
+#: static/js/stock_reports.js:356
+msgid "Nothing to export."
+msgstr "لا يوجد شيء من أجل التصدير"
+
+#: static/js/team_activity.js:36
+msgid "Jan"
+msgstr "يناير"
+
+#: static/js/team_activity.js:36
+msgid "Feb"
+msgstr "فبراير"
+
+#: static/js/team_activity.js:36
+msgid "Mar"
+msgstr "مارس"
+
+#: static/js/team_activity.js:36
+msgid "Apr"
+msgstr "أبريل"
+
+#: static/js/team_activity.js:36
+msgid "May"
+msgstr "مايو"
+
+#: static/js/team_activity.js:36
+msgid "Jun"
+msgstr "يونيو"
+
+#: static/js/team_activity.js:36
+msgid "Jul"
+msgstr "يوليو"
+
+#: static/js/team_activity.js:36
+msgid "Aug"
+msgstr "أغسطس"
+
+#: static/js/team_activity.js:36
+msgid "Sep"
+msgstr "سبتمبر"
+
+#: static/js/team_activity.js:36
+msgid "Oct"
+msgstr "أكتوبر"
+
+#: static/js/team_activity.js:36
+msgid "Nov"
+msgstr "نوفمبر"
+
+#: static/js/team_activity.js:36
+msgid "Dec"
+msgstr "ديسمبر"
+
+#: static/js/team_activity.js:37
+msgid "Mon"
+msgstr "الإثنين"
+
+#: static/js/team_activity.js:37
+msgid "Tue"
+msgstr "الثلاثاء"
+
+#: static/js/team_activity.js:37
+msgid "Wed"
+msgstr "الأربعاء"
+
+#: static/js/team_activity.js:37
+msgid "Thu"
+msgstr "الخميس"
+
+#: static/js/team_activity.js:37
+msgid "Fri"
+msgstr "الجمعة"
+
+#: static/js/team_activity.js:37
+msgid "Sat"
+msgstr "السبت"
+
+#: static/js/team_activity.js:37
+msgid "Sun"
+msgstr "الأحد"
+
+#: static/js/team_activity.js:95
+msgid "sale"
+msgstr "بيع"
+
+#: static/js/team_activity.js:95
+msgid "sales"
+msgstr "المبيعات"
+
+#: static/js/team_activity.js:95
+msgid "purchase"
+msgstr "شراء"
+
+#: static/js/team_activity.js:95
+msgid "purchases"
+msgstr "المشتريات"
+
+#: static/js/team_activity.js:96
+msgid "sale return"
+msgstr "مرتجع مبيعات"
+
+#: static/js/team_activity.js:96
+msgid "sale returns"
+msgstr "مرتجعات المبيعات"
+
+#: static/js/team_activity.js:96
+msgid "purchase return"
+msgstr "مرتجع مشتريات"
+
+#: static/js/team_activity.js:96
+msgid "purchase returns"
+msgstr "مرتجعات المشتريات"
+
+#: static/js/team_activity.js:97
+msgid "payment"
+msgstr "دفعة"
+
+#: static/js/team_activity.js:97
+msgid "payments"
+msgstr "المدفوعات"
+
+#: static/js/team_activity.js:97
+msgid "receipt"
+msgstr "قبض"
+
+#: static/js/team_activity.js:97
+msgid "receipts"
+msgstr "المقبوضات"
+
+#: static/js/team_activity.js:98
+msgid "contra entry"
+msgstr "قيد تحويل داخلي"
+
+#: static/js/team_activity.js:98
+msgid "contra entries"
+msgstr "قيود التحويل الداخلي"
+
+#: static/js/team_activity.js:98
+msgid "draft"
+msgstr "مسودة"
+
+#: static/js/team_activity.js:98
+msgid "drafts"
+msgstr "مسودات"
+
+#: static/js/team_activity.js:99
+msgid "draft return"
+msgstr "مرتجع مسودة"
+
+#: static/js/team_activity.js:99
+msgid "draft returns"
+msgstr "مرتجعات المسودات"
+
+#: static/js/team_activity.js:99
+msgid "party"
+msgstr "جهة التعامل"
+
+#: static/js/team_activity.js:99
+msgid "parties"
+msgstr "جهات التعامل"
+
+#: static/js/team_activity.js:100
+msgid "item"
+msgstr "صنف"
+
+#: static/js/team_activity.js:100
+msgid "items"
+msgstr "الأصناف"
+
+#: static/js/team_activity.js:100
+msgid "opening stock action"
+msgstr "إجراء المخزون الافتتاحي"
+
+#: static/js/team_activity.js:100
+msgid "opening stock actions"
+msgstr "إجراء المخزون الافتتاحي"
+
+#: static/js/team_activity.js:101
+msgid "opening cash action"
+msgstr "إجراء النقد الافتتاحي"
+
+#: static/js/team_activity.js:101
+msgid "opening cash actions"
+msgstr "إجراء النقد الافتتاحي"
+
+#: static/js/team_activity.js:101
+msgid "equity action"
+msgstr "إجراء حقوق الملكية"
+
+#: static/js/team_activity.js:101
+msgid "equity actions"
+msgstr "إجراء حقوق الملكية"
+
+#: static/js/team_activity.js:101
+msgid "period close action"
+msgstr "إجراء إقفال الفترة"
+
+#: static/js/team_activity.js:101
+msgid "period close actions"
+msgstr "إجراء إقفال الفترة"
+
+#: static/js/team_activity.js:102
+msgid "report run"
+msgstr "تشغيل تقرير"
+
+#: static/js/team_activity.js:102
+msgid "report runs"
+msgstr "تشغيل تقرير"
+
+#: static/js/team_activity.js:102
+msgid "download"
+msgstr "تنزيل"
+
+#: static/js/team_activity.js:102
+msgid "downloads"
+msgstr "تنزيل"
+
+#: static/js/team_activity.js:113
+msgid "%(value0)s · no activity"
+msgstr "%(value0)s — لا يوجد نشاط"
+
+#: static/js/team_activity.js:118
+msgid "%(value0)s · %(value1)s action"
+msgstr "%(value0)s — الإجراءات: %(value1)s"
+
+#: static/js/team_activity.js:119
+msgid "%(value0)s · %(value1)s actions"
+msgstr "%(value0)s — الإجراءات: %(value1)s"
+
+#: static/js/team_activity.js:120
+msgid " (approximate)"
+msgstr " تقريبي"
+
+#: static/js/team_activity.js:124
+msgid "Created"
+msgstr "تم الإنشاء"
+
+#: static/js/team_activity.js:124
+msgid "Edited"
+msgstr "تم التعديل"
+
+#: static/js/team_activity.js:124
+msgid "Cancelled"
+msgstr "ملغى"
+
+#: static/js/team_activity.js:125
+msgid "Converted"
+msgstr "تم التحويل"
+
+#: static/js/team_activity.js:125
+msgid "Ran"
+msgstr "تم التشغيل"
+
+#: static/js/team_activity.js:125
+msgid "Downloaded"
+msgstr "تم التنزيل"
+
+#: static/js/team_activity.js:139
+msgid "Purchase Return"
+msgstr "مرتجع مشتريات"
+
+#: static/js/team_activity.js:141
+msgid "Confirmed Draft Return"
+msgstr "مرتجع مسودة مؤكدة"
+
+#: static/js/team_activity.js:145
+msgid "Signed in"
+msgstr "سجّل الدخول"
+
+#: static/js/team_activity.js:146
+msgid "Signed out"
+msgstr "سجّل الخروج"
+
+#: static/js/team_activity.js:154
+msgid "Never"
+msgstr "أبدًا"
+
+#: static/js/team_activity.js:156
+msgid "Today %(value0)s"
+msgstr "اليوم: %(value0)s"
+
+#: static/js/team_activity.js:157
+msgid "Yesterday %(value0)s"
+msgstr "أمس %(value0)s"
+
+#: static/js/team_activity.js:171
+msgid "Edited an old document"
+msgstr "تعديل مستند قديم"
+
+#: static/js/team_activity.js:172
+msgid "Before opening time"
+msgstr "قبل وقت بدء العمل"
+
+#: static/js/team_activity.js:173
+msgid "Failed sign-ins"
+msgstr "محاولات الدخول الفاشلة"
+
+#: static/js/team_activity.js:178
+msgid "%(value0)s (dated %(value1)s)"
+msgstr "%(value0)s (بتاريخ %(value1)s)"
+
+#: static/js/team_activity.js:179
+msgid "%(value0)s (%(value1)s in ten minutes)"
+msgstr "%(value0)s (%(value1)s خلال عشر دقائق)"
+
+#: static/js/team_activity.js:219
+msgid "Your session changed. Reload this page to view activity."
+msgstr "تغيّرت جلستك؛ أعد تحميل الصفحة"
+
+#: static/js/team_activity.js:253
+msgid "Last 12 months"
+msgstr "آخر 12 أشهر"
+
+#: static/js/team_activity.js:305
+msgid "The page could not load this."
+msgstr "تعذّر تحميل هذا المحتوى"
+
+#: static/js/team_activity.js:315 static/js/team_activity.js:316
+msgid "Loading activity…"
+msgstr "جارٍ تحميل النشاط…"
+
+#: static/js/team_activity.js:337 static/js/team_activity.js:338
+msgid "day"
+msgstr "أيام"
+
+#: static/js/team_activity.js:437
+msgid " · %(value0)s to %(value1)s"
+msgstr " من %(value0)s إلى %(value1)s"
+
+#: static/js/team_activity.js:441
+msgid "Showing the first 1,000 events for this day."
+msgstr "عرض أول 1,000 حدث لهذا اليوم"
+
+#: static/js/team_activity.js:446
+msgid "Approximate: from the old Entry By data. An edit used to move a document's author and time, and deletes were not kept."
+msgstr "تقريبي من بيانات المُدخل القديمة؛ كان التعديل يغيّر الكاتب والوقت ولم تُحفظ عمليات الحذف"
+
+#: static/js/team_activity.js:452
+msgid "Nothing recorded on this day."
+msgstr "لا تسجيلات في هذا اليوم"
+
+#: static/js/team_activity.js:460
+msgid "Sign-ins"
+msgstr "تسجيلات الدخول"
+
+#: static/js/team_activity.js:501
+msgid "No work in this period."
+msgstr "لا عمل بهذه الفترة"
+
+#: static/js/team_activity.js:585
+msgid "Idle"
+msgstr "خامل"
+
+#: static/js/team_activity.js:586
+msgid "Nothing in the last %(value0)s days"
+msgstr "لا شيء خلال آخر %(value0)s أيام"
+
+#: static/js/team_activity.js:592
+msgid "Inactive"
+msgstr "غير نشط"
+
+#: static/js/team_activity.js:601
+#| msgid " · %(value0)s to %(value1)s"
+msgid "Week of %(value0)s: %(value1)s"
+msgstr "أسبوع %(value0)s: %(value1)s"
+
+#: static/js/team_activity.js:651
+msgid "Nothing to watch in this period."
+msgstr "لا سجلات بهذه الفترة"
+
+#: static/js/team_activity.js:686
+msgid "Time zone"
+msgstr "المنطقة الزمنية"
+
+#: static/js/team_activity.js:708
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+#: static/js/team_activity.js:708
+msgid "Last 30 days"
+msgstr "آخر 30 أيام"
+
+#: static/js/team_activity.js:708
+msgid "Days worked (30)"
+msgstr "أيام العمل (30)"
+
+#: static/js/team_activity.js:708
+msgid "Last activity"
+msgstr "آخر نشاط"
+
+#: static/js/team_activity.js:708
+msgid "Last sign-in"
+msgstr "آخر تسجيل دخول"
+
+#: static/js/team_activity.js:714 static/js/team_activity.js:715
+msgid "Team Activity"
+msgstr "نشاط الفريق"
+
+#: static/js/team_activity.js:715
+msgid "As of %(value0)s"
+msgstr "حتى %(value0)s"
+
+#: static/js/team_activity.js:723
+msgid "from %(value0)s"
+msgstr "من: %(value0)s"
+
+#: static/js/team_activity.js:727
+msgid "Activity of %(value0)s"
+msgstr "نشاط %(value0)s"
+
+#: static/js/team_activity.js:734
+msgid "What happened"
+msgstr "ماذا حدث"
+
+#: static/js/team_activity.js:738
+msgid "Activity Watch List"
+msgstr "قائمة مراقبة النشاط"
+
+#: static/js/user_settings.js:13
+msgid "Theme saved."
+msgstr "تم حفظ المظهر."
+
+#: static/js/user_settings.js:13
+msgid "Theme changed. Browser storage is unavailable, so this choice lasts for this page only."
+msgstr "تم تغيير المظهر. تخزين المتصفح غير متاح، لذا يظل هذا الاختيار لهذه الصفحة فقط."
+
+#: user_settings/inline_catalog.js:64
+msgid "Welcome back!"
+msgstr "مرحبًا بعودتك"
+
+#: user_settings/inline_catalog.js:75
+msgid "Login Failed"
+msgstr "فشل تسجيل الدخول"
+
+#: user_settings/inline_catalog.js:86
+msgid "Could not reach the server. Please try again."
+msgstr "تعذّر الاتصال بالخادم؛ تحقق من الاتصال وحاول مجددًا"
+
+#: user_settings/inline_catalog.js:86
+msgid "Connection Error"
+msgstr "خطأ في الاتصال"
+
+#: user_settings/inline_catalog.js:184
+msgid "Access Denied"
+msgstr "تم رفض الوصول."
+
+#: user_settings/inline_catalog.js:202
+msgid "Network response was not ok"
+msgstr "استجابة الشبكة غير صالحة"
+
+#: user_settings/inline_catalog.js:210
+msgid "Fetch error:"
+msgstr "تحميل خطأ"
+
+#: user_settings/inline_catalog.js:269 user_settings/inline_catalog.js:851
+#: user_settings/inline_catalog.js:958
+msgid "Done!"
+msgstr "تم"
+
+#: user_settings/inline_catalog.js:423 user_settings/inline_catalog.js:479
+msgid "Something went wrong while submitting the form."
+msgstr "حدث خطأ أثناء الحفظ"
+
+#: user_settings/inline_catalog.js:600
+msgid "Please type an item name to search."
+msgstr "اكتب اسم الصنف للبحث"
+
+#: user_settings/inline_catalog.js:619
+msgid "Could not search for the item."
+msgstr "تعذّر البحث عن الصنف"
+
+#: user_settings/inline_catalog.js:631
+msgid "Please search and select an item first."
+msgstr "ابحث عن صنف وحدده أولًا"
+
+#: user_settings/inline_catalog.js:631
+msgid "No item selected"
+msgstr "لم يتم تحديد صنف"
+
+#: user_settings/inline_catalog.js:675
+msgid "Could not load items."
+msgstr "تعذّر التحميل: الأصناف"

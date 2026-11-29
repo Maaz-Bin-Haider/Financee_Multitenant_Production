@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 # from django.shortcuts import render,redirect
 
 import logging
@@ -741,7 +742,7 @@ def createPurchaseReturn(request):
 
 def _serial_create_purchase_return(request):
     if not request.user.has_perm("auth.view_purchase_return"):
-        messages.error(request, "You do not have permission to View Purchase Return")
+        messages.error(request, gettext("You do not have permission to View Purchase Return"))
         return redirect("home:home")
      
     if request.method == "POST":
@@ -752,7 +753,7 @@ def _serial_create_purchase_return(request):
             if purchase_return_ID:
                 purchase_return_ID = int(purchase_return_ID)
         except json.JSONDecodeError:
-            return JsonResponse({"success": False, "message": "Invalid JSON"})
+            return JsonResponse({"success": False, "message": gettext("Invalid JSON")})
         
         # New or Update Purchase Return
         if action == "submit":
@@ -770,10 +771,10 @@ def _serial_create_purchase_return(request):
                         exists = cursor.fetchone()
 
                         if not exists:
-                            return JsonResponse({"success": False, "message": f"Party with '{data.get("party_name")}' Not exists!"})
+                            return JsonResponse({"success": False, "message": gettext("Party with '%(value0)s' Not exists!") % {'value0': f"{data.get('party_name')}"}})
                 except Exception as e:
                     logger.exception('swallowed exception in %s', __name__)
-                    return JsonResponse({"success": False, "message": "Invalid Party-Name"})
+                    return JsonResponse({"success": False, "message": gettext("Invalid Party-Name")})
                 
                 # Validate purchase_return_date (must be in correct date format)
                 try:
@@ -782,13 +783,13 @@ def _serial_create_purchase_return(request):
 
                     # Future Date Restriction
                     if purchase_return_date > date.today():
-                        return JsonResponse({"success": False, "message": "Purchase Return date cannot be in the future."})
+                        return JsonResponse({"success": False, "message": gettext("Purchase Return date cannot be in the future.")})
 
                     # Making Date again Str
                     purchase_return_date = purchase_return_date.strftime("%Y-%m-%d")
 
                 except (ValueError, TypeError):
-                    return JsonResponse({"success": False, "message": "Invalid date. Please enter a valid date in YYYY-MM-DD format."})
+                    return JsonResponse({"success": False, "message": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")})
                 
                 # Validate Serial Numbers
                 try:
@@ -808,7 +809,7 @@ def _serial_create_purchase_return(request):
                                 cursor.execute("SELECT in_stock FROM get_serial_number_details(%s)",[serial])
                                 exists = cursor.fetchone()
                                 if not exists[0]:
-                                    return JsonResponse({ "success": False, "message":f"The Serial '{serial}' does not exists in stock!" })
+                                    return JsonResponse({ "success": False, "message":gettext("The Serial '%(value0)s' does not exists in stock!") % {'value0': f'{serial}'} })
                                 
                                 cursor.execute("SELECT vendor_name FROM get_serial_number_details(%s)",[serial])
 
@@ -816,12 +817,12 @@ def _serial_create_purchase_return(request):
                                 vendor_name = cursor.fetchone()
                                 if not (vendor_name and vendor_name[0] == data.get("party_name")):
                                     _bought_from = vendor_name[0] if vendor_name else "no one"
-                                    return JsonResponse({"success": False, "message": f"The serial number '{serial}' was purchased from {_bought_from}, not from {data.get('party_name')}."})
+                                    return JsonResponse({"success": False, "message": gettext("The serial number '%(value0)s' was purchased from %(value1)s, not from %(value2)s.") % {'value0': f'{serial}', 'value1': f'{_bought_from}', 'value2': f"{data.get('party_name')}"}})
                         except Exception as e:
-                            return JsonResponse({ "success": False, "message":f"The Serial '{serial}' does not exists in stock!" })
+                            return JsonResponse({ "success": False, "message":gettext("The Serial '%(value0)s' does not exists in stock!") % {'value0': f'{serial}'} })
                 except Exception as e:
                     logger.exception('swallowed exception in %s', __name__)
-                    return JsonResponse({"success": False, "message": "Invalid Serial Data!"}) 
+                    return JsonResponse({"success": False, "message": gettext("Invalid Serial Data!")})
                 
 
                 if not purchase_return_ID:
@@ -830,14 +831,14 @@ def _serial_create_purchase_return(request):
                         if request.user.groups.filter(name="view_only_users").exists():
                             return JsonResponse({
                                 "status": "error",
-                                "message": "You do not have permission to Purchase Return"
+                                "message": gettext("You do not have permission to Purchase Return")
                             })
                         
                         #  Access check for Create Purchase Return Right
                         if not request.user.has_perm("auth.create_purchase_return"):
                             return JsonResponse({
                                 "status": "error",
-                                "message": "You do not have permission to Create Purchase Return"
+                                "message": gettext("You do not have permission to Create Purchase Return")
                             })
                         
                         json_data = json.dumps(data.get("serials"))
@@ -849,7 +850,7 @@ def _serial_create_purchase_return(request):
                                 [(data.get("description") or "").strip() or None, new_return_id],
                             )
                             save_document_attachments(request, "purchase_return", new_return_id)
-                        return JsonResponse({"success": True, "message": "Purchase Return Sucessfull"}) 
+                        return JsonResponse({"success": True, "message": gettext("Purchase Return Sucessfull")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
@@ -860,19 +861,19 @@ def _serial_create_purchase_return(request):
                         if request.user.groups.filter(name="view_only_users").exists():
                             return JsonResponse({
                                 "status": "error",
-                                "message": "You do not have permission to Update Purchase Return"
+                                "message": gettext("You do not have permission to Update Purchase Return")
                             })
                         
                         #  Access check for Update Sale Right
                         if not request.user.has_perm("auth.update_purchase_return"):
                             return JsonResponse({
                                 "status": "error",
-                                "message": "You do not have permission to Update Purchase Return"
+                                "message": gettext("You do not have permission to Update Purchase Return")
                             })
 
                         if request.FILES and _purchase_return_payload_matches_current(purchase_return_ID, data, purchase_return_date):
                             save_document_attachments(request, "purchase_return", purchase_return_ID)
-                            return JsonResponse({"success": True, "message": "Purchase return attachments saved successfully."})
+                            return JsonResponse({"success": True, "message": gettext("Purchase return attachments saved successfully.")})
                         
                         json_data = json.dumps(data.get("serials"))
                         with connection.cursor() as cursor:
@@ -882,7 +883,7 @@ def _serial_create_purchase_return(request):
                                 [(data.get("description") or "").strip() or None, purchase_return_ID],
                             )
                             save_document_attachments(request, "purchase_return", purchase_return_ID)
-                        return JsonResponse({"success": True, "message": "Purchase-Return Updated Sucessfully"}) 
+                        return JsonResponse({"success": True, "message": gettext("Purchase-Return Updated Sucessfully")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
@@ -899,26 +900,26 @@ def _serial_create_purchase_return(request):
         # Delete Purchase Return
         if action == "delete":
             if not purchase_return_ID:
-                return JsonResponse({ "success": False, "message":"Navigate to Return Invoice first" })
+                return JsonResponse({ "success": False, "message":gettext("Navigate to Return Invoice first") })
             
             try:
                 if request.user.groups.filter(name="view_only_users").exists():
                     return JsonResponse({
                         "status": "error",
-                        "message": "You do not have permission to Delete Purchase Return"
+                        "message": gettext("You do not have permission to Delete Purchase Return")
                     })
                 
                  #  Access check for Delete Purchase Return Right
                 if not request.user.has_perm("auth.delete_purchase_return"):
                     return JsonResponse({
                         "status": "error",
-                        "message": "You do not have permission to Delete Purchase Return"
+                        "message": gettext("You do not have permission to Delete Purchase Return")
                     })
 
                 with connection.cursor() as cursor:
                     cursor.execute("SELECT delete_purchase_return(%s)",[purchase_return_ID])
                     delete_document_attachments("purchase_return", purchase_return_ID)
-                    return JsonResponse({"success": True, "message": "Deleted Successfully"})
+                    return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
             except Exception as e:
                 _m = None
                 for _o in (e, getattr(e, "__cause__", None)):
@@ -937,7 +938,7 @@ def purchase_return_lookup(request,serial:str):
         serial = str(serial)
     except Exception as e:
         logger.exception('swallowed exception in %s', __name__)
-        return JsonResponse({ "success": False, "message":"Invalid Serial Number" })
+        return JsonResponse({ "success": False, "message":gettext("Invalid Serial Number") })
     
     # checking in Current Stock
     try:
@@ -947,21 +948,19 @@ def purchase_return_lookup(request,serial:str):
                 "FROM get_serial_number_details(%s)", [serial])
             exists = cursor.fetchone()
             if not exists[0]:
-                return JsonResponse({ "success": False, "message":f"The Serial '{serial}' does not exists in stock!" })
+                return JsonResponse({ "success": False, "message":gettext("The Serial '%(value0)s' does not exists in stock!") % {'value0': f'{serial}'} })
             # A unit held for a customer on a draft cannot go back to the vendor.
             if exists[1]:
                 return JsonResponse({
                     "success": False, "reserved": True,
-                    "message": (f"Serial '{serial}' is reserved for \"{exists[2]}\" on draft invoice "
-                                f"#{exists[3]}. Release it from that draft first, or convert that "
-                                f"draft instead."),
+                    "message": (gettext('Serial \'%(value0)s\' is reserved for "%(value1)s" on draft invoice #%(value2)s. Release it from that draft first, or convert that draft instead.') % {'value0': f'{serial}', 'value1': f'{exists[2]}', 'value2': f'{exists[3]}'}),
                 })
 
             cursor.execute("SELECT item_name,purchase_price FROM get_serial_number_details(%s)",[serial])
             item = cursor.fetchall()
             
     except Exception as e:
-        return JsonResponse({ "success": False, "message":f"The Serial '{serial}' does not exists in stock!" })
+        return JsonResponse({ "success": False, "message":gettext("The Serial '%(value0)s' does not exists in stock!") % {'value0': f'{serial}'} })
     
     return JsonResponse({ "success": True, "item_name": item[0][0], "item_price": item[0][1]})
     
@@ -986,7 +985,7 @@ def _serial_get_purchase_return(request):
                         last_purchase_return = cursor.fetchone()
                         
                         if not last_purchase_return or not last_purchase_return[0]:
-                            return JsonResponse({"success": False, "message": "No Last Purchase Return!"})
+                            return JsonResponse({"success": False, "message": gettext("No Last Purchase Return!")})
                         
                         try:
                             last_purchase_return = last_purchase_return[0]
@@ -994,16 +993,16 @@ def _serial_get_purchase_return(request):
                             current_id = int(last_purchase_return) + 1
                         except Exception as e:
                             logger.exception('swallowed exception in %s', __name__)
-                            return JsonResponse({"success": False, "message": "Invalid Last Purchase-Return data!"})
+                            return JsonResponse({"success": False, "message": gettext("Invalid Last Purchase-Return data!")})
                 except Exception as e:
                     logger.exception('swallowed exception in %s', __name__)
-                    return JsonResponse({"success": False, "message": "Data base Connection Error While getting Previous Purchase-Return!"})
+                    return JsonResponse({"success": False, "message": gettext("Data base Connection Error While getting Previous Purchase-Return!")})
     
             # Validating Current purchase-return ID
             try:
                 current_id = int(current_id)
             except (ValueError, TypeError):
-                return JsonResponse({"success": False, "message": "Invalid Previous Purchase-Return ID!"})
+                return JsonResponse({"success": False, "message": gettext("Invalid Previous Purchase-Return ID!")})
             
             # Fetching Previous purchase-return data from DB
             try:
@@ -1012,16 +1011,16 @@ def _serial_get_purchase_return(request):
                     result_data = cursor.fetchone()
                  
                 if not result_data or not result_data[0]:
-                    return JsonResponse({"success": False, "message": "No Previous Purchase-Return Found"})
+                    return JsonResponse({"success": False, "message": gettext("No Previous Purchase-Return Found")})
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                return JsonResponse({"success": False, "message": "Data base Connection Error While getting Previous Purchase-Return!"})
+                return JsonResponse({"success": False, "message": gettext("Data base Connection Error While getting Previous Purchase-Return!")})
         elif action == "next":
             # Validating Current purchase-return ID
             try:
                 current_id = int(current_id)
             except (ValueError, TypeError):
-                return JsonResponse({"success": False, "message": "No Next Purchase-Return Found"})
+                return JsonResponse({"success": False, "message": gettext("No Next Purchase-Return Found")})
             
             # Fetching Next purchase-return data from DB
             try:
@@ -1031,10 +1030,10 @@ def _serial_get_purchase_return(request):
                     result_data = cursor.fetchone()
 
                 if not result_data or not result_data[0]:
-                    return JsonResponse({"success": False, "message": "No Next Purchase-Return Found"})
+                    return JsonResponse({"success": False, "message": gettext("No Next Purchase-Return Found")})
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                return JsonResponse({"success": False, "message": "Data base Connection Error While getting Next Purchase-Return!"})
+                return JsonResponse({"success": False, "message": gettext("Data base Connection Error While getting Next Purchase-Return!")})
             
         elif action == "current": # If no action is provided means we have to fetch current purchase-return ID
             
@@ -1042,7 +1041,7 @@ def _serial_get_purchase_return(request):
             try:
                 current_id = int(current_id)
             except (ValueError, TypeError):
-                return JsonResponse({"success": False, "message": "No Purchase-Return Found"})
+                return JsonResponse({"success": False, "message": gettext("No Purchase-Return Found")})
             
             # Fetching Next purchase-return data from DB
             try:
@@ -1052,22 +1051,22 @@ def _serial_get_purchase_return(request):
                     result_data = cursor.fetchone()
 
                 if not result_data or not result_data[0]:
-                    return JsonResponse({"success": False, "message": "No Purchase-Return Found"})
+                    return JsonResponse({"success": False, "message": gettext("No Purchase-Return Found")})
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                return JsonResponse({"success": False, "message": "Data base Connection Error While getting Next Purchase-Return!"})
+                return JsonResponse({"success": False, "message": gettext("Data base Connection Error While getting Next Purchase-Return!")})
         else:
             pass
     except Exception as e:
         logger.exception('swallowed exception in %s', __name__)
-        return JsonResponse({"success": False, "message": "Data base Error!"})
+        return JsonResponse({"success": False, "message": gettext("Data base Error!")})
     
     # Sending to frontend
     try:
         
         return JsonResponse(result_data[0],safe=False)
     except Exception:
-        return JsonResponse({"success": False, "message": "Invalid purchase-return data format."})
+        return JsonResponse({"success": False, "message": gettext("Invalid purchase-return data format.")})
     
 
 @login_required
@@ -1091,14 +1090,14 @@ def _serial_get_purchase_return_summary(request):
 
                 # Future Date Restriction
                 if from_date > date.today() or to_date > date.today():
-                    return JsonResponse({"success": False, "message": "Dates can't be in Future"})
+                    return JsonResponse({"success": False, "message": gettext("Dates can't be in Future")})
 
                 # Making Date again Str
                 from_date = from_date.strftime("%Y-%m-%d")
                 to_date = to_date.strftime("%Y-%m-%d")
 
             except (ValueError, TypeError):
-                return JsonResponse({"success": False, "message": "Invalid date. Please enter a valid date in YYYY-MM-DD format."})
+                return JsonResponse({"success": False, "message": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")})
             
             try:
                 with connection.cursor() as cursor:
@@ -1106,10 +1105,10 @@ def _serial_get_purchase_return_summary(request):
                     result = cursor.fetchone()
                 
                 if not result or not result[0]:
-                    return JsonResponse({"success": False, "message": "No Purchase-Return Invoices found in the given date range!"})
+                    return JsonResponse({"success": False, "message": gettext("No Purchase-Return Invoices found in the given date range!")})
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                return JsonResponse({"success": False, "message": "Unable fetch Purchase-Return Invoices, Check your Internet Connection!"})
+                return JsonResponse({"success": False, "message": gettext("Unable fetch Purchase-Return Invoices, Check your Internet Connection!")})
         # if no date is specified then fetch last 20 purchase invoice summary
         else:
             
@@ -1119,10 +1118,10 @@ def _serial_get_purchase_return_summary(request):
                     result = cursor.fetchone()
                 
                 if not result or not result[0]:
-                    return JsonResponse({"success": False, "message": "No Purchase-Return Invoices found"})
+                    return JsonResponse({"success": False, "message": gettext("No Purchase-Return Invoices found")})
             except Exception as e:
                 
-                return JsonResponse({"success": False, "message": "Unable fetch Purchase-Return Invoices, Check your Internet Connection!"})
+                return JsonResponse({"success": False, "message": gettext("Unable fetch Purchase-Return Invoices, Check your Internet Connection!")})
         
         # now sending to frontend
 
@@ -1130,8 +1129,8 @@ def _serial_get_purchase_return_summary(request):
             return JsonResponse(result[0], safe=False)
         except Exception as e:
             
-            return JsonResponse({"success": False, "message": "Unexpected Error Occured, Please Try again!"})
+            return JsonResponse({"success": False, "message": gettext("Unexpected Error Occured, Please Try again!")})
         
 
     except Exception:
-        return JsonResponse({"success": False, "message": "Invalid purchase-return data format."})
+        return JsonResponse({"success": False, "message": gettext("Invalid purchase-return data format.")})

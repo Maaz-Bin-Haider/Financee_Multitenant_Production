@@ -1,3 +1,5 @@
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 /* ============================================================
    team_activity.js — the manager's Team Activity page
    (TEAM_ACTIVITY_PLAN.md, Phase 4)
@@ -31,8 +33,8 @@
   "use strict";
 
   const THRESHOLDS = [1, 5, 11, 26];
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const MONTHS = [financeeGettext("Jan"), financeeGettext("Feb"), financeeGettext("Mar"), financeeGettext("Apr"), financeeGettext("May"), financeeGettext("Jun"), financeeGettext("Jul"), financeeGettext("Aug"), financeeGettext("Sep"), financeeGettext("Oct"), financeeGettext("Nov"), financeeGettext("Dec")];
+  const WEEKDAYS = [financeeGettext("Mon"), financeeGettext("Tue"), financeeGettext("Wed"), financeeGettext("Thu"), financeeGettext("Fri"), financeeGettext("Sat"), financeeGettext("Sun")];
   const DAY_MS = 86400000;
 
   /* ── Pure ─────────────────────────────────────────────────── */
@@ -90,14 +92,14 @@
   }
 
   const NOUNS = {
-    sale: ["sale", "sales"], purchase: ["purchase", "purchases"],
-    sale_return: ["sale return", "sale returns"], purchase_return: ["purchase return", "purchase returns"],
-    payment: ["payment", "payments"], receipt: ["receipt", "receipts"],
-    contra: ["contra entry", "contra entries"], draft: ["draft", "drafts"],
-    draft_return: ["draft return", "draft returns"], party: ["party", "parties"],
-    item: ["item", "items"], opening_stock: ["opening stock action", "opening stock actions"],
-    opening_cash: ["opening cash action", "opening cash actions"], owner_equity: ["equity action", "equity actions"], month_close: ["period close action", "period close actions"],
-    run: ["report run", "report runs"], export: ["download", "downloads"],
+    sale: [financeeGettext("sale"), financeeGettext("sales")], purchase: [financeeGettext("purchase"), financeeGettext("purchases")],
+    sale_return: [financeeGettext("sale return"), financeeGettext("sale returns")], purchase_return: [financeeGettext("purchase return"), financeeGettext("purchase returns")],
+    payment: [financeeGettext("payment"), financeeGettext("payments")], receipt: [financeeGettext("receipt"), financeeGettext("receipts")],
+    contra: [financeeGettext("contra entry"), financeeGettext("contra entries")], draft: [financeeGettext("draft"), financeeGettext("drafts")],
+    draft_return: [financeeGettext("draft return"), financeeGettext("draft returns")], party: [financeeGettext("party"), financeeGettext("parties")],
+    item: [financeeGettext("item"), financeeGettext("items")], opening_stock: [financeeGettext("opening stock action"), financeeGettext("opening stock actions")],
+    opening_cash: [financeeGettext("opening cash action"), financeeGettext("opening cash actions")], owner_equity: [financeeGettext("equity action"), financeeGettext("equity actions")], month_close: [financeeGettext("period close action"), financeeGettext("period close actions")],
+    run: [financeeGettext("report run"), financeeGettext("report runs")], export: [financeeGettext("download"), financeeGettext("downloads")],
   };
 
   function counted(n, what) {
@@ -108,33 +110,51 @@
   /* A square's words: "Thu 14 Aug 2026 · 23 actions: 9 receipts, 8 payments,
      6 sales", or "no activity". */
   function tooltip(iso, day) {
-    if (!day || !day.work) return `${dayLabel(iso)} · no activity`;
+    if (!day || !day.work) return financeeFormat("%(value0)s · no activity", {value0: (dayLabel(iso))});
     const parts = Object.entries(day.what || {})
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([what, n]) => counted(n, what));
-    const head = `${dayLabel(iso)} · ${day.work} action${day.work === 1 ? "" : "s"}`;
-    return `${head}${parts.length ? ": " + parts.join(", ") : ""}${day.approximate ? " (approximate)" : ""}`;
+    const head = day.work === 1
+      ? financeeFormat("%(value0)s · %(value1)s action", {value0: dayLabel(iso), value1: day.work})
+      : financeeFormat("%(value0)s · %(value1)s actions", {value0: dayLabel(iso), value1: day.work});
+    return `${head}${parts.length ? ": " + parts.join(", ") : ""}${day.approximate ? financeeGettext(" (approximate)") : ""}`;
   }
 
   const VERBS = {
-    create: "Created", update: "Edited", delete: "Deleted", cancel: "Cancelled",
-    release: "Released", convert: "Converted", run: "Ran", export: "Downloaded",
+    create: financeeGettext("Created"), update: financeeGettext("Edited"), delete: financeeGettext("Deleted"), cancel: financeeGettext("Cancelled"),
+    release: financeeGettext("Released"), convert: financeeGettext("Converted"), run: financeeGettext("Ran"), export: financeeGettext("Downloaded"),
   };
 
   /* One line of a day's list: what was done, in words. */
   function eventText(event) {
     const verb = VERBS[event.action];
-    return verb ? `${verb} ${event.label}` : String(event.label || event.action);
+    const label = eventLabel(event.label || event.action);
+    return verb ? `${verb} ${label}` : label;
   }
 
-  function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
+  function eventLabel(value) {
+    const text = String(value || "");
+    const nouns = {
+      "Sale": financeeGettext("Sale"), "Purchase": financeeGettext("Purchase"),
+      "Sale return": financeeGettext("Sale Return"), "Purchase return": financeeGettext("Purchase Return"),
+      "Party": financeeGettext("Party"), "Item": financeeGettext("Item"),
+      "Draft": financeeGettext("Draft"), "Confirmed draft return": financeeGettext("Confirmed Draft Return"),
+      "Payment": financeeGettext("Payment"), "Receipt": financeeGettext("Receipt"),
+      "Contra": financeeGettext("Contra Entry")
+    };
+    if (text === "Signed in") return financeeGettext("Signed in");
+    if (text === "Signed out") return financeeGettext("Signed out");
+    return text.replace(/^(Confirmed draft return|Purchase return|Sale return|Purchase|Payment|Receipt|Contra|Sale|Party|Item|Draft)(?= #\d+(?:\s|$))/, noun => nouns[noun]);
+  }
+
+  function plural(n, one, many) { return `${n} ${financeeGettext(n === 1 ? one : many)}`; }
 
   /* "2026-08-15T21:14" -> "Today 21:14", "Yesterday 09:03", "15 Aug 2026 21:14". */
   function whenText(local, today) {
-    if (!local) return "Never";
+    if (!local) return financeeGettext("Never");
     const [day, time] = local.split("T");
-    if (today && day === today) return `Today ${time}`;
-    if (today && day === addDays(today, -1)) return `Yesterday ${time}`;
+    if (today && day === today) return financeeFormat("Today %(value0)s", {value0: (time)});
+    if (today && day === addDays(today, -1)) return financeeFormat("Yesterday %(value0)s", {value0: (time)});
     const d = parse(day);
     return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} ${time}`;
   }
@@ -148,15 +168,15 @@
 
   const WATCH_TYPES = {
     delete: "Deleted",
-    old_edit: "Edited an old document",
-    late: "Before opening time",
-    failed_sign_in: "Failed sign-ins",
+    old_edit: financeeGettext("Edited an old document"),
+    late: financeeGettext("Before opening time"),
+    failed_sign_in: financeeGettext("Failed sign-ins"),
   };
 
   /* A watch-list row's words. */
   function watchText(item) {
-    if (item.type === "old_edit" && item.dated) return `${item.label} (dated ${dayLabel(item.dated)})`;
-    if (item.type === "failed_sign_in") return `${item.label} (${item.attempts} in ten minutes)`;
+    if (item.type === "old_edit" && item.dated) return financeeFormat("%(value0)s (dated %(value1)s)", {value0: (eventLabel(item.label)), value1: (dayLabel(item.dated))});
+    if (item.type === "failed_sign_in") return financeeFormat("%(value0)s (%(value1)s in ten minutes)", {value0: (item.label), value1: (item.attempts)});
     return String(item.label || "");
   }
 
@@ -196,7 +216,7 @@
     root.addEventListener("financee:activity-session-changed", () => {
       invalidated = true;
       const page = doc.querySelector(".ta-page");
-      if (page) page.textContent = "Your session changed. Reload this page to view activity.";
+      if (page) page.textContent = financeeGettext("Your session changed. Reload this page to view activity.");
     });
     const $ = (id) => doc.getElementById(id);
     const userBox = $("taUser");
@@ -230,7 +250,7 @@
     userBox.value = String(state.user || "");
     const last12 = doc.createElement("option");
     last12.value = "";
-    last12.textContent = "Last 12 months";
+    last12.textContent = financeeGettext("Last 12 months");
     yearBox.appendChild(last12);
     data.years.forEach((year) => {
       const option = doc.createElement("option");
@@ -278,11 +298,11 @@
       const query = new URLSearchParams(params).toString();
       return root.fetch(`${url}?${query}`, { credentials: "same-origin", headers: { Accept: "application/json", "X-Activity-Scope": data.scope } })
         .then((response) => response.json().then((body) => {
-          if (invalidated) throw new Error("Your session changed. Reload this page.");
+          if (invalidated) throw new Error(financeeGettext("Your session changed. Reload this page."));
           if (response.status === 409 || response.status === 401) {
             root.dispatchEvent(new root.CustomEvent("financee:activity-session-changed"));
           }
-          if (!response.ok) throw new Error(body.error || "The page could not load this.");
+          if (!response.ok) throw new Error(body.error || financeeGettext("The page could not load this."));
           return body;
         }));
     }
@@ -292,8 +312,8 @@
       grid.setAttribute("aria-busy", "true");
       const asked = { user: state.user, year: state.year };
       state.answer = null; state.dayAnswer = null; state.selected = null;
-      dayPanel.textContent = "Loading activity…";
-      grid.textContent = "Loading activity…";
+      dayPanel.textContent = financeeGettext("Loading activity…");
+      grid.textContent = financeeGettext("Loading activity…");
       state.cells = [];
       get(data.urls.year, asked).then((answer) => {
         if (asked.user !== state.user || asked.year !== state.year) return;   // a newer ask won
@@ -314,12 +334,12 @@
       const s = answer.summary;
       $("taActions").textContent = s.actions.toLocaleString("en-US");
       $("taActiveDays").textContent = String(s.active_days);
-      $("taStreak").textContent = plural(s.current_streak, "day", "days");
-      $("taLongest").textContent = plural(s.longest_streak, "day", "days");
+      $("taStreak").textContent = plural(s.current_streak, financeeGettext("day"), financeeGettext("days"));
+      $("taLongest").textContent = plural(s.longest_streak, financeeGettext("day"), financeeGettext("days"));
       $("taPerDay").textContent = String(s.per_active_day);
       $("taLastWork").textContent = whenText(s.last_work, answer.today);
       $("taLastSignIn").textContent = whenText(s.last_sign_in, answer.today);
-      $("taPeriod").textContent = `${dayLabel(answer.start)} to ${dayLabel(answer.end)}`;
+      $("taPeriod").textContent = financeeFormat("%(value0)s to %(value1)s", {value0: (dayLabel(answer.start)), value1: (dayLabel(answer.end))});
       $("taApprox").hidden = !s.approximate;
     }
 
@@ -414,22 +434,22 @@
       head.className = "ta-day-head";
       const count = answer.work.length;
       head.textContent = `${dayLabel(answer.day)} · ${plural(count, "action", "actions")}` +
-        (answer.first ? ` · ${answer.first} to ${answer.last}` : "");
+        (answer.first ? financeeFormat(" · %(value0)s to %(value1)s", {value0: (answer.first), value1: (answer.last)}) : "");
       dayPanel.appendChild(head);
       if (answer.truncated) {
         const note = doc.createElement("p"); note.className = "ta-note";
-        note.textContent = "Showing the first 1,000 events for this day."; dayPanel.appendChild(note);
+        note.textContent = financeeGettext("Showing the first 1,000 events for this day."); dayPanel.appendChild(note);
       }
       if (answer.approximate) {
         const note = doc.createElement("p");
         note.className = "ta-note";
-        note.textContent = "Approximate: from the old Entry By data. An edit used to move a document's author and time, and deletes were not kept.";
+        note.textContent = financeeGettext("Approximate: from the old Entry By data. An edit used to move a document's author and time, and deletes were not kept.");
         dayPanel.appendChild(note);
       }
       if (!count && !answer.sessions.length) {
         const none = doc.createElement("p");
         none.className = "ta-empty";
-        none.textContent = "Nothing recorded on this day.";
+        none.textContent = financeeGettext("Nothing recorded on this day.");
         dayPanel.appendChild(none);
         return;
       }
@@ -437,7 +457,7 @@
       if (answer.sessions.length) {
         const sub = doc.createElement("h4");
         sub.className = "ta-sub";
-        sub.textContent = "Sign-ins";
+        sub.textContent = financeeGettext("Sign-ins");
         dayPanel.appendChild(sub);
         dayPanel.appendChild(list(answer.sessions, "ta-events ta-sessions"));
       }
@@ -478,7 +498,7 @@
       if (!total) {
         const none = doc.createElement("p");
         none.className = "ta-empty";
-        none.textContent = "No work in this period.";
+        none.textContent = financeeGettext("No work in this period.");
         box.appendChild(none);
         return;
       }
@@ -562,14 +582,14 @@
         if (user.idle) {
           const tag = doc.createElement("span");
           tag.className = "ta-tag";
-          tag.textContent = "Idle";
-          tag.title = `Nothing in the last ${answer.idle_days} days`;
+          tag.textContent = financeeGettext("Idle");
+          tag.title = financeeFormat("Nothing in the last %(value0)s days", {value0: (answer.idle_days)});
           who.appendChild(tag);
         }
         if (!user.active) {
           const tag = doc.createElement("span");
           tag.className = "ta-tag ta-tag-muted";
-          tag.textContent = "Inactive";
+          tag.textContent = financeeGettext("Inactive");
           who.appendChild(tag);
         }
         const strip = doc.createElement("td");
@@ -578,7 +598,7 @@
         user.weeks.forEach((n, i) => {
           const cell = doc.createElement("span");
           cell.className = `ta-cell ta-l${relativeLevel(n, max)}`;
-          cell.title = `Week of ${dayLabel(answer.weeks[i])}: ${plural(n, "action", "actions")}`;
+          cell.title = financeeFormat("Week of %(value0)s: %(value1)s", {value0: dayLabel(answer.weeks[i]), value1: plural(n, "action", "actions")});
           cells.appendChild(cell);
         });
         strip.appendChild(cells);
@@ -628,7 +648,7 @@
         const td = doc.createElement("td");
         td.colSpan = 4;
         td.className = "ta-empty";
-        td.textContent = "Nothing to watch in this period.";
+        td.textContent = financeeGettext("Nothing to watch in this period.");
         tr.appendChild(td);
         body.appendChild(tr);
         return;
@@ -663,7 +683,7 @@
        everything else for today. */
     function downloadCsv(title, rows, day) {
       if (invalidated || (root.financeeFeatureEnabled && !root.financeeFeatureEnabled("excel_export"))) return;
-      const header = [["Company", `${data.company} (#${data.company_id})`], ["Time zone", data.timezone]];
+      const header = [["Company", `${data.company} (#${data.company_id})`], [financeeGettext("Time zone"), data.timezone]];
       const blob = new Blob([csv(header.concat(rows))], { type: "text/csv;charset=utf-8;" });
       const a = doc.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -685,14 +705,14 @@
 
     function exportTeam(format) {
       if (!state.team) return;
-      const head = ["User", "Last 7 days", "Last 30 days", "Days worked (30)", "Last activity", "Last sign-in", "Status"];
+      const head = ["User", financeeGettext("Last 7 days"), financeeGettext("Last 30 days"), financeeGettext("Days worked (30)"), financeeGettext("Last activity"), financeeGettext("Last sign-in"), "Status"];
       // Dates in full: a file read tomorrow has no "Today".
       const rows = state.team.users.map((u) => [
         u.username, u.last7, u.last30, u.days30, whenText(u.last_work), whenText(u.last_sign_in),
         [u.active ? "" : "Inactive", u.idle ? "Idle" : ""].filter(Boolean).join(", "),
       ]);
-      if (format === "csv") downloadCsv("Team Activity", [head].concat(rows));
-      else savePdf("Team Activity", `As of ${dayLabel(state.team.today)}`, head, rows, "l");
+      if (format === "csv") downloadCsv(financeeGettext("Team Activity"), [head].concat(rows));
+      else savePdf(financeeGettext("Team Activity"), financeeFormat("As of %(value0)s", {value0: (dayLabel(state.team.today))}), head, rows, "l");
     }
 
     function exportDay(format) {
@@ -700,24 +720,24 @@
       if (!answer) return;
       // The work and the sign-ins in one list, in time order.
       const head = ["Time", "What", "Note"];
-      const note = (e) => (e.source === "backfill" ? "approximate" : e.ip ? `from ${e.ip}` : "");
+      const note = (e) => (e.source === "backfill" ? "approximate" : e.ip ? financeeFormat("from %(value0)s", {value0: (e.ip)}) : "");
       const rows = answer.work.concat(answer.sessions)
         .sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0))
         .map((e) => [e.time, eventText(e), note(e)]);
-      const title = `Activity of ${answer.user.username}`;
+      const title = financeeFormat("Activity of %(value0)s", {value0: (answer.user.username)});
       if (format === "csv") downloadCsv(title, [head].concat(rows), answer.day);
       else savePdf(title, `${dayLabel(answer.day)} · ${plural(answer.work.length, "action", "actions")}`, head, rows);
     }
 
     function exportWatch(format) {
       if (!state.watch) return;
-      const head = ["When", "Who", "What happened", "Detail", "Address"];
+      const head = ["When", "Who", financeeGettext("What happened"), "Detail", "Address"];
       const rows = watchItems().map((item) => [
         whenText(item.at), item.username, WATCH_TYPES[item.type] || item.type, watchText(item), item.ip,
       ]);
-      const title = "Activity Watch List";
+      const title = financeeGettext("Activity Watch List");
       if (format === "csv") downloadCsv(title, [head].concat(rows));
-      else savePdf(title, `${dayLabel(state.watch.from)} to ${dayLabel(state.watch.today)}`, head, rows, "l");
+      else savePdf(title, financeeFormat("%(value0)s to %(value1)s", {value0: (dayLabel(state.watch.from)), value1: (dayLabel(state.watch.today))}), head, rows, "l");
     }
 
     load();

@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Sales Reports{% endblock title %}
+{% block title %}{% translate "Sales Reports" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/sales_reports.css' %}">
@@ -16,8 +16,8 @@
     <i class="fa-solid fa-chart-line"></i>
   </div>
   <div>
-    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">Sales Reports</h2>
-    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">Summary, profitability, trends &amp; registers</p>
+    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">{% translate "Sales Reports" %}</h2>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% translate "Summary, profitability, trends" %} &amp; {% translate "registers" %}</p>
   </div>
 </div>
 
@@ -25,25 +25,25 @@
 
   <!-- ====== LEFT PANEL ====== -->
   <aside class="left-panel">
-    <h3>Reports</h3>
+    <h3>{% translate "Reports" %}</h3>
     <div class="report-buttons" id="sr-report-buttons">
       {# Each report needs its permission AND its per-company feature switch. #}
       {% if perms.auth.can_view_sales_summary and features.sales_reports.subs.summary %}
-      <button class="report-btn" data-report="summary"><i class="fa-solid fa-gauge-high"></i> Sales Summary</button>{% endif %}
+      <button class="report-btn" data-report="summary"><i class="fa-solid fa-gauge-high"></i> {% translate "Sales Summary" %}</button>{% endif %}
       {% if perms.auth.can_view_product_profitability and features.sales_reports.subs.product_profitability %}
-      <button class="report-btn" data-report="product_profitability"><i class="fa-solid fa-box"></i> Product Profitability</button>{% endif %}
+      <button class="report-btn" data-report="product_profitability"><i class="fa-solid fa-box"></i> {% translate "Product Profitability" %}</button>{% endif %}
       {% if perms.auth.can_view_customer_profitability and features.sales_reports.subs.customer_profitability %}
-      <button class="report-btn" data-report="customer_profitability"><i class="fa-solid fa-user-tag"></i> Customer Profitability</button>{% endif %}
+      <button class="report-btn" data-report="customer_profitability"><i class="fa-solid fa-user-tag"></i> {% translate "Customer Profitability" %}</button>{% endif %}
       {% if perms.auth.can_view_sales_by_product and features.sales_reports.subs.sales_by_product %}
-      <button class="report-btn" data-report="sales_by_product"><i class="fa-solid fa-boxes-stacked"></i> Sales by Product</button>{% endif %}
+      <button class="report-btn" data-report="sales_by_product"><i class="fa-solid fa-boxes-stacked"></i> {% translate "Sales by Product" %}</button>{% endif %}
       {% if perms.auth.can_view_sales_by_customer and features.sales_reports.subs.sales_by_customer %}
-      <button class="report-btn" data-report="sales_by_customer"><i class="fa-solid fa-users"></i> Sales by Customer</button>{% endif %}
+      <button class="report-btn" data-report="sales_by_customer"><i class="fa-solid fa-users"></i> {% translate "Sales by Customer" %}</button>{% endif %}
       {% if perms.auth.can_view_sale_wise_profit and features.sales_reports.subs.sale_wise %}
-      <button class="report-btn" data-report="sale_wise"><i class="fa-solid fa-receipt"></i> Sale-wise Profit</button>{% endif %}
+      <button class="report-btn" data-report="sale_wise"><i class="fa-solid fa-receipt"></i> {% translate "Sale-wise Profit" %}</button>{% endif %}
       {% if perms.auth.can_view_sales_trend and features.sales_reports.subs.trend %}
-      <button class="report-btn" data-report="trend"><i class="fa-solid fa-chart-line"></i> Sales Trend Dashboard</button>{% endif %}
+      <button class="report-btn" data-report="trend"><i class="fa-solid fa-chart-line"></i> {% translate "Sales Trend Dashboard" %}</button>{% endif %}
       {% if perms.auth.can_view_invoice_register and features.sales_reports.subs.invoice_register %}
-      <button class="report-btn" data-report="invoice_register"><i class="fa-solid fa-file-invoice"></i> Invoice Register</button>{% endif %}
+      <button class="report-btn" data-report="invoice_register"><i class="fa-solid fa-file-invoice"></i> {% translate "Invoice Register" %}</button>{% endif %}
     </div>
   </aside>
 
@@ -52,34 +52,34 @@
 
     <!-- Report heading -->
     <div class="sr-head">
-      <h3 id="sr-report-title">Select a report</h3>
+      <h3 id="sr-report-title">{% translate "Select a report" %}</h3>
       <p id="sr-report-sub" class="sr-sub"></p>
     </div>
 
     <!-- Date-range form -->
     <div class="sr-form" id="sr-form" style="display:none;">
       <div class="sr-field">
-        <label for="sr-from">From</label>
+        <label for="sr-from">{% translate "From" %}</label>
         <input type="date" id="sr-from">
       </div>
       <div class="sr-field">
-        <label for="sr-to">To</label>
+        <label for="sr-to">{% translate "To" %}</label>
         <input type="date" id="sr-to">
       </div>
       <div class="sr-field" id="sr-gran-field" style="display:none;">
-        <label for="sr-gran">Group by</label>
+        <label for="sr-gran">{% translate "Group by" %}</label>
         <select id="sr-gran">
-          <option value="day">Day</option>
-          <option value="week">Week</option>
-          <option value="month" selected>Month</option>
+          <option value="day">{% translate "Day" %}</option>
+          <option value="week">{% translate "Week" %}</option>
+          <option value="month" selected>{% translate "Month" %}</option>
         </select>
       </div>
       <div class="sr-quick" id="sr-quick">
-        <button type="button" data-range="this_month" class="sr-chip active">This month</button>
-        <button type="button" data-range="last_month" class="sr-chip">Last month</button>
-        <button type="button" data-range="this_year" class="sr-chip">This year</button>
+        <button type="button" data-range="this_month" class="sr-chip active">{% translate "This month" %}</button>
+        <button type="button" data-range="last_month" class="sr-chip">{% translate "Last month" %}</button>
+        <button type="button" data-range="this_year" class="sr-chip">{% translate "This year" %}</button>
       </div>
-      <button class="generate-btn" id="sr-generate"><i class="fa-solid fa-play"></i> Generate</button>
+      <button class="generate-btn" id="sr-generate"><i class="fa-solid fa-play"></i> {% translate "Generate" %}</button>
     </div>
 
     <!-- Summary stat cards -->
@@ -112,7 +112,7 @@
     <!-- Empty / placeholder -->
     <div id="sr-placeholder" class="sr-placeholder">
       <i class="fa-solid fa-chart-line"></i>
-      <p>Pick a report on the left, choose a date range, and hit Generate.</p>
+      <p>{% translate "Pick a report on the left, choose a date range, and hit Generate." %}</p>
     </div>
 
   </section>

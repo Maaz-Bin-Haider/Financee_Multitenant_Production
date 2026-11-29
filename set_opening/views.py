@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 import json
 from django.shortcuts import render, redirect
 from django.db import connection
@@ -12,7 +13,7 @@ PERM = "auth.can_set_or_update_opening"
 def set_opening_page(request):
     """Render the Set Opening section page (same shell/UI as Accounts Reports)."""
     if not request.user.has_perm(PERM):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     return render(request, "set_opening_templates/set_opening_template.html")
 
@@ -39,10 +40,10 @@ def set_opening_cash(request):
     set_opening_cash_from_json(); idempotent on edits (no double counting).
     """
     if request.method != "POST":
-        return JsonResponse({"status": "error", "message": "POST required"}, status=405)
+        return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
     if not request.user.has_perm(PERM):
         return JsonResponse(
-            {"status": "error", "message": "You do not have permission to set opening values."},
+            {"status": "error", "message": gettext("You do not have permission to set opening values.")},
             status=403,
         )
 
@@ -55,9 +56,9 @@ def set_opening_cash(request):
     try:
         amount = float(raw)
     except (TypeError, ValueError):
-        return JsonResponse({"status": "error", "message": "A valid 'amount' is required."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("A valid 'amount' is required.")}, status=400)
     if amount < 0:
-        return JsonResponse({"status": "error", "message": "Opening cash cannot be negative."}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Opening cash cannot be negative.")}, status=400)
 
     payload = json.dumps({"amount": amount, "created_by_id": request.user.id})
     with connection.cursor() as cursor:

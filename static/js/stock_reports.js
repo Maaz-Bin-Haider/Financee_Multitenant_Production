@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 /* ============================================================
    STOCK REPORTS  —  JavaScript  (v3-final)
    • Compact filter forms for all report types
@@ -6,7 +9,7 @@
    • CSV exports visible rows only
    ============================================================ */
 
-let _rMeta = { title: "Stock Report", subtitle: "", filters: {} };
+let _rMeta = { title: financeeGettext("Stock Report"), subtitle: "", filters: {} };
 
 // ═══════════════════════════════════════════
 // UTILITIES
@@ -26,7 +29,7 @@ function showLoader(msg = "Loading…") {
 
 function fmt(date) {
   if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(date).toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { day: "2-digit", month: "short", year: "numeric" });
 }
 
 // ═══════════════════════════════════════════
@@ -36,22 +39,22 @@ function selectReport(type) {
   $(".report-btn").removeClass("active");
   $(`#btn-${type}`).addClass("active");
   $("#reportHeader").empty();
-  $("#reportBody").html(`<tr><td class="no-data">Loading…</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Loading…")}</td></tr>`);
   $("#reportToolbar").remove();
   $("#report-form-container").empty();
 
   const map = {
     "history":                    () => renderHistoryForm(),
-    "serial":                     () => renderSerialForm("fetchSerialLedger", "Serial Ledger"),
-    "seril-ledger-with-sold-flag":() => renderSerialForm("fetchSerialLedgerWithSoldFlag", "Serial Ledger — Sold Flag"),
-    "serial-purchase-only":       () => renderSerialForm("fetchSerialLedgerPurchaseOnly", "Serial Ledger — Purchase"),
-    "serial-sale-only":           () => renderSerialForm("fetchSerialLedgerSaleOnly", "Serial Ledger — Sale"),
-    "summary":                    () => _fetchDirect("/accountsReports/stock-summary/", "Stock Summary", "All items current stock"),
+    "serial":                     () => renderSerialForm("fetchSerialLedger", financeeGettext("Serial Ledger")),
+    "seril-ledger-with-sold-flag":() => renderSerialForm("fetchSerialLedgerWithSoldFlag", financeeGettext("Serial Ledger — Sold Flag")),
+    "serial-purchase-only":       () => renderSerialForm("fetchSerialLedgerPurchaseOnly", financeeGettext("Serial Ledger — Purchase")),
+    "serial-sale-only":           () => renderSerialForm("fetchSerialLedgerSaleOnly", financeeGettext("Serial Ledger — Sale")),
+    "summary":                    () => _fetchDirect("/accountsReports/stock-summary/", financeeGettext("Stock Summary"), financeeGettext("All items current stock")),
     "item-detail":                () => renderItemDetailForm(),
-    "item-last-purchase":         () => _fetchDirect("/accountsReports/item-last-purchase/", "Item Last Purchase", "Most recent purchase per item"),
-    "item-last-sale":             () => _fetchDirect("/accountsReports/item-last-sale/", "Item Last Sale", "Most recent sale per item"),
-    "stock":                      () => _fetchDirect("/accountsReports/stock-report/", "Stock Serial Wise", "All serials and their status"),
-    "worth":                      () => _fetchDirect("/accountsReports/stock-worth-report/", "Stock Worth Report", "Valuation of current stock"),
+    "item-last-purchase":         () => _fetchDirect("/accountsReports/item-last-purchase/", financeeGettext("Item Last Purchase"), financeeGettext("Most recent purchase per item")),
+    "item-last-sale":             () => _fetchDirect("/accountsReports/item-last-sale/", financeeGettext("Item Last Sale"), financeeGettext("Most recent sale per item")),
+    "stock":                      () => _fetchDirect("/accountsReports/stock-report/", financeeGettext("Stock Serial Wise"), financeeGettext("All serials and their status")),
+    "worth":                      () => _fetchDirect("/accountsReports/stock-worth-report/", financeeGettext("Stock Worth Report"), financeeGettext("Valuation of current stock")),
   };
 
   (map[type] || map["summary"])();
@@ -66,26 +69,26 @@ function renderHistoryForm() {
   $("#report-form-container").html(`
     <div class="filter-form">
       <div class="filter-field autocomplete-container">
-        <label><i class="fa-solid fa-box"></i>&nbsp;Item Name</label>
-        <input type="text" id="item_name" placeholder="Type to search item…"
+        <label><i class="fa-solid fa-box"></i>&nbsp;${financeeHtml("Item Name")}</label>
+        <input type="text" id="item_name" placeholder="${financeeHtml("Type to search item…")}"
                autocomplete="off" data-autocomplete-url="${window.ITEM_AUTOCOMPLETE_URL}">
         <div id="suggestions" style="display:none;"></div>
       </div>
       <div class="filter-field">
-        <label><i class="fa-regular fa-calendar"></i>&nbsp;From Date</label>
+        <label><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml("From Date")}</label>
         <input type="date" id="from_date" value="2000-01-01">
       </div>
       <div class="filter-field">
-        <label><i class="fa-regular fa-calendar"></i>&nbsp;To Date</label>
+        <label><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml("To Date")}</label>
         <input type="date" id="to_date" value="${today}" max="${today}">
       </div>
       <button class="generate-btn" onclick="fetchItemHistory()">
-        <i class="fa-solid fa-bolt"></i> Generate
+        <i class="fa-solid fa-bolt"></i> ${financeeHtml("Generate")}
       </button>
     </div>
   `);
   $("#reportHeader").empty();
-  $("#reportBody").html(`<tr><td class="no-data">Enter item name and date range, then click Generate</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Enter item name and date range, then click Generate")}</td></tr>`);
   initAutocomplete();
 }
 
@@ -93,34 +96,34 @@ function renderSerialForm(fetchFn, label) {
   $("#report-form-container").html(`
     <div class="filter-form">
       <div class="filter-field">
-        <label><i class="fa-solid fa-barcode"></i>&nbsp;Serial No.</label>
-        <input type="text" id="serial_input" placeholder="e.g. IP15-001" style="width:200px;">
+        <label><i class="fa-solid fa-barcode"></i>&nbsp;${financeeHtml("Serial No.")}</label>
+        <input type="text" id="serial_input" placeholder="${financeeHtml("e.g. IP15-001")}" style="width:200px;">
       </div>
       <button class="generate-btn" onclick="${fetchFn}()">
-        <i class="fa-solid fa-bolt"></i> Generate
+        <i class="fa-solid fa-bolt"></i> ${financeeHtml("Generate")}
       </button>
     </div>
   `);
   $("#reportHeader").empty();
-  $("#reportBody").html(`<tr><td class="no-data">Enter serial number and click Generate</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Enter serial number and click Generate")}</td></tr>`);
 }
 
 function renderItemDetailForm() {
   $("#report-form-container").html(`
     <div class="filter-form">
       <div class="filter-field autocomplete-container">
-        <label><i class="fa-solid fa-box"></i>&nbsp;Item Name</label>
-        <input type="text" id="item_detail_name" placeholder="Type to search item…"
+        <label><i class="fa-solid fa-box"></i>&nbsp;${financeeHtml("Item Name")}</label>
+        <input type="text" id="item_detail_name" placeholder="${financeeHtml("Type to search item…")}"
                autocomplete="off" data-autocomplete-url="${window.ITEM_AUTOCOMPLETE_URL}">
         <div id="suggestions_detail" style="display:none;"></div>
       </div>
       <button class="generate-btn" onclick="fetchItemDetail()">
-        <i class="fa-solid fa-bolt"></i> Generate
+        <i class="fa-solid fa-bolt"></i> ${financeeHtml("Generate")}
       </button>
     </div>
   `);
   $("#reportHeader").empty();
-  $("#reportBody").html(`<tr><td class="no-data">Enter item name and click Generate</td></tr>`);
+  $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Enter item name and click Generate")}</td></tr>`);
   initAutocompleteDetail();
 }
 
@@ -130,13 +133,13 @@ function renderItemDetailForm() {
 
 function _fetchDirect(url, title, subtitle = "") {
   _rMeta = { title, subtitle, filters: {} };
-  showLoader(`Loading ${title}…`);
+  showLoader(financeeFormat("Loading %(value0)s…", {value0: (title)}));
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() } })
   .then(r => r.json())
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch data.", "error"));
-  .catch(() => Alerts.error("Unable to fetch data."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch data.")));
 }
 
 function fetchItemHistory() {
@@ -144,11 +147,11 @@ function fetchItemHistory() {
   const from = $("#from_date").val();
   const to   = $("#to_date").val();
   // if (!item) { Swal.fire("Missing Item", "Please enter an item name.", "warning"); return; }
-  if (!item) { Alerts.warning("Please enter an item name.", { title: "Missing Item" }); return; }
+  if (!item) { Alerts.warning(financeeGettext("Please enter an item name."), { title: financeeGettext("Missing Item") }); return; }
 
-  _rMeta = { title: "Item History", subtitle: `History for: ${item}`,
+  _rMeta = { title: financeeGettext("Item History"), subtitle: financeeFormat("History for: %(value0)s", {value0: (item)}),
              filters: { Item: item, From: fmt(from), To: fmt(to) } };
-  showLoader("Loading item history…");
+  showLoader(financeeGettext("Loading item history…"));
   fetch("/accountsReports/item-history/", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
@@ -158,15 +161,15 @@ function fetchItemHistory() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch item history.", "error"));
-  .catch(() => Alerts.error("Unable to fetch item history."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch item history.")));
 }
 
 function _fetchSerial(url, title) {
   const serial = $("#serial_input").val().trim();
   // if (!serial) { Swal.fire("Missing Serial", "Please enter a serial number.", "warning"); return; }
-  if (!serial) { Alerts.warning("Please enter a serial number.", { title: "Missing Serial" }); return; }
+  if (!serial) { Alerts.warning(financeeGettext("Please enter a serial number."), { title: financeeGettext("Missing Serial") }); return; }
   _rMeta = { title, subtitle: `Serial: ${serial}`, filters: { Serial: serial } };
-  showLoader(`Loading ${title}…`);
+  showLoader(financeeFormat("Loading %(value0)s…", {value0: (title)}));
   fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
@@ -176,20 +179,20 @@ function _fetchSerial(url, title) {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch serial ledger.", "error"));
-  .catch(() => Alerts.error("Unable to fetch serial ledger."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch serial ledger.")));
 }
 
-function fetchSerialLedger()             { _fetchSerial("/accountsReports/serial-ledger/",               "Serial Ledger"); }
-function fetchSerialLedgerWithSoldFlag() { _fetchSerial("/accountsReports/serial-ledger-sold-flag/",     "Serial Ledger — Sold Flag"); }
-function fetchSerialLedgerPurchaseOnly() { _fetchSerial("/accountsReports/serial-ledger-purchase-only/", "Serial Ledger — Purchase"); }
-function fetchSerialLedgerSaleOnly()     { _fetchSerial("/accountsReports/serial-ledger-sale-only/",     "Serial Ledger — Sale"); }
+function fetchSerialLedger()             { _fetchSerial("/accountsReports/serial-ledger/",               financeeGettext("Serial Ledger")); }
+function fetchSerialLedgerWithSoldFlag() { _fetchSerial("/accountsReports/serial-ledger-sold-flag/",     financeeGettext("Serial Ledger — Sold Flag")); }
+function fetchSerialLedgerPurchaseOnly() { _fetchSerial("/accountsReports/serial-ledger-purchase-only/", financeeGettext("Serial Ledger — Purchase")); }
+function fetchSerialLedgerSaleOnly()     { _fetchSerial("/accountsReports/serial-ledger-sale-only/",     financeeGettext("Serial Ledger — Sale")); }
 
 function fetchItemDetail() {
   const item = $("#item_detail_name").val().trim();
   // if (!item) { Swal.fire("Missing Item", "Please enter an item name.", "warning"); return; }
-  if (!item) { Alerts.warning("Please enter an item name.", { title: "Missing Item" }); return; }
-  _rMeta = { title: "Item Detail", subtitle: `Detail for: ${item}`, filters: { Item: item } };
-  showLoader("Loading item detail…");
+  if (!item) { Alerts.warning(financeeGettext("Please enter an item name."), { title: financeeGettext("Missing Item") }); return; }
+  _rMeta = { title: financeeGettext("Item Detail"), subtitle: financeeFormat("Detail for: %(value0)s", {value0: (item)}), filters: { Item: item } };
+  showLoader(financeeGettext("Loading item detail…"));
   fetch("/accountsReports/item-detail/", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
@@ -199,7 +202,7 @@ function fetchItemDetail() {
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch item detail.", "error"));
-  .catch(() => Alerts.error("Unable to fetch item detail."));
+  .catch(() => Alerts.error(financeeGettext("Unable to fetch item detail.")));
 }
 
 // ═══════════════════════════════════════════
@@ -219,13 +222,13 @@ function renderTable(data) {
 
   if (!data || !data.length) {
     $header.empty();
-    $body.html(`<tr><td class="no-data">No records found</td></tr>`);
+    $body.html(`<tr><td class="no-data">${financeeHtml("No records found")}</td></tr>`);
     injectToolbar(0);
     return;
   }
 
   const cols = Object.keys(data[0]);
-  $header.html(`<tr>${cols.map(c => `<th>${escapeCell(c.replace(/_/g, " "))}</th>`).join("")}</tr>`);
+  $header.html(`<tr>${cols.map(c => `<th>${escapeCell(window.financeeColumnLabel(c))}</th>`).join("")}</tr>`);
   $body.html(data.map(row =>
     `<tr>${cols.map(c => `<td>${escapeCell(row[c])}</td>`).join("")}</tr>`
   ).join(""));
@@ -243,9 +246,9 @@ function injectToolbar(total) {
       <div class="table-filter-bar">
         <div class="table-search-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="tableSearch" placeholder="Filter results…" autocomplete="off">
+          <input type="text" id="tableSearch" placeholder="${financeeHtml("Filter results…")}" autocomplete="off">
         </div>
-        <span class="table-row-count" id="rowCount">${total} row${total !== 1 ? "s" : ""}</span>
+        <span class="table-row-count" id="rowCount">${total} ${financeeHtml("row")}${total !== 1 ? "s" : ""}</span>
       </div>
       <div class="table-actions">
         ${window.financeeFeatureEnabled && !financeeFeatureEnabled("pdf_export", "reports") ? "" : `
@@ -283,16 +286,17 @@ $(document).on("click", "#download_pdf", function () {
   const rowData    = [];
   document.querySelectorAll("#reportBody tr:not(.filtered-out)").forEach(tr => {
     const cells = [...tr.querySelectorAll("td")].map(td => td.textContent.trim());
-    if (cells.length && !cells[0].includes("No records")) rowData.push(cells);
+    if (cells.length && !cells[0].includes(financeeGettext("No records"))) rowData.push(cells);
   });
 
   // if (!rowData.length) { Swal.fire("No Data", "Nothing visible to export.", "warning"); return; }
-  if (!rowData.length) { Alerts.warning("Nothing visible to export.", { title: "No Data" }); return; }
+  if (!rowData.length) { Alerts.warning(financeeGettext("Nothing visible to export."), { title: financeeGettext("No Data") }); return; }
 
-  const doc   = new jsPDF("l", "pt", "a4");   // landscape — stock tables tend to be wide
+  const doc   = new jsPDF("l", "pt", "a4");
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);   // landscape — stock tables tend to be wide
   const pW    = doc.internal.pageSize.width;
   const pH    = doc.internal.pageSize.height;
-  const today = new Date().toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" });
+  const today = new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { day: "2-digit", month: "short", year: "numeric" });
   const m     = _rMeta;
   const fStr  = Object.entries(m.filters || {}).map(([k, v]) => `${k}: ${v}`).join("   ·   ");
 
@@ -311,7 +315,7 @@ $(document).on("click", "#download_pdf", function () {
     if (fStr) sub += (sub ? "   ·   " : "") + fStr;
     doc.text(sub, 36, 55);
     doc.setFont("helvetica", "normal");
-    doc.text(`Generated: ${today}   Page ${pg} of ${total}`, pW - 36, 55, { align: "right" });
+    doc.text(financeeFormat("Generated: %(value0)s   Page %(value1)s of %(value2)s", {value0: (today), value1: (pg), value2: (total)}), pW - 36, 55, { align: "right" });
     doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.5); doc.line(0, 64, pW, 64);
   }
 
@@ -319,8 +323,8 @@ $(document).on("click", "#download_pdf", function () {
     const y = pH - 18;
     doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.4); doc.line(36, y - 7, pW - 36, y - 7);
     doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(148, 163, 184);
-    doc.text("Financee  —  Confidential", 36, y + 2);
-    doc.text(`Page ${pg} of ${total}`, pW - 36, y + 2, { align: "right" });
+    doc.text(financeeGettext("Financee  —  Confidential"), 36, y + 2);
+    doc.text(financeeFormat("Page %(value0)s of %(value1)s", {value0: (pg), value1: (total)}), pW - 36, y + 2, { align: "right" });
   }
 
   doc.autoTable({
@@ -349,13 +353,13 @@ $(document).on("click", "#download_csv", function () {
   if (window.financeeFeatureEnabled && !financeeFeatureEnabled("excel_export")) return;
   const tbl = document.getElementById("reportTable");
   // if (!tbl) { Swal.fire("No Data", "Nothing to export.", "warning"); return; }
-  if (!tbl) { Alerts.warning("Nothing to export.", { title: "No Data" }); return; }
+  if (!tbl) { Alerts.warning(financeeGettext("Nothing to export."), { title: financeeGettext("No Data") }); return; }
 
   const m    = _rMeta;
   const rows = [];
-  rows.push([`${m.title} Report`]);
+  rows.push([financeeFormat("%(value0)s Report", {value0: (m.title)})]);
   Object.entries(m.filters || {}).forEach(([k, v]) => rows.push([`${k}: ${v}`]));
-  rows.push([`Generated: ${new Date().toLocaleString()}`]);
+  rows.push([`Generated: ${new Date().toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"))}`]);
   rows.push([]);
   rows.push([...tbl.querySelectorAll("thead th")].map(th => th.textContent.trim()));
 
@@ -365,7 +369,7 @@ $(document).on("click", "#download_csv", function () {
       if (/[,"\n]/.test(v)) v = `"${v.replace(/"/g, '""')}"`;
       return v;
     });
-    if (row.length && !row[0].includes("No records")) rows.push(row);
+    if (row.length && !row[0].includes(financeeGettext("No records"))) rows.push(row);
   });
 
   const a = Object.assign(document.createElement("a"), {

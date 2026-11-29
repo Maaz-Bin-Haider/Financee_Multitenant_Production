@@ -1,3 +1,4 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 /* Financee Spotlight: bounded server search, revalidated identifiers, no shared data cache. */
 (function (root) {
   'use strict';
@@ -47,18 +48,18 @@
     if (focusBefore && focusBefore.isConnected) focusBefore.focus();
   }
   async function api(endpoint, params, signal) {
-    if(sessionChanged)throw new Error('Your session changed. Reload this page.');
+    if(sessionChanged)throw new Error(financeeGettext('Your session changed. Reload this page.'));
     const response = await fetch('/spotlight/' + endpoint + '/?' + new URLSearchParams(params), {
       credentials:'same-origin', cache:'no-store', signal,
       headers:{'X-Requested-With':'XMLHttpRequest','X-Spotlight-Scope':config.scope}
     });
     const body = await response.json();
-    if(sessionChanged)throw new Error('Your session changed. Reload this page.');
+    if(sessionChanged)throw new Error(financeeGettext('Your session changed. Reload this page.'));
     if ([401,403,409].includes(response.status)) {
-      throw new Error(body.message || 'Search is unavailable. Reload this page.');
+      throw new Error(body.message || financeeGettext('Search is unavailable. Reload this page.'));
     }
-    if (!response.ok) throw new Error(body.message || 'Search could not finish. Try again.');
-    if (response.headers.get('X-Spotlight-Scope') !== config.scope) throw new Error('Your session changed. Reload this page.');
+    if (!response.ok) throw new Error(body.message || financeeGettext('Search could not finish. Try again.'));
+    if (response.headers.get('X-Spotlight-Scope') !== config.scope) throw new Error(financeeGettext('Your session changed. Reload this page.'));
     return body;
   }
   function element(tag, className, text) {
@@ -88,21 +89,21 @@
         for (const part of segments(record.name,input.value)) label.append(element(part.mark?'mark':'span',part.mark?'sp-mark':'',part.text));
         text.append(label,element('span','sp-meta',record.meta));
         const details=[];
-        if (record.bought) details.push('Bought from '+(record.bought.vendor_name||'—')+' · '+money(record.bought.purchase_price));
-        if (record.sold && record.sold.customer_name) details.push('Sold to '+record.sold.customer_name+' · '+money(record.sold.sold_price));
-        if (record.reserved) details.push('Reserved for '+record.reserved.reserved_for+' · Draft #'+record.reserved.reserved_draft_id);
+        if (record.bought) details.push(financeeGettext('Bought from ')+(record.bought.vendor_name||'—')+' · '+money(record.bought.purchase_price));
+        if (record.sold && record.sold.customer_name) details.push(financeeGettext('Sold to ')+record.sold.customer_name+' · '+money(record.sold.sold_price));
+        if (record.reserved) details.push(financeeGettext('Reserved for ')+record.reserved.reserved_for+' · Draft #'+record.reserved.reserved_draft_id);
         if (details.length) text.append(element('span','sp-detail',details.join(' | ')));
         row.append(text);
         let fact=record.state || (record.amount != null ? money(record.amount) : '');
         if(record.balance != null)fact=money(Math.abs(Number(record.balance)))+(Number(record.balance)>0?' receivable':Number(record.balance)<0?' payable':' settled');
-        if(record.in_stock != null)fact=record.in_stock+' in stock'+(record.reserved_units!=null?' · '+record.reserved_units+' reserved':'');
+        if(record.in_stock != null)fact=record.in_stock+financeeGettext(' in stock')+(record.reserved_units!=null?' · '+record.reserved_units+' reserved':'');
         if(fact)row.append(element('span','sp-fact',fact));
         const index=rows.length; rows.push({record,element:row});
         row.addEventListener('pointermove',()=>select(index));
         row.addEventListener('click',()=>activate(record)); section.append(row);
       }
       if (group.next != null) {
-        const more=element('div','sp-row sp-more','Show more '+group.title.toLowerCase());
+        const more=element('div','sp-row sp-more',financeeGettext('Show more ')+group.title.toLowerCase());
         more.id='sp-result-'+rows.length; more.setAttribute('role','option'); more.setAttribute('aria-selected','false');
         const index=rows.length; rows.push({record:{kind:'more',group:group.key,offset:group.next},element:more});
         more.addEventListener('pointermove',()=>select(index));
@@ -110,15 +111,15 @@
       }
       list.append(section);
     }
-    if (!rows.length) list.append(element('p','sp-empty',input.value.length===1?'Type at least two characters to find records.':'No matches. Try a name, serial or document number.'));
+    if (!rows.length) list.append(element('p','sp-empty',input.value.length===1?financeeGettext('Type at least two characters to find records.'):financeeGettext('No matches. Try a name, serial or document number.')));
     if (rows.length) select(0);
     live.textContent=rows.length+' results';
   }
   async function search(kind, offset) {
     cancel(); const current=epoch; controller=new AbortController();
-    live.textContent='Searching…'; list.setAttribute('aria-busy','true');
+    live.textContent=financeeGettext('Searching…'); list.setAttribute('aria-busy','true');
     const text=input.value;
-    if (!kind) { groups=[]; clearResults(); list.append(element('p','sp-pending','Searching…')); }
+    if (!kind) { groups=[]; clearResults(); list.append(element('p','sp-pending',financeeGettext('Searching…'))); }
     try {
       const body=await api('search',{q:text,kind:kind||'',offset:offset||0,recent:recent.join(',')},controller.signal);
       if (current!==epoch || layer.hidden || input.value!==text) return;
@@ -135,7 +136,7 @@
     } finally {list.setAttribute('aria-busy','false');}
   }
   function open() {
-    if(sessionChanged){root.Alerts.notify('Your session changed. Reload this page.');return;}
+    if(sessionChanged){root.Alerts.notify(financeeGettext('Your session changed. Reload this page.'));return;}
     if (!layer.hidden) {close();return;}
     focusBefore=document.activeElement;
     inertBefore=Array.from(document.body.children).filter(el=>el!==layer && !['SCRIPT','LINK','STYLE'].includes(el.tagName)).map(el=>[el,el.inert]);
@@ -152,7 +153,7 @@
       if (record.kind==='action') {params.action=record.action;params.id=record.id.split(':')[1];}
       const value=await api('resolve',params);
       if(current!==epoch || layer.hidden)return;
-      if (!safePath(value.href)) {live.textContent='This serial has no document you can open.';return;}
+      if (!safePath(value.href)) {live.textContent=financeeGettext('This serial has no document you can open.');return;}
       recent=remember(recent,record);
       try {root.localStorage.setItem(key,JSON.stringify(recent));} catch (_) {}
       root.location.assign(value.href);
@@ -209,7 +210,7 @@
     const params=R.take(names);
     try {
       if (params.open) {
-        const id=R.number(params.open); if(!id)throw new Error('Invalid record link.');
+        const id=R.number(params.open); if(!id)throw new Error(financeeGettext('Invalid record link.'));
         const [endpoint,field,renderer]=specs[path];
         const summaryKind={'sales_invoice_id':'sale','purchase_invoice_id':'purchase','sales_return_id':'sale_return','purchase_return_id':'purchase_return','payment_id':'payment','receipt_id':'receipt','contra_id':'contra'}[field];
         await api('resolve',{kind:summaryKind,id});
@@ -217,25 +218,25 @@
         let record=await response.json();
         if(typeof record==='string')record=JSON.parse(record);
         if(!record[field] && typeof Object.values(record)[0]==='string') {try {record=JSON.parse(Object.values(record)[0]);} catch(_) {}}
-        if(!response.ok || String(record[field])!==id)throw new Error('This record is no longer available.');
+        if(!response.ok || String(record[field])!==id)throw new Error(financeeGettext('This record is no longer available.'));
         root[renderer](record);
       } else if (params.sp_action) {
-        const id=R.number(params.party||params.item);if(!id)throw new Error('Invalid record link.');
+        const id=R.number(params.party||params.item);if(!id)throw new Error(financeeGettext('Invalid record link.'));
         const result=await api('resolve',{kind:'action',action:params.sp_action,id});
-        if(new URL(result.href,root.location.origin).pathname!==path)throw new Error('This action is unavailable on this page.');
+        if(new URL(result.href,root.location.origin).pathname!==path)throw new Error(financeeGettext('This action is unavailable on this page.'));
         const box=document.querySelector(params.item?'#item_name, #item_detail_name':'#search_name');
         if(box){box.value=result.record[params.item?'item_name':'party_name'];box.dispatchEvent(new Event('change',{bubbles:true}));box.focus();}
       } else if (params.party || params.item) {
         const kind=params.party?'party':'item', id=R.number(params[kind]);
-        if(!id)throw new Error('Invalid record link.');
+        if(!id)throw new Error(financeeGettext('Invalid record link.'));
         const result=await api('resolve',{kind,id});
-        if(new URL(result.href,root.location.origin).pathname!==path)throw new Error('This record is unavailable on this page.');
+        if(new URL(result.href,root.location.origin).pathname!==path)throw new Error(financeeGettext('This record is unavailable on this page.'));
         if(root.FinanceeOpenMaster)root.FinanceeOpenMaster(result.record);
       }
       if(params.serial) {
         const box=document.getElementById('serial_input');if(box){box.value=params.serial.slice(0,100);box.focus();}
       }
-    } catch(error) {root.Alerts.notify(error.message,{title:'Record link'});}
+    } catch(error) {root.Alerts.notify(error.message,{title:financeeGettext('Record link')});}
   }
   if(root.jQuery) root.jQuery(recordLink); else document.addEventListener('DOMContentLoaded',recordLink);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

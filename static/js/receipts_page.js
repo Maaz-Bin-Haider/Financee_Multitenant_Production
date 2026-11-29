@@ -1,3 +1,5 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 // /* ============================================================
 //    RECEIPTS PAGE — JavaScript
 //    Handles: autocomplete, navigation, history modals,
@@ -425,17 +427,17 @@ function setFormMode(mode) {
 
   if (mode === "edit") {
     statusMode.className = "status-mode mode-edit";
-    if (statusText) statusText.textContent = "Editing Record";
+    if (statusText) statusText.textContent = financeeGettext("Editing Record");
     if (submitBtn) {
-      submitBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Update Receipt';
+      submitBtn.innerHTML = ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Receipt") + "");
     }
     if (deleteBtn) deleteBtn.style.display = "inline-flex";
     if (badgeEl)   badgeEl.style.display = "inline-flex";
   } else {
     statusMode.className = "status-mode mode-new";
-    if (statusText) statusText.textContent = "New Entry";
+    if (statusText) statusText.textContent = financeeGettext("New Entry");
     if (submitBtn) {
-      submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Receipt';
+      submitBtn.innerHTML = ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Receipt") + "");
     }
     if (deleteBtn) deleteBtn.style.display = "inline-flex";
     if (badgeEl)   badgeEl.style.display = "none";
@@ -445,7 +447,7 @@ function setFormMode(mode) {
 function updateRecordChip(id) {
   const chip = document.getElementById("recordIdChip");
   if (!chip) return;
-  chip.textContent = id ? "#" + id : "New";
+  chip.textContent = id ? "#" + id : financeeGettext("New");
 }
 
 function populateForm(data) {
@@ -519,7 +521,7 @@ $(document).ready(function () {
           }
         },
         error: function (xhr, status, error) {
-          console.error("Autocomplete AJAX error:", status, error);
+          console.error(financeeGettext("Autocomplete AJAX error:"), status, error);
         }
       });
     } else {
@@ -583,13 +585,13 @@ function fetchPartyBalance(partyName) {
       var absVal   = Math.abs(balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       var label, cssClass;
       if (balance > 0) {
-        label    = "Balance Receivable: " + absVal;
+        label    = financeeGettext("Balance Receivable: ") + absVal;
         cssClass = "party-balance-receivable";
       } else if (balance < 0) {
-        label    = "Balance Payable: " + absVal;
+        label    = financeeGettext("Balance Payable: ") + absVal;
         cssClass = "party-balance-payable";
       } else {
-        label    = "Balance: 0.00 (Settled)";
+        label    = financeeGettext("Balance: 0.00 (Settled)");
         cssClass = "party-balance-settled";
       }
       el.removeClass("party-balance-receivable party-balance-payable party-balance-settled")
@@ -624,12 +626,12 @@ function navigateReceipt(action) {
         //   timer:              2000,
         //   showConfirmButton:  false
         // });
-        Alerts.notify(action === "previous" ? "You are at the first receipt." : "You are at the latest receipt.", { title: "End of Records" });
+        Alerts.notify(action === "previous" ? financeeGettext("You are at the first receipt.") : financeeGettext("You are at the latest receipt."), { title: financeeGettext("End of Records") });
         return;
       }
       populateForm(data);
     })
-    .catch(err => console.error("Navigation error:", err));
+    .catch(err => console.error(financeeGettext("Navigation error:"), err));
 }
 
 
@@ -658,9 +660,9 @@ document.addEventListener("DOMContentLoaded", function () {
       //   }
       // });
       Alerts.confirm({
-        title: "Delete this receipt?",
-        text: "This action cannot be undone.",
-        confirmText: "Yes, delete", danger: true
+        title: financeeGettext("Delete this receipt?"),
+        text: financeeGettext("This action cannot be undone."),
+        confirmText: financeeGettext("Yes, delete"), danger: true
       }).then(confirmed => {
         if (confirmed) {
           confirmedDelete = true;
@@ -684,7 +686,7 @@ function fetchReceipts(url) {
       //   allowOutsideClick: false,
       //   didOpen: () => Swal.showLoading()
       // });
-      Alerts.loading("Loading…");
+      Alerts.loading(financeeGettext("Loading…"));
     },
     success: function (response) {
       if (!response || response.length === 0) {
@@ -694,14 +696,14 @@ function fetchReceipts(url) {
         //   icon:  "info",
         //   confirmButtonColor: "#059669"
         // });
-        Alerts.notify("No receipts match this query.", { title: "No Receipts Found" });
+        Alerts.notify(financeeGettext("No receipts match this query."), { title: financeeGettext("No Receipts Found") });
         return;
       }
 
       let html = `
         <div style="margin-bottom:10px;">
           <input type="text" id="receiptSearch"
-                 placeholder="🔍 Search by party or ref #"
+                 placeholder="${financeeHtml("🔍 Search by party or ref #")}"
                  style="width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;
                         border-radius:8px;font-size:0.875rem;outline:none;
                         font-family:inherit;">
@@ -732,7 +734,7 @@ function fetchReceipts(url) {
               <span class="receipt-amount">${Number(receipt.amount).toLocaleString()}</span>
             </div>
             <div class="receipt-tooltip">
-              ${receipt.description || "No description"}
+              ${receipt.description || financeeGettext("No description")}
             </div>
           </div>
         `;
@@ -743,11 +745,11 @@ function fetchReceipts(url) {
       html += `</div>`;
 
       Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
-        title:             "📑 Receipt History",
+        title:             financeeGettext("📑 Receipt History"),
         html:              html,
         width:             "660px",
         showConfirmButton: true,
-        confirmButtonText: "Close",
+        confirmButtonText: financeeGettext("Close"),
         confirmButtonColor: "#6b7280",
         didOpen: () => {
 
@@ -789,7 +791,7 @@ function fetchReceipts(url) {
       //   icon:  "error",
       //   confirmButtonColor: "#dc2626"
       // });
-      Alerts.error("Could not load receipts. Please try again.");
+      Alerts.error(financeeGettext("Could not load receipts. Please try again."));
     }
   });
 }
@@ -803,33 +805,33 @@ $("#btnOldReceipts").on("click", function () {
 $("#btnCustomerReceipts").on("click", function () {
   const today = new Date().toISOString().split("T")[0];
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-    title:             "Filter by Date Range",
+    title:             financeeGettext("Filter by Date Range"),
     html: `
       <div style="text-align:left;padding:0 8px;">
         <div style="margin-bottom:14px;">
-          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">From Date</label>
+          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">${financeeHtml("From Date")}</label>
           <input type="date" id="fromDate" class="swal2-input" style="width:100%;margin:0;" max="${today}">
         </div>
         <div>
-          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">To Date</label>
+          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">${financeeHtml("To Date")}</label>
           <input type="date" id="toDate" class="swal2-input" style="width:100%;margin:0;" value="${today}" max="${today}">
         </div>
       </div>
     `,
     focusConfirm:        false,
     showCancelButton:    true,
-    confirmButtonText:   "Fetch Receipts",
+    confirmButtonText:   financeeGettext("Fetch Receipts"),
     confirmButtonColor:  "#059669",
     cancelButtonColor:   "#6b7280",
     preConfirm: () => {
       const from = document.getElementById("fromDate").value;
       const to   = document.getElementById("toDate").value;
       if (!from || !to) {
-        Swal.showValidationMessage("⚠ Both dates are required");
+        Swal.showValidationMessage(financeeGettext("⚠ Both dates are required"));
         return false;
       }
       if (from > to) {
-        Swal.showValidationMessage("⚠ From date cannot be after To date");
+        Swal.showValidationMessage(financeeGettext("⚠ From date cannot be after To date"));
         return false;
       }
       return { from, to };

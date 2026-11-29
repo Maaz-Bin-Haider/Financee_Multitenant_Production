@@ -3,9 +3,9 @@
 
 
 
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Add New Party{% endblock title %}
+{% block title %}{% translate "Add New Party" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,10 +21,10 @@
   <div class="party-page-header">
     <div class="page-eyebrow">
       <span class="dot"></span>
-      Party Management
+      {% translate "Party Management" %}
     </div>
-    <h1>Add <span>New Party</span></h1>
-    <p>Register a new customer, supplier, or expense account</p>
+    <h1>{% translate "Add" %} <span>{% translate "New Party" %}</span></h1>
+    <p>{% translate "Register a new customer, supplier, or expense account" %}</p>
   </div>
 
   <!-- ── Form Card ── -->
@@ -35,18 +35,18 @@
       <div class="form-grid">
 
         <!-- Section: Identity -->
-        <div class="section-label">Party Identity</div>
+        <div class="section-label">{% translate "Party Identity" %}</div>
 
         <!-- Party Name -->
         <div class="form-group full-width">
           <label for="party_name">
-            <span class="lbl-icon">◈</span> Party Name
+            <span class="lbl-icon">◈</span> {% translate "Party Name" %}
           </label>
           <input
             type="text"
             id="party_name"
             name="party_name"
-            placeholder="e.g. AHMED TRADERS"
+            placeholder="{% translate "e.g. AHMED TRADERS" %}"
             required
           >
         </div>
@@ -54,12 +54,12 @@
         <!-- Party Type -->
         <div class="form-group">
           <label for="party_type">
-            <span class="lbl-icon">◈</span> Party Type
+            <span class="lbl-icon">◈</span> {% translate "Party Type" %}
           </label>
           <div class="select-wrapper">
             <select id="party_type" name="party_type">
-              <option value="Both">Both</option>
-              <option value="Expense">Expense</option>
+              <option value="Both">{% translate "Both" %}</option>
+              <option value="Expense">{% translate "Expense" %}</option>
             </select>
           </div>
         </div>
@@ -67,37 +67,37 @@
         <!-- Contact Info -->
         <div class="form-group">
           <label for="contact_info">
-            <span class="lbl-icon">◈</span> Contact Info
+            <span class="lbl-icon">◈</span> {% translate "Contact Info" %}
           </label>
           <input
             type="text"
             id="contact_info"
             name="contact_info"
-            placeholder="e.g. 0300-1234567"
+            placeholder="{% translate "e.g. 0300-1234567" %}"
           >
         </div>
 
         <!-- Address -->
         <div class="form-group full-width">
           <label for="address">
-            <span class="lbl-icon">◈</span> Address
+            <span class="lbl-icon">◈</span> {% translate "Address" %}
           </label>
           <textarea
             id="address"
             name="address"
             rows="3"
-            placeholder="Street, City, Country…"
+            placeholder="{% translate "Street, City, Country…" %}"
           ></textarea>
         </div>
 
         <!-- Divider -->
         <div class="form-divider"></div>
-        <div class="section-label">Opening Balance</div>
+        <div class="section-label">{% translate "Opening Balance" %}</div>
 
         <!-- Opening Balance + Balance Type inline -->
         <div class="form-group full-width">
           <label for="opening_balance">
-            <span class="lbl-icon">◈</span> Amount &amp; Type
+            <span class="lbl-icon">◈</span> {% translate "Amount" %} &amp; {% translate "Type" %}
           </label>
           <div class="balance-row">
             <input
@@ -110,8 +110,8 @@
             >
             <div class="select-wrapper">
               <select id="balance_type" name="balance_type">
-                <option value="Debit">Debit</option>
-                <option value="Credit">Credit</option>
+                <option value="Debit">{% translate "Debit" %}</option>
+                <option value="Credit">{% translate "Credit" %}</option>
               </select>
             </div>
           </div>
@@ -120,7 +120,7 @@
         <!-- Submit -->
         <button type="submit" class="btn-submit">
           <span class="btn-icon">✦</span>
-          <span class="btn-text">Save Party</span>
+          <span class="btn-text">{% translate "Save Party" %}</span>
         </button>
 
       </div><!-- /.form-grid -->

@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Pending Drafts{% endblock title %}
+{% block title %}{% translate "Pending Drafts" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 {% comment %}
@@ -19,8 +19,8 @@ title bar, the explainer, the warning banner and the summary chips.
 <div class="draft-title-bar">
   <div class="draft-title-icon"><i class="fa-solid fa-hourglass-half"></i></div>
   <div>
-    <h2 class="draft-title-text">Pending Draft Invoices</h2>
-    <p class="draft-title-sub">Stock reserved for customers on drafts not yet converted or released</p>
+    <h2 class="draft-title-text">{% translate "Pending Draft Invoices" %}</h2>
+    <p class="draft-title-sub">{% translate "Stock reserved for customers on drafts not yet converted or released" %}</p>
   </div>
 </div>
 
@@ -30,26 +30,24 @@ title bar, the explainer, the warning banner and the summary chips.
 
     <p class="draft-explainer">
       <i class="fa-solid fa-circle-info"></i>
-      <span>Every draft with serials still reserved. These goods are held for a
-      customer and cannot be sold to anyone else until the draft is converted
-      or released.</span>
+      <span>{% translate "Every draft with serials still reserved. These goods are held for a customer and cannot be sold to anyone else until the draft is converted or released." %}</span>
     </p>
 
     <div id="report-form-container">
       <form onsubmit="runPendingReport(event)" class="filter-form">
         <div class="filter-field">
-          <label for="from_date">From</label>
+          <label for="from_date">{% translate "From" %}</label>
           <input type="date" id="from_date">
         </div>
         <div class="filter-field">
-          <label for="to_date">To</label>
+          <label for="to_date">{% translate "To" %}</label>
           <input type="date" id="to_date">
         </div>
         <button type="submit" class="generate-btn">
-          <i class="fa-solid fa-play"></i> Generate
+          <i class="fa-solid fa-play"></i> {% translate "Generate" %}
         </button>
         <button type="button" class="generate-btn" onclick="runPendingReport(null, true)">
-          <i class="fa-solid fa-list"></i> All Open Drafts
+          <i class="fa-solid fa-list"></i> {% translate "All Open Drafts" %}
         </button>
       </form>
     </div>

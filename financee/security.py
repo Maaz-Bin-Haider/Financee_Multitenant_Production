@@ -1,3 +1,4 @@
+from django.utils.translation import gettext, gettext_lazy
 import functools
 import logging
 import time
@@ -57,14 +58,14 @@ def is_ajax_or_api(request):
     )
 
 
-def deny_response(request, message="Access denied.", status=403):
+def deny_response(request, message=gettext_lazy("Access denied."), status=403):
     if is_ajax_or_api(request):
-        return JsonResponse({"status": "denied", "message": message}, status=status)
+        return JsonResponse({"status": "denied", "message": gettext(message)}, status=status)
     return redirect("home:home")
 
 
 def tenant_required_response(request):
-    message = "No active company is assigned to this user."
+    message = gettext("No active company is assigned to this user.")
     if is_ajax_or_api(request):
         return JsonResponse({"status": "denied", "message": message}, status=403)
     if getattr(request.user, "is_authenticated", False):
@@ -72,7 +73,7 @@ def tenant_required_response(request):
     return redirect("authentication:login")
 
 
-SUBSCRIPTION_BLOCKED_MESSAGE = (
+SUBSCRIPTION_BLOCKED_MESSAGE = gettext_lazy(
     "Your company's subscription payment is overdue and access has been "
     "temporarily suspended. Access will resume as soon as the payment is "
     "received. Please contact your service provider."
@@ -94,7 +95,7 @@ def subscription_blocked_response(request, company=None):
     )
 
 
-FEATURE_DISABLED_MESSAGE = "This feature is not enabled for your company."
+FEATURE_DISABLED_MESSAGE = gettext_lazy("This feature is not enabled for your company.")
 
 
 def feature_disabled_response(request, company, feature_key):
@@ -139,7 +140,7 @@ def has_required_permissions(user, perms, mode="all"):
 
 
 def safe_json_error(message="An unexpected error occurred.", status=500):
-    return JsonResponse({"status": "error", "message": message}, status=status)
+    return JsonResponse({"status": "error", "message": gettext(message)}, status=status)
 
 
 def log_and_safe_json_error(exc, public_message="An unexpected error occurred.", status=500):
@@ -181,7 +182,7 @@ def rate_limit(key_prefix, limit=60, window=60, methods=None):
             current = cache.get(key, 0)
             if current >= limit:
                 return JsonResponse(
-                    {"status": "error", "message": "Too many requests. Try again shortly."},
+                    {"status": "error", "message": gettext("Too many requests. Try again shortly.")},
                     status=429,
                 )
             cache.set(key, current + 1, timeout=window + 5)
@@ -209,7 +210,7 @@ def rate_limit_response(request, key_prefix, limit=60, window=60):
     current = cache.get(key, 0)
     if current >= limit:
         return JsonResponse(
-            {"status": "error", "message": "Too many requests. Try again shortly."},
+            {"status": "error", "message": gettext("Too many requests. Try again shortly.")},
             status=429,
         )
     cache.set(key, current + 1, timeout=window + 5)

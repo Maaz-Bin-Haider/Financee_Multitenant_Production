@@ -1,3 +1,6 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
+var financeeFormat = function (message, values) { return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); }); };
 /*
  * Draft invoice entry screen (Draft Invoices).
  *
@@ -62,8 +65,8 @@ async function readJSON(response) {
   return {
     success: false,
     message: response.ok
-      ? "The server sent an unexpected answer. Reload the page and try again."
-      : `The server refused the request (${response.status}). Reload the page and try again.`,
+      ? financeeGettext("The server sent an unexpected answer. Reload the page and try again.")
+      : financeeFormat("The server refused the request (%(value0)s). Reload the page and try again.", {value0: (response.status)}),
   };
 }
 
@@ -71,7 +74,7 @@ async function requestJSON(url, options) {
   try {
     return await readJSON(await fetch(url, options));
   } catch (error) {
-    return { success: false, message: "Could not reach the server. Check the connection and try again." };
+    return { success: false, message: financeeGettext("Could not reach the server. Check the connection and try again.") };
   }
 }
 
@@ -145,16 +148,16 @@ function addItemRow(shouldFocus = true) {
   row.innerHTML = `
     <div class="item_name_field">
       <input type="hidden" class="item_name" value="">
-      <div class="item-name-display empty">— awaiting serial —</div>
+      <div class="item-name-display empty">${financeeHtml("— awaiting serial —")}</div>
     </div>
-    <input type="number" class="unit_price" step="0.01" min="0" placeholder="Optional" value="">
+    <input type="number" class="unit_price" step="0.01" min="0" placeholder="${financeeHtml("Optional")}" value="">
     <input type="number" class="qty-box" readonly value="0">
     <div></div>
     <div class="serials"></div>
     <div class="row-actions">
-      <button type="button" class="custom-btn add-serial">＋ Serial</button>
-      <button type="button" class="custom-btn remove-serial">− Serial</button>
-      <button type="button" class="custom-btn remove-item">✕ Remove</button>
+      <button type="button" class="custom-btn add-serial">${financeeHtml("＋ Serial")}</button>
+      <button type="button" class="custom-btn remove-serial">${financeeHtml("− Serial")}</button>
+      <button type="button" class="custom-btn remove-item">${financeeHtml("✕ Remove")}</button>
     </div>`;
 
   row.querySelector(".add-serial").onclick = () => addSerialInput(row);
@@ -175,7 +178,7 @@ function addSerialInput(row, autoFocus = true, value = "") {
   const serialsDiv = row.querySelector(".serials");
   const input = document.createElement("input");
   input.type = "text";
-  input.placeholder = "Enter serial…";
+  input.placeholder = financeeGettext("Enter serial…");
   input.autocomplete = "off";
   input.spellcheck = false;
   input.value = value;
@@ -266,8 +269,8 @@ async function commitSerial(input, row) {
 
   const duplicates = allSerials().filter((s) => s === serial);
   if (duplicates.length > 1) {
-    Alerts.warning(`Serial "${serial}" is already on this draft.`,
-                   { title: "Already on this draft" });
+    Alerts.warning(financeeFormat("Serial \"%(value0)s\" is already on this draft.", {value0: (serial)}),
+                   { title: financeeGettext("Already on this draft") });
     input.value = "";
     recalcTotals();
     return false;
@@ -281,9 +284,9 @@ async function commitSerial(input, row) {
 
   if (!result.success) {
     if (result.reserved) {
-      Alerts.warning(result.message, { title: "Reserved for another customer" });
+      Alerts.warning(result.message, { title: financeeGettext("Reserved for another customer") });
     } else {
-      Alerts.error(result.message, { title: "Serial unavailable" });
+      Alerts.error(result.message, { title: financeeGettext("Serial unavailable") });
     }
     input.value = "";
     recalcTotals();
@@ -308,8 +311,8 @@ async function commitSerial(input, row) {
       : newRowForItem(result.item_name);
     placeSerial(target, serial);
     recalcTotals();
-    Alerts.notify(`${serial} is a ${result.item_name}, not a ${existing}.`,
-                  { title: "Filed on its own line" });
+    Alerts.notify(financeeFormat("%(value0)s is a %(value1)s, not a %(value2)s.", {value0: (serial), value1: (result.item_name), value2: (existing)}),
+                  { title: financeeGettext("Filed on its own line") });
     return "moved";
   }
   recalcTotals();
@@ -354,17 +357,17 @@ async function processBulkSerialsText(text, preferRow) {
   recalcTotals();
   if (rejected.length) {
     Alerts.warning(rejected.slice(0, 12).join(", ") + (rejected.length > 12 ? "…" : ""),
-                   { title: `${rejected.length} serial(s) not added` });
+                   { title: financeeFormat("%(value0)s serial(s) not added", {value0: (rejected.length)}) });
   }
 }
 
 async function openBulkSerialsDialog() {
   const answer = await Alerts.dialog({
-    title: "📋 Bulk Paste Serials",
+    title: financeeGettext("📋 Bulk Paste Serials"),
     input: "textarea",
-    inputPlaceholder: "Paste one serial per line, or straight from an Excel column…",
+    inputPlaceholder: financeeGettext("Paste one serial per line, or straight from an Excel column…"),
     showCancelButton: true,
-    confirmButtonText: "Add",
+    confirmButtonText: financeeGettext("Add"),
     confirmButtonColor: Alerts.PALETTE.primary,
   });
   if (answer.isConfirmed && answer.value) { await processBulkSerialsText(answer.value, null); }
@@ -421,7 +424,7 @@ async function submitDraft(event) {
   if (savingDraft) { return; }
   const items = collectItems();
   if (!items.length) {
-    Alerts.warning("Add at least one serial number.", { title: "Nothing to reserve" });
+    Alerts.warning(financeeGettext("Add at least one serial number."), { title: financeeGettext("Nothing to reserve") });
     return;
   }
   const existingId = currentDraftId();
@@ -447,7 +450,7 @@ async function submitDraft(event) {
     : Boolean(existingId);
 
   if (!result.success) {
-    Alerts.error(result.message, { title: wasUpdate ? "Draft not updated" : "Draft not saved" });
+    Alerts.error(result.message, { title: wasUpdate ? financeeGettext("Draft not updated") : financeeGettext("Draft not saved") });
     return;
   }
 
@@ -455,7 +458,7 @@ async function submitDraft(event) {
      hand-clearing a form that still holds the last customer's serials. The
      draft number is in the message, and Previous still reaches it. */
   newDraft();
-  Alerts.success(result.message, { title: wasUpdate ? "Draft updated" : "Draft saved" });
+  Alerts.success(result.message, { title: wasUpdate ? financeeGettext("Draft updated") : financeeGettext("Draft saved") });
 }
 
 /* ── lifecycle ────────────────────────────────────────────────────────── */
@@ -466,48 +469,48 @@ function currentDraftId() {
 
 async function deleteDraft() {
   const id = currentDraftId();
-  if (!id) { Alerts.notify("This draft has not been saved yet.", { title: "Nothing to delete" }); return; }
+  if (!id) { Alerts.notify(financeeGettext("This draft has not been saved yet."), { title: financeeGettext("Nothing to delete") }); return; }
   const confirmed = await Alerts.confirm({
-    title: "Delete this draft?",
-    text: "Every reserved serial returns to free stock. This cannot be undone.",
-    confirmText: "Delete",
+    title: financeeGettext("Delete this draft?"),
+    text: financeeGettext("Every reserved serial returns to free stock. This cannot be undone."),
+    confirmText: financeeGettext("Delete"),
     danger: true,
   });
   if (!confirmed) { return; }
   const result = await postJSON(DRAFT_URLS.del, { draft_invoice_id: id });
-  if (!result.success) { Alerts.error(result.message, { title: "Not deleted" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Not deleted") }); return; }
   newDraft();
-  Alerts.success(result.message, { title: "Draft deleted" });
+  Alerts.success(result.message, { title: financeeGettext("Draft deleted") });
 }
 
 async function cancelDraft() {
   const id = currentDraftId();
-  if (!id) { Alerts.notify("This draft has not been saved yet.", { title: "Nothing to cancel" }); return; }
+  if (!id) { Alerts.notify(financeeGettext("This draft has not been saved yet."), { title: financeeGettext("Nothing to cancel") }); return; }
   const confirmed = await Alerts.confirm({
-    title: "Cancel this draft?",
-    text: "Everything still reserved is released to free stock. Any tranche already "
-      + "invoiced stays exactly as it is.",
-    confirmText: "Cancel draft",
-    cancelText: "Keep it",
+    title: financeeGettext("Cancel this draft?"),
+    text: financeeGettext("Everything still reserved is released to free stock. Any tranche already ")
+      + financeeGettext("invoiced stays exactly as it is."),
+    confirmText: financeeGettext("Cancel draft"),
+    cancelText: financeeGettext("Keep it"),
     danger: true,
   });
   if (!confirmed) { return; }
   const result = await postJSON(DRAFT_URLS.cancel, { draft_invoice_id: id });
-  if (!result.success) { Alerts.error(result.message, { title: "Not cancelled" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Not cancelled") }); return; }
   await loadDraft("current", id, { quiet: true });
-  Alerts.success(result.message, { title: "Draft cancelled" });
+  Alerts.success(result.message, { title: financeeGettext("Draft cancelled") });
 }
 
 async function releaseSerials() {
   const id = currentDraftId();
-  if (!id) { Alerts.notify("This draft has not been saved yet.", { title: "Nothing to release" }); return; }
+  if (!id) { Alerts.notify(financeeGettext("This draft has not been saved yet."), { title: financeeGettext("Nothing to release") }); return; }
   const answer = await Alerts.dialog({
-    title: "Release serials",
-    text: "These return to free stock and can then be sold to anyone.",
+    title: financeeGettext("Release serials"),
+    text: financeeGettext("These return to free stock and can then be sold to anyone."),
     input: "textarea",
-    inputPlaceholder: "One serial per line…",
+    inputPlaceholder: financeeGettext("One serial per line…"),
     showCancelButton: true,
-    confirmButtonText: "Release",
+    confirmButtonText: financeeGettext("Release"),
     confirmButtonColor: Alerts.PALETTE.error,
   });
   if (!answer.isConfirmed || !answer.value) { return; }
@@ -516,17 +519,17 @@ async function releaseSerials() {
 
   const shown = serials.slice(0, 12).join(", ") + (serials.length > 12 ? "…" : "");
   const confirmed = await Alerts.confirm({
-    title: `Release ${serials.length} serial(s)?`,
-    text: `${shown} will leave draft #${id} and go back to free stock, where anyone can sell them.`,
-    confirmText: "Release",
+    title: financeeFormat("Release %(value0)s serial(s)?", {value0: (serials.length)}),
+    text: financeeFormat("%(value0)s will leave draft #%(value1)s and go back to free stock, where anyone can sell them.", {value0: (shown), value1: (id)}),
+    confirmText: financeeGettext("Release"),
     danger: true,
   });
   if (!confirmed) { return; }
 
   const result = await postJSON(DRAFT_URLS.release, { draft_invoice_id: id, serials });
-  if (!result.success) { Alerts.error(result.message, { title: "Not released" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Not released") }); return; }
   await loadDraft("current", id, { quiet: true });
-  Alerts.success(result.message, { title: "Released" });
+  Alerts.success(result.message, { title: financeeGettext("Released") });
 }
 
 /* ── navigation ───────────────────────────────────────────────────────── */
@@ -537,8 +540,8 @@ function setSaveLabel(isExisting) {
   const button = document.getElementById("saveBtn");
   if (!button) { return; }
   button.innerHTML = isExisting
-    ? '<i class="fa-solid fa-pen-to-square"></i> Update Draft'
-    : '<i class="fa-solid fa-floppy-disk"></i> Save Draft';
+    ? ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Draft") + "")
+    : ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Draft") + "");
 }
 
 function refreshDescriptions() {
@@ -583,17 +586,17 @@ async function loadDraft(nav, id, options = {}) {
   const params = new URLSearchParams({ nav });
   if (id) { params.set("draft_invoice_id", id); }
   const result = await getJSON(`${DRAFT_URLS.get}?${params.toString()}`);
-  if (!result.success) { Alerts.error(result.message, { title: "Could not load" }); return false; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Could not load") }); return false; }
   if (!result.draft) {
     if (!options.quiet) {
       /* "current" asks for one number (a History pick, a ?open= link); the
          others walk the list. */
       if (nav === "current") {
-        Alerts.notify(`There is no draft #${id}.`, { title: "Not found" });
+        Alerts.notify(financeeFormat("There is no draft #%(value0)s.", {value0: (id)}), { title: financeeGettext("Not found") });
       } else if (nav !== "last") {
-        Alerts.notify("There is no draft that way.", { title: "End of the list" });
+        Alerts.notify(financeeGettext("There is no draft that way."), { title: financeeGettext("End of the list") });
       } else {
-        Alerts.notify("There is no open draft yet.", { title: "No drafts" });
+        Alerts.notify(financeeGettext("There is no open draft yet."), { title: financeeGettext("No drafts") });
       }
     }
     return false;
@@ -669,27 +672,27 @@ async function draftDateWise() {
   /* Laid out like the Sale screen's range picker -- labelled fields and a
      verb on the button -- rather than two bare date boxes. */
   const answer = await Alerts.dialog({
-    title: "📅 Select Date Range",
+    title: financeeGettext("📅 Select Date Range"),
     html: `
       <div class="draft-range">
-        <label for="fromDate">From Date</label>
+        <label for="fromDate">${financeeHtml("From Date")}</label>
         <input type="date" id="fromDate" class="swal2-input">
-        <label for="toDate">To Date</label>
+        <label for="toDate">${financeeHtml("To Date")}</label>
         <input type="date" id="toDate" class="swal2-input" value="${today}">
       </div>`,
     focusConfirm: false,
     showCancelButton: true,
-    confirmButtonText: "Fetch Drafts",
+    confirmButtonText: financeeGettext("Fetch Drafts"),
     confirmButtonColor: Alerts.PALETTE.primary,
     preConfirm: () => {
       const from = document.getElementById("fromDate").value;
       const to = document.getElementById("toDate").value;
       if (!from || !to) {
-        Alerts.raw.showValidationMessage("Pick both dates.");
+        Alerts.raw.showValidationMessage(financeeGettext("Pick both dates."));
         return false;
       }
       if (from > to) {
-        Alerts.raw.showValidationMessage("The From date is after the To date.");
+        Alerts.raw.showValidationMessage(financeeGettext("The From date is after the To date."));
         return false;
       }
       return { start_date: from, end_date: to };
@@ -706,15 +709,15 @@ let historyRange = {};
 
 function savePdf(options, filename) {
   if (!window.jspdf || !window.jspdf.jsPDF || typeof FinanceePdf === "undefined") {
-    Alerts.error("The PDF library did not load. Check the connection and reload the page.",
-                 { title: "PDF unavailable" });
+    Alerts.error(financeeGettext("The PDF library did not load. Check the connection and reload the page."),
+                 { title: financeeGettext("PDF unavailable") });
     return;
   }
   try {
     FinanceePdf.save(Object.assign(options, { jsPDF: window.jspdf.jsPDF, filename }));
   } catch (error) {
-    Alerts.error("The PDF could not be built. Reload the page and try again.",
-                 { title: "PDF failed" });
+    Alerts.error(financeeGettext("The PDF could not be built. Reload the page and try again."),
+                 { title: financeeGettext("PDF failed") });
   }
 }
 
@@ -739,9 +742,9 @@ function draftHistoryPdf() {
 
 async function showSummary(range) {
   const result = await postJSON(DRAFT_URLS.summary, range);
-  if (!result.success) { Alerts.error(result.message, { title: "Could not load" }); return; }
+  if (!result.success) { Alerts.error(result.message, { title: financeeGettext("Could not load") }); return; }
   const rows = result.drafts || [];
-  if (!rows.length) { Alerts.notify("Nothing to show for that range.", { title: "No drafts" }); return; }
+  if (!rows.length) { Alerts.notify(financeeGettext("Nothing to show for that range."), { title: financeeGettext("No drafts") }); return; }
 
   historyRows = rows;
   historyRange = range || {};
@@ -764,22 +767,22 @@ async function showSummary(range) {
   const html = `
     <div class="draft-history">
       <div class="sh-bar">
-        <input type="text" class="sh-search" placeholder="🔍 Search by customer…"
-               aria-label="Search by customer">
-        ${documentPdfAllowed() ? `<button type="button" class="sh-pdf"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>` : ""}
+        <input type="text" class="sh-search" placeholder="${financeeHtml("🔍 Search by customer…")}"
+               aria-label="${financeeHtml("Search by customer")}">
+        ${documentPdfAllowed() ? `<button type="button" class="sh-pdf"><i class="fa-solid fa-file-pdf"></i> ${financeeHtml("Export PDF")}</button>` : ""}
       </div>
       <div class="sh-wrap">
         <table class="sh-table">
-          <thead><tr><th>#</th><th>Draft</th><th>Date</th><th>Customer</th>
-            <th>Status</th><th class="num">Reserved</th>
-            <th class="num">Indicative (${escapeHtml(currencyCode())})</th></tr></thead>
+          <thead><tr><th>#</th><th>${financeeHtml("Draft")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Customer")}</th>
+            <th>${financeeHtml("Status")}</th><th class="num">${financeeHtml("Reserved")}</th>
+            <th class="num">${financeeHtml("Indicative (")}${escapeHtml(currencyCode())})</th></tr></thead>
           <tbody>${body}</tbody>
         </table>
       </div>
     </div>`;
 
   Alerts.dialog({
-    title: "📜 Draft History",
+    title: financeeGettext("📜 Draft History"),
     html,
     width: "780px",
     focusConfirm: false,
@@ -902,7 +905,7 @@ function downloadProforma() {
   if (!documentPdfAllowed()) { return; }
   const id = currentDraftId();
   if (!id) {
-    Alerts.notify("Save the draft first.", { title: "Nothing to print" });
+    Alerts.notify(financeeGettext("Save the draft first."), { title: financeeGettext("Nothing to print") });
     return;
   }
   const draft = {
@@ -933,7 +936,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (number) {
       loadDraft("current", number);
     } else {
-      Alerts.notify(`There is no draft #${linked.slice(0, 40)}.`, { title: "Not found" });
+      Alerts.notify(financeeFormat("There is no draft #%(value0)s.", {value0: (linked.slice(0, 40))}), { title: financeeGettext("Not found") });
     }
   }
 });

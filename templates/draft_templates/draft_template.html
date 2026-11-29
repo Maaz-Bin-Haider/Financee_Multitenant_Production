@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Draft Invoice{% endblock title %}
+{% block title %}{% translate "Draft Invoice" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/purchasing_styling.css' %}">
@@ -26,21 +26,21 @@ is not recognised and renders its prose onto the page.
   <div class="sale-topbar">
     <div class="sale-topbar-left">
       <button type="button" class="custom-btn btn-topbar" onclick="draftHistory()">
-        <i class="fa-solid fa-clock-rotate-left"></i> Draft History
+        <i class="fa-solid fa-clock-rotate-left"></i> {% translate "Draft History" %}
       </button>
       <button type="button" class="custom-btn btn-topbar" onclick="draftDateWise()">
-        <i class="fa-solid fa-calendar-days"></i> By Date Range
+        <i class="fa-solid fa-calendar-days"></i> {% translate "By Date Range" %}
       </button>
     </div>
     <div class="sale-topbar-right">
       {% if features.pdf_export.subs.documents %}
       <button type="button" class="btn-pdf" onclick="downloadProforma()"
-              title="Download this draft as a Proforma Invoice">
-        <i class="fa-solid fa-file-pdf"></i> Proforma PDF
+              title="{% translate "Download this draft as a Proforma Invoice" %}">
+        <i class="fa-solid fa-file-pdf"></i> {% translate "Proforma PDF" %}
       </button>
       {% endif %}
       <button type="button" class="custom-btn btn-topbar" onclick="newDraft()">
-        <i class="fa-solid fa-file-circle-plus"></i> New Draft
+        <i class="fa-solid fa-file-circle-plus"></i> {% translate "New Draft" %}
       </button>
     </div>
   </div>
@@ -52,10 +52,10 @@ is not recognised and renders its prose onto the page.
       <div class="sale-card-header-left">
         <div class="sale-invoice-icon">📝</div>
         <div>
-          <h2 class="sale-invoice-title">Draft Invoice</h2>
+          <h2 class="sale-invoice-title">{% translate "Draft Invoice" %}</h2>
           <span class="sale-invoice-id-badge" id="draftIdBadge">#NEW</span>
-          <span class="draft-status-badge status-open" id="draftStatusBadge">Open</span>
-          <span id="entryByBadge" class="draft-entry-badge" title="Entry By">
+          <span class="draft-status-badge status-open" id="draftStatusBadge">{% translate "Open" %}</span>
+          <span id="entryByBadge" class="draft-entry-badge" title="{% translate "Entry By" %}">
             <i class="fa-solid fa-user-pen"></i>
             <span id="entryByName">—</span>
           </span>
@@ -63,10 +63,10 @@ is not recognised and renders its prose onto the page.
       </div>
       <div class="sale-nav-pills">
         <button type="button" class="nav-pill-btn" onclick="navigateDraft('previous')">
-          <i class="fa-solid fa-arrow-left"></i> Previous
+          <i class="fa-solid fa-arrow-left"></i> {% translate "Previous" %}
         </button>
         <button type="button" class="nav-pill-btn" onclick="navigateDraft('next')">
-          Next <i class="fa-solid fa-arrow-right"></i>
+          {% translate "Next" %} <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>
@@ -78,9 +78,7 @@ is not recognised and renders its prose onto the page.
     {% endcomment %}
     <p class="draft-explainer">
       <i class="fa-solid fa-circle-info"></i>
-      <span>A draft <strong>reserves</strong> these serial numbers for this customer.
-      Nothing leaves stock, no invoice is raised and no balance moves until you
-      confirm the rate and convert it.</span>
+      <span>{% translate "A draft" %} <strong>{% translate "reserves" %}</strong> {% translate "these serial numbers for this customer. Nothing leaves stock, no invoice is raised and no balance moves until you confirm the rate and convert it." %}</span>
     </p>
 
     <form onsubmit="submitDraft(event)" id="draftForm">
@@ -88,7 +86,7 @@ is not recognised and renders its prose onto the page.
 
         <div class="sale-meta-grid draft-meta-grid">
           <div class="sale-field-group" id="partyFieldGroup">
-            <label class="sale-field-label" for="search_name"><i class="fa-solid fa-user"></i> Customer</label>
+            <label class="sale-field-label" for="search_name"><i class="fa-solid fa-user"></i> {% translate "Customer" %}</label>
             {% comment %}
             receivable=1 limits the list to Customer and Both parties and never
             offers a cash account: a draft is invoiced as a credit sale, so it
@@ -97,23 +95,23 @@ is not recognised and renders its prose onto the page.
             {% endcomment %}
             <div class="autocomplete-container">
               <input type="text" id="search_name" name="search_name" class="sale-input"
-                     placeholder="Search customer name…" autocomplete="off"
+                     placeholder="{% translate "Search customer name…" %}" autocomplete="off"
                      data-autocomplete-url="{% url 'parties:autocomplete_party' %}?receivable=1" required>
               <div id="suggestions"></div>
             </div>
           </div>
           <div class="sale-field-group">
-            <label class="sale-field-label" for="draft_date"><i class="fa-solid fa-calendar"></i> Draft Date</label>
+            <label class="sale-field-label" for="draft_date"><i class="fa-solid fa-calendar"></i> {% translate "Draft Date" %}</label>
             <input type="date" id="draft_date" name="draft_date" class="sale-input">
           </div>
         </div>
 
         <div class="sale-field-group draft-description-group">
           <label class="sale-field-label" for="draft_description">
-            <i class="fa-solid fa-note-sticky"></i> Description <span class="sale-field-optional">(optional)</span>
+            <i class="fa-solid fa-note-sticky"></i> {% translate "Description" %} <span class="sale-field-optional">{% translate "(optional)" %}</span>
           </label>
           <textarea id="draft_description" name="description" class="sale-input" data-smart-description
-                    rows="2" maxlength="1000" placeholder="Add a note for this draft…"></textarea>
+                    rows="2" maxlength="1000" placeholder="{% translate "Add a note for this draft…" %}"></textarea>
         </div>
 
         <div class="sale-divider"></div>
@@ -121,33 +119,32 @@ is not recognised and renders its prose onto the page.
         <div class="items-section-header">
           <div class="items-section-title">
             <div class="title-icon">📦</div>
-            Reserved Items
+            {% translate "Reserved Items" %}
           </div>
           <div class="items-action-bar">
             <button type="button" class="custom-btn btn-add-item" id="addItemBtn" onclick="addItemRow()">
-              <i class="fa-solid fa-plus"></i> Add Item Row
+              <i class="fa-solid fa-plus"></i> {% translate "Add Item Row" %}
             </button>
             <button type="button" class="custom-btn btn-bulk" id="bulkPasteBtn" onclick="openBulkSerialsDialog()"
-                    title="Paste multiple serials from Excel or CSV">
-              <i class="fa-solid fa-list"></i> Bulk Paste Serials
+                    title="{% translate "Paste multiple serials from Excel or CSV" %}">
+              <i class="fa-solid fa-list"></i> {% translate "Bulk Paste Serials" %}
             </button>
           </div>
         </div>
 
         <div class="items-col-headers">
-          <span class="col-header">Item Name (auto-filled)</span>
-          <span class="col-header">Expected Rate</span>
-          <span class="col-header">Qty</span>
+          <span class="col-header">{% translate "Item Name (auto-filled)" %}</span>
+          <span class="col-header">{% translate "Expected Rate" %}</span>
+          <span class="col-header">{% translate "Qty" %}</span>
           <span class="col-header"></span>
-          <span class="col-header">Serial Numbers</span>
-          <span class="col-header">Actions</span>
+          <span class="col-header">{% translate "Serial Numbers" %}</span>
+          <span class="col-header">{% translate "Actions" %}</span>
         </div>
 
         <p class="draft-hint">
           <i class="fa-solid fa-circle-info"></i>
-          <span>Enter a serial number — the item name fills automatically. The
-          <strong>Expected Rate is optional</strong>: leave it blank until the price
-          is agreed, and set the final rate when you convert.</span>
+          <span>{% translate "Enter a serial number — the item name fills automatically. The" %}
+          <strong>{% translate "Expected Rate is optional" %}</strong>{% translate ": leave it blank until the price is agreed, and set the final rate when you convert." %}</span>
         </p>
 
         <div id="items"></div>
@@ -159,11 +156,11 @@ is not recognised and renders its prose onto the page.
       <div class="sale-card-footer">
         <div class="sale-totals-group">
           <div class="total-chip">
-            <span class="total-chip-label">Reserved Units</span>
+            <span class="total-chip-label">{% translate "Reserved Units" %}</span>
             <span class="total-chip-value" id="totalQtyCount">0</span>
           </div>
           <div class="total-chip">
-            <span class="total-chip-label">Unpriced Lines</span>
+            <span class="total-chip-label">{% translate "Unpriced Lines" %}</span>
             <span class="total-chip-value" id="unpricedLines">0</span>
           </div>
           {% comment %}
@@ -173,22 +170,22 @@ is not recognised and renders its prose onto the page.
           leaves the browser no legal break point, so it splits the digits.
           {% endcomment %}
           <div class="total-chip">
-            <span class="total-chip-label">Indicative Value ({{ currency|default:"PKR" }})</span>
+            <span class="total-chip-label">{% translate "Indicative Value (" %}{{ currency|default:"PKR" }})</span>
             <span class="total-chip-value amount-value" id="indicativeValue">0.00</span>
           </div>
         </div>
         <div class="sale-actions">
           <button type="submit" class="save-and-update-btn" id="saveBtn">
-            <i class="fa-solid fa-floppy-disk"></i> Save Draft
+            <i class="fa-solid fa-floppy-disk"></i> {% translate "Save Draft" %}
           </button>
           <button type="button" class="custom-btn btn-topbar" id="releaseBtn" onclick="releaseSerials()">
-            <i class="fa-solid fa-unlock"></i> Release Serials
+            <i class="fa-solid fa-unlock"></i> {% translate "Release Serials" %}
           </button>
           <button type="button" class="delete-btn" id="cancelBtn" onclick="cancelDraft()">
-            <i class="fa-solid fa-ban"></i> Cancel Draft
+            <i class="fa-solid fa-ban"></i> {% translate "Cancel Draft" %}
           </button>
           <button type="button" class="delete-btn" id="deleteBtn" onclick="deleteDraft()">
-            <i class="fa-solid fa-trash"></i> Delete
+            <i class="fa-solid fa-trash"></i> {% translate "Delete" %}
           </button>
         </div>
       </div>

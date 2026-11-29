@@ -1,3 +1,5 @@
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeHtml = function (message) { return financeeGettext(message).replace(/[&<>"']/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]; }); };
 // /* ============================================================
 //    PAYMENTS PAGE — JavaScript
 //    Handles: autocomplete, navigation, history modals,
@@ -428,17 +430,17 @@ function setFormMode(mode) {
 
   if (mode === "edit") {
     statusMode.className = "status-mode mode-edit";
-    if (statusText) statusText.textContent = "Editing Record";
+    if (statusText) statusText.textContent = financeeGettext("Editing Record");
     if (submitBtn) {
-      submitBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Update Payment';
+      submitBtn.innerHTML = ("<i class=\"fa-solid fa-pen-to-square\"></i> " + financeeHtml("Update Payment") + "");
     }
     if (deleteBtn) deleteBtn.style.display = "inline-flex";
     if (badgeEl)   badgeEl.style.display = "inline-flex";
   } else {
     statusMode.className = "status-mode mode-new";
-    if (statusText) statusText.textContent = "New Entry";
+    if (statusText) statusText.textContent = financeeGettext("New Entry");
     if (submitBtn) {
-      submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Payment';
+      submitBtn.innerHTML = ("<i class=\"fa-solid fa-floppy-disk\"></i> " + financeeHtml("Save Payment") + "");
     }
     if (deleteBtn) deleteBtn.style.display = "inline-flex";
     if (badgeEl)   badgeEl.style.display = "none";
@@ -448,7 +450,7 @@ function setFormMode(mode) {
 function updateRecordChip(id) {
   const chip = document.getElementById("recordIdChip");
   if (!chip) return;
-  chip.textContent = id ? "#" + id : "New";
+  chip.textContent = id ? "#" + id : financeeGettext("New");
 }
 
 function populateForm(data) {
@@ -522,7 +524,7 @@ $(document).ready(function () {
           }
         },
         error: function (xhr, status, error) {
-          console.error("Autocomplete AJAX error:", status, error);
+          console.error(financeeGettext("Autocomplete AJAX error:"), status, error);
         }
       });
     } else {
@@ -586,13 +588,13 @@ function fetchPartyBalance(partyName) {
       var absVal   = Math.abs(balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       var label, cssClass;
       if (balance > 0) {
-        label    = "Balance Receivable: " + absVal;
+        label    = financeeGettext("Balance Receivable: ") + absVal;
         cssClass = "party-balance-receivable";
       } else if (balance < 0) {
-        label    = "Balance Payable: " + absVal;
+        label    = financeeGettext("Balance Payable: ") + absVal;
         cssClass = "party-balance-payable";
       } else {
-        label    = "Balance: 0.00 (Settled)";
+        label    = financeeGettext("Balance: 0.00 (Settled)");
         cssClass = "party-balance-settled";
       }
       el.removeClass("party-balance-receivable party-balance-payable party-balance-settled")
@@ -628,12 +630,12 @@ function navigatePayment(action) {
         //   timer:               2000,
         //   showConfirmButton:   false
         // });
-        Alerts.notify(action === "previous" ? "You are at the first payment." : "You are at the latest payment.", { title: "End of Records" });
+        Alerts.notify(action === "previous" ? financeeGettext("You are at the first payment.") : financeeGettext("You are at the latest payment."), { title: financeeGettext("End of Records") });
         return;
       }
       populateForm(data);
     })
-    .catch(err => console.error("Navigation error:", err));
+    .catch(err => console.error(financeeGettext("Navigation error:"), err));
 }
 
 
@@ -662,9 +664,9 @@ document.addEventListener("DOMContentLoaded", function () {
       //   }
       // });
       Alerts.confirm({
-        title: "Delete this payment?",
-        text: "This action cannot be undone.",
-        confirmText: "Yes, delete", danger: true
+        title: financeeGettext("Delete this payment?"),
+        text: financeeGettext("This action cannot be undone."),
+        confirmText: financeeGettext("Yes, delete"), danger: true
       }).then(confirmed => {
         if (confirmed) {
           confirmedDelete = true;
@@ -688,7 +690,7 @@ function fetchPayments(url) {
       //   allowOutsideClick: false,
       //   didOpen: () => Swal.showLoading()
       // });
-      Alerts.loading("Loading…");
+      Alerts.loading(financeeGettext("Loading…"));
     },
     success: function (response) {
       if (!response || response.length === 0) {
@@ -698,14 +700,14 @@ function fetchPayments(url) {
         //   icon:  "info",
         //   confirmButtonColor: "#2563eb"
         // });
-        Alerts.notify("No payments match this query.", { title: "No Payments Found" });
+        Alerts.notify(financeeGettext("No payments match this query."), { title: financeeGettext("No Payments Found") });
         return;
       }
 
       let html = `
         <div style="margin-bottom:10px;">
           <input type="text" id="paymentSearch"
-                 placeholder="🔍 Search by party or ref #"
+                 placeholder="${financeeHtml("🔍 Search by party or ref #")}"
                  style="width:100%;padding:8px 12px;border:1.5px solid #e2e8f0;
                         border-radius:8px;font-size:0.875rem;outline:none;
                         font-family:inherit;">
@@ -736,7 +738,7 @@ function fetchPayments(url) {
               <span class="payment-amount">${Number(payment.amount).toLocaleString()}</span>
             </div>
             <div class="payment-tooltip">
-              ${payment.description || "No description"}
+              ${payment.description || financeeGettext("No description")}
             </div>
           </div>
         `;
@@ -747,11 +749,11 @@ function fetchPayments(url) {
       html += `</div>`;
 
       Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
-        title:             "📑 Payment History",
+        title:             financeeGettext("📑 Payment History"),
         html:              html,
         width:             "660px",
         showConfirmButton: true,
-        confirmButtonText: "Close",
+        confirmButtonText: financeeGettext("Close"),
         confirmButtonColor: "#6b7280",
         didOpen: () => {
 
@@ -793,7 +795,7 @@ function fetchPayments(url) {
       //   icon:  "error",
       //   confirmButtonColor: "#dc2626"
       // });
-      Alerts.error("Could not load payments. Please try again.");
+      Alerts.error(financeeGettext("Could not load payments. Please try again."));
     }
   });
 }
@@ -807,33 +809,33 @@ $("#btnOldPayments").on("click", function () {
 $("#btnVendorPayments").on("click", function () {
   const today = new Date().toISOString().split("T")[0];
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
-    title:             "Filter by Date Range",
+    title:             financeeGettext("Filter by Date Range"),
     html: `
       <div style="text-align:left;padding:0 8px;">
         <div style="margin-bottom:14px;">
-          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">From Date</label>
+          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">${financeeHtml("From Date")}</label>
           <input type="date" id="fromDate" class="swal2-input" style="width:100%;margin:0;" max="${today}">
         </div>
         <div>
-          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">To Date</label>
+          <label style="display:block;font-size:0.82rem;font-weight:500;color:var(--text-primary);margin-bottom:5px;">${financeeHtml("To Date")}</label>
           <input type="date" id="toDate" class="swal2-input" style="width:100%;margin:0;" value="${today}" max="${today}">
         </div>
       </div>
     `,
     focusConfirm:        false,
     showCancelButton:    true,
-    confirmButtonText:   "Fetch Payments",
+    confirmButtonText:   financeeGettext("Fetch Payments"),
     confirmButtonColor:  "#2563eb",
     cancelButtonColor:   "#6b7280",
     preConfirm: () => {
       const from = document.getElementById("fromDate").value;
       const to   = document.getElementById("toDate").value;
       if (!from || !to) {
-        Swal.showValidationMessage("⚠ Both dates are required");
+        Swal.showValidationMessage(financeeGettext("⚠ Both dates are required"));
         return false;
       }
       if (from > to) {
-        Swal.showValidationMessage("⚠ From date cannot be after To date");
+        Swal.showValidationMessage(financeeGettext("⚠ From date cannot be after To date"));
         return false;
       }
       return { from, to };

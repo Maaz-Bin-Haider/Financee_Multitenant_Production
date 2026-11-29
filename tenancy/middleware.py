@@ -33,6 +33,8 @@ path, so the custom admin keeps working; if a superuser is also given a
 Membership they additionally get that tenant's business data in the UI.
 """
 import json
+from django.utils.translation import gettext
+from user_settings.localization import localize_response_messages
 import logging
 
 from django.http import JsonResponse
@@ -124,8 +126,20 @@ class TenantSchemaMiddleware(MiddlewareMixin):
         return None
 
     def process_response(self, request, response):
-        response = self._scrub_error_response(response)
-        reset_search_path()
+        try:
+            response = self._scrub_error_response(response)
+            if "application/json" in response.get("Content-Type", "") and not response.streaming:
+                try:
+                    payload = json.loads(response.content)
+                    localized = localize_response_messages(payload)
+                    if localized != payload:
+                        response.content = json.dumps(localized, ensure_ascii=False).encode("utf-8")
+                        if response.has_header("Content-Length"):
+                            response["Content-Length"] = str(len(response.content))
+                except (ValueError, TypeError, UnicodeError, KeyError):
+                    pass
+        finally:
+            reset_search_path()
         return response
 
     def process_exception(self, request, exception):
@@ -139,7 +153,7 @@ class TenantSchemaMiddleware(MiddlewareMixin):
         if request.path.startswith("/admin/"):
             return None
         return JsonResponse(
-            {"status": "error", "message": "An unexpected error occurred."},
+            {"status": "error", "message": gettext("An unexpected error occurred.")},
             status=500,
         )
 
@@ -156,7 +170,7 @@ class TenantSchemaMiddleware(MiddlewareMixin):
             return response
         payload.pop("details", None)
         if response.status_code >= 500:
-            payload = {"status": "error", "message": "An unexpected error occurred."}
+            payload = {"status": "error", "message": gettext("An unexpected error occurred.")}
         return JsonResponse(payload, status=response.status_code)
 
     # ------------------------------------------------------------------ #

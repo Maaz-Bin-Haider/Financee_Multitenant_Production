@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -18,7 +19,7 @@ def login_view(request):
             if not username or not password:
                 return JsonResponse({
                     'status': 'error',
-                    'message': 'Please enter both username and password.'
+                    'message': gettext('Please enter both username and password.')
                 })
 
             user = authenticate(request, username=username, password=password)
@@ -30,16 +31,16 @@ def login_view(request):
                 ) else "/home/"
                 return JsonResponse({
                     'status': 'success',
-                    'message': f'Welcome back, {user.username}!',
+                    'message': gettext('Welcome back, %(value0)s!') % {'value0': f'{user.username}'},
                     'redirect_url': redirect_url,
                 })
             else:
                 return JsonResponse({
                     'status': 'error',
-                    'message': 'Invalid username or password.'
+                    'message': gettext('Invalid username or password.')
                 })
         except Exception:
-            return safe_json_error("Login failed. Please try again.", status=500)
+            return safe_json_error(gettext("Login failed. Please try again."), status=500)
 
     return render(request, 'authentication_templates/login_template.html')
 
@@ -50,7 +51,7 @@ def logout_view(request):
         logout(request)
         return redirect('authentication:login')
     except Exception:
-        return safe_json_error("Logout failed. Please try again.", status=500)
+        return safe_json_error(gettext("Logout failed. Please try again."), status=500)
 
 
 

@@ -20,7 +20,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # psycopg2-binary needs libpq at runtime; build tools only while installing.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libpq5 curl \
+        libpq5 curl gettext \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -40,6 +40,9 @@ COPY . .
 # backend produces hashed files. No DB connection is made.
 RUN SECRET_KEY="build-time-dummy-not-used-at-runtime" \
     DEBUG=False \
+    DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x DB_PORT=5432 \
+    python manage.py compilemessages --locale ur --locale ar --locale hi --locale fa \
+    && SECRET_KEY="build-time-dummy-not-used-at-runtime" DEBUG=False \
     DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x DB_PORT=5432 \
     python manage.py collectstatic --no-input --clear \
     # Keep an immutable copy OUTSIDE the eventual volume mount point so the

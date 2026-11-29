@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 from django.shortcuts import render,redirect
 from django.db import connection, IntegrityError
 from django.http import JsonResponse
@@ -9,7 +10,7 @@ from django.contrib import messages
 @login_required
 def detailed_ledger_view(request):
     if not request.user.has_perm("auth.view_accounts_reports_page") or not request.user.has_perm("auth.view_detailed_ledger"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -23,13 +24,13 @@ def detailed_ledger_view(request):
             to_date = data.get("to_date")
 
             if not party_name or not from_date or not to_date:
-                return JsonResponse({"error": "Missing required parameters."}, status=400)
+                return JsonResponse({"error": gettext("Missing required parameters.")}, status=400)
 
             try:
                 datetime.strptime(from_date, "%Y-%m-%d")
                 datetime.strptime(to_date, "%Y-%m-%d")
             except ValueError:
-                return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+                return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
                 cursor.execute("SELECT * FROM detailed_ledger(%s, %s, %s)", [party_name, from_date, to_date])
@@ -40,17 +41,17 @@ def detailed_ledger_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 @login_required
 def detailed_ledger2_view(request):
     if not request.user.has_perm("auth.view_accounts_reports_page") or not request.user.has_perm("auth.view_detailed_ledger"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
 
     if request.method == "GET":
@@ -64,13 +65,13 @@ def detailed_ledger2_view(request):
             to_date    = data.get("to_date")
 
             if not party_name or not from_date or not to_date:
-                return JsonResponse({"error": "Missing required parameters."}, status=400)
+                return JsonResponse({"error": gettext("Missing required parameters.")}, status=400)
 
             try:
                 datetime.strptime(from_date, "%Y-%m-%d")
                 datetime.strptime(to_date,   "%Y-%m-%d")
             except ValueError:
-                return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+                return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -96,16 +97,16 @@ def detailed_ledger2_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def cash_ledger_view(request):
     if not request.user.has_perm("auth.view_accounts_reports_page") or not request.user.has_perm("auth.view_cash_ledger"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -118,13 +119,13 @@ def cash_ledger_view(request):
             to_date = data.get("to_date")
 
             if not from_date or not to_date:
-                return JsonResponse({"error": "Missing required date parameters."}, status=400)
+                return JsonResponse({"error": gettext("Missing required date parameters.")}, status=400)
 
             try:
                 datetime.strptime(from_date, "%Y-%m-%d")
                 datetime.strptime(to_date, "%Y-%m-%d")
             except ValueError:
-                return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+                return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
                 cursor.execute("SELECT * FROM get_cash_ledger_with_party(%s, %s)", [from_date, to_date])
@@ -135,18 +136,18 @@ def cash_ledger_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 
 @login_required
 def trial_balance_view(request):
     if not request.user.has_perm("auth.view_accounts_reports_page")  or not request.user.has_perm("auth.view_trial_balance"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -163,16 +164,16 @@ def trial_balance_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def receivable(request):
     if not request.user.has_perm("auth.view_accounts_reports_page")  or not request.user.has_perm("auth.view_receivable"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -201,17 +202,17 @@ def receivable(request):
             return JsonResponse(data, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
             
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def payable(request):
     if not request.user.has_perm("auth.view_accounts_reports_page")  or not request.user.has_perm("auth.view_payable"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -240,12 +241,12 @@ def payable(request):
             return JsonResponse(data, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
             
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 
@@ -253,7 +254,7 @@ def payable(request):
 @login_required
 def stock_report_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_serial_wise_stock"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -270,17 +271,17 @@ def stock_report_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 # Stock Report Summary Wise
 @login_required
 def stock_summary(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_stock_summary"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -299,18 +300,18 @@ def stock_summary(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 
 @login_required
 def stock__worth_report_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_stock_worth_report"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -327,16 +328,16 @@ def stock__worth_report_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def item_history_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_item_history"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -355,7 +356,7 @@ def item_history_view(request):
                 datetime.strptime(from_date, "%Y-%m-%d")
                 datetime.strptime(to_date, "%Y-%m-%d")
             except ValueError:
-                return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+                return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
 
 
@@ -368,16 +369,16 @@ def item_history_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def item_detail_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_item_detail"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -389,7 +390,7 @@ def item_detail_view(request):
             item_name = data.get("item_name", "").strip()
             
             if not item_name:
-                return JsonResponse({"error": "Item name is required"}, status=400)
+                return JsonResponse({"error": gettext("Item name is required")}, status=400)
             
             item_name_cap = item_name.upper()
 
@@ -402,16 +403,16 @@ def item_detail_view(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def serial_ledger_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_serial_ledger"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -423,7 +424,7 @@ def serial_ledger_view(request):
             serial = data.get("serial", "").strip()
 
             if not serial:
-                return JsonResponse({"error": "Serial is required"}, status=400)
+                return JsonResponse({"error": gettext("Serial is required")}, status=400)
             
 
 
@@ -442,12 +443,12 @@ def serial_ledger_view(request):
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def serial_ledger_purchase_only_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_serial_ledger_purchase_only"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -459,7 +460,7 @@ def serial_ledger_purchase_only_view(request):
             serial = data.get("serial", "").strip()
 
             if not serial:
-                return JsonResponse({"error": "Serial is required"}, status=400)
+                return JsonResponse({"error": gettext("Serial is required")}, status=400)
             
 
 
@@ -478,13 +479,13 @@ def serial_ledger_purchase_only_view(request):
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 @login_required
 def serial_ledger_view_sale_price_hidden(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_last_purchasing"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -496,7 +497,7 @@ def serial_ledger_view_sale_price_hidden(request):
             serial = data.get("serial", "").strip()
 
             if not serial:
-                return JsonResponse({"error": "Serial is required"}, status=400)
+                return JsonResponse({"error": gettext("Serial is required")}, status=400)
             
 
 
@@ -515,12 +516,12 @@ def serial_ledger_view_sale_price_hidden(request):
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
 def serial_ledger_sale_only_view(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_serial_ledger_sale_only"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -532,7 +533,7 @@ def serial_ledger_sale_only_view(request):
             serial = data.get("serial", "").strip()
 
             if not serial:
-                return JsonResponse({"error": "Serial is required"}, status=400)
+                return JsonResponse({"error": gettext("Serial is required")}, status=400)
             
 
 
@@ -551,13 +552,13 @@ def serial_ledger_sale_only_view(request):
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 @login_required
 def items_last_purchasing(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_last_purchasing"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -574,17 +575,17 @@ def items_last_purchasing(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 @login_required
 def items_last_sale(request):
     if not request.user.has_perm("auth.view_stock_reports_page") or not request.user.has_perm("auth.view_last_sale"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
     
     if request.method == "GET":
@@ -601,11 +602,11 @@ def items_last_sale(request):
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 # # =============================================================================
@@ -724,7 +725,7 @@ def monthly_position_report(request):
     POST → calls monthly_company_position(p_as_of_date) and returns JSON
     """
     if not request.user.has_perm("auth.view_sale_wise_profit_report"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
 
     if request.method == "GET":
@@ -738,7 +739,7 @@ def monthly_position_report(request):
             try:
                 datetime.strptime(as_of_date, "%Y-%m-%d")
             except (ValueError, TypeError):
-                return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+                return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
                 cursor.execute("SELECT monthly_company_position(%s)", [as_of_date])
@@ -746,16 +747,16 @@ def monthly_position_report(request):
 
             result = row[0] if row else None
             if not result:
-                return JsonResponse({"error": "No data found."}, status=404)
+                return JsonResponse({"error": gettext("No data found.")}, status=404)
 
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 # =============================================================================
@@ -771,7 +772,7 @@ def monthly_income_report(request):
            (Pakistan model: Profit/Loss = Sales − Purchases − Expenses).
     """
     if not request.user.has_perm("auth.view_sale_wise_profit_report"):
-        messages.error(request, "Access Denied!")
+        messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
 
     if request.method == "GET":
@@ -787,7 +788,7 @@ def monthly_income_report(request):
                 datetime.strptime(from_date, "%Y-%m-%d")
                 datetime.strptime(to_date, "%Y-%m-%d")
             except (ValueError, TypeError):
-                return JsonResponse({"error": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+                return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -798,16 +799,16 @@ def monthly_income_report(request):
 
             result = row[0] if row else None
             if not result:
-                return JsonResponse({"error": "No data found."}, status=404)
+                return JsonResponse({"error": gettext("No data found.")}, status=404)
 
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:
-            return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
         except Exception as e:
-            return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
+            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
 
-    return JsonResponse({"error": "Method not allowed"}, status=405)
+    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 
 

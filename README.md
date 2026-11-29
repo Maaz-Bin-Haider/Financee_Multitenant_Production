@@ -86,6 +86,13 @@ For the **business owner** using Financee:
 - 📊 **Reports that mean something.** Ledgers, trial balance, receivables/payables, cash ledger, stock & serial reports, monthly reports, and sales analytics — all computed from the same authoritative ledger.
 - 📎 **Document trail.** Attach the scanned invoice (image + PDF) to any sale, purchase, return, payment, receipt, or contra.
 
+Personal display settings are available at `/settings/`: dark/light appearance
+and a browser language preference for English, Urdu, Arabic, Hindi or Persian.
+The tenant interface has local translation catalogues for all five choices;
+Urdu, Arabic and Persian use right-to-left layouts. Business records, serials
+and amounts remain as entered. See `tests/SETTINGS_LANGUAGE_REVIEW.md` for
+validation and catalogue maintenance.
+
 For the **operator** running the platform:
 
 - 🏬 **Onboard a client in seconds** — creating a company automatically provisions its isolated schema.

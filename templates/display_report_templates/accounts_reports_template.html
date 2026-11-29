@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Accounts Reports{% endblock title %}
+{% block title %}{% translate "Accounts Reports" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/accounts_reports.css' %}">
@@ -17,8 +17,8 @@
     <i class="fa-solid fa-book-open"></i>
   </div>
   <div>
-    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">Accounts Reports</h2>
-    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">Ledgers, balances, receivables &amp; payables</p>
+    <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">{% translate "Accounts Reports" %}</h2>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% translate "Ledgers, balances, receivables" %} &amp; {% translate "payables" %}</p>
   </div>
 </div>
 
@@ -26,43 +26,43 @@
 
   <!-- ====== LEFT PANEL ====== -->
   <aside class="left-panel">
-    <h3>Reports</h3>
+    <h3>{% translate "Reports" %}</h3>
     <div class="report-buttons">
       {# Each sub-report can be switched off per company from the admin. #}
       {% if features.accounts_reports.subs.detailed_ledger2 %}
       <button class="report-btn" id="btn-ledger2" data-report="ledger2"
               onclick="selectReport('ledger2')">
-        <i class="fa-solid fa-list-ul" style="margin-right:7px;font-size:0.78rem;"></i>Detailed Ledger
+        <i class="fa-solid fa-list-ul" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Detailed Ledger" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.detailed_ledger %}
       <button class="report-btn active" id="btn-ledger" data-report="ledger"
               onclick="selectReport('ledger')">
-        <i class="fa-solid fa-address-book" style="margin-right:7px;font-size:0.78rem;"></i>Party Ledger
+        <i class="fa-solid fa-address-book" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Party Ledger" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.cash_ledger %}
       <button class="report-btn" id="btn-cash-ledger" data-report="cash-ledger"
               onclick="selectReport('cash-ledger')">
-        <i class="fa-solid fa-money-bill-wave" style="margin-right:7px;font-size:0.78rem;"></i>Cash Ledger
+        <i class="fa-solid fa-money-bill-wave" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Cash Ledger" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.trial_balance %}
       <button class="report-btn" id="btn-trial" data-report="trial"
               onclick="selectReport('trial')">
-        <i class="fa-solid fa-scale-balanced" style="margin-right:7px;font-size:0.78rem;"></i>Trial Balance
+        <i class="fa-solid fa-scale-balanced" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Trial Balance" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.accounts_receivable %}
       <button class="report-btn" id="btn-receivable" data-report="receivable"
               onclick="selectReport('receivable')">
-        <i class="fa-solid fa-arrow-down-to-line" style="margin-right:7px;font-size:0.78rem;"></i>Receivable
+        <i class="fa-solid fa-arrow-down-to-line" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Receivable" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.accounts_payable %}
       <button class="report-btn" id="btn-payable" data-report="payable"
               onclick="selectReport('payable')">
-        <i class="fa-solid fa-arrow-up-from-line" style="margin-right:7px;font-size:0.78rem;"></i>Payable
+        <i class="fa-solid fa-arrow-up-from-line" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Payable" %}
       </button>
       {% endif %}
     </div>
@@ -77,7 +77,7 @@
       <div id="ledger2-container">
         <div class="ledger2-empty">
           <i class="fa-solid fa-magnifying-glass" style="font-size:1.8rem;margin-bottom:0.75rem;display:block;opacity:0.4;"></i>
-          Select a party and date range, then click <strong>Generate Ledger</strong>.
+          {% translate "Select a party and date range, then click" %} <strong>{% translate "Generate Ledger" %}</strong>.
         </div>
       </div>
     </div>
@@ -104,7 +104,7 @@
         <table id="reportTable">
           <thead id="reportHeader"></thead>
           <tbody id="reportBody">
-            <tr><td class="no-data">Select a report to view results</td></tr>
+            <tr><td class="no-data">{% translate "Select a report to view results" %}</td></tr>
           </tbody>
         </table>
       </div>

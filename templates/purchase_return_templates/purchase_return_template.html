@@ -1,7 +1,7 @@
 {% extends 'base/base.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Purchase Return{% endblock title %}
+{% block title %}{% translate "Purchase Return" %}{% endblock title %}
 
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/purchasing_styling.css' %}">
@@ -124,16 +124,16 @@
   <div class="sale-topbar">
     <div class="sale-topbar-left">
       <button type="button" class="custom-btn btn-topbar" onclick="purchaseReturnHistory()">
-        <i class="fa-solid fa-clock-rotate-left"></i> Return History
+        <i class="fa-solid fa-clock-rotate-left"></i> {% translate "Return History" %}
       </button>
       <button type="button" class="custom-btn btn-topbar" onclick="purchaseReturnDateWise()">
-        <i class="fa-solid fa-calendar-days"></i> By Date Range
+        <i class="fa-solid fa-calendar-days"></i> {% translate "By Date Range" %}
       </button>
     </div>
     <div class="sale-topbar-right">
       {% if features.pdf_export.subs.documents %}
-      <button type="button" class="btn-pdf" onclick="downloadReturnPDF()" title="Download current return as PDF">
-        <i class="fa-solid fa-file-pdf"></i> Download PDF
+      <button type="button" class="btn-pdf" onclick="downloadReturnPDF()" title="{% translate "Download current return as PDF" %}">
+        <i class="fa-solid fa-file-pdf"></i> {% translate "Download PDF" %}
       </button>
       {% endif %}
     </div>
@@ -147,7 +147,7 @@
       <div class="sale-card-header-left">
         <div class="sale-invoice-icon">↩️</div>
         <div>
-          <h2 class="sale-invoice-title">Purchase Return</h2>
+          <h2 class="sale-invoice-title">{% translate "Purchase Return" %}</h2>
           <span class="sale-invoice-id-badge" id="invoiceIdBadge">#NEW</span>
           <span id="entryByBadge" style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;color:rgba(255,255,255,0.75);margin-left:10px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:2px 10px;">
             <i class="fa-solid fa-user-pen" style="font-size:0.7rem;"></i>
@@ -157,10 +157,10 @@
       </div>
       <div class="sale-nav-pills">
         <button type="button" class="nav-pill-btn" onclick="navigatePurchaseReturn('previous')">
-          <i class="fa-solid fa-arrow-left"></i> Previous
+          <i class="fa-solid fa-arrow-left"></i> {% translate "Previous" %}
         </button>
         <button type="button" class="nav-pill-btn" onclick="navigatePurchaseReturn('next')">
-          Next <i class="fa-solid fa-arrow-right"></i>
+          {% translate "Next" %} <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>
@@ -171,29 +171,29 @@
 
         <!-- Return Type: Credit (default) vs Cash -->
         <div class="sale-field-group" style="margin-bottom:14px;">
-          <label class="sale-field-label"><i class="fa-solid fa-money-bill-wave"></i> Return Type</label>
+          <label class="sale-field-label"><i class="fa-solid fa-money-bill-wave"></i> {% translate "Return Type" %}</label>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="radio" name="return_type" value="credit" checked onchange="onPurchaseReturnTypeChange()"> Credit Purchase Return
+              <input type="radio" name="return_type" value="credit" checked onchange="onPurchaseReturnTypeChange()"> {% translate "Credit Purchase Return" %}
             </label>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="radio" name="return_type" value="cash" onchange="onPurchaseReturnTypeChange()"> Cash Purchase Return
+              <input type="radio" name="return_type" value="cash" onchange="onPurchaseReturnTypeChange()"> {% translate "Cash Purchase Return" %}
             </label>
-            <span id="cashReturnBadge" style="display:none;align-self:center;font-weight:600;color:var(--ink-green);">● Cash</span>
+            <span id="cashReturnBadge" style="display:none;align-self:center;font-weight:600;color:var(--ink-green);">{% translate "● Cash" %}</span>
           </div>
         </div>
 
         <!-- Vendor + Date row -->
         <div class="sale-meta-grid">
           <div class="sale-field-group">
-            <label class="sale-field-label"><i class="fa-solid fa-building"></i> Vendor / Party</label>
+            <label class="sale-field-label"><i class="fa-solid fa-building"></i> {% translate "Vendor / Party" %}</label>
             <div class="autocomplete-container">
               <input
                 type="text"
                 id="search_name"
                 name="search_name"
                 class="sale-input"
-                placeholder="Search vendor name…"
+                placeholder="{% translate "Search vendor name…" %}"
                 autocomplete="off"
                 data-autocomplete-url="{% url 'parties:autocomplete_party' %}"
                 required
@@ -202,7 +202,7 @@
             </div>
           </div>
           <div class="sale-field-group">
-            <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> Return Date</label>
+            <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> {% translate "Return Date" %}</label>
             <input type="date" id="return_date" name="return_date" class="sale-input">
           </div>
         </div>
@@ -210,10 +210,10 @@
         <!-- Optional invoice description -->
         <div class="sale-field-group" style="margin-top:14px;">
           <label class="sale-field-label" for="purchase_return_description">
-            <i class="fa-solid fa-note-sticky"></i> Description <span style="opacity:.6;font-weight:400;">(optional)</span>
+            <i class="fa-solid fa-note-sticky"></i> {% translate "Description" %} <span style="opacity:.6;font-weight:400;">{% translate "(optional)" %}</span>
           </label>
           <textarea id="purchase_return_description" name="description" class="sale-input" data-smart-description
-                    rows="2" maxlength="1000" placeholder="Add a note for this return…"></textarea>
+                    rows="2" maxlength="1000" placeholder="{% translate "Add a note for this return…" %}"></textarea>
         </div>
 
         {% if features.attachments.enabled %}
@@ -226,26 +226,26 @@
         <div class="items-section-header">
           <div class="items-section-title">
             <div class="title-icon">🔢</div>
-            Serial Numbers to Return
+            {% translate "Serial Numbers to Return" %}
           </div>
           <div class="items-action-bar">
             <button type="button" class="custom-btn btn-add-item" onclick="addSerial()">
-              <i class="fa-solid fa-plus"></i> Add Serial
+              <i class="fa-solid fa-plus"></i> {% translate "Add Serial" %}
             </button>
           </div>
         </div>
 
         <!-- Column headers -->
         <div class="return-col-headers">
-          <span class="return-col-label">Serial Number</span>
-          <span class="return-col-label">Item Name</span>
-          <span class="return-col-label">Price</span>
+          <span class="return-col-label">{% translate "Serial Number" %}</span>
+          <span class="return-col-label">{% translate "Item Name" %}</span>
+          <span class="return-col-label">{% translate "Price" %}</span>
           <span class="return-col-label"></span>
         </div>
 
         <p style="font-size:0.78rem;color:#9ca3af;margin:0 0 12px;display:flex;align-items:center;gap:6px;">
           <i class="fa-solid fa-circle-info" style="color:#c4b5fd;"></i>
-          Enter a serial number — item name and price will fill automatically from the original purchase.
+          {% translate "Enter a serial number — item name and price will fill automatically from the original purchase." %}
         </p>
 
         <div class="return-serial-section" id="serials"></div>
@@ -259,20 +259,20 @@
       <div class="sale-card-footer">
         <div class="sale-totals-group">
           <div class="total-chip">
-            <span class="total-chip-label">Total Serials</span>
+            <span class="total-chip-label">{% translate "Total Serials" %}</span>
             <span class="total-chip-value" id="totalQty">0</span>
           </div>
           <div class="total-chip">
-            <span class="total-chip-label">Return Amount</span>
+            <span class="total-chip-label">{% translate "Return Amount" %}</span>
             <span class="total-chip-value amount-value">PKR <span id="totalReturnAmount">0.00</span></span>
           </div>
         </div>
         <div class="sale-actions">
           <button type="submit" name="action" value="submit" class="save-and-update-btn" id="saveBtn">
-            <i class="fa-solid fa-floppy-disk"></i> Save Return
+            <i class="fa-solid fa-floppy-disk"></i> {% translate "Save Return" %}
           </button>
           <button type="submit" name="action" value="delete" class="delete-btn" id="deleteBtn">
-            <i class="fa-solid fa-trash"></i> Delete
+            <i class="fa-solid fa-trash"></i> {% translate "Delete" %}
           </button>
         </div>
       </div>
