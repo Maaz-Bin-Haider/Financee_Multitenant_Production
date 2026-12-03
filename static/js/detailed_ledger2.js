@@ -4594,6 +4594,7 @@ function selectReport(type) {
   const btnMap = {
     "ledger": "btn-ledger", "cash-ledger": "btn-cash-ledger",
     "receivable": "btn-receivable", "payable": "btn-payable",
+    "bank-accounts": "btn-bank-accounts",
     "trial": "btn-trial", "ledger2": "btn-ledger2",
   };
   if (btnMap[type]) $(`#${btnMap[type]}`).addClass("active");
@@ -4617,7 +4618,8 @@ function selectReport(type) {
   else if (type === "cash-ledger") renderCashLedgerForm();
   else if (type === "receivable")  { $formSection.empty(); fetchAccountsReceivable(); }
   else if (type === "payable")     { $formSection.empty(); fetchAccountsPayable(); }
+  else if (type === "bank-accounts") fetchBankAccounts();
   else                             { $("#report-form-container").html(""); fetchTrialBalance(); }
 }
 
-$(document).ready(() => selectReport("ledger2"));
+$(document).ready(() => selectReport(document.querySelector(".reports-wrapper").dataset.initialReport));

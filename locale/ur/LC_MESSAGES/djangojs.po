@@ -4571,5 +4571,14 @@ msgstr "بینک"
 msgid "Unclassified"
 msgstr "غیر درجہ بند"
 
-msgid "Bank Receivables"
-msgstr "بینک سے وصولیاں"
+msgid "Bank Accounts"
+msgstr "بینک اکاؤنٹس"
+
+msgid "Debit Balance"
+msgstr "ڈیبٹ بیلنس"
+
+msgid "Credit Balance"
+msgstr "کریڈٹ بیلنس"
+
+msgid "Unable to load bank accounts."
+msgstr "بینک اکاؤنٹس لوڈ نہیں ہو سکے۔"

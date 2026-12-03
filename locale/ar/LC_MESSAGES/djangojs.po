@@ -4571,5 +4571,14 @@ msgstr "بنك"
 msgid "Unclassified"
 msgstr "غير مصنف"
 
-msgid "Bank Receivables"
-msgstr "مستحقات البنوك"
+msgid "Bank Accounts"
+msgstr "الحسابات البنكية"
+
+msgid "Debit Balance"
+msgstr "الرصيد المدين"
+
+msgid "Credit Balance"
+msgstr "الرصيد الدائن"
+
+msgid "Unable to load bank accounts."
+msgstr "تعذر تحميل الحسابات البنكية."

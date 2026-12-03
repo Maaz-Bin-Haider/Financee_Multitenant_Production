@@ -27,6 +27,7 @@
     sold_price: t('Sold price'), total_cost: t('Total cost'), total_profit: t('Total profit'),
     total_sales: t('Total sales'), margin: t('Margin'), margin_pct: t('Margin %'),
     opening_balance: t('Opening balance'), closing_balance: t('Closing balance'),
+    account: t('Account'), debit_balance: t('Debit Balance'), credit_balance: t('Credit Balance'),
     receivable: t('Receivable'), payable: t('Payable'), age: t('Age'), days: t('Days'),
     last_purchase_date: t('Last purchase date'), last_sale_date: t('Last sale date'),
     last_purchase_price: t('Last purchase price'), last_sale_price: t('Last sale price'),

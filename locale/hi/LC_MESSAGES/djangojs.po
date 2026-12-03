@@ -4571,5 +4571,14 @@ msgstr "बैंक"
 msgid "Unclassified"
 msgstr "अवर्गीकृत"
 
-msgid "Bank Receivables"
-msgstr "बैंक से प्राप्य राशि"
+msgid "Bank Accounts"
+msgstr "बैंक खाते"
+
+msgid "Debit Balance"
+msgstr "डेबिट शेष"
+
+msgid "Credit Balance"
+msgstr "क्रेडिट शेष"
+
+msgid "Unable to load bank accounts."
+msgstr "बैंक खाते लोड नहीं हो सके।"

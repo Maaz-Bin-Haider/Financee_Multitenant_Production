@@ -279,6 +279,18 @@
 .scc-action { color: var(--clr-muted); font-size: .9rem; }
 button.summary-click-card { font: inherit; text-align: start; }
 button.summary-click-card .scc-body > span { display: block; }
+.summary-click-card .scc-body > .bank-card-balance {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: 5px;
+  color: var(--clr-muted);
+  font-size: .75rem;
+}
+.bank-card-balance strong { color: var(--clr-text); font-size: .9rem; }
+#bank-accounts-table tfoot td { font-weight: 700; }
 
 /* ── Panel Cards ────────────────────────────────────────────────────────── */
 .panel-card {

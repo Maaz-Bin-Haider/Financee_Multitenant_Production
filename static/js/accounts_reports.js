@@ -42,7 +42,7 @@ function selectReport(type) {
   $(".report-btn").removeClass("active");
   const btnMap = { ledger:"#btn-ledger", "cash-ledger":"#btn-cash-ledger",
                    receivable:"#btn-receivable", payable:"#btn-payable",
-                   trial:"#btn-trial", ledger2:"#btn-ledger2" };
+                   "bank-accounts":"#btn-bank-accounts", trial:"#btn-trial", ledger2:"#btn-ledger2" };
   $(btnMap[type] || "#btn-trial").addClass("active");
 
   // toggle ledger2 vs classic
@@ -61,6 +61,7 @@ function selectReport(type) {
   else if (type === "cash-ledger") renderCashLedgerForm();
   else if (type === "receivable")  fetchAccountsReceivable();
   else if (type === "payable")     fetchAccountsPayable();
+  else if (type === "bank-accounts") fetchBankAccounts();
   else                             fetchTrialBalance();
 }
 
@@ -198,7 +199,11 @@ function fetchAccountsReceivable() {
   })
   .then(async r => { const d = await r.json(); return typeof d === "string" ? JSON.parse(d) : d; })
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
-  .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
+  .then(data => {
+    if (!$("#btn-receivable").hasClass("active")) return;
+    Swal.close();
+    data.error ? Alerts.error(data.error) : renderTable(data);
+  })
   // .catch(e => { console.error(e); Swal.fire("Error", "Unable to fetch Receivable.", "error"); });
   .catch(e => { console.error(e); Alerts.error(financeeGettext("Unable to fetch Receivable.")); });
 }
@@ -211,9 +216,52 @@ function fetchAccountsPayable() {
   })
   .then(async r => { const d = await r.json(); return typeof d === "string" ? JSON.parse(d) : d; })
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
-  .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
+  .then(data => {
+    if (!$("#btn-payable").hasClass("active")) return;
+    Swal.close();
+    data.error ? Alerts.error(data.error) : renderTable(data);
+  })
   // .catch(e => { console.error(e); Swal.fire("Error", "Unable to fetch Payable.", "error"); });
   .catch(e => { console.error(e); Alerts.error(financeeGettext("Unable to fetch Payable.")); });
+}
+
+async function fetchBankAccounts() {
+  const button = $("#btn-bank-accounts");
+  _rMeta = { title: financeeGettext("Bank Accounts"), subtitle: "", filters: {} };
+  showLoader(financeeGettext("Loading…"));
+
+  try {
+    const response = await fetch("/accountsReports/bank-accounts/", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+    });
+    if (!response.ok) throw new Error(response.statusText);
+    const report = await response.json();
+    if (!button.hasClass("active")) return;
+    Swal.close();
+
+    const locale = window.financeeDisplayLocale();
+    const decimals = {minimumFractionDigits: 2, maximumFractionDigits: 2};
+    const totals = new Intl.NumberFormat(locale, decimals);
+    const amounts = new Intl.NumberFormat(locale, {...decimals, useGrouping: false});
+    $("#report-form-container").html(`
+      <div class="filter-form" id="bank-report-totals">
+        <div class="filter-field">
+          <span>${financeeHtml("Debit Balance")}</span>
+          <strong id="bank-report-debit-total">${totals.format(report.debit_total)}</strong>
+        </div>
+        <div class="filter-field">
+          <span>${financeeHtml("Credit Balance")}</span>
+          <strong id="bank-report-credit-total">${totals.format(report.credit_total)}</strong>
+        </div>
+      </div>`);
+    renderTable(report.accounts.map(row => ({
+      account: $("<span>").text(row.account).html(),
+      debit_balance: amounts.format(row.debit_balance),
+      credit_balance: amounts.format(row.credit_balance),
+    })));
+  } catch {
+    if (button.hasClass("active")) Alerts.error(financeeGettext("Unable to load bank accounts."));
+  }
 }
 
 // ═══════════════════════════════════════════

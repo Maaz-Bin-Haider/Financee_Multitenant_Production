@@ -131,7 +131,7 @@ never blocked, because every denial redirects here.
     <div class="modal-head modal-head-receivable">
       <div class="modal-head-title">
         <div class="modal-head-icon"><i class="fa-solid fa-arrow-down"></i></div>
-        <span id="receivable-modal-title">{% translate "Accounts Receivable" %}</span>
+        <span>{% translate "Accounts Receivable" %}</span>
       </div>
       <div class="modal-head-controls">
         <input class="filter-search" id="rec-search" placeholder="{% translate "Search party…" %}" style="width:160px;">
@@ -151,6 +151,35 @@ never blocked, because every denial redirects here.
     </div>
   </div>
 </div>
+
+{% if features.dashboard.subs.balances and perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
+<div id="bank-accounts-modal-overlay" class="modal-overlay" style="display:none;">
+  <div class="modal-shell" style="max-width:620px;" role="dialog" aria-modal="true" aria-labelledby="bank-accounts-modal-title">
+    <div class="modal-head modal-head-party-bal">
+      <div class="modal-head-title">
+        <div class="modal-head-icon"><i class="fa-solid fa-building-columns"></i></div>
+        <span id="bank-accounts-modal-title">{% translate "Bank Accounts" %}</span>
+      </div>
+      <div class="modal-head-controls">
+        <input class="filter-search" id="bank-account-search" placeholder="{% translate "Search party…" %}" aria-label="{% translate "Search party…" %}">
+        {% if features.pdf_export.subs.reports %}
+        <button class="btn-icon" id="bank-accounts-pdf-btn" type="button" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
+        {% endif %}
+        <button class="modal-close-btn" id="bank-accounts-modal-close" type="button" aria-label="{% translate "Close" %}"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="dash-table-scroll" style="max-height:460px;">
+        <table class="dash-table" id="bank-accounts-table">
+          <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Debit Balance" %}</th><th>{% translate "Credit Balance" %}</th></tr></thead>
+          <tbody id="bank-accounts-body"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
+          <tfoot><tr><td>{% translate "Total" %}</td><td id="bank-report-debit-total">—</td><td id="bank-report-credit-total">—</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <!-- ══════════════════════════════════════════════ PAYABLE POPUP -->
 <div id="payable-modal-overlay" class="modal-overlay" style="display:none;">
@@ -391,15 +420,17 @@ never blocked, because every denial redirects here.
       </div>
       <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
     </div>
-    <button class="summary-click-card" id="open-bank-receivable" type="button">
+    {% if perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
+    <button class="summary-click-card" id="open-bank-accounts" type="button" aria-haspopup="dialog">
       <span class="scc-icon icon-blue" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>
       <span class="scc-body">
-        <span class="scc-label">{% translate "Bank Receivables" %}</span>
-        <span class="scc-value" id="bank-rec-total"><span class="skeleton" style="display:block;height:22px;width:80px;"></span></span>
-        <span class="scc-meta" id="bank-rec-count">{% translate "Click to view detail" %}</span>
+        <span class="scc-label">{% translate "Bank Accounts" %}</span>
+        <span class="bank-card-balance"><span>{% translate "Debit Balance" %}</span><strong id="bank-debit-total">—</strong></span>
+        <span class="bank-card-balance"><span>{% translate "Credit Balance" %}</span><strong id="bank-credit-total">—</strong></span>
       </span>
       <span class="scc-action" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
     </button>
+    {% endif %}
   </div>
   {% endif %}
 

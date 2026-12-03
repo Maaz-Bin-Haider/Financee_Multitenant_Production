@@ -4571,5 +4571,14 @@ msgstr "بانک"
 msgid "Unclassified"
 msgstr "طبقه‌بندی‌نشده"
 
-msgid "Bank Receivables"
-msgstr "مطالبات بانکی"
+msgid "Bank Accounts"
+msgstr "حساب‌های بانکی"
+
+msgid "Debit Balance"
+msgstr "مانده بدهکار"
+
+msgid "Credit Balance"
+msgstr "مانده بستانکار"
+
+msgid "Unable to load bank accounts."
+msgstr "بارگیری حساب‌های بانکی ممکن نبود."

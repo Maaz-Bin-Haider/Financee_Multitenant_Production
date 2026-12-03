@@ -22,7 +22,7 @@
   </div>
 </div>
 
-<div class="reports-wrapper">
+<div class="reports-wrapper" data-initial-report="{{ initial_report|default:'ledger2' }}">
 
   <!-- ====== LEFT PANEL ====== -->
   <aside class="left-panel">
@@ -63,6 +63,12 @@
       <button class="report-btn" id="btn-payable" data-report="payable"
               onclick="selectReport('payable')">
         <i class="fa-solid fa-arrow-up-from-line" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Payable" %}
+      </button>
+      {% endif %}
+      {% if features.accounts_reports.subs.bank_accounts and perms.auth.view_accounts_reports_page and perms.auth.view_receivable and perms.auth.view_payable %}
+      <button class="report-btn" id="btn-bank-accounts" data-report="bank-accounts" type="button"
+              onclick="selectReport('bank-accounts')">
+        <i class="fa-solid fa-building-columns" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Bank Accounts" %}
       </button>
       {% endif %}
     </div>

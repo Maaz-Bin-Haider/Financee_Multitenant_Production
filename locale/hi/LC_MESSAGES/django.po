@@ -5611,8 +5611,17 @@ msgstr "मान्य द्वितीयक खाता प्रकार
 msgid "The selected party could not be found."
 msgstr "चयनित पक्ष नहीं मिला।"
 
-msgid "Bank Receivables"
-msgstr "बैंक से प्राप्य राशि"
-
 msgid "Reporting Category"
 msgstr "रिपोर्टिंग श्रेणी"
+
+msgid "Bank Accounts"
+msgstr "बैंक खाते"
+
+msgid "Debit Balance"
+msgstr "डेबिट शेष"
+
+msgid "Credit Balance"
+msgstr "क्रेडिट शेष"
+
+msgid "Close"
+msgstr "बंद करें"

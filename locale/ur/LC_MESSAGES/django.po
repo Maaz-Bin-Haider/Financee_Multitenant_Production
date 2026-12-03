@@ -5611,8 +5611,17 @@ msgstr "ثانوی اکاؤنٹ کی درست قسم منتخب کریں۔"
 msgid "The selected party could not be found."
 msgstr "منتخب فریق نہیں ملا۔"
 
-msgid "Bank Receivables"
-msgstr "بینک سے وصولیاں"
-
 msgid "Reporting Category"
 msgstr "رپورٹنگ کی درجہ بندی"
+
+msgid "Bank Accounts"
+msgstr "بینک اکاؤنٹس"
+
+msgid "Debit Balance"
+msgstr "ڈیبٹ بیلنس"
+
+msgid "Credit Balance"
+msgstr "کریڈٹ بیلنس"
+
+msgid "Close"
+msgstr "بند کریں"

@@ -5611,8 +5611,17 @@ msgstr "نوع حساب ثانویه معتبر را انتخاب کنید."
 msgid "The selected party could not be found."
 msgstr "طرف حساب انتخاب‌شده یافت نشد."
 
-msgid "Bank Receivables"
-msgstr "مطالبات بانکی"
-
 msgid "Reporting Category"
 msgstr "دسته گزارش‌گیری"
+
+msgid "Bank Accounts"
+msgstr "حساب‌های بانکی"
+
+msgid "Debit Balance"
+msgstr "مانده بدهکار"
+
+msgid "Credit Balance"
+msgstr "مانده بستانکار"
+
+msgid "Close"
+msgstr "بستن"

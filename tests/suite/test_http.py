@@ -24,6 +24,7 @@ django.setup()
 
 from django.test import Client  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
+from django.contrib.auth.models import Permission  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.db import connection, transaction  # noqa: E402
 from tenancy.models import Company, Membership  # noqa: E402
@@ -138,6 +139,27 @@ def check_secondary_account_types(client, schema_name):
                     report_amounts(dashboard_rows.values()) == report_amounts(decoded(response.json())))
             chk("bank accounts: dashboard and Accounts Reports share bank balances",
                 client.post("/accountsReports/bank-accounts/").json() == banks)
+            dashboard = client.get("/home/").content
+            chk("bank accounts: dashboard shows separate debit and credit totals",
+                all(marker in dashboard for marker in (b'id="open-bank-accounts"', b'id="bank-debit-total"',
+                                                       b'id="bank-credit-total"'))
+                and b"Bank Receivables" not in dashboard)
+            report_page = client.get("/accountsReports/bank-accounts/").content
+            chk("bank accounts: Accounts Reports has a direct page and selector",
+                b'data-initial-report="bank-accounts"' in report_page and b'id="btn-bank-accounts"' in report_page)
+
+            viewer = get_user_model().objects.create_user(username=f"bank_ar_only_{TAG}")
+            viewer.user_permissions.set(Permission.objects.filter(
+                content_type__app_label="auth", codename__in=("view_accounts_reports_page", "view_receivable"),
+            ))
+            Membership.objects.create(user=viewer, company=Company.objects.get(schema_name=schema_name))
+            restricted = Client(SERVER_NAME=client.defaults["SERVER_NAME"])
+            restricted.force_login(viewer)
+            chk("bank accounts: receivables-only permissions do not disclose bank credit balances",
+                b'id="btn-bank-accounts"' not in restricted.get("/accountsReports/accounts-receivable/").content
+                and restricted.post("/accountsReports/bank-accounts/").status_code == 302
+                and restricted.get("/home/api/bank-accounts/").status_code == 403)
+
             original = decoded(tenant_query("SELECT get_accounts_receivable_json_excluding()")[0][0])
             chk("bank accounts: legacy receivables still contain the bank debit balance",
                 report_amounts(original).get(names["bank_debit"]) == 125)

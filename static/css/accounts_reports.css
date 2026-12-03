@@ -122,6 +122,16 @@
   flex: 0 0 auto;
 }
 
+#bank-report-totals {
+  gap: 16px 36px;
+  margin-bottom: 18px;
+}
+#bank-report-totals .filter-field span {
+  color: var(--text-tertiary);
+  font-size: .78rem;
+}
+#report-form-container:has(#bank-report-totals) + .table-actions { display: none; }
+
 .filter-field label {
   font-size: 0.69rem;
   font-weight: 600;

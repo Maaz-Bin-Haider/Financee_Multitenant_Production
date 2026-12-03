@@ -5611,8 +5611,17 @@ msgstr "اختر نوع حساب ثانوي صالحًا."
 msgid "The selected party could not be found."
 msgstr "تعذر العثور على الطرف المحدد."
 
-msgid "Bank Receivables"
-msgstr "مستحقات البنوك"
-
 msgid "Reporting Category"
 msgstr "فئة التقارير"
+
+msgid "Bank Accounts"
+msgstr "الحسابات البنكية"
+
+msgid "Debit Balance"
+msgstr "الرصيد المدين"
+
+msgid "Credit Balance"
+msgstr "الرصيد الدائن"
+
+msgid "Close"
+msgstr "إغلاق"
