@@ -6,6 +6,9 @@ import json
 from datetime import datetime
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.views.decorators.http import require_http_methods
+
+from .balances import bank_balances, trade_balances
 
 @login_required
 def detailed_ledger_view(request):
@@ -170,84 +173,49 @@ def trial_balance_view(request):
 
     return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
+def _trade_balance_report(request, report):
+    if not request.user.has_perms(("auth.view_accounts_reports_page", f"auth.view_{report}")):
+        messages.error(request, gettext("Access Denied!"))
+        return redirect("home:home")
+
+    if request.method == "GET":
+        return render(request, "display_report_templates/accounts_reports_template.html")
+
+    try:
+        return JsonResponse(trade_balances(report), safe=False)
+    except IntegrityError as e:
+        return JsonResponse({"error": gettext("Database error: %(value0)s") % {"value0": str(e)}}, status=500)
+    except Exception as e:
+        return JsonResponse({"error": gettext("Unexpected error: %(value0)s") % {"value0": str(e)}}, status=500)
+
+
 @login_required
+@require_http_methods(["GET", "POST"])
 def receivable(request):
-    if not request.user.has_perm("auth.view_accounts_reports_page")  or not request.user.has_perm("auth.view_receivable"):
-        messages.error(request, gettext("Access Denied!"))
-        return redirect("home:home")
-    
-    if request.method == "GET":
-        return render(request, "display_report_templates/accounts_reports_template.html")
+    return _trade_balance_report(request, "receivable")
 
-    # elif request.method == "POST":
-    #     try:
-    #         with connection.cursor() as cursor:
-    #             cursor.execute("SELECT get_accounts_receivable_json_excluding()")
-    #             columns = [col[0] for col in cursor.description]
-    #             rows = cursor.fetchall()
-
-    #         result = [dict(zip(columns, row)) for row in rows]
-    #         return JsonResponse(result, safe=False)
-
-    #     except IntegrityError as e:
-    #         return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
-    #     except Exception as e:
-    #         return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
-    elif request.method == "POST":
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT get_accounts_receivable_json_excluding()")
-                data = cursor.fetchone()[0]   # get JSON directly
-            print(type(data))
-            return JsonResponse(data, safe=False)
-
-        except IntegrityError as e:
-            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
-        except Exception as e:
-            
-            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
-
-    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def payable(request):
-    if not request.user.has_perm("auth.view_accounts_reports_page")  or not request.user.has_perm("auth.view_payable"):
+    return _trade_balance_report(request, "payable")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def bank_accounts(request):
+    if not request.user.has_perms(
+        ("auth.view_accounts_reports_page", "auth.view_receivable", "auth.view_payable")
+    ):
         messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
-    
+
     if request.method == "GET":
-        return render(request, "display_report_templates/accounts_reports_template.html")
-
-    # elif request.method == "POST":
-    #     try:
-    #         with connection.cursor() as cursor:
-    #             cursor.execute("SELECT get_accounts_payable_json_excluding()")
-    #             columns = [col[0] for col in cursor.description]
-    #             rows = cursor.fetchall()
-
-    #         result = [dict(zip(columns, row)) for row in rows]
-    #         return JsonResponse(result, safe=False)
-
-    #     except IntegrityError as e:
-    #         return JsonResponse({"error": f"Database error: {str(e)}"}, status=500)
-    #     except Exception as e:
-    #         return JsonResponse({"error": f"Unexpected error: {str(e)}"}, status=500)
-    elif request.method == "POST":
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT get_accounts_payable_json_excluding()")
-                data = cursor.fetchone()[0]   # get JSON directly
-
-            return JsonResponse(data, safe=False)
-
-        except IntegrityError as e:
-            return JsonResponse({"error": gettext('Database error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
-        except Exception as e:
-            
-            return JsonResponse({"error": gettext('Unexpected error: %(value0)s') % {'value0': f'{str(e)}'}}, status=500)
-
-    return JsonResponse({"error": gettext("Method not allowed")}, status=405)
-
+        return render(
+            request, "display_report_templates/accounts_reports_template.html",
+            {"initial_report": "bank-accounts"},
+        )
+    return JsonResponse(bank_balances())
 
 
 # Stock Report Serial Wise

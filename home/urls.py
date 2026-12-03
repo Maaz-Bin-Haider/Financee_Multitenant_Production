@@ -64,5 +64,6 @@ urlpatterns = [
     path("api/party-balances/",    views.get_party_balance_ledger_exclusing_mains, name="get_party_balances"),
     path("api/receivable/",        views.get_receivables_exclusing_mains,       name="get_receivables"),
     path("api/payable/",           views.get_payables_exclusing_mains,          name="get_payables"),
+    path("api/bank-accounts/",     views.get_bank_accounts,                     name="get_bank_accounts"),
     path("api/expense-party-balances/", views.get_expense_party_balances,       name="get_expense_party_balances"),
 ]

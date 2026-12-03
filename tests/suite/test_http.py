@@ -61,25 +61,36 @@ def check_secondary_account_types(client, schema_name):
         return
 
     prefix = f"HTTP CLASSIFICATION {TAG}"
-    names = {key: f"{prefix} {key.upper()}" for key in ("bank", "customer", "vendor", "legacy", "credit", "expense")}
     cases = {
-        "bank": ("Both", "125", "Debit", "bank"),
+        "bank_debit": ("Both", "125", "Debit", "bank"),
+        "bank_credit": ("Both", "75", "Credit", "bank"),
+        "bank_settled": ("Both", "0", "Debit", "bank"),
         "customer": ("Customer", "240", "Debit", "customer"),
         "vendor": ("Both", "60", "Debit", "vendor"),
         "legacy": ("Both", "90", "Debit", None),
         "credit": ("Both", "64", "Credit", "vendor"),
         "expense": ("Expense", "0", "Debit", None),
     }
+    names = {key: f"{prefix} {key.upper()}" for key in cases}
     add_url = "/parties/add-new-party/"
     update_url = "/parties/update-party/"
-    report_url = "/home/api/receivable/"
     xhr = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
 
     def decoded(value):
         return json.loads(value) if isinstance(value, str) else value
 
-    def report():
-        return {row["name"]: row for row in decoded(client.get(report_url).json())}
+    def dashboard_trade(report):
+        return {row["name"]: row for row in decoded(client.get(f"/home/api/{report}/").json())}
+
+    def report_amounts(rows):
+        return {row["name"]: Decimal(str(row["balance"])) for row in rows}
+
+    def dashboard_banks():
+        return client.get("/home/api/bank-accounts/").json()["data"]
+
+    def bank_rows(report):
+        return {row["account"]: (Decimal(row["debit_balance"]), Decimal(row["credit_balance"]))
+                for row in report["accounts"]}
 
     with transaction.atomic():
         try:
@@ -93,12 +104,15 @@ def check_secondary_account_types(client, schema_name):
                 response = client.post(add_url, data=data)
                 chk(f"secondary type: create {key}", response.json().get("status") == "success", response.content[:200])
 
-            rows = report()
-            expected = {"bank": "bank", "customer": "customer", "vendor": "vendor", "legacy": None}
+            receivables = dashboard_trade("receivable")
+            payables = dashboard_trade("payable")
+            banks = dashboard_banks()
+            balances = bank_rows(banks)
+            expected = {"customer": "customer", "vendor": "vendor", "legacy": None}
             chk("secondary type: reporting labels and unclassified", all(
-                rows.get(names[key], {}).get("secondary_account_type", "missing") == category
+                receivables.get(names[key], {}).get("secondary_account_type", "missing") == category
                 for key, category in expected.items()
-            ), rows)
+            ), receivables)
             directory = {
                 party["party_name"]: party for party in client.get("/parties/parties-list/").json()["parties"]
             }
@@ -107,47 +121,63 @@ def check_secondary_account_types(client, schema_name):
                     and directory.get(names[key], {}).get("secondary_account_type", "missing") == category
                     for key, (primary, _amount, _direction, category) in cases.items()))
             chk("secondary type: credit and expense parties stay outside receivables",
-                all(names[key] not in rows for key in ("credit", "expense")))
+                all(names[key] not in receivables for key in ("credit", "expense")))
+            chk("bank accounts: bank parties appear only in the bank report",
+                not balances.keys() & (receivables.keys() | payables.keys()))
+            chk("bank accounts: current debit, credit and settled balances",
+                balances.get(names["bank_debit"]) == (125, 0)
+                and balances.get(names["bank_credit"]) == (0, 75)
+                and balances.get(names["bank_settled"]) == (0, 0))
+            chk("bank accounts: both totals reconcile to the rows", (
+                Decimal(banks["debit_total"]), Decimal(banks["credit_total"])
+            ) == tuple(map(sum, zip(*balances.values()))))
+
+            for report, dashboard_rows in (("receivable", receivables), ("payable", payables)):
+                response = client.post(f"/accountsReports/accounts-{report}/")
+                chk(f"bank accounts: dashboard and Accounts Reports share {report} balances",
+                    report_amounts(dashboard_rows.values()) == report_amounts(decoded(response.json())))
+            chk("bank accounts: dashboard and Accounts Reports share bank balances",
+                client.post("/accountsReports/bank-accounts/").json() == banks)
             original = decoded(tenant_query("SELECT get_accounts_receivable_json_excluding()")[0][0])
-            chk("secondary type: dashboard rows reconcile to the legacy receivables report",
-                {name: Decimal(str(row["balance"])) for name, row in rows.items()} ==
-                {row["name"]: Decimal(str(row["balance"])) for row in original})
-            dashboard = client.get("/home/").content
-            chk("secondary type: dashboard renders distinct accounts, bank and payable cards",
-                all(marker in dashboard for marker in (b'id="open-receivable"', b'id="open-bank-receivable"',
-                                                        b'id="open-payable"'))
-                and b'data-receivable-type=' not in dashboard)
+            chk("bank accounts: legacy receivables still contain the bank debit balance",
+                report_amounts(original).get(names["bank_debit"]) == 125)
 
-            name = names["customer"]
-            party = client.get(update_url, {"search_name": name}, **xhr).json()["party"]
-            party_id = party["party_id"]
-            party_fields = """
-                SELECT party_type, ar_account_id, ap_account_id, opening_balance, created_by
-                FROM parties WHERE party_id = %s
-            """
-            journal_fields = """
-                SELECT journal_id, account_id, debit, credit
-                FROM journallines WHERE party_id = %s ORDER BY journal_id, account_id
-            """
-            before = (tenant_query(party_fields, [party_id]), tenant_query(journal_fields, [party_id]))
-            edit = {
-                "party_id": party_id, "party_name": name, "party_type": "Customer",
-                "opening_balance": "240", "balance_type": "Debit", "contact_info": "", "address": "",
-            }
-            response = client.post(update_url, data={**edit, "secondary_account_type": "bank"}, **xhr)
-            chk("secondary type: edit reclassifies an existing party",
-                response.json().get("status") == "success" and report()[name]["secondary_account_type"] == "bank")
-            after = (tenant_query(party_fields, [party_id]), tenant_query(journal_fields, [party_id]))
-            chk("secondary type: relabeling keeps primary type, posting accounts and journals", before == after)
+            for key, report, side in (("customer", "receivable", (240, 0)), ("credit", "payable", (0, 64))):
+                name = names[key]
+                primary, amount, direction, _ = cases[key]
+                party = client.get(update_url, {"search_name": name}, **xhr).json()["party"]
+                party_id = party["party_id"]
+                party_fields = """
+                    SELECT party_type, ar_account_id, ap_account_id, opening_balance, created_by
+                    FROM parties WHERE party_id = %s
+                """
+                journal_fields = """
+                    SELECT journal_id, account_id, debit, credit
+                    FROM journallines WHERE party_id = %s ORDER BY journal_id, account_id
+                """
+                before = (tenant_query(party_fields, [party_id]), tenant_query(journal_fields, [party_id]))
+                edit = {
+                    "party_id": party_id, "party_name": name, "party_type": primary,
+                    "opening_balance": amount, "balance_type": direction, "contact_info": "", "address": "",
+                }
+                response = client.post(update_url, data={**edit, "secondary_account_type": "bank"}, **xhr)
+                trade = decoded(client.post(f"/accountsReports/accounts-{report}/").json())
+                chk(f"bank accounts: reclassifying removes the party from both {report} reports",
+                    response.json().get("status") == "success" and name not in dashboard_trade(report)
+                    and name not in report_amounts(trade)
+                    and bank_rows(dashboard_banks()).get(name) == side)
+                after = (tenant_query(party_fields, [party_id]), tenant_query(journal_fields, [party_id]))
+                chk(f"bank accounts: relabeling a {report} keeps primary type, accounts and journals", before == after)
 
-            response = client.post(update_url, data={**edit, "secondary_account_type": "invalid"}, **xhr)
-            chk("secondary type: rejects an invalid label without replacing the saved one",
-                response.json().get("status") == "error" and report()[name]["secondary_account_type"] == "bank")
-            response = client.post(update_url, data={**edit, "secondary_account_type": ""}, **xhr)
-            current = report()[name]
-            chk("secondary type: clearing a label keeps the party and its balance in the original total",
-                response.json().get("status") == "success" and current["secondary_account_type"] is None
-                and current["balance"] == rows[name]["balance"])
+                response = client.post(update_url, data={**edit, "secondary_account_type": "invalid"}, **xhr)
+                chk(f"bank accounts: an invalid label leaves the bank {report} classification intact",
+                    response.json().get("status") == "error" and bank_rows(dashboard_banks()).get(name) == side)
+                response = client.post(update_url, data={**edit, "secondary_account_type": ""}, **xhr)
+                current = dashboard_trade(report).get(name)
+                chk(f"bank accounts: clearing the label restores the party to {report}",
+                    response.json().get("status") == "success" and current is not None
+                    and Decimal(str(current["balance"])) == Decimal(amount)
+                    and name not in bank_rows(dashboard_banks()))
         finally:
             transaction.set_rollback(True)
 

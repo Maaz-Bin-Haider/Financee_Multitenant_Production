@@ -457,6 +457,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.views.decorators.http import require_GET
 from datetime import date, timedelta
 
+from accountsReports.balances import bank_balances, trade_balances
 from draft.feature import draft_age_warning_days, draft_sales_enabled
 
 
@@ -814,20 +815,7 @@ def get_receivables_exclusing_mains(request):
         and request.user.has_perm("auth.view_company_valuation")
     ):
         return JsonResponse({}, safe=False)
-    with connection.cursor() as cursor:
-        cursor.execute("""
-            SELECT COALESCE(jsonb_agg(
-                r.entry || jsonb_build_object('secondary_account_type', c.secondary_account_type)
-                ORDER BY r.position
-            ), '[]'::jsonb)
-            FROM jsonb_array_elements(get_accounts_receivable_json_excluding())
-                 WITH ORDINALITY AS r(entry, position)
-            LEFT JOIN parties p ON p.party_name = r.entry->>'name'
-            LEFT JOIN party_reporting_classifications c ON c.party_id = p.party_id
-        """)
-        row = cursor.fetchone()
-    data = row[0] if row else {}
-    return JsonResponse(data, safe=False)
+    return JsonResponse(trade_balances("receivable", include_category=True), safe=False)
 
 
 @login_required
@@ -837,14 +825,15 @@ def get_payables_exclusing_mains(request):
         and request.user.has_perm("auth.view_company_valuation")
     ):
         return JsonResponse({}, safe=False)
-    with connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT get_accounts_payable_json_excluding(%s);",
-            [["ABDUL MAJID BHAI", "ABDUL REHMAN BHAI", "FAISAL BHAI", "WAHEED BHAI"]],
-        )
-        row = cursor.fetchone()
-    data = row[0] if row else {}
-    return JsonResponse(data, safe=False)
+    return JsonResponse(trade_balances("payable"), safe=False)
+
+
+@login_required
+@require_GET
+def get_bank_accounts(request):
+    if not request.user.has_perms(("auth.view_accounts_reports_page", "auth.view_company_valuation")):
+        return _json_denied()
+    return _json_ok(bank_balances())
 
 
 @login_required

@@ -71,6 +71,7 @@ FEATURE_GROUPS = {
             "trial_balance": "Trial Balance",
             "accounts_receivable": "Accounts Receivable",
             "accounts_payable": "Accounts Payable",
+            "bank_accounts": "Bank Accounts",
         },
     },
     "stock_reports": {
@@ -244,6 +245,7 @@ FEATURE_PATH_PREFIXES = (
     ("/home/api/items/", "dashboard.balances"),
     ("/home/api/receivable/", "dashboard.balances"),
     ("/home/api/payable/", "dashboard.balances"),
+    ("/home/api/bank-accounts/", "dashboard.balances"),
     ("/home/api/expense-party-balances/", "dashboard.balances"),
     ("/home/api/dash/customers/", "dashboard.top_parties"),
     ("/home/api/dash/vendors/", "dashboard.top_parties"),
@@ -258,6 +260,7 @@ FEATURE_PATH_PREFIXES = (
     ("/accountsReports/trial-balance/", "accounts_reports.trial_balance"),
     ("/accountsReports/accounts-receivable/", "accounts_reports.accounts_receivable"),
     ("/accountsReports/accounts-payable/", "accounts_reports.accounts_payable"),
+    ("/accountsReports/bank-accounts/", "accounts_reports.bank_accounts"),
     ("/accountsReports/stock-summary/", "stock_reports.stock_summary"),
     ("/accountsReports/stock-report/", "stock_reports.stock_report"),
     ("/accountsReports/serial-ledger-sold-flag/", "stock_reports.serial_ledger_sold_flag"),
@@ -334,6 +337,7 @@ GROUP_LANDING_PATHS = {
         ("trial_balance", "/accountsReports/trial-balance/"),
         ("accounts_receivable", "/accountsReports/accounts-receivable/"),
         ("accounts_payable", "/accountsReports/accounts-payable/"),
+        ("bank_accounts", "/accountsReports/bank-accounts/"),
     ),
     "stock_reports": (
         ("stock_summary", "/accountsReports/stock-summary/"),
