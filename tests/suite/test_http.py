@@ -10,9 +10,11 @@ Run inside the web container:
     docker compose -f deploy/docker-compose.yml exec -e PYTHONPATH=/app web \
         python tests/suite/test_http.py
 """
+import json
 import os
 import sys
 import time
+from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "financee.settings")
@@ -23,7 +25,9 @@ django.setup()
 from django.test import Client  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
 from django.conf import settings  # noqa: E402
+from django.db import connection, transaction  # noqa: E402
 from tenancy.models import Company, Membership  # noqa: E402
+from tenancy.utils import reset_search_path, set_search_path  # noqa: E402
 
 TAG = f"{time.strftime('%H%M%S')}_{os.getpid()}"
 RESULTS = []
@@ -40,6 +44,102 @@ def build_has_dark_mode():
     except OSError:
         return False
     return "data-theme-toggle" in base
+
+
+def check_secondary_account_types(client, schema_name):
+    def tenant_query(sql, params=()):
+        set_search_path(schema_name)
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(sql, params)
+                return cursor.fetchall()
+        finally:
+            reset_search_path()
+
+    # Some recovery rehearsals run this HTTP harness against an older image.
+    if not tenant_query("SELECT to_regclass('party_reporting_classifications')")[0][0]:
+        return
+
+    prefix = f"HTTP CLASSIFICATION {TAG}"
+    names = {key: f"{prefix} {key.upper()}" for key in ("bank", "customer", "vendor", "legacy", "credit", "expense")}
+    cases = {
+        "bank": ("Both", "125", "Debit", "bank"),
+        "customer": ("Customer", "240", "Debit", "customer"),
+        "vendor": ("Both", "60", "Debit", "vendor"),
+        "legacy": ("Both", "90", "Debit", None),
+        "credit": ("Both", "64", "Credit", "vendor"),
+        "expense": ("Expense", "0", "Debit", None),
+    }
+    add_url = "/parties/add-new-party/"
+    update_url = "/parties/update-party/"
+    report_url = "/home/api/receivable/"
+    xhr = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+
+    def decoded(value):
+        return json.loads(value) if isinstance(value, str) else value
+
+    def report():
+        return {row["name"]: row for row in decoded(client.get(report_url).json())}
+
+    with transaction.atomic():
+        try:
+            for key, (primary, amount, direction, category) in cases.items():
+                data = {
+                    "party_name": names[key], "party_type": primary, "opening_balance": amount,
+                    "balance_type": direction, "contact_info": "", "address": "",
+                }
+                if category is not None:
+                    data["secondary_account_type"] = category
+                response = client.post(add_url, data=data)
+                chk(f"secondary type: create {key}", response.json().get("status") == "success", response.content[:200])
+
+            rows = report()
+            expected = {"bank": "bank", "customer": "customer", "vendor": "vendor", "legacy": None}
+            chk("secondary type: reporting labels and unclassified", all(
+                rows.get(names[key], {}).get("secondary_account_type", "missing") == category
+                for key, category in expected.items()
+            ), rows)
+            chk("secondary type: credit and expense parties stay outside receivables",
+                all(names[key] not in rows for key in ("credit", "expense")))
+            original = decoded(tenant_query("SELECT get_accounts_receivable_json_excluding()")[0][0])
+            chk("secondary type: dashboard rows reconcile to the legacy receivables report",
+                {name: Decimal(str(row["balance"])) for name, row in rows.items()} ==
+                {row["name"]: Decimal(str(row["balance"])) for row in original})
+            chk("secondary type: breakdown and filter render on the dashboard",
+                b'data-receivable-type="bank"' in client.get("/home/").content)
+
+            name = names["customer"]
+            party = client.get(update_url, {"search_name": name}, **xhr).json()["party"]
+            party_id = party["party_id"]
+            party_fields = """
+                SELECT party_type, ar_account_id, ap_account_id, opening_balance, created_by
+                FROM parties WHERE party_id = %s
+            """
+            journal_fields = """
+                SELECT journal_id, account_id, debit, credit
+                FROM journallines WHERE party_id = %s ORDER BY journal_id, account_id
+            """
+            before = (tenant_query(party_fields, [party_id]), tenant_query(journal_fields, [party_id]))
+            edit = {
+                "party_id": party_id, "party_name": name, "party_type": "Customer",
+                "opening_balance": "240", "balance_type": "Debit", "contact_info": "", "address": "",
+            }
+            response = client.post(update_url, data={**edit, "secondary_account_type": "bank"}, **xhr)
+            chk("secondary type: edit reclassifies an existing party",
+                response.json().get("status") == "success" and report()[name]["secondary_account_type"] == "bank")
+            after = (tenant_query(party_fields, [party_id]), tenant_query(journal_fields, [party_id]))
+            chk("secondary type: relabeling keeps primary type, posting accounts and journals", before == after)
+
+            response = client.post(update_url, data={**edit, "secondary_account_type": "invalid"}, **xhr)
+            chk("secondary type: rejects an invalid label without replacing the saved one",
+                response.json().get("status") == "error" and report()[name]["secondary_account_type"] == "bank")
+            response = client.post(update_url, data={**edit, "secondary_account_type": ""}, **xhr)
+            current = report()[name]
+            chk("secondary type: clearing a label keeps the party and its balance in the original total",
+                response.json().get("status") == "success" and current["secondary_account_type"] is None
+                and current["balance"] == rows[name]["balance"])
+        finally:
+            transaction.set_rollback(True)
 
 
 THEME_SCRIPT = "localStorage.getItem('theme') !== 'light'"
@@ -155,6 +255,7 @@ def main():
             "opening_balance": "0", "balance_type": "Debit"})
         ok = r.status_code == 200 and (r.json().get("status") == "success")
         chk("create party via HTTP succeeds", ok, r.content[:160])
+        check_secondary_account_types(c, Membership.objects.get(user=user).company.schema_name)
 
         # logout
         r = c.get("/authentication/logout/")

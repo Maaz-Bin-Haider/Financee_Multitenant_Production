@@ -62,10 +62,16 @@ def _build_has_draft_invoices():
 
 # The Phase 1 table baseline, plus draftinvoices, draftitems, draftunits and
 # draftreturns on builds that carry the draft invoice feature, plus the three
-# additive report-mail configuration/recipient/log tables where installed.
+# additive tables on builds that carry report mail, activity or party reporting.
 HAS_REPORT_EMAIL = (ROOT / "reportmailer").is_dir() and "CREATE TABLE IF NOT EXISTS report_email_settings" in (ROOT / "tenancy/sql/tenant_template.sql").read_text()
 HAS_TEAM_ACTIVITY = (ROOT / "activity").is_dir() and "CREATE TABLE IF NOT EXISTS activity_events" in (ROOT / "tenancy/sql/tenant_template.sql").read_text()
-BASELINE_TABLES = 24 + (4 if _build_has_draft_invoices() else 0) + (3 if HAS_REPORT_EMAIL else 0) + (1 if HAS_TEAM_ACTIVITY else 0)
+HAS_PARTY_REPORTING_TYPES = "CREATE TABLE IF NOT EXISTS party_reporting_classifications" in (
+    ROOT / "tenancy/sql/tenant_template.sql"
+).read_text()
+BASELINE_TABLES = (
+    24 + (4 if _build_has_draft_invoices() else 0) + (3 if HAS_REPORT_EMAIL else 0)
+    + int(HAS_TEAM_ACTIVITY) + int(HAS_PARTY_REPORTING_TYPES)
+)
 
 
 def chk(name, ok, detail=""):
@@ -213,7 +219,8 @@ def main():
                 and len(schema_catalog["indexes"]) >= 86
                 and {"report_email_settings", "report_email_recipients", "report_email_log"}.intersection(schema_catalog["tables"])
                     == ({"report_email_settings", "report_email_recipients", "report_email_log"} if HAS_REPORT_EMAIL else set())
-                and ("activity_events" in schema_catalog["tables"]) == HAS_TEAM_ACTIVITY,
+                and ("activity_events" in schema_catalog["tables"]) == HAS_TEAM_ACTIVITY
+                and ("party_reporting_classifications" in schema_catalog["tables"]) == HAS_PARTY_REPORTING_TYPES,
                 (len(schema_catalog["tables"]), len(schema_catalog["indexes"])))
             chk(f"{company.name} trial balance remains balanced",
                 q(company.schema_name, """
