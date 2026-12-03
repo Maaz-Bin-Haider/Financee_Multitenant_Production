@@ -171,7 +171,7 @@ checks = {
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
     "242 serial UI source files match the account classification baseline":
         len(serial_ui_paths) == 242
-        and files_hash(serial_ui_paths) == "bf1e1a94937f3f3b3bb80898bb2ca09494aa68e81cce08db0bd1834379e3f461",
+        and files_hash(serial_ui_paths) == "df4ea3df0ed0247b0685330b05e98de2f36f2098c4118bdd080db08d23f08928",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

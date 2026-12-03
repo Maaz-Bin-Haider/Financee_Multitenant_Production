@@ -4570,3 +4570,6 @@ msgstr "بنك"
 
 msgid "Unclassified"
 msgstr "غير مصنف"
+
+msgid "Bank Receivables"
+msgstr "مستحقات البنوك"

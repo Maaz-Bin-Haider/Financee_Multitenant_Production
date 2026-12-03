@@ -5611,20 +5611,8 @@ msgstr "ثانوی اکاؤنٹ کی درست قسم منتخب کریں۔"
 msgid "The selected party could not be found."
 msgstr "منتخب فریق نہیں ملا۔"
 
-msgid "Receivables by secondary account type"
-msgstr "ثانوی اکاؤنٹ کی قسم کے لحاظ سے وصولیاں"
-
 msgid "Bank Receivables"
 msgstr "بینک سے وصولیاں"
-
-msgid "Customer Receivables"
-msgstr "گاہکوں سے وصولیاں"
-
-msgid "Vendor Receivables"
-msgstr "سپلائرز سے وصولیاں"
-
-msgid "Unclassified Receivables"
-msgstr "غیر درجہ بند وصولیاں"
 
 msgid "Reporting Category"
 msgstr "رپورٹنگ کی درجہ بندی"

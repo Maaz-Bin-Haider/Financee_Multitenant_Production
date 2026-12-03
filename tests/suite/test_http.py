@@ -112,8 +112,11 @@ def check_secondary_account_types(client, schema_name):
             chk("secondary type: dashboard rows reconcile to the legacy receivables report",
                 {name: Decimal(str(row["balance"])) for name, row in rows.items()} ==
                 {row["name"]: Decimal(str(row["balance"])) for row in original})
-            chk("secondary type: breakdown and filter render on the dashboard",
-                b'data-receivable-type="bank"' in client.get("/home/").content)
+            dashboard = client.get("/home/").content
+            chk("secondary type: dashboard renders distinct accounts, bank and payable cards",
+                all(marker in dashboard for marker in (b'id="open-receivable"', b'id="open-bank-receivable"',
+                                                        b'id="open-payable"'))
+                and b'data-receivable-type=' not in dashboard)
 
             name = names["customer"]
             party = client.get(update_url, {"search_name": name}, **xhr).json()["party"]

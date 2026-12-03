@@ -4570,3 +4570,6 @@ msgstr "بینک"
 
 msgid "Unclassified"
 msgstr "غیر درجہ بند"
+
+msgid "Bank Receivables"
+msgstr "بینک سے وصولیاں"

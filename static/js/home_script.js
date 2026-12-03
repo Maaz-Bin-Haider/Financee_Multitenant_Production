@@ -752,11 +752,13 @@ function filterPB() {
 // ══════════════════════════════════════════════════════════════════════════
 // 13. RECEIVABLE MODAL
 // ══════════════════════════════════════════════════════════════════════════
-let recAllData = null;
-const receivableTypes = ["bank", "customer", "vendor", "unclassified"];
-const receivableType = row => receivableTypes.includes(row.secondary_account_type)
-  ? row.secondary_account_type : "unclassified";
-const receivableTypeLabels = {
+let receivableGroups = null;
+let activeReceivableGroup = "accounts";
+const receivableTitles = {
+  accounts: financeeGettext("Accounts Receivable"),
+  bank: financeeGettext("Bank Receivables"),
+};
+const receivableCategoryLabels = {
   bank: financeeGettext("Bank"),
   customer: financeeGettext("Customer"),
   vendor: financeeGettext("Vendor"),
@@ -765,28 +767,30 @@ const receivableTypeLabels = {
 
 async function loadReceivableSummary() {
   const data = await apiFetch(API.receivable);
-  const arr  = Array.isArray(data)?data:(data?Object.values(data):[]);
-  recAllData = arr;
-  const totals = {bank: 0, customer: 0, vendor: 0, unclassified: 0};
-  let total = 0;
-  for (const row of arr) {
-    const balance = Math.abs(parseFloat(row.balance ?? 0));
-    totals[receivableType(row)] += balance;
-    total += balance;
+  const rows = Array.isArray(data) ? data : [];
+  receivableGroups = {accounts: [], bank: []};
+  for (const row of rows) {
+    const group = row.secondary_account_type === "bank" ? "bank" : "accounts";
+    receivableGroups[group].push(row);
   }
-  setEl("rec-total", fmt(total));
-  setEl("rec-count", arr.length+" parties");
-  for (const type of receivableTypes) setEl("rec-" + type, fmt(totals[type]));
-  const unclassifiedCard = $("rec-unclassified")?.closest("button");
-  if (unclassifiedCard) unclassifiedCard.hidden = !arr.some(row => receivableType(row) === "unclassified");
+  renderReceivableSummary("rec", receivableGroups.accounts);
+  renderReceivableSummary("bank-rec", receivableGroups.bank);
   filterReceivables();
 }
 
-async function openReceivable(type = "") {
-  $("rec-type-filter").value = type;
+function renderReceivableSummary(prefix, rows) {
+  const total = rows.reduce((sum, row) => sum + Math.abs(parseFloat(row.balance ?? 0)), 0);
+  const parties = rows.length === 1 ? financeeGettext("party") : financeeGettext("parties");
+  setEl(prefix + "-total", fmt(total));
+  setEl(prefix + "-count", fmtN(rows.length) + " " + parties);
+}
+
+async function openReceivable(group) {
+  activeReceivableGroup = group;
+  setEl("receivable-modal-title", receivableTitles[group]);
   $("rec-search").value = "";
   showModal("receivable-modal-overlay");
-  if (recAllData === null) await loadReceivableSummary();
+  if (receivableGroups === null) await loadReceivableSummary();
   else filterReceivables();
 }
 
@@ -797,22 +801,19 @@ function renderReceivable(list) {
   tbody.innerHTML = list.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name||r.name||"")}</td>
-      <td class="td-muted">${esc(receivableTypeLabels[receivableType(r)])}</td>
+      <td class="td-muted">${esc(receivableCategoryLabels[r.secondary_account_type] || receivableCategoryLabels.unclassified)}</td>
       <td class="td-pos td-amount">${fmt(Math.abs(parseFloat(r.balance??r.receivable??0)))}</td>
     </tr>`).join("");
 }
 
 function filterReceivables() {
   const search = ($("rec-search")?.value || "").trim().toLowerCase();
-  const type = $("rec-type-filter")?.value;
-  renderReceivable((recAllData || []).filter(row =>
-    (!type || receivableType(row) === type) &&
+  renderReceivable((receivableGroups?.[activeReceivableGroup] || []).filter(row =>
     (row.party_name || row.name || "").toLowerCase().includes(search)
   ));
 }
 
 $("rec-search")?.addEventListener("input", filterReceivables);
-$("rec-type-filter")?.addEventListener("change", filterReceivables);
 
 // ══════════════════════════════════════════════════════════════════════════
 // 14. PAYABLE MODAL
@@ -987,10 +988,8 @@ function bindEvents() {
   $("open-party-balance")?.addEventListener("click", openPartyBalance);
   $("open-parties")?.addEventListener("click", loadAndShowParties);
   $("open-parties-qa")?.addEventListener("click", loadAndShowParties);
-  $("open-receivable")?.addEventListener("click", () => openReceivable());
-  document.querySelectorAll("[data-receivable-type]").forEach(button => {
-    button.addEventListener("click", () => openReceivable(button.dataset.receivableType));
-  });
+  $("open-receivable")?.addEventListener("click", () => openReceivable("accounts"));
+  $("open-bank-receivable")?.addEventListener("click", () => openReceivable("bank"));
   $("open-payable")?.addEventListener("click", openPayable);
   $("open-exp-party")?.addEventListener("click", openExpenseParty);
   $("open-items-btn")?.addEventListener("click", loadAndShowItems);
@@ -1025,7 +1024,7 @@ function bindEvents() {
 
   // PDF for modals
   $("pb-pdf-btn")?.addEventListener("click", ()=>exportModalPdf(financeeGettext("Party Balances"),"party-balance-table"));
-  $("rec-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Accounts Receivable"),"receivable-table"));
+  $("rec-pdf-btn")?.addEventListener("click",()=>exportModalPdf(receivableTitles[activeReceivableGroup],"receivable-table"));
   $("pay-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Accounts Payable"),"payable-table"));
   $("items-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Items List"),"items-table"));
   $("parties-pdf-btn")?.addEventListener("click",()=>exportModalPdf(financeeGettext("Parties List"),"parties-table"));

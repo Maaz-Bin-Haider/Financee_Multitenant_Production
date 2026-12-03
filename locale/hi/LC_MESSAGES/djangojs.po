@@ -4570,3 +4570,6 @@ msgstr "बैंक"
 
 msgid "Unclassified"
 msgstr "अवर्गीकृत"
+
+msgid "Bank Receivables"
+msgstr "बैंक से प्राप्य राशि"
