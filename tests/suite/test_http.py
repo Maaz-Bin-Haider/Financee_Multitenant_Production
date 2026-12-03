@@ -99,6 +99,13 @@ def check_secondary_account_types(client, schema_name):
                 rows.get(names[key], {}).get("secondary_account_type", "missing") == category
                 for key, category in expected.items()
             ), rows)
+            directory = {
+                party["party_name"]: party for party in client.get("/parties/parties-list/").json()["parties"]
+            }
+            chk("secondary type: All Parties returns both the primary type and reporting category",
+                all(directory.get(names[key], {}).get("party_type") == primary
+                    and directory.get(names[key], {}).get("secondary_account_type", "missing") == category
+                    for key, (primary, _amount, _direction, category) in cases.items()))
             chk("secondary type: credit and expense parties stay outside receivables",
                 all(names[key] not in rows for key in ("credit", "expense")))
             original = decoded(tenant_query("SELECT get_accounts_receivable_json_excluding()")[0][0])

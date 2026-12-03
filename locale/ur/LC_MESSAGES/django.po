@@ -5625,3 +5625,6 @@ msgstr "سپلائرز سے وصولیاں"
 
 msgid "Unclassified Receivables"
 msgstr "غیر درجہ بند وصولیاں"
+
+msgid "Reporting Category"
+msgstr "رپورٹنگ کی درجہ بندی"

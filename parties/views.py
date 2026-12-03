@@ -849,8 +849,8 @@ def parties_hub(request):
 def parties_list_json(request):
     """
     Returns the full parties directory as JSON for the 'All Parties' table:
-    name, type, contact, address, opening balance + type, who added/last-touched
-    it, and the creation date.
+    name, primary type, reporting category, contact details, opening balance,
+    last editor and creation date.
     """
     if not request.user.has_perm("auth.view_party"):
         return JsonResponse({"status": "error", "message": gettext("You do not have permission to view Parties!")}, status=403)
@@ -865,9 +865,11 @@ def parties_list_json(request):
                    p.opening_balance,
                    p.balance_type,
                    COALESCE(u.username, 'N/A') AS created_by,
-                   p.date_created
+                   p.date_created,
+                   c.secondary_account_type
             FROM Parties p
             LEFT JOIN auth_user u ON u.id = p.created_by
+            LEFT JOIN party_reporting_classifications c ON c.party_id = p.party_id
             ORDER BY p.date_created DESC NULLS LAST, p.party_id DESC
         """)
         rows = cursor.fetchall()
@@ -885,6 +887,7 @@ def parties_list_json(request):
         "balance_type": r[6] or "",
         "created_by": r[7],
         "date_created": fmt(r[8]),
+        "secondary_account_type": r[9],
     } for r in rows]
 
     return JsonResponse({"status": "success", "count": len(parties), "parties": parties})

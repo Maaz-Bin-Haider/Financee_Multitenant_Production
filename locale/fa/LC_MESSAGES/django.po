@@ -5625,3 +5625,6 @@ msgstr "مطالبات از فروشندگان"
 
 msgid "Unclassified Receivables"
 msgstr "مطالبات طبقه‌بندی‌نشده"
+
+msgid "Reporting Category"
+msgstr "دسته گزارش‌گیری"

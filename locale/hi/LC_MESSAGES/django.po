@@ -5625,3 +5625,6 @@ msgstr "विक्रेताओं से प्राप्य राशि
 
 msgid "Unclassified Receivables"
 msgstr "अवर्गीकृत प्राप्य राशि"
+
+msgid "Reporting Category"
+msgstr "रिपोर्टिंग श्रेणी"

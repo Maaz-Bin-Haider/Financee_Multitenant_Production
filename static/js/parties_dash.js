@@ -240,19 +240,24 @@ $(function () {
 
   /* ════════════ ALL PARTIES TABLE ════════════ */
   var tableBody = document.getElementById("partiesTableBody");
+  var reportingCategoryLabels = {
+    bank: financeeGettext("Bank"),
+    customer: financeeGettext("Customer"),
+    vendor: financeeGettext("Vendor"),
+  };
 
   function loadPartiesList() {
-    tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"10\">" + financeeHtml("Loading parties…") + "</td></tr>");
+    tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"11\">" + financeeHtml("Loading parties…") + "</td></tr>");
     fetch(LIST_URL, { headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.status !== "success") {
-          tableBody.innerHTML = '<tr><td class="no-data" colspan="10">' + esc(data.message || financeeGettext("Could not load parties.")) + '</td></tr>';
+          tableBody.innerHTML = '<tr><td class="no-data" colspan="11">' + esc(data.message || financeeGettext("Could not load parties.")) + '</td></tr>';
           return;
         }
         document.getElementById("partiesCount").textContent = data.count + (data.count === 1 ? " party" : " parties");
         if (!data.parties.length) {
-          tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"10\">" + financeeHtml("No parties have been added yet.") + "</td></tr>");
+          tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"11\">" + financeeHtml("No parties have been added yet.") + "</td></tr>");
           listLoaded = true;
           return;
         }
@@ -261,10 +266,12 @@ $(function () {
           var byUnknown = (!p.created_by || p.created_by === "N/A");
           var byCls = "by-pill" + (byUnknown ? " by-unknown" : "");
           var typeCls = "type-pill" + (p.party_type === "Expense" ? " type-expense" : "");
+          var reportingCategory = reportingCategoryLabels[p.secondary_account_type] || financeeGettext("Unclassified");
           html += "<tr>" +
             "<td>" + (i + 1) + "</td>" +
             "<td><strong>" + esc(p.party_name) + "</strong></td>" +
             '<td><span class="' + typeCls + '">' + esc(p.party_type || "—") + "</span></td>" +
+            "<td>" + esc(reportingCategory) + "</td>" +
             "<td>" + (esc(p.contact_info) || "—") + "</td>" +
             "<td>" + (esc(p.address) || "—") + "</td>" +
             "<td>" + esc(p.opening_balance) + "</td>" +
@@ -288,7 +295,7 @@ $(function () {
         });
       })
       .catch(function () {
-        tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"10\">" + financeeHtml("Could not load parties. Please try again.") + "</td></tr>");
+        tableBody.innerHTML = ("<tr><td class=\"no-data\" colspan=\"11\">" + financeeHtml("Could not load parties. Please try again.") + "</td></tr>");
       });
   }
 

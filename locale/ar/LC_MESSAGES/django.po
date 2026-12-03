@@ -5625,3 +5625,6 @@ msgstr "مستحقات الموردين"
 
 msgid "Unclassified Receivables"
 msgstr "مستحقات غير مصنفة"
+
+msgid "Reporting Category"
+msgstr "فئة التقارير"
