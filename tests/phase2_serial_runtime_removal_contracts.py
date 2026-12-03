@@ -189,9 +189,9 @@ checks = {
     # of tenant_template.sql and production_hardening.sql. It is deliberately
     # NOT in build_multitenant_db.sql (the bootstrap pin below is unchanged);
     # production_hardening.sql brings the bootstrap tenant up at first start.
-    "20 serial tenant SQL files match the additive Team Activity baseline":
-        len(serial_sql_paths) == 20
-        and files_hash(serial_sql_paths) == "64530db0f4527e09ba5ca803f11324333ab58918359feb98af187ef323e348aa",
+    "21 tenant SQL files match the secondary account types baseline":
+        len(serial_sql_paths) == 21
+        and files_hash(serial_sql_paths) == "248d0241b8d5d23d3a694db2f3836658db729238a3f33fa6e91ffd67b6529f3c",
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

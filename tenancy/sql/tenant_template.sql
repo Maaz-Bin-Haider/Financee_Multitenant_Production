@@ -15993,3 +15993,11 @@ CREATE OR REPLACE TRIGGER activity_events_no_change BEFORE UPDATE OR DELETE ON a
 FOR EACH ROW EXECUTE FUNCTION activity_events_append_only();
 CREATE OR REPLACE TRIGGER activity_events_no_truncate BEFORE TRUNCATE ON activity_events
 FOR EACH STATEMENT EXECUTE FUNCTION activity_events_append_only();
+
+-- Optional reporting metadata. Party types, control accounts and journals
+-- continue to be managed by the existing accounting functions.
+CREATE TABLE IF NOT EXISTS party_reporting_classifications (
+    party_id bigint PRIMARY KEY REFERENCES parties (party_id) ON DELETE CASCADE,
+    secondary_account_type text NOT NULL
+        CHECK (secondary_account_type IN ('bank', 'customer', 'vendor'))
+);

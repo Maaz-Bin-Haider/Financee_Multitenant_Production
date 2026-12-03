@@ -38,6 +38,7 @@ def serial_schema_family() -> SchemaFamily:
             "tenant_schema_version",
             "items",
             "parties",
+            "party_reporting_classifications",
             "journalentries",
             "journallines",
         ),
@@ -53,6 +54,7 @@ def serial_schema_family() -> SchemaFamily:
             "add_draft_invoices.sql",
             "add_report_email.sql",
             "add_team_activity.sql",
+            "add_party_secondary_account_types.sql",
         ),
     )
 
