@@ -376,30 +376,7 @@ never blocked, because every denial redirects here.
   {% include "home_templtes/quick_actions.html" with show_lists=features.dashboard.subs.balances %}
 
   {% if features.dashboard.subs.balances %}
-  <!-- SECTION 2: Parties & Balances -->
-  <p class="dash-section-label"><i class="fa-solid fa-users"></i> {% translate "Parties" %} & {% translate "Balances" %}</p>
-  <div class="dash-grid-2" style="margin-bottom:18px;">
-    <div class="summary-click-card" id="open-party-balance">
-      <div class="scc-icon icon-blue"><i class="fa-solid fa-scale-balanced"></i></div>
-      <div class="scc-body">
-        <div class="scc-label">{% translate "Party Balances" %}</div>
-        <div class="scc-value" id="pb-total-count"><div class="skeleton" style="height:22px;width:50px;"></div></div>
-        <div class="scc-meta" id="pb-total-meta">{% translate "Total parties with balance" %}</div>
-      </div>
-      <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
-    </div>
-    <div class="summary-click-card" id="open-parties">
-      <div class="scc-icon icon-purple"><i class="fa-solid fa-address-book"></i></div>
-      <div class="scc-body">
-        <div class="scc-label">{% translate "All Parties" %}</div>
-        <div class="scc-value" id="parties-total-count"><div class="skeleton" style="height:22px;width:50px;"></div></div>
-        <div class="scc-meta">{% translate "Customers, vendors" %} & {% translate "both" %}</div>
-      </div>
-      <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
-    </div>
-  </div>
-
-  <!-- SECTION 3: Receivable + Payable -->
+  <!-- SECTION 2: Receivable, Payable & Bank Accounts -->
   <p class="dash-section-label"><i class="fa-solid fa-arrows-left-right-to-line"></i> {% translate "Receivable" %} & {% translate "Payable" %}</p>
   <div class="dash-grid-3" style="margin-bottom:18px;">
     <div class="summary-click-card accent-left-green" id="open-receivable">
@@ -431,6 +408,29 @@ never blocked, because every denial redirects here.
       <span class="scc-action" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
     </button>
     {% endif %}
+  </div>
+
+  <!-- SECTION 3: Parties & Balances -->
+  <p class="dash-section-label"><i class="fa-solid fa-users"></i> {% translate "Parties" %} & {% translate "Balances" %}</p>
+  <div class="dash-grid-2" style="margin-bottom:18px;">
+    <div class="summary-click-card" id="open-party-balance">
+      <div class="scc-icon icon-blue"><i class="fa-solid fa-scale-balanced"></i></div>
+      <div class="scc-body">
+        <div class="scc-label">{% translate "Party Balances" %}</div>
+        <div class="scc-value" id="pb-total-count"><div class="skeleton" style="height:22px;width:50px;"></div></div>
+        <div class="scc-meta" id="pb-total-meta">{% translate "Total parties with balance" %}</div>
+      </div>
+      <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
+    </div>
+    <div class="summary-click-card" id="open-parties">
+      <div class="scc-icon icon-purple"><i class="fa-solid fa-address-book"></i></div>
+      <div class="scc-body">
+        <div class="scc-label">{% translate "All Parties" %}</div>
+        <div class="scc-value" id="parties-total-count"><div class="skeleton" style="height:22px;width:50px;"></div></div>
+        <div class="scc-meta">{% translate "Customers, vendors" %} & {% translate "both" %}</div>
+      </div>
+      <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
+    </div>
   </div>
   {% endif %}
 

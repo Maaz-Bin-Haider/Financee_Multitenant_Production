@@ -56,13 +56,13 @@
       {% if features.accounts_reports.subs.accounts_receivable %}
       <button class="report-btn" id="btn-receivable" data-report="receivable"
               onclick="selectReport('receivable')">
-        <i class="fa-solid fa-arrow-down-to-line" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Receivable" %}
+        <i class="fa-solid fa-arrow-down" aria-hidden="true" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Receivable" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.accounts_payable %}
       <button class="report-btn" id="btn-payable" data-report="payable"
               onclick="selectReport('payable')">
-        <i class="fa-solid fa-arrow-up-from-line" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Payable" %}
+        <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Payable" %}
       </button>
       {% endif %}
       {% if features.accounts_reports.subs.bank_accounts and perms.auth.view_accounts_reports_page and perms.auth.view_receivable and perms.auth.view_payable %}
