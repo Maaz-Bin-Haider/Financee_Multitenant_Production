@@ -1,0 +1,9 @@
+{% load i18n %}
+<label for="{{ field_id }}">{% translate "Secondary Account Type" %}</label>
+<select id="{{ field_id }}" name="secondary_account_type" aria-describedby="{{ field_id }}_help">
+  <option value="">{% translate "Unclassified" %}</option>
+  <option value="bank" {% if selected_type == "bank" %}selected{% endif %}>{% translate "Bank" %}</option>
+  <option value="customer" {% if selected_type == "customer" %}selected{% endif %}>{% translate "Customer" %}</option>
+  <option value="vendor" {% if selected_type == "vendor" %}selected{% endif %}>{% translate "Vendor" %}</option>
+</select>
+<small id="{{ field_id }}_help">{% translate "Used for reporting only." %}</small>

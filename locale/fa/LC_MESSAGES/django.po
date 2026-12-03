@@ -5592,3 +5592,21 @@ msgstr "ماه باید بین 1 و12 باشد"
 #: user_settings/views.py:20
 msgid "Please select a supported language."
 msgstr "لطفاً یک زبان پشتیبانی‌شده انتخاب کنید."
+
+msgid "Secondary Account Type"
+msgstr "نوع حساب ثانویه"
+
+msgid "Unclassified"
+msgstr "طبقه‌بندی‌نشده"
+
+msgid "Bank"
+msgstr "بانک"
+
+msgid "Used for reporting only."
+msgstr "فقط برای گزارش‌گیری استفاده می‌شود."
+
+msgid "Choose a valid secondary account type."
+msgstr "نوع حساب ثانویه معتبر را انتخاب کنید."
+
+msgid "The selected party could not be found."
+msgstr "طرف حساب انتخاب‌شده یافت نشد."

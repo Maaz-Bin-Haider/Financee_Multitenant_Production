@@ -5592,3 +5592,21 @@ msgstr "مہینہ 1 سے 12 کے درمیان ہو"
 #: user_settings/views.py:20
 msgid "Please select a supported language."
 msgstr "براہ کرم دستیاب زبانوں میں سے ایک منتخب کریں۔"
+
+msgid "Secondary Account Type"
+msgstr "ثانوی اکاؤنٹ کی قسم"
+
+msgid "Unclassified"
+msgstr "غیر درجہ بند"
+
+msgid "Bank"
+msgstr "بینک"
+
+msgid "Used for reporting only."
+msgstr "صرف رپورٹنگ کے لیے استعمال ہوتا ہے۔"
+
+msgid "Choose a valid secondary account type."
+msgstr "ثانوی اکاؤنٹ کی درست قسم منتخب کریں۔"
+
+msgid "The selected party could not be found."
+msgstr "منتخب فریق نہیں ملا۔"

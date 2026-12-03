@@ -505,13 +505,78 @@ from activity.recorder import record as record_activity
 
 
 
+from decimal import Decimal
+
 from django.shortcuts import render,redirect
-from django.db import connection,IntegrityError
+from django.db import connection, IntegrityError, transaction
 from django.contrib import messages
 from django.http import JsonResponse
 import json
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+
+SECONDARY_ACCOUNT_TYPES = (None, "", "bank", "customer", "vendor")
+
+
+def _save_secondary_account_type(cursor, party_id, secondary_account_type):
+    if secondary_account_type:
+        cursor.execute(
+            """
+            INSERT INTO party_reporting_classifications (party_id, secondary_account_type)
+            VALUES (%s, %s)
+            ON CONFLICT (party_id) DO UPDATE
+            SET secondary_account_type = EXCLUDED.secondary_account_type
+            """,
+            [party_id, secondary_account_type],
+        )
+    elif secondary_account_type == "":
+        cursor.execute("DELETE FROM party_reporting_classifications WHERE party_id = %s", [party_id])
+
+
+@transaction.atomic
+def _add_party(party_details, secondary_account_type):
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT add_party_from_json(%s);", [json.dumps(party_details)])
+        if secondary_account_type:
+            # Match the name normalization in add_party_from_json.
+            cursor.execute(
+                "SELECT party_id FROM parties WHERE party_name = %s",
+                [party_details["party_name"].strip('"')],
+            )
+            _save_secondary_account_type(cursor, cursor.fetchone()[0], secondary_account_type)
+
+
+@transaction.atomic
+def _update_party(party_id, data, secondary_account_type):
+    with connection.cursor() as cursor:
+        if secondary_account_type is None:
+            cursor.execute("SELECT update_party_from_json(%s,%s)", [party_id, json.dumps(data)])
+            return
+
+        # Serialize the party edit and metadata write. A label-only edit
+        # must not run the accounting procedure or touch opening journals.
+        cursor.execute(
+            """
+            SELECT upper(party_name), party_type, COALESCE(contact_info, ''),
+                   COALESCE(address, ''), COALESCE(opening_balance, 0),
+                   COALESCE(balance_type, 'Debit')
+            FROM parties WHERE party_id = %s
+            FOR UPDATE
+            """,
+            [party_id],
+        )
+        current = cursor.fetchone()
+        if current is None:
+            raise ValueError(gettext("The selected party could not be found."))
+        submitted = (
+            data["party_name"], data["party_type"] or current[1],
+            current[2] if data["contact_info"] is None else data["contact_info"],
+            current[3] if data["address"] is None else data["address"],
+            Decimal(str(data["opening_balance"])), data["balance_type"],
+        )
+        if submitted != current:
+            cursor.execute("SELECT update_party_from_json(%s,%s)", [party_id, json.dumps(data)])
+        _save_secondary_account_type(cursor, party_id, secondary_account_type)
+
 
 @login_required
 def create_new_party(request):
@@ -526,6 +591,9 @@ def create_new_party(request):
         address = request.POST.get('address')
         opening_balance = request.POST.get('opening_balance')
         balance_type = request.POST.get('balance_type')
+        secondary_account_type = request.POST.get("secondary_account_type")
+        if secondary_account_type not in SECONDARY_ACCOUNT_TYPES:
+            return JsonResponse({"status": "error", "message": gettext("Choose a valid secondary account type.")})
 
         # Validate required input before using it (prevents 500 on missing field).
         if not party_name or not party_name.strip():
@@ -553,7 +621,6 @@ def create_new_party(request):
             }
 
             party_details["created_by_id"] = request.user.id
-            json_data = json.dumps(party_details)
 
             try:
                 if request.user.groups.filter(name="view_only_users").exists():
@@ -569,7 +636,7 @@ def create_new_party(request):
                         "message": gettext("You do not have permission to Add New Parties!")
                     })
 
-                cursor.execute("SELECT add_party_from_json(%s);", [json_data])
+                _add_party(party_details, secondary_account_type)
                 return JsonResponse({
                     "status": "success",
                     "message": gettext("Party '%(value0)s' created successfully!") % {'value0': f'{party_name}'}
@@ -597,11 +664,17 @@ def get_party_by_name(party_name:str):
     with connection.cursor() as cursor:
         cursor.execute("SELECT get_party_by_name(%s)",[party_name.upper()])
         row = cursor.fetchone()
-
-    if row and row[0]:
-        data = row[0] if isinstance(row[0], list) else json.loads(row[0])
-        if isinstance(data, list) and len(data) > 0:
-            return data[0]
+        if row and row[0]:
+            data = row[0] if isinstance(row[0], list) else json.loads(row[0])
+            if isinstance(data, list) and data:
+                party = data[0]
+                cursor.execute(
+                    "SELECT secondary_account_type FROM party_reporting_classifications WHERE party_id = %s",
+                    [party["party_id"]],
+                )
+                classification = cursor.fetchone()
+                party["secondary_account_type"] = classification[0] if classification else None
+                return party
     return None
 
 @login_required
@@ -631,13 +704,21 @@ def auto_complete_party(request):
 @login_required
 def update_party(request):
     context = {}
+    is_ajax = request.headers.get("x-requested-with") == "XMLHttpRequest"
+    secondary_account_type = request.POST.get("secondary_account_type")
+    if request.method == "POST" and secondary_account_type not in SECONDARY_ACCOUNT_TYPES:
+        error = gettext("Choose a valid secondary account type.")
+        if is_ajax:
+            return JsonResponse({"status": "error", "message": error})
+        messages.error(request, error)
+        return render(request, "parties_templates/update_party.html", context)
 
     # ──────────────────────────────────────────────────────────────────
     # AJAX branch (used by the Parties hub / single-page UI).
     # Only triggers for XMLHttpRequest calls so the standalone
     # update_party.html page keeps behaving exactly as before.
     # ──────────────────────────────────────────────────────────────────
-    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+    if is_ajax:
         # --- AJAX search: return the party as JSON ---
         if request.method == "GET" and "search_name" in request.GET:
             party = get_party_by_name(party_name=request.GET.get("search_name"))
@@ -682,8 +763,7 @@ def update_party(request):
                 "created_by_id": request.user.id,
             }
             try:
-                with connection.cursor() as cursor:
-                    cursor.execute("SELECT update_party_from_json(%s,%s)", [int(party_id), json.dumps(data)])
+                _update_party(int(party_id), data, secondary_account_type)
                 return JsonResponse({
                     "status": "success",
                     "message": gettext("Party '%(value0)s' updated successfully!") % {'value0': f"{data['party_name']}"}
@@ -722,44 +802,37 @@ def update_party(request):
             "balance_type": str(request.POST.get('balance_type'))
         }
 
+        data["created_by_id"] = request.user.id
         if party_id:
-            data["party_id"] = int(party_id)
-        
-        json_data = json.dumps(data)
-
-        with connection.cursor() as cursor:
-            if party_id:
-                
-                try:
-                    if request.user.groups.filter(name="view_only_users").exists():
-                        return JsonResponse({
-                            "status": "error",
-                            "message": gettext("You do not have permission to Update Parties.")
-                        })
-                    if not request.user.has_perm("auth.update_party"):
-                        messages.error(request, gettext("You do not have permission to Update Parties!"))
-                        return redirect("home:home")
-                    data["created_by_id"] = request.user.id
-                    json_data = json.dumps(data)
-                    cursor.execute("SELECT update_party_from_json(%s,%s)",[int(party_id),json_data])
-                    messages.success(request,gettext("Updated '%(value0)s' Sucessfully!") % {'value0': f"{data['party_name']}"})
-                    record_activity(request, 'update', 'party', party_id, 'Party · update')
-                except Exception as e:
-                    messages.error(request, gettext('An Unexpected Error Occured! %(value0)s') % {'value0': f'{e}'})
-            else:
-                try:
-                    if request.user.groups.filter(name="view_only_users").exists():
-                        return JsonResponse({
-                            "status": "error",
-                            "message": gettext("You do not have permission to Add Parties.")
-                        })
-                    data["created_by_id"] = request.user.id
-                    json_data = json.dumps(data)
-                    cursor.execute("SELECT add_party_from_json(%s);", [json_data])
-                    messages.success(request, gettext("Party '%(value0)s' created successfully!") % {'value0': f"{data['party_name']}"})
-                    record_activity(request, 'create', 'party', party_id, 'Party · create')
-                except IntegrityError:
-                    messages.error(request, gettext("Party '%(value0)s' already exists!") % {'value0': f"{data['party_name']}"})
+            try:
+                if request.user.groups.filter(name="view_only_users").exists():
+                    return JsonResponse({
+                        "status": "error",
+                        "message": gettext("You do not have permission to Update Parties.")
+                    })
+                if not request.user.has_perm("auth.update_party"):
+                    messages.error(request, gettext("You do not have permission to Update Parties!"))
+                    return redirect("home:home")
+                _update_party(int(party_id), data, secondary_account_type)
+                messages.success(request,gettext("Updated '%(value0)s' Sucessfully!") % {'value0': f"{data['party_name']}"})
+                record_activity(request, 'update', 'party', party_id, 'Party · update')
+            except Exception as e:
+                messages.error(request, gettext('An Unexpected Error Occured! %(value0)s') % {'value0': f'{e}'})
+        else:
+            try:
+                if request.user.groups.filter(name="view_only_users").exists():
+                    return JsonResponse({
+                        "status": "error",
+                        "message": gettext("You do not have permission to Add Parties.")
+                    })
+                if not request.user.has_perm("auth.create_party"):
+                    messages.error(request, gettext("You do not have permission to Add New Parties!"))
+                    return redirect("home:home")
+                _add_party(data, secondary_account_type)
+                messages.success(request, gettext("Party '%(value0)s' created successfully!") % {'value0': f"{data['party_name']}"})
+                record_activity(request, 'create', 'party', party_id, 'Party · create')
+            except IntegrityError:
+                messages.error(request, gettext("Party '%(value0)s' already exists!") % {'value0': f"{data['party_name']}"})
 
 
     return render(request,"parties_templates/update_party.html",context)

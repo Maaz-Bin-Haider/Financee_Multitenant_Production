@@ -155,7 +155,8 @@ $(function () {
   function fillForm(p) {
     document.getElementById("upd_party_id").value = p.party_id || "";
     document.getElementById("upd_party_name").value = p.party_name || "";
-    document.getElementById("upd_party_type").value = (p.party_type === "Expense") ? "Expense" : "Both";
+    document.getElementById("upd_party_type").value = p.party_type;
+    document.getElementById("upd_secondary_account_type").value = p.secondary_account_type || "";
     document.getElementById("upd_contact_info").value = p.contact_info || "";
     document.getElementById("upd_address").value = p.address || "";
     document.getElementById("upd_opening_balance").value = (p.opening_balance != null ? p.opening_balance : 0);

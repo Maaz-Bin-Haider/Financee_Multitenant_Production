@@ -83,7 +83,16 @@ def search(kind, text, offset=0):
 
 def master(kind, ident):
     if kind == 'party':
-        rows = fetch('SELECT party_id, party_name, party_type, contact_info, address, opening_balance, balance_type, is_cash FROM parties WHERE party_id=%s', [ident])
+        rows = fetch(
+            """
+            SELECT p.party_id, p.party_name, p.party_type, p.contact_info, p.address,
+                   p.opening_balance, p.balance_type, p.is_cash, c.secondary_account_type
+            FROM parties p
+            LEFT JOIN party_reporting_classifications c ON c.party_id = p.party_id
+            WHERE p.party_id = %s
+            """,
+            [ident],
+        )
     else:
         rows = fetch('SELECT item_id, item_name, storage, sale_price, item_code, category, brand FROM items WHERE item_id=%s', [ident])
     return rows[0] if rows else None

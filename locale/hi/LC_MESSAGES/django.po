@@ -5592,3 +5592,21 @@ msgstr "महीना 1 से 12 हो"
 #: user_settings/views.py:20
 msgid "Please select a supported language."
 msgstr "कृपया उपलब्ध भाषाओं में से एक चुनें।"
+
+msgid "Secondary Account Type"
+msgstr "द्वितीयक खाता प्रकार"
+
+msgid "Unclassified"
+msgstr "अवर्गीकृत"
+
+msgid "Bank"
+msgstr "बैंक"
+
+msgid "Used for reporting only."
+msgstr "केवल रिपोर्टिंग के लिए उपयोग होता है।"
+
+msgid "Choose a valid secondary account type."
+msgstr "मान्य द्वितीयक खाता प्रकार चुनें।"
+
+msgid "The selected party could not be found."
+msgstr "चयनित पक्ष नहीं मिला।"
