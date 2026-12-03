@@ -53,7 +53,7 @@ def _objects_exist(schema_name, kind, names):
     return set(names).issubset(found)
 
 
-def verify_company_schema(company: Company, *, use_cache=True) -> SchemaVerification:
+def verify_company_schema(company: Company, *, use_cache=True, before_upgrade=False) -> SchemaVerification:
     schema_name = company.schema_name
     if not schema_name or not schema_exists(schema_name):
         return SchemaVerification(False, "schema_missing")
@@ -65,7 +65,7 @@ def verify_company_schema(company: Company, *, use_cache=True) -> SchemaVerifica
         f"{company.tax_environment}:"
         f"{definition.required_version}"
     )
-    if use_cache:
+    if use_cache and not before_upgrade:
         cached = cache.get(cache_key)
         if cached is not None:
             return SchemaVerification(**cached)
@@ -91,12 +91,19 @@ def verify_company_schema(company: Company, *, use_cache=True) -> SchemaVerifica
         result = SchemaVerification(False, "metadata_invalid")
 
     if result.ok:
-        if not _objects_exist(schema_name, "table", definition.required_tables):
+        required_tables = definition.required_tables
+        if before_upgrade:
+            required_tables = tuple(
+                table for table in required_tables if table not in definition.pre_upgrade_optional_tables
+            )
+        if not _objects_exist(schema_name, "table", required_tables):
             result = SchemaVerification(False, "fingerprint_tables")
         elif not _objects_exist(schema_name, "sequence", definition.required_sequences):
             result = SchemaVerification(False, "fingerprint_sequences")
         elif not _objects_exist(schema_name, "function", definition.required_functions):
             result = SchemaVerification(False, "fingerprint_functions")
 
-    cache.set(cache_key, result.__dict__, timeout=300 if result.ok else 30)
+    # A baseline audit must never cache a relaxed fingerprint for runtime use.
+    if not before_upgrade:
+        cache.set(cache_key, result.__dict__, timeout=300 if result.ok else 30)
     return result

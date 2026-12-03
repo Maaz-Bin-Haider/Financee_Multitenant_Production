@@ -36,6 +36,10 @@ checks = {
         "continuity-before.json" in deploy
         and "--compare /tmp/phase30-continuity-before.json" in deploy
         and "continuity_unchanged" in audit,
+    "before-upgrade mode is only used for the read-only baseline":
+        deploy.count("--before-upgrade") == 1
+        and '--before-upgrade --json >"$evidence_dir/continuity-before.json"' in deploy
+        and "if before_upgrade and options[\"compare\"]" in audit,
     "T9 contracts cover platform and serial continuity":
         "authentication:login" in audit
         and "attachments:metadata" in audit

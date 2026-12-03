@@ -19,6 +19,7 @@ class SchemaFamily:
     metadata_table: str
     runtime_enabled: bool
     required_tables: tuple[str, ...]
+    pre_upgrade_optional_tables: tuple[str, ...] = ()
     required_sequences: tuple[str, ...] = ()
     required_functions: tuple[str, ...] = ()
     rollout_files: tuple[str, ...] = ()
@@ -42,6 +43,9 @@ def serial_schema_family() -> SchemaFamily:
             "journalentries",
             "journallines",
         ),
+        # Tenant hardening creates this empty table during startup. Older
+        # releases are allowed to lack it only in the pre-upgrade audit.
+        pre_upgrade_optional_tables=("party_reporting_classifications",),
         rollout_files=(
             "production_hardening.sql",
             "tenant_indexes.sql",

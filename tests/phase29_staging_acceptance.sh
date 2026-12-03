@@ -108,6 +108,8 @@ run_gate() {
 
 run_gate release-preflight \
   "${compose[@]}" exec -T web python manage.py release_preflight
+run_gate phase30-additive-upgrade \
+  "${compose[@]}" exec -T -e PHASE30_TEST_DISPOSABLE=1 web python tests/phase30_additive_upgrade.py
 run_gate phase30-foundation-before \
   "${compose[@]}" exec -T web python manage.py production_foundation_audit \
     --serial-only --json

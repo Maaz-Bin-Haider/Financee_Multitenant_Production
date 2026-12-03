@@ -23,8 +23,8 @@ def _digest(value) -> str:
     return hashlib.sha256(rendered.encode()).hexdigest()
 
 
-def _tenant_snapshot(company):
-    verification = verify_company_schema(company, use_cache=False)
+def _tenant_snapshot(company, *, before_upgrade):
+    verification = verify_company_schema(company, use_cache=False, before_upgrade=before_upgrade)
     if not verification.ok or verification.family != SERIAL_SCHEMA_FAMILY:
         raise CommandError(
             f"{company.schema_name}: serial schema verification failed "
@@ -131,16 +131,23 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--json", action="store_true")
         parser.add_argument("--serial-only", action="store_true")
+        parser.add_argument(
+            "--before-upgrade", action="store_true",
+            help="Capture the baseline before startup creates registered additive tables.",
+        )
         parser.add_argument("--compare", type=Path)
 
     def handle(self, *args, **options):
+        before_upgrade = options["before_upgrade"]
+        if before_upgrade and options["compare"]:
+            raise CommandError("--before-upgrade is only for capturing the baseline")
         companies = list(
             Company.objects.filter(is_active=True).exclude(schema_name="").order_by("id")
         )
         if not companies:
             raise CommandError("no active tenant exists")
         try:
-            tenants = [_tenant_snapshot(company) for company in companies]
+            tenants = [_tenant_snapshot(company, before_upgrade=before_upgrade) for company in companies]
         finally:
             reset_search_path()
         # Checkpoint 4A retired the registry mode column, so "serial only" is
