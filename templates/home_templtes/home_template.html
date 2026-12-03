@@ -135,6 +135,13 @@ never blocked, because every denial redirects here.
       </div>
       <div class="modal-head-controls">
         <input class="filter-search" id="rec-search" placeholder="{% translate "Search party…" %}" style="width:160px;">
+        <select class="filter-select" id="rec-type-filter" aria-label="{% translate "Secondary Account Type" %}">
+          <option value="">{% translate "All Types" %}</option>
+          <option value="bank">{% translate "Bank" %}</option>
+          <option value="customer">{% translate "Customer" %}</option>
+          <option value="vendor">{% translate "Vendor" %}</option>
+          <option value="unclassified">{% translate "Unclassified" %}</option>
+        </select>
         {% if features.pdf_export.subs.reports %}
         <button class="btn-icon" id="rec-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
         {% endif %}
@@ -144,8 +151,8 @@ never blocked, because every denial redirects here.
     <div class="modal-body">
       <div class="dash-table-scroll" style="max-height:460px;">
         <table class="dash-table" id="receivable-table">
-          <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Balance" %}</th></tr></thead>
-          <tbody id="receivable-body"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
+          <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Secondary Account Type" %}</th><th>{% translate "Balance" %}</th></tr></thead>
+          <tbody id="receivable-body"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -391,6 +398,24 @@ never blocked, because every denial redirects here.
       </div>
       <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
     </div>
+  </div>
+  <div class="receivable-breakdown" role="group" aria-label="{% translate "Receivables by secondary account type" %}">
+    <button class="mini-kpi-card" type="button" data-receivable-type="bank">
+      <span class="mini-kpi-label">{% translate "Bank Receivables" %}</span>
+      <span class="mini-kpi-val" id="rec-bank">—</span>
+    </button>
+    <button class="mini-kpi-card" type="button" data-receivable-type="customer">
+      <span class="mini-kpi-label">{% translate "Customer Receivables" %}</span>
+      <span class="mini-kpi-val" id="rec-customer">—</span>
+    </button>
+    <button class="mini-kpi-card" type="button" data-receivable-type="vendor">
+      <span class="mini-kpi-label">{% translate "Vendor Receivables" %}</span>
+      <span class="mini-kpi-val" id="rec-vendor">—</span>
+    </button>
+    <button class="mini-kpi-card" type="button" data-receivable-type="unclassified" hidden>
+      <span class="mini-kpi-label">{% translate "Unclassified Receivables" %}</span>
+      <span class="mini-kpi-val" id="rec-unclassified">—</span>
+    </button>
   </div>
   {% endif %}
 

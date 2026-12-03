@@ -4564,3 +4564,9 @@ msgstr "شے منتخب نہیں"
 #: user_settings/inline_catalog.js:675
 msgid "Could not load items."
 msgstr "حاصل کرنا ناکام رہا: اشیاء"
+
+msgid "Bank"
+msgstr "بینک"
+
+msgid "Unclassified"
+msgstr "غیر درجہ بند"

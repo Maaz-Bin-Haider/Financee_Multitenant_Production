@@ -752,35 +752,67 @@ function filterPB() {
 // ══════════════════════════════════════════════════════════════════════════
 // 13. RECEIVABLE MODAL
 // ══════════════════════════════════════════════════════════════════════════
-let recAllData = [];
+let recAllData = null;
+const receivableTypes = ["bank", "customer", "vendor", "unclassified"];
+const receivableType = row => receivableTypes.includes(row.secondary_account_type)
+  ? row.secondary_account_type : "unclassified";
+const receivableTypeLabels = {
+  bank: financeeGettext("Bank"),
+  customer: financeeGettext("Customer"),
+  vendor: financeeGettext("Vendor"),
+  unclassified: financeeGettext("Unclassified"),
+};
+
 async function loadReceivableSummary() {
   const data = await apiFetch(API.receivable);
   const arr  = Array.isArray(data)?data:(data?Object.values(data):[]);
   recAllData = arr;
-  // balance is positive for receivable
-  const total = arr.reduce((s,r)=>s+Math.abs(parseFloat(r.balance??0)),0);
+  const totals = {bank: 0, customer: 0, vendor: 0, unclassified: 0};
+  let total = 0;
+  for (const row of arr) {
+    const balance = Math.abs(parseFloat(row.balance ?? 0));
+    totals[receivableType(row)] += balance;
+    total += balance;
+  }
   setEl("rec-total", fmt(total));
   setEl("rec-count", arr.length+" parties");
+  for (const type of receivableTypes) setEl("rec-" + type, fmt(totals[type]));
+  const unclassifiedCard = $("rec-unclassified")?.closest("button");
+  if (unclassifiedCard) unclassifiedCard.hidden = !arr.some(row => receivableType(row) === "unclassified");
+  filterReceivables();
 }
-async function openReceivable() {
+
+async function openReceivable(type = "") {
+  $("rec-type-filter").value = type;
+  $("rec-search").value = "";
   showModal("receivable-modal-overlay");
-  if(!recAllData.length) { const d=await apiFetch(API.receivable); recAllData=Array.isArray(d)?d:(d?Object.values(d):[]); }
-  renderReceivable(recAllData);
+  if (recAllData === null) await loadReceivableSummary();
+  else filterReceivables();
 }
+
 function renderReceivable(list) {
   const tbody=$("receivable-body");
   if(!tbody) return;
-  if(!list.length) { tbody.innerHTML=`<tr><td colspan="2">${emptyState(financeeGettext("No receivables"))}</td></tr>`; return; }
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="3">${emptyState(financeeGettext("No receivables"))}</td></tr>`; return; }
   tbody.innerHTML = list.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name||r.name||"")}</td>
+      <td class="td-muted">${esc(receivableTypeLabels[receivableType(r)])}</td>
       <td class="td-pos td-amount">${fmt(Math.abs(parseFloat(r.balance??r.receivable??0)))}</td>
     </tr>`).join("");
 }
-$("rec-search")?.addEventListener("input", function() {
-  const q=this.value.toLowerCase();
-  renderReceivable(recAllData.filter(r=>(r.party_name||r.name||"").toLowerCase().includes(q)));
-});
+
+function filterReceivables() {
+  const search = ($("rec-search")?.value || "").trim().toLowerCase();
+  const type = $("rec-type-filter")?.value;
+  renderReceivable((recAllData || []).filter(row =>
+    (!type || receivableType(row) === type) &&
+    (row.party_name || row.name || "").toLowerCase().includes(search)
+  ));
+}
+
+$("rec-search")?.addEventListener("input", filterReceivables);
+$("rec-type-filter")?.addEventListener("change", filterReceivables);
 
 // ══════════════════════════════════════════════════════════════════════════
 // 14. PAYABLE MODAL
@@ -955,7 +987,10 @@ function bindEvents() {
   $("open-party-balance")?.addEventListener("click", openPartyBalance);
   $("open-parties")?.addEventListener("click", loadAndShowParties);
   $("open-parties-qa")?.addEventListener("click", loadAndShowParties);
-  $("open-receivable")?.addEventListener("click", openReceivable);
+  $("open-receivable")?.addEventListener("click", () => openReceivable());
+  document.querySelectorAll("[data-receivable-type]").forEach(button => {
+    button.addEventListener("click", () => openReceivable(button.dataset.receivableType));
+  });
   $("open-payable")?.addEventListener("click", openPayable);
   $("open-exp-party")?.addEventListener("click", openExpenseParty);
   $("open-items-btn")?.addEventListener("click", loadAndShowItems);

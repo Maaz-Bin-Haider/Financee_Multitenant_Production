@@ -4564,3 +4564,9 @@ msgstr "لم يتم تحديد صنف"
 #: user_settings/inline_catalog.js:675
 msgid "Could not load items."
 msgstr "تعذّر التحميل: الأصناف"
+
+msgid "Bank"
+msgstr "بنك"
+
+msgid "Unclassified"
+msgstr "غير مصنف"

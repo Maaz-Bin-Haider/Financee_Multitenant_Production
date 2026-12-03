@@ -4564,3 +4564,9 @@ msgstr "کالا انتخاب نشده"
 #: user_settings/inline_catalog.js:675
 msgid "Could not load items."
 msgstr "بارگیری ناموفق بود: کالاها"
+
+msgid "Bank"
+msgstr "بانک"
+
+msgid "Unclassified"
+msgstr "طبقه‌بندی‌نشده"

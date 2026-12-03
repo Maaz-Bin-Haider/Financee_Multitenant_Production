@@ -815,7 +815,16 @@ def get_receivables_exclusing_mains(request):
     ):
         return JsonResponse({}, safe=False)
     with connection.cursor() as cursor:
-        cursor.execute("SELECT get_accounts_receivable_json_excluding();")
+        cursor.execute("""
+            SELECT COALESCE(jsonb_agg(
+                r.entry || jsonb_build_object('secondary_account_type', c.secondary_account_type)
+                ORDER BY r.position
+            ), '[]'::jsonb)
+            FROM jsonb_array_elements(get_accounts_receivable_json_excluding())
+                 WITH ORDINALITY AS r(entry, position)
+            LEFT JOIN parties p ON p.party_name = r.entry->>'name'
+            LEFT JOIN party_reporting_classifications c ON c.party_id = p.party_id
+        """)
         row = cursor.fetchone()
     data = row[0] if row else {}
     return JsonResponse(data, safe=False)

@@ -4564,3 +4564,9 @@ msgstr "वस्तु चयनित नहीं"
 #: user_settings/inline_catalog.js:675
 msgid "Could not load items."
 msgstr "लोड करना विफल: वस्तुएँ"
+
+msgid "Bank"
+msgstr "बैंक"
+
+msgid "Unclassified"
+msgstr "अवर्गीकृत"

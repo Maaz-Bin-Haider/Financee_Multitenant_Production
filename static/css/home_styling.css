@@ -278,6 +278,18 @@
 .scc-meta  { font-size: .75rem; color: var(--clr-muted); }
 .scc-action { color: var(--clr-muted); font-size: .9rem; }
 
+.receivable-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.receivable-breakdown .mini-kpi-card { text-align: start; cursor: pointer; }
+.receivable-breakdown .mini-kpi-card:hover,
+.receivable-breakdown .mini-kpi-card:focus-visible { border-color: var(--brand-primary); }
+.receivable-breakdown .mini-kpi-label,
+.receivable-breakdown .mini-kpi-val { display: block; }
+
 /* ── Panel Cards ────────────────────────────────────────────────────────── */
 .panel-card {
   background: var(--clr-surface);

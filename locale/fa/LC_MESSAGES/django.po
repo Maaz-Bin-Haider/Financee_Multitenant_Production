@@ -5610,3 +5610,18 @@ msgstr "نوع حساب ثانویه معتبر را انتخاب کنید."
 
 msgid "The selected party could not be found."
 msgstr "طرف حساب انتخاب‌شده یافت نشد."
+
+msgid "Receivables by secondary account type"
+msgstr "مطالبات بر اساس نوع حساب ثانویه"
+
+msgid "Bank Receivables"
+msgstr "مطالبات بانکی"
+
+msgid "Customer Receivables"
+msgstr "مطالبات از مشتریان"
+
+msgid "Vendor Receivables"
+msgstr "مطالبات از فروشندگان"
+
+msgid "Unclassified Receivables"
+msgstr "مطالبات طبقه‌بندی‌نشده"
