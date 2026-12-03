@@ -229,9 +229,10 @@ function renderTable(data) {
 
   const cols = Object.keys(data[0]);
   $header.html(`<tr>${cols.map(c => `<th>${escapeCell(window.financeeColumnLabel(c))}</th>`).join("")}</tr>`);
-  $body.html(data.map(row =>
-    `<tr>${cols.map(c => `<td>${escapeCell(row[c])}</td>`).join("")}</tr>`
-  ).join(""));
+  $body.html(data.map(row => {
+    const zeroStock = row.quantity_in_stock === 0 || row.quantity_in_stock === "0";
+    return `<tr${zeroStock ? " data-zero-stock" : ""}>${cols.map(c => `<td>${escapeCell(row[c])}</td>`).join("")}</tr>`;
+  }).join(""));
 
   injectToolbar(data.length);
 }
@@ -284,7 +285,7 @@ $(document).on("click", "#download_pdf", function () {
 
   const colHeaders = [...document.querySelectorAll("#reportTable thead th")].map(th => th.textContent.trim());
   const rowData    = [];
-  document.querySelectorAll("#reportBody tr:not(.filtered-out)").forEach(tr => {
+  document.querySelectorAll("#reportBody tr:not(.filtered-out):not([data-zero-stock])").forEach(tr => {
     const cells = [...tr.querySelectorAll("td")].map(td => td.textContent.trim());
     if (cells.length && !cells[0].includes(financeeGettext("No records"))) rowData.push(cells);
   });
