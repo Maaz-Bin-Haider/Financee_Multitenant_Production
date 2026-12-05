@@ -104,8 +104,10 @@ sales_sidebar_condition = next(
 # else in the four serial document views changed.
 # Re-pinned 2026-11-29: gettext wrappers and named interpolation in user-facing
 # responses only. Posting SQL and serial lifecycle guards are unchanged.
+# Re-pinned 2026-12-05 for the purchase transaction and party account errors.
+# The sale and return implementations keep their existing pins.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "63c1060439ed08c5345f99ac0621761074184955be0baa708a5bc0d97b0b58cb",
+    "purchase/views.py": "4f5f6cd5b606b646a8c65a21f7f7a931634efb8b076dd8199c8795ef36ad0642",
     "sale/views.py": "61fb593cb9bd80a7e5f55c346f2eaeaabce96cc6e2d4fa0aa692e596f35d53cf",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "60041de1a730cee90f74c69ec70d6dadaa08837224699318c0e7a5d5be2da025",
@@ -155,7 +157,7 @@ bootstrap_tenant_section = bootstrap[
 ]
 
 checks = {
-    "12 serial document implementations match the Settings translation baseline":
+    "12 serial document implementations match the reviewed payable safeguards baseline":
         all(function_hash(path) == expected for path, expected in SERIAL_FUNCTION_BASELINES.items()),
     # Re-pinned 2026-11-29 for Settings, explicit template/browser translation
     # hooks, RTL layout and Unicode PDF text. No tenant SQL changes.
@@ -189,9 +191,16 @@ checks = {
     # of tenant_template.sql and production_hardening.sql. It is deliberately
     # NOT in build_multitenant_db.sql (the bootstrap pin below is unchanged);
     # production_hardening.sql brings the bootstrap tenant up at first start.
-    "21 tenant SQL files match the secondary account types baseline":
-        len(serial_sql_paths) == 21
-        and files_hash(serial_sql_paths) == "248d0241b8d5d23d3a694db2f3836658db729238a3f33fa6e91ffd67b6529f3c",
+    # Re-pinned 2026-12-05 for the party account patch and credit purchase
+    # journal guard. Startup and provisioning share the party account patch.
+    "22 tenant SQL files match the reviewed payable safeguards baseline":
+        len(serial_sql_paths) == 22
+        and files_hash(serial_sql_paths) == "9207461e18155720d7d1d08800bb315ab90073740765493e8fb05659a85d93dd",
+    "party account safeguards are installed on startup and provisioning":
+        "bootstrap_paths=(SQL_DIR / \"fix_party_account_links.sql\",)" in families
+        and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
+        and entrypoint.index("tenancy/sql/production_hardening.sql")
+        < entrypoint.index("tenancy/sql/fix_party_account_links.sql"),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.
