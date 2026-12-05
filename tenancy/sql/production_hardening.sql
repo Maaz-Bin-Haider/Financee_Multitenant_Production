@@ -1194,19 +1194,32 @@ DECLARE
     v_is_cash BOOLEAN := false;
     v_total NUMERIC(14,2);
     v_vendor_id BIGINT;
+    v_party_type TEXT;
 BEGIN
-    SELECT journal_id INTO j_id FROM PurchaseInvoices WHERE purchase_invoice_id = p_invoice_id;
-    IF j_id IS NOT NULL THEN
-        DELETE FROM JournalEntries WHERE journal_id = j_id;
-    END IF;
-
-    SELECT vendor_id, total_amount INTO v_vendor_id, v_total
+    SELECT journal_id, vendor_id, total_amount INTO j_id, v_vendor_id, v_total
     FROM PurchaseInvoices WHERE purchase_invoice_id = p_invoice_id;
+
+    SELECT ap_account_id, COALESCE(is_cash, false), party_type
+    INTO party_acc, v_is_cash, v_party_type
+    FROM Parties WHERE party_id = v_vendor_id
+    FOR SHARE;
+
+    IF NOT COALESCE(v_is_cash, false) AND (
+        v_party_type IS NULL OR v_party_type NOT IN ('Vendor', 'Both') OR NOT EXISTS (
+            SELECT 1 FROM ChartOfAccounts
+            WHERE account_id = party_acc AND account_code = '2000'
+              AND account_name = 'Accounts Payable' AND account_type = 'Liability'
+        )
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'PPA05', MESSAGE = 'The credit purchase supplier has no valid Accounts Payable account';
+    END IF;
 
     SELECT account_id INTO inv_acc  FROM ChartOfAccounts WHERE account_name='Inventory';
     SELECT account_id INTO cash_acc FROM ChartOfAccounts WHERE account_name='Cash';
-    SELECT ap_account_id INTO party_acc FROM Parties WHERE party_id = v_vendor_id;
-    SELECT COALESCE(is_cash,false) INTO v_is_cash FROM Parties WHERE party_id = v_vendor_id;
+
+    IF j_id IS NOT NULL THEN
+        DELETE FROM JournalEntries WHERE journal_id = j_id;
+    END IF;
 
     INSERT INTO JournalEntries(entry_date, description)
     SELECT invoice_date, 'Purchase Invoice ' || purchase_invoice_id

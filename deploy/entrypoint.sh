@@ -56,6 +56,9 @@ python manage.py register_bootstrap_tenant
 echo "[entrypoint] applying required tenant hardening SQL ..."
 python manage.py apply_sql_all_tenants tenancy/sql/production_hardening.sql --family serial
 
+echo "[entrypoint] applying party account safeguards ..."
+python manage.py apply_sql_all_tenants tenancy/sql/fix_party_account_links.sql --family serial
+
 echo "[entrypoint] applying required tenant indexes ..."
 python manage.py apply_sql_all_tenants tenancy/sql/tenant_indexes.sql --family serial
 

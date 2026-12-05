@@ -11,6 +11,71 @@ from _harness import Tester, standalone  # noqa: E402
 GROUP = "parties"
 
 
+def check_payable_control_account(t):
+    g = GROUP
+    ap_id = t.one("SELECT account_id FROM chartofaccounts WHERE account_code='2000'")
+    name = t.add_party("Both")
+    party_id = t.party_id(name)
+    update = "SELECT update_party_from_json(%s, %s::jsonb)"
+    t.ok(g, "convert unused Both party to Expense", update,
+         [party_id, json.dumps({"party_type": "Expense"})])
+    t.check(g, "conversion preserves the shared payable account and its ID",
+            t.q("SELECT account_id, account_name, account_type FROM chartofaccounts WHERE account_code='2000'")
+            == [(ap_id, "Accounts Payable", "Liability")])
+    expense_id = t.one("SELECT ap_account_id FROM parties WHERE party_id=%s", [party_id])
+    t.check(g, "converted party has its own expense account",
+            expense_id != ap_id and t.q(
+                "SELECT account_type, account_name FROM chartofaccounts WHERE account_id=%s", [expense_id]
+            ) == [("Expense", name)])
+
+    new_name = t.name("RENAMED EXPENSE")
+    t.ok(g, "expense rename and debit opening balance", update,
+         [party_id, json.dumps({"party_name": new_name, "opening_balance": 17, "balance_type": "Debit"})])
+    t.check(g, "expense opening balance debits the same dedicated account",
+            t.q("SELECT account_id, debit, credit FROM journallines WHERE party_id=%s", [party_id])
+            == [(expense_id, 17, 0)]
+            and t.one("SELECT account_name FROM chartofaccounts WHERE account_id=%s", [expense_id]) == new_name)
+    t.err(g, "expense opening balance rejects Credit", update,
+          [party_id, json.dumps({"balance_type": "Credit"})], contains="opening balance direction")
+
+    supplier = t.add_party("Both", opening_balance=21, balance_type="Credit")
+    supplier_id = t.party_id(supplier)
+    t.check(g, "a second party can post a credit opening balance after conversion",
+            t.q("SELECT account_id, credit FROM journallines WHERE party_id=%s", [supplier_id]) == [(ap_id, 21)])
+    t.ok(g, "a second party can edit its credit opening balance after conversion", update,
+         [supplier_id, json.dumps({"opening_balance": 32})])
+    t.check(g, "credit opening balance edit preserves the payable account",
+            t.q("SELECT account_id, credit FROM journallines WHERE party_id=%s", [supplier_id]) == [(ap_id, 32)])
+    invoice_id, _ = t.purchase(supplier, t.serials("AP-GUARD", 1), unit_price=81)
+    t.check(g, "a second party can post a credit purchase after conversion",
+            t.q("""
+                SELECT jl.account_id, jl.credit FROM purchaseinvoices pi
+                JOIN journallines jl ON jl.journal_id=pi.journal_id
+                WHERE pi.purchase_invoice_id=%s AND jl.party_id=%s
+            """, [invoice_id, supplier_id]) == [(ap_id, 81)])
+    t.err(g, "supplier with a posted purchase cannot switch to Expense",
+          update, [supplier_id, json.dumps({"party_type": "Expense", "balance_type": "Debit"})],
+          contains="posted transactions")
+    t.err(g, "the database prevents renaming the shared payable account",
+          "UPDATE chartofaccounts SET account_name=%s WHERE account_id=%s",
+          [t.name("INVALID CONTROL NAME"), ap_id], contains="control account")
+    t.err(g, "creating an expense cannot shadow the shared payable account",
+          "SELECT add_party_from_json(%s::jsonb)",
+          [json.dumps({"party_type": "Expense", "party_name": "ACCOUNTS PAYABLE"})],
+          contains="reserved for a system account")
+
+    serial = t.serials("AP-MISSING", 1)[0]
+    item = t.add_item()
+    items = json.dumps([{"item_name": item, "qty": 1, "unit_price": 81, "serials": [{"serial": serial}]}])
+    t.err(g, "missing payable link is rejected with a supplier account error", """
+        UPDATE parties SET ap_account_id=NULL WHERE party_id=%s;
+        SELECT create_purchase(%s, CURRENT_DATE, %s::jsonb, %s)
+    """, [supplier_id, supplier_id, items, t.user_id], contains="supplier has no valid Accounts Payable account")
+    t.check(g, "failed purchase leaves no inventory movement",
+            not t.one("SELECT EXISTS (SELECT 1 FROM stockmovements WHERE serial_number=%s)", [serial]))
+    t.assert_tb(g, "AP repair regression")
+
+
 def run(t: Tester):
     g = GROUP
 
@@ -76,6 +141,7 @@ def run(t: Tester):
     nf = t.call_json("SELECT get_party_balance_by_name(%s)", ["__NO_SUCH_PARTY__"])
     t.check(g, "unknown party balance -> found=false", isinstance(nf, dict) and nf.get("found") is False)
 
+    check_payable_control_account(t)
     t.no_empty_journals(g, "end of parties")
 
 

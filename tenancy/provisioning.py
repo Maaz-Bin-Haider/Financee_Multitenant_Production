@@ -77,6 +77,8 @@ def provision_schema(
             cur.execute(f"SET search_path TO {tenant_path}")
             try:
                 cur.execute(template_sql)
+                for sql_path in definition.bootstrap_paths:
+                    cur.execute(sql_path.read_text(encoding="utf-8"))
                 _assert_provisioned(cur, definition)
             finally:
                 cur.execute(f"SET search_path TO {PUBLIC_SCHEMA}")
