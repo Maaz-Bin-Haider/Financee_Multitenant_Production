@@ -615,7 +615,7 @@ logger = logging.getLogger(__name__)
 from django.shortcuts import render,redirect
 from django.http import JsonResponse
 from django.contrib import messages
-from django.db import connection
+from django.db import connection, transaction
 from datetime import datetime, date
 from decimal import Decimal, InvalidOperation
 import json
@@ -627,6 +627,7 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+from tenancy.party_errors import party_account_error
 
 # Create your views here.
 
@@ -886,24 +887,26 @@ def _serial_purchasing(request):
                             # Convert Python list → JSON string
                             items_json = json.dumps(items_data)
 
-                            # Postgres function `create_purchase`
-                            cursor.execute("""
-                                SELECT create_purchase(%s, %s, %s::jsonb, %s);
-                            """, [party_id, purchase_date, items_json, request.user.id])
-
-                            # Fetch the returned invoice ID
-                            invoice_id = cursor.fetchone()[0]
-                            # Save the optional user description on the invoice
-                            cursor.execute(
-                                "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
-                                [(data.get("description") or "").strip() or None, invoice_id],
-                            )
+                            with transaction.atomic():
+                                cursor.execute(
+                                    "SELECT create_purchase(%s, %s, %s::jsonb, %s)",
+                                    [party_id, purchase_date, items_json, request.user.id],
+                                )
+                                invoice_id = cursor.fetchone()[0]
+                                cursor.execute(
+                                    "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
+                                    [(data.get("description") or "").strip() or None, invoice_id],
+                                )
                             save_document_attachments(request, "purchase", invoice_id)
                             return JsonResponse({"success": True, "message": gettext("Purchase Successfull")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
-                    except Exception as e:
-                        return JsonResponse({"success": False, "message": gettext('Failed to make Purchase, try again! %(value0)s') % {'value0': f'{e}'}})
+                    except Exception as exc:
+                        message = party_account_error(exc)
+                        if message is None:
+                            logger.exception("Could not create purchase invoice")
+                            message = gettext("Failed to make Purchase, try again!")
+                        return JsonResponse({"success": False, "message": message})
                 else: # if purchase ID Exists Means we have to update
                     # Validating If any serial number is removed from updated invoice which is already sold or purchases Returned
                     try:
@@ -997,26 +1000,27 @@ def _serial_purchasing(request):
                             # Convert Python list → JSON string
                             items_json = json.dumps(items_data)
                             
-                            # Postgres function `update_purchase_invoice`
-                            cursor.execute("""
-                                SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s);
-                            """, [purchase_id, items_json, data.get("party_name"), purchase_date, request.user.id])
-
-                            # Fetch the returned invoice ID
-                            invoice_id = cursor.fetchone()[0]
-                            # Save the optional user description on the invoice
-                            cursor.execute(
-                                "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
-                                [(data.get("description") or "").strip() or None, purchase_id],
-                            )
+                            with transaction.atomic():
+                                cursor.execute(
+                                    "SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s)",
+                                    [purchase_id, items_json, data.get("party_name"), purchase_date, request.user.id],
+                                )
+                                invoice_id = cursor.fetchone()[0]
+                                cursor.execute(
+                                    "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
+                                    [(data.get("description") or "").strip() or None, purchase_id],
+                                )
                             save_document_attachments(request, "purchase", purchase_id)
                             return JsonResponse({"success": True, "message": gettext("Update Successfull")})
 
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
-                    except Exception as e:
-                        logger.exception('swallowed exception in %s', __name__)
-                        return JsonResponse({"success": False, "message": gettext("Failed to Update Purchase, try again!")})
+                    except Exception as exc:
+                        message = party_account_error(exc)
+                        if message is None:
+                            logger.exception("Could not update purchase invoice")
+                            message = gettext("Failed to Update Purchase, try again!")
+                        return JsonResponse({"success": False, "message": message})
 
                     
 

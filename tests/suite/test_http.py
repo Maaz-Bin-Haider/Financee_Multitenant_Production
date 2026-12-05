@@ -200,6 +200,31 @@ def check_secondary_account_types(client, schema_name):
                     response.json().get("status") == "success" and current is not None
                     and Decimal(str(current["balance"])) == Decimal(amount)
                     and name not in bank_rows(dashboard_banks()))
+            if tenant_query("SELECT to_regprocedure('party_control_account(text)')")[0][0]:
+                party = client.get(update_url, {"search_name": names["expense"]}, **xhr).json()["party"]
+                response = client.post(update_url, data={
+                    "party_id": party["party_id"], "party_name": names["expense"], "party_type": "Expense",
+                    "opening_balance": "50", "balance_type": "Credit",
+                }, **xhr)
+                chk("party edit: invalid expense opening direction returns a safe message",
+                    response.json() == {"status": "error", "message": "Choose a valid opening balance direction for this party type."},
+                    response.content[:250])
+
+                item = f"{prefix} AP CHECK"
+                tenant_query("SELECT add_item_from_json(%s::jsonb)",
+                             [json.dumps({"item_name": item, "sale_price": 100})])
+                tenant_query("UPDATE parties SET ap_account_id=NULL WHERE party_name=%s RETURNING party_id",
+                             [names["credit"]])
+                response = client.post("/purchase/purchasing/", data={
+                    "action": "submit", "purchase_type": "credit", "party_name": names["credit"],
+                    "purchase_date": "2025-07-01", "items": [{
+                        "item_name": item, "qty": 1, "unit_price": 80,
+                        "serials": [{"serial": f"AP-{TAG}"}],
+                    }],
+                }, content_type="application/json")
+                chk("credit purchase: an invalid payable link returns a safe message",
+                    response.json() == {"success": False, "message": "This supplier has no valid Accounts Payable account. Contact your administrator."},
+                    response.content[:250])
         finally:
             transaction.set_rollback(True)
 

@@ -506,14 +506,19 @@ from activity.recorder import record as record_activity
 
 
 from decimal import Decimal
+import logging
 
 from django.shortcuts import render,redirect
-from django.db import connection, IntegrityError, transaction
+from django.core.exceptions import ValidationError
+from django.db import DatabaseError, connection, IntegrityError, transaction
 from django.contrib import messages
 from django.http import JsonResponse
 import json
 from django.contrib.auth.decorators import login_required
 
+from tenancy.party_errors import party_account_error
+
+logger = logging.getLogger(__name__)
 SECONDARY_ACCOUNT_TYPES = (None, "", "bank", "customer", "vendor")
 
 
@@ -566,7 +571,7 @@ def _update_party(party_id, data, secondary_account_type):
         )
         current = cursor.fetchone()
         if current is None:
-            raise ValueError(gettext("The selected party could not be found."))
+            raise ValidationError(gettext("The selected party could not be found."))
         submitted = (
             data["party_name"], data["party_type"] or current[1],
             current[2] if data["contact_info"] is None else data["contact_info"],
@@ -646,6 +651,12 @@ def create_new_party(request):
                     "status": "error",
                     "message": gettext("Party '%(value0)s' already exists!") % {'value0': f'{party_name}'}
                 })
+            except DatabaseError as exc:
+                message = party_account_error(exc)
+                if message is None:
+                    logger.exception("Could not create party")
+                    message = gettext("Could not save the party. Please try again.")
+                return JsonResponse({"status": "error", "message": message})
 
     return render(request, "parties_templates/add_new_party.html")
 
@@ -768,10 +779,16 @@ def update_party(request):
                     "status": "success",
                     "message": gettext("Party '%(value0)s' updated successfully!") % {'value0': f"{data['party_name']}"}
                 })
-            except Exception as e:
+            except ValidationError as exc:
+                return JsonResponse({"status": "error", "message": exc.messages[0]})
+            except Exception as exc:
+                message = party_account_error(exc)
+                if message is None:
+                    logger.exception("Could not update party")
+                    message = gettext("Could not save the party. Please try again.")
                 return JsonResponse({
                     "status": "error",
-                    "message": gettext('An unexpected error occurred! %(value0)s') % {'value0': f'{e}'}
+                    "message": message,
                 })
 
     # ──────────────────────────────────────────────────────────────────
@@ -816,8 +833,14 @@ def update_party(request):
                 _update_party(int(party_id), data, secondary_account_type)
                 messages.success(request,gettext("Updated '%(value0)s' Sucessfully!") % {'value0': f"{data['party_name']}"})
                 record_activity(request, 'update', 'party', party_id, 'Party · update')
-            except Exception as e:
-                messages.error(request, gettext('An Unexpected Error Occured! %(value0)s') % {'value0': f'{e}'})
+            except ValidationError as exc:
+                messages.error(request, exc.messages[0])
+            except Exception as exc:
+                message = party_account_error(exc)
+                if message is None:
+                    logger.exception("Could not update party")
+                    message = gettext("Could not save the party. Please try again.")
+                messages.error(request, message)
         else:
             try:
                 if request.user.groups.filter(name="view_only_users").exists():
@@ -833,6 +856,12 @@ def update_party(request):
                 record_activity(request, 'create', 'party', party_id, 'Party · create')
             except IntegrityError:
                 messages.error(request, gettext("Party '%(value0)s' already exists!") % {'value0': f"{data['party_name']}"})
+            except DatabaseError as exc:
+                message = party_account_error(exc)
+                if message is None:
+                    logger.exception("Could not create party")
+                    message = gettext("Could not save the party. Please try again.")
+                messages.error(request, message)
 
 
     return render(request,"parties_templates/update_party.html",context)
