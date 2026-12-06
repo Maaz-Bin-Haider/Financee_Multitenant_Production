@@ -115,7 +115,8 @@ def run(t):
               "UPDATE salesinvoices SET invoice_date=invoice_date+1 WHERE sales_invoice_id=%s",
               [sale_id], contains="Use Sale Return")
         t.err(g, "protected sale cannot be deleted", "SELECT delete_sale(%s)", [sale_id], contains="Use Sale Return")
-        t.ok(g, "split journal rebuild succeeds", "SELECT rebuild_sales_journal(%s)", [sale_id])
+        t.ok(g, "two journal rebuilds in one transaction preserve the final split",
+             "SELECT rebuild_sales_journal(%s); SELECT rebuild_sales_journal(%s)", [sale_id, sale_id])
         t.check(g, "journal rebuild preserves the split", journal(t, sale_id) == expected)
         bank_only = posting(t, item, serials[1], destination, cash=0, transfer=150)
         bank_sale_id = t.ok(g, "bank-only checkout succeeds", POST, bank_only)

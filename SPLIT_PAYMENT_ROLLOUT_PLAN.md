@@ -90,14 +90,25 @@ Use [sales](tests/suite/test_sales.py), [returns](tests/suite/test_returns.py), 
 
 **Exit criteria.** The exact release candidate passes the staging reconciliation and restore rehearsal, and the user approves the cashier and refund flow.
 
+### Staging evidence
+
+- The local 27-module regression suite passed, including the split posting, refund, and HTTP suites. The immutable `376dac0` image preserved 24 historical table and Trial Balance fingerprints across upgrade and restart on two restored synthetic tenants.
+- Chromium exercised the compiled checkout assets, saved a split sale, verified the generated PDF, and posted a refund using the original Cash and Bank destinations. The second staging tenant stayed disabled.
+- An AES-256 encrypted synthetic database backup was verified and restored into a separate PostgreSQL instance. The split-aware `ab0de8d` image reopened the restored database, rebuilt a recorded sale, and posted a bank refund with checkout disabled. Cash and bank payment allocations remained reconciled.
+- The production release must use a pinned SHA that passes the same CI checks. From the first activation onward, keep the first split-aware production image available and use `walk_in_payments disable` when suspending checkout. The preceding cash-only release is suitable as the pre-activation rollback target.
+
 ## Phase 7 · Deploy disabled, reconcile, then enable by company
 
 1. Through the existing [production deploy workflow](deploy/phase30_foundation_deploy.sh), capture the encrypted pre-release backup, verify its integrity and restore evidence, and record the candidate and rollback image SHAs. Deploy with new bank and split sales disabled for every company.
-2. Verify the deployed image and app health. Run read-only checks for Euronext and Mobile Tone. Reconcile existing journals, Trial Balance, Cash and Bank balances, trade balances, and IMEI inventory against the release baseline. Compare a fixed historical cutoff or use the deployment window so legitimate new transactions can be accounted for. Keep synthetic postings in staging.
+2. Verify the deployed image and app health. Run read-only checks for both production tenants. Reconcile existing journals, Trial Balance, Cash and Bank balances, trade balances, and IMEI inventory against the release baseline. Compare a fixed historical cutoff or use the deployment window so legitimate new transactions can be accounted for. Keep synthetic postings in staging.
 3. After approval, enable the feature for one company. Reconcile its first real split sales against the saved invoices, cash received, and confirmed bank transfers. Check the Cash Ledger and Bank Accounts report for the same amounts and look for duplicate invoices, journal lines, or IMEI movements. Enable the second company only after the first company's reconciliation passes.
 4. If a discrepancy appears, disable new bank and split sales for the affected company, preserve the audit trail, and reconcile the posted invoices and actual funds received. Use an approved correction or a tested split-aware rollback image. Once a real split sale exists, older cash-only binaries may rebuild or refund its journal incorrectly. Preserve payment records and use the tested rollback version or a forward fix. A database restore is a disaster recovery decision because it can discard later legitimate company transactions.
 
 **Exit criteria.** Both companies reconcile after deployment. Each company is enabled only after its rollout check passes, and its first real split sales match the cash and bank records without manual balancing entries.
+
+### Per-company rollout controls
+
+From the approved application image, run `python manage.py walk_in_payments status --company-id <id>` for a read-only report. It checks the feature switch, eligible bank count, Trial Balance, installed journal guards, and unreconciled allocations. Use `enable` for the approved pilot company after those checks pass. Use `disable` to stop new bank and split sales immediately for that company while keeping posted invoices and refunds accessible.
 
 ## Commit sequence
 

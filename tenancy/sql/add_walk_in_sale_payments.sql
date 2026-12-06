@@ -393,27 +393,30 @@ LANGUAGE plpgsql AS $$
 DECLARE
     allocation record;
     posted_amount numeric;
+    final_journal_id bigint;
 BEGIN
     IF TG_TABLE_NAME = 'salesinvoices' THEN
+        SELECT journal_id INTO final_journal_id FROM salesinvoices WHERE sales_invoice_id = NEW.sales_invoice_id;
         FOR allocation IN
             SELECT p.account_id, p.bank_party_id, p.amount
             FROM walk_in_sale_payments p WHERE p.sales_invoice_id = NEW.sales_invoice_id
         LOOP
             SELECT SUM(debit - credit) INTO posted_amount FROM journallines
-            WHERE journal_id = NEW.journal_id AND account_id = allocation.account_id
+            WHERE journal_id = final_journal_id AND account_id = allocation.account_id
               AND party_id IS NOT DISTINCT FROM allocation.bank_party_id;
             IF posted_amount IS DISTINCT FROM allocation.amount THEN
                 RAISE EXCEPTION USING ERRCODE = 'WIP10', MESSAGE = 'The sales journal does not match the recorded payment.';
             END IF;
         END LOOP;
     ELSE
+        SELECT journal_id INTO final_journal_id FROM salesreturns WHERE sales_return_id = NEW.sales_return_id;
         FOR allocation IN
             SELECT p.account_id, p.bank_party_id, r.amount
             FROM walk_in_sale_refunds r JOIN walk_in_sale_payments p USING (sales_invoice_id, method)
             WHERE r.sales_return_id = NEW.sales_return_id
         LOOP
             SELECT SUM(credit - debit) INTO posted_amount FROM journallines
-            WHERE journal_id = NEW.journal_id AND account_id = allocation.account_id
+            WHERE journal_id = final_journal_id AND account_id = allocation.account_id
               AND party_id IS NOT DISTINCT FROM allocation.bank_party_id;
             IF posted_amount IS DISTINCT FROM allocation.amount THEN
                 RAISE EXCEPTION USING ERRCODE = 'WIP10', MESSAGE = 'The return journal does not match the recorded refund.';
@@ -427,12 +430,12 @@ $$;
 DROP TRIGGER IF EXISTS verify_walk_in_sale_journal ON salesinvoices;
 CREATE CONSTRAINT TRIGGER verify_walk_in_sale_journal
     AFTER UPDATE OF journal_id ON salesinvoices DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW WHEN (NEW.journal_id IS NOT NULL) EXECUTE FUNCTION verify_walk_in_journal();
+    FOR EACH ROW EXECUTE FUNCTION verify_walk_in_journal();
 
 DROP TRIGGER IF EXISTS verify_walk_in_return_journal ON salesreturns;
 CREATE CONSTRAINT TRIGGER verify_walk_in_return_journal
     AFTER UPDATE OF journal_id ON salesreturns DEFERRABLE INITIALLY DEFERRED
-    FOR EACH ROW WHEN (NEW.journal_id IS NOT NULL) EXECUTE FUNCTION verify_walk_in_journal();
+    FOR EACH ROW EXECUTE FUNCTION verify_walk_in_journal();
 
 CREATE OR REPLACE FUNCTION verify_walk_in_serial_refund() RETURNS trigger
 LANGUAGE plpgsql AS $$

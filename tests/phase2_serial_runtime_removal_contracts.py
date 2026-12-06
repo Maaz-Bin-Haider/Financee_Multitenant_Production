@@ -195,7 +195,7 @@ checks = {
     # journal guard. Startup and provisioning share the party account patch.
     "23 tenant SQL files match the reviewed walk-in payment baseline":
         len(serial_sql_paths) == 23
-        and files_hash(serial_sql_paths) == "5466dcf719c351849b8c21a36d840c20fa16ebf325b3e2fe1628f57c865973e5",
+        and files_hash(serial_sql_paths) == "5fa9aaa7e907097160363fdd2556ef322aedd997490d6d1017448b70db88d284",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
