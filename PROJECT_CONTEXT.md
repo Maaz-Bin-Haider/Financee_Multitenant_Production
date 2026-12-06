@@ -398,6 +398,12 @@ Financee is a multitenant accounting and inventory system for multiple companies
 - Authentication: `authentication`
 - Tenancy/admin support: `tenancy`, `financee/admin_site.py`
 
+### Walk-in sale payments
+
+Bank and split payments use the existing Cash Sale invoice, with tenant-local settlement and refund allocations installed from `tenancy/sql/add_walk_in_sale_payments.sql`. The sale records inventory once and debits each payment destination in a single journal. The selected bank uses its existing debit-side posting account and bank party attribution. Posted refunds credit the original payment destinations and retain the normal stock and cost reversal.
+
+The per-company switch defaults to disabled. `python manage.py walk_in_payments status --company-id <id>` checks installation and reconciliation. Disabling checkout keeps existing split invoices and refunds available. Keep a split-aware image as the production rollback target after activation. See [the rollout plan](SPLIT_PAYMENT_ROLLOUT_PLAN.md) for the staged verification, pilot criteria, and rollback procedure.
+
 ## Database Change Rule
 
 For any tenant business database change:

@@ -110,6 +110,12 @@ Use [sales](tests/suite/test_sales.py), [returns](tests/suite/test_returns.py), 
 
 From the approved application image, run `python manage.py walk_in_payments status --company-id <id>` for a read-only report. It checks the feature switch, eligible bank count, Trial Balance, installed journal guards, and unreconciled allocations. Use `enable` for the approved pilot company after those checks pass. Use `disable` to stop new bank and split sales immediately for that company while keeping posted invoices and refunds accessible.
 
+### Production release record
+
+- Release `78beff0` passed all 16 jobs and the protected EC2 deployment. The live web image reported healthy, and the deployment continuity audit matched both production tenants. [Release workflow](https://github.com/Maaz-Bin-Haider/Financee_Multitenant_Production/actions/runs/47663253712)
+- Both tenants initially had checkout disabled and passed the Trial Balance and journal-guard checks. Only the eligible pilot tenant was then enabled. The other tenant remains disabled pending a confirmed bank destination and pilot reconciliation.
+- At the post-activation check, the pilot had no real bank-paid sales recorded yet. Close the pilot after its first real split invoice is reconciled with the cash received and confirmed bank transfer. The deployed SHA is the first split-aware production rollback target.
+
 ## Commit sequence
 
 Keep the implementation in small reviewable commits. Keep the feature disabled until the complete flow, tests, and production review are ready.
