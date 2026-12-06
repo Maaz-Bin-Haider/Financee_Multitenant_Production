@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="{% static 'css/purchasing_styling.css' %}">
 <link rel="stylesheet" href="{% static 'css/smart_description.css' %}">
 <link rel="stylesheet" href="{% static 'css/document_attachments.css' %}">
+<style>
+  .sale-payment-section[hidden], .sale-payment-section [hidden] { display: none; }
+  fieldset.sale-payment-section { border: 1px solid var(--border-color, #dbe3ee); padding: 12px; margin: 0 0 14px; }
+  .sale-payment-section > legend { padding: 0 6px; font-weight: 600; }
+</style>
 {% endblock SeperateCssFile %}
 
 {% block body %}
@@ -74,6 +79,48 @@
             <span id="cashPaidBadge" style="display:none;align-self:center;font-weight:600;color:var(--ink-green);">{% translate "● Paid (Cash)" %}</span>
           </div>
         </div>
+
+        <div id="salePaymentSummary" class="sale-field-group sale-payment-section" aria-live="polite" hidden>
+          <strong>{% translate "Payment breakdown" %}</strong>
+          <ul id="salePaymentLines"></ul>
+          <span>{% translate "Balance due" %} <strong>0.00</strong></span>
+        </div>
+        {% if walk_in_payments_enabled %}
+        <fieldset id="walkInPaymentFields" class="sale-field-group sale-payment-section" hidden>
+          <legend>{% translate "Payment method" %}</legend>
+          <select id="walkInPaymentMethod" class="sale-input" aria-label="{% translate 'Payment method' %}">
+            <option value="cash">{% translate "Cash" %}</option>
+            <option value="bank">{% translate "Bank Transfer" %}</option>
+            <option value="split">{% translate "Split Payment" %}</option>
+          </select>
+          <div id="walkInBankFields" hidden>
+            <div class="sale-meta-grid">
+              <div class="sale-field-group" id="walkInCashField" hidden>
+                <label class="sale-field-label" for="walkInCashAmount">{% translate "Cash received" %}</label>
+                <input id="walkInCashAmount" class="sale-input" type="number" min="0" step="0.01">
+              </div>
+              <div class="sale-field-group">
+                <label class="sale-field-label" for="walkInBankAmount">{% translate "Bank amount" %}</label>
+                <input id="walkInBankAmount" class="sale-input" type="text" readonly>
+              </div>
+              <div class="sale-field-group">
+                <label class="sale-field-label" for="walkInBank">{% translate "Bank account" %}</label>
+                <select id="walkInBank" class="sale-input">
+                  <option value="">{% translate "Select a bank account" %}</option>
+                  {% for key, bank_name in walk_in_banks %}
+                  <option value="{{ key }}">{{ bank_name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="sale-field-group">
+                <label class="sale-field-label" for="walkInBankReference">{% translate "Bank reference (optional)" %}</label>
+                <input id="walkInBankReference" class="sale-input" type="text" maxlength="120">
+              </div>
+            </div>
+            <label><input id="walkInBankConfirmed" type="checkbox"> {% translate "Bank transfer received" %}</label>
+          </div>
+        </fieldset>
+        {% endif %}
 
         <!-- Party + Date row -->
         <div class="sale-meta-grid">

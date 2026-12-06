@@ -13,6 +13,10 @@
     background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
   }
 
+  .walk-in-refund[hidden], .walk-in-refund [hidden] { display: none; }
+  fieldset.walk-in-refund { border: 1px solid var(--border-color, #dbe3ee); padding: 12px; margin: 0 0 14px; }
+  .walk-in-refund > legend { padding: 0 6px; font-weight: 600; }
+
   /* Serial rows for return page */
   .return-serial-section {
     display: flex;
@@ -205,6 +209,30 @@
             <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> {% translate "Return Date" %}</label>
             <input type="date" id="return_date" name="return_date" class="sale-input">
           </div>
+        </div>
+
+        <fieldset id="walkInRefundFields" class="sale-field-group walk-in-refund" hidden>
+          <legend>{% translate "Refund breakdown" %}</legend>
+          <p id="walkInRefundDetails" aria-live="polite"></p>
+          <div class="sale-meta-grid">
+            <div class="sale-field-group">
+              <label class="sale-field-label" for="walkInRefundCash">{% translate "Cash refunded" %}</label>
+              <input id="walkInRefundCash" class="sale-input" type="number" min="0" step="0.01">
+            </div>
+            <div class="sale-field-group">
+              <label class="sale-field-label" for="walkInRefundBank">{% translate "Bank amount refunded" %}</label>
+              <input id="walkInRefundBank" class="sale-input" type="number" min="0" step="0.01">
+            </div>
+            <div class="sale-field-group">
+              <label class="sale-field-label" for="walkInRefundReference">{% translate "Bank reference (optional)" %}</label>
+              <input id="walkInRefundReference" class="sale-input" type="text" maxlength="120">
+            </div>
+          </div>
+          <label><input id="walkInRefundSent" type="checkbox"> {% translate "Bank refund sent" %}</label>
+        </fieldset>
+        <div id="walkInRefundSummary" class="sale-field-group walk-in-refund" hidden>
+          <strong>{% translate "Refund breakdown" %}</strong>
+          <ul id="walkInRefundLines"></ul>
         </div>
 
         <!-- Optional invoice description -->

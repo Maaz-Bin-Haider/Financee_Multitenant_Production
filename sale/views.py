@@ -2,7 +2,7 @@ from django.utils.translation import gettext
 from django.shortcuts import render,redirect
 from django.http import JsonResponse
 from django.contrib import messages
-from django.db import connection
+from django.db import connection, transaction
 from datetime import datetime, date
 from decimal import Decimal, InvalidOperation
 import json
@@ -14,6 +14,8 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+
+from . import walk_in
 
 import logging
 logger = logging.getLogger(__name__)
@@ -84,6 +86,25 @@ def _serial_sales(request):
         except json.JSONDecodeError:
             return JsonResponse({"success": False, "message": gettext("Invalid JSON")})
         
+        if action == "save_payment_note":
+            if (not request.user.has_perm("auth.update_sale")
+                    or request.user.groups.filter(name="view_only_users").exists()):
+                return JsonResponse({"success": False, "message": gettext("You do not have permission to Update Sale")}, status=403)
+            try:
+                with transaction.atomic(), connection.cursor() as cursor:
+                    validate_request_attachments(request)
+                    cursor.execute(
+                        "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s "
+                        "AND EXISTS (SELECT 1 FROM walk_in_sale_settlements WHERE sales_invoice_id=%s)",
+                        [walk_in.optional_text(data.get("description")), sale_id, sale_id],
+                    )
+                    if not cursor.rowcount:
+                        return JsonResponse({"success": False, "message": gettext("No Sale Found")}, status=404)
+                    save_document_attachments(request, "sale", sale_id)
+                return JsonResponse({"success": True, "message": gettext("Sale note saved.")})
+            except ValidationError as exc:
+                return JsonResponse({"success": False, "message": exc.messages[0]}, status=400)
+
         if action == "submit":
             try:
                 validate_request_attachments(request)
@@ -134,6 +155,31 @@ def _serial_sales(request):
                 except (ValueError, TypeError):
                     return JsonResponse({"success": False, "message": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")})
                 
+                payment_requested = data.get("walk_in_payment") is not None
+                if payment_requested:
+                    if not _is_cash_sale or sale_id:
+                        return JsonResponse({"success": False, "message": gettext("Bank payments can be recorded on a new Cash Sale only.")})
+                    if (not request.user.has_perm("auth.create_sale")
+                            or request.user.groups.filter(name="view_only_users").exists()):
+                        return JsonResponse({"success": False, "message": gettext("You do not have permission to Create Sale")}, status=403)
+                    try:
+                        payment_params = walk_in.sale_parameters(data, sale_date, request.user.id)
+                        with connection.cursor() as cursor:
+                            cursor.execute("SELECT 1 FROM walk_in_sale_settlements WHERE request_key=%s", [payment_params[0]])
+                            if cursor.fetchone():
+                                invoice_id = walk_in.post_sale(cursor, payment_params)
+                                return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
+                            cursor.execute("SELECT walk_in_payments_enabled()")
+                            if not cursor.fetchone()[0]:
+                                return JsonResponse({"success": False, "message": gettext("Bank payments are disabled for this company.")}, status=403)
+                    except ValidationError as exc:
+                        return JsonResponse({"success": False, "message": exc.messages[0]}, status=400)
+                    except Exception as exc:
+                        message = walk_in.database_message(exc)
+                        if message:
+                            return JsonResponse({"success": False, "message": message}, status=400)
+                        raise
+
                 # Flag for confirmation check when price <= to buying price
                 force = data.get("force", False)
                 # validate Items
@@ -251,6 +297,12 @@ def _serial_sales(request):
                                 "message": gettext("You do not have permission to Create Sale")
                             })
                         
+                        if payment_requested:
+                            with transaction.atomic(), connection.cursor() as cursor:
+                                invoice_id = walk_in.post_sale(cursor, payment_params)
+                                save_document_attachments(request, "sale", invoice_id)
+                            return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
+
                         # Find the party id (cash sale -> sentinel Cash party)
                         with connection.cursor() as cursor:
                             if (data.get("sale_type") or "credit").lower() == "cash":
@@ -299,7 +351,7 @@ def _serial_sales(request):
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
                         logger.exception('swallowed exception in %s', __name__)
-                        return JsonResponse({"success": False, "message": gettext("Failed to make Sale, try again!")})
+                        return JsonResponse({"success": False, "message": walk_in.database_message(e) or gettext("Failed to make Sale, try again!")})
                 else: # if sale ID Exists Means we have to update
                     try:
                         # Prepare your sale items data
@@ -461,7 +513,7 @@ def _serial_sales(request):
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
             except Exception:
                 return JsonResponse({"success": False, "message": gettext("Unable to delete this Sale! Try Again..")})
-    return render(request, "sale_templates/sale_template.html")
+    return render(request, "sale_templates/sale_template.html", walk_in.payment_context())
 
 @login_required
 def get_sale(request):
@@ -561,7 +613,11 @@ def _serial_get_sale(request):
     # Sending to frontend
     try:
         
-        return JsonResponse(result_data[0])
+        invoice = result_data[0]
+        invoice_id = invoice.get("sales_invoice_id")
+        if invoice_id:
+            invoice["walk_in_payments"] = walk_in.sale_payments(invoice_id)
+        return JsonResponse(invoice)
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid sale data format.")})
     

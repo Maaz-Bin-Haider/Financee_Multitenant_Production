@@ -108,9 +108,9 @@ sales_sidebar_condition = next(
 # The sale and return implementations keep their existing pins.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "4f5f6cd5b606b646a8c65a21f7f7a931634efb8b076dd8199c8795ef36ad0642",
-    "sale/views.py": "61fb593cb9bd80a7e5f55c346f2eaeaabce96cc6e2d4fa0aa692e596f35d53cf",
+    "sale/views.py": "e01b28ec27ab9209d17b78a4da031eaa9d822c466d7bbfe84b8e29a0ac29c9ec",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
-    "saleReturn/views.py": "60041de1a730cee90f74c69ec70d6dadaa08837224699318c0e7a5d5be2da025",
+    "saleReturn/views.py": "073adfd8d08a46ef42e137481bc0c3dcff666ad83e2af65786a57193b05c98c2",
 }
 
 
@@ -173,7 +173,7 @@ checks = {
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
     "242 serial UI source files match the account classification baseline":
         len(serial_ui_paths) == 242
-        and files_hash(serial_ui_paths) == "b73d5c675be8804bf8f8b25fc99189abc2ab141e53b6662063b2209f9d5cf7ae",
+        and files_hash(serial_ui_paths) == "43f0b5e86d16632064c9c58862c794112c47bbf3b5f69b1380b4d4a35c9ac860",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -195,7 +195,7 @@ checks = {
     # journal guard. Startup and provisioning share the party account patch.
     "23 tenant SQL files match the reviewed walk-in payment baseline":
         len(serial_sql_paths) == 23
-        and files_hash(serial_sql_paths) == "b535889ce6eea1ddab9d00076cdae54710f5839a55f7e12d66ba685f91d314b6",
+        and files_hash(serial_sql_paths) == "e1f495bea777531e3d84a82df86136a5cb4a64f296be30d37c746f5fdc0132ae",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

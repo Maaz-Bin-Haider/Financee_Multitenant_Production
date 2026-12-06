@@ -477,7 +477,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
 // function buildAndSubmit(event) {
 //   event.preventDefault();
 //   const form   = event.target;
-//   const action = form.querySelector('button[type="submit"][clicked="true"]')?.value;
+//   const action = event.submitter?.value || form.querySelector('button[type="submit"][clicked="true"]')?.value || "submit";
 
 //   const partyName   = document.getElementById("search_name").value.trim();
 //   let   saleDate    = document.getElementById("sale_date").value;
@@ -1130,6 +1130,7 @@ function calculateTotal() {
   document.getElementById("totalAmount").textContent     = amount.toFixed(2);
   document.getElementById("totalQtyCount").textContent   = totalQty;
   document.getElementById("totalItemsCount").textContent = itemCount;
+  updateWalkInAmounts();
 }
 
 function updateQty(row) {
@@ -1319,6 +1320,7 @@ function removeSerial(row) {
 
 // ── addItemRow — create a new blank item row ─────────────────────────────────
 function addItemRow(shouldFocus = true) {
+  if (savedSalePayments.length) return;
   const itemsDiv = document.getElementById("items");
   const row = document.createElement("div");
   row.className = "item-row";
@@ -1372,6 +1374,7 @@ function addItemRow(shouldFocus = true) {
 
 // ── Bulk serial dialog ───────────────────────────────────────────────────────
 function openBulkSerialsDialog() {
+  if (savedSalePayments.length) return;
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
     title: financeeGettext("📋 Bulk Paste Serials"),
     html: `
@@ -1542,6 +1545,15 @@ function buildAndSubmit(event) {
   const form   = event.target;
   const action = form.querySelector('button[type="submit"][clicked="true"]')?.value;
 
+  if (savedSalePayments.length && action !== "delete") {
+    _submitSale({
+      action: "save_payment_note",
+      sale_id: document.getElementById("current_sale_id").value,
+      description: document.getElementById("sale_description").value.trim(),
+    });
+    return;
+  }
+
   const partyName   = document.getElementById("search_name").value.trim();
   let   saleDate    = document.getElementById("sale_date").value;
   if (!saleDate) saleDate = new Date().toISOString().slice(0, 10);
@@ -1578,6 +1590,16 @@ function buildAndSubmit(event) {
   const saleType = (document.querySelector('input[name="sale_type"]:checked')?.value || "credit");
   const payload   = { sale_id: currentId, party_name: partyName,
                       sale_date: saleDate, items, action, description, sale_type: saleType };
+
+  if (saleType === "cash" && action !== "delete" && !currentId) {
+    try {
+      const payment = walkInSaleInput();
+      if (payment) payload.walk_in_payment = payment;
+    } catch (error) {
+      Alerts.warning(error.message);
+      return;
+    }
+  }
 
   if (action !== "delete" && window.DocumentAttachments) {
     DocumentAttachments.confirmReplacementIfNeeded().then(confirmed => {
@@ -1622,7 +1644,13 @@ function _submitSale(payload) {
       //   text: data.message || "Sale saved successfully.",
       //   timer: 1600, showConfirmButton: false })
       Alerts.success(data.message || financeeGettext("Sale saved successfully."))
-      .then(() => window.location.reload());
+      .then(() => {
+        if (payload.walk_in_payment || payload.action === "save_payment_note") {
+          if (data.sale_id) document.getElementById("current_sale_id").value = data.sale_id;
+          return navigateSale("current");
+        }
+        window.location.reload();
+      });
     } else {
       // Swal.fire({ icon: "error", title: "Error",
       //   text: data.message || "Something went wrong." });
@@ -1775,7 +1803,9 @@ function renderSaleData(data) {
   const _descEl = document.getElementById("sale_description");
   if (_descEl) _descEl.value = data.description || "";
   if (window.SmartDescriptions) SmartDescriptions.refreshAll();
+  savedSalePayments = data.walk_in_payments || [];
   if (typeof reflectSaleType === "function") reflectSaleType(data.Party || "");
+  renderSalePayments();
 
   // Update badge
   const badge = document.getElementById("invoiceIdBadge");
@@ -1857,6 +1887,11 @@ function renderSaleData(data) {
   document.getElementById("totalAmount").textContent =
     data.total_amount ? parseFloat(data.total_amount).toFixed(2) : "0.00";
   calculateTotal(); // recalculate qty/items counts too
+  const locked = savedSalePayments.length > 0;
+  document.querySelectorAll("#items input, #items button, #saleTypeToggle input, #sale_date")
+    .forEach(field => { field.disabled = locked; });
+  if (deleteButton) deleteButton.style.display = locked ? "none" : "";
+  if (locked && saveBtn) saveBtn.textContent = financeeGettext("Save Note");
 }
 
 
@@ -1866,6 +1901,11 @@ window.addEventListener("DOMContentLoaded", () => {
   for (let i = 0; i < 3; i++) addItemRow(false);
   calculateTotal();
   document.getElementById("sale_date").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("walkInPaymentMethod")?.addEventListener("change", updateWalkInAmounts);
+  document.getElementById("walkInCashAmount")?.addEventListener("input", updateWalkInAmounts);
+  document.getElementById("walkInBank")?.addEventListener("change", () => {
+    document.getElementById("walkInBankConfirmed").checked = false;
+  });
   if (window.DocumentAttachments) {
     DocumentAttachments.init("sale", () => document.getElementById("current_sale_id")?.value || "");
   }
@@ -2007,6 +2047,20 @@ function downloadInvoicePDF() {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.text(financeeFormat("TOTAL AMOUNT:  PKR %(value0)s", {value0: (amount)}), PR, y + 7, { align: "right" });
+
+  if (savedSalePayments.length) {
+    y += 18;
+    if (y > 243) { doc.addPage(); y = 20; }
+    doc.setTextColor(30, 58, 95);
+    doc.setFontSize(9);
+    doc.text(financeeGettext("Paid in full"), PL, y);
+    doc.text(financeeGettext("Balance due") + " 0.00", PR, y, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    savedSalePayments.forEach(payment => {
+      y += 6;
+      doc.text(salePaymentLabel(payment), PL, y, { maxWidth: PR - PL });
+    });
+  }
 
   // ── Footer ──
   doc.setFontSize(7.5);
@@ -2160,12 +2214,15 @@ function onSaleTypeChange() {
   const nameEl = document.getElementById("search_name");
   const badge  = document.getElementById("cashPaidBadge");
   if (!nameEl) return;
+  const paymentFields = document.getElementById("walkInPaymentFields");
+  if (paymentFields) paymentFields.hidden = type !== "cash" || Boolean(document.getElementById("current_sale_id").value);
   if (type === "cash") {
     nameEl.value = "Cash Sale";
     nameEl.readOnly = true;
     nameEl.required = false;
     nameEl.style.opacity = "0.6";
-    if (badge) badge.style.display = "inline";
+    if (badge) badge.style.display = savedSalePayments.length ? "none" : "inline";
+    updateWalkInAmounts();
   } else {
     if (nameEl.value === "Cash Sale") nameEl.value = "";
     nameEl.readOnly = false;
@@ -2180,4 +2237,66 @@ function reflectSaleType(partyName) {
   const isCash = (partyName === "Cash Sale");
   const radio = document.querySelector(`input[name="sale_type"][value="${isCash ? "cash" : "credit"}"]`);
   if (radio) { radio.checked = true; onSaleTypeChange(); }
+}
+
+let savedSalePayments = [];
+let walkInRequestKey = null;
+let previousWalkInBankAmount = null;
+
+function salePaymentLabel(payment) {
+  const title = payment.method === "bank" ? payment.bank_name : financeeGettext("Cash");
+  const reference = payment.reference ? " · " + payment.reference : "";
+  return title + " · " + Number(payment.amount).toFixed(2) + reference;
+}
+
+function renderSalePayments() {
+  const summary = document.getElementById("salePaymentSummary");
+  const lines = document.getElementById("salePaymentLines");
+  if (!summary || !lines) return;
+  summary.hidden = !savedSalePayments.length;
+  lines.replaceChildren(...savedSalePayments.map(payment => {
+    const row = document.createElement("li");
+    row.textContent = salePaymentLabel(payment);
+    return row;
+  }));
+}
+
+function updateWalkInAmounts() {
+  const method = document.getElementById("walkInPaymentMethod")?.value;
+  if (!method) return;
+  const bankFields = document.getElementById("walkInBankFields");
+  const cashField = document.getElementById("walkInCashField");
+  const bankAmount = document.getElementById("walkInBankAmount");
+  bankFields.hidden = method === "cash";
+  cashField.hidden = method !== "split";
+  const total = Math.round(Number(document.getElementById("totalAmount").textContent) * 100);
+  const cash = method === "split" ? Math.round(Number(document.getElementById("walkInCashAmount").value) * 100) : 0;
+  bankAmount.value = (Math.max(0, total - cash) / 100).toFixed(2);
+  if (bankAmount.value !== previousWalkInBankAmount) {
+    document.getElementById("walkInBankConfirmed").checked = false;
+    previousWalkInBankAmount = bankAmount.value;
+  }
+  const badge = document.getElementById("cashPaidBadge");
+  if (badge && document.querySelector('input[name="sale_type"]:checked')?.value === "cash") {
+    badge.style.display = method === "cash" && !savedSalePayments.length ? "inline" : "none";
+  }
+}
+
+function walkInSaleInput() {
+  const method = document.getElementById("walkInPaymentMethod")?.value;
+  if (!method || method === "cash") return null;
+  updateWalkInAmounts();
+  const cash = method === "split" ? document.getElementById("walkInCashAmount").value : "0";
+  const bank = document.getElementById("walkInBankAmount").value;
+  const bankKey = document.getElementById("walkInBank").value;
+  const confirmed = document.getElementById("walkInBankConfirmed").checked;
+  if (!bankKey || Number(bank) <= 0 || (method === "split" && Number(cash) <= 0)) {
+    throw new Error(financeeGettext("Choose a bank and enter valid payment amounts."));
+  }
+  if (!confirmed) throw new Error(financeeGettext("Confirm receipt of the bank transfer before saving."));
+  walkInRequestKey ??= crypto.randomUUID();
+  return {
+    request_key: walkInRequestKey, cash, bank, bank_key: bankKey, confirmed,
+    reference: document.getElementById("walkInBankReference").value.trim(),
+  };
 }

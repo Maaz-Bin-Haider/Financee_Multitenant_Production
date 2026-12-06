@@ -71,6 +71,19 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION guard_walk_in_posting_date(p_date date) RETURNS void
+LANGUAGE plpgsql STABLE AS $$
+BEGIN
+    IF p_date IS NULL OR p_date > CURRENT_DATE THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP09', MESSAGE = 'Enter a valid posting date.';
+    END IF;
+    IF EXISTS (SELECT 1 FROM period_closes
+        WHERE period_year = extract(year FROM p_date) AND period_month = extract(month FROM p_date)) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP09', MESSAGE = 'The selected accounting period is closed.';
+    END IF;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION create_walk_in_bank_sale(
     p_request_key uuid, p_invoice_date date, p_items jsonb, p_created_by integer,
     p_description text, p_cash numeric, p_bank numeric, p_bank_key text,
@@ -122,6 +135,30 @@ BEGIN
     FOR SHARE OF p, c;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP04', MESSAGE = 'Select a valid bank account for this company.';
+    END IF;
+
+    PERFORM guard_walk_in_posting_date(p_invoice_date);
+    IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) = 0 THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP01', MESSAGE = 'Add at least one item to the sale.';
+    END IF;
+    IF EXISTS (SELECT 1 FROM jsonb_array_elements(p_items) item
+        WHERE jsonb_typeof(item->'serials') IS DISTINCT FROM 'array'
+           OR (item->>'qty')::integer IS DISTINCT FROM jsonb_array_length(item->'serials')
+           OR COALESCE((item->>'qty')::integer, 0) <= 0
+           OR COALESCE((item->>'unit_price')::numeric, 0) <= 0
+           OR (item->>'unit_price')::numeric <> trunc((item->>'unit_price')::numeric, 2)) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP01', MESSAGE = 'Enter valid prices and one serial number for each item sold.';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM jsonb_array_elements(p_items) item
+        CROSS JOIN LATERAL jsonb_array_elements_text(item->'serials') requested(serial)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM purchaseunits u JOIN purchaseitems pi USING (purchase_item_id)
+            JOIN items i USING (item_id)
+            WHERE u.serial_number = requested.serial AND i.item_name = item->>'item_name'
+        )
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP01', MESSAGE = 'A serial number does not belong to its selected item.';
     END IF;
 
     invoice_id := create_sale_records(get_cash_party_id('sale'), p_invoice_date, p_items, p_created_by);
@@ -182,3 +219,169 @@ DROP TRIGGER IF EXISTS protect_walk_in_sold_units ON soldunits;
 CREATE TRIGGER protect_walk_in_sold_units
     BEFORE INSERT OR DELETE OR UPDATE OF sales_item_id, unit_id, sold_price ON soldunits
     FOR EACH ROW EXECUTE FUNCTION protect_walk_in_sale();
+
+CREATE OR REPLACE FUNCTION guard_walk_in_refund_invoice(p_sale_id bigint, p_expected_sale_id bigint)
+RETURNS void LANGUAGE plpgsql STABLE AS $$
+BEGIN
+    IF p_expected_sale_id IS NOT NULL AND p_sale_id <> p_expected_sale_id THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Return items from one bank-paid invoice at a time.';
+    END IF;
+    IF p_expected_sale_id IS NULL AND EXISTS (
+        SELECT 1 FROM walk_in_sale_settlements WHERE sales_invoice_id = p_sale_id
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Record the cash and bank refund amounts for this sale.';
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION walk_in_sale_payment_balances(p_sale_id bigint)
+RETURNS TABLE (method text, amount numeric, remaining numeric, bank_name text, bank_reference text)
+LANGUAGE sql STABLE AS $$
+    SELECT p.method, p.amount, p.amount - COALESCE((
+        SELECT SUM(r.amount)
+        FROM walk_in_sale_refunds r
+        WHERE r.sales_invoice_id = p.sales_invoice_id AND r.method = p.method
+    ), 0), b.party_name::text, p.bank_reference::text
+    FROM walk_in_sale_payments p
+    LEFT JOIN parties b ON b.party_id = p.bank_party_id
+    WHERE p.sales_invoice_id = p_sale_id
+    ORDER BY p.method DESC;
+$$;
+
+CREATE OR REPLACE FUNCTION walk_in_refund_preview(p_serials jsonb) RETURNS jsonb
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    bank_paid boolean;
+    invoice_id bigint;
+    sale_count integer;
+    matched_count integer;
+    refund_total numeric;
+BEGIN
+    SELECT bool_or(w.sales_invoice_id IS NOT NULL), min(sold.sales_invoice_id),
+           count(DISTINCT sold.sales_invoice_id), count(sold.sales_invoice_id),
+           sum(sold.sold_price)
+    INTO bank_paid, invoice_id, sale_count, matched_count, refund_total
+    FROM jsonb_array_elements_text(p_serials) AS requested(serial)
+    LEFT JOIN LATERAL (
+        SELECT si.sales_invoice_id, su.sold_price
+        FROM purchaseunits pu JOIN soldunits su ON su.unit_id = pu.unit_id
+        JOIN salesitems si ON si.sales_item_id = su.sales_item_id
+        WHERE pu.serial_number = requested.serial AND su.status = 'Sold'
+        ORDER BY su.sold_unit_id DESC LIMIT 1
+    ) sold ON true
+    LEFT JOIN walk_in_sale_settlements w ON w.sales_invoice_id = sold.sales_invoice_id;
+    IF NOT COALESCE(bank_paid, false) THEN
+        RETURN NULL;
+    END IF;
+    IF sale_count <> 1 OR matched_count <> jsonb_array_length(p_serials) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Return items from one bank-paid invoice at a time.';
+    END IF;
+    RETURN jsonb_build_object(
+        'sale_id', invoice_id,
+        'total', refund_total::text,
+        'payments', (SELECT jsonb_agg(jsonb_build_object(
+                'method', p.method, 'remaining', p.remaining::text, 'bank_name', p.bank_name
+            ) ORDER BY p.method DESC) FROM walk_in_sale_payment_balances(invoice_id) p)
+    );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION post_walk_in_return_credits(p_return_id bigint, p_journal_id bigint, p_total numeric)
+RETURNS boolean LANGUAGE plpgsql AS $$
+DECLARE
+    refund_total numeric;
+BEGIN
+    SELECT SUM(amount) INTO refund_total FROM walk_in_sale_refunds WHERE sales_return_id = p_return_id;
+    IF refund_total IS NULL THEN
+        RETURN false;
+    END IF;
+    IF refund_total IS DISTINCT FROM p_total THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Refund allocations must equal the return total.';
+    END IF;
+    INSERT INTO journallines (journal_id, account_id, party_id, credit)
+    SELECT p_journal_id, p.account_id, p.bank_party_id, r.amount
+    FROM walk_in_sale_refunds r
+    JOIN walk_in_sale_payments p USING (sales_invoice_id, method)
+    WHERE r.sales_return_id = p_return_id;
+    RETURN true;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION create_walk_in_sale_return(
+    p_sale_id bigint, p_party_name text, p_serials jsonb, p_user_id integer,
+    p_date date, p_description text, p_cash numeric, p_bank numeric,
+    p_reference text, p_bank_sent boolean
+) RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE
+    return_id bigint;
+    refund_total numeric;
+    cash_available numeric;
+    bank_available numeric;
+BEGIN
+    PERFORM guard_walk_in_posting_date(p_date);
+    IF p_cash IS NULL OR p_bank IS NULL OR NOT (p_cash >= 0 AND p_bank >= 0
+        AND p_cash + p_bank > 0 AND p_cash + p_bank < 1000000000000
+        AND p_cash = trunc(p_cash, 2) AND p_bank = trunc(p_bank, 2)) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Enter valid refund amounts using up to two decimal places.';
+    END IF;
+    IF p_bank > 0 AND p_bank_sent IS DISTINCT FROM true THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Confirm the bank refund has been sent before saving.';
+    END IF;
+    IF length(p_reference) > 120 THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'The bank reference must be 120 characters or fewer.';
+    END IF;
+
+    -- Serialize refunds against the same original sale before checking the caps.
+    PERFORM 1 FROM walk_in_sale_settlements WHERE sales_invoice_id = p_sale_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Select the original bank-paid invoice.';
+    END IF;
+    SELECT MAX(remaining) FILTER (WHERE method = 'cash'), MAX(remaining) FILTER (WHERE method = 'bank')
+    INTO cash_available, bank_available FROM walk_in_sale_payment_balances(p_sale_id);
+    IF p_cash > COALESCE(cash_available, 0) OR p_bank > COALESCE(bank_available, 0) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'A refund exceeds the remaining amount for its payment method.';
+    END IF;
+
+    return_id := sale_return_records(p_party_name, p_serials, p_user_id, p_date, false, p_sale_id);
+    UPDATE salesreturns SET description = p_description WHERE sales_return_id = return_id
+    RETURNING total_amount INTO refund_total;
+    IF p_cash + p_bank <> refund_total THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Refund allocations must equal the return total.';
+    END IF;
+    IF p_cash > 0 THEN
+        INSERT INTO walk_in_sale_refunds (sales_return_id, sales_invoice_id, method, amount)
+        VALUES (return_id, p_sale_id, 'cash', p_cash);
+    END IF;
+    IF p_bank > 0 THEN
+        INSERT INTO walk_in_sale_refunds (sales_return_id, sales_invoice_id, method, amount, bank_reference)
+        VALUES (return_id, p_sale_id, 'bank', p_bank, p_reference);
+    END IF;
+    PERFORM rebuild_sales_return_journal(return_id);
+    RETURN return_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION protect_walk_in_return() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    return_id bigint := CASE WHEN TG_OP = 'INSERT' THEN NEW.sales_return_id ELSE OLD.sales_return_id END;
+BEGIN
+    IF EXISTS (SELECT 1 FROM walk_in_sale_refunds WHERE sales_return_id = return_id) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP08', MESSAGE = 'A posted bank refund cannot be edited or deleted.';
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_walk_in_sales_return ON salesreturns;
+CREATE TRIGGER protect_walk_in_sales_return
+    BEFORE DELETE OR UPDATE OF customer_id, return_date, total_amount ON salesreturns
+    FOR EACH ROW EXECUTE FUNCTION protect_walk_in_return();
+
+DROP TRIGGER IF EXISTS protect_walk_in_sales_return_items ON salesreturnitems;
+CREATE TRIGGER protect_walk_in_sales_return_items
+    BEFORE INSERT OR UPDATE OR DELETE ON salesreturnitems
+    FOR EACH ROW EXECUTE FUNCTION protect_walk_in_return();

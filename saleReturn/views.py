@@ -689,7 +689,7 @@ logger = logging.getLogger(__name__)
 #         return JsonResponse({"success": False, "message": "Invalid sale-return data format."})
 
 from django.shortcuts import render,redirect
-from django.db import connection
+from django.db import connection, transaction
 from django.http import JsonResponse
 import json
 from datetime import datetime, date
@@ -703,7 +703,7 @@ from attachments.utils import (
     validate_request_attachments,
 )
 
-# Create your views here.
+from sale import walk_in
 
 
 def _return_serials(serials):
@@ -750,6 +750,45 @@ def _serial_create_sale_return(request):
         except json.JSONDecodeError:
             return JsonResponse({"success": False, "message": gettext("Invalid JSON")})
         
+        if action == "refund_preview":
+            if (not request.user.has_perm("auth.create_sale_return")
+                    or request.user.groups.filter(name="view_only_users").exists()):
+                return JsonResponse({"success": False, "message": gettext("You do not have permission to Create Sale Return")}, status=403)
+            serials = data.get("serials")
+            if not isinstance(serials, list) or not all(isinstance(serial, str) for serial in serials):
+                return JsonResponse({"success": False, "message": gettext("Invalid Serial Data!")}, status=400)
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT walk_in_refund_preview(%s::jsonb)", [json.dumps(serials)])
+                    preview = cursor.fetchone()[0]
+                if isinstance(preview, str):
+                    preview = json.loads(preview)
+                return JsonResponse({"success": True, "refund": preview})
+            except Exception as exc:
+                message = walk_in.database_message(exc)
+                if not message:
+                    logger.exception("Could not preview walk-in refund")
+                return JsonResponse({"success": False, "message": message or gettext("Unable to preview the refund.")}, status=400)
+
+        if action == "save_payment_note":
+            if (not request.user.has_perm("auth.update_sale_return")
+                    or request.user.groups.filter(name="view_only_users").exists()):
+                return JsonResponse({"success": False, "message": gettext("You do not have permission to Update Sale Return")}, status=403)
+            try:
+                with transaction.atomic(), connection.cursor() as cursor:
+                    validate_request_attachments(request)
+                    cursor.execute(
+                        "UPDATE salesreturns SET description=%s WHERE sales_return_id=%s "
+                        "AND EXISTS (SELECT 1 FROM walk_in_sale_refunds WHERE sales_return_id=%s)",
+                        [walk_in.optional_text(data.get("description")), sale_return_ID, sale_return_ID],
+                    )
+                    if not cursor.rowcount:
+                        return JsonResponse({"success": False, "message": gettext("No Sale-Return Found")}, status=404)
+                    save_document_attachments(request, "sale_return", sale_return_ID)
+                return JsonResponse({"success": True, "message": gettext("Return note saved.")})
+            except ValidationError as exc:
+                return JsonResponse({"success": False, "message": exc.messages[0]}, status=400)
+
         # New or Update Sale Return
         if action == "submit":
             try:
@@ -837,6 +876,21 @@ def _serial_create_sale_return(request):
                             })
 
                         json_data = json.dumps(data.get("serials"))
+                        refund = data.get("walk_in_refund")
+                        if refund is not None:
+                            cash, bank = walk_in.amounts(refund)
+                            with transaction.atomic(), connection.cursor() as cursor:
+                                cursor.execute(
+                                    "SELECT create_walk_in_sale_return(%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s)",
+                                    [refund.get("sale_id"), data.get("party_name"), json_data,
+                                     request.user.id, sale_return_date, walk_in.optional_text(data.get("description")),
+                                     cash, bank, walk_in.optional_text(refund.get("reference")),
+                                     refund.get("bank_sent") is True],
+                                )
+                                new_return_id = cursor.fetchone()[0]
+                                save_document_attachments(request, "sale_return", new_return_id)
+                            return JsonResponse({"success": True, "message": gettext("Sale Return Sucessfull"), "return_id": new_return_id})
+
                         with connection.cursor() as cursor:
                             cursor.execute("SELECT create_sale_return(%s,%s,%s)",[data.get('party_name'),json_data,request.user.id])
                             new_return_id = cursor.fetchone()[0]
@@ -848,8 +902,11 @@ def _serial_create_sale_return(request):
                         return JsonResponse({"success": True, "message": gettext("Sale Return Sucessfull")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
-                    except Exception as e:
-                        return JsonResponse({"success": False, "message": f"Unable to Sale Return, Try Again!"}) 
+                    except Exception as exc:
+                        message = walk_in.database_message(exc)
+                        if not message:
+                            logger.exception("Could not post sale return")
+                        return JsonResponse({"success": False, "message": message or gettext("Unable to Sale Return, Try Again!")})
                 else:
                     # Executing update_sale_ return function
                     try:
@@ -1068,7 +1125,11 @@ def _serial_get_sale_return(request):
     # Sending to frontend
     try:
         
-        return JsonResponse(result_data[0],safe=False)
+        result = result_data[0]
+        return_id = result.get("sales_return_id")
+        if return_id:
+            result["walk_in_refunds"] = walk_in.refund_payments(return_id)
+        return JsonResponse(result)
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid sale-return data format.")})
     

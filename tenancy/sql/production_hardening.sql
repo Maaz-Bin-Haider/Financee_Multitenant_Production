@@ -1269,6 +1269,7 @@ DECLARE
     party_acc BIGINT;
     cash_acc BIGINT;
     v_is_cash BOOLEAN := false;
+    v_posted_settlement boolean := false;
     v_total NUMERIC(14,2);
     v_cost NUMERIC(14,2);
     v_customer_id BIGINT;
@@ -1305,8 +1306,12 @@ BEGIN
         VALUES (j_id, rev_acc, v_total);
     END IF;
 
+    IF to_regprocedure('post_walk_in_return_credits(bigint,bigint,numeric)') IS NOT NULL THEN
+        v_posted_settlement := post_walk_in_return_credits(p_return_id, j_id, v_total);
+    END IF;
+
     -- (2) Credit Customer AR  OR  Cash (cash sale return -> refund cash, no party)
-    IF v_total > 0 THEN
+    IF v_total > 0 AND NOT v_posted_settlement THEN
         IF v_is_cash THEN
             INSERT INTO JournalLines(journal_id, account_id, credit)
             VALUES (j_id, cash_acc, v_total);
@@ -3342,12 +3347,11 @@ $$;
 -- CURRENT_DATE) and a flag saying whether draft-sold serials are the ones
 -- allowed. Extracted rather than duplicated: there must remain exactly one
 -- implementation of what a sale return does to stock and the journal.
-CREATE OR REPLACE FUNCTION sale_return_core(
+CREATE OR REPLACE FUNCTION sale_return_records(
     p_party_name  text,
     p_serials     jsonb,
-    p_created_by  integer DEFAULT NULL::integer,
-    p_return_date date    DEFAULT NULL::date,
-    p_allow_draft boolean DEFAULT FALSE
+    p_created_by integer, p_return_date date,
+    p_allow_draft boolean, p_walk_in_invoice_id bigint
 ) RETURNS bigint
     LANGUAGE plpgsql AS $$
 DECLARE
@@ -3386,6 +3390,9 @@ BEGIN
         IF NOT FOUND THEN
             PERFORM raise_serial_not_returnable(v_serial);
         END IF;
+        IF to_regprocedure('guard_walk_in_refund_invoice(bigint,bigint)') IS NOT NULL THEN
+            PERFORM guard_walk_in_refund_invoice(v_unit.sales_invoice_id, p_walk_in_invoice_id);
+        END IF;
         IF v_unit.customer_id <> v_customer_id THEN
             RAISE EXCEPTION 'Serial % was not sold to this customer', v_serial;
         END IF;
@@ -3412,8 +3419,20 @@ BEGIN
     END LOOP;
 
     UPDATE SalesReturns SET total_amount = v_total WHERE sales_return_id = v_return_id;
-    PERFORM rebuild_sales_return_journal(v_return_id);
     RETURN v_return_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION sale_return_core(
+    p_party_name text, p_serials jsonb, p_created_by integer DEFAULT NULL::integer,
+    p_return_date date DEFAULT NULL::date, p_allow_draft boolean DEFAULT false
+) RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE
+    return_id bigint;
+BEGIN
+    return_id := sale_return_records(p_party_name, p_serials, p_created_by, p_return_date, p_allow_draft, NULL);
+    PERFORM rebuild_sales_return_journal(return_id);
+    RETURN return_id;
 END;
 $$;
 
@@ -3501,6 +3520,9 @@ BEGIN
 
         IF NOT FOUND THEN
             PERFORM raise_serial_not_returnable(v_serial);
+        END IF;
+        IF to_regprocedure('guard_walk_in_refund_invoice(bigint,bigint)') IS NOT NULL THEN
+            PERFORM guard_walk_in_refund_invoice(v_unit.sales_invoice_id, NULL);
         END IF;
         IF v_unit.customer_id <> v_customer_id THEN
             RAISE EXCEPTION 'Serial % was not sold to this customer', v_serial;
