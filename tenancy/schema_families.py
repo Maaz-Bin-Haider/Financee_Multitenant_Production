@@ -60,8 +60,12 @@ def serial_schema_family() -> SchemaFamily:
             "add_team_activity.sql",
             "add_party_secondary_account_types.sql",
             "fix_party_account_links.sql",
+            "add_walk_in_sale_payments.sql",
         ),
-        bootstrap_paths=(SQL_DIR / "fix_party_account_links.sql",),
+        bootstrap_paths=(
+            SQL_DIR / "fix_party_account_links.sql",
+            SQL_DIR / "add_walk_in_sale_payments.sql",
+        ),
     )
 
 

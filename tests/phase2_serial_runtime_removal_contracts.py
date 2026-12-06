@@ -193,14 +193,18 @@ checks = {
     # production_hardening.sql brings the bootstrap tenant up at first start.
     # Re-pinned 2026-12-05 for the party account patch and credit purchase
     # journal guard. Startup and provisioning share the party account patch.
-    "22 tenant SQL files match the reviewed payable safeguards baseline":
-        len(serial_sql_paths) == 22
-        and files_hash(serial_sql_paths) == "9207461e18155720d7d1d08800bb315ab90073740765493e8fb05659a85d93dd",
+    "23 tenant SQL files match the reviewed walk-in payment baseline":
+        len(serial_sql_paths) == 23
+        and files_hash(serial_sql_paths) == "cb38001e901260fbc95ee86e2b56f9930ba5bf2b8cc68a9aa553e9b54ae41de5",
     "party account safeguards are installed on startup and provisioning":
-        "bootstrap_paths=(SQL_DIR / \"fix_party_account_links.sql\",)" in families
+        'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
         and entrypoint.index("tenancy/sql/production_hardening.sql")
         < entrypoint.index("tenancy/sql/fix_party_account_links.sql"),
+    "walk-in payment SQL follows hardening for existing and fresh schemas":
+        'SQL_DIR / "add_walk_in_sale_payments.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and entrypoint.index("tenancy/sql/production_hardening.sql")
+        < entrypoint.index("tenancy/sql/add_walk_in_sale_payments.sql"),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.
