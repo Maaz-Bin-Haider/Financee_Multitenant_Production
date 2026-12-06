@@ -44,6 +44,7 @@ jobs:
       - run: node tests/test_dark_mode.js
       - run: node tests/test_user_settings.js
       - run: node tests/test_locale_pdf.js
+      - run: node tests/test_split_payment_pdf.js
       - run: python tests/test_user_settings.py
       - run: python tests/test_translation_catalogues.py
       - run: node tests/test_spotlight.js

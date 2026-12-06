@@ -385,3 +385,77 @@ DROP TRIGGER IF EXISTS protect_walk_in_sales_return_items ON salesreturnitems;
 CREATE TRIGGER protect_walk_in_sales_return_items
     BEFORE INSERT OR UPDATE OR DELETE ON salesreturnitems
     FOR EACH ROW EXECUTE FUNCTION protect_walk_in_return();
+
+-- These deferred checks survive a rollback image replacing the journal builders.
+-- A legacy builder or refund path must fail before it can commit a cash-only posting.
+CREATE OR REPLACE FUNCTION verify_walk_in_journal() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    allocation record;
+    posted_amount numeric;
+BEGIN
+    IF TG_TABLE_NAME = 'salesinvoices' THEN
+        FOR allocation IN
+            SELECT p.account_id, p.bank_party_id, p.amount
+            FROM walk_in_sale_payments p WHERE p.sales_invoice_id = NEW.sales_invoice_id
+        LOOP
+            SELECT SUM(debit - credit) INTO posted_amount FROM journallines
+            WHERE journal_id = NEW.journal_id AND account_id = allocation.account_id
+              AND party_id IS NOT DISTINCT FROM allocation.bank_party_id;
+            IF posted_amount IS DISTINCT FROM allocation.amount THEN
+                RAISE EXCEPTION USING ERRCODE = 'WIP10', MESSAGE = 'The sales journal does not match the recorded payment.';
+            END IF;
+        END LOOP;
+    ELSE
+        FOR allocation IN
+            SELECT p.account_id, p.bank_party_id, r.amount
+            FROM walk_in_sale_refunds r JOIN walk_in_sale_payments p USING (sales_invoice_id, method)
+            WHERE r.sales_return_id = NEW.sales_return_id
+        LOOP
+            SELECT SUM(credit - debit) INTO posted_amount FROM journallines
+            WHERE journal_id = NEW.journal_id AND account_id = allocation.account_id
+              AND party_id IS NOT DISTINCT FROM allocation.bank_party_id;
+            IF posted_amount IS DISTINCT FROM allocation.amount THEN
+                RAISE EXCEPTION USING ERRCODE = 'WIP10', MESSAGE = 'The return journal does not match the recorded refund.';
+            END IF;
+        END LOOP;
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS verify_walk_in_sale_journal ON salesinvoices;
+CREATE CONSTRAINT TRIGGER verify_walk_in_sale_journal
+    AFTER UPDATE OF journal_id ON salesinvoices DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW WHEN (NEW.journal_id IS NOT NULL) EXECUTE FUNCTION verify_walk_in_journal();
+
+DROP TRIGGER IF EXISTS verify_walk_in_return_journal ON salesreturns;
+CREATE CONSTRAINT TRIGGER verify_walk_in_return_journal
+    AFTER UPDATE OF journal_id ON salesreturns DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW WHEN (NEW.journal_id IS NOT NULL) EXECUTE FUNCTION verify_walk_in_journal();
+
+CREATE OR REPLACE FUNCTION verify_walk_in_serial_refund() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    split_sale bigint;
+BEGIN
+    SELECT s.sales_invoice_id INTO split_sale
+    FROM salesitems si JOIN walk_in_sale_settlements s USING (sales_invoice_id)
+    WHERE si.sales_item_id = NEW.sales_item_id;
+    IF FOUND AND NOT EXISTS (
+        SELECT 1 FROM walk_in_sale_refunds r
+        JOIN salesreturnitems ri USING (sales_return_id)
+        JOIN purchaseunits u ON u.serial_number = ri.serial_number
+        WHERE r.sales_invoice_id = split_sale AND u.unit_id = NEW.unit_id
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Record the cash and bank refund amounts for this sale.';
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS verify_walk_in_serial_return ON soldunits;
+CREATE CONSTRAINT TRIGGER verify_walk_in_serial_return
+    AFTER UPDATE OF status ON soldunits DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW WHEN (OLD.status = 'Sold' AND NEW.status = 'Returned')
+    EXECUTE FUNCTION verify_walk_in_serial_refund();

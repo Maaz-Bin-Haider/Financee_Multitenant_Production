@@ -19,7 +19,7 @@ cleanup() {
   "${compose[@]}" logs --no-color >"$artifact_dir/stack.log" 2>&1 || true
   "${compose[@]}" ps --format json >"$artifact_dir/containers.json" 2>&1 || true
   "${compose[@]}" down -v >/dev/null 2>&1 || true
-  rm -f "$WEB_ENV_FILE"
+  rm -f "$WEB_ENV_FILE" "$work_dir/arm64-health.yml"
   rmdir "$work_dir"
 }
 trap cleanup EXIT
@@ -37,7 +37,16 @@ DB_PORT=5432
 REPORT_EMAIL_ENABLED=False
 EOF
 
-if [[ "$gate" != "arm64" ]]; then
+if [[ "$gate" == "arm64" ]]; then
+  # QEMU can spend the normal retry window applying migrations and loading Django.
+  cat > "$work_dir/arm64-health.yml" <<'EOF'
+services:
+  web:
+    healthcheck:
+      start_period: 120s
+EOF
+  compose+=(-f "$work_dir/arm64-health.yml")
+else
   "${compose[@]}" build web
 fi
 "${compose[@]}" up -d

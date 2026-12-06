@@ -349,9 +349,11 @@ def _serial_sales(request):
                             return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
-                    except Exception as e:
-                        logger.exception('swallowed exception in %s', __name__)
-                        return JsonResponse({"success": False, "message": walk_in.database_message(e) or gettext("Failed to make Sale, try again!")})
+                    except Exception as exc:
+                        message = walk_in.database_message(exc)
+                        if not message:
+                            logger.exception("Could not post sale")
+                        return JsonResponse({"success": False, "message": message or gettext("Failed to make Sale, try again!")})
                 else: # if sale ID Exists Means we have to update
                     try:
                         # Prepare your sale items data

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Posting and reconciliation for walk-in bank and split sales."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 from decimal import Decimal
 from pathlib import Path
 import sys
+from threading import Barrier
 from uuid import uuid4
 
-from _harness import standalone
+from _harness import DSN, psycopg2, standalone
+from psycopg2 import sql
 
 GROUP = "split payments"
 REFUND = "SELECT create_walk_in_sale_return(%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s)"
@@ -47,12 +50,13 @@ def run(t):
     vendor = t.add_party("Vendor")
     t.exec("INSERT INTO party_reporting_classifications VALUES (%s, 'bank')", [t.party_id(bank)])
     item = t.add_item(sale_price=150)
-    serials = t.serials("SPL", 5)
+    serials = t.serials("SPL", 9)
     t.purchase(vendor, serials, unit_price=120, item_name=item)
     destination = bank_key(t, bank)
     t.check(g, "bank picker returns a tenant-scoped destination", destination == f"{t.schema}:{t.party_id(bank)}")
     params = posting(t, item, serials[0], destination)
 
+    was_enabled = t.one("SELECT walk_in_payments_enabled()")
     t.exec("INSERT INTO walk_in_payment_settings (enabled) VALUES (false) "
            "ON CONFLICT (singleton) DO UPDATE SET enabled=false")
     t.err(g, "disabled company rejects posting", POST, params, contains="disabled")
@@ -92,6 +96,13 @@ def run(t):
         t.check(g, "bank party balance increased by the transfer amount", t.party_balance(bank) == 100)
         t.check(g, "walk-in customer does not accrue a balance", (t.party_balance("Cash Sale") or 0) == 0)
         t.assert_stock(g, serials[0], False)
+        t.check(g, "Cash Ledger shows only the cash portion for this journal",
+                t.q("SELECT cl.debit, cl.credit FROM get_cash_ledger_with_party(%s,%s) cl "
+                    "JOIN salesinvoices s USING (journal_id) WHERE sales_invoice_id=%s",
+                    ["2025-07-03", "2025-07-03", sale_id]) == [(50, 0)])
+        t.check(g, "only one sale is attributed to the serial in the serial ledger",
+                t.one("SELECT count(*) FROM get_serial_ledger_sales(%s) WHERE reference=%s AND qty_out=1",
+                      [serials[0], str(sale_id)]) == 1)
         t.check(g, "checkout writes one stock movement", t.one(
             "SELECT count(*) FROM stockmovements WHERE reference_type='SalesInvoice' AND reference_id=%s",
             [sale_id]) == 1)
@@ -111,10 +122,15 @@ def run(t):
         t.check(g, "bank-only invoice has no cash leg",
                 all(line[0] != "Cash" for line in journal(t, bank_sale_id)))
         check_returns(t, bank, sale_id, item, serials, destination)
+        t.exec("UPDATE walk_in_payment_settings SET enabled=true")
+        check_concurrency(t, item, serials[4:8], destination)
+        t.err(g, "closed accounting month blocks a new split sale",
+              "INSERT INTO period_closes (period_year, period_month) VALUES (2025,7); " + POST,
+              posting(t, item, serials[8], destination), contains="period is closed")
         t.assert_tb(g, "end of walk-in sale tests")
         t.no_empty_journals(g, "end of walk-in sale tests")
     finally:
-        t.exec("UPDATE walk_in_payment_settings SET enabled=false")
+        t.exec("UPDATE walk_in_payment_settings SET enabled=%s", [was_enabled])
 
 
 def return_input(t, sale_id, serials, cash, bank):
@@ -174,6 +190,55 @@ def check_returns(t, bank, sale_id, item, serials, destination):
     t.assert_stock(g, serials[3], True)
     t.check(g, "refunded sale has zero left for each payment method",
             t.q("SELECT remaining FROM walk_in_sale_payment_balances(%s)", [partial_sale]) == [(0,), (0,)])
+
+
+def post_together(t, statement, payloads):
+    ready = Barrier(len(payloads))
+
+    def post(params):
+        conn = psycopg2.connect(**DSN)
+        conn.autocommit = True
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(sql.SQL("SET search_path TO {}, public").format(sql.Identifier(t.schema)))
+                cursor.execute("SET statement_timeout TO '15s'")
+                ready.wait(timeout=15)
+                cursor.execute(statement, params)
+                return cursor.fetchone()[0]
+        except psycopg2.Error as exc:
+            return exc.diag.message_primary
+        finally:
+            conn.close()
+
+    with ThreadPoolExecutor(max_workers=len(payloads)) as executor:
+        return list(executor.map(post, payloads))
+
+
+def check_concurrency(t, item, serials, destination):
+    g = GROUP
+    duplicate = posting(t, item, serials[0], destination)
+    results = post_together(t, POST, [duplicate, duplicate])
+    t.check(g, "two simultaneous retries return one invoice",
+            isinstance(results[0], int) and results[0] == results[1], results)
+
+    first = posting(t, item, serials[1], destination)
+    second = [str(uuid4()), *first[1:]]
+    results = post_together(t, POST, [first, second])
+    successful = [result for result in results if isinstance(result, int)]
+    t.check(g, "two simultaneous checkouts cannot sell the same serial twice",
+            len(successful) == 1 and any("already sold" in str(result) for result in results), results)
+
+    multi = posting(t, item, serials[2], destination, cash=80, transfer=220)
+    multi[2] = json.dumps([{"item_name": item, "qty": 2, "unit_price": 150, "serials": serials[2:]}])
+    sale_id = t.one(POST, multi)
+    refunds = [return_input(t, sale_id, [serial], 60, 90) for serial in serials[2:]]
+    results = post_together(t, REFUND, refunds)
+    successful = [result for result in results if isinstance(result, int)]
+    t.check(g, "two simultaneous refunds cannot overdraw the original cash payment",
+            len(successful) == 1 and any("remaining amount" in str(result) for result in results), results)
+    t.check(g, "just one serial from the concurrent refunds was restored to stock",
+            t.one("SELECT count(*) FROM purchaseunits WHERE serial_number=ANY(%s) AND in_stock",
+                  [serials[2:]]) == 1)
 
 
 def main():

@@ -37,6 +37,8 @@ PASS/FAIL summary. Exit code is non-zero if any real check fails.
 | `test_purchases.py` | Purchase create, Inventory/AP accounting, stock, fetch/navigation/summary, validated updates, delete guard. |
 | `test_sales.py` | Credit + cash sales, AR/Revenue/COGS, updates, qty/serial guard, post-return mutation guards. |
 | `test_returns.py` | Sale + purchase returns: create/update/delete, accounting reversal, stock restoration, every lifecycle guard. |
+| `test_split_payments.py` | Walk-in cash and bank allocations, exact journals and cash ledger, request retries, concurrent IMEI checkout and refunds, closed months, and immutable posted settlement destinations. |
+| `test_split_payments_http.py` | Checkout permission and tenant isolation, invoice and refund payment detail, feature disable behavior, and reconciliation of Bank Accounts and trade balances. |
 | `test_cash_movement.py` | Payments, receipts, contra: accounting, balances, navigation, history, guards. |
 | `test_opening.py` | Opening cash (singleton), opening stock loads, Opening-Balance→Capital reclassification. |
 | `test_owner_equity.py` | Capital injections/withdrawals, Cash/Capital effect, listing, deletion, guards. |
