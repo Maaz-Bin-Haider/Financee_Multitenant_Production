@@ -40,3 +40,145 @@ CREATE OR REPLACE FUNCTION walk_in_payments_enabled() RETURNS boolean
 LANGUAGE sql STABLE AS $$
     SELECT COALESCE((SELECT enabled FROM walk_in_payment_settings WHERE singleton), false);
 $$;
+
+CREATE OR REPLACE FUNCTION walk_in_payment_banks()
+RETURNS TABLE (bank_key text, party_id bigint, bank_name text, posting_account_id bigint)
+LANGUAGE sql STABLE AS $$
+    SELECT current_schema() || ':' || p.party_id, p.party_id, p.party_name::text, p.ap_account_id
+    FROM parties p
+    JOIN party_reporting_classifications c ON c.party_id = p.party_id
+    WHERE c.secondary_account_type = 'bank' AND p.party_type IN ('Both', 'Vendor')
+      AND NOT COALESCE(p.is_cash, false)
+      AND p.ap_account_id = party_control_account('2000')
+    ORDER BY p.party_name;
+$$;
+
+CREATE OR REPLACE FUNCTION post_walk_in_sale_debits(p_invoice_id bigint, p_journal_id bigint, p_total numeric)
+RETURNS boolean LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM walk_in_sale_settlements WHERE sales_invoice_id = p_invoice_id) THEN
+        RETURN false;
+    END IF;
+    IF (SELECT SUM(amount) FROM walk_in_sale_payments WHERE sales_invoice_id = p_invoice_id)
+        IS DISTINCT FROM p_total THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP01', MESSAGE = 'Payments must equal the sale total.';
+    END IF;
+    INSERT INTO journallines (journal_id, account_id, party_id, debit)
+    SELECT p_journal_id, account_id, bank_party_id, amount
+    FROM walk_in_sale_payments
+    WHERE sales_invoice_id = p_invoice_id;
+    RETURN true;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION create_walk_in_bank_sale(
+    p_request_key uuid, p_invoice_date date, p_items jsonb, p_created_by integer,
+    p_description text, p_cash numeric, p_bank numeric, p_bank_key text,
+    p_reference text, p_transfer_confirmed boolean
+) RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE
+    invoice_id bigint;
+    digest bytea;
+    saved_digest bytea;
+    bank record;
+    cash_account bigint;
+    sale_total numeric;
+BEGIN
+    IF p_request_key IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP02', MESSAGE = 'A checkout request ID is required.';
+    END IF;
+    digest := sha256(convert_to(jsonb_build_array(p_invoice_date, p_items, p_created_by,
+        p_description, p_cash, p_bank, p_bank_key, p_reference, p_transfer_confirmed)::text, 'UTF8'));
+    PERFORM pg_advisory_xact_lock(hashtextextended(current_schema() || ':walk-in:' || p_request_key, 0));
+    SELECT sales_invoice_id, request_digest INTO invoice_id, saved_digest
+    FROM walk_in_sale_settlements WHERE request_key = p_request_key;
+    IF FOUND THEN
+        IF saved_digest <> digest THEN
+            RAISE EXCEPTION USING ERRCODE = 'WIP02', MESSAGE = 'The checkout request was already used for a different sale.';
+        END IF;
+        RETURN invoice_id;
+    END IF;
+
+    PERFORM 1 FROM walk_in_payment_settings WHERE singleton AND enabled FOR SHARE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP03', MESSAGE = 'Bank payments are disabled for this company.';
+    END IF;
+    IF p_transfer_confirmed IS DISTINCT FROM true THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP04', MESSAGE = 'Confirm receipt of the bank transfer before saving.';
+    END IF;
+    IF p_cash IS NULL OR p_bank IS NULL OR NOT (p_cash >= 0 AND p_bank > 0
+        AND p_cash + p_bank < 1000000000000
+        AND p_cash = trunc(p_cash, 2) AND p_bank = trunc(p_bank, 2)) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP01', MESSAGE = 'Enter valid payment amounts using up to two decimal places.';
+    END IF;
+    IF length(p_reference) > 120 THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP04', MESSAGE = 'The bank reference must be 120 characters or fewer.';
+    END IF;
+    SELECT b.* INTO bank
+    FROM walk_in_payment_banks() b
+    JOIN parties p USING (party_id)
+    JOIN party_reporting_classifications c USING (party_id)
+    WHERE b.bank_key = p_bank_key
+    FOR SHARE OF p, c;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP04', MESSAGE = 'Select a valid bank account for this company.';
+    END IF;
+
+    invoice_id := create_sale_records(get_cash_party_id('sale'), p_invoice_date, p_items, p_created_by);
+    UPDATE salesinvoices SET description = p_description WHERE sales_invoice_id = invoice_id
+    RETURNING total_amount INTO sale_total;
+    IF p_cash + p_bank <> sale_total THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP01', MESSAGE = 'Payments must equal the sale total.';
+    END IF;
+    INSERT INTO walk_in_sale_settlements VALUES (invoice_id, p_request_key, digest);
+    IF p_cash > 0 THEN
+        SELECT account_id INTO STRICT cash_account FROM chartofaccounts
+        WHERE account_name = 'Cash' AND account_type = 'Asset';
+        INSERT INTO walk_in_sale_payments (sales_invoice_id, method, amount, account_id)
+        VALUES (invoice_id, 'cash', p_cash, cash_account);
+    END IF;
+    INSERT INTO walk_in_sale_payments
+        (sales_invoice_id, method, amount, account_id, bank_party_id, bank_reference)
+    VALUES (invoice_id, 'bank', p_bank, bank.posting_account_id, bank.party_id, p_reference);
+    PERFORM rebuild_sales_journal(invoice_id);
+    RETURN invoice_id;
+END;
+$$;
+
+-- Existing sale update/delete paths rewrite item rows or the invoice itself.
+-- Payment-aware returns still need to change the sold unit's status.
+CREATE OR REPLACE FUNCTION protect_walk_in_sale() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    invoice_id bigint;
+BEGIN
+    IF TG_TABLE_NAME = 'soldunits' THEN
+        SELECT sales_invoice_id INTO invoice_id FROM salesitems
+        WHERE sales_item_id = CASE WHEN TG_OP = 'INSERT' THEN NEW.sales_item_id ELSE OLD.sales_item_id END;
+    ELSE
+        invoice_id := CASE WHEN TG_OP = 'INSERT' THEN NEW.sales_invoice_id ELSE OLD.sales_invoice_id END;
+    END IF;
+    IF EXISTS (SELECT 1 FROM walk_in_sale_settlements WHERE sales_invoice_id = invoice_id) THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP05', MESSAGE = 'Use Sale Return to correct a sale with a recorded bank payment.';
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_walk_in_sale_invoice ON salesinvoices;
+CREATE TRIGGER protect_walk_in_sale_invoice
+    BEFORE DELETE OR UPDATE OF customer_id, invoice_date, total_amount, draft_invoice_id ON salesinvoices
+    FOR EACH ROW EXECUTE FUNCTION protect_walk_in_sale();
+
+DROP TRIGGER IF EXISTS protect_walk_in_sale_items ON salesitems;
+CREATE TRIGGER protect_walk_in_sale_items
+    BEFORE INSERT OR UPDATE OR DELETE ON salesitems
+    FOR EACH ROW EXECUTE FUNCTION protect_walk_in_sale();
+
+DROP TRIGGER IF EXISTS protect_walk_in_sold_units ON soldunits;
+CREATE TRIGGER protect_walk_in_sold_units
+    BEFORE INSERT OR DELETE OR UPDATE OF sales_item_id, unit_id, sold_price ON soldunits
+    FOR EACH ROW EXECUTE FUNCTION protect_walk_in_sale();

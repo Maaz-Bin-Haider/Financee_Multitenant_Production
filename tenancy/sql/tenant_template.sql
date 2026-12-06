@@ -10976,6 +10976,7 @@ DECLARE
     inv_acc BIGINT;
     cash_acc BIGINT;
     v_is_cash BOOLEAN := false;
+    v_posted_settlement boolean := false;
     total_cost NUMERIC(14,2);
     total_revenue NUMERIC(14,2);
     v_customer_id BIGINT;
@@ -11004,11 +11005,16 @@ BEGIN
 
     UPDATE SalesInvoices SET journal_id = j_id WHERE sales_invoice_id = p_invoice_id;
 
+    -- A fresh bootstrap can rebuild a historical invoice before the additive patch runs.
+    IF to_regprocedure('post_walk_in_sale_debits(bigint,bigint,numeric)') IS NOT NULL THEN
+        v_posted_settlement := post_walk_in_sale_debits(p_invoice_id, j_id, total_revenue);
+    END IF;
+
     -- (1) Debit Customer AR  OR  Cash (cash sale -> no party, cash increases now)
-    IF v_is_cash THEN
+    IF NOT v_posted_settlement AND v_is_cash THEN
         INSERT INTO JournalLines(journal_id, account_id, debit)
         VALUES (j_id, cash_acc, total_revenue);
-    ELSE
+    ELSIF NOT v_posted_settlement THEN
         INSERT INTO JournalLines(journal_id, account_id, party_id, debit)
         VALUES (j_id, party_acc, v_customer_id, total_revenue);
     END IF;
@@ -12607,7 +12613,7 @@ $$;
 -- Fix 2: reject qty that does not match the number of serials shipped.
 -- Enforced only when serials are supplied, so any non-serial line is untouched.
 -- --------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION create_sale(p_party_id bigint, p_invoice_date date, p_items jsonb, p_created_by integer DEFAULT NULL::integer) RETURNS bigint
+CREATE OR REPLACE FUNCTION create_sale_records(p_party_id bigint, p_invoice_date date, p_items jsonb, p_created_by integer) RETURNS bigint
     LANGUAGE plpgsql AS $$
 DECLARE
     v_invoice_id    BIGINT;
@@ -12663,8 +12669,18 @@ BEGIN
     END LOOP;
 
     UPDATE SalesInvoices SET total_amount = v_total WHERE sales_invoice_id = v_invoice_id;
-    PERFORM rebuild_sales_journal(v_invoice_id);
     RETURN v_invoice_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION create_sale(p_party_id bigint, p_invoice_date date, p_items jsonb, p_created_by integer DEFAULT NULL::integer) RETURNS bigint
+LANGUAGE plpgsql AS $$
+DECLARE
+    invoice_id bigint;
+BEGIN
+    invoice_id := create_sale_records(p_party_id, p_invoice_date, p_items, p_created_by);
+    PERFORM rebuild_sales_journal(invoice_id);
+    RETURN invoice_id;
 END;
 $$;
 
