@@ -527,11 +527,17 @@ function getCSRFToken() {
   return null;
 }
 
-// ── updateCount — FIX: count only .serial-input with non-empty values ──────
-function updateCount() {
-  const serials = Array.from(document.querySelectorAll("#serials .serial-input"))
+let walkInRefundPending = false;
+let postedWalkInRefunds = [];
+
+function returnSerials() {
+  return Array.from(document.querySelectorAll("#serials .serial-input"))
     .map(i => i.value.trim())
     .filter(v => v !== "");
+}
+
+function updateCount() {
+  const serials = returnSerials();
   document.getElementById("totalQty").textContent = serials.length;
   recalcAmount();
 }
@@ -662,8 +668,7 @@ function submitSaleReturn(event) {
   }
 
   const returnDate = document.getElementById("return_date").value || new Date().toISOString().slice(0, 10);
-  const serials    = Array.from(document.querySelectorAll("#serials .serial-input"))
-                       .map(i => i.value.trim()).filter(Boolean);
+  const serials    = returnSerials();
 
   if (serials.length === 0) {
     // Swal.fire({ icon: "warning", title: "No Serials", text: "Enter at least one serial number." });
@@ -699,9 +704,8 @@ function postSaleReturn(payload) {
   return fetch("/saleReturn/create-sale-return/", options)
   .then(r => r.json())
   .then(data => {
-    if (data.success)
-      // Swal.fire({ icon: "success", title: "✅ Success", text: data.message, timer: 1500, showConfirmButton: false })
-      Alerts.success(data.message)
+    if (data.success) {
+      return Alerts.success(data.message)
           .then(() => {
             if (data.return_id || payload.action === "save_payment_note") {
               if (data.return_id) document.getElementById("current_return_id").value = data.return_id;
@@ -709,9 +713,8 @@ function postSaleReturn(payload) {
             }
             window.location.reload();
           });
-    else
-      // Swal.fire({ icon: "error", title: "Error", text: data.message });
-      Alerts.error(data.message);
+    }
+    return Alerts.error(data.message);
   })
   // .catch(err => Swal.fire({ icon: "error", title: "Network Error", text: err.message }));
   .catch(err => Alerts.error(err.message, { title: financeeGettext("Network Error") }));
@@ -724,8 +727,6 @@ function renderSaleReturnData(data) {
   document.getElementById("current_return_id").value = data.sales_return_id || "";
   if (window.DocumentAttachments) DocumentAttachments.load(data.sales_return_id || "");
   postedWalkInRefunds = data.walk_in_refunds || [];
-  document.getElementById("walkInRefundFields").hidden = true;
-  walkInRefundDraft = null;
   renderWalkInRefundSummary();
   const _srDescEl = document.getElementById("sale_return_description");
   if (_srDescEl) _srDescEl.value = data.description || "";
@@ -1119,9 +1120,6 @@ if (window.DocumentAttachments) {
   DocumentAttachments.init("sale_return", () => document.getElementById("current_return_id")?.value || "");
 }
 
-let walkInRefundDraft = null;
-let postedWalkInRefunds = [];
-
 function renderWalkInRefundSummary() {
   const summary = document.getElementById("walkInRefundSummary");
   const rows = document.getElementById("walkInRefundLines");
@@ -1135,67 +1133,77 @@ function renderWalkInRefundSummary() {
   }));
 }
 
-async function prepareWalkInRefund(payload) {
-  const serialKey = JSON.stringify(payload.serials);
-  const panel = document.getElementById("walkInRefundFields");
-  try {
-    if (walkInRefundDraft?.serialKey === serialKey && !panel.hidden) {
-      const cash = document.getElementById("walkInRefundCash").value || "0";
-      const bank = document.getElementById("walkInRefundBank").value || "0";
-      const bankSent = document.getElementById("walkInRefundSent").checked;
-      const cents = value => Math.round(Number(value) * 100);
-      if (cents(cash) < 0 || cents(bank) < 0
-          || cents(cash) > cents(walkInRefundDraft.cash) || cents(bank) > cents(walkInRefundDraft.bank)
-          || cents(cash) + cents(bank) !== cents(walkInRefundDraft.total)) {
-        throw new Error(financeeGettext("Enter refund amounts that match the return total and the available cash and bank amounts."));
-      }
-      if (cents(bank) > 0 && !bankSent) {
-        throw new Error(financeeGettext("Confirm the bank refund has been sent before saving."));
-      }
-      payload.walk_in_refund = {
-        sale_id: walkInRefundDraft.sale_id, cash, bank, bank_sent: bankSent,
-        reference: document.getElementById("walkInRefundReference").value.trim(),
-      };
-      return postSaleReturn(payload);
-    }
+function confirmWalkInRefund(refund) {
+  const dialogTemplate = document.getElementById("walkInRefundDialogTemplate");
+  if (!dialogTemplate?.content?.firstElementChild) {
+    throw new Error(financeeGettext("Reload the Sale Return page to load the current refund form."));
+  }
+  const body = dialogTemplate.content.firstElementChild.cloneNode(true);
+  const bankSent = body.querySelector("#walkInRefundSent");
+  const reference = body.querySelector("#walkInRefundReference");
+  const bankName = refund.payments.find(payment => payment.method === "bank")?.bank_name;
+  const hasBankRefund = Number(refund.bank) > 0;
+  const invoiceSummary = financeeFormat("Invoice #%(invoice)s · Refund total %(total)s", {
+    invoice: refund.sale_id, total: Number(refund.total).toFixed(2),
+  });
+  body.querySelector("#walkInRefundDetails").textContent = hasBankRefund && bankName
+    ? invoiceSummary + " · " + bankName : invoiceSummary;
+  body.querySelector("#walkInRefundCash").value = Number(refund.cash).toFixed(2);
+  body.querySelector("#walkInRefundBank").value = Number(refund.bank).toFixed(2);
+  body.querySelector("#walkInRefundBankFields").hidden = !hasBankRefund;
 
-    panel.hidden = true;
+  return Alerts.dialog({
+    title: financeeGettext("Refund breakdown"),
+    html: body,
+    showCancelButton: true,
+    confirmButtonText: financeeGettext("Save Return"),
+    confirmButtonColor: Alerts.PALETTE.primary,
+    cancelButtonText: financeeGettext("Cancel"),
+    focusConfirm: !hasBankRefund,
+    didOpen: () => {
+      if (!hasBankRefund) return;
+      const confirmButton = Alerts.raw.getConfirmButton();
+      confirmButton.disabled = !bankSent.checked;
+      bankSent.addEventListener("change", () => { confirmButton.disabled = !bankSent.checked; });
+      bankSent.focus();
+    },
+    preConfirm: () => {
+      if (hasBankRefund && !bankSent.checked) {
+        Alerts.raw.showValidationMessage(financeeGettext("Confirm the bank refund has been sent before saving."));
+        return false;
+      }
+      return {
+        sale_id: refund.sale_id, cash: refund.cash, bank: refund.bank,
+        bank_sent: bankSent.checked, reference: reference.value.trim(),
+      };
+    },
+  });
+}
+
+async function prepareWalkInRefund(payload) {
+  if (walkInRefundPending) return;
+  walkInRefundPending = true;
+  const serialKey = JSON.stringify(payload.serials);
+  try {
     const response = await fetch("/saleReturn/create-sale-return/", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
       body: JSON.stringify({ action: "refund_preview", serials: payload.serials }),
     });
     const data = await response.json();
+    if (serialKey !== JSON.stringify(returnSerials())
+        || document.getElementById("search_name").value.trim() !== payload.party_name
+        || document.getElementById("current_return_id").value) return;
     if (!data.success) throw new Error(data.message || financeeGettext("Unable to preview the refund."));
-    if (!data.refund) return postSaleReturn(payload);
-    const refund = data.refund;
-    const cash = Number(refund.payments.find(payment => payment.method === "cash")?.remaining || 0);
-    const bankPayment = refund.payments.find(payment => payment.method === "bank");
-    const bank = Number(bankPayment?.remaining || 0);
-    const total = Number(refund.total);
-    walkInRefundDraft = { serialKey, sale_id: refund.sale_id, cash, bank, total };
-    const cashInput = document.getElementById("walkInRefundCash");
-    const bankInput = document.getElementById("walkInRefundBank");
-    cashInput.max = cash.toFixed(2);
-    bankInput.max = bank.toFixed(2);
-    const full = Math.round((cash + bank) * 100) === Math.round(total * 100);
-    cashInput.value = full ? cash.toFixed(2) : (bank === 0 ? total.toFixed(2) : "0.00");
-    bankInput.value = full ? bank.toFixed(2) : (cash === 0 ? total.toFixed(2) : "0.00");
-    document.getElementById("walkInRefundSent").checked = false;
-    document.getElementById("walkInRefundReference").value = "";
-    document.getElementById("walkInRefundDetails").textContent =
-      financeeFormat("Invoice #%(invoice)s · Refund %(total)s · Cash available %(cash)s · %(bank)s available %(amount)s", {
-        invoice: refund.sale_id, total: total.toFixed(2), cash: cash.toFixed(2),
-        bank: bankPayment?.bank_name || financeeGettext("Bank"), amount: bank.toFixed(2),
-      });
-    panel.hidden = false;
-    panel.scrollIntoView({ block: "nearest" });
-    cashInput.focus();
+    if (data.refund) {
+      const confirmation = await confirmWalkInRefund(data.refund);
+      if (!confirmation.isConfirmed) return;
+      payload.walk_in_refund = confirmation.value;
+    }
+    await postSaleReturn(payload);
   } catch (error) {
     Alerts.error(error.message || financeeGettext("Unable to preview the refund."));
+  } finally {
+    walkInRefundPending = false;
   }
 }
-
-document.getElementById("walkInRefundBank")?.addEventListener("input", () => {
-  document.getElementById("walkInRefundSent").checked = false;
-});

@@ -110,7 +110,7 @@ SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "4f5f6cd5b606b646a8c65a21f7f7a931634efb8b076dd8199c8795ef36ad0642",
     "sale/views.py": "366449b530e61086797db566e91b56e9c86e4fad63716f48338921315f61af8b",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
-    "saleReturn/views.py": "073adfd8d08a46ef42e137481bc0c3dcff666ad83e2af65786a57193b05c98c2",
+    "saleReturn/views.py": "5d6bfc90f39f485c9cc984bbffa6e3e5afeb608a9ee110b7bd9987dacab466dd",
 }
 
 
@@ -173,7 +173,7 @@ checks = {
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
     "242 serial UI source files match the account classification baseline":
         len(serial_ui_paths) == 242
-        and files_hash(serial_ui_paths) == "43f0b5e86d16632064c9c58862c794112c47bbf3b5f69b1380b4d4a35c9ac860",
+        and files_hash(serial_ui_paths) == "0d2dfb9e9c02cdb094d311cbc899b8bac6a165fc06589467764b866d5771e477",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -195,7 +195,7 @@ checks = {
     # journal guard. Startup and provisioning share the party account patch.
     "23 tenant SQL files match the reviewed walk-in payment baseline":
         len(serial_sql_paths) == 23
-        and files_hash(serial_sql_paths) == "5fa9aaa7e907097160363fdd2556ef322aedd997490d6d1017448b70db88d284",
+        and files_hash(serial_sql_paths) == "7dc4b5d1d4afa45b3ea32e4946c8daa9b8add654398ebbb3c417cc47023ae710",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

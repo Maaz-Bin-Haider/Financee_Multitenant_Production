@@ -696,6 +696,7 @@ from datetime import datetime, date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.views.decorators.cache import never_cache
 from attachments.utils import (
     delete_document_attachments,
     parse_json_or_multipart_payload,
@@ -730,6 +731,7 @@ def _sale_return_payload_matches_current(return_id, data, return_date):
 
 
 @login_required
+@never_cache
 def createSaleReturn(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_create_sale_return)
@@ -904,6 +906,8 @@ def _serial_create_sale_return(request):
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
                         message = walk_in.database_message(exc)
+                        if walk_in.database_code(exc) == "WIP11":
+                            return JsonResponse({"success": False, "message": message, "refresh_refund": True}, status=409)
                         if not message:
                             logger.exception("Could not post sale return")
                         return JsonResponse({"success": False, "message": message or gettext("Unable to Sale Return, Try Again!")})

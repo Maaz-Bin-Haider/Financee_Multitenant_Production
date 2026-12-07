@@ -248,6 +248,30 @@ LANGUAGE sql STABLE AS $$
     ORDER BY p.method DESC;
 $$;
 
+CREATE OR REPLACE FUNCTION walk_in_refund_amounts(p_sale_id bigint, p_total numeric)
+RETURNS TABLE (cash_refund numeric, bank_refund numeric) LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    cash_available numeric;
+    bank_available numeric;
+    total_available numeric;
+BEGIN
+    SELECT COALESCE(MAX(remaining) FILTER (WHERE method = 'cash'), 0),
+           COALESCE(MAX(remaining) FILTER (WHERE method = 'bank'), 0)
+    INTO cash_available, bank_available FROM walk_in_sale_payment_balances(p_sale_id);
+    total_available := cash_available + bank_available;
+    IF p_total IS NULL OR p_total <= 0 OR p_total > total_available
+       OR cash_available < 0 OR bank_available < 0 THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'This return exceeds the remaining refundable balance or has no refundable amount.';
+    END IF;
+
+    -- Round the cash share to cents, with any rounding difference assigned to Bank.
+    cash_refund := LEAST(cash_available, GREATEST(p_total - bank_available,
+                         round(p_total * cash_available / total_available, 2)));
+    bank_refund := p_total - cash_refund;
+    RETURN NEXT;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION walk_in_refund_preview(p_serials jsonb) RETURNS jsonb
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
@@ -256,6 +280,7 @@ DECLARE
     sale_count integer;
     matched_count integer;
     refund_total numeric;
+    refund jsonb;
 BEGIN
     SELECT bool_or(w.sales_invoice_id IS NOT NULL), min(sold.sales_invoice_id),
            count(DISTINCT sold.sales_invoice_id), count(sold.sales_invoice_id),
@@ -276,13 +301,16 @@ BEGIN
     IF sale_count <> 1 OR matched_count <> jsonb_array_length(p_serials) THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Return items from one bank-paid invoice at a time.';
     END IF;
-    RETURN jsonb_build_object(
+    SELECT jsonb_build_object(
         'sale_id', invoice_id,
         'total', refund_total::text,
+        'cash', amounts.cash_refund::text,
+        'bank', amounts.bank_refund::text,
         'payments', (SELECT jsonb_agg(jsonb_build_object(
                 'method', p.method, 'remaining', p.remaining::text, 'bank_name', p.bank_name
             ) ORDER BY p.method DESC) FROM walk_in_sale_payment_balances(invoice_id) p)
-    );
+    ) INTO refund FROM walk_in_refund_amounts(invoice_id, refund_total) amounts;
+    RETURN refund;
 END;
 $$;
 
@@ -315,46 +343,37 @@ CREATE OR REPLACE FUNCTION create_walk_in_sale_return(
 DECLARE
     return_id bigint;
     refund_total numeric;
-    cash_available numeric;
-    bank_available numeric;
+    cash_refund numeric;
+    bank_refund numeric;
 BEGIN
     PERFORM guard_walk_in_posting_date(p_date);
-    IF p_cash IS NULL OR p_bank IS NULL OR NOT (p_cash >= 0 AND p_bank >= 0
-        AND p_cash + p_bank > 0 AND p_cash + p_bank < 1000000000000
-        AND p_cash = trunc(p_cash, 2) AND p_bank = trunc(p_bank, 2)) THEN
-        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Enter valid refund amounts using up to two decimal places.';
-    END IF;
-    IF p_bank > 0 AND p_bank_sent IS DISTINCT FROM true THEN
-        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Confirm the bank refund has been sent before saving.';
-    END IF;
     IF length(p_reference) > 120 THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'The bank reference must be 120 characters or fewer.';
     END IF;
 
-    -- Serialize refunds against the same original sale before checking the caps.
+    -- Serialize refunds from the same invoice before calculating the available split.
     PERFORM 1 FROM walk_in_sale_settlements WHERE sales_invoice_id = p_sale_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Select the original bank-paid invoice.';
     END IF;
-    SELECT MAX(remaining) FILTER (WHERE method = 'cash'), MAX(remaining) FILTER (WHERE method = 'bank')
-    INTO cash_available, bank_available FROM walk_in_sale_payment_balances(p_sale_id);
-    IF p_cash > COALESCE(cash_available, 0) OR p_bank > COALESCE(bank_available, 0) THEN
-        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'A refund exceeds the remaining amount for its payment method.';
-    END IF;
-
     return_id := sale_return_records(p_party_name, p_serials, p_user_id, p_date, false, p_sale_id);
     UPDATE salesreturns SET description = p_description WHERE sales_return_id = return_id
     RETURNING total_amount INTO refund_total;
-    IF p_cash + p_bank <> refund_total THEN
-        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Refund allocations must equal the return total.';
+    SELECT a.cash_refund, a.bank_refund INTO cash_refund, bank_refund
+    FROM walk_in_refund_amounts(p_sale_id, refund_total) a;
+    IF p_cash IS DISTINCT FROM cash_refund OR p_bank IS DISTINCT FROM bank_refund THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP11', MESSAGE = 'Review the current refund breakdown before saving.';
     END IF;
-    IF p_cash > 0 THEN
+    IF bank_refund > 0 AND p_bank_sent IS DISTINCT FROM true THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'Confirm the bank refund has been sent before saving.';
+    END IF;
+    IF cash_refund > 0 THEN
         INSERT INTO walk_in_sale_refunds (sales_return_id, sales_invoice_id, method, amount)
-        VALUES (return_id, p_sale_id, 'cash', p_cash);
+        VALUES (return_id, p_sale_id, 'cash', cash_refund);
     END IF;
-    IF p_bank > 0 THEN
+    IF bank_refund > 0 THEN
         INSERT INTO walk_in_sale_refunds (sales_return_id, sales_invoice_id, method, amount, bank_reference)
-        VALUES (return_id, p_sale_id, 'bank', p_bank, p_reference);
+        VALUES (return_id, p_sale_id, 'bank', bank_refund, p_reference);
     END IF;
     PERFORM rebuild_sales_return_journal(return_id);
     RETURN return_id;
@@ -462,3 +481,125 @@ CREATE CONSTRAINT TRIGGER verify_walk_in_serial_return
     AFTER UPDATE OF status ON soldunits DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW WHEN (OLD.status = 'Sold' AND NEW.status = 'Returned')
     EXECUTE FUNCTION verify_walk_in_serial_refund();
+
+-- For cash from a split sale or refund, report the invoice customer.
+-- Bank attribution comes from the separate settlement line.
+CREATE OR REPLACE FUNCTION get_cash_ledger_with_party(p_start_date date DEFAULT NULL::date, p_end_date date DEFAULT NULL::date) RETURNS TABLE(entry_date date, journal_id bigint, party_name character varying, description text, debit numeric, credit numeric, balance numeric, created_by text)
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_cash_account_id BIGINT;
+    v_opening_balance NUMERIC(14,4) := 0;
+BEGIN
+    SELECT account_id INTO v_cash_account_id
+    FROM ChartOfAccounts WHERE account_name = 'Cash' LIMIT 1;
+
+    IF v_cash_account_id IS NULL THEN
+        RAISE EXCEPTION 'Cash account not found in Chart of Accounts';
+    END IF;
+
+    p_start_date := COALESCE(p_start_date, '1900-01-01'::DATE);
+    p_end_date   := COALESCE(p_end_date, CURRENT_DATE);
+
+    -- Opening balance
+    SELECT COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)
+    INTO v_opening_balance
+    FROM JournalLines jl
+    JOIN JournalEntries je ON jl.journal_id = je.journal_id
+    WHERE jl.account_id = v_cash_account_id
+      AND je.entry_date < p_start_date;
+
+    -- Opening balance row (no author)
+    IF v_opening_balance <> 0 THEN
+        RETURN QUERY
+        SELECT
+            p_start_date                                                AS entry_date,
+            NULL::BIGINT                                                AS journal_id,
+            NULL::VARCHAR(150)                                          AS party_name,
+            'Opening Balance'::TEXT                                     AS description,
+            CASE WHEN v_opening_balance > 0 THEN v_opening_balance ELSE 0 END AS debit,
+            CASE WHEN v_opening_balance < 0 THEN ABS(v_opening_balance) ELSE 0 END AS credit,
+            v_opening_balance                                           AS balance,
+            NULL::TEXT                                                  AS created_by;
+    END IF;
+
+    -- Main cash transactions with running balance and author
+    RETURN QUERY
+    WITH cash_transactions AS (
+        SELECT
+            je.entry_date,
+            je.journal_id,
+            COALESCE(
+                (SELECT customer.party_name
+                 FROM salesinvoices sale
+                 JOIN walk_in_sale_payments payment USING (sales_invoice_id)
+                 JOIN parties customer ON customer.party_id = sale.customer_id
+                 WHERE sale.journal_id = je.journal_id AND payment.method = 'cash'
+                 LIMIT 1),
+                (SELECT customer.party_name
+                 FROM salesreturns sale_return
+                 JOIN walk_in_sale_refunds refund USING (sales_return_id)
+                 JOIN parties customer ON customer.party_id = sale_return.customer_id
+                 WHERE sale_return.journal_id = je.journal_id AND refund.method = 'cash'
+                 LIMIT 1),
+                (SELECT p.party_name
+                 FROM JournalLines jl2
+                 LEFT JOIN Parties p ON jl2.party_id = p.party_id
+                 WHERE jl2.journal_id = je.journal_id
+                   AND jl2.account_id != v_cash_account_id
+                   AND jl2.party_id IS NOT NULL
+                 LIMIT 1)
+            )                                                           AS party_name,
+            je.description,
+            jl.debit,
+            jl.credit,
+            (jl.debit - jl.credit)                                      AS net_amount
+        FROM JournalLines jl
+        JOIN JournalEntries je ON jl.journal_id = je.journal_id
+        WHERE jl.account_id = v_cash_account_id
+          AND je.entry_date >= p_start_date
+          AND je.entry_date <= p_end_date
+        ORDER BY je.entry_date, je.journal_id
+    ),
+    -- Resolve author username from whichever document owns this journal
+    journal_author AS (
+        SELECT py.journal_id, u.username::TEXT
+        FROM payments py LEFT JOIN auth_user u ON u.id = py.created_by
+        WHERE py.journal_id IS NOT NULL
+        UNION ALL
+        SELECT r.journal_id, u.username::TEXT
+        FROM receipts r LEFT JOIN auth_user u ON u.id = r.created_by
+        WHERE r.journal_id IS NOT NULL
+        UNION ALL
+        SELECT si.journal_id, u.username::TEXT
+        FROM salesinvoices si LEFT JOIN auth_user u ON u.id = si.created_by
+        WHERE si.journal_id IS NOT NULL
+        UNION ALL
+        SELECT pi.journal_id, u.username::TEXT
+        FROM purchaseinvoices pi LEFT JOIN auth_user u ON u.id = pi.created_by
+        WHERE pi.journal_id IS NOT NULL
+        UNION ALL
+        SELECT sr.journal_id, u.username::TEXT
+        FROM salesreturns sr LEFT JOIN auth_user u ON u.id = sr.created_by
+        WHERE sr.journal_id IS NOT NULL
+        UNION ALL
+        SELECT pr.journal_id, u.username::TEXT
+        FROM purchasereturns pr LEFT JOIN auth_user u ON u.id = pr.created_by
+        WHERE pr.journal_id IS NOT NULL
+    )
+    SELECT
+        ct.entry_date,
+        ct.journal_id,
+        ct.party_name,
+        ct.description,
+        ct.debit,
+        ct.credit,
+        v_opening_balance + SUM(ct.net_amount) OVER (
+            ORDER BY ct.entry_date, ct.journal_id
+        )                                                               AS balance,
+        COALESCE(ja.username::TEXT, 'N/A')                              AS created_by
+    FROM cash_transactions ct
+    LEFT JOIN journal_author ja ON ja.journal_id = ct.journal_id;
+
+END;
+$$;

@@ -96,10 +96,10 @@ def run(t):
         t.check(g, "bank party balance increased by the transfer amount", t.party_balance(bank) == 100)
         t.check(g, "walk-in customer does not accrue a balance", (t.party_balance("Cash Sale") or 0) == 0)
         t.assert_stock(g, serials[0], False)
-        t.check(g, "Cash Ledger shows only the cash portion for this journal",
-                t.q("SELECT cl.debit, cl.credit FROM get_cash_ledger_with_party(%s,%s) cl "
+        t.check(g, "Cash Ledger shows the cash portion under the walk-in party and invoice number",
+                t.q("SELECT cl.party_name, cl.description, cl.debit, cl.credit FROM get_cash_ledger_with_party(%s,%s) cl "
                     "JOIN salesinvoices s USING (journal_id) WHERE sales_invoice_id=%s",
-                    ["2025-07-03", "2025-07-03", sale_id]) == [(50, 0)])
+                    ["2025-07-03", "2025-07-03", sale_id]) == [("Cash Sale", f"Sale Invoice {sale_id}", 50, 0)])
         t.check(g, "only one sale is attributed to the serial in the serial ledger",
                 t.one("SELECT count(*) FROM get_serial_ledger_sales(%s) WHERE reference=%s AND qty_out=1",
                       [serials[0], str(sale_id)]) == 1)
@@ -122,6 +122,13 @@ def run(t):
         bank_sale_id = t.ok(g, "bank-only checkout succeeds", POST, bank_only)
         t.check(g, "bank-only invoice has no cash leg",
                 all(line[0] != "Cash" for line in journal(t, bank_sale_id)))
+        t.check(g, "bank-only invoice has no Cash Ledger row",
+                t.q("SELECT cl.journal_id FROM get_cash_ledger_with_party(%s,%s) cl "
+                    "JOIN salesinvoices s USING (journal_id) WHERE sales_invoice_id=%s",
+                    ["2025-07-03", "2025-07-03", bank_sale_id]) == [])
+        bank_preview = t.call_json("SELECT walk_in_refund_preview(%s::jsonb)", [json.dumps(serials[1:2])])
+        t.check(g, "bank-only refund preview assigns the full amount to Bank",
+                (Decimal(bank_preview["cash"]), Decimal(bank_preview["bank"])) == (0, 150), bank_preview)
         check_returns(t, bank, sale_id, item, serials, destination)
         t.exec("UPDATE walk_in_payment_settings SET enabled=true")
         check_concurrency(t, item, serials[4:8], destination)
@@ -141,11 +148,12 @@ def return_input(t, sale_id, serials, cash, bank):
 
 def check_returns(t, bank, sale_id, item, serials, destination):
     g = GROUP
-    split = posting(t, item, serials[2], destination, cash=80, transfer=220)
+    split = posting(t, item, serials[2], destination, cash=Decimal("80.01"), transfer=Decimal("219.99"))
     split[2] = json.dumps([{"item_name": item, "qty": 2, "unit_price": 150, "serials": serials[2:4]}])
     partial_sale = t.ok(g, "two-unit split sale", POST, split)
-    t.check(g, "return preview links a serial to its original invoice",
-            t.call_json("SELECT walk_in_refund_preview(%s::jsonb)", [json.dumps(serials[2:3])])["sale_id"] == partial_sale)
+    preview = t.call_json("SELECT walk_in_refund_preview(%s::jsonb)", [json.dumps(serials[2:3])])
+    t.check(g, "partial preview rounds the automatic split and links the original invoice",
+            (preview["sale_id"], preview["cash"], preview["bank"]) == (partial_sale, "40.01", "109.99"), preview)
     t.err(g, "legacy return cannot refund a split sale in cash",
           "SELECT create_sale_return(%s,%s::jsonb,%s)", ["Cash Sale", json.dumps(serials[:1]), t.user_id],
           contains="refund amounts")
@@ -155,6 +163,9 @@ def check_returns(t, bank, sale_id, item, serials, destination):
     # Disabling checkout must leave posted sales refundable.
     t.exec("UPDATE walk_in_payment_settings SET enabled=false")
     full = return_input(t, sale_id, serials[:1], 50, 100)
+    t.err(g, "cash and bank amounts cannot be changed even when they add up",
+          REFUND, return_input(t, sale_id, serials[:1], 49, 101), contains="current refund breakdown")
+    t.assert_stock(g, serials[0], False)
     refund_id = t.ok(g, "full refund is allowed while new payments are disabled", REFUND, full)
     t.assert_stock(g, serials[0], True)
     expected_credits = [("Accounts Payable", bank, 0, 100), ("Cash", None, 0, 50)]
@@ -167,6 +178,10 @@ def check_returns(t, bank, sale_id, item, serials, destination):
     """
     t.check(g, "full refund credits original settlement destinations",
             t.q(movement, [refund_id, bank]) == expected_credits, t.q(movement, [refund_id, bank]))
+    t.check(g, "Cash Ledger shows the cash refund under the walk-in party and return number",
+            t.q("SELECT cl.party_name, cl.description, cl.debit, cl.credit FROM get_cash_ledger_with_party(%s,%s) cl "
+                "JOIN salesreturns r USING (journal_id) WHERE sales_return_id=%s",
+                ["2025-07-05", "2025-07-05", refund_id]) == [("Cash Sale", f"Sales Return {refund_id}", 0, 50)])
     t.check(g, "full refund reverses cost and restores inventory",
             t.q("SELECT c.account_name,l.debit,l.credit FROM salesreturns r "
                 "JOIN journallines l USING (journal_id) JOIN chartofaccounts c USING (account_id) "
@@ -180,14 +195,17 @@ def check_returns(t, bank, sale_id, item, serials, destination):
             t.q(movement, [refund_id, bank]) == expected_credits)
     t.err(g, "can't refund a sale using serials from a different invoice", REFUND,
           return_input(t, partial_sale, serials[1:2], 20, 130), contains="one bank-paid invoice")
-    t.ok(g, "first partial refund", REFUND, return_input(t, partial_sale, serials[2:3], 20, 130))
-    t.err(g, "second partial refund cannot exceed its remaining cash portion", REFUND,
-          return_input(t, partial_sale, serials[3:4], 61, 89), contains="remaining amount")
-    t.err(g, "partial refund allocations must equal the selected serial value", REFUND,
-          return_input(t, partial_sale, serials[3:4], 59, 90), contains="return total")
+    t.ok(g, "first partial refund uses the calculated split", REFUND,
+         return_input(t, partial_sale, serials[2:3], Decimal("40.01"), Decimal("109.99")))
+    preview = t.call_json("SELECT walk_in_refund_preview(%s::jsonb)", [json.dumps(serials[3:4])])
+    t.check(g, "final refund preview assigns the exact amounts remaining",
+            (preview["cash"], preview["bank"]) == ("40.00", "110.00"), preview)
+    t.err(g, "a stale preview cannot exceed the remaining cash amount", REFUND,
+          return_input(t, partial_sale, serials[3:4], Decimal("40.01"), Decimal("109.99")),
+          contains="current refund breakdown")
     t.assert_stock(g, serials[3], False)
     t.ok(g, "refund the remaining amounts through their original destinations", REFUND,
-         return_input(t, partial_sale, serials[3:4], 60, 90))
+         return_input(t, partial_sale, serials[3:4], 40, 110))
     t.assert_stock(g, serials[3], True)
     t.check(g, "refunded sale has zero left for each payment method",
             t.q("SELECT remaining FROM walk_in_sale_payment_balances(%s)", [partial_sale]) == [(0,), (0,)])
@@ -229,14 +247,14 @@ def check_concurrency(t, item, serials, destination):
     t.check(g, "two simultaneous checkouts cannot sell the same serial twice",
             len(successful) == 1 and any("already sold" in str(result) for result in results), results)
 
-    multi = posting(t, item, serials[2], destination, cash=80, transfer=220)
+    multi = posting(t, item, serials[2], destination, cash=Decimal("80.01"), transfer=Decimal("219.99"))
     multi[2] = json.dumps([{"item_name": item, "qty": 2, "unit_price": 150, "serials": serials[2:]}])
     sale_id = t.one(POST, multi)
-    refunds = [return_input(t, sale_id, [serial], 60, 90) for serial in serials[2:]]
+    refunds = [return_input(t, sale_id, [serial], Decimal("40.01"), Decimal("109.99")) for serial in serials[2:]]
     results = post_together(t, REFUND, refunds)
     successful = [result for result in results if isinstance(result, int)]
-    t.check(g, "two simultaneous refunds cannot overdraw the original cash payment",
-            len(successful) == 1 and any("remaining amount" in str(result) for result in results), results)
+    t.check(g, "two simultaneous refunds require the second cashier to review the remaining split",
+            len(successful) == 1 and any("current refund breakdown" in str(result) for result in results), results)
     t.check(g, "just one serial from the concurrent refunds was restored to stock",
             t.one("SELECT count(*) FROM purchaseunits WHERE serial_number=ANY(%s) AND in_stock",
                   [serials[2:]]) == 1)

@@ -14,8 +14,9 @@
   }
 
   .walk-in-refund[hidden], .walk-in-refund [hidden] { display: none; }
-  fieldset.walk-in-refund { border: 1px solid var(--border-color, #dbe3ee); padding: 12px; margin: 0 0 14px; }
-  .walk-in-refund > legend { padding: 0 6px; font-weight: 600; }
+  .walk-in-refund-dialog { text-align: start; }
+  .walk-in-refund-amounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .walk-in-refund-confirm { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; }
 
   /* Serial rows for return page */
   .return-serial-section {
@@ -211,25 +212,6 @@
           </div>
         </div>
 
-        <fieldset id="walkInRefundFields" class="sale-field-group walk-in-refund" hidden>
-          <legend>{% translate "Refund breakdown" %}</legend>
-          <p id="walkInRefundDetails" aria-live="polite"></p>
-          <div class="sale-meta-grid">
-            <div class="sale-field-group">
-              <label class="sale-field-label" for="walkInRefundCash">{% translate "Cash refunded" %}</label>
-              <input id="walkInRefundCash" class="sale-input" type="number" min="0" step="0.01">
-            </div>
-            <div class="sale-field-group">
-              <label class="sale-field-label" for="walkInRefundBank">{% translate "Bank amount refunded" %}</label>
-              <input id="walkInRefundBank" class="sale-input" type="number" min="0" step="0.01">
-            </div>
-            <div class="sale-field-group">
-              <label class="sale-field-label" for="walkInRefundReference">{% translate "Bank reference (optional)" %}</label>
-              <input id="walkInRefundReference" class="sale-input" type="text" maxlength="120">
-            </div>
-          </div>
-          <label><input id="walkInRefundSent" type="checkbox"> {% translate "Bank refund sent" %}</label>
-        </fieldset>
         <div id="walkInRefundSummary" class="sale-field-group walk-in-refund" hidden>
           <strong>{% translate "Refund breakdown" %}</strong>
           <ul id="walkInRefundLines"></ul>
@@ -310,9 +292,36 @@
 
 </div><!-- /.sale-page-wrapper -->
 
+
+<template id="walkInRefundDialogTemplate">
+  <div class="walk-in-refund walk-in-refund-dialog">
+    <p id="walkInRefundDetails"></p>
+    <div class="walk-in-refund-amounts">
+      <div class="sale-field-group">
+        <label class="sale-field-label" for="walkInRefundCash">{% translate "Cash refunded" %}</label>
+        <input id="walkInRefundCash" class="sale-input" type="text" readonly>
+      </div>
+      <div class="sale-field-group">
+        <label class="sale-field-label" for="walkInRefundBank">{% translate "Bank amount refunded" %}</label>
+        <input id="walkInRefundBank" class="sale-input" type="text" readonly>
+      </div>
+    </div>
+    <div id="walkInRefundBankFields" class="sale-field-group" hidden>
+      <div class="sale-field-group">
+        <label class="sale-field-label" for="walkInRefundReference">{% translate "Bank reference (optional)" %}</label>
+        <input id="walkInRefundReference" class="sale-input" type="text" maxlength="120">
+      </div>
+      <label class="walk-in-refund-confirm">
+        <input id="walkInRefundSent" type="checkbox"> {% translate "Bank refund sent" %}
+      </label>
+    </div>
+  </div>
+</template>
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="{% static 'js/smart_description.js' %}"></script>
 <script src="{% static 'js/document_attachments.js' %}"></script>
-<script src="{% static 'js/sale_return_script.js' %}"></script>
+{# Use a new URL for the popup script in local builds that serve unhashed assets. #}
+<script src="{% static 'js/sale_return_script.js' %}?v=refund-popup"></script>
 {% endblock body %}

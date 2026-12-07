@@ -4,6 +4,7 @@ from datetime import date
 import json
 import os
 from pathlib import Path
+import re
 import sys
 from uuid import uuid4
 
@@ -111,12 +112,38 @@ def run(t):
         preview = preview.get("refund")
         t.check(g, "refund preview returns original invoice and total with checkout disabled",
                 isinstance(preview, dict) and preview["sale_id"] == sale_id and float(preview["total"]) == 150, preview)
-        refund = post(RETURN, {
+        t.check(g, "refund preview returns the fixed cash and bank amounts",
+                (float(preview["cash"]), float(preview["bank"])) == (50, 100), preview)
+        return_page = client.get(RETURN)
+        t.check(g, "sale return page cannot pair the popup template with cached inline refund JavaScript",
+                "no-store" in return_page.headers.get("Cache-Control", "")
+                and re.search(rb'/js/sale_return_script(?:\.[a-z0-9]+)?\.js\?v=refund-popup"', return_page.content))
+        page, _, dialog = return_page.content.partition(b'<template id="walkInRefundDialogTemplate">')
+        dialog = dialog.partition(b'</template>')[0]
+        t.check(g, "new returns keep fixed amounts and bank confirmation in the popup template",
+                b'id="walkInRefundSummary"' in page and b'id="walkInRefundSent"' not in page
+                and b'id="walkInRefundSent" type="checkbox"' in dialog
+                and all(f'id="walkInRefund{method}" class="sale-input" type="text" readonly'.encode() in dialog
+                        for method in ("Cash", "Bank")))
+        refund_payload = {
             "action": "submit", "party_name": "Cash Sale", "return_date": date.today().isoformat(),
             "serials": serial, "walk_in_refund": {
-                "sale_id": sale_id, "cash": "50.00", "bank": "100.00", "bank_sent": True,
+                "sale_id": sale_id, "cash": preview["cash"], "bank": preview["bank"], "bank_sent": True,
             },
+        }
+        altered = post(RETURN, {
+            **refund_payload, "walk_in_refund": {
+                **refund_payload["walk_in_refund"], "cash": "49.00", "bank": "101.00",
+            },
+        })
+        t.check(g, "tampering with the refund split requires a fresh preview",
+                altered.status_code == 409 and altered.json().get("refresh_refund") is True, altered.content)
+        unconfirmed = post(RETURN, {
+            **refund_payload, "walk_in_refund": {**refund_payload["walk_in_refund"], "bank_sent": False},
         }).json()
+        t.check(g, "bank refund must be confirmed before the return is recorded",
+                unconfirmed.get("success") is False and "confirm" in unconfirmed.get("message", "").lower(), unconfirmed)
+        refund = post(RETURN, refund_payload).json()
         t.check(g, "original invoice remains refundable with checkout disabled", refund.get("success"), refund)
         if refund.get("success"):
             reopened = client.get("/saleReturn/get-sale-return/", {

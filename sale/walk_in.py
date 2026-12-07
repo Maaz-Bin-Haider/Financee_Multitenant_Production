@@ -82,9 +82,14 @@ def refund_payments(return_id):
         ]
 
 
-def database_message(exc):
+def database_code(exc):
     error = exc.__cause__ or exc
-    code = getattr(error, "pgcode", None) or getattr(error, "sqlstate", None)
+    return getattr(error, "pgcode", None) or getattr(error, "sqlstate", None)
+
+
+def database_message(exc):
+    code = database_code(exc)
     if code and code.startswith("WIP"):
+        error = exc.__cause__ or exc
         return gettext(error.diag.message_primary)
     return None
