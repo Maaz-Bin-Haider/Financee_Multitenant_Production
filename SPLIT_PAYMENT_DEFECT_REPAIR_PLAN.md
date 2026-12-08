@@ -90,9 +90,15 @@ Start with [Sales tests](tests/suite/test_sales.py), [Returns tests](tests/suite
 
 **Exit criteria.** The upgraded and fresh staging tenants agree, historical accounting and inventory match the baseline, the rollback rehearsal succeeds, and the exact release candidate passes CI. Production verification applies only after an authorized release.
 
+**Staging and rollback evidence, 8 December 2026.** The production Dockerfile built the application commit `e21fbb0` as an ARM64 image. The same 110 table fingerprints matched before upgrade, after startup, after the candidate restart, after restoring an encrypted copy of the upgraded database, and after starting the `be04bcd` rollback image. The comparison covered existing journals, posted documents, inventory, refund and payment allocations, and tenant settings. The exact candidate passed 88 SQL and 36 HTTP checks in each of two upgraded tenants and one newly provisioned tenant. The rollback image passed its 56 SQL and 21 HTTP checks in each of two restored tenants. Chrome also loaded the new return script with the genuine previous script already cached. All of these rehearsals used disposable synthetic databases.
+
+GitHub Actions runs the ARM64, migration, compatibility, isolation, recovery and staging gates for the branch. The staging verification commit records evidence and changes documentation only. [Application commit CI](https://github.com/Maaz-Bin-Haider/Financee_Multitenant_Production/actions/runs/48058968850) · [Repair branch CI](https://github.com/Maaz-Bin-Haider/Financee_Multitenant_Production/actions?query=branch%3Acodex%2Fsplit-payment-defect-repair)
+
 ## Commit sequence
 
-1. Add the regression fixtures and repair refund preview and posting validation.
-2. Add the shared stock acquisition date guard and its sales, purchase, and draft cases as applicable.
-3. Correct both history lists and add deterministic ordering tests.
-4. Record the combined local, staging, and rollback verification results.
+1. `bbfa190` Captured the last release baseline and the known failures.
+2. `e78f732` Validated split refunds before confirmation and posting.
+3. `d64cec7` Enforced acquisition dates across serial-based sales and purchase edits.
+4. `692af82` Corrected the order and selection of both histories.
+5. `e21fbb0` Verified the complete suite and Chrome workflows and exposed the chronology error on the draft conversion screen.
+6. Recorded exact-image staging, restart and encrypted rollback evidence.
