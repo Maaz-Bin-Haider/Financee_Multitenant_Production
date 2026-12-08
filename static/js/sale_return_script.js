@@ -536,6 +536,10 @@ function returnSerials() {
     .filter(v => v !== "");
 }
 
+function warnDuplicateSerial(serial) {
+  Alerts.warning(financeeGettext('Serial "%s" is entered more than once. Remove the duplicate.').replace("%s", serial));
+}
+
 function updateCount() {
   const serials = returnSerials();
   document.getElementById("totalQty").textContent = serials.length;
@@ -598,10 +602,19 @@ function addSerial(autoFocus = true) {
   serialInput.addEventListener("change", function () {
     const val = serialInput.value.trim();
     if (!val) { itemInput.value = ""; itemPrice.value = ""; recalcAmount(); return; }
+    if (returnSerials().filter(serial => serial === val).length > 1) {
+      itemInput.value = "";
+      itemPrice.value = "";
+      serialInput.classList.remove("serial-valid");
+      recalcAmount();
+      warnDuplicateSerial(val);
+      return;
+    }
 
     fetch(`/saleReturn/lookup/${encodeURIComponent(val)}/`)
       .then(r => r.json())
       .then(data => {
+        if (serialInput.value.trim() !== val) return;
         if (data.success) {
           itemInput.value  = data.item_name || "";
           itemPrice.value  = data.item_price || "";
@@ -667,12 +680,17 @@ function submitSaleReturn(event) {
     return;
   }
 
-  const returnDate = document.getElementById("return_date").value || new Date().toISOString().slice(0, 10);
+  const returnDate = document.getElementById("return_date").value;
   const serials    = returnSerials();
 
   if (serials.length === 0) {
     // Swal.fire({ icon: "warning", title: "No Serials", text: "Enter at least one serial number." });
     Alerts.warning(financeeGettext("Enter at least one serial number."), { title: financeeGettext("No Serials") });
+    return;
+  }
+  const duplicate = serials.find((serial, index) => serials.indexOf(serial) !== index);
+  if (duplicate && action === "submit") {
+    warnDuplicateSerial(duplicate);
     return;
   }
 
@@ -1184,20 +1202,22 @@ async function prepareWalkInRefund(payload) {
   if (walkInRefundPending) return;
   walkInRefundPending = true;
   const serialKey = JSON.stringify(payload.serials);
+  const selectionChanged = () => serialKey !== JSON.stringify(returnSerials())
+    || document.getElementById("return_date").value !== payload.return_date
+    || document.getElementById("search_name").value.trim() !== payload.party_name
+    || document.getElementById("current_return_id").value;
   try {
     const response = await fetch("/saleReturn/create-sale-return/", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
-      body: JSON.stringify({ action: "refund_preview", serials: payload.serials }),
+      body: JSON.stringify({ action: "refund_preview", serials: payload.serials, return_date: payload.return_date }),
     });
     const data = await response.json();
-    if (serialKey !== JSON.stringify(returnSerials())
-        || document.getElementById("search_name").value.trim() !== payload.party_name
-        || document.getElementById("current_return_id").value) return;
+    if (selectionChanged()) return;
     if (!data.success) throw new Error(data.message || financeeGettext("Unable to preview the refund."));
     if (data.refund) {
       const confirmation = await confirmWalkInRefund(data.refund);
-      if (!confirmation.isConfirmed) return;
+      if (!confirmation.isConfirmed || selectionChanged()) return;
       payload.walk_in_refund = confirmation.value;
     }
     await postSaleReturn(payload);

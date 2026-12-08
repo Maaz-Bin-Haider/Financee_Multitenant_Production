@@ -32,6 +32,8 @@ The repair covers prospective validation and report ordering. Existing invoices,
 
 **Exit criteria.** An invalid selection or date produces a clear error and opens no bank confirmation popup. Every rejected request leaves the posted journal, allocations, and stock as they were. A valid full, partial, or bank-only refund still previews and posts correctly.
 
+**Implementation and evidence.** Preview now sends the selected date and discards its response if the selection changes. The versioned browser script flags duplicates during entry and on Save. PostgreSQL checks duplicate serials and the posting date for both preview and commit. Posting still locks the original settlement and recalculates the refund before accepting it. The previous one-argument SQL function remains callable by the rollback image. The two disposable companies each passed 71 SQL checks and 26 HTTP checks, including cent-exact full and partial refunds and no writes on invalid preview or posting. The 31 serial-runtime contract checks also passed.
+
 Relevant entry points are the [Sale Return view](saleReturn/views.py), [Sale Return JavaScript](static/js/sale_return_script.js), and [walk-in payment SQL](tenancy/sql/add_walk_in_sale_payments.sql).
 
 ## Phase 3 · Enforce stock acquisition chronology at sale posting

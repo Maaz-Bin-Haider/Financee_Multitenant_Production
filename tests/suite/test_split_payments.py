@@ -159,6 +159,37 @@ def check_returns(t, bank, sale_id, item, serials, destination):
           contains="refund amounts")
     t.err(g, "return preview rejects mixed invoices", "SELECT walk_in_refund_preview(%s::jsonb)",
           [json.dumps([serials[0], serials[2]])], contains="one bank-paid invoice")
+    if "guard_walk_in_refund_date" in PAYMENT_PATCH.read_text():
+        preview_sql = "SELECT walk_in_refund_preview(%s::jsonb, %s)"
+        units = json.dumps(serials[2:4])
+        duplicate = [serials[2], serials[2]]
+        snapshot = "SELECT (SELECT count(*) FROM salesreturns), " \
+                   "(SELECT count(*) FROM journalentries), (SELECT count(*) FROM stockmovements), " \
+                   "(SELECT count(*) FROM walk_in_sale_refunds)"
+        before = t.q(snapshot)
+        t.err(g, "preview rejects duplicate serials before calculating amounts", preview_sql,
+              [json.dumps(duplicate), "2025-07-03"], contains=serials[2])
+        t.err(g, "posting rejects duplicate serials", REFUND,
+              return_input(t, partial_sale, duplicate, Decimal("80.01"), Decimal("219.99")), contains=serials[2])
+        for invalid_date, error in (("2025-07-02", "before the original sale"),
+                                    ("9999-07-03", "valid posting date"), (None, "valid posting date")):
+            t.err(g, f"preview rejects return date {invalid_date}", preview_sql, [units, invalid_date], contains=error)
+            refund = return_input(t, partial_sale, serials[2:4], Decimal("80.01"), Decimal("219.99"))
+            refund[4] = invalid_date
+            t.err(g, f"posting rejects return date {invalid_date}", REFUND, refund, contains=error)
+        close_period = "INSERT INTO period_closes (period_year, period_month) VALUES (2025,7); "
+        t.err(g, "preview rejects a closed accounting period", close_period + preview_sql,
+              [units, "2025-07-03"], contains="period is closed")
+        t.err(g, "posting rejects a closed accounting period", close_period + REFUND,
+              return_input(t, partial_sale, serials[2:4], Decimal("80.01"), Decimal("219.99")), contains="period is closed")
+        t.err(g, "preview rejects an unknown serial alongside a settled serial", preview_sql,
+              [json.dumps([serials[2], "UNKNOWN-REFUND-TEST-SERIAL"]), "2025-07-03"], contains="one bank-paid invoice")
+        same_day = t.call_json(preview_sql, [units, "2025-07-03"])
+        t.check(g, "same-day preview totals distinct serials to the cent",
+                (same_day["total"], same_day["cash"], same_day["bank"]) == ("300.00", "80.01", "219.99"), same_day)
+        t.check(g, "rejected and accepted previews write no refunds or movements", t.q(snapshot) == before)
+        t.assert_stock(g, serials[2], False)
+        t.assert_stock(g, serials[3], False)
 
     # Disabling checkout must leave posted sales refundable.
     t.exec("UPDATE walk_in_payment_settings SET enabled=false")

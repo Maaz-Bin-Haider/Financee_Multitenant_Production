@@ -272,25 +272,55 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION walk_in_refund_preview(p_serials jsonb) RETURNS jsonb
+CREATE OR REPLACE FUNCTION guard_refund_serials(p_serials jsonb) RETURNS void
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+    duplicate_serial text;
+BEGIN
+    SELECT serial INTO duplicate_serial
+    FROM jsonb_array_elements_text(p_serials) AS requested(serial)
+    GROUP BY serial HAVING count(*) > 1
+    ORDER BY serial LIMIT 1;
+    IF FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP12',
+            MESSAGE = format('Serial "%s" is entered more than once. Remove the duplicate.', duplicate_serial);
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION guard_walk_in_refund_date(p_date date, p_sale_date date) RETURNS void
+LANGUAGE plpgsql STABLE AS $$
+BEGIN
+    PERFORM guard_walk_in_posting_date(p_date);
+    IF p_date < p_sale_date THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP09',
+            MESSAGE = format('Return date cannot be before the original sale on %s.', p_sale_date);
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION walk_in_refund_preview(p_serials jsonb, p_return_date date) RETURNS jsonb
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
     bank_paid boolean;
     invoice_id bigint;
+    sale_date date;
     sale_count integer;
     matched_count integer;
     refund_total numeric;
     refund jsonb;
 BEGIN
+    PERFORM guard_refund_serials(p_serials);
     SELECT bool_or(w.sales_invoice_id IS NOT NULL), min(sold.sales_invoice_id),
            count(DISTINCT sold.sales_invoice_id), count(sold.sales_invoice_id),
-           sum(sold.sold_price)
-    INTO bank_paid, invoice_id, sale_count, matched_count, refund_total
+           sum(sold.sold_price), max(sold.invoice_date)
+    INTO bank_paid, invoice_id, sale_count, matched_count, refund_total, sale_date
     FROM jsonb_array_elements_text(p_serials) AS requested(serial)
     LEFT JOIN LATERAL (
-        SELECT si.sales_invoice_id, su.sold_price
+        SELECT si.sales_invoice_id, su.sold_price, s.invoice_date
         FROM purchaseunits pu JOIN soldunits su ON su.unit_id = pu.unit_id
         JOIN salesitems si ON si.sales_item_id = su.sales_item_id
+        JOIN salesinvoices s ON s.sales_invoice_id = si.sales_invoice_id
         WHERE pu.serial_number = requested.serial AND su.status = 'Sold'
         ORDER BY su.sold_unit_id DESC LIMIT 1
     ) sold ON true
@@ -301,6 +331,7 @@ BEGIN
     IF sale_count <> 1 OR matched_count <> jsonb_array_length(p_serials) THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Return items from one bank-paid invoice at a time.';
     END IF;
+    PERFORM guard_walk_in_refund_date(p_return_date, sale_date);
     SELECT jsonb_build_object(
         'sale_id', invoice_id,
         'total', refund_total::text,
@@ -312,6 +343,12 @@ BEGIN
     ) INTO refund FROM walk_in_refund_amounts(invoice_id, refund_total) amounts;
     RETURN refund;
 END;
+$$;
+
+-- Keep the previous split-aware image compatible during rollback.
+CREATE OR REPLACE FUNCTION walk_in_refund_preview(p_serials jsonb) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    SELECT walk_in_refund_preview(p_serials, CURRENT_DATE);
 $$;
 
 CREATE OR REPLACE FUNCTION post_walk_in_return_credits(p_return_id bigint, p_journal_id bigint, p_total numeric)
@@ -342,20 +379,24 @@ CREATE OR REPLACE FUNCTION create_walk_in_sale_return(
 ) RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE
     return_id bigint;
+    sale_date date;
     refund_total numeric;
     cash_refund numeric;
     bank_refund numeric;
 BEGIN
-    PERFORM guard_walk_in_posting_date(p_date);
+    PERFORM guard_refund_serials(p_serials);
     IF length(p_reference) > 120 THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP07', MESSAGE = 'The bank reference must be 120 characters or fewer.';
     END IF;
 
     -- Serialize refunds from the same invoice before calculating the available split.
-    PERFORM 1 FROM walk_in_sale_settlements WHERE sales_invoice_id = p_sale_id FOR UPDATE;
+    SELECT s.invoice_date INTO sale_date
+    FROM walk_in_sale_settlements w JOIN salesinvoices s USING (sales_invoice_id)
+    WHERE w.sales_invoice_id = p_sale_id FOR UPDATE OF w;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE = 'WIP06', MESSAGE = 'Select the original bank-paid invoice.';
     END IF;
+    PERFORM guard_walk_in_refund_date(p_date, sale_date);
     return_id := sale_return_records(p_party_name, p_serials, p_user_id, p_date, false, p_sale_id);
     UPDATE salesreturns SET description = p_description WHERE sales_return_id = return_id
     RETURNING total_amount INTO refund_total;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Walk-in payments through real Django views, middleware and reports."""
-from datetime import date
+from datetime import date, timedelta
 import json
 import os
 from pathlib import Path
@@ -108,7 +108,22 @@ def run(t):
                 [trade_rows("receivable"), trade_rows("payable")] == original_trade)
 
         t.exec("UPDATE walk_in_payment_settings SET enabled=false")
-        preview = post(RETURN, {"action": "refund_preview", "serials": serial}).json()
+        preview_request = {"action": "refund_preview", "serials": serial, "return_date": payload["sale_date"]}
+        dated_preview = "guard_walk_in_refund_date" in (ROOT / "tenancy/sql/add_walk_in_sale_payments.sql").read_text()
+        if dated_preview:
+            invalid_requests = (
+                ("duplicate serial including scanner whitespace", {"serials": [serial[0], f" {serial[0]} "]}, serial[0]),
+                ("return before sale", {"return_date": (date.today() - timedelta(days=1)).isoformat()}, "before the original sale"),
+                ("future return date", {"return_date": (date.today() + timedelta(days=1)).isoformat()}, "valid posting date"),
+                ("malformed return date", {"return_date": "tomorrow"}, "valid return date"),
+                ("missing return date", {"return_date": None}, "valid return date"),
+            )
+            for name, override, message in invalid_requests:
+                invalid = post(RETURN, {**preview_request, **override})
+                body = invalid.json()
+                t.check(g, f"preview rejects {name} without refund amounts",
+                        invalid.status_code == 400 and not body.get("refund") and message in body["message"], body)
+        preview = post(RETURN, preview_request).json()
         preview = preview.get("refund")
         t.check(g, "refund preview returns original invoice and total with checkout disabled",
                 isinstance(preview, dict) and preview["sale_id"] == sale_id and float(preview["total"]) == 150, preview)
@@ -117,7 +132,9 @@ def run(t):
         return_page = client.get(RETURN)
         t.check(g, "sale return page cannot pair the popup template with cached inline refund JavaScript",
                 "no-store" in return_page.headers.get("Cache-Control", "")
-                and re.search(rb'/js/sale_return_script(?:\.[a-z0-9]+)?\.js\?v=refund-popup"', return_page.content))
+                and re.search(rb'/js/sale_return_script(?:\.[a-z0-9]+)?\.js\?v='
+                              + (b'refund-preview-date' if dated_preview else b'refund-popup')
+                              + b'"', return_page.content))
         page, _, dialog = return_page.content.partition(b'<template id="walkInRefundDialogTemplate">')
         dialog = dialog.partition(b'</template>')[0]
         t.check(g, "new returns keep fixed amounts and bank confirmation in the popup template",

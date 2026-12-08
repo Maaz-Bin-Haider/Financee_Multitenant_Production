@@ -760,8 +760,13 @@ def _serial_create_sale_return(request):
             if not isinstance(serials, list) or not all(isinstance(serial, str) for serial in serials):
                 return JsonResponse({"success": False, "message": gettext("Invalid Serial Data!")}, status=400)
             try:
+                return_date = datetime.strptime(data.get("return_date"), "%Y-%m-%d").date()
+            except (ValueError, TypeError):
+                return JsonResponse({"success": False, "message": gettext("Enter a valid return date.")}, status=400)
+            try:
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT walk_in_refund_preview(%s::jsonb)", [json.dumps(serials)])
+                    cursor.execute("SELECT walk_in_refund_preview(%s::jsonb, %s)",
+                                   [json.dumps([serial.strip() for serial in serials]), return_date])
                     preview = cursor.fetchone()[0]
                 if isinstance(preview, str):
                     preview = json.loads(preview)
