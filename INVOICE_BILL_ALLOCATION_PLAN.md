@@ -69,6 +69,8 @@ Evaluate company, party, posting direction, and trading purpose on the server. A
 
 **Exit criteria.** Fresh and upgraded tenants receive the same schema and start off unless explicitly enabled before an upgrade. Operators can change one or several selected company states independently and see the result of each change. Tests pass for full, partial, multi-document and multi-voucher allocations, advances, overpayments, precision, invalid targets, permissions, concurrent submissions, and retry safety. Installing with the feature disabled leaves all baseline accounting and stock records identical.
 
+**Local evidence.** The additive schema applied to four disposable schemas. Fingerprints of all pre-existing business tables in the comparison were identical. The two active fixture companies each passed 22 PostgreSQL checks covering cutoff, both bank Contra directions, receipts and payments, allocation limits, repeat submissions, disabling, corrections, closed periods, and unchanged journal and stock rows. The operations command reported both companies separately with the feature off. Browser, permission, and concurrency coverage continue in later phases.
+
 ## Phase 3 · Voucher screens, invoice details, and outstanding report
 
 - Add **Allocate** to saved Receipts, Payments, and eligible Contra entries. Leave the existing Save action and voucher posting workflow intact. A failed allocation leaves the saved voucher available for correction or on-account use.

@@ -62,6 +62,9 @@ python manage.py apply_sql_all_tenants tenancy/sql/fix_party_account_links.sql -
 echo "[entrypoint] applying walk-in sale payment schema ..."
 python manage.py apply_sql_all_tenants tenancy/sql/add_walk_in_sale_payments.sql --family serial
 
+echo "[entrypoint] applying invoice allocation schema ..."
+python manage.py apply_sql_all_tenants tenancy/sql/add_invoice_allocations.sql --family serial
+
 echo "[entrypoint] applying required tenant indexes ..."
 python manage.py apply_sql_all_tenants tenancy/sql/tenant_indexes.sql --family serial
 
