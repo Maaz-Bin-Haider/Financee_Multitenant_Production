@@ -30,6 +30,7 @@
     </div>
 
     <div class="action-bar">
+      {% include "invoice_allocations/shortcut.html" with kind="contra" input_id="current_contra_id" navigate="navigateContra" %}
       <button class="action-btn" id="btnOldContras" title="{% translate "View last 20 contra entries" %}">
         <i class="fa-solid fa-clock-rotate-left"></i> {% translate "History" %}
       </button>

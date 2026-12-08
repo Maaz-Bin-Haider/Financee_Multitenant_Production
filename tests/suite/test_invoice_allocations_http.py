@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Invoice allocation screen and permission checks against the Django runtime."""
+
+import os
+from pathlib import Path
+import sys
+from uuid import uuid4
+
+from _harness import standalone
+
+ROOT = Path(__file__).resolve().parents[2]
+GROUP = "invoice allocation HTTP"
+
+
+def run(t):
+    from django.conf import settings
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Permission
+    from django.test import Client
+    from tenancy.models import Company, Membership
+
+    company = Company.objects.get(schema_name=t.schema)
+    disabled_features = company.disabled_features
+    company.disabled_features = []
+    company.save(update_fields=["disabled_features"])
+    enabled = t.one("SELECT invoice_allocations_enabled()")
+    manager = get_user_model().objects.create(username=f"allocation_{uuid4().hex[:16]}", is_superuser=True)
+    viewer = get_user_model().objects.create(username=f"allocation_{uuid4().hex[:16]}")
+    viewer.user_permissions.add(*Permission.objects.filter(
+        content_type__app_label="auth", codename__in=["view_receipt", "view_sale"]))
+    Membership.objects.create(user=manager, company=company)
+    Membership.objects.create(user=viewer, company=company)
+    host = next((value.lstrip(".") for value in settings.ALLOWED_HOSTS if value not in ("*", "")), "localhost")
+    client = Client(SERVER_NAME=host)
+    client.force_login(manager)
+    restricted = Client(SERVER_NAME=host)
+    restricted.force_login(viewer)
+
+    def switch(value):
+        t.exec("SELECT set_invoice_allocations_enabled(%s,'http fixture','isolated test')", [value])
+
+    try:
+        switch(True)
+        customer, supplier = t.add_party("Customer"), t.add_party("Vendor")
+        serials = t.serials("ALLOCWEB", 2)
+        _, item = t.purchase(supplier, serials, unit_price=75)
+        a = t.sale(customer, serials[:1], unit_price=100, item_name=item)
+        b = t.sale(customer, serials[1:], unit_price=100, item_name=item)
+        receipt = t.receipt(customer, 130)["receipt_id"]
+        url = f"/invoice-allocations/receipt/{receipt}/"
+        t.check(GROUP, "manager sees one saved receipt and two eligible invoices",
+                client.get(url).content.count(b'name="document_id"') == 2)
+        t.check(GROUP, "read-only permissions hide allocation actions",
+                restricted.get(url + "?availability=1").json() == {"available": True, "editable": False})
+
+        def submission(first, second, initial_a="0", initial_b="0", reason=""):
+            return {
+                "request_key": str(uuid4()), "document_id": [str(a), str(b)], "reason": reason,
+                f"initial_{a}": initial_a, f"initial_{b}": initial_b,
+                f"amount_{a}": first, f"amount_{b}": second,
+            }
+
+        t.check(GROUP, "direct update needs a voucher edit permission",
+                restricted.post(url, submission("75", "55")).status_code == 403)
+        client.post(url, submission("75", "56"))
+        t.check(GROUP, "failed second row rolls back the whole form",
+                t.one("SELECT count(*) FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s", [receipt]) == 0)
+        client.post(url, submission("75", "55"), follow=True)
+        t.check(GROUP, "valid batch allocates both documents",
+                t.q("SELECT document_id, amount FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s ORDER BY document_id",
+                    [receipt]) == [(a, 75), (b, 55)])
+        invoice_page = client.get(f"/invoice-allocations/sale/{a}/")
+        t.check(GROUP, "invoice page shows its linked voucher and remaining due",
+                url.encode() in invoice_page.content and b"25.00" in invoice_page.content)
+        report = client.get("/invoice-allocations/", {"q": str(a)})
+        t.check(GROUP, "report shows partial settlement and opens the relevant invoice",
+                b"Partially settled" in report.content and f"/invoice-allocations/sale/{a}/".encode() in report.content)
+        client.post(url, submission("70", "60", "75", "55", "correct distribution"))
+        client.post(url, submission("75", "50", "75", "55", "outdated form"))
+        t.check(GROUP, "stale form preserves the newer distribution",
+                t.q("SELECT amount FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s ORDER BY document_id",
+                    [receipt]) == [(70,), (60,)])
+        switch(False)
+        read_only = client.post(url, submission("65", "65", "70", "60", "disabled form"), follow=True)
+        t.check(GROUP, "disabled voucher still renders past allocations and rejects a stale update",
+                b"disabled for this company" in read_only.content and b"read-only" in read_only.content
+                and b'name="document_id"' not in read_only.content)
+    finally:
+        switch(enabled)
+        Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features)
+        viewer.delete()
+        manager.delete()
+
+
+if __name__ == "__main__":
+    if not (ROOT / "invoice_allocations/views.py").is_file():
+        print("SKIP: the historical runtime predates invoice allocation.")
+        raise SystemExit(0)
+    sys.path.insert(0, str(ROOT))
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "financee.settings")
+    import django
+    django.setup()
+    raise SystemExit(standalone(run, GROUP))

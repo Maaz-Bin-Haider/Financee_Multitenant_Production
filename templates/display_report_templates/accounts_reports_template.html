@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n allocation_ui %}
 
 {% block title %}{% translate "Accounts Reports" %}{% endblock title %}
 
@@ -70,6 +70,10 @@
               onclick="selectReport('bank-accounts')">
         <i class="fa-solid fa-building-columns" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Bank Accounts" %}
       </button>
+      {% endif %}
+      {% can_open_allocation_workspace as can_open_allocations %}
+      {% if can_open_allocations %}
+        <a class="report-btn" href="{% url 'invoice_allocations:outstanding' %}">{% translate "Outstanding Invoices &amp; Bills" %}</a>
       {% endif %}
     </div>
   </aside>

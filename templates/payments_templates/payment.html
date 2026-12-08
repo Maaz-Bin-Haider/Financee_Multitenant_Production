@@ -30,6 +30,7 @@
 
     <!-- Quick Actions -->
     <div class="action-bar">
+      {% include "invoice_allocations/shortcut.html" with kind="payment" input_id="current_payment_id" navigate="navigatePayment" %}
       <button class="action-btn" id="btnOldPayments" title="{% translate "View last 20 payments" %}">
         <i class="fa-solid fa-clock-rotate-left"></i>
         {% translate "History" %}

@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Outstanding Invoices & Bills" %}{% endblock %}
+{% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">{% endblock %}
+{% block body %}
+<section class="allocation-page">
+  <header class="allocation-header">
+    <div><h1>{% translate "Outstanding Invoices &amp; Bills" %}</h1>
+    <p>{% translate "Party balances also include opening balances, unapplied vouchers, and other adjustments." %}</p></div>
+  </header>
+  <section class="allocation-card">
+    <form method="get" class="allocation-actions">
+      <label>{% translate "Document type" %}
+        <select name="kind">
+          {% if 'sale' in kinds %}<option value="sale"{% if kind == 'sale' %} selected{% endif %}>{% translate "Sales invoices" %}</option>{% endif %}
+          {% if 'purchase' in kinds %}<option value="purchase"{% if kind == 'purchase' %} selected{% endif %}>{% translate "Purchase bills" %}</option>{% endif %}
+        </select>
+      </label>
+      <label>{% translate "Search" %}
+        <input name="q" maxlength="100" value="{{ query }}" placeholder="{% translate 'Party name or document number' %}">
+      </label>
+      <button>{% translate "Filter" %}</button>
+    </form>
+    <div class="allocation-table-wrapper"><table>
+      <thead><tr><th>{% translate "Document" %}</th><th>{% translate "Party" %}</th><th>{% translate "Date" %}</th>
+        <th>{% translate "Original total" %}</th><th>{% translate "Returns" %}</th><th>{% translate "Applied" %}</th>
+        <th>{% translate "Due" %}</th><th>{% translate "Status" %}</th></tr></thead>
+      <tbody>{% for row in rows %}
+      <tr>
+        <td><a href="{{ row.url }}">#{{ row.id }}</a></td><td>{{ row.party }}</td><td>{{ row.date }}</td>
+        <td>{{ row.total|floatformat:2 }}</td><td>{{ row.returned|floatformat:2 }}</td><td>{{ row.applied|floatformat:2 }}</td>
+        <td>{% if row.verified %}{{ row.due|floatformat:2 }}{% else %}—{% endif %}</td><td>{{ row.status }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="8">{% translate "No matching documents." %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <nav class="allocation-pagination">
+      {% if previous_page %}<a href="?kind={{ kind }}&amp;q={{ query|urlencode }}&amp;page={{ previous_page }}">{% translate "Previous" %}</a>{% endif %}
+      {% if next_page %}<a href="?kind={{ kind }}&amp;q={{ query|urlencode }}&amp;page={{ next_page }}">{% translate "Next" %}</a>{% endif %}
+    </nav>
+  </section>
+</section>
+{% endblock %}

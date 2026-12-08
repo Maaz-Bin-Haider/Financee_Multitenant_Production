@@ -171,9 +171,9 @@ checks = {
     # draft cross-links follow their screen switches; financee_admin.css nests
     # the admin sub-switches.
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
-    "242 serial UI source files match the account classification baseline":
-        len(serial_ui_paths) == 242
-        and files_hash(serial_ui_paths) == "8236afe9520d042e97cab290cd36fa9a416d47e234ab6462b728c4755a959185",
+    "248 serial UI source files match the invoice allocation baseline":
+        len(serial_ui_paths) == 248
+        and files_hash(serial_ui_paths) == "80c51289a2ba3d595ee4dca10b75b5f6564abfea7c45741926bfb968784c924c",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

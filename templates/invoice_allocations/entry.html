@@ -1,0 +1,100 @@
+{% extends "base/base.html" %}
+{% load i18n static l10n %}
+{% block title %}{% translate "Allocations" %}{% endblock %}
+{% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">{% endblock %}
+{% block body %}
+<section class="allocation-page">
+  <header class="allocation-header">
+    <div>
+      <a href="{{ source_url }}">{% translate "Open original record" %}</a>
+      <h1>{{ entry_name }} #{{ entry_id }}</h1>
+      {% if record %}<p>{{ record.party_name }} · {{ record.posted_on }}</p>{% endif %}
+    </div>
+    {% if can_view_report %}<a href="{% url 'invoice_allocations:outstanding' %}">{% translate "Outstanding Invoices &amp; Bills" %}</a>{% endif %}
+  </header>
+
+  {% if not enabled %}
+    <p class="allocation-notice">{% translate "Allocations are read-only while invoice allocation is disabled for this company." %}</p>
+  {% endif %}
+  {% if record %}
+  <dl class="allocation-totals">
+    {% if voucher %}
+    <div><dt>{% translate "Voucher total" %}</dt><dd>{{ record.amount|floatformat:2 }}</dd></div>
+    {% else %}
+    <div><dt>{% translate "Original total" %}</dt><dd>{{ record.total_amount|floatformat:2 }}</dd></div>
+    <div><dt>{% translate "Returns" %}</dt><dd>{{ record.returned_amount|floatformat:2 }}</dd></div>
+    {% endif %}
+    <div><dt>{% translate "Applied" %}</dt><dd>{{ record.applied|floatformat:2 }}</dd></div>
+    {% if voucher %}
+    <div><dt>{% translate "Available" %}</dt><dd>{{ record.available|floatformat:2 }}</dd></div>
+    {% elif record.verified %}
+    <div><dt>{% translate "Amount due" %}</dt><dd>{{ record.available|floatformat:2 }}</dd></div>
+    {% else %}
+    <div><dt>{% translate "Status" %}</dt><dd>{% translate "Unverified" %}</dd></div>
+    {% endif %}
+  </dl>
+  {% endif %}
+
+  {% if can_edit %}
+  <section class="allocation-card">
+    <h2>{% translate "Apply this voucher" %}</h2>
+    {% if options %}
+    <form method="post" data-allocation-editor data-voucher-amount="{{ record.amount|unlocalize }}"
+          data-applied-elsewhere="{{ applied_elsewhere|unlocalize }}">
+      {% csrf_token %}
+      <input type="hidden" name="request_key" value="{{ request_key }}">
+      <div class="allocation-table-wrapper">
+      <table>
+        <thead><tr><th>{% translate "Document" %}</th><th>{% translate "Date" %}</th><th>{% translate "Original total" %}</th>
+          <th>{% translate "Returns" %}</th><th>{% translate "Applied overall" %}</th><th>{% translate "Due" %}</th><th>{% translate "Apply from this voucher" %}</th></tr></thead>
+        <tbody>{% for row in options %}
+        <tr>
+          <td><a href="{{ row.url }}">#{{ row.id }}</a></td><td>{{ row.posted_on }}</td><td>{{ row.total|floatformat:2 }}</td>
+          <td>{{ row.returned|floatformat:2 }}</td><td>{{ row.applied|floatformat:2 }}</td><td>{{ row.due|floatformat:2 }}</td>
+          <td>
+            <input type="hidden" name="document_id" value="{{ row.id }}">
+            <input type="hidden" name="initial_{{ row.id }}" value="{{ row.mine|unlocalize }}">
+            <input type="number" inputmode="decimal" min="0" step="0.01" max="{{ row.limit|unlocalize }}"
+                   name="amount_{{ row.id }}" value="{{ row.mine|unlocalize }}" data-applied-amount
+                   aria-label="{% blocktranslate with document=row.id %}Amount applied to document {{ document }}{% endblocktranslate %}">
+          </td>
+        </tr>
+        {% endfor %}</tbody>
+      </table>
+      </div>
+      <div class="allocation-actions">
+        <label>{% translate "Reason for correction" %}
+          <input name="reason" maxlength="500" placeholder="{% translate 'Required when changing or removing a saved allocation' %}">
+        </label>
+        <p>{% translate "Remaining after save" %} <output>{{ record.available|floatformat:2 }}</output></p>
+        <button type="submit">{% translate "Save allocations" %}</button>
+      </div>
+    </form>
+    {% else %}<p>{% translate "There are no verified outstanding documents to apply this voucher to." %}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="allocation-card">
+    <h2>{% translate "Current allocations" %}</h2>
+    <ul class="allocation-links">
+    {% for link in active %}
+      <li><a href="{{ link.url }}">{{ link.name }} #{{ link.id }}</a><strong>{{ link.amount|floatformat:2 }}</strong></li>
+    {% empty %}<li>{% translate "No current allocations to display." %}</li>{% endfor %}
+    </ul>
+  </section>
+  {% if history %}
+  <section class="allocation-card">
+    <h2>{% translate "Allocation history" %}</h2>
+    <div class="allocation-table-wrapper"><table>
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Related record" %}</th><th>{% translate "Previous" %}</th>
+        <th>{% translate "New amount" %}</th><th>{% translate "User ID" %}</th><th>{% translate "Reason" %}</th></tr></thead>
+      <tbody>{% for row in history %}
+      <tr><td>{{ row.date }}</td><td>{{ row.name }} #{{ row.id }}</td><td>{{ row.old|floatformat:2 }}</td>
+        <td>{{ row.new|floatformat:2 }}</td><td>{{ row.actor }}</td><td>{{ row.reason }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+</section>
+<script src="{% static 'js/invoice_allocations.js' %}" defer></script>
+{% endblock %}

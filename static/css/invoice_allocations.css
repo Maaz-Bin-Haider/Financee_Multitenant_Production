@@ -1,0 +1,30 @@
+.allocation-page { max-width: 78rem; margin: 0 auto; padding: 1.5rem; color: var(--text-primary, #17243b); }
+.allocation-page a { color: var(--brand-primary, #2156c4); }
+.allocation-header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; margin-bottom: 1.25rem; }
+.allocation-header h1 { font-size: clamp(1.45rem, 2.5vw, 2.1rem); margin: .25rem 0; }
+.allocation-header p, .allocation-card > p { color: var(--text-secondary, #526177); margin: .2rem 0; }
+.allocation-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
+.allocation-totals > div, .allocation-card { border: 1px solid var(--border-color, #dce4ee); border-radius: .75rem; background: var(--bg-surface, #fff); padding: 1rem; }
+.allocation-totals dt { font-size: .85rem; }
+.allocation-totals dd { font-size: 1.35rem; margin: .35rem 0 0; font-weight: 700; }
+.allocation-card { margin-bottom: 1rem; }
+.allocation-card h2 { font-size: 1.1rem; margin: 0 0 .8rem; }
+.allocation-notice { padding: .75rem 1rem; border: 1px solid var(--border-color, #dce4ee); border-radius: .5rem; margin-bottom: 1rem; }
+.allocation-table-wrapper { overflow-x: auto; }
+.allocation-page table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.allocation-page th, .allocation-page td { text-align: start; padding: .6rem .7rem; border-bottom: 1px solid var(--border-color, #dce4ee); }
+.allocation-page th { white-space: nowrap; font-size: .85rem; }
+.allocation-page input, .allocation-page select { border: 1px solid var(--border-color, #dce4ee); border-radius: .4rem; padding: .5rem; background: var(--bg-surface, #fff); color: inherit; }
+.allocation-page input[type="number"] { width: 8rem; }
+.allocation-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1rem; padding: .75rem 0; }
+.allocation-actions label { display: grid; gap: .25rem; flex: 1 1 14rem; }
+.allocation-actions p { margin: 0; }
+.allocation-actions output { font-weight: 700; }
+.allocation-actions button { border: 0; border-radius: .45rem; padding: .6rem .95rem; background: var(--brand-primary, #2156c4); color: white; }
+.allocation-links { padding: 0; margin: 0; list-style: none; }
+.allocation-links li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
+.allocation-pagination { display: flex; gap: 1rem; padding-top: .7rem; }
+@media (max-width: 40rem) {
+  .allocation-page { padding: .85rem; }
+  .allocation-header { flex-direction: column; }
+}

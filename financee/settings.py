@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'opening_stock',
     'tenancy',
     'attachments',
+    'invoice_allocations',
     'draft',
     'reportmailer',
     'spotlight',

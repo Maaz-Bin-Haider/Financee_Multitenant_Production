@@ -81,6 +81,8 @@ Evaluate company, party, posting direction, and trading purpose on the server. A
 
 **Exit criteria.** Chrome verification covers the normal save flow, cash and bank voucher allocation, partial amounts, opening the related documents, correcting an allocation, and the outstanding report. Unauthorized users cannot change allocations through the UI or direct requests. Feature-off behavior matches the baseline.
 
+**Local evidence.** Both active fixture tenants passed nine Django checks each. These cover permissions, failure of a multi-row save leaving no partial allocations, invoice and report links, stale forms, and read-only history after disablement. Chrome opened a saved Receipt from its original screen, applied a bank Contra to two invoices, displayed PKR 50,000 due on the partially settled invoice, and reopened the original invoice from its allocation details.
+
 ## Phase 4 · Protect financial edits, deletions, and returns
 
 ### Edits and deletions

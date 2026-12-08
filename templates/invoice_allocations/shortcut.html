@@ -1,0 +1,12 @@
+{% load static i18n allocation_ui %}
+{% can_open_allocation_workspace kind as allocation_workspace %}
+{% if allocation_workspace %}
+<a class="custom-btn" style="display:none" data-allocation-view-label="{% translate 'Allocations' %}"
+   data-allocation-edit-label="{% translate 'Allocate' %}"
+   data-allocation-lookup="{% url 'invoice_allocations:entry' kind 0 %}"
+   data-allocation-input="{{ input_id }}"
+   data-allocation-navigate="{{ navigate }}">
+  {% translate "Allocations" %}
+</a>
+<script src="{% static 'js/invoice_allocation_shortcut.js' %}" defer></script>
+{% endif %}

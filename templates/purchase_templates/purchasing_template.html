@@ -86,6 +86,7 @@
   <!-- ── TOP ACTION BAR ── -->
   <div class="sale-topbar">
     <div class="sale-topbar-left">
+      {% include "invoice_allocations/shortcut.html" with kind="purchase" input_id="current_purchase_id" navigate="navigatePurchase" %}
       <button type="button" class="custom-btn btn-topbar" onclick="purchaseHistory()">
         <i class="fa-solid fa-clock-rotate-left"></i> {% translate "Purchase History" %}
       </button>

@@ -30,6 +30,7 @@
 
     <!-- Quick Actions -->
     <div class="action-bar">
+      {% include "invoice_allocations/shortcut.html" with kind="receipt" input_id="current_receipt_id" navigate="navigateReceipt" %}
       <button class="action-btn" id="btnOldReceipts" title="{% translate "View last 20 receipts" %}">
         <i class="fa-solid fa-clock-rotate-left"></i>
         {% translate "History" %}
