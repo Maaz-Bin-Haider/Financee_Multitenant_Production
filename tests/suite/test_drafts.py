@@ -510,6 +510,12 @@ def run_http():
         grant("confirm_draft_invoice")
         hchk("the Confirm Draft screen renders with the permission",
              client.get("/draft/convert/screen/").status_code == 200)
+        payment_sql = ROOT / "tenancy/sql/add_walk_in_sale_payments.sql"
+        if payment_sql.is_file() and "check_sold_unit_acquisition_date" in payment_sql.read_text():
+            rejected = post("/draft/convert/", {**tranche, "invoice_date": "2025-06-30"}).json()
+            hchk("the conversion screen identifies the serial and its acquisition date",
+                 rejected.get("success") is False and s[0] in rejected.get("message", "")
+                 and "2025-07-01" in rejected.get("message", ""), rejected)
         data = post("/draft/convert/", tranche).json()
         hchk("a tranche converts over HTTP and names its invoice",
              data.get("success") and data.get("sales_invoice_id"), data)

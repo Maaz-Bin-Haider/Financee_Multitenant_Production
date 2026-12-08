@@ -79,6 +79,8 @@ Start with [Sales tests](tests/suite/test_sales.py), [Returns tests](tests/suite
 
 **Exit criteria.** The four original reproductions now pass, the full system suite is green, and the browser and accounting checks agree on the results for both tenants.
 
+**Implementation and evidence.** The confirmed-draft screen now relays the chronology error, including the serial and its acquisition date. The full PostgreSQL and Django suite passed all 27 modules. This covered the existing accounting, stock and profit reports, company isolation, ordinary document lifecycles, month close, and the new sale and refund regressions. The draft HTTP module passed 37 checks. Chrome verified a backdated split sale rejection, a valid split sale, duplicate scanned rows, an early return date, a delayed preview discarded after a date change, cancel without posting, and bank confirmation with fixed refund amounts. Both new documents opened from the first History row. Their downloaded PDFs each contained PKR 50.00 Cash and PKR 100.00 Bank. The new asset URL and the no-store page headers are also checked by the HTTP suite.
+
 ## Phase 6 · Rehearse upgrade, rollback, and release verification
 
 1. Deploy the exact candidate to isolated staging. Start from the populated baseline, compare the historical snapshots before and after the upgrade, restart and reapply the SQL, and provision a fresh tenant. Reconcile the journals, settlement balances, Trial Balance, Cash and Bank ledgers, serial inventory, and per-company feature flags. History ordering is an intentional report change.

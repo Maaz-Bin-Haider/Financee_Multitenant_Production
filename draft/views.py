@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from draft.feature import draft_age_warning_days, draft_sales_enabled
 from financee.db_errors import user_db_error
+from sale.walk_in import database_message
 
 
 # ---------------------------------------------------------------------------
@@ -387,7 +388,7 @@ def convert_draft(request):
     except Exception as exc:
         return JsonResponse(
             {"success": False,
-             "message": user_db_error(exc, gettext("Failed to convert the draft invoice, try again!"))})
+             "message": database_message(exc) or user_db_error(exc, gettext("Failed to convert the draft invoice, try again!"))})
 
 
 # ---------------------------------------------------------------------------
