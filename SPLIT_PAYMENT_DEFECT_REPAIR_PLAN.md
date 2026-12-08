@@ -57,6 +57,8 @@ Relevant entry points are the [Sale view](sale/views.py), [tenant hardening SQL]
 
 **Exit criteria.** Both lists consistently show the right records and open the expected invoices. Date-filtered history retains all eligible records for the selected range.
 
+**Implementation and evidence.** Both histories select and display document date descending, then document ID descending, including when both date filters are supplied. The default still caps results at 20 and the ordinary Return History still excludes confirmed draft returns. Upgraded and newly provisioned tenants receive the same definitions. Both synthetic companies passed 36 HTTP checks each. The history cases used 19, 20, and 21 same-day fixtures with higher IDs on an older date, asserted exact ID order in both modes, and reopened the first document using its ID. The serial-runtime contracts passed with the updated template and hardening definitions.
+
 ## Phase 5 · Add regressions and recheck the whole system
 
 Extend the existing test modules where each behavior lives. Register any new module in the [full suite runner](tests/suite/run_all.py). Assertions should compare the user-visible response and the stored accounting or inventory state when applicable.

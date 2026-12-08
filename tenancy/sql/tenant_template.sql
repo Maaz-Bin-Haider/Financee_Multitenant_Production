@@ -3143,7 +3143,7 @@ DECLARE
 BEGIN
     IF p_start_date IS NOT NULL AND p_end_date IS NOT NULL THEN
         -- 🧾 Case 1: Sales between given dates (latest first)
-        SELECT json_agg(p ORDER BY p.invoice_date DESC)
+        SELECT json_agg(p ORDER BY p.invoice_date DESC, p.sales_invoice_id DESC)
         INTO result
         FROM (
             SELECT
@@ -3154,12 +3154,12 @@ BEGIN
             FROM SalesInvoices si
             JOIN Parties pa ON si.customer_id = pa.party_id
             WHERE si.invoice_date BETWEEN p_start_date AND p_end_date
-            ORDER BY si.invoice_date DESC
+            ORDER BY si.invoice_date DESC, si.sales_invoice_id DESC
         ) AS p;
 
     ELSE
         -- 🧾 Case 2: Last 20 sales (latest first)
-        SELECT json_agg(p ORDER BY p.invoice_date DESC)
+        SELECT json_agg(p ORDER BY p.invoice_date DESC, p.sales_invoice_id DESC)
         INTO result
         FROM (
             SELECT
@@ -3169,7 +3169,7 @@ BEGIN
                 si.total_amount
             FROM SalesInvoices si
             JOIN Parties pa ON si.customer_id = pa.party_id
-            ORDER BY si.invoice_date DESC
+            ORDER BY si.invoice_date DESC, si.sales_invoice_id DESC
             LIMIT 20
         ) AS p;
     END IF;
@@ -15049,7 +15049,7 @@ DECLARE
 BEGIN
     IF p_start_date IS NOT NULL AND p_end_date IS NOT NULL THEN
         -- 📅 Filter by date range
-        SELECT json_agg(p ORDER BY p.return_date DESC)
+        SELECT json_agg(p ORDER BY p.return_date DESC, p.sales_return_id DESC)
         INTO result
         FROM (
             SELECT
@@ -15061,11 +15061,11 @@ BEGIN
             JOIN Parties pa ON sr.customer_id = pa.party_id
             WHERE sr.draft_return_id IS NULL
               AND sr.return_date BETWEEN p_start_date AND p_end_date
-            ORDER BY sr.return_date DESC
+            ORDER BY sr.return_date DESC, sr.sales_return_id DESC
         ) AS p;
     ELSE
         -- 📅 Last 20 returns
-        SELECT json_agg(p ORDER BY p.return_date DESC)
+        SELECT json_agg(p ORDER BY p.return_date DESC, p.sales_return_id DESC)
         INTO result
         FROM (
             SELECT
@@ -15076,7 +15076,7 @@ BEGIN
             FROM SalesReturns sr
             JOIN Parties pa ON sr.customer_id = pa.party_id
             WHERE sr.draft_return_id IS NULL
-            ORDER BY sr.return_date DESC
+            ORDER BY sr.return_date DESC, sr.sales_return_id DESC
             LIMIT 20
         ) AS p;
     END IF;

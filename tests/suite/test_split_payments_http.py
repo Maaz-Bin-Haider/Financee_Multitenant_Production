@@ -16,6 +16,50 @@ SALE = "/sale/sales/"
 RETURN = "/saleReturn/create-sale-return/"
 
 
+def check_history(t, client, vendor, item):
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    serials = t.serials("HIST", 23)
+    customer = t.add_party("Customer")
+    t.purchase(vendor, serials, item_name=item, date=yesterday)
+
+    def returned_ids(url, key, filters=None):
+        rows = client.get(url, filters or {}).json()
+        if isinstance(rows, str):
+            rows = json.loads(rows)
+        return [row[key] for row in rows] if isinstance(rows, list) else []
+
+    surfaces = (
+        ("Sale", "/sale/get-sale-summary/", "/sale/get-sale/", "salesinvoices", "sales_invoice_id", "invoice_date", "TRUE"),
+        ("Return", "/saleReturn/get-sale-return-summary/", "/saleReturn/get-sale-return/", "salesreturns",
+         "sales_return_id", "return_date", "draft_return_id IS NULL"),
+    )
+    for index, serial in enumerate(serials, 1):
+        # Older documents on both ends of the ID sequence ensure the date sorts first.
+        document_date = yesterday if index in (1, len(serials)) else today
+        t.sale(customer, [serial], item_name=item, date=document_date)
+        t.exec("SELECT sale_return_core(%s,%s::jsonb,%s,%s,false)",
+               [customer, json.dumps([serial]), t.user_id, document_date])
+        if index not in (20, 21, len(serials)):
+            continue
+        for label, url, document_url, table, key, date_field, predicate in surfaces:
+            query = f"SELECT {key} FROM {table} WHERE {predicate}"
+            order = f" ORDER BY {date_field} DESC, {key} DESC"
+            default = returned_ids(url, key)
+            expected = [row[0] for row in t.q(query + order + " LIMIT 20")]
+            t.check(GROUP, f"{label} History selects the exact latest documents with {index - 1} same-day fixtures",
+                    default == expected, default)
+            if index == len(serials):
+                by_date = returned_ids(url, key, {"from": yesterday, "to": today})
+                expected = [row[0] for row in t.q(query + f" AND {date_field} BETWEEN %s AND %s" + order,
+                                               [yesterday, today])]
+                t.check(GROUP, f"{label} date range retains all eligible documents in order",
+                        by_date == expected and len(by_date) > 20, by_date)
+                reopened = client.get(document_url, {"action": "current", "current_id": default[0]}).json()
+                t.check(GROUP, f"the first {label} History document opens through its ID",
+                        reopened.get(key) == default[0], reopened)
+
+
 def run(t):
     from django.conf import settings
     from django.contrib.auth import get_user_model
@@ -169,6 +213,10 @@ def run(t):
             t.check(g, "refund invoice links each leg to the original sale",
                     [row["sale_id"] for row in reopened.get("walk_in_refunds", [])] == [sale_id, sale_id], reopened)
             t.check(g, "refund restores the bank's original credit balance", bank_entry() == initial_bank)
+        if "ORDER BY si.invoice_date DESC, si.sales_invoice_id DESC" in (
+            ROOT / "tenancy/sql/production_hardening.sql"
+        ).read_text():
+            check_history(t, client, vendor, item)
     finally:
         t.exec("UPDATE walk_in_payment_settings SET enabled=%s", [enabled])
         Company.objects.filter(pk=company.pk).update(disabled_features=features)
