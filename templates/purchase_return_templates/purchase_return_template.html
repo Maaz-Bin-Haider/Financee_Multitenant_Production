@@ -286,5 +286,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="{% static 'js/smart_description.js' %}"></script>
 <script src="{% static 'js/document_attachments.js' %}"></script>
+{% load allocation_ui %}
+{% has_allocation_workspace as show_allocation_return_preview %}
+{% if show_allocation_return_preview %}
+<script src="{% static 'js/invoice_allocation_return.js' %}"></script>
+{% endif %}
 <script src="{% static 'js/purchase_return_script.js' %}"></script>
 {% endblock body %}

@@ -135,6 +135,21 @@ JOIN LATERAL (
 WHERE NOT COALESCE(p.is_cash, false) AND c.secondary_account_type IS DISTINCT FROM 'bank'
   AND (p.party_type = 'Both' OR p.party_type = CASE v.document_kind WHEN 'sale' THEN 'Customer' ELSE 'Vendor' END);
 
+-- Approved historical return totals are reporting metadata. New returns have
+-- source IDs captured through the normal posting functions below.
+ALTER TABLE invoice_allocation_reviews ADD COLUMN IF NOT EXISTS historical_returns numeric(14,2)
+    NOT NULL DEFAULT 0 CHECK (historical_returns >= 0);
+ALTER TABLE invoice_allocation_return_sources ADD COLUMN IF NOT EXISTS return_id bigint;
+ALTER TABLE invoice_allocation_return_sources ADD COLUMN IF NOT EXISTS actor_id integer;
+
+CREATE OR REPLACE FUNCTION invoice_allocation_returned(p_kind text, p_id bigint) RETURNS numeric
+LANGUAGE sql STABLE AS $$
+    SELECT COALESCE((SELECT historical_returns FROM invoice_allocation_reviews
+                     WHERE document_kind=p_kind AND document_id=p_id), 0)
+         + COALESCE((SELECT sum(amount) FROM invoice_allocation_return_sources
+                     WHERE document_kind=p_kind AND document_id=p_id), 0);
+$$;
+
 -- Genuine credit trade documents have a posted control-account line. This
 -- excludes Cash Purchase, Cash Sale and opening stock even on legacy tenants.
 CREATE OR REPLACE VIEW invoice_allocation_documents AS
@@ -163,8 +178,7 @@ JOIN LATERAL (
       AND j.account_id = CASE d.kind WHEN 'sale' THEN p.ar_account_id ELSE p.ap_account_id END
 ) posted ON posted.amount > 0
 CROSS JOIN LATERAL (
-    SELECT COALESCE(sum(r.amount), 0) AS amount
-    FROM invoice_allocation_return_sources r WHERE r.document_kind = d.kind AND r.document_id = d.id
+    SELECT invoice_allocation_returned(d.kind, d.id) AS amount
 ) returned
 LEFT JOIN invoice_allocation_reviews reviewed ON reviewed.document_kind = d.kind AND reviewed.document_id = d.id
 WHERE NOT COALESCE(p.is_cash, false) AND c.secondary_account_type IS DISTINCT FROM 'bank'
@@ -279,3 +293,289 @@ BEGIN
             p_actor, CURRENT_DATE, COALESCE(NULLIF(btrim(p_reason), ''), 'Allocation created'));
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION review_invoice_allocation_document(
+    p_kind text, p_id bigint, p_actor text, p_reason text, p_historical_returns numeric
+) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+    available numeric;
+BEGIN
+    IF NULLIF(btrim(p_actor), '') IS NULL OR NULLIF(btrim(p_reason), '') IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Enter an operator and reason for the historical review.';
+    END IF;
+    CASE p_kind
+        WHEN 'sale' THEN PERFORM 1 FROM salesinvoices WHERE sales_invoice_id=p_id FOR UPDATE;
+        WHEN 'purchase' THEN PERFORM 1 FROM purchaseinvoices WHERE purchase_invoice_id=p_id FOR UPDATE;
+        ELSE RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Select an eligible posted credit invoice or bill.';
+    END CASE;
+    IF EXISTS (SELECT 1 FROM invoice_allocation_reviews
+               WHERE document_kind=p_kind AND document_id=p_id AND historical_returns=p_historical_returns) THEN
+        RETURN;
+    END IF;
+    SELECT net_amount INTO available FROM invoice_allocation_documents WHERE kind=p_kind AND id=p_id;
+    IF available IS NULL OR p_historical_returns IS NULL OR p_historical_returns < 0
+       OR p_historical_returns > available OR p_historical_returns <> round(p_historical_returns, 2) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Select an eligible credit document and a valid reviewed historical return total.';
+    END IF;
+    IF p_historical_returns > 0 AND EXISTS (SELECT 1 FROM invoice_allocation_documents
+                   WHERE kind=p_kind AND id=p_id AND verified) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Historical returns can only be recorded when reviewing a pre-cutover document.';
+    END IF;
+    INSERT INTO invoice_allocation_reviews (document_kind, document_id, actor, reason, historical_returns)
+    VALUES (p_kind, p_id, p_actor, p_reason, p_historical_returns) ON CONFLICT DO NOTHING;
+    IF NOT FOUND AND EXISTS (SELECT 1 FROM invoice_allocation_reviews
+            WHERE document_kind=p_kind AND document_id=p_id AND historical_returns IS DISTINCT FROM p_historical_returns) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'This document already has a different reviewed historical return total.';
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION review_invoice_allocation_document(p_kind text, p_id bigint, p_actor text, p_reason text)
+RETURNS void LANGUAGE sql AS $$
+    SELECT review_invoice_allocation_document(p_kind, p_id, p_actor, p_reason, 0);
+$$;
+
+CREATE OR REPLACE FUNCTION protect_allocated_voucher() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    kind text;
+    voucher bigint;
+    applied numeric;
+    first_applied date;
+    old_date date;
+    new_date date;
+    parties_changed boolean;
+BEGIN
+    CASE TG_TABLE_NAME
+        WHEN 'receipts' THEN kind := 'receipt'; voucher := OLD.receipt_id; old_date := OLD.receipt_date;
+        WHEN 'payments' THEN kind := 'payment'; voucher := OLD.payment_id; old_date := OLD.payment_date;
+        WHEN 'contra_entries' THEN kind := 'contra'; voucher := OLD.contra_id; old_date := OLD.contra_date;
+    END CASE;
+    SELECT sum(amount), min(created_at::date) INTO applied, first_applied FROM invoice_allocations
+    WHERE voucher_kind=kind AND voucher_id=voucher;
+    IF TG_OP = 'DELETE' THEN
+        IF applied > 0 THEN
+            RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Unapply the allocations before deleting this voucher.';
+        END IF;
+        RETURN OLD;
+    END IF;
+    IF applied IS NULL THEN RETURN NEW; END IF;
+
+    CASE kind
+        WHEN 'receipt' THEN
+            new_date := NEW.receipt_date;
+            parties_changed := (NEW.party_id, NEW.account_id) IS DISTINCT FROM (OLD.party_id, OLD.account_id);
+        WHEN 'payment' THEN
+            new_date := NEW.payment_date;
+            parties_changed := (NEW.party_id, NEW.account_id) IS DISTINCT FROM (OLD.party_id, OLD.account_id);
+        WHEN 'contra' THEN
+            new_date := NEW.contra_date;
+            parties_changed := (NEW.from_party_id, NEW.to_party_id) IS DISTINCT FROM (OLD.from_party_id, OLD.to_party_id);
+    END CASE;
+    IF parties_changed OR round(NEW.amount,2) < applied
+       OR (new_date IS DISTINCT FROM old_date AND new_date > first_applied) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01',
+            MESSAGE = 'Unapply the affected allocations before changing this voucher.';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_allocated_receipt ON receipts;
+CREATE TRIGGER protect_allocated_receipt BEFORE DELETE OR UPDATE OF amount, party_id, account_id, receipt_date ON receipts
+    FOR EACH ROW EXECUTE FUNCTION protect_allocated_voucher();
+DROP TRIGGER IF EXISTS protect_allocated_payment ON payments;
+CREATE TRIGGER protect_allocated_payment BEFORE DELETE OR UPDATE OF amount, party_id, account_id, payment_date ON payments
+    FOR EACH ROW EXECUTE FUNCTION protect_allocated_voucher();
+DROP TRIGGER IF EXISTS protect_allocated_contra ON contra_entries;
+CREATE TRIGGER protect_allocated_contra BEFORE DELETE OR UPDATE OF amount, from_party_id, to_party_id, contra_date ON contra_entries
+    FOR EACH ROW EXECUTE FUNCTION protect_allocated_voucher();
+
+CREATE OR REPLACE FUNCTION protect_allocated_document() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    kind text;
+    document bigint;
+    applied numeric;
+    first_applied date;
+    party_changed boolean;
+BEGIN
+    IF TG_TABLE_NAME = 'salesinvoices' THEN
+        kind := 'sale'; document := OLD.sales_invoice_id;
+    ELSE
+        kind := 'purchase'; document := OLD.purchase_invoice_id;
+    END IF;
+    SELECT sum(amount), min(created_at::date) INTO applied, first_applied FROM invoice_allocations
+    WHERE document_kind=kind AND document_id=document;
+    IF TG_OP = 'DELETE' THEN
+        IF applied > 0 THEN
+            RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Unapply the allocations before deleting this document.';
+        END IF;
+        RETURN OLD;
+    END IF;
+    IF applied IS NULL THEN RETURN NEW; END IF;
+
+    IF kind = 'sale' THEN
+        party_changed := NEW.customer_id IS DISTINCT FROM OLD.customer_id;
+    ELSE
+        party_changed := NEW.vendor_id IS DISTINCT FROM OLD.vendor_id;
+    END IF;
+    IF party_changed OR NEW.total_amount - invoice_allocation_returned(kind, document) < applied
+       OR (NEW.invoice_date IS DISTINCT FROM OLD.invoice_date AND NEW.invoice_date > first_applied) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01',
+            MESSAGE = 'Unapply the affected allocations before changing this document.';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_allocated_sales_invoice ON salesinvoices;
+CREATE TRIGGER protect_allocated_sales_invoice BEFORE DELETE OR UPDATE OF customer_id, invoice_date, total_amount ON salesinvoices
+    FOR EACH ROW EXECUTE FUNCTION protect_allocated_document();
+DROP TRIGGER IF EXISTS protect_allocated_purchase_invoice ON purchaseinvoices;
+CREATE TRIGGER protect_allocated_purchase_invoice BEFORE DELETE OR UPDATE OF vendor_id, invoice_date, total_amount ON purchaseinvoices
+    FOR EACH ROW EXECUTE FUNCTION protect_allocated_document();
+
+CREATE OR REPLACE FUNCTION record_allocation_return_source(
+    p_kind text, p_line bigint, p_document bigint, p_return bigint, p_amount numeric, p_actor integer
+) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_kind = 'sale' THEN
+        PERFORM 1 FROM salesinvoices WHERE sales_invoice_id=p_document FOR UPDATE;
+    ELSE
+        PERFORM 1 FROM purchaseinvoices WHERE purchase_invoice_id=p_document FOR UPDATE;
+    END IF;
+    INSERT INTO invoice_allocation_return_sources
+        (document_kind, return_line_id, document_id, amount, return_id, actor_id)
+    VALUES (p_kind, p_line, p_document, p_amount, p_return, p_actor);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION track_allocation_return_lines() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    document bigint;
+    actor integer;
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        DELETE FROM invoice_allocation_return_sources
+        WHERE return_line_id=OLD.return_item_id
+          AND document_kind=CASE TG_TABLE_NAME WHEN 'salesreturnitems' THEN 'sale' ELSE 'purchase' END;
+        RETURN OLD;
+    END IF;
+    -- A purchase unit's unique serial identifies one originating bill. Sales
+    -- return provenance instead comes from the exact SoldUnits row selected by
+    -- the current return routine, since a serial can be sold more than once.
+    SELECT pi.purchase_invoice_id, r.created_by INTO STRICT document, actor
+    FROM purchaseunits u JOIN purchaseitems pi USING (purchase_item_id)
+    JOIN purchasereturns r ON r.purchase_return_id=NEW.purchase_return_id
+    WHERE u.serial_number=NEW.serial_number;
+    PERFORM record_allocation_return_source(
+        'purchase', NEW.return_item_id, document, NEW.purchase_return_id, NEW.unit_price, actor
+    );
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS track_allocation_sale_return_delete ON salesreturnitems;
+CREATE TRIGGER track_allocation_sale_return_delete AFTER DELETE ON salesreturnitems
+    FOR EACH ROW EXECUTE FUNCTION track_allocation_return_lines();
+DROP TRIGGER IF EXISTS track_allocation_purchase_return ON purchasereturnitems;
+CREATE TRIGGER track_allocation_purchase_return AFTER INSERT OR DELETE ON purchasereturnitems
+    FOR EACH ROW EXECUTE FUNCTION track_allocation_return_lines();
+
+-- Commit-time fallback prevents an older application that omits sale return
+-- provenance from changing an allocated sale while running against this schema.
+CREATE OR REPLACE FUNCTION verify_allocated_sale_return_source() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM salesreturnitems WHERE return_item_id=NEW.return_item_id)
+       OR EXISTS (SELECT 1 FROM invoice_allocation_return_sources
+                  WHERE document_kind='sale' AND return_line_id=NEW.return_item_id) THEN
+        RETURN NULL;
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM salesreturns r
+        JOIN salesinvoices s ON s.customer_id=r.customer_id
+        JOIN salesitems si USING (sales_invoice_id)
+        JOIN soldunits su USING (sales_item_id)
+        JOIN purchaseunits u USING (unit_id)
+        JOIN invoice_allocations a ON a.document_kind='sale' AND a.document_id=s.sales_invoice_id
+        WHERE r.sales_return_id=NEW.sales_return_id AND u.serial_number=NEW.serial_number
+    ) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01',
+            MESSAGE = 'Use the allocation-aware version of Financee to return this allocated sale.';
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS verify_allocated_sale_return_source ON salesreturnitems;
+CREATE CONSTRAINT TRIGGER verify_allocated_sale_return_source AFTER INSERT ON salesreturnitems
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION verify_allocated_sale_return_source();
+
+-- Deferred so an edited or multi-line return uses the final net amount and
+-- releases only the excess. Reversing a return leaves released funds unapplied.
+CREATE OR REPLACE FUNCTION release_invoice_allocations_after_return() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    original_total numeric;
+    excess numeric;
+    applied_link record;
+    remaining numeric;
+    actor integer := NEW.actor_id;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM invoice_allocations
+                   WHERE document_kind=NEW.document_kind AND document_id=NEW.document_id) THEN
+        RETURN NULL;
+    END IF;
+    IF NEW.document_kind = 'sale' THEN
+        SELECT total_amount INTO original_total FROM salesinvoices WHERE sales_invoice_id=NEW.document_id;
+    ELSE
+        SELECT total_amount INTO original_total FROM purchaseinvoices WHERE purchase_invoice_id=NEW.document_id;
+        SELECT created_by INTO actor FROM purchasereturns WHERE purchase_return_id=NEW.return_id;
+    END IF;
+    SELECT sum(amount) - GREATEST(original_total - invoice_allocation_returned(NEW.document_kind, NEW.document_id), 0)
+    INTO excess FROM invoice_allocations
+    WHERE document_kind=NEW.document_kind AND document_id=NEW.document_id;
+    IF excess IS NULL OR excess <= 0 THEN RETURN NULL; END IF;
+
+    FOR applied_link IN
+        SELECT * FROM invoice_allocations
+        WHERE document_kind=NEW.document_kind AND document_id=NEW.document_id ORDER BY id DESC FOR UPDATE
+    LOOP
+        remaining := GREATEST(applied_link.amount - excess, 0);
+        IF remaining = 0 THEN
+            DELETE FROM invoice_allocations WHERE id=applied_link.id;
+        ELSE
+            UPDATE invoice_allocations SET amount=remaining WHERE id=applied_link.id;
+        END IF;
+        INSERT INTO invoice_allocation_history
+            (voucher_kind, voucher_id, document_kind, document_id, old_amount, new_amount, actor_id, effective_date, reason)
+        VALUES (applied_link.voucher_kind, applied_link.voucher_id, applied_link.document_kind, applied_link.document_id,
+                applied_link.amount, remaining, COALESCE(actor, 0), CURRENT_DATE,
+                format('Released by %s return #%s', NEW.document_kind, NEW.return_id));
+        excess := excess - (applied_link.amount - remaining);
+        EXIT WHEN excess <= 0;
+    END LOOP;
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS release_invoice_allocations_after_return ON invoice_allocation_return_sources;
+CREATE CONSTRAINT TRIGGER release_invoice_allocations_after_return AFTER INSERT ON invoice_allocation_return_sources
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION release_invoice_allocations_after_return();
+
+CREATE OR REPLACE FUNCTION protect_invoice_allocation_audit() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Invoice allocation history is append-only.';
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_invoice_allocation_history ON invoice_allocation_history;
+CREATE TRIGGER protect_invoice_allocation_history BEFORE UPDATE OR DELETE ON invoice_allocation_history
+    FOR EACH ROW EXECUTE FUNCTION protect_invoice_allocation_audit();
+DROP TRIGGER IF EXISTS protect_invoice_allocation_settings_history ON invoice_allocation_settings_history;
+CREATE TRIGGER protect_invoice_allocation_settings_history BEFORE UPDATE OR DELETE ON invoice_allocation_settings_history
+    FOR EACH ROW EXECUTE FUNCTION protect_invoice_allocation_audit();

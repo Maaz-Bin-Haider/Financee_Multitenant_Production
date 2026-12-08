@@ -1088,8 +1088,9 @@ def _serial_purchasing(request):
                     cursor.execute("SELECT delete_purchase(%s)",[purchase_id])
                     delete_document_attachments("purchase", purchase_id)
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
-            except Exception:
-                return JsonResponse({"success": False, "message": gettext("Unable to delete this Purchase! Try Again..")})
+            except Exception as exc:
+                return JsonResponse({"success": False, "message": database_message(exc)
+                                     or gettext("Unable to delete this Purchase! Try Again..")})
     return render(request, "purchase_templates/purchasing_template.html")
 
 

@@ -770,7 +770,7 @@ function handleEnterKey(e) {
 }
 
 // ── submitReturn ─────────────────────────────────────────────────────────────
-function submitReturn(event) {
+async function submitReturn(event) {
   event.preventDefault();
   const action = event.target.querySelector('button[type="submit"][clicked="true"]')?.value;
 
@@ -799,6 +799,15 @@ function submitReturn(event) {
     action,
     description: (document.getElementById("purchase_return_description")?.value || "").trim()
   };
+
+  if (action === "submit" && window.InvoiceAllocationReturn &&
+      !await InvoiceAllocationReturn.confirm("purchase", serials, payload.return_id, () => {
+        const current = Array.from(document.querySelectorAll("#serials .serial-input"))
+          .map(input => input.value.trim()).filter(Boolean);
+        return JSON.stringify(current) === JSON.stringify(serials) &&
+          document.getElementById("current_return_id").value === payload.return_id &&
+          document.getElementById("search_name").value.trim() === payload.party_name;
+      })) return;
 
   const options = window.DocumentAttachments
     ? DocumentAttachments.requestOptions(payload, getCSRFToken())

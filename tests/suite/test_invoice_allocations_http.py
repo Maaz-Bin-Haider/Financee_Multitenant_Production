@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Invoice allocation screen and permission checks against the Django runtime."""
 
+import json
 import os
 from pathlib import Path
 import sys
@@ -85,6 +86,19 @@ def run(t):
         t.check(GROUP, "disabled voucher still renders past allocations and rejects a stale update",
                 b"disabled for this company" in read_only.content and b"read-only" in read_only.content
                 and b'name="document_id"' not in read_only.content)
+        if (ROOT / "invoice_allocations/returning.py").exists():
+            preview_url = "/invoice-allocations/return-preview/sale/"
+            return_payload = json.dumps({"serials": serials[:1]})
+            preview = client.post(preview_url, return_payload, content_type="application/json")
+            t.check(GROUP, "return preview sees the original allocated voucher even while disabled",
+                    preview.json().get("releases") == [
+                        {"document": a, "voucher_kind": "receipt", "voucher": receipt, "amount": "70.00"},
+                    ])
+            t.check(GROUP, "return preview is read-only",
+                    t.one("SELECT amount FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s AND document_id=%s",
+                          [receipt, a]) == 70)
+            t.check(GROUP, "only authorized return users can preview an allocation release",
+                    restricted.post(preview_url, return_payload, content_type="application/json").status_code == 403)
     finally:
         switch(enabled)
         Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features)

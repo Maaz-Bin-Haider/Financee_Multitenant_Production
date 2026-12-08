@@ -323,5 +323,10 @@
 <script src="{% static 'js/smart_description.js' %}"></script>
 <script src="{% static 'js/document_attachments.js' %}"></script>
 {# Use a new URL for the popup script in local builds that serve unhashed assets. #}
+{% load allocation_ui %}
+{% has_allocation_workspace as show_allocation_return_preview %}
+{% if show_allocation_return_preview %}
+<script src="{% static 'js/invoice_allocation_return.js' %}"></script>
+{% endif %}
 <script src="{% static 'js/sale_return_script.js' %}?v=refund-preview-date"></script>
 {% endblock body %}

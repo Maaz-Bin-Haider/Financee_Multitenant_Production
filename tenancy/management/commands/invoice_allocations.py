@@ -1,6 +1,7 @@
 """Operate the explicit, default-off invoice allocation switch per company."""
 
 import json
+from decimal import Decimal, InvalidOperation
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connection, transaction
@@ -19,6 +20,8 @@ class Command(BaseCommand):
         parser.add_argument("--reason")
         parser.add_argument("--document-kind", choices=("sale", "purchase"))
         parser.add_argument("--document-id", type=int)
+        parser.add_argument("--historical-returns", default="0",
+                            help="Verified returns for this document from before source tracking, with references in --reason.")
 
     def handle(self, *args, **options):
         action = options["action"]
@@ -33,6 +36,12 @@ class Command(BaseCommand):
             raise CommandError("--actor and --reason are required for changes.")
         if action == "review" and (len(ids) != 1 or not options["document_kind"] or not options["document_id"]):
             raise CommandError("Review one document at a time using --document-kind and --document-id.")
+        try:
+            historical_returns = Decimal(options["historical_returns"])
+        except InvalidOperation as exc:
+            raise CommandError("Enter a valid historical return total.") from exc
+        if not historical_returns.is_finite() or historical_returns < 0 or (action != "review" and historical_returns):
+            raise CommandError("A nonnegative historical return total can be recorded only during review.")
 
         results = []
         try:
@@ -49,8 +58,9 @@ class Command(BaseCommand):
                         )
                     elif action == "review":
                         cursor.execute(
-                            "SELECT review_invoice_allocation_document(%s, %s, %s, %s)",
-                            [options["document_kind"], options["document_id"], options["actor"], options["reason"]],
+                            "SELECT review_invoice_allocation_document(%s, %s, %s, %s, %s)",
+                            [options["document_kind"], options["document_id"], options["actor"], options["reason"],
+                             historical_returns],
                         )
                     cursor.execute(
                         """

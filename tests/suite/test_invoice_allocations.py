@@ -2,6 +2,7 @@
 """Invoice allocation behavior against real PostgreSQL tenant schemas."""
 
 from datetime import date
+import json
 from pathlib import Path
 from uuid import uuid4
 
@@ -105,9 +106,71 @@ def run(t):
               [date.today().year, date.today().month, *args("receipt", receipt, "sale", invoice, 1)],
               contains="period is closed")
         t.check(GROUP, "allocation operations leave accounting and stock rows byte-equivalent", books() == before)
+        if "protect_allocated_voucher" in (ROOT / "tenancy/sql/add_invoice_allocations.sql").read_text():
+            check_lifecycle(t, customer, vendor, item, args, set_enabled)
     finally:
         set_enabled(before_enabled)
         t.exec("UPDATE invoice_allocation_settings SET sale_cutover_id=%s, purchase_cutover_id=%s", before_cutover)
+
+
+def check_lifecycle(t, customer, vendor, item, args, set_enabled):
+    from test_split_payments import post_together
+
+    serials = t.serials("LIFEALLOC", 9)
+    bill, _ = t.purchase(vendor, serials[:7], unit_price=60, item_name=item)
+    invoice = t.sale(customer, serials[:2], unit_price=80, item_name=item)
+    first = t.receipt(customer, 100)["receipt_id"]
+    newest = t.receipt(customer, 60)["receipt_id"]
+    t.exec(APPLY, args("receipt", first, "sale", invoice, 100))
+    t.exec(APPLY, args("receipt", newest, "sale", invoice, 60))
+    t.err(GROUP, "allocated voucher cannot be reduced below its applied amount",
+          "UPDATE receipts SET amount=99 WHERE receipt_id=%s", [first], contains="Unapply")
+    t.err(GROUP, "allocated voucher cannot be deleted", "SELECT delete_receipt(%s)", [first], contains="Unapply")
+    t.err(GROUP, "allocated invoice cannot be deleted", "SELECT delete_sale(%s)", [invoice], contains="Unapply")
+    t.ok(GROUP, "voucher note still saves", "UPDATE receipts SET description='Fixture note' WHERE receipt_id=%s", [first])
+    t.ok(GROUP, "invoice note still saves", "UPDATE salesinvoices SET description='Fixture note' WHERE sales_invoice_id=%s", [invoice])
+    set_enabled(False)
+    return_id = t.ok(GROUP, "ordinary return can post on an allocated sale even while disabled",
+                     "SELECT create_sale_return(%s,%s::jsonb,%s)", [customer, json.dumps(serials[:1]), t.user_id])
+    t.check(GROUP, "return captures the exact source invoice and releases the newest allocation first", t.q(
+        "SELECT voucher_id, amount FROM invoice_allocations WHERE document_kind='sale' AND document_id=%s",
+        [invoice]) == [(first, 80)] and t.q(
+        "SELECT document_id, amount FROM invoice_allocation_return_sources WHERE document_kind='sale' AND return_id=%s",
+        [return_id]) == [(invoice, 80)])
+    t.check(GROUP, "return release is audited against the original voucher", t.q(
+        "SELECT old_amount, new_amount FROM invoice_allocation_history WHERE voucher_kind='receipt' AND voucher_id=%s ORDER BY id",
+        [newest]) == [(0, 60), (60, 0)])
+    t.err(GROUP, "application history is append-only",
+          "DELETE FROM invoice_allocation_history WHERE voucher_kind='receipt' AND voucher_id=%s", [newest], contains="append-only")
+    t.ok(GROUP, "reversing the return follows the existing stock workflow", "SELECT delete_sale_return(%s)", [return_id])
+    t.check(GROUP, "reversing a return removes provenance and leaves the released money unapplied", t.q(
+        "SELECT voucher_id, amount FROM invoice_allocations WHERE document_kind='sale' AND document_id=%s",
+        [invoice]) == [(first, 80)] and not t.one(
+        "SELECT 1 FROM invoice_allocation_return_sources WHERE document_kind='sale' AND return_id=%s", [return_id]))
+    set_enabled(True)
+
+    payment = t.payment(vendor, 420)["payment_id"]
+    t.exec(APPLY, args("payment", payment, "purchase", bill, 420))
+    purchase_return = t.purchase_return(vendor, serials[2:3])
+    t.check(GROUP, "purchase return reduces the linked bill and releases the excess", t.q(
+        "SELECT returned_amount, net_amount FROM invoice_allocation_documents WHERE kind='purchase' AND id=%s", [bill])
+        == [(60, 360)] and t.one(
+        "SELECT amount FROM invoice_allocations WHERE voucher_kind='payment' AND voucher_id=%s", [payment]) == 360)
+    t.ok(GROUP, "legacy purchase-return edit retains correct allocation provenance",
+         "SELECT update_purchase_return(%s,%s::jsonb,%s)", [purchase_return, json.dumps(serials[2:4]), t.user_id])
+    t.check(GROUP, "purchase-return edit accounts for final lines only", t.q(
+        "SELECT returned_amount, net_amount FROM invoice_allocation_documents WHERE kind='purchase' AND id=%s", [bill])
+        == [(120, 300)] and t.one(
+        "SELECT amount FROM invoice_allocations WHERE voucher_kind='payment' AND voucher_id=%s", [payment]) == 300)
+
+    contested = t.sale(customer, serials[4:5], unit_price=100, item_name=item)
+    source_a = t.receipt(customer, 100)["receipt_id"]
+    source_b = t.receipt(customer, 100)["receipt_id"]
+    results = post_together(t, APPLY, [args("receipt", source, "sale", contested, 75) for source in (source_a, source_b)])
+    t.check(GROUP, "concurrent vouchers cannot overallocate an invoice",
+            any("outstanding document balance" in str(result) for result in results) and t.one(
+                "SELECT sum(amount) FROM invoice_allocations WHERE document_kind='sale' AND document_id=%s", [contested]) == 75)
+    t.assert_tb(GROUP, "allocation and return lifecycle")
 
 
 if __name__ == "__main__":

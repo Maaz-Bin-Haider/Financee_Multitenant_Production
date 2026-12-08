@@ -654,6 +654,7 @@ from datetime import datetime, date
 from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
+from financee.db_errors import allocation_database_message
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
@@ -781,7 +782,7 @@ def make_payment(request):
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
+                            messages.error(request,allocation_database_message(e) or gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
                 else:
                     messages.error(request,gettext("No such Party exists with name '%(value0)s'!") % {'value0': f'{party_name}'})
                     return render(request,"payments_templates/payment.html",data)
@@ -815,8 +816,8 @@ def make_payment(request):
                     messages.success(request,gettext("Payment delete Sucessfully."))
                     record_activity(request, 'delete', 'payment', payment_id, f'Payment #{payment_id}')
                     return redirect("payments:payment")
-            except Exception:
-                messages.error(request,gettext("Unable to delete this Payment! Try Again.."))
+            except Exception as exc:
+                messages.error(request, allocation_database_message(exc) or gettext("Unable to delete this Payment! Try Again.."))
                 return render(request,"payments_templates/payment.html")
             
     return render(request,"payments_templates/payment.html")

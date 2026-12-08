@@ -107,8 +107,8 @@ sales_sidebar_condition = next(
 # Re-pinned 2026-12-05 for the purchase transaction and party account errors.
 # The sale and return implementations keep their existing pins.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "b4b578dc36b497c519e66be4f92dc5c63a5c39fd548934f7dbcc20dc52da34ee",
-    "sale/views.py": "5ff4bc72d7aeb9ca8b1014a945969f4bae2b66edb165031860bc5a3d972ab360",
+    "purchase/views.py": "baa25f6620dcb9306832b9ac3208fefaae6fd50b35eb422c6802a702bfbc1c77",
+    "sale/views.py": "0bee0db2e947368632fd4cd5ab2eaddcc11e9e69c8630326a10d38951639d45c",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
 }
@@ -171,9 +171,9 @@ checks = {
     # draft cross-links follow their screen switches; financee_admin.css nests
     # the admin sub-switches.
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
-    "248 serial UI source files match the invoice allocation baseline":
-        len(serial_ui_paths) == 248
-        and files_hash(serial_ui_paths) == "80c51289a2ba3d595ee4dca10b75b5f6564abfea7c45741926bfb968784c924c",
+    "249 serial UI source files match the invoice allocation baseline":
+        len(serial_ui_paths) == 249
+        and files_hash(serial_ui_paths) == "b0fcb3433d055ec6cd035e341fe762aa4f91daaf5968acd70cf970f93147452a",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -195,7 +195,7 @@ checks = {
     # journal guard. Startup and provisioning share the party account patch.
     "24 tenant SQL files match the reviewed invoice allocation baseline":
         len(serial_sql_paths) == 24
-        and files_hash(serial_sql_paths) == "4d7e3cba063d95dcf97946584449760ddba5a91862f43ff59a9065acbc46610a",
+        and files_hash(serial_sql_paths) == "44e25893233210a6bedae36483df58d59de3c529b683aab1e4e2f8c2aaebef18",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

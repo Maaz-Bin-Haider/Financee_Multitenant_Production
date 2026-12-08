@@ -661,7 +661,7 @@ function handleEnterKey(e) {
 }
 
 // ── submitSaleReturn ─────────────────────────────────────────────────────────
-function submitSaleReturn(event) {
+async function submitSaleReturn(event) {
   event.preventDefault();
   const action = event.submitter?.value
     || event.target.querySelector('button[type="submit"][clicked="true"]')?.value || "submit";
@@ -706,6 +706,12 @@ function submitSaleReturn(event) {
   if (!payload.return_id && action === "submit" && customer === "Cash Sale") {
     prepareWalkInRefund(payload);
   } else {
+    if (action === "submit" && window.InvoiceAllocationReturn &&
+        !await InvoiceAllocationReturn.confirm("sale", serials, payload.return_id, () =>
+          JSON.stringify(returnSerials()) === JSON.stringify(serials) &&
+          document.getElementById("current_return_id").value === payload.return_id &&
+          document.getElementById("search_name").value.trim() === payload.party_name &&
+          document.getElementById("return_date").value === payload.return_date)) return;
     postSaleReturn(payload);
   }
 }

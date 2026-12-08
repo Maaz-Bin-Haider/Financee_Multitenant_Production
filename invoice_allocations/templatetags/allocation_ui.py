@@ -6,6 +6,11 @@ register = template.Library()
 
 
 @register.simple_tag(takes_context=True)
+def has_allocation_workspace(context):
+    return has_workspace(context["request"])
+
+
+@register.simple_tag(takes_context=True)
 def can_open_allocation_workspace(context, kind=None):
     request = context["request"]
     if not getattr(request, "tenant_is_active", False):

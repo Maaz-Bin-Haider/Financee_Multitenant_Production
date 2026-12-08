@@ -99,6 +99,8 @@ Evaluate company, party, posting direction, and trading purpose on the server. A
 
 **Exit criteria.** Valid edits and returns still post with their expected journals and stock movements. Any release or allocation guard is applied atomically with the related operation. A failed or concurrent mutation cannot leave an invoice overapplied, a voucher overused, or its accounting out of sync with stock.
 
+**Local evidence.** Both active fixture companies passed 38 PostgreSQL checks and 12 Django checks each, including receipt and invoice edit protections, newest-first releases, purchase-return edits, read-only release previews and concurrent allocation to the same invoice. Chrome confirmed that a user can cancel an allocation release preview, reopen it, and confirm the actual return. The original Contra then showed PKR 60,000 available and displayed the release in its history. Historical returns can be recorded only as part of explicit pre-cutover review. The reviewer records supporting return references in the reason.
+
 ## Phase 5 · Verify locally, in CI, and on isolated staging
 
 | Test area | Required coverage |

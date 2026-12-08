@@ -14497,6 +14497,7 @@ CREATE OR REPLACE FUNCTION sale_return_records(
 ) RETURNS bigint
     LANGUAGE plpgsql AS $$
 DECLARE
+    v_return_line_id  bigint;
     v_return_id   BIGINT;
     v_customer_id BIGINT;
     v_serial      TEXT;
@@ -14555,7 +14556,11 @@ BEGIN
         VALUES (v_unit.item_id, v_serial, 'IN', 'SalesReturn', v_return_id, 1);
 
         INSERT INTO SalesReturnItems(sales_return_id, item_id, sold_price, cost_price, serial_number)
-        VALUES (v_return_id, v_unit.item_id, v_unit.sold_price, v_unit.unit_price, v_serial);
+        VALUES (v_return_id, v_unit.item_id, v_unit.sold_price, v_unit.unit_price, v_serial) RETURNING return_item_id INTO v_return_line_id;
+        IF to_regprocedure('record_allocation_return_source(text,bigint,bigint,bigint,numeric,integer)') IS NOT NULL THEN
+            PERFORM record_allocation_return_source('sale', v_return_line_id, v_unit.sales_invoice_id,
+                                                   v_return_id, v_unit.sold_price, p_created_by);
+        END IF;
 
         v_total := v_total + v_unit.sold_price;
     END LOOP;
@@ -14594,6 +14599,7 @@ $$;
 CREATE OR REPLACE FUNCTION update_sale_return(p_return_id bigint, p_serials jsonb, p_created_by integer DEFAULT NULL::integer) RETURNS void
     LANGUAGE plpgsql AS $$
 DECLARE
+    v_return_line_id  bigint;
     rec               RECORD;
     v_serial          TEXT;
     v_unit            RECORD;
@@ -14686,7 +14692,11 @@ BEGIN
         VALUES (v_unit.item_id, v_serial, 'IN', 'SalesReturn-Update', p_return_id, 1);
 
         INSERT INTO SalesReturnItems(sales_return_id, item_id, sold_price, cost_price, serial_number)
-        VALUES (p_return_id, v_unit.item_id, v_unit.sold_price, v_unit.unit_price, v_serial);
+        VALUES (p_return_id, v_unit.item_id, v_unit.sold_price, v_unit.unit_price, v_serial) RETURNING return_item_id INTO v_return_line_id;
+        IF to_regprocedure('record_allocation_return_source(text,bigint,bigint,bigint,numeric,integer)') IS NOT NULL THEN
+            PERFORM record_allocation_return_source('sale', v_return_line_id, v_unit.sales_invoice_id,
+                                                   p_return_id, v_unit.sold_price, p_created_by);
+        END IF;
 
         v_total := v_total + v_unit.sold_price;
     END LOOP;

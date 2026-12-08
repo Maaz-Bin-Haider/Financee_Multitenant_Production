@@ -7,6 +7,7 @@ from datetime import datetime, date
 from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
+from financee.db_errors import allocation_database_message
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
@@ -126,7 +127,7 @@ def make_contra(request):
                     except ValidationError as e:
                         messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                     except Exception as e:
-                        messages.error(request, gettext('An unexpected error occurred. %(value0)s') % {'value0': f'{e}'})
+                        messages.error(request, allocation_database_message(e) or gettext('An unexpected error occurred. %(value0)s') % {'value0': f'{e}'})
 
         if action == "delete":
             if not contra_id:
@@ -151,8 +152,8 @@ def make_contra(request):
                 messages.success(request, gettext("Contra entry deleted successfully."))
                 record_activity(request, 'delete', 'contra', contra_id, f'Contra #{contra_id}')
                 return redirect("contra:contra")
-            except Exception:
-                messages.error(request, gettext("Unable to delete this contra entry! Try again."))
+            except Exception as exc:
+                messages.error(request, allocation_database_message(exc) or gettext("Unable to delete this contra entry! Try again."))
                 return render(request, "contra_templates/contra.html")
 
     return render(request, "contra_templates/contra.html")

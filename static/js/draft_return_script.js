@@ -274,12 +274,19 @@ async function submitReturn(event) {
   }
 
   const existingId = document.getElementById("current_return_id").value;
+  const partyName = document.getElementById("party_name").value.trim();
   savingReturn = true;
   let result;
   try {
+    if (window.InvoiceAllocationReturn &&
+        !await InvoiceAllocationReturn.confirm("draft", serials, existingId, () =>
+          JSON.stringify(allSerials()) === JSON.stringify(serials) &&
+          document.getElementById("current_return_id").value === existingId &&
+          document.getElementById("party_name").value.trim() === partyName &&
+          document.getElementById("return_date").value === returnDate)) return;
     result = await postJSON(DR_URLS.save, {
       draft_return_id: existingId || null,
-      party_name: document.getElementById("party_name").value.trim(),
+      party_name: partyName,
       return_date: returnDate,
       description: document.getElementById("return_description").value,
       serials,

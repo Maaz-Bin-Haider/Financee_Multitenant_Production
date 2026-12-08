@@ -515,8 +515,9 @@ def _serial_sales(request):
                     cursor.execute("SELECT delete_sale(%s)",[sale_id])
                     delete_document_attachments("sale", sale_id)
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
-            except Exception:
-                return JsonResponse({"success": False, "message": gettext("Unable to delete this Sale! Try Again..")})
+            except Exception as exc:
+                return JsonResponse({"success": False, "message": walk_in.database_message(exc)
+                                     or gettext("Unable to delete this Sale! Try Again..")})
     return render(request, "sale_templates/sale_template.html", walk_in.payment_context())
 
 @login_required
