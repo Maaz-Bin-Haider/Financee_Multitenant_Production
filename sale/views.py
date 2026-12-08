@@ -452,9 +452,11 @@ def _serial_sales(request):
 
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
-                    except Exception as e:
-                        logger.exception('swallowed exception in %s', __name__)
-                        return JsonResponse({"success": False, "message": gettext("Failed to Update Sale, try again!")})
+                    except Exception as exc:
+                        message = walk_in.database_message(exc)
+                        if not message:
+                            logger.exception("Could not update sale")
+                        return JsonResponse({"success": False, "message": message or gettext("Failed to Update Sale, try again!")})
 
                     
 

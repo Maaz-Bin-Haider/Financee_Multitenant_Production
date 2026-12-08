@@ -84,6 +84,63 @@ BEGIN
 END;
 $$;
 
+-- All serial-based sale paths write SoldUnits, including editable legacy sales,
+-- opening-stock sales and draft conversion. Install this regardless of checkout settings.
+CREATE OR REPLACE FUNCTION check_sold_unit_acquisition_date() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    acquired_on date;
+    sold_on date;
+    serial text;
+BEGIN
+    SELECT p.invoice_date, s.invoice_date, u.serial_number INTO acquired_on, sold_on, serial
+    FROM purchaseunits u JOIN purchaseitems pi USING (purchase_item_id)
+    JOIN purchaseinvoices p USING (purchase_invoice_id)
+    JOIN salesitems si ON si.sales_item_id = NEW.sales_item_id
+    JOIN salesinvoices s USING (sales_invoice_id)
+    WHERE u.unit_id = NEW.unit_id
+    FOR SHARE OF p;
+    IF sold_on < acquired_on THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP13',
+            MESSAGE = format('Sale date cannot be before serial "%s" was acquired on %s.', serial, acquired_on);
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS check_sold_unit_acquisition_date ON soldunits;
+CREATE TRIGGER check_sold_unit_acquisition_date
+    BEFORE INSERT OR UPDATE OF sales_item_id, unit_id ON soldunits
+    FOR EACH ROW EXECUTE FUNCTION check_sold_unit_acquisition_date();
+
+CREATE OR REPLACE FUNCTION check_purchase_date_against_sales() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    linked_sale record;
+BEGIN
+    -- Forward corrections must not introduce or worsen a chronology conflict.
+    SELECT s.invoice_date, u.serial_number INTO linked_sale
+    FROM purchaseitems pi JOIN purchaseunits u USING (purchase_item_id)
+    JOIN soldunits su USING (unit_id)
+    JOIN salesitems si USING (sales_item_id)
+    JOIN salesinvoices s USING (sales_invoice_id)
+    WHERE pi.purchase_invoice_id = NEW.purchase_invoice_id AND s.invoice_date < NEW.invoice_date
+    ORDER BY s.invoice_date, su.sold_unit_id LIMIT 1;
+    IF FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP13',
+            MESSAGE = format('Purchase date cannot be after serial "%s" was sold on %s.',
+                             linked_sale.serial_number, linked_sale.invoice_date);
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS check_purchase_date_against_sales ON purchaseinvoices;
+CREATE TRIGGER check_purchase_date_against_sales
+    BEFORE UPDATE OF invoice_date ON purchaseinvoices
+    FOR EACH ROW WHEN (NEW.invoice_date > OLD.invoice_date)
+    EXECUTE FUNCTION check_purchase_date_against_sales();
+
 CREATE OR REPLACE FUNCTION create_walk_in_bank_sale(
     p_request_key uuid, p_invoice_date date, p_items jsonb, p_created_by integer,
     p_description text, p_cash numeric, p_bank numeric, p_bank_key text,

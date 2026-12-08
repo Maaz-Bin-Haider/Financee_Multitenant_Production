@@ -45,6 +45,8 @@ Relevant entry points are the [Sale Return view](saleReturn/views.py), [Sale Ret
 
 **Exit criteria.** Every intended sale path rejects invalid chronology atomically. Valid same-day and later sales still post with the correct payment lines, inventory movement, cost of goods sold, and profit. A rejected draft conversion preserves its reservations.
 
+**Implementation and evidence.** The serial-sale trigger uses the originating purchase invoice date, including the as-of date for opening stock. It applies independently of the checkout feature switch. The purchase date guard checks linked sales when a date moves forward and allows corrections toward an earlier date. Both guards install without rewriting posted records. The two disposable companies each passed 88 focused checks covering split, bank-only, cash and credit sales, mixed acquisition dates, opening stock, draft reservations, and sale and purchase edits. Rejected transactions preserved the accounting totals, stock and reservations. Same-day posting, valid purchase date corrections, the Cost of Goods Sold entry, and the serial-runtime contracts passed.
+
 Relevant entry points are the [Sale view](sale/views.py), [tenant hardening SQL](tenancy/sql/production_hardening.sql), [tenant template](tenancy/sql/tenant_template.sql), and [draft lifecycle SQL](tenancy/sql/add_draft_invoices.sql).
 
 ## Phase 4 · Make both history lists deterministic

@@ -131,6 +131,8 @@ def run(t):
                 (Decimal(bank_preview["cash"]), Decimal(bank_preview["bank"])) == (0, 150), bank_preview)
         check_returns(t, bank, sale_id, item, serials, destination)
         t.exec("UPDATE walk_in_payment_settings SET enabled=true")
+        if "check_sold_unit_acquisition_date" in PAYMENT_PATCH.read_text():
+            check_acquisition_dates(t, vendor, item, destination)
         check_concurrency(t, item, serials[4:8], destination)
         t.err(g, "closed accounting month blocks a new split sale",
               "INSERT INTO period_closes (period_year, period_month) VALUES (2025,7); " + POST,
@@ -144,6 +146,65 @@ def run(t):
 def return_input(t, sale_id, serials, cash, bank):
     return [sale_id, "Cash Sale", json.dumps(serials), t.user_id,
             "2025-07-05", "Refund test", cash, bank, "REFUND-1", True]
+
+
+def check_acquisition_dates(t, vendor, item, bank):
+    from test_drafts import books, create_draft, reservation
+
+    g = GROUP
+    customer = t.add_party("Customer")
+    cash_party = t.ensure_cash_sale_party()
+    older, newer, reserved, opening = t.serials("ACQ", 4)
+    purchase_id, _ = t.purchase(vendor, [older], item_name=item, date="2025-07-01")
+    t.purchase(vendor, [newer, reserved], item_name=item, date="2025-07-03")
+
+    def line(serials):
+        return [{"item_name": item, "qty": len(serials), "unit_price": 150, "serials": serials}]
+
+    draft = create_draft(t, customer, line([reserved]), date="2025-07-01")
+    opening_stock = t.call_json("SELECT create_opening_stock(%s::jsonb)", [json.dumps({
+        "as_of_date": "2025-07-03", "created_by_id": str(t.user_id),
+        "items": [{"item_name": item, "unit_price": 100, "serials": [{"serial": opening}]}],
+    })])
+    t.check(g, "opening stock created with an acquisition date", opening_stock.get("status") == "success", opening_stock)
+    before = books(t)
+    original_reservation = reservation(t, reserved)
+    legacy_post = "SELECT create_sale(%s,%s,%s::jsonb,%s)"
+    for cash, bank_amount, method in ((50, 100, "split"), (0, 150, "bank-only")):
+        params = posting(t, item, newer, bank, cash=cash, transfer=bank_amount)
+        params[1] = "2025-07-02"
+        t.err(g, f"{method} rejects a serial acquired the next day", POST, params, contains=f'{newer}" was acquired on 2025-07-03')
+    t.err(g, "cash rejects a serial acquired the next day", legacy_post,
+          [t.party_id(cash_party), "2025-07-02", json.dumps(line([newer])), t.user_id], contains=newer)
+    t.err(g, "credit sale validates the last serial in a mixed-acquisition invoice", legacy_post,
+          [t.party_id(customer), "2025-07-02", json.dumps(line([older, newer])), t.user_id], contains=newer)
+    draft_post = "SELECT convert_draft_tranche(%s,%s::jsonb,%s,%s)"
+    t.err(g, "draft conversion cannot precede acquisition", draft_post,
+          [draft, json.dumps(line([reserved])), "2025-07-02", t.user_id], contains=reserved)
+    t.err(g, "opening stock cannot be sold before its as-of date", legacy_post,
+          [t.party_id(cash_party), "2025-07-02", json.dumps(line([opening])), t.user_id], contains=opening)
+    t.check(g, "rejected backdating preserves journals and stock", books(t) == before)
+    t.check(g, "rejected draft conversion preserves its reservation", reservation(t, reserved) == original_reservation)
+
+    sale_id = t.sale(customer, [older], item_name=item, date="2025-07-01")
+    prior = t.call_json("SELECT get_current_sale(%s)", [sale_id])
+    t.check(g, "sale on acquisition date posts revenue and COGS", any(
+        account == "Cost of Goods Sold" and debit == 100 for account, _, debit, _ in journal(t, sale_id)))
+    t.err(g, "editable sales cannot move before acquisition", "SELECT update_sale_invoice(%s,%s::jsonb,%s,%s,%s)",
+          [sale_id, json.dumps(line([older])), customer, "2025-06-30", t.user_id], contains=older)
+    t.check(g, "rejected edit preserves the existing invoice", t.call_json("SELECT get_current_sale(%s)", [sale_id]) == prior)
+    purchase_items = [{**line([older])[0], "unit_price": 100, "serials": [{"serial": older}]}]
+    purchase_edit = "SELECT update_purchase_invoice(%s,%s::jsonb,%s,%s,%s)"
+    t.err(g, "purchase date cannot move past a linked sale", purchase_edit,
+          [purchase_id, json.dumps(purchase_items), vendor, "2025-07-02", t.user_id], contains=older)
+    t.ok(g, "an earlier purchase date correction still works", purchase_edit,
+         [purchase_id, json.dumps(purchase_items), vendor, "2025-06-30", t.user_id])
+    t.ok(g, "moving a purchase to the linked sale date still works", purchase_edit,
+         [purchase_id, json.dumps(purchase_items), vendor, "2025-07-01", t.user_id])
+    t.ok(g, "draft conversion on acquisition date still posts", draft_post,
+         [draft, json.dumps(line([reserved])), "2025-07-03", t.user_id])
+    t.ok(g, "opening stock can sell on its as-of date", legacy_post,
+         [t.party_id(cash_party), "2025-07-03", json.dumps(line([opening])), t.user_id])
 
 
 def check_returns(t, bank, sale_id, item, serials, destination):

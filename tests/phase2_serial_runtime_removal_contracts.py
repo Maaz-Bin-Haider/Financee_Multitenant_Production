@@ -107,8 +107,8 @@ sales_sidebar_condition = next(
 # Re-pinned 2026-12-05 for the purchase transaction and party account errors.
 # The sale and return implementations keep their existing pins.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "4f5f6cd5b606b646a8c65a21f7f7a931634efb8b076dd8199c8795ef36ad0642",
-    "sale/views.py": "366449b530e61086797db566e91b56e9c86e4fad63716f48338921315f61af8b",
+    "purchase/views.py": "b4b578dc36b497c519e66be4f92dc5c63a5c39fd548934f7dbcc20dc52da34ee",
+    "sale/views.py": "5ff4bc72d7aeb9ca8b1014a945969f4bae2b66edb165031860bc5a3d972ab360",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
 }
@@ -195,7 +195,7 @@ checks = {
     # journal guard. Startup and provisioning share the party account patch.
     "23 tenant SQL files match the reviewed walk-in payment baseline":
         len(serial_sql_paths) == 23
-        and files_hash(serial_sql_paths) == "4edfd6315bb455d7d1835538735549912d97cff32f1b1d17157de159aa64cec1",
+        and files_hash(serial_sql_paths) == "fe756675663944bf71ed1a15cadcfeccdedba34b1a832c865bface6511cf58b2",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

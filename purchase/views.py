@@ -628,6 +628,7 @@ from attachments.utils import (
     validate_request_attachments,
 )
 from tenancy.party_errors import party_account_error
+from sale.walk_in import database_message
 
 # Create your views here.
 
@@ -1016,7 +1017,7 @@ def _serial_purchasing(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
-                        message = party_account_error(exc)
+                        message = party_account_error(exc) or database_message(exc)
                         if message is None:
                             logger.exception("Could not update purchase invoice")
                             message = gettext("Failed to Update Purchase, try again!")
