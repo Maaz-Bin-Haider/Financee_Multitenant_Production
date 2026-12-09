@@ -51,6 +51,8 @@ def run(t):
         url = f"/invoice-allocations/receipt/{receipt}/"
         t.check(GROUP, "manager sees one saved receipt and two eligible invoices",
                 client.get(url).content.count(b'name="document_id"') == 2)
+        t.check(GROUP, "voucher can find an invoice by its exact number",
+                client.get(url, {"document": str(b)}).content.count(b'name="document_id"') == 1)
         t.check(GROUP, "read-only permissions hide allocation actions",
                 restricted.get(url + "?availability=1").json() == {"available": True, "editable": False})
 

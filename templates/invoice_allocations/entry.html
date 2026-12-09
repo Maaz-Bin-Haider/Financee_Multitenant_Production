@@ -38,6 +38,13 @@
   {% if can_edit %}
   <section class="allocation-card">
     <h2>{% translate "Apply this voucher" %}</h2>
+    <form method="get" class="allocation-actions">
+      <label>{% translate "Find an invoice or bill by number" %}
+        <input name="document" value="{{ document_query }}" inputmode="numeric" maxlength="19">
+      </label>
+      <button type="submit">{% translate "Find" %}</button>
+      {% if document_query %}<a href="?">{% translate "Clear" %}</a>{% endif %}
+    </form>
     {% if options %}
     <form method="post" data-allocation-editor data-voucher-amount="{{ record.amount|unlocalize }}"
           data-applied-elsewhere="{{ applied_elsewhere|unlocalize }}">

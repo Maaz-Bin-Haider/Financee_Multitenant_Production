@@ -170,6 +170,18 @@ def check_lifecycle(t, customer, vendor, item, args, set_enabled):
     t.check(GROUP, "concurrent vouchers cannot overallocate an invoice",
             any("outstanding document balance" in str(result) for result in results) and t.one(
                 "SELECT sum(amount) FROM invoice_allocations WHERE document_kind='sale' AND document_id=%s", [contested]) == 75)
+
+    being_returned = t.sale(customer, serials[5:6], unit_price=100, item_name=item)
+    race_sql = """
+        SELECT CASE WHEN %s THEN create_sale_return(%s,%s::jsonb,%s)::text
+               ELSE apply_invoice_allocation(%s,%s,%s,%s,%s,%s,%s,%s)::text END
+    """
+    common = [customer, json.dumps(serials[5:6]), t.user_id, *args("receipt", source_a, "sale", being_returned, 20)]
+    outcomes = post_together(t, race_sql, [[True, *common], [False, *common]])
+    t.check(GROUP, "concurrent return and allocation cannot leave an allocation against the returned value",
+            any(isinstance(result, str) and result.isdigit() for result in outcomes)
+            and t.one("SELECT net_amount FROM invoice_allocation_documents WHERE kind='sale' AND id=%s", [being_returned]) == 0
+            and not t.one("SELECT 1 FROM invoice_allocations WHERE document_kind='sale' AND document_id=%s", [being_returned]))
     t.assert_tb(GROUP, "allocation and return lifecycle")
 
 

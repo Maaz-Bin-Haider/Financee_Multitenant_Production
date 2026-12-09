@@ -87,7 +87,7 @@ def _applied(cursor, kind, entry_id):
     return cursor.fetchone()[0]
 
 
-def _options(cursor, kind, entry_id, record):
+def _options(cursor, kind, entry_id, record, document_query):
     cursor.execute(
         """
         SELECT d.id, d.posted_on, d.total_amount, d.returned_amount, d.net_amount,
@@ -95,14 +95,15 @@ def _options(cursor, kind, entry_id, record):
                COALESCE(max(a.amount) FILTER (WHERE a.voucher_kind=%s AND a.voucher_id=%s),0)
         FROM invoice_allocation_documents d
         LEFT JOIN invoice_allocations a ON a.document_kind=d.kind AND a.document_id=d.id
-        WHERE d.kind=%s AND d.party_id=%s AND d.verified
+        WHERE d.kind=%s AND d.party_id=%s AND d.verified AND (%s='' OR d.id::text=%s)
         GROUP BY d.id, d.posted_on, d.total_amount, d.returned_amount, d.net_amount
         HAVING d.net_amount > COALESCE(sum(a.amount),0)
             OR count(a.id) FILTER (WHERE a.voucher_kind=%s AND a.voucher_id=%s) > 0
         ORDER BY (count(a.id) FILTER (WHERE a.voucher_kind=%s AND a.voucher_id=%s) > 0) DESC, d.posted_on, d.id
         LIMIT 100
         """,
-        [kind, entry_id, record["document_kind"], record["party_id"], kind, entry_id, kind, entry_id],
+        [kind, entry_id, record["document_kind"], record["party_id"], document_query, document_query,
+         kind, entry_id, kind, entry_id],
     )
     return [{"id": doc, "posted_on": posted, "total": total, "returned": returned,
              "applied": applied, "due": net - applied, "mine": mine, "limit": net - applied + mine,
@@ -240,15 +241,17 @@ def entry(request, kind, entry_id):
         return redirect("invoice_allocations:entry", kind=kind, entry_id=entry_id)
     if not allowed and not history:
         raise Http404
+    document_query = request.GET.get("document", "").strip()[:19]
     with connection.cursor() as cursor:
-        options = _options(cursor, kind, entry_id, record) if can_edit else []
+        options = _options(cursor, kind, entry_id, record, document_query) if can_edit else []
         applied = _applied(cursor, kind, entry_id)
         active = _active_links(cursor, kind, entry_id)
     if record:
         record["applied"] = applied
         record["available"] = record["amount" if voucher else "net_amount"] - applied
     return render(request, "invoice_allocations/entry.html", {
-        "record": record, "options": options, "enabled": enabled, "can_edit": can_edit, "voucher": voucher,
+        "record": record, "options": options, "document_query": document_query, "enabled": enabled,
+        "can_edit": can_edit, "voucher": voucher,
         "entry_name": _(NAMES[kind]), "entry_id": entry_id, "source_url": source_url(kind, entry_id),
         "request_key": uuid4(), "can_view_report": request.user.has_perm("auth.view_accounts_reports_page"),
         "applied_elsewhere": applied - sum(row["mine"] for row in options),
@@ -272,6 +275,9 @@ def outstanding(request):
     if kind not in kinds:
         raise Http404
     query = request.GET.get("q", "").strip()[:100]
+    status_filter = request.GET.get("status", "outstanding")
+    if status_filter not in {"outstanding", "unverified", "all"}:
+        raise Http404
     page = request.GET.get("page", "1")
     page = max(1, min(int(page), 10000)) if page.isascii() and page.isdigit() and len(page) <= 5 else 1
     with connection.cursor() as cursor:
@@ -288,11 +294,14 @@ def outstanding(request):
                 WHERE document_kind=d.kind AND document_id=d.id
             ) a
             WHERE d.kind=%s AND (%s='' OR strpos(lower(d.party_name), lower(%s))>0 OR d.id::text=%s)
+              AND (%s='all' OR (%s='unverified' AND NOT d.verified)
+                   OR (%s='outstanding' AND d.verified AND d.net_amount>a.applied))
             ORDER BY d.posted_on DESC, d.id DESC LIMIT 51 OFFSET %s
-        """, [kind, query, query, query, (page - 1) * 50])
+        """, [kind, query, query, query, status_filter, status_filter, status_filter, (page - 1) * 50])
         rows = cursor.fetchall()
     return render(request, "invoice_allocations/outstanding.html", {
-        "kind": kind, "kinds": kinds, "query": query, "page": page, "next_page": page + 1 if len(rows) > 50 else None,
+        "kind": kind, "kinds": kinds, "query": query, "status_filter": status_filter,
+        "page": page, "next_page": page + 1 if len(rows) > 50 else None,
         "previous_page": page - 1 if page > 1 else None,
         "rows": [{"id": doc, "party": party, "date": posted, "total": total, "returned": returned,
                   "verified": verified, "applied": applied, "due": due, "status": _(status),

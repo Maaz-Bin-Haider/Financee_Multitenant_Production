@@ -72,10 +72,17 @@ WALK_IN_PAYMENT_TABLES = {
     "walk_in_payment_settings", "walk_in_sale_settlements", "walk_in_sale_payments", "walk_in_sale_refunds",
 }
 HAS_WALK_IN_PAYMENTS = (ROOT / "tenancy/sql/add_walk_in_sale_payments.sql").is_file()
+INVOICE_ALLOCATION_TABLES = {
+    "invoice_allocation_settings", "invoice_allocation_settings_history", "invoice_allocation_reviews",
+    "invoice_allocation_return_sources", "invoice_allocations", "invoice_allocation_history",
+    "invoice_allocation_requests",
+}
+HAS_INVOICE_ALLOCATIONS = (ROOT / "tenancy/sql/add_invoice_allocations.sql").is_file()
 BASELINE_TABLES = (
     24 + (4 if _build_has_draft_invoices() else 0) + (3 if HAS_REPORT_EMAIL else 0)
     + int(HAS_TEAM_ACTIVITY) + int(HAS_PARTY_REPORTING_TYPES)
     + (len(WALK_IN_PAYMENT_TABLES) if HAS_WALK_IN_PAYMENTS else 0)
+    + (len(INVOICE_ALLOCATION_TABLES) if HAS_INVOICE_ALLOCATIONS else 0)
 )
 
 
@@ -227,7 +234,9 @@ def main():
                 and ("activity_events" in schema_catalog["tables"]) == HAS_TEAM_ACTIVITY
                 and ("party_reporting_classifications" in schema_catalog["tables"]) == HAS_PARTY_REPORTING_TYPES
                 and WALK_IN_PAYMENT_TABLES.intersection(schema_catalog["tables"])
-                    == (WALK_IN_PAYMENT_TABLES if HAS_WALK_IN_PAYMENTS else set()),
+                    == (WALK_IN_PAYMENT_TABLES if HAS_WALK_IN_PAYMENTS else set())
+                and INVOICE_ALLOCATION_TABLES.intersection(schema_catalog["tables"])
+                    == (INVOICE_ALLOCATION_TABLES if HAS_INVOICE_ALLOCATIONS else set()),
                 (len(schema_catalog["tables"]), len(schema_catalog["indexes"])))
             chk(f"{company.name} trial balance remains balanced",
                 q(company.schema_name, """

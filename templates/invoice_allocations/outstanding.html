@@ -19,6 +19,13 @@
       <label>{% translate "Search" %}
         <input name="q" maxlength="100" value="{{ query }}" placeholder="{% translate 'Party name or document number' %}">
       </label>
+      <label>{% translate "Status" %}
+        <select name="status">
+          <option value="outstanding"{% if status_filter == 'outstanding' %} selected{% endif %}>{% translate "Outstanding" %}</option>
+          <option value="unverified"{% if status_filter == 'unverified' %} selected{% endif %}>{% translate "Unverified" %}</option>
+          <option value="all"{% if status_filter == 'all' %} selected{% endif %}>{% translate "All statuses" %}</option>
+        </select>
+      </label>
       <button>{% translate "Filter" %}</button>
     </form>
     <div class="allocation-table-wrapper"><table>
@@ -34,8 +41,8 @@
       {% empty %}<tr><td colspan="8">{% translate "No matching documents." %}</td></tr>{% endfor %}</tbody>
     </table></div>
     <nav class="allocation-pagination">
-      {% if previous_page %}<a href="?kind={{ kind }}&amp;q={{ query|urlencode }}&amp;page={{ previous_page }}">{% translate "Previous" %}</a>{% endif %}
-      {% if next_page %}<a href="?kind={{ kind }}&amp;q={{ query|urlencode }}&amp;page={{ next_page }}">{% translate "Next" %}</a>{% endif %}
+      {% if previous_page %}<a href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;page={{ previous_page }}">{% translate "Previous" %}</a>{% endif %}
+      {% if next_page %}<a href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;page={{ next_page }}">{% translate "Next" %}</a>{% endif %}
     </nav>
   </section>
 </section>

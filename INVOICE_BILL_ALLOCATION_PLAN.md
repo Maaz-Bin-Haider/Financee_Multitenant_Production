@@ -123,6 +123,27 @@ Run the focused tests and the [full regression suite](tests/suite/run_all.py) wi
 
 **Exit criteria.** The full suite, browser acceptance cases, and CI are green. Allocation-only actions leave all accounting and stock comparisons identical. The isolated upgrade and rollback results are documented, and the user has manually verified the cash, bank Contra, and return workflows on sample data.
 
+### Verification completed locally
+
+- All 30 modules in the complete Financee suite passed. Focused checks covered 39 PostgreSQL cases and 13 Django cases per active fixture company. The tenant-switch test provisioned a fresh company with `--all-features`, confirmed that allocation started off, exercised independent switches across three companies, and verified that reinstalling the schema retained explicit opt-ins.
+- Chrome verified opening a saved Receipt, allocating a bank Contra across two invoices, viewing the remaining due amount, and reopening the original invoice. It also verified cancelling and confirming the return preview and finding the released amount in the original Contra’s audit history.
+- The ARM64 production-container build passed isolated staging checks. All 110 existing table fingerprints matched before upgrade, after startup, and after restart. Both upgraded companies started with allocation off. An encrypted backup of the upgraded fixture restored with matching fingerprints. The previous split-aware build started on the restored copy, the database protected an allocated sale from a return that lacked allocation tracking, and both companies passed the earlier split-payment regression tests.
+- The outstanding report defaults to verified documents with a balance due. Separate filters expose unverified legacy documents and other statuses. The voucher panel also supports searching by exact invoice or bill number.
+
+### Local operator commands
+
+Use the commands on a disposable or explicitly authorized environment. Repeat `--company-id` to select several companies. The command reports the result for each company and records switch changes with the operator and reason.
+
+```sh
+python manage.py invoice_allocations status --company-id 1 --company-id 2
+python manage.py invoice_allocations enable --company-id 1 --actor 'operator name' --reason 'pilot approval'
+python manage.py invoice_allocations disable --company-id 1 --company-id 2 --actor 'operator name' --reason 'pause pilot'
+```
+
+Operators can review a verified historical document using `review`, `--document-kind sale` or `--document-kind purchase`, and `--document-id`. Supply the supporting return references in `--reason` and their verified pre-tracking total in `--historical-returns` where applicable.
+
+The manual review uses the local build and synthetic data. Remote CI and the production release follow the user’s manual approval.
+
 ## Phase 6 · Production approval, pilot, and recovery
 
 1. Review the test evidence and exact tested commit. Obtain production approval before pushing the release to production. Use the protected deployment workflow and verify that a current backup and the tested rollback option are available.
