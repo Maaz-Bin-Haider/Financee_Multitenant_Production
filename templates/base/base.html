@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n allocation_ui %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
@@ -159,6 +159,12 @@
             {% if perms.auth.view_contra_entry and features.contra.enabled %}
             <a href="{% url 'contra:contra' %}" class="{% if request.resolver_match.url_name == 'contra' %}active{% endif %}">
                 <i class="fa-solid fa-right-left"></i> {% translate "Contra Entry" %}
+            </a>
+            {% endif %}
+            {% can_open_allocation_workspace as show_invoice_allocations %}
+            {% if show_invoice_allocations %}
+            <a href="{% url 'invoice_allocations:outstanding' %}"{% if request.resolver_match.app_name == 'invoice_allocations' %} class="active"{% endif %}{% if request.resolver_match.url_name == 'outstanding' %} aria-current="page"{% endif %}>
+                <i class="fa-solid fa-link" aria-hidden="true"></i> {% translate "Invoice Allocations" %}
             </a>
             {% endif %}
             {% if features.sale_returns.enabled %}

@@ -1,6 +1,6 @@
 from django import template
 
-from invoice_allocations.views import can_view, has_workspace
+from invoice_allocations.views import allocation_report_kinds, can_view, has_workspace
 
 register = template.Library()
 
@@ -13,10 +13,8 @@ def has_allocation_workspace(context):
 @register.simple_tag(takes_context=True)
 def can_open_allocation_workspace(context, kind=None):
     request = context["request"]
+    if kind is None:
+        return bool(allocation_report_kinds(request))
     if not getattr(request, "tenant_is_active", False):
         return False
-    if kind:
-        return can_view(request, kind) and has_workspace(request)
-    return (request.user.has_perm("auth.view_accounts_reports_page")
-            and (can_view(request, "sale") or can_view(request, "purchase"))
-            and has_workspace(request))
+    return can_view(request, kind) and has_workspace(request)

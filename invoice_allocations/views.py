@@ -5,7 +5,7 @@ from uuid import UUID, uuid4, uuid5
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection, transaction
-from django.http import Http404, HttpResponseForbidden, JsonResponse
+from django.http import Http404, HttpResponseForbidden, HttpResponseNotFound, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _, gettext_noop
@@ -62,6 +62,14 @@ def has_workspace(request):
             return False
         cursor.execute("SELECT invoice_allocations_enabled() OR EXISTS (SELECT 1 FROM invoice_allocation_history)")
         return cursor.fetchone()[0]
+
+
+def allocation_report_kinds(request):
+    if (not getattr(request, "tenant_is_active", False)
+            or not request.user.has_perm("auth.view_accounts_reports_page")):
+        return []
+    kinds = [kind for kind in DOCUMENTS if can_view(request, kind)]
+    return kinds if kinds and has_workspace(request) else []
 
 
 def _entity(cursor, kind, entry_id):
@@ -266,7 +274,7 @@ def entry(request, kind, entry_id):
         "record": record, "options": options, "document_query": document_query, "enabled": enabled,
         "can_edit": can_edit, "voucher": voucher,
         "entry_name": _(NAMES[kind]), "entry_id": entry_id, "source_url": source_url(kind, entry_id),
-        "request_key": uuid4(), "can_view_report": request.user.has_perm("auth.view_accounts_reports_page"),
+        "request_key": uuid4(),
         "applied_elsewhere": applied - sum(row["mine"] for row in options),
         "active": [{"name": _(NAMES[other]), "id": other_id, "amount": amount,
                     "url": reverse("invoice_allocations:entry", args=(other, other_id))}
@@ -280,17 +288,12 @@ def entry(request, kind, entry_id):
 @login_required
 @require_GET
 def outstanding(request):
-    kinds = [kind for kind in DOCUMENTS if can_view(request, kind)]
-    if (not kinds or not request.user.has_perm("auth.view_accounts_reports_page")
-            or not request.tenant_company.feature_enabled("accounts_reports") or not has_workspace(request)):
-        raise Http404
-    kind = request.GET.get("kind", kinds[0])
-    if kind not in kinds:
-        raise Http404
-    query = request.GET.get("q", "").strip()[:100]
+    kinds = allocation_report_kinds(request)
+    kind = request.GET.get("kind", kinds[0] if kinds else "")
     status_filter = request.GET.get("status", "outstanding")
-    if status_filter not in DOCUMENT_STATUSES and status_filter not in ("outstanding", "all"):
-        raise Http404
+    if kind not in kinds or (status_filter not in DOCUMENT_STATUSES and status_filter not in ("outstanding", "all")):
+        return HttpResponseNotFound(_("Report not found."))
+    query = request.GET.get("q", "").strip()[:100]
     page = request.GET.get("page", "1")
     page = max(1, min(int(page), 10000)) if page.isascii() and page.isdigit() and len(page) <= 5 else 1
     with connection.cursor() as cursor:

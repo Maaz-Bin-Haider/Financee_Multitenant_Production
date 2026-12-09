@@ -1,7 +1,10 @@
 {% extends "base/base.html" %}
 {% load i18n static %}
 {% block title %}{% translate "Outstanding Invoices & Bills" %}{% endblock %}
-{% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">{% endblock %}
+{% block SeperateCssFile %}
+<link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">
+<style>@view-transition { navigation: auto; }</style>
+{% endblock %}
 {% block body %}
 <section class="allocation-page allocation-report" data-document-kind="{{ kind }}">
   <header class="allocation-header">
@@ -13,14 +16,25 @@
       </div>
     </div>
   </header>
+  {% if 'sale' in kinds and 'purchase' in kinds %}
+  <nav class="allocation-kind-switch" aria-label="{% translate 'Document type' %}">
+    <a class="allocation-kind-option" href="?kind=sale&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}"{% if kind == 'sale' %} aria-current="page"{% endif %}>
+      <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+      <strong>{% translate "Sales invoices" %}</strong>
+    </a>
+    <a class="allocation-kind-option" href="?kind=purchase&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}"{% if kind == 'purchase' %} aria-current="page"{% endif %}>
+      <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+      <strong>{% translate "Purchase bills" %}</strong>
+    </a>
+    <span class="allocation-kind-thumb" aria-hidden="true">
+      {% if kind == 'sale' %}<i class="fa-solid fa-file-invoice"></i>
+      {% else %}<i class="fa-solid fa-bag-shopping"></i>{% endif %}
+    </span>
+  </nav>
+  {% endif %}
   <section class="allocation-card">
     <form method="get" class="allocation-actions">
-      <label>{% translate "Document type" %}
-        <select name="kind">
-          {% if 'sale' in kinds %}<option value="sale"{% if kind == 'sale' %} selected{% endif %}>{% translate "Sales invoices" %}</option>{% endif %}
-          {% if 'purchase' in kinds %}<option value="purchase"{% if kind == 'purchase' %} selected{% endif %}>{% translate "Purchase bills" %}</option>{% endif %}
-        </select>
-      </label>
+      <input type="hidden" name="kind" value="{{ kind }}">
       <label>{% translate "Search" %}
         <input name="q" maxlength="100" value="{{ query }}" placeholder="{% translate 'Party name or document number' %}">
       </label>

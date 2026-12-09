@@ -18,6 +18,7 @@ def run(t):
     from django.contrib.auth import get_user_model
     from django.contrib.auth.models import Permission
     from django.test import Client
+    from django.urls import reverse
     from tenancy.models import Company, Membership
 
     company = Company.objects.get(schema_name=t.schema)
@@ -40,6 +41,9 @@ def run(t):
 
     def switch(value):
         t.exec("SELECT set_invoice_allocations_enabled(%s,'http fixture','isolated test')", [value])
+
+    report_url = reverse("invoice_allocations:outstanding")
+    sidebar_icon = b'aria-hidden="true"></i> Invoice Allocations'
 
     try:
         switch(True)
@@ -91,6 +95,22 @@ def run(t):
         report = client.get("/invoice-allocations/", {"q": str(a)})
         t.check(GROUP, "report shows partial settlement and opens the relevant invoice",
                 b"Partially settled" in report.content and f"/invoice-allocations/sale/{a}/".encode() in report.content)
+        t.check(GROUP, "invoice allocations has a standalone sidebar link and the invoice links back",
+                f'href="{report_url}" class="active" aria-current="page"'.encode() in report.content
+                and sidebar_icon in report.content
+                and b"</i>Outstanding Invoices &amp; Bills" in invoice_page.content)
+        accounts_report = client.get(reverse("accountsReports:cash_ledger"))
+        t.check(GROUP, "accounts reports no longer lists allocations inside the report menu",
+                accounts_report.status_code == 200 and sidebar_icon in accounts_report.content
+                and f'class="report-btn" href="{report_url}"'.encode() not in accounts_report.content)
+        t.check(GROUP, "the switch replaces the type filter and preserves the search and status",
+                b'class="allocation-kind-switch"' in report.content
+                and b'<input type="hidden" name="kind" value="sale">' in report.content
+                and b'<select name="kind"' not in report.content
+                and f'href="?kind=purchase&amp;status=outstanding&amp;q={a}"'.encode() in report.content)
+        t.check(GROUP, "report permissions hide the sidebar link and block direct access",
+                sidebar_icon not in restricted.get(url).content
+                and restricted.get(report_url).status_code == 404)
         client.post(url, submission("70", "60", "75", "55", "correct distribution"))
         client.post(url, submission("75", "50", "75", "55", "outdated form"))
         t.check(GROUP, "stale form preserves the newer distribution",
@@ -131,11 +151,24 @@ def run(t):
                 b'data-document-kind="purchase"' in purchase_report.content
                 and b'data-status="partial"' in purchase_report.content
                 and f'href="/invoice-allocations/purchase/{bill}/"'.encode() in purchase_report.content)
+        viewer.user_permissions.add(Permission.objects.get(content_type__app_label="auth",
+                                                            codename="view_accounts_reports_page"))
+        sale_only = restricted.get(report_url)
+        t.check(GROUP, "sales-only users still reach the report and cannot switch to purchases",
+                sale_only.status_code == 200 and sidebar_icon in sale_only.content
+                and b'class="allocation-kind-switch"' not in sale_only.content
+                and restricted.get(report_url, {"kind": "purchase"}).status_code == 404)
+        Company.objects.filter(pk=company.pk).update(disabled_features=["accounts_reports"])
+        t.check(GROUP, "allocation access follows its own module when accounts reports is disabled",
+                client.get(report_url).status_code == 200 and sidebar_icon in client.get(url).content)
+        Company.objects.filter(pk=company.pk).update(disabled_features=[])
         switch(False)
         read_only = client.post(url, submission("65", "65", "70", "60", "disabled form"), follow=True)
         t.check(GROUP, "disabled voucher still renders past allocations and rejects a stale update",
                 b"disabled for this company" in read_only.content and b"read-only" in read_only.content
                 and b'name="document_id"' not in read_only.content)
+        t.check(GROUP, "the sidebar and report remain available for saved allocations after disabling",
+                sidebar_icon in read_only.content and client.get(report_url).status_code == 200)
         if (ROOT / "invoice_allocations/returning.py").exists():
             preview_url = "/invoice-allocations/return-preview/sale/"
             return_payload = json.dumps({"serials": serials[:1]})

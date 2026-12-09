@@ -13,7 +13,7 @@
       <a class="btn allocation-button" href="{{ source_url }}">
         <i class="fa-solid fa-file-lines" aria-hidden="true"></i>{% translate "Open original record" %}
       </a>
-      {% if can_view_report %}
+      {% if show_invoice_allocations %}
       <a class="btn allocation-button" href="{% url 'invoice_allocations:outstanding' %}">
         <i class="fa-solid fa-list-check" aria-hidden="true"></i>{% translate "Outstanding Invoices &amp; Bills" %}
       </a>
