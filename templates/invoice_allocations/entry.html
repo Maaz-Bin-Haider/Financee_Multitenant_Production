@@ -6,15 +6,23 @@
 <section class="allocation-page">
   <header class="allocation-header">
     <div>
-      <a href="{{ source_url }}">{% translate "Open original record" %}</a>
       <h1>{{ entry_name }} #{{ entry_id }}</h1>
       {% if record %}<p>{{ record.party_name }} · {{ record.posted_on }}</p>{% endif %}
     </div>
-    {% if can_view_report %}<a href="{% url 'invoice_allocations:outstanding' %}">{% translate "Outstanding Invoices &amp; Bills" %}</a>{% endif %}
+    <div class="allocation-header-actions">
+      <a class="btn allocation-button" href="{{ source_url }}">
+        <i class="fa-solid fa-file-lines" aria-hidden="true"></i>{% translate "Open original record" %}
+      </a>
+      {% if can_view_report %}
+      <a class="btn allocation-button" href="{% url 'invoice_allocations:outstanding' %}">
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>{% translate "Outstanding Invoices &amp; Bills" %}
+      </a>
+      {% endif %}
+    </div>
   </header>
 
   {% if not enabled %}
-    <p class="allocation-notice">{% translate "Allocations are read-only while invoice allocation is disabled for this company." %}</p>
+    <p class="allocation-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Allocations are read-only while invoice allocation is disabled for this company." %}</p>
   {% endif %}
   {% if record %}
   <dl class="allocation-totals">
@@ -42,8 +50,14 @@
       <label>{% translate "Find an invoice or bill by number" %}
         <input name="document" value="{{ document_query }}" inputmode="numeric" maxlength="19">
       </label>
-      <button type="submit">{% translate "Find" %}</button>
-      {% if document_query %}<a href="?">{% translate "Clear" %}</a>{% endif %}
+      <button type="submit" class="btn allocation-button">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>{% translate "Find" %}
+      </button>
+      {% if document_query %}
+      <a class="btn allocation-button" href="?">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>{% translate "Clear" %}
+      </a>
+      {% endif %}
     </form>
     {% if options %}
     <form method="post" data-allocation-editor data-voucher-amount="{{ record.amount|unlocalize }}"
@@ -56,7 +70,10 @@
           <th>{% translate "Returns" %}</th><th>{% translate "Applied overall" %}</th><th>{% translate "Due" %}</th><th>{% translate "Apply from this voucher" %}</th></tr></thead>
         <tbody>{% for row in options %}
         <tr>
-          <td><a href="{{ row.url }}">#{{ row.id }}</a></td><td>{{ row.posted_on }}</td><td>{{ row.total|floatformat:2 }}</td>
+          <td><a class="btn allocation-button allocation-button-record" href="{{ row.url }}"
+                 aria-label="{% blocktranslate with document=row.id %}Open document #{{ document }}{% endblocktranslate %}">
+            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>#{{ row.id }}
+          </a></td><td>{{ row.posted_on }}</td><td>{{ row.total|floatformat:2 }}</td>
           <td>{{ row.returned|floatformat:2 }}</td><td>{{ row.applied|floatformat:2 }}</td><td>{{ row.due|floatformat:2 }}</td>
           <td>
             <input type="hidden" name="document_id" value="{{ row.id }}">
@@ -74,7 +91,9 @@
           <input name="reason" maxlength="500" placeholder="{% translate 'Required when changing or removing a saved allocation' %}">
         </label>
         <p>{% translate "Remaining after save" %} <output>{{ record.available|floatformat:2 }}</output></p>
-        <button type="submit">{% translate "Save allocations" %}</button>
+        <button type="submit" class="btn btn-primary allocation-button">
+          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>{% translate "Save allocations" %}
+        </button>
       </div>
     </form>
     {% else %}<p>{% translate "There are no verified outstanding documents to apply this voucher to." %}</p>{% endif %}
@@ -85,7 +104,12 @@
     <h2>{% translate "Current allocations" %}</h2>
     <ul class="allocation-links">
     {% for link in active %}
-      <li><a href="{{ link.url }}">{{ link.name }} #{{ link.id }}</a><strong>{{ link.amount|floatformat:2 }}</strong></li>
+      <li>
+        <a class="btn allocation-button allocation-button-record" href="{{ link.url }}">
+          <i class="fa-solid fa-link" aria-hidden="true"></i>{{ link.name }} #{{ link.id }}
+        </a>
+        <strong>{{ link.amount|floatformat:2 }}</strong>
+      </li>
     {% empty %}<li>{% translate "No current allocations to display." %}</li>{% endfor %}
     </ul>
   </section>

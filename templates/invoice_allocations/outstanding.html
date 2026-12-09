@@ -26,7 +26,9 @@
           <option value="all"{% if status_filter == 'all' %} selected{% endif %}>{% translate "All statuses" %}</option>
         </select>
       </label>
-      <button>{% translate "Filter" %}</button>
+      <button type="submit" class="btn allocation-button">
+        <i class="fa-solid fa-filter" aria-hidden="true"></i>{% translate "Filter" %}
+      </button>
     </form>
     <div class="allocation-table-wrapper"><table>
       <thead><tr><th>{% translate "Document" %}</th><th>{% translate "Party" %}</th><th>{% translate "Date" %}</th>
@@ -34,16 +36,29 @@
         <th>{% translate "Due" %}</th><th>{% translate "Status" %}</th></tr></thead>
       <tbody>{% for row in rows %}
       <tr>
-        <td><a href="{{ row.url }}">#{{ row.id }}</a></td><td>{{ row.party }}</td><td>{{ row.date }}</td>
+        <td><a class="btn allocation-button allocation-button-record" href="{{ row.url }}"
+               aria-label="{% blocktranslate with document=row.id %}Open document #{{ document }}{% endblocktranslate %}">
+          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>#{{ row.id }}
+        </a></td><td>{{ row.party }}</td><td>{{ row.date }}</td>
         <td>{{ row.total|floatformat:2 }}</td><td>{{ row.returned|floatformat:2 }}</td><td>{{ row.applied|floatformat:2 }}</td>
         <td>{% if row.verified %}{{ row.due|floatformat:2 }}{% else %}—{% endif %}</td><td>{{ row.status }}</td>
       </tr>
       {% empty %}<tr><td colspan="8">{% translate "No matching documents." %}</td></tr>{% endfor %}</tbody>
     </table></div>
-    <nav class="allocation-pagination">
-      {% if previous_page %}<a href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;page={{ previous_page }}">{% translate "Previous" %}</a>{% endif %}
-      {% if next_page %}<a href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;page={{ next_page }}">{% translate "Next" %}</a>{% endif %}
+    {% if previous_page or next_page %}
+    <nav class="allocation-pagination" aria-label="{% translate 'Report pages' %}">
+      {% if previous_page %}
+      <a class="btn allocation-button" href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;page={{ previous_page }}">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>{% translate "Previous" %}
+      </a>
+      {% endif %}
+      {% if next_page %}
+      <a class="btn allocation-button" href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;page={{ next_page }}">
+        {% translate "Next" %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </a>
+      {% endif %}
     </nav>
+    {% endif %}
   </section>
 </section>
 {% endblock %}
