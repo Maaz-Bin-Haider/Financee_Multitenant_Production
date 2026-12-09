@@ -44,7 +44,7 @@ def run(t):
         switch(True)
         customer, supplier = t.add_party("Customer"), t.add_party("Vendor")
         serials = t.serials("ALLOCWEB", 2)
-        _, item = t.purchase(supplier, serials, unit_price=75)
+        bill, item = t.purchase(supplier, serials, unit_price=75)
         a = t.sale(customer, serials[:1], unit_price=100, item_name=item)
         b = t.sale(customer, serials[1:], unit_price=100, item_name=item)
         receipt = t.receipt(customer, 130)["receipt_id"]
@@ -54,7 +54,12 @@ def run(t):
         t.check(GROUP, "voucher can find an invoice by its exact number",
                 client.get(url, {"document": str(b)}).content.count(b'name="document_id"') == 1)
         t.check(GROUP, "read-only permissions hide allocation actions",
-                restricted.get(url + "?availability=1").json() == {"available": True, "editable": False})
+                restricted.get(url + "?availability=1").json() == {
+                    "available": True, "editable": False, "status": "unallocated",
+                })
+
+        def status(entry_url):
+            return client.get(entry_url, {"availability": "1"}).json().get("status")
 
         def submission(first, second, initial_a="0", initial_b="0", reason=""):
             return {
@@ -68,10 +73,15 @@ def run(t):
         client.post(url, submission("75", "56"))
         t.check(GROUP, "failed second row rolls back the whole form",
                 t.one("SELECT count(*) FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s", [receipt]) == 0)
+        t.check(GROUP, "receipt toolbar reports an unapplied voucher as unallocated", status(url) == "unallocated")
+        client.post(url, submission("75", "0"))
+        t.check(GROUP, "receipt toolbar reports a partial allocation", status(url) == "partial")
+        client.post(url, submission("0", "0", "75", "0", "reset partial test"))
         client.post(url, submission("75", "55"), follow=True)
         t.check(GROUP, "valid batch allocates both documents",
                 t.q("SELECT document_id, amount FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s ORDER BY document_id",
                     [receipt]) == [(a, 75), (b, 55)])
+        t.check(GROUP, "receipt toolbar reports full allocation across invoices", status(url) == "allocated")
         invoice_page = client.get(f"/invoice-allocations/sale/{a}/")
         t.check(GROUP, "invoice page shows its linked voucher and remaining due",
                 url.encode() in invoice_page.content and b"25.00" in invoice_page.content)
@@ -83,6 +93,19 @@ def run(t):
         t.check(GROUP, "stale form preserves the newer distribution",
                 t.q("SELECT amount FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s ORDER BY document_id",
                     [receipt]) == [(70,), (60,)])
+        bank = t.add_party("Both")
+        t.exec("INSERT INTO party_reporting_classifications VALUES (%s, 'bank')", [t.party_id(bank)])
+        payment = t.payment(supplier, 20)["payment_id"]
+        contra = t.contra(customer, bank, 20)["contra_id"]
+        for kind, source, document_kind, document in (("payment", payment, "purchase", bill), ("contra", contra, "sale", b)):
+            entry_url = f"/invoice-allocations/{kind}/{source}/"
+            expected = ["unallocated", "partial", "allocated"]
+            observed = [status(entry_url)]
+            for amount in (10, 20):
+                t.exec("SELECT apply_invoice_allocation(%s,%s,%s,%s,%s,%s,%s,%s)",
+                       [kind, source, document_kind, document, amount, t.user_id, "toolbar status fixture", str(uuid4())])
+                observed.append(status(entry_url))
+            t.check(GROUP, f"{kind} toolbar reports all allocation states", observed == expected, observed)
         switch(False)
         read_only = client.post(url, submission("65", "65", "70", "60", "disabled form"), follow=True)
         t.check(GROUP, "disabled voucher still renders past allocations and rejects a stale update",

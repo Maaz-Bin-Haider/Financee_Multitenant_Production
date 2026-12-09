@@ -125,6 +125,42 @@
   color: #93c5fd;
 }
 
+.action-bar .allocation-action {
+  text-decoration: none;
+}
+
+.allocation-action[data-allocation-status="unallocated"] {
+  --allocation-tint: var(--tint-amber);
+  --allocation-ink: var(--ink-amber);
+}
+
+.allocation-action[data-allocation-status="partial"] {
+  --allocation-tint: var(--tint-blue);
+  --allocation-ink: var(--ink-blue);
+}
+
+.allocation-action[data-allocation-status="allocated"] {
+  --allocation-tint: var(--tint-green);
+  --allocation-ink: var(--ink-green);
+}
+
+:root .action-bar .action-btn.allocation-action[data-allocation-status] {
+  background: var(--allocation-tint, var(--bg-surface));
+  color: var(--allocation-ink, var(--text-secondary));
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+:root .action-bar .action-btn.allocation-action[data-allocation-status]:hover {
+  background: color-mix(in srgb, var(--allocation-ink, var(--brand-primary)) 9%, var(--allocation-tint, var(--bg-surface)));
+  color: var(--allocation-ink, var(--text-secondary));
+  border-color: color-mix(in srgb, currentColor 48%, transparent);
+}
+
+.action-bar .allocation-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 /* ===== MAIN FORM CARD ===== */
 .form-card {
   background: var(--card-bg);
