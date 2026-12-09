@@ -47,6 +47,8 @@ def main():
         company = Company.objects.create(name=f"Phase 30 upgrade {uuid4().hex}")
         schema = connection.ops.quote_name(company.schema_name)
         with connection.cursor() as cursor:
+            # The historical fixture predates the allocation views that join this table.
+            cursor.execute(f"DROP VIEW {schema}.invoice_allocation_documents, {schema}.invoice_allocation_vouchers")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
         set_search_path(company.schema_name)
         try:
@@ -77,11 +79,16 @@ def main():
         baseline_path = Path(directory) / "continuity-before.json"
         baseline_path.write_text(json.dumps(baseline))
         with io.StringIO() as stdout:
-            call_command(
-                "apply_sql_all_tenants",
-                str(ROOT / "tenancy/sql/production_hardening.sql"),
-                family="serial", only=company.schema_name, stdout=stdout,
-            )
+            for patch in ("production_hardening.sql", "add_invoice_allocations.sql"):
+                call_command(
+                    "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
+                    family="serial", only=company.schema_name, stdout=stdout,
+                )
+        with connection.cursor() as cursor:
+            cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_documents")
+            assert cursor.fetchone() == (0,)
+            cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_vouchers")
+            assert cursor.fetchone() == (0,)
         assert verify_company_schema(company, use_cache=False).ok
         after = audit(compare=baseline_path)
         assert after["ok"] and after["comparison"]["continuity_unchanged"]
