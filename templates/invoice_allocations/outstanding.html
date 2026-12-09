@@ -3,10 +3,15 @@
 {% block title %}{% translate "Outstanding Invoices & Bills" %}{% endblock %}
 {% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">{% endblock %}
 {% block body %}
-<section class="allocation-page">
+<section class="allocation-page allocation-report" data-document-kind="{{ kind }}">
   <header class="allocation-header">
-    <div><h1>{% translate "Outstanding Invoices &amp; Bills" %}</h1>
-    <p>{% translate "Party balances also include opening balances, unapplied vouchers, and other adjustments." %}</p></div>
+    <div class="allocation-report-heading">
+      <div class="allocation-report-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+      <div>
+        <h1>{% translate "Outstanding Invoices &amp; Bills" %}</h1>
+        <p>{% translate "Party balances also include opening balances, unapplied vouchers, and other adjustments." %}</p>
+      </div>
+    </div>
   </header>
   <section class="allocation-card">
     <form method="get" class="allocation-actions">
@@ -21,9 +26,9 @@
       </label>
       <label>{% translate "Status" %}
         <select name="status">
-          <option value="outstanding"{% if status_filter == 'outstanding' %} selected{% endif %}>{% translate "Outstanding" %}</option>
-          <option value="unverified"{% if status_filter == 'unverified' %} selected{% endif %}>{% translate "Unverified" %}</option>
-          <option value="all"{% if status_filter == 'all' %} selected{% endif %}>{% translate "All statuses" %}</option>
+          {% for value, label in status_options %}
+          <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
         </select>
       </label>
       <button type="submit" class="btn allocation-button">
@@ -35,13 +40,15 @@
         <th>{% translate "Original total" %}</th><th>{% translate "Returns" %}</th><th>{% translate "Applied" %}</th>
         <th>{% translate "Due" %}</th><th>{% translate "Status" %}</th></tr></thead>
       <tbody>{% for row in rows %}
-      <tr>
+      <tr class="allocation-report-row">
         <td><a class="btn allocation-button allocation-button-record" href="{{ row.url }}"
                aria-label="{% blocktranslate with document=row.id %}Open document #{{ document }}{% endblocktranslate %}">
-          <i class="fa-regular fa-file-lines" aria-hidden="true"></i>#{{ row.id }}
-        </a></td><td>{{ row.party }}</td><td>{{ row.date }}</td>
+          {% if kind == 'sale' %}<i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+          {% else %}<i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>{% endif %}#{{ row.id }}
+        </a></td><td>{{ row.party }}</td><td class="allocation-report-date">{{ row.date }}</td>
         <td>{{ row.total|floatformat:2 }}</td><td>{{ row.returned|floatformat:2 }}</td><td>{{ row.applied|floatformat:2 }}</td>
-        <td>{% if row.verified %}{{ row.due|floatformat:2 }}{% else %}—{% endif %}</td><td>{{ row.status }}</td>
+        <td>{% if row.verified %}{{ row.due|floatformat:2 }}{% else %}—{% endif %}</td>
+        <td><span class="allocation-status" data-status="{{ row.status_key }}">{{ row.status }}</span></td>
       </tr>
       {% empty %}<tr><td colspan="8">{% translate "No matching documents." %}</td></tr>{% endfor %}</tbody>
     </table></div>

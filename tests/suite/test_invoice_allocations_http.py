@@ -25,6 +25,7 @@ def run(t):
     company.disabled_features = []
     company.save(update_fields=["disabled_features"])
     enabled = t.one("SELECT invoice_allocations_enabled()")
+    cutover = t.q("SELECT sale_cutover_id, purchase_cutover_id FROM invoice_allocation_settings")[0]
     manager = get_user_model().objects.create(username=f"allocation_{uuid4().hex[:16]}", is_superuser=True)
     viewer = get_user_model().objects.create(username=f"allocation_{uuid4().hex[:16]}")
     viewer.user_permissions.add(*Permission.objects.filter(
@@ -43,10 +44,12 @@ def run(t):
     try:
         switch(True)
         customer, supplier = t.add_party("Customer"), t.add_party("Vendor")
-        serials = t.serials("ALLOCWEB", 2)
+        serials = t.serials("ALLOCWEB", 6)
         bill, item = t.purchase(supplier, serials, unit_price=75)
+        legacy = t.sale(customer, serials[5:], unit_price=100, item_name=item)
+        t.exec("UPDATE invoice_allocation_settings SET sale_cutover_id=%s", [legacy])
         a = t.sale(customer, serials[:1], unit_price=100, item_name=item)
-        b = t.sale(customer, serials[1:], unit_price=100, item_name=item)
+        b = t.sale(customer, serials[1:2], unit_price=100, item_name=item)
         receipt = t.receipt(customer, 130)["receipt_id"]
         url = f"/invoice-allocations/receipt/{receipt}/"
         t.check(GROUP, "manager sees one saved receipt and two eligible invoices",
@@ -106,6 +109,28 @@ def run(t):
                        [kind, source, document_kind, document, amount, t.user_id, "toolbar status fixture", str(uuid4())])
                 observed.append(status(entry_url))
             t.check(GROUP, f"{kind} toolbar reports all allocation states", observed == expected, observed)
+
+        opened = t.sale(customer, serials[2:3], unit_price=100, item_name=item)
+        settled = t.sale(customer, serials[3:4], unit_price=100, item_name=item)
+        returned = t.sale(customer, serials[4:5], unit_price=100, item_name=item)
+        settlement = t.receipt(customer, 100)["receipt_id"]
+        t.exec("SELECT apply_invoice_allocation(%s,%s,%s,%s,%s,%s,%s,%s)",
+               ["receipt", settlement, "sale", settled, 100, t.user_id, "report status fixture", str(uuid4())])
+        t.sale_return(customer, serials[4:5])
+        for key, doc in (("open", opened), ("partial", a), ("settled", settled),
+                         ("returned", returned), ("unverified", legacy)):
+            response = client.get("/invoice-allocations/", {"status": key, "q": doc})
+            t.check(GROUP, f"{key} filter matches the corresponding report status badge",
+                    f'data-status="{key}"'.encode() in response.content
+                    and f'href="/invoice-allocations/sale/{doc}/"'.encode() in response.content)
+        excluded = client.get("/invoice-allocations/", {"status": "open", "q": a})
+        t.check(GROUP, "open filter excludes partially settled invoices",
+                b"No matching documents." in excluded.content)
+        purchase_report = client.get("/invoice-allocations/", {"kind": "purchase", "status": "partial", "q": bill})
+        t.check(GROUP, "purchase report uses its own theme and the same status filters",
+                b'data-document-kind="purchase"' in purchase_report.content
+                and b'data-status="partial"' in purchase_report.content
+                and f'href="/invoice-allocations/purchase/{bill}/"'.encode() in purchase_report.content)
         switch(False)
         read_only = client.post(url, submission("65", "65", "70", "60", "disabled form"), follow=True)
         t.check(GROUP, "disabled voucher still renders past allocations and rejects a stale update",
@@ -126,6 +151,7 @@ def run(t):
                     restricted.post(preview_url, return_payload, content_type="application/json").status_code == 403)
     finally:
         switch(enabled)
+        t.exec("UPDATE invoice_allocation_settings SET sale_cutover_id=%s, purchase_cutover_id=%s", cutover)
         Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features)
         viewer.delete()
         manager.delete()

@@ -71,6 +71,78 @@
 .allocation-links li + li { border-top: 1px solid var(--border-color); }
 .allocation-pagination { display: flex; justify-content: flex-end; gap: .5rem; padding-top: .75rem; }
 [dir="rtl"] .allocation-pagination i { transform: rotate(180deg); }
+
+.allocation-report[data-document-kind="sale"] {
+  --document-ink: var(--ink-green);
+  --document-tint: var(--tint-green);
+}
+
+.allocation-report[data-document-kind="purchase"] {
+  --document-ink: var(--ink-blue);
+  --document-tint: var(--tint-blue);
+}
+
+.allocation-report-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+}
+
+.allocation-report .allocation-report-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  color: var(--document-ink);
+  background: var(--document-tint);
+  border-radius: var(--radius-md);
+  font-size: 1.15rem;
+}
+
+.allocation-report .allocation-report-row > td {
+  background: color-mix(in srgb, var(--document-tint) 70%, var(--bg-surface));
+}
+
+.allocation-report .allocation-report-row:hover > td {
+  background: var(--document-tint);
+}
+
+.allocation-report .allocation-report-row > td:first-child {
+  border-inline-start: 3px solid color-mix(in srgb, var(--document-ink) 45%, transparent);
+}
+
+.allocation-report-date { white-space: nowrap; }
+
+.allocation-report .btn.allocation-button-record:not(.btn-primary) {
+  color: var(--document-ink);
+  background: var(--document-tint);
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.allocation-report .btn.allocation-button-record:not(.btn-primary):hover {
+  color: var(--document-ink);
+  background: color-mix(in srgb, var(--document-ink) 9%, var(--document-tint));
+  border-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.allocation-report .allocation-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: .22rem .6rem;
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--status-ink, var(--text-secondary));
+  background: color-mix(in srgb, var(--status-tint, var(--tint-neutral)), currentColor 7%);
+  border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+}
+
+.allocation-status[data-status="open"] { --status-ink: var(--ink-amber); --status-tint: var(--tint-amber); }
+.allocation-status[data-status="partial"] { --status-ink: var(--ink-blue); --status-tint: var(--tint-blue); }
+.allocation-status[data-status="settled"] { --status-ink: var(--ink-green); --status-tint: var(--tint-green); }
+.allocation-status[data-status="returned"] { --status-ink: var(--ink-purple); --status-tint: var(--tint-purple); }
+
 @media (max-width: 40rem) {
   .allocation-page { padding: .85rem; }
   .allocation-header { align-items: flex-start; flex-direction: column; }

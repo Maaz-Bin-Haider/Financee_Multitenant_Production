@@ -8,7 +8,7 @@ from django.db import DatabaseError, connection, transaction
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -34,6 +34,13 @@ DOCUMENTS = {
 ENTRIES = VOUCHERS | DOCUMENTS
 NAMES = {"receipt": "Receipt", "payment": "Payment", "contra": "Contra",
          "sale": "Sales invoice", "purchase": "Purchase bill"}
+DOCUMENT_STATUSES = {
+    "open": gettext_noop("Open"),
+    "partial": gettext_noop("Partially settled"),
+    "settled": gettext_noop("Settled"),
+    "returned": gettext_noop("Returned"),
+    "unverified": gettext_noop("Unverified"),
+}
 
 
 def can_view(request, kind):
@@ -282,35 +289,40 @@ def outstanding(request):
         raise Http404
     query = request.GET.get("q", "").strip()[:100]
     status_filter = request.GET.get("status", "outstanding")
-    if status_filter not in {"outstanding", "unverified", "all"}:
+    if status_filter not in DOCUMENT_STATUSES and status_filter not in ("outstanding", "all"):
         raise Http404
     page = request.GET.get("page", "1")
     page = max(1, min(int(page), 10000)) if page.isascii() and page.isdigit() and len(page) <= 5 else 1
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT d.id, d.party_name, d.posted_on, d.total_amount, d.returned_amount, d.verified,
-                   a.applied, GREATEST(d.net_amount-a.applied,0),
-                   CASE WHEN NOT d.verified THEN 'Unverified'
-                        WHEN d.net_amount=0 AND d.returned_amount>0 THEN 'Returned'
-                        WHEN a.applied>=d.net_amount THEN 'Settled'
-                        WHEN a.applied>0 THEN 'Partially settled' ELSE 'Open' END
+                   a.applied, GREATEST(d.net_amount-a.applied,0), s.status
             FROM invoice_allocation_documents d
             CROSS JOIN LATERAL (
                 SELECT COALESCE(sum(amount),0) AS applied FROM invoice_allocations
                 WHERE document_kind=d.kind AND document_id=d.id
             ) a
+            CROSS JOIN LATERAL (
+                SELECT CASE WHEN NOT d.verified THEN 'unverified'
+                            WHEN d.net_amount=0 AND d.returned_amount>0 THEN 'returned'
+                            WHEN a.applied>=d.net_amount THEN 'settled'
+                            WHEN a.applied>0 THEN 'partial' ELSE 'open' END AS status
+            ) s
             WHERE d.kind=%s AND (%s='' OR strpos(lower(d.party_name), lower(%s))>0 OR d.id::text=%s)
-              AND (%s='all' OR (%s='unverified' AND NOT d.verified)
-                   OR (%s='outstanding' AND d.verified AND d.net_amount>a.applied))
+              AND (%s='all' OR s.status=%s OR (%s='outstanding' AND s.status IN ('open', 'partial')))
             ORDER BY d.posted_on DESC, d.id DESC LIMIT 51 OFFSET %s
         """, [kind, query, query, query, status_filter, status_filter, status_filter, (page - 1) * 50])
         rows = cursor.fetchall()
     return render(request, "invoice_allocations/outstanding.html", {
         "kind": kind, "kinds": kinds, "query": query, "status_filter": status_filter,
+        "status_options": [("outstanding", _("Outstanding")),
+                           *((key, _(label)) for key, label in DOCUMENT_STATUSES.items()),
+                           ("all", _("All statuses"))],
         "page": page, "next_page": page + 1 if len(rows) > 50 else None,
         "previous_page": page - 1 if page > 1 else None,
         "rows": [{"id": doc, "party": party, "date": posted, "total": total, "returned": returned,
-                  "verified": verified, "applied": applied, "due": due, "status": _(status),
+                  "verified": verified, "applied": applied, "due": due,
+                  "status_key": status, "status": _(DOCUMENT_STATUSES[status]),
                   "url": reverse("invoice_allocations:entry", args=(kind, doc))}
                  for doc, party, posted, total, returned, verified, applied, due, status in rows[:50]],
     })
