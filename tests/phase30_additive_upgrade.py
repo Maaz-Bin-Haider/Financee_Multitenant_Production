@@ -49,6 +49,7 @@ def main():
         with connection.cursor() as cursor:
             # The historical fixture predates the allocation views that join this table.
             cursor.execute(f"DROP VIEW {schema}.invoice_allocation_documents, {schema}.invoice_allocation_vouchers")
+            cursor.execute(f"DROP TABLE {schema}.invoice_allocation_settings")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
         set_search_path(company.schema_name)
         try:
@@ -66,8 +67,11 @@ def main():
         baseline = audit(before_upgrade=True)
         assert baseline["ok"]
         with connection.cursor() as cursor:
-            cursor.execute("SELECT to_regclass(%s)", [f"{company.schema_name}.party_reporting_classifications"])
-            assert cursor.fetchone()[0] is None
+            cursor.execute("SELECT to_regclass(%s), to_regclass(%s)", [
+                f"{company.schema_name}.party_reporting_classifications",
+                f"{company.schema_name}.invoice_allocation_settings",
+            ])
+            assert cursor.fetchone() == (None, None)
         assert not verify_company_schema(company).ok, "The baseline must not cache a relaxed runtime check"
 
         with transaction.atomic():
@@ -85,6 +89,8 @@ def main():
                     family="serial", only=company.schema_name, stdout=stdout,
                 )
         with connection.cursor() as cursor:
+            cursor.execute(f"SELECT enabled, sale_cutover_id, purchase_cutover_id FROM {schema}.invoice_allocation_settings")
+            assert cursor.fetchone() == (False, None, None)
             cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_documents")
             assert cursor.fetchone() == (0,)
             cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_vouchers")
@@ -92,6 +98,17 @@ def main():
         assert verify_company_schema(company, use_cache=False).ok
         after = audit(compare=baseline_path)
         assert after["ok"] and after["comparison"]["continuity_unchanged"]
+
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute(f"UPDATE {schema}.invoice_allocation_settings SET enabled=true")
+            try:
+                audit(compare=baseline_path)
+            except CommandError as error:
+                assert str(error) == "Phase 30 production foundation audit failed"
+            else:
+                raise AssertionError("The audit accepted a change from default-off to enabled")
+            transaction.set_rollback(True)
         transaction.set_rollback(True)
     print("Phase 30 baseline, required-table enforcement and accounting continuity passed.")
 

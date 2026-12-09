@@ -42,7 +42,15 @@ def _tenant_snapshot(company, *, before_upgrade):
         counts = {}
         for table in tables:
             quoted = connection.ops.quote_name(table)
-            cursor.execute(f"SELECT count(*) FROM {quoted}")
+            if table == "invoice_allocation_settings":
+                # Installing allocations seeds a default-off row without changing tenant data.
+                # Keep any enabled or previously configured settings in the continuity check.
+                cursor.execute(f"""
+                    SELECT count(*) FROM {quoted}
+                    WHERE enabled OR sale_cutover_id IS NOT NULL OR purchase_cutover_id IS NOT NULL
+                """)
+            else:
+                cursor.execute(f"SELECT count(*) FROM {quoted}")
             count = cursor.fetchone()[0]
             # An empty table carries no continuity evidence. Leaving it out lets
             # a release add tables -- production_hardening.sql creates them at
