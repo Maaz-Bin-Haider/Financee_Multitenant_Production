@@ -237,7 +237,7 @@ def entry(request, kind, entry_id):
         enabled = cursor.fetchone()[0]
         record = _entity(cursor, kind, entry_id)
         history = _history(cursor, kind, entry_id)
-        applied = _applied(cursor, kind, entry_id) if availability and kind in VOUCHERS and record else None
+        applied = _applied(cursor, kind, entry_id) if availability and record else None
 
     voucher = kind in VOUCHERS
     target_kind = record["document_kind"] if voucher and record else None
@@ -252,8 +252,10 @@ def entry(request, kind, entry_id):
         available = bool(allowed or history)
         response = {"available": available, "editable": can_edit}
         if available and applied is not None:
-            response["status"] = ("unallocated" if applied == 0 else
-                                  "allocated" if applied >= record["amount"] else "partial")
+            total = record["amount"] if voucher else record["net_amount"]
+            if voucher or (record["verified"] and total > 0):
+                response["status"] = ("unallocated" if applied == 0 else
+                                      "allocated" if applied >= total else "partial")
         return JsonResponse(response)
     if request.method == "POST":
         if not may_edit:

@@ -631,6 +631,41 @@ textarea {
   background: rgba(255,255,255,0.1);
 }
 
+/* ===== ALLOCATION TOOLBAR BUTTON ===== */
+.allocation-action[data-allocation-status="unallocated"] {
+  --allocation-tint: var(--tint-amber);
+  --allocation-ink: var(--ink-amber);
+}
+
+.allocation-action[data-allocation-status="partial"] {
+  --allocation-tint: var(--tint-blue);
+  --allocation-ink: var(--ink-blue);
+}
+
+.allocation-action[data-allocation-status="allocated"] {
+  --allocation-tint: var(--tint-green);
+  --allocation-ink: var(--ink-green);
+}
+
+:root :is(.action-bar, .sale-topbar-left) .allocation-action[href][data-allocation-status] {
+  background: var(--allocation-tint, var(--bg-surface));
+  color: var(--allocation-ink, var(--text-secondary));
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  text-decoration: none;
+}
+
+:root :is(.action-bar, .sale-topbar-left) .allocation-action[href][data-allocation-status]:hover {
+  background: color-mix(in srgb, var(--allocation-ink, var(--brand-primary)) 9%, var(--allocation-tint, var(--bg-surface)));
+  border-color: color-mix(in srgb, currentColor 48%, transparent);
+}
+
+:is(.action-bar, .sale-topbar-left) .allocation-action > span { color: inherit; }
+
+.allocation-action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 /* ===== PAGE MESSAGES ===== */
 .top-messages-container {
   position: fixed;

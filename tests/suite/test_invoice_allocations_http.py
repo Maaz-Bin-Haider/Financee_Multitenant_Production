@@ -68,6 +68,9 @@ def run(t):
         def status(entry_url):
             return client.get(entry_url, {"availability": "1"}).json().get("status")
 
+        bill_url = reverse("invoice_allocations:entry", args=("purchase", bill))
+        bill_statuses = [status(bill_url)]
+
         def submission(first, second, initial_a="0", initial_b="0", reason=""):
             return {
                 "request_key": str(uuid4()), "document_id": [str(a), str(b)], "reason": reason,
@@ -137,6 +140,12 @@ def run(t):
         t.exec("SELECT apply_invoice_allocation(%s,%s,%s,%s,%s,%s,%s,%s)",
                ["receipt", settlement, "sale", settled, 100, t.user_id, "report status fixture", str(uuid4())])
         t.sale_return(customer, serials[4:5])
+        t.check(GROUP, "sales toolbar reports all allocation states",
+                [status(reverse("invoice_allocations:entry", args=("sale", doc))) for doc in (opened, a, settled)]
+                == ["unallocated", "partial", "allocated"])
+        t.check(GROUP, "returned and unverified invoices retain a neutral allocation shortcut",
+                all(client.get(reverse("invoice_allocations:entry", args=("sale", doc)), {"availability": "1"}).json()
+                    == {"available": True, "editable": False} for doc in (returned, legacy)))
         for key, doc in (("open", opened), ("partial", a), ("settled", settled),
                          ("returned", returned), ("unverified", legacy)):
             response = client.get("/invoice-allocations/", {"status": key, "q": doc})
@@ -151,6 +160,14 @@ def run(t):
                 b'data-document-kind="purchase"' in purchase_report.content
                 and b'data-status="partial"' in purchase_report.content
                 and f'href="/invoice-allocations/purchase/{bill}/"'.encode() in purchase_report.content)
+        bill_statuses.append(status(bill_url))
+        remaining = len(serials) * 75 - 20
+        final_payment = t.payment(supplier, remaining)["payment_id"]
+        t.exec("SELECT apply_invoice_allocation(%s,%s,%s,%s,%s,%s,%s,%s)",
+               ["payment", final_payment, "purchase", bill, remaining, t.user_id, "toolbar status fixture", str(uuid4())])
+        bill_statuses.append(status(bill_url))
+        t.check(GROUP, "purchase toolbar reports all allocation states",
+                bill_statuses == ["unallocated", "partial", "allocated"], bill_statuses)
         viewer.user_permissions.add(Permission.objects.get(content_type__app_label="auth",
                                                             codename="view_accounts_reports_page"))
         sale_only = restricted.get(report_url)
