@@ -3987,6 +3987,50 @@ function buildInvoicePanel(rawDetail) {
   }
 }
 
+function ledgerAllocationSummary(allocation) {
+  if (!allocation) return "—";
+  const labels = {
+    open: allocation.voucher ? financeeHtml("Unallocated") : financeeHtml("Open"),
+    partial: allocation.voucher ? financeeHtml("Part. allocated") : financeeHtml("Partially settled"),
+    settled: allocation.voucher ? financeeHtml("Allocated") : financeeHtml("Settled"),
+    returned: financeeHtml("Returned"),
+    unverified: financeeHtml("Unverified"),
+  };
+  const status = `<span class="ledger-allocation-status" data-status="${escHtml(allocation.status)}">${labels[allocation.status]}</span>`;
+  if (allocation.remainder == null) return status;
+  const remainderLabel = allocation.voucher ? financeeHtml("Unapplied") : financeeHtml("Invoice due");
+  return `${status}<div class="ledger-allocation-summary">
+    ${financeeHtml("Applied")} ${fmt(allocation.applied)}<br>${remainderLabel} ${fmt(allocation.remainder)}
+  </div>`;
+}
+
+function ledgerAllocationDetails(allocation) {
+  if (!allocation || allocation.remainder == null) return "";
+  const recordLabels = {
+    sale: financeeHtml("Sales invoice"), purchase: financeeHtml("Purchase bill"),
+    receipt: financeeHtml("Receipt"), payment: financeeHtml("Payment"), contra: financeeHtml("Contra"),
+  };
+  const direction = allocation.voucher ? financeeHtml("Applied to") : financeeHtml("Applied from");
+  const remainderLabel = allocation.voucher ? financeeHtml("Unapplied amount") : financeeHtml("Remaining invoice due");
+  const links = allocation.links.map(link => `<tr>
+    <td class="dp-td"><a href="${escHtml(link.url)}">${recordLabels[link.kind]} #${escHtml(link.id)}</a></td>
+    <td class="dp-td">${escHtml(link.date)}</td><td class="dp-td dp-td-r">${fmt(link.amount)}</td>
+  </tr>`).join("");
+  const empty = allocation.restricted_links ? financeeHtml("Some linked records are unavailable.") : financeeHtml("No allocations yet.");
+  return `<section class="dp-allocation" aria-label="${financeeHtml("Allocation details")}">
+    <h3><i class="fa-solid fa-link" aria-hidden="true"></i> ${financeeHtml("Allocation details")}</h3>
+    <table class="dp-items-table dp-allocation-table">
+      <thead><tr><th scope="col" class="dp-th">${direction}</th><th scope="col" class="dp-th">${financeeHtml("Record date")}</th>
+        <th scope="col" class="dp-th dp-th-r">${financeeHtml("Amount applied")}</th></tr></thead>
+      <tbody>${links}${!links || allocation.restricted_links ? `<tr><td colspan="3" class="dp-td dp-none">${empty}</td></tr>` : ""}</tbody>
+      <tfoot>
+        ${Number(allocation.returned) > 0 ? `<tr><th colspan="2" scope="row" class="dp-td dp-tfoot-label">${financeeHtml("Returns credited")}</th><td class="dp-td dp-td-r">${fmt(allocation.returned)}</td></tr>` : ""}
+        <tr><th colspan="2" scope="row" class="dp-td dp-tfoot-label">${remainderLabel}</th><td class="dp-td dp-td-r dp-tfoot-total">${fmt(allocation.remainder)}</td></tr>
+      </tfoot>
+    </table>
+  </section>`;
+}
+
 /* ================================================================
    MAIN TABLE RENDERER
 ================================================================ */
@@ -3999,6 +4043,8 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
     return;
   }
 
+  const showAllocation = rows.some(row => row.allocation);
+  const columnCount = showAllocation ? 10 : 9;
   let totalDebit = 0, totalCredit = 0;
   rows.forEach(r => {
     totalDebit  += parseFloat(r.debit  || 0);
@@ -4029,6 +4075,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
         ${obLabel ? `<span class="bal-dr-cr">${obLabel}</span>` : ""}
       </td>
       <td class="col-entry-by"><span class="entry-by-pill entry-by-unknown">—</span></td>
+      ${showAllocation ? '<td class="col-allocation">—</td>' : ''}
       <td class="col-toggle"></td>
     </tr>` : "";
 
@@ -4052,7 +4099,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
       const monthLabel = r.entry_date
         ? new Date(r.entry_date + "T00:00:00").toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { month: "long", year: "numeric" })
         : "";
-      separator = `<tr class="month-sep-row"><td colspan="9"><span class="month-sep-label">📅 ${monthLabel}</span></td></tr>`;
+      separator = `<tr class="month-sep-row"><td colspan="${columnCount}"><span class="month-sep-label">📅 ${monthLabel}</span></td></tr>`;
     }
 
     const hasDetail = !!d;
@@ -4079,6 +4126,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
           ? `<span class="entry-by-pill"><i class="fa-solid fa-user-pen"></i> ${escHtml(r.created_by)}</span>`
           : `<span class="entry-by-pill entry-by-unknown">—</span>`}
       </td>
+      ${showAllocation ? `<td class="col-allocation">${ledgerAllocationSummary(r.allocation)}</td>` : ''}
       <td class="col-toggle">
         ${hasDetail
           ? `<button class="expand-btn" onclick="toggleDetail('${detailId}', this)" title="${financeeHtml("View details")}">
@@ -4089,9 +4137,10 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
     </tr>
     ${hasDetail ? `
     <tr class="detail-row" id="${detailId}" style="display:none;">
-      <td colspan="9" class="detail-cell">
+      <td colspan="${columnCount}" class="detail-cell">
         <div class="detail-panel-wrap">
           ${buildInvoicePanel(r.invoice_details)}
+          ${ledgerAllocationDetails(r.allocation)}
         </div>
       </td>
     </tr>` : ""}`;
@@ -4142,6 +4191,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
             <th class="col-credit text-right">${financeeHtml("Credit")}</th>
             <th class="col-bal   text-right">${financeeHtml("Balance")}</th>
             <th class="col-entry-by">${financeeHtml("Entry By")}</th>
+            ${showAllocation ? `<th scope="col" class="col-allocation" title="${financeeHtml("Current allocation status")}">${financeeHtml("Allocation")}</th>` : ''}
             <th class="col-toggle"></th>
           </tr>
         </thead>
@@ -4155,7 +4205,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
               ${fmt(Math.abs(closingBal))}
               <span class="bal-dr-cr">${closingBal > 0 ? financeeGettext("Dr") : closingBal < 0 ? financeeGettext("Cr") : ""}</span>
             </td>
-            <td colspan="2"></td>
+            <td colspan="${columnCount - 7}"></td>
           </tr>
         </tfoot>
       </table>

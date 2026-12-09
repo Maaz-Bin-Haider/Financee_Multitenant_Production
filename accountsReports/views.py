@@ -8,6 +8,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 
+from invoice_allocations.ledger import add_ledger_allocations
+
 from .balances import bank_balances, trade_balances
 
 @login_required
@@ -97,6 +99,7 @@ def detailed_ledger2_view(request):
                         record[col] = val
                 result.append(record)
 
+            add_ledger_allocations(request, result, party_name)
             return JsonResponse(result, safe=False)
 
         except IntegrityError as e:

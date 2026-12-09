@@ -43,7 +43,22 @@ def run(t):
         t.exec("SELECT set_invoice_allocations_enabled(%s,'http fixture','isolated test')", [value])
 
     report_url = reverse("invoice_allocations:outstanding")
+    ledger_url = reverse("accountsReports:detailed_ledger2")
     sidebar_icon = b'aria-hidden="true"></i> Invoice Allocations'
+
+    def ledger_rows(session, party, to_date="2099-12-31"):
+        return session.post(ledger_url, json.dumps({
+            "party_name": party, "from_date": "2025-07-01", "to_date": to_date,
+        }), content_type="application/json").json()
+
+    def allocation_at(rows, kind, key, record_id):
+        for row in rows:
+            detail = row["invoice_details"]
+            if isinstance(detail, str):
+                detail = json.loads(detail)
+            if detail and detail["type"] == kind and detail.get(key) == record_id:
+                return row.get("allocation", {})
+        return {}
 
     try:
         switch(True)
@@ -168,8 +183,38 @@ def run(t):
         bill_statuses.append(status(bill_url))
         t.check(GROUP, "purchase toolbar reports all allocation states",
                 bill_statuses == ["unallocated", "partial", "allocated"], bill_statuses)
-        viewer.user_permissions.add(Permission.objects.get(content_type__app_label="auth",
-                                                            codename="view_accounts_reports_page"))
+        customer_ledger = ledger_rows(client, customer)
+        invoice_allocation = allocation_at(customer_ledger, "Sale Invoice", "sales_invoice_id", a)
+        receipt_allocation = allocation_at(customer_ledger, "Receipt", "receipt_id", receipt)
+        t.check(GROUP, "detailed ledger shows reciprocal invoice and voucher allocations",
+                invoice_allocation.get("status") == "partial" and invoice_allocation.get("applied") == "70.00"
+                and invoice_allocation.get("remainder") == "30.00"
+                and invoice_allocation["links"][0]["url"] == url
+                and receipt_allocation.get("status") == "settled" and receipt_allocation.get("remainder") == "0.00"
+                and {link["id"] for link in receipt_allocation["links"]} == {str(a), str(b)})
+        short_ledger = ledger_rows(client, customer, "2025-07-02")
+        t.check(GROUP, "allocations reflect current settlement across ledger date ranges",
+                allocation_at(short_ledger, "Sale Invoice", "sales_invoice_id", a) == invoice_allocation)
+        supplier_ledger = ledger_rows(client, supplier)
+        bill_allocation = allocation_at(supplier_ledger, "Purchase Invoice", "purchase_invoice_id", bill)
+        payment_allocation = allocation_at(supplier_ledger, "Payment", "payment_id", payment)
+        t.check(GROUP, "detailed ledger shows supplier bills and their payment allocations",
+                bill_allocation.get("status") == "settled" and bill_allocation.get("remainder") == "0.00"
+                and {link["id"] for link in bill_allocation["links"]} == {str(payment), str(final_payment)}
+                and payment_allocation.get("links", [{}])[0].get("url") == bill_url)
+        t.check(GROUP, "contra allocation appears on the trading party ledger only",
+                allocation_at(customer_ledger, "Contra Entry", "contra_id", contra).get("applied") == "20.00"
+                and not any(row.get("allocation") for row in ledger_rows(client, bank)))
+        viewer.user_permissions.add(*Permission.objects.filter(
+            content_type__app_label="auth", codename__in=["view_accounts_reports_page", "view_detailed_ledger"]))
+        restricted_ledger = ledger_rows(restricted, customer)
+        restricted_invoice = allocation_at(restricted_ledger, "Sale Invoice", "sales_invoice_id", b)
+        t.check(GROUP, "detailed ledger hides inaccessible allocation links and retains posted rows",
+                restricted_invoice.get("restricted_links") is True
+                and [link["kind"] for link in restricted_invoice["links"]] == ["receipt"]
+                and not allocation_at(restricted_ledger, "Contra Entry", "contra_id", contra)
+                and [{key: value for key, value in row.items() if key != "allocation"} for row in customer_ledger]
+                == [{key: value for key, value in row.items() if key != "allocation"} for row in restricted_ledger])
         sale_only = restricted.get(report_url)
         t.check(GROUP, "sales-only users still reach the report and cannot switch to purchases",
                 sale_only.status_code == 200 and sidebar_icon in sale_only.content

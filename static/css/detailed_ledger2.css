@@ -427,6 +427,54 @@
 .entry-by-pill .fa-user-pen { color: var(--ink-blue); font-size: 0.6rem; }
 .entry-by-pill.entry-by-unknown { color: #9ca3af; background: var(--bg-surface-alt); border-color: var(--border-color); }
 
+/* ── Invoice and voucher allocations ───────────────────────── */
+.col-allocation { width: 1%; min-width: 8.5rem; }
+
+.ledger2-table .ledger-allocation-status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--allocation-ink, var(--text-secondary));
+  background: color-mix(in srgb, var(--allocation-tint, var(--tint-neutral)), currentColor 7%);
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.ledger-allocation-status[data-status="open"] { --allocation-ink: var(--ink-amber); --allocation-tint: var(--tint-amber); }
+.ledger-allocation-status[data-status="partial"] { --allocation-ink: var(--ink-blue); --allocation-tint: var(--tint-blue); }
+.ledger-allocation-status[data-status="settled"] { --allocation-ink: var(--ink-green); --allocation-tint: var(--tint-green); }
+.ledger-allocation-status[data-status="returned"] { --allocation-ink: var(--ink-purple); --allocation-tint: var(--tint-purple); }
+
+.ledger2-table .ledger-allocation-summary {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dp-allocation {
+  margin-top: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+}
+
+.dp-allocation h3 {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--ink-blue);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.dp-allocation h3 i { margin-inline-end: 4px; }
+.ledger2-table .dp-allocation-table .dp-th { background: var(--bg-surface-alt); }
+.dp-allocation-table td:last-child { white-space: nowrap; }
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 700px) {
   .l2-form-row { flex-direction: column; }
