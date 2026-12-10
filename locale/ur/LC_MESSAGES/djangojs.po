@@ -592,9 +592,13 @@ msgstr "درج کرنے والا"
 msgid "Totals"
 msgstr "کل"
 
-#: static/js/accounts_reports.js:338
+#: static/js/accounts_reports.js:337
 msgid "Displayed totals"
 msgstr "دکھائی گئی قطاروں کا مجموعہ"
+
+#: static/js/accounts_reports.js:337
+msgid "Full journal totals"
+msgstr "مکمل جرنل کے میزان"
 
 #: static/js/detailed_ledger2.js:4156
 msgid "Dr"

@@ -182,7 +182,7 @@ function fetchLedgerReport() {
 function fetchTrialBalance() {
   _rMeta = { title: financeeGettext("Trial Balance"), subtitle: financeeGettext("Summary of all account balances"), filters: {} };
   showLoader(financeeGettext("Loading Trial Balance…"));
-  fetch("/accountsReports/trial-balance/", {
+  fetch("/accountsReports/trial-balance/?include_totals=1", {
     method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() }
   })
   .then(r => r.json())
@@ -190,7 +190,11 @@ function fetchTrialBalance() {
   .then(data => {
     if (!$("#btn-trial").hasClass("active")) return;
     Swal.close();
-    data.error ? Alerts.error(data.error) : renderTable(data, ["total_debit", "total_credit", "balance"]);
+    if (data.error) {
+      Alerts.error(data.error);
+      return;
+    }
+    renderTable(data.rows, ["total_debit", "total_credit", "balance"], {journalTotals: data.totals});
   })
   // .catch(() => Swal.fire("Error", "Unable to fetch trial balance.", "error"));
   .catch(() => Alerts.error(financeeGettext("Unable to fetch trial balance.")));
@@ -263,7 +267,7 @@ async function fetchBankAccounts() {
       account: $("<span>").text(row.account).html(),
       debit_balance: row.debit_balance,
       credit_balance: row.credit_balance,
-    })), ["debit_balance", "credit_balance"], amounts);
+    })), ["debit_balance", "credit_balance"], {amountFormatter: amounts});
   } catch {
     if (button.hasClass("active")) Alerts.error(financeeGettext("Unable to load bank accounts."));
   }
@@ -274,7 +278,7 @@ async function fetchBankAccounts() {
 // ═══════════════════════════════════════════
 const DISPLAY_ONLY_COLS = ["created_by"];
 
-function renderTable(data, totalColumns = [], amountFormatter) {
+function renderTable(data, totalColumns = [], {amountFormatter, journalTotals} = {}) {
   const $header = $("#reportHeader");
   const $body   = $("#reportBody");
   $("#reportTotals").empty();
@@ -293,7 +297,7 @@ function renderTable(data, totalColumns = [], amountFormatter) {
     const label = window.financeeColumnLabel(c);
     return isDisplay
       ? `<th data-no-export="1" class="col-entry-by">${label}</th>`
-      : `<th${totalColumns.includes(c) ? " data-total-column" : ""}>${label}</th>`;
+      : `<th${totalColumns.includes(c) ? ` data-total-column="${c}"` : ""}>${label}</th>`;
   }).join("")}</tr>`);
 
   $body.html(data.map(row => `<tr>${cols.map(c => {
@@ -311,38 +315,40 @@ function renderTable(data, totalColumns = [], amountFormatter) {
     return `<td>${val}</td>`;
   }).join("")}</tr>`).join(""));
 
-  renderReportTotals();
-  injectToolbar(data.length);
+  renderReportTotals(journalTotals);
+  injectToolbar(data.length, journalTotals);
 }
 
-function renderReportTotals() {
+function renderReportTotals(journalTotals) {
   const footer = document.getElementById("reportTotals");
   const headers = Array.from(document.querySelectorAll("#reportHeader th"));
-  const totals = headers.map(th => th.hasAttribute("data-total-column") ? 0 : null);
-  const labelColumns = totals.indexOf(0);
-  const rows = document.querySelectorAll("#reportBody tr:not(.filtered-out)");
+  const columns = headers.map(th => th.dataset.totalColumn);
+  const labelColumns = columns.findIndex(Boolean);
+  const rows = Array.from(document.querySelectorAll("#reportBody tr:not(.filtered-out)"));
   if (labelColumns < 1 || !rows.length) {
     footer.innerHTML = "";
     return;
   }
 
-  for (const row of rows) {
-    totals.forEach((total, index) => {
-      if (total !== null) totals[index] += Number(row.cells[index].dataset.amountCents) || 0;
-    });
-  }
   const formatter = new Intl.NumberFormat(window.financeeDisplayLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  footer.innerHTML = `<tr><th scope="row" colspan="${labelColumns}">${financeeHtml("Displayed totals")}</th>${totals.slice(labelColumns).map(total =>
-    `<td>${total === null ? "" : formatter.format(total / 100)}</td>`).join("")}</tr>`;
+  const label = journalTotals ? financeeHtml("Full journal totals") : financeeHtml("Displayed totals");
+  const cells = columns.slice(labelColumns).map((column, offset) => {
+    if (!column) return "<td></td>";
+    if (journalTotals) return `<td>${formatter.format(journalTotals[column])}</td>`;
+    const index = labelColumns + offset;
+    const cents = rows.reduce((sum, row) => sum + (Number(row.cells[index].dataset.amountCents) || 0), 0);
+    return `<td>${formatter.format(cents / 100)}</td>`;
+  });
+  footer.innerHTML = `<tr><th scope="row" colspan="${labelColumns}">${label}</th>${cells.join("")}</tr>`;
 }
 
 // ═══════════════════════════════════════════
 // TOOLBAR — search filter + download buttons
 // ═══════════════════════════════════════════
-function injectToolbar(total) {
+function injectToolbar(total, journalTotals) {
   $("#reportToolbar").remove();
 
   const $bar = $(`
@@ -379,7 +385,7 @@ function injectToolbar(total) {
       if (match) vis++;
     });
     $("#rowCount").text(`${vis} row${vis !== 1 ? "s" : ""}`);
-    renderReportTotals();
+    renderReportTotals(journalTotals);
   });
 }
 

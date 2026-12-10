@@ -105,6 +105,22 @@ def check_secondary_account_types(client, schema_name):
                 response = client.post(add_url, data=data)
                 chk(f"secondary type: create {key}", response.json().get("status") == "success", response.content[:200])
 
+            trial_url = "/accountsReports/trial-balance/"
+            trial = client.post(trial_url + "?include_totals=1").json()
+            trial_rows = trial["rows"]
+            chk("trial balance: footer totals preserve the original report rows",
+                trial_rows == client.post(trial_url).json())
+            chk("trial balance: fixture includes party detail and its control summaries", {
+                names["customer"], names["credit"], "Accounts Receivable", "Accounts Payable",
+            }.issubset({row["name"] for row in trial_rows}))
+            ledger_debit, ledger_credit = tenant_query(
+                "SELECT SUM(debit), SUM(credit) FROM journallines"
+            )[0]
+            totals = trial["totals"]
+            chk("trial balance: footer counts each journal line once", (
+                Decimal(totals["total_debit"]), Decimal(totals["total_credit"]), Decimal(totals["balance"]),
+            ) == (ledger_debit, ledger_credit, ledger_debit - ledger_credit), totals)
+
             receivables = dashboard_trade("receivable")
             payables = dashboard_trade("payable")
             banks = dashboard_banks()

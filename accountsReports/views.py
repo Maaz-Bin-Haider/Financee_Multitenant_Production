@@ -161,10 +161,36 @@ def trial_balance_view(request):
 
     elif request.method == "POST":
         try:
+            include_totals = request.GET.get("include_totals") == "1"
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM vw_trial_balance")
+                if include_totals:
+                    # The report rows mix party detail and control account summaries.
+                    # Read totals and rows in one snapshot, counting each journal line once.
+                    cursor.execute("""
+                        SELECT report.*, journal.debit, journal.credit
+                        FROM vw_trial_balance AS report
+                        CROSS JOIN (
+                            SELECT COALESCE(SUM(debit), 0) AS debit,
+                                   COALESCE(SUM(credit), 0) AS credit
+                            FROM journallines
+                        ) AS journal
+                        ORDER BY report.code NULLS FIRST, report.name
+                    """)
+                else:
+                    cursor.execute("SELECT * FROM vw_trial_balance")
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
+
+            if include_totals:
+                total_debit, total_credit = rows[0][-2:] if rows else (0, 0)
+                return JsonResponse({
+                    "rows": [dict(zip(columns[:-2], row[:-2])) for row in rows],
+                    "totals": {
+                        "total_debit": total_debit,
+                        "total_credit": total_credit,
+                        "balance": total_debit - total_credit,
+                    },
+                })
 
             result = [dict(zip(columns, row)) for row in rows]
             return JsonResponse(result, safe=False)

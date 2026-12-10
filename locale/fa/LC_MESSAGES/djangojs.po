@@ -592,9 +592,13 @@ msgstr "ثبت‌کننده"
 msgid "Totals"
 msgstr "مجموع"
 
-#: static/js/accounts_reports.js:338
+#: static/js/accounts_reports.js:337
 msgid "Displayed totals"
 msgstr "جمع ردیف‌های نمایش‌داده‌شده"
+
+#: static/js/accounts_reports.js:337
+msgid "Full journal totals"
+msgstr "جمع کل دفتر روزنامه"
 
 #: static/js/detailed_ledger2.js:4156
 msgid "Dr"
