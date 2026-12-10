@@ -49,7 +49,7 @@ function selectReport(type) {
     "seril-ledger-with-sold-flag":() => renderSerialForm("fetchSerialLedgerWithSoldFlag", financeeGettext("Serial Ledger — Sold Flag")),
     "serial-purchase-only":       () => renderSerialForm("fetchSerialLedgerPurchaseOnly", financeeGettext("Serial Ledger — Purchase")),
     "serial-sale-only":           () => renderSerialForm("fetchSerialLedgerSaleOnly", financeeGettext("Serial Ledger — Sale")),
-    "summary":                    () => _fetchDirect("/accountsReports/stock-summary/", financeeGettext("Stock Summary"), financeeGettext("All items current stock")),
+    "summary":                    () => _fetchDirect("/accountsReports/stock-summary/", financeeGettext("Stock Summary"), financeeGettext("All items current stock"), "p"),
     "item-detail":                () => renderItemDetailForm(),
     "item-last-purchase":         () => _fetchDirect("/accountsReports/item-last-purchase/", financeeGettext("Item Last Purchase"), financeeGettext("Most recent purchase per item")),
     "item-last-sale":             () => _fetchDirect("/accountsReports/item-last-sale/", financeeGettext("Item Last Sale"), financeeGettext("Most recent sale per item")),
@@ -131,8 +131,8 @@ function renderItemDetailForm() {
 // FETCH HELPERS
 // ═══════════════════════════════════════════
 
-function _fetchDirect(url, title, subtitle = "") {
-  _rMeta = { title, subtitle, filters: {} };
+function _fetchDirect(url, title, subtitle = "", pdfOrientation = "l") {
+  _rMeta = { title, subtitle, filters: {}, pdfOrientation };
   showLoader(financeeFormat("Loading %(value0)s…", {value0: (title)}));
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() } })
   .then(r => r.json())
@@ -293,8 +293,8 @@ $(document).on("click", "#download_pdf", function () {
   // if (!rowData.length) { Swal.fire("No Data", "Nothing visible to export.", "warning"); return; }
   if (!rowData.length) { Alerts.warning(financeeGettext("Nothing visible to export."), { title: financeeGettext("No Data") }); return; }
 
-  const doc   = new jsPDF("l", "pt", "a4");
-  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);   // landscape — stock tables tend to be wide
+  const doc   = new jsPDF(_rMeta.pdfOrientation || "l", "pt", "a4");
+  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
   const pW    = doc.internal.pageSize.width;
   const pH    = doc.internal.pageSize.height;
   const today = new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { day: "2-digit", month: "short", year: "numeric" });

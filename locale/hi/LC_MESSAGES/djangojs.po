@@ -592,6 +592,10 @@ msgstr "दर्ज करने वाला"
 msgid "Totals"
 msgstr "कुल"
 
+#: static/js/accounts_reports.js:338
+msgid "Displayed totals"
+msgstr "दिखाई गई पंक्तियों का योग"
+
 #: static/js/detailed_ledger2.js:4156
 msgid "Dr"
 msgstr "डेबिट"

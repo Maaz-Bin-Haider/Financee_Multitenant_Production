@@ -592,6 +592,10 @@ msgstr "أُدخل بواسطة"
 msgid "Totals"
 msgstr "الإجمالي"
 
+#: static/js/accounts_reports.js:338
+msgid "Displayed totals"
+msgstr "إجمالي الصفوف المعروضة"
+
 #: static/js/detailed_ledger2.js:4156
 msgid "Dr"
 msgstr "مدين"

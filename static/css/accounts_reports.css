@@ -334,6 +334,16 @@
 #reportTable tbody tr:hover               { background: var(--brand-primary-light) !important; }
 #reportTable tbody tr.filtered-out        { display: none; }
 
+#reportTable tfoot tr { background: var(--bg-surface-alt); }
+#reportTable tfoot :is(th, td) {
+  padding: 8px 11px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .no-data {
   text-align: center;
   color: var(--text-tertiary);

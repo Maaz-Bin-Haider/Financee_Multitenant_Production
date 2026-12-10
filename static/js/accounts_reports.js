@@ -68,6 +68,7 @@ function selectReport(type) {
 function _clearTable() {
   $("#reportHeader").html("");
   $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Select a report to view results")}</td></tr>`);
+  $("#reportTotals").empty();
   $("#reportToolbar").remove();
 }
 
@@ -186,7 +187,11 @@ function fetchTrialBalance() {
   })
   .then(r => r.json())
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
-  .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
+  .then(data => {
+    if (!$("#btn-trial").hasClass("active")) return;
+    Swal.close();
+    data.error ? Alerts.error(data.error) : renderTable(data, ["total_debit", "total_credit", "balance"]);
+  })
   // .catch(() => Swal.fire("Error", "Unable to fetch trial balance.", "error"));
   .catch(() => Alerts.error(financeeGettext("Unable to fetch trial balance.")));
 }
@@ -202,7 +207,7 @@ function fetchAccountsReceivable() {
   .then(data => {
     if (!$("#btn-receivable").hasClass("active")) return;
     Swal.close();
-    data.error ? Alerts.error(data.error) : renderTable(data);
+    data.error ? Alerts.error(data.error) : renderTable(data, ["balance"]);
   })
   // .catch(e => { console.error(e); Swal.fire("Error", "Unable to fetch Receivable.", "error"); });
   .catch(e => { console.error(e); Alerts.error(financeeGettext("Unable to fetch Receivable.")); });
@@ -219,7 +224,7 @@ function fetchAccountsPayable() {
   .then(data => {
     if (!$("#btn-payable").hasClass("active")) return;
     Swal.close();
-    data.error ? Alerts.error(data.error) : renderTable(data);
+    data.error ? Alerts.error(data.error) : renderTable(data, ["balance"]);
   })
   // .catch(e => { console.error(e); Swal.fire("Error", "Unable to fetch Payable.", "error"); });
   .catch(e => { console.error(e); Alerts.error(financeeGettext("Unable to fetch Payable.")); });
@@ -256,9 +261,9 @@ async function fetchBankAccounts() {
       </div>`);
     renderTable(report.accounts.map(row => ({
       account: $("<span>").text(row.account).html(),
-      debit_balance: amounts.format(row.debit_balance),
-      credit_balance: amounts.format(row.credit_balance),
-    })));
+      debit_balance: row.debit_balance,
+      credit_balance: row.credit_balance,
+    })), ["debit_balance", "credit_balance"], amounts);
   } catch {
     if (button.hasClass("active")) Alerts.error(financeeGettext("Unable to load bank accounts."));
   }
@@ -269,9 +274,10 @@ async function fetchBankAccounts() {
 // ═══════════════════════════════════════════
 const DISPLAY_ONLY_COLS = ["created_by"];
 
-function renderTable(data) {
+function renderTable(data, totalColumns = [], amountFormatter) {
   const $header = $("#reportHeader");
   const $body   = $("#reportBody");
+  $("#reportTotals").empty();
 
   if (!data || !data.length) {
     $header.html("");
@@ -287,7 +293,7 @@ function renderTable(data) {
     const label = window.financeeColumnLabel(c);
     return isDisplay
       ? `<th data-no-export="1" class="col-entry-by">${label}</th>`
-      : `<th>${label}</th>`;
+      : `<th${totalColumns.includes(c) ? " data-total-column" : ""}>${label}</th>`;
   }).join("")}</tr>`);
 
   $body.html(data.map(row => `<tr>${cols.map(c => {
@@ -298,10 +304,39 @@ function renderTable(data) {
         : `<span class="entry-by-pill entry-by-unknown">—</span>`;
       return `<td data-no-export="1" class="col-entry-by">${pill}</td>`;
     }
+    if (totalColumns.includes(c)) {
+      const cents = Math.round(Number(val) * 100);
+      return `<td data-amount-cents="${cents}">${amountFormatter ? amountFormatter.format(val) : val}</td>`;
+    }
     return `<td>${val}</td>`;
   }).join("")}</tr>`).join(""));
 
+  renderReportTotals();
   injectToolbar(data.length);
+}
+
+function renderReportTotals() {
+  const footer = document.getElementById("reportTotals");
+  const headers = Array.from(document.querySelectorAll("#reportHeader th"));
+  const totals = headers.map(th => th.hasAttribute("data-total-column") ? 0 : null);
+  const labelColumns = totals.indexOf(0);
+  const rows = document.querySelectorAll("#reportBody tr:not(.filtered-out)");
+  if (labelColumns < 1 || !rows.length) {
+    footer.innerHTML = "";
+    return;
+  }
+
+  for (const row of rows) {
+    totals.forEach((total, index) => {
+      if (total !== null) totals[index] += Number(row.cells[index].dataset.amountCents) || 0;
+    });
+  }
+  const formatter = new Intl.NumberFormat(window.financeeDisplayLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  footer.innerHTML = `<tr><th scope="row" colspan="${labelColumns}">${financeeHtml("Displayed totals")}</th>${totals.slice(labelColumns).map(total =>
+    `<td>${total === null ? "" : formatter.format(total / 100)}</td>`).join("")}</tr>`;
 }
 
 // ═══════════════════════════════════════════
@@ -344,6 +379,7 @@ function injectToolbar(total) {
       if (match) vis++;
     });
     $("#rowCount").text(`${vis} row${vis !== 1 ? "s" : ""}`);
+    renderReportTotals();
   });
 }
 
@@ -360,6 +396,8 @@ $(document).on("click", "#download_pdf", function () {
 
   // Column headers for export
   const colHeaders = allTh.filter((_, i) => !skipCols.includes(i)).map(th => th.textContent.trim());
+  const totals = Array.from(document.querySelectorAll("#reportTotals tr > *"))
+    .map(cell => ({ content: cell.textContent.trim(), colSpan: cell.colSpan }));
 
   // Visible rows for export
   const rowData = [];
@@ -422,6 +460,9 @@ $(document).on("click", "#download_pdf", function () {
   doc.autoTable({
     head:   [colHeaders],
     body:   rowData,
+    foot:   totals.length ? [totals] : [],
+    showFoot: "lastPage",
+    footStyles: { fillColor: [239, 246, 255], textColor: [30, 58, 128], fontSize: 8, fontStyle: "bold", cellPadding: 6 },
     startY: 72,
     margin: { left: 36, right: 36, top: 72, bottom: 32 },
     theme:  "grid",

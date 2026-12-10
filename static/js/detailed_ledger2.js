@@ -4640,6 +4640,7 @@ function renderLedger2Form() {
 
 /* ── selectReport override (loads after accounts_reports.js) ── */
 function selectReport(type) {
+  $("#reportTotals").empty();
   $(".report-btn").removeClass("active");
   const btnMap = {
     "ledger": "btn-ledger", "cash-ledger": "btn-cash-ledger",
