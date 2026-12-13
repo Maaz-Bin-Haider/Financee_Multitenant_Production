@@ -6223,3 +6223,225 @@ msgstr "नया स्थान"
 
 msgid "Add location"
 msgstr "स्थान जोड़ें"
+
+msgid "Transfers"
+msgstr "स्थानांतरण"
+
+msgid "New transfer"
+msgstr "नया स्थानांतरण"
+
+msgid "Transfer"
+msgstr "स्थानांतरण"
+
+msgid "From location"
+msgstr "किस स्थान से"
+
+msgid "To location"
+msgstr "किस स्थान को"
+
+msgid "Transfer note"
+msgstr "स्थानांतरण की टिप्पणी"
+
+msgid "You do not have permission to ship stock between locations."
+msgstr "आपको स्थानों के बीच स्टॉक भेजने की अनुमति नहीं है।"
+
+msgid "You do not have permission to receive shipped stock."
+msgstr "आपको भेजा गया स्टॉक प्राप्त करने की अनुमति नहीं है।"
+
+msgid "You do not have permission to see stock transfers."
+msgstr "आपको स्टॉक स्थानांतरण देखने की अनुमति नहीं है।"
+
+msgid "Choose a transfer status from the list."
+msgstr "सूची से स्थानांतरण की स्थिति चुनें।"
+
+msgid "Enter a ship date and between 1 and 1000 serials, and a note of at most 500 characters."
+msgstr "भेजने की तारीख और 1 से 1000 तक सीरियल दर्ज करें, और टिप्पणी अधिकतम 500 अक्षरों की हो।"
+
+msgid "Choose two different active locations."
+msgstr "दो अलग सक्रिय स्थान चुनें।"
+
+msgid "That transfer was not found. Refresh and try again."
+msgstr "वह स्थानांतरण नहीं मिला। रीफ़्रेश करके फिर कोशिश करें।"
+
+msgid "Serials can be added only while every piece of the transfer is still in shipping. Create a new transfer for more stock."
+msgstr "सीरियल तभी जोड़े जा सकते हैं जब स्थानांतरण का हर पीस अभी शिपिंग में हो। और स्टॉक के लिए नया स्थानांतरण बनाएँ।"
+
+msgid "Enter a ship date, and a note of at most 500 characters."
+msgstr "भेजने की तारीख दर्ज करें, और टिप्पणी अधिकतम 500 अक्षरों की हो।"
+
+msgid "The ship date cannot change after a piece has been received."
+msgstr "किसी पीस के प्राप्त होने के बाद भेजने की तारीख नहीं बदली जा सकती।"
+
+msgid "The receive date cannot be before the ship date."
+msgstr "प्राप्ति की तारीख भेजने की तारीख से पहले नहीं हो सकती।"
+
+msgid "Nothing on this transfer is waiting to be received."
+msgstr "इस स्थानांतरण में कुछ भी प्राप्ति की प्रतीक्षा में नहीं है।"
+
+msgid "Choose the serials and enter a reason of at most 500 characters."
+msgstr "सीरियल चुनें और अधिकतम 500 अक्षरों का कारण दर्ज करें।"
+
+msgid "Enter a reason of at most 500 characters."
+msgstr "अधिकतम 500 अक्षरों का कारण दर्ज करें।"
+
+msgid "Nothing on this transfer is in shipping."
+msgstr "इस स्थानांतरण में कुछ भी शिपिंग में नहीं है।"
+
+msgid "This request was already used for a different change. Refresh and try again."
+msgstr "यह अनुरोध पहले ही किसी और बदलाव के लिए इस्तेमाल हो चुका है। रीफ़्रेश करके फिर कोशिश करें।"
+
+msgid "In shipping"
+msgstr "शिपिंग में"
+
+msgid "Received"
+msgstr "प्राप्त"
+
+msgid "Cancelled"
+msgstr "रद्द"
+
+msgid "Removed from its bill"
+msgstr "अपने बिल से हटाया गया"
+
+msgid "No longer in stock"
+msgstr "अब स्टॉक में नहीं"
+
+msgid "No transfers here."
+msgstr "यहाँ कोई स्थानांतरण नहीं।"
+
+msgid "The newest %(count)s transfers are shown."
+msgstr "सबसे नए %(count)s स्थानांतरण दिखाए गए हैं।"
+
+msgid "Pieces: %(count)s"
+msgstr "पीस: %(count)s"
+
+msgid "Ship date"
+msgstr "भेजने की तारीख"
+
+msgid "Shipped by"
+msgstr "भेजने वाला"
+
+msgid "Received on"
+msgstr "प्राप्ति की तारीख"
+
+msgid "%(date)s by %(user)s"
+msgstr "%(date)s, %(user)s द्वारा"
+
+msgid "Tick every serial"
+msgstr "हर सीरियल पर निशान लगाएँ"
+
+msgid "Tick serial %(serial)s"
+msgstr "सीरियल %(serial)s पर निशान लगाएँ"
+
+msgid "Receive ticked (%(count)s)"
+msgstr "निशान लगे प्राप्त करें (%(count)s)"
+
+msgid "Receive all in shipping (%(count)s)"
+msgstr "शिपिंग में मौजूद सब प्राप्त करें (%(count)s)"
+
+msgid "Enter a reason."
+msgstr "कारण दर्ज करें।"
+
+msgid "Cancel ticked (%(count)s)"
+msgstr "निशान लगे रद्द करें (%(count)s)"
+
+msgid "Cancel all not received (%(count)s)"
+msgstr "जो प्राप्त नहीं हुए सब रद्द करें (%(count)s)"
+
+msgid "Cancel these pieces?"
+msgstr "ये पीस रद्द करें?"
+
+msgid "Pieces taken off this transfer: %(count)s. They count at %(location)s again. Received pieces are not touched."
+msgstr "इस स्थानांतरण से हटाए जाने वाले पीस: %(count)s। ये फिर से %(location)s पर गिने जाएँगे। प्राप्त पीस नहीं छुए जाते।"
+
+msgid "Cancel pieces"
+msgstr "पीस रद्द करें"
+
+msgid "Keep"
+msgstr "रहने दें"
+
+msgid "Undo receipt (%(count)s)"
+msgstr "प्राप्ति वापस लें (%(count)s)"
+
+msgid "Undo this receipt?"
+msgstr "यह प्राप्ति वापस लें?"
+
+msgid "Pieces put back in shipping on this transfer: %(count)s."
+msgstr "इस स्थानांतरण पर फिर से शिपिंग में रखे जाने वाले पीस: %(count)s।"
+
+msgid "Undo receipt"
+msgstr "प्राप्ति वापस लें"
+
+msgid "Add serials"
+msgstr "सीरियल जोड़ें"
+
+msgid "More serials can join until the first piece is received."
+msgstr "पहला पीस प्राप्त होने तक और सीरियल जोड़े जा सकते हैं।"
+
+msgid "Scan or paste serials, one per line."
+msgstr "सीरियल स्कैन या पेस्ट करें, हर पंक्ति में एक।"
+
+msgid "Add to transfer"
+msgstr "स्थानांतरण में जोड़ें"
+
+msgid "The ship date is fixed once a piece has been received."
+msgstr "किसी पीस के प्राप्त होते ही भेजने की तारीख तय हो जाती है।"
+
+msgid "Transfer slip (PDF)"
+msgstr "स्थानांतरण पर्ची (PDF)"
+
+msgid "STOCK TRANSFER SLIP"
+msgstr "स्टॉक स्थानांतरण पर्ची"
+
+msgid "ITEM"
+msgstr "वस्तु"
+
+msgid "QTY"
+msgstr "मात्रा"
+
+msgid "SERIALS"
+msgstr "सीरियल नंबर"
+
+msgid "Total pieces: %(count)s"
+msgstr "कुल पीस: %(count)s"
+
+msgid "Sent by (name and signature)"
+msgstr "भेजने वाला (नाम और हस्ताक्षर)"
+
+msgid "Received by (name and signature)"
+msgstr "प्राप्त करने वाला (नाम और हस्ताक्षर)"
+
+msgid "Ship (%(count)s)"
+msgstr "भेजें (%(count)s)"
+
+msgid "Ready to ship: %(count)s"
+msgstr "भेजने के लिए तैयार: %(count)s"
+
+msgid "Cannot be shipped: %(count)s"
+msgstr "नहीं भेजे जा सकते: %(count)s"
+
+msgid "Checking…"
+msgstr "जाँच हो रही है…"
+
+msgid "%(serial)s was not found."
+msgstr "%(serial)s नहीं मिला।"
+
+msgid "%(serial)s is not in stock."
+msgstr "%(serial)s स्टॉक में नहीं है।"
+
+msgid "%(serial)s is already in shipping on transfer %(transfer)s."
+msgstr "%(serial)s पहले से स्थानांतरण %(transfer)s पर शिपिंग में है।"
+
+msgid "%(serial)s is at %(location)s, not at the location this transfer ships from."
+msgstr "%(serial)s स्थान %(location)s पर है, उस स्थान पर नहीं जहाँ से यह स्थानांतरण भेजा जा रहा है।"
+
+msgid "Add a second location before shipping stock."
+msgstr "स्टॉक भेजने से पहले दूसरा स्थान जोड़ें।"
+
+msgid "Transfer %(transfer)s saved."
+msgstr "स्थानांतरण %(transfer)s सहेजा गया।"
+
+msgid "Receipt saved."
+msgstr "प्राप्ति सहेजी गई।"
+
+msgid "The transfers could not be loaded. Refresh and try again."
+msgstr "स्थानांतरण लोड नहीं हो सके। रीफ़्रेश करके फिर कोशिश करें।"

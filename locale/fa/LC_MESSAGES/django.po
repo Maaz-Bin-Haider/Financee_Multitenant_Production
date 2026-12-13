@@ -6223,3 +6223,225 @@ msgstr "مکان جدید"
 
 msgid "Add location"
 msgstr "افزودن مکان"
+
+msgid "Transfers"
+msgstr "انتقال‌ها"
+
+msgid "New transfer"
+msgstr "انتقال تازه"
+
+msgid "Transfer"
+msgstr "انتقال"
+
+msgid "From location"
+msgstr "از مکان"
+
+msgid "To location"
+msgstr "به مکان"
+
+msgid "Transfer note"
+msgstr "یادداشت انتقال"
+
+msgid "You do not have permission to ship stock between locations."
+msgstr "شما اجازه ارسال موجودی میان مکان‌ها را ندارید."
+
+msgid "You do not have permission to receive shipped stock."
+msgstr "شما اجازه دریافت موجودیِ ارسال‌شده را ندارید."
+
+msgid "You do not have permission to see stock transfers."
+msgstr "شما اجازه دیدن انتقال‌های موجودی را ندارید."
+
+msgid "Choose a transfer status from the list."
+msgstr "وضعیت انتقال را از فهرست انتخاب کنید."
+
+msgid "Enter a ship date and between 1 and 1000 serials, and a note of at most 500 characters."
+msgstr "تاریخ ارسال و بین 1 تا 1000 سریال وارد کنید، و یادداشت حداکثر 500 نویسه باشد."
+
+msgid "Choose two different active locations."
+msgstr "دو مکان فعال متفاوت انتخاب کنید."
+
+msgid "That transfer was not found. Refresh and try again."
+msgstr "آن انتقال یافت نشد. صفحه را تازه کنید و دوباره تلاش کنید."
+
+msgid "Serials can be added only while every piece of the transfer is still in shipping. Create a new transfer for more stock."
+msgstr "سریال‌ها فقط تا وقتی افزوده می‌شوند که همه قطعه‌های انتقال هنوز در حال ارسال باشند. برای موجودی بیشتر انتقال تازه‌ای بسازید."
+
+msgid "Enter a ship date, and a note of at most 500 characters."
+msgstr "تاریخ ارسال را وارد کنید، و یادداشت حداکثر 500 نویسه باشد."
+
+msgid "The ship date cannot change after a piece has been received."
+msgstr "پس از دریافت یک قطعه، تاریخ ارسال تغییر نمی‌کند."
+
+msgid "The receive date cannot be before the ship date."
+msgstr "تاریخ دریافت نمی‌تواند پیش از تاریخ ارسال باشد."
+
+msgid "Nothing on this transfer is waiting to be received."
+msgstr "چیزی در این انتقال در انتظار دریافت نیست."
+
+msgid "Choose the serials and enter a reason of at most 500 characters."
+msgstr "سریال‌ها را انتخاب کنید و دلیلی با حداکثر 500 نویسه وارد کنید."
+
+msgid "Enter a reason of at most 500 characters."
+msgstr "دلیلی با حداکثر 500 نویسه وارد کنید."
+
+msgid "Nothing on this transfer is in shipping."
+msgstr "چیزی در این انتقال در حال ارسال نیست."
+
+msgid "This request was already used for a different change. Refresh and try again."
+msgstr "این درخواست پیش‌تر برای تغییر دیگری به کار رفته است. صفحه را تازه کنید و دوباره تلاش کنید."
+
+msgid "In shipping"
+msgstr "در حال ارسال"
+
+msgid "Received"
+msgstr "دریافت‌شده"
+
+msgid "Cancelled"
+msgstr "لغوشده"
+
+msgid "Removed from its bill"
+msgstr "از فاکتورش حذف شد"
+
+msgid "No longer in stock"
+msgstr "دیگر در موجودی نیست"
+
+msgid "No transfers here."
+msgstr "اینجا انتقالی نیست."
+
+msgid "The newest %(count)s transfers are shown."
+msgstr "تازه‌ترین %(count)s انتقال نشان داده شده است."
+
+msgid "Pieces: %(count)s"
+msgstr "تعداد قطعه: %(count)s"
+
+msgid "Ship date"
+msgstr "تاریخ ارسال"
+
+msgid "Shipped by"
+msgstr "ارسال‌کننده"
+
+msgid "Received on"
+msgstr "تاریخ دریافت"
+
+msgid "%(date)s by %(user)s"
+msgstr "%(date)s توسط %(user)s"
+
+msgid "Tick every serial"
+msgstr "همه سریال‌ها را تیک بزن"
+
+msgid "Tick serial %(serial)s"
+msgstr "سریال %(serial)s را تیک بزن"
+
+msgid "Receive ticked (%(count)s)"
+msgstr "دریافت تیک‌خورده‌ها (%(count)s)"
+
+msgid "Receive all in shipping (%(count)s)"
+msgstr "دریافت همهٔ در حال ارسال (%(count)s)"
+
+msgid "Enter a reason."
+msgstr "دلیلی وارد کنید."
+
+msgid "Cancel ticked (%(count)s)"
+msgstr "لغو تیک‌خورده‌ها (%(count)s)"
+
+msgid "Cancel all not received (%(count)s)"
+msgstr "لغو همهٔ دریافت‌نشده‌ها (%(count)s)"
+
+msgid "Cancel these pieces?"
+msgstr "این قطعه‌ها لغو شوند؟"
+
+msgid "Pieces taken off this transfer: %(count)s. They count at %(location)s again. Received pieces are not touched."
+msgstr "قطعه‌هایی که از این انتقال برداشته می‌شوند: %(count)s. دوباره در %(location)s شمرده می‌شوند. قطعه‌های دریافت‌شده دست نمی‌خورند."
+
+msgid "Cancel pieces"
+msgstr "لغو قطعه‌ها"
+
+msgid "Keep"
+msgstr "نگه دار"
+
+msgid "Undo receipt (%(count)s)"
+msgstr "برگرداندن دریافت (%(count)s)"
+
+msgid "Undo this receipt?"
+msgstr "این دریافت برگردانده شود؟"
+
+msgid "Pieces put back in shipping on this transfer: %(count)s."
+msgstr "قطعه‌هایی که در این انتقال دوباره در حال ارسال می‌شوند: %(count)s."
+
+msgid "Undo receipt"
+msgstr "برگرداندن دریافت"
+
+msgid "Add serials"
+msgstr "افزودن سریال"
+
+msgid "More serials can join until the first piece is received."
+msgstr "تا دریافت نخستین قطعه می‌توان سریال‌های بیشتری افزود."
+
+msgid "Scan or paste serials, one per line."
+msgstr "سریال‌ها را اسکن یا جای‌گذاری کنید، هر سطر یکی."
+
+msgid "Add to transfer"
+msgstr "افزودن به انتقال"
+
+msgid "The ship date is fixed once a piece has been received."
+msgstr "با دریافت یک قطعه، تاریخ ارسال ثابت می‌شود."
+
+msgid "Transfer slip (PDF)"
+msgstr "برگه انتقال (PDF)"
+
+msgid "STOCK TRANSFER SLIP"
+msgstr "برگه انتقال موجودی"
+
+msgid "ITEM"
+msgstr "کالا"
+
+msgid "QTY"
+msgstr "تعداد"
+
+msgid "SERIALS"
+msgstr "شماره‌های سریال"
+
+msgid "Total pieces: %(count)s"
+msgstr "مجموع قطعه‌ها: %(count)s"
+
+msgid "Sent by (name and signature)"
+msgstr "فرستنده (نام و امضا)"
+
+msgid "Received by (name and signature)"
+msgstr "گیرنده (نام و امضا)"
+
+msgid "Ship (%(count)s)"
+msgstr "ارسال (%(count)s)"
+
+msgid "Ready to ship: %(count)s"
+msgstr "آماده ارسال: %(count)s"
+
+msgid "Cannot be shipped: %(count)s"
+msgstr "قابل ارسال نیست: %(count)s"
+
+msgid "Checking…"
+msgstr "در حال بررسی…"
+
+msgid "%(serial)s was not found."
+msgstr "%(serial)s یافت نشد."
+
+msgid "%(serial)s is not in stock."
+msgstr "%(serial)s در موجودی نیست."
+
+msgid "%(serial)s is already in shipping on transfer %(transfer)s."
+msgstr "%(serial)s هم‌اکنون در انتقال %(transfer)s در حال ارسال است."
+
+msgid "%(serial)s is at %(location)s, not at the location this transfer ships from."
+msgstr "%(serial)s در %(location)s است، نه در مکانی که این انتقال از آن ارسال می‌شود."
+
+msgid "Add a second location before shipping stock."
+msgstr "پیش از ارسال موجودی، مکان دومی بیفزایید."
+
+msgid "Transfer %(transfer)s saved."
+msgstr "انتقال %(transfer)s ذخیره شد."
+
+msgid "Receipt saved."
+msgstr "دریافت ذخیره شد."
+
+msgid "The transfers could not be loaded. Refresh and try again."
+msgstr "انتقال‌ها بارگذاری نشدند. صفحه را تازه کنید و دوباره تلاش کنید."

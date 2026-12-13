@@ -6223,3 +6223,225 @@ msgstr "موقع جديد"
 
 msgid "Add location"
 msgstr "إضافة موقع"
+
+msgid "Transfers"
+msgstr "التحويلات"
+
+msgid "New transfer"
+msgstr "تحويل جديد"
+
+msgid "Transfer"
+msgstr "التحويل"
+
+msgid "From location"
+msgstr "من الموقع"
+
+msgid "To location"
+msgstr "إلى الموقع"
+
+msgid "Transfer note"
+msgstr "ملاحظة التحويل"
+
+msgid "You do not have permission to ship stock between locations."
+msgstr "ليست لديك صلاحية شحن المخزون بين المواقع."
+
+msgid "You do not have permission to receive shipped stock."
+msgstr "ليست لديك صلاحية استلام المخزون المشحون."
+
+msgid "You do not have permission to see stock transfers."
+msgstr "ليست لديك صلاحية عرض تحويلات المخزون."
+
+msgid "Choose a transfer status from the list."
+msgstr "اختر حالة التحويل من القائمة."
+
+msgid "Enter a ship date and between 1 and 1000 serials, and a note of at most 500 characters."
+msgstr "أدخل تاريخ الشحن وما بين 1 و1000 رقم تسلسلي، وملاحظة لا تتجاوز 500 حرف."
+
+msgid "Choose two different active locations."
+msgstr "اختر موقعين نشطين مختلفين."
+
+msgid "That transfer was not found. Refresh and try again."
+msgstr "لم يُعثر على هذا التحويل. حدّث الصفحة وحاول مجددًا."
+
+msgid "Serials can be added only while every piece of the transfer is still in shipping. Create a new transfer for more stock."
+msgstr "لا يمكن إضافة أرقام تسلسلية إلا ما دامت كل قطع التحويل قيد الشحن. أنشئ تحويلًا جديدًا لمخزون إضافي."
+
+msgid "Enter a ship date, and a note of at most 500 characters."
+msgstr "أدخل تاريخ الشحن، وملاحظة لا تتجاوز 500 حرف."
+
+msgid "The ship date cannot change after a piece has been received."
+msgstr "لا يمكن تغيير تاريخ الشحن بعد استلام قطعة."
+
+msgid "The receive date cannot be before the ship date."
+msgstr "لا يمكن أن يسبق تاريخ الاستلام تاريخ الشحن."
+
+msgid "Nothing on this transfer is waiting to be received."
+msgstr "لا شيء في هذا التحويل بانتظار الاستلام."
+
+msgid "Choose the serials and enter a reason of at most 500 characters."
+msgstr "اختر الأرقام التسلسلية وأدخل سببًا لا يتجاوز 500 حرف."
+
+msgid "Enter a reason of at most 500 characters."
+msgstr "أدخل سببًا لا يتجاوز 500 حرف."
+
+msgid "Nothing on this transfer is in shipping."
+msgstr "لا شيء في هذا التحويل قيد الشحن."
+
+msgid "This request was already used for a different change. Refresh and try again."
+msgstr "استُخدم هذا الطلب من قبل لتغيير آخر. حدّث الصفحة وحاول مجددًا."
+
+msgid "In shipping"
+msgstr "قيد الشحن"
+
+msgid "Received"
+msgstr "مستلَم"
+
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "Removed from its bill"
+msgstr "أُزيل من فاتورته"
+
+msgid "No longer in stock"
+msgstr "لم يعد في المخزون"
+
+msgid "No transfers here."
+msgstr "لا تحويلات هنا."
+
+msgid "The newest %(count)s transfers are shown."
+msgstr "تُعرض أحدث %(count)s تحويلات."
+
+msgid "Pieces: %(count)s"
+msgstr "القطع: %(count)s"
+
+msgid "Ship date"
+msgstr "تاريخ الشحن"
+
+msgid "Shipped by"
+msgstr "شحنه"
+
+msgid "Received on"
+msgstr "تاريخ الاستلام"
+
+msgid "%(date)s by %(user)s"
+msgstr "%(date)s بواسطة %(user)s"
+
+msgid "Tick every serial"
+msgstr "حدّد كل الأرقام التسلسلية"
+
+msgid "Tick serial %(serial)s"
+msgstr "حدّد الرقم التسلسلي %(serial)s"
+
+msgid "Receive ticked (%(count)s)"
+msgstr "استلام المحدَّد (%(count)s)"
+
+msgid "Receive all in shipping (%(count)s)"
+msgstr "استلام كل ما هو قيد الشحن (%(count)s)"
+
+msgid "Enter a reason."
+msgstr "أدخل سببًا."
+
+msgid "Cancel ticked (%(count)s)"
+msgstr "إلغاء المحدَّد (%(count)s)"
+
+msgid "Cancel all not received (%(count)s)"
+msgstr "إلغاء كل ما لم يُستلم (%(count)s)"
+
+msgid "Cancel these pieces?"
+msgstr "إلغاء هذه القطع؟"
+
+msgid "Pieces taken off this transfer: %(count)s. They count at %(location)s again. Received pieces are not touched."
+msgstr "القطع التي تُزال من هذا التحويل: %(count)s. تُحتسب مجددًا في %(location)s. القطع المستلَمة لا تُمَس."
+
+msgid "Cancel pieces"
+msgstr "إلغاء القطع"
+
+msgid "Keep"
+msgstr "إبقاء"
+
+msgid "Undo receipt (%(count)s)"
+msgstr "التراجع عن الاستلام (%(count)s)"
+
+msgid "Undo this receipt?"
+msgstr "التراجع عن هذا الاستلام؟"
+
+msgid "Pieces put back in shipping on this transfer: %(count)s."
+msgstr "القطع التي تعود قيد الشحن في هذا التحويل: %(count)s."
+
+msgid "Undo receipt"
+msgstr "التراجع عن الاستلام"
+
+msgid "Add serials"
+msgstr "إضافة أرقام تسلسلية"
+
+msgid "More serials can join until the first piece is received."
+msgstr "يمكن إضافة أرقام تسلسلية أخرى حتى استلام أول قطعة."
+
+msgid "Scan or paste serials, one per line."
+msgstr "امسح أو الصق الأرقام التسلسلية، واحدًا في كل سطر."
+
+msgid "Add to transfer"
+msgstr "إضافة إلى التحويل"
+
+msgid "The ship date is fixed once a piece has been received."
+msgstr "يثبت تاريخ الشحن بعد استلام أي قطعة."
+
+msgid "Transfer slip (PDF)"
+msgstr "إيصال التحويل (PDF)"
+
+msgid "STOCK TRANSFER SLIP"
+msgstr "إيصال تحويل مخزون"
+
+msgid "ITEM"
+msgstr "الصنف"
+
+msgid "QTY"
+msgstr "الكمية"
+
+msgid "SERIALS"
+msgstr "الأرقام التسلسلية"
+
+msgid "Total pieces: %(count)s"
+msgstr "إجمالي القطع: %(count)s"
+
+msgid "Sent by (name and signature)"
+msgstr "المرسِل (الاسم والتوقيع)"
+
+msgid "Received by (name and signature)"
+msgstr "المستلِم (الاسم والتوقيع)"
+
+msgid "Ship (%(count)s)"
+msgstr "شحن (%(count)s)"
+
+msgid "Ready to ship: %(count)s"
+msgstr "جاهز للشحن: %(count)s"
+
+msgid "Cannot be shipped: %(count)s"
+msgstr "لا يمكن شحنه: %(count)s"
+
+msgid "Checking…"
+msgstr "جارٍ التحقق…"
+
+msgid "%(serial)s was not found."
+msgstr "لم يُعثر على %(serial)s."
+
+msgid "%(serial)s is not in stock."
+msgstr "%(serial)s ليس في المخزون."
+
+msgid "%(serial)s is already in shipping on transfer %(transfer)s."
+msgstr "%(serial)s قيد الشحن بالفعل في التحويل %(transfer)s."
+
+msgid "%(serial)s is at %(location)s, not at the location this transfer ships from."
+msgstr "%(serial)s موجود في %(location)s، لا في الموقع الذي يُشحن منه هذا التحويل."
+
+msgid "Add a second location before shipping stock."
+msgstr "أضف موقعًا ثانيًا قبل شحن المخزون."
+
+msgid "Transfer %(transfer)s saved."
+msgstr "تم حفظ التحويل %(transfer)s."
+
+msgid "Receipt saved."
+msgstr "تم حفظ الاستلام."
+
+msgid "The transfers could not be loaded. Refresh and try again."
+msgstr "تعذّر تحميل التحويلات. حدّث الصفحة وحاول مجددًا."
