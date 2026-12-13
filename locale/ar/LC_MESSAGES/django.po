@@ -5955,3 +5955,9 @@ msgstr "اختر حالة من القائمة."
 
 msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
 msgstr "كل دفعة مصروف، والمخزون المرتبطة به، وكم منها يقع على المخزون المتوفر والمخزون المباع والمخزون المرتجع إلى المورد."
+
+msgid "The selling price is equal to the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "سعر البيع يساوي التكلفة النهائية لهذه القطعة (تكلفة الشراء مع المصروفات المرتبطة). هل تريد المتابعة؟"
+
+msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "سعر البيع أقل من التكلفة النهائية لهذه القطعة (تكلفة الشراء مع المصروفات المرتبطة). هل تريد المتابعة؟"

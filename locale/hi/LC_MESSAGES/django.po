@@ -5955,3 +5955,9 @@ msgstr "सूची से स्थिति चुनें।"
 
 msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
 msgstr "हर खर्च भुगतान, वह स्टॉक जिससे यह जुड़ा है, और उसका कितना हिस्सा मौजूद स्टॉक, बिके स्टॉक और विक्रेता को लौटाए गए स्टॉक पर है।"
+
+msgid "The selling price is equal to the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "बिक्री मूल्य इस पीस की अंतिम लागत (खरीद लागत और जुड़े खर्च) के बराबर है। क्या आप जारी रखना चाहते हैं?"
+
+msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "बिक्री मूल्य इस पीस की अंतिम लागत (खरीद लागत और जुड़े खर्च) से कम है। क्या आप जारी रखना चाहते हैं?"

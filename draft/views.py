@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from draft.feature import draft_age_warning_days, draft_sales_enabled
 from financee.db_errors import user_db_error
+from landed_cost.selling import add_final_costs
 from sale.walk_in import database_message
 
 
@@ -430,7 +431,9 @@ def get_draft(request):
                     return JsonResponse({"success": False, "message": str(exc)})
                 cursor.execute(_DRAFT_NAVIGATION[nav], [draft_id])
             row = cursor.fetchone()
-        return JsonResponse({"success": True, "draft": _json_or_none(row[0] if row else None)})
+        # Where a reserved piece carries linked expenses, the below-cost warning compares its final cost.
+        return JsonResponse({"success": True,
+                             "draft": add_final_costs(request, _json_or_none(row[0] if row else None))})
     except Exception as exc:
         return JsonResponse(
             {"success": False,

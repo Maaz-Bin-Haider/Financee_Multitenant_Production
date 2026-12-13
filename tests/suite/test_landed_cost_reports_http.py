@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Where linked expenses are shown: Serial Ledger, Stock Worth, a purchase bill, the party ledger
-and the Linked Expenses report, with their permission checks, against the Django runtime."""
+and the Linked Expenses report, with their permission checks, and the selling-below-cost warning,
+against the Django runtime."""
 
 from decimal import Decimal
 import json
@@ -123,6 +124,27 @@ def run(t):
         cash_expense = t.payment(shipping, 4000)["payment_id"]
         bank_expense = t.contra(bank, repair, 3000)["contra_id"]
         plain_expense = t.payment(repair, 250)["payment_id"]
+        spare = t.serials("LCS", 2)  # bought at the same price, never given an expense
+        t.purchase(vendor, spare, unit_price=100000, item_name=item)
+
+        def sell(serials, price, force=False):
+            return post_json(manager, "/sale/sales/", {
+                "action": "submit", "sale_id": "", "party_name": customer, "sale_date": "2025-07-05",
+                "sale_type": "credit", "force": force,
+                "items": [{"item_name": item, "qty": len(serials), "unit_price": price, "serials": serials}],
+            }).json()
+
+        def in_stock(serial):
+            return t.one("SELECT in_stock FROM purchaseunits WHERE serial_number = %s", [serial])
+
+        def draft_details(draft_id):
+            loaded = manager.get("/draft/get/", {"nav": "current", "draft_invoice_id": draft_id}).json()["draft"]
+            return {detail["serial"]: detail for line in loaded["items"] for detail in line["reserved_details"]}
+
+        t.check(g, "with attaching off the warning compares the selling price with the buying price",
+                "equal to the buying price" in sell(spare[:1], 100000).get("message", "")
+                and "less than the buying price" in sell(spare[:1], 99999).get("message", "")
+                and sell(spare[:1], 100000)["confirm"] is True and in_stock(spare[0]) is True)
 
         # ── switched off and nothing attached: every report is the one served before ──
         off_worth, off_ledger, off_ledger2 = worth(), ledger(shipping), ledger(shipping, "detailed-ledger2")
@@ -324,15 +346,54 @@ def run(t):
         features()
         t.check(g, "reading the reports posted and stored nothing", books() == before and t.tb_diff() == 0)
 
+        # ── the selling-below-cost warning ───────────────────────────────────
+        equal, less, above_purchase = sell(phones[1:2], 101000), sell(phones[1:2], 100999.99), sell(phones[1:2], 100500)
+        t.check(g, "a piece with linked expenses is warned against its final cost, not its buying price",
+                "equal to the final cost" in equal.get("message", "") and equal.get("confirm") is True
+                and "less than the final cost" in less.get("message", "") and less.get("confirm") is True
+                and "less than the final cost" in above_purchase.get("message", "")
+                and above_purchase.get("success") is False and in_stock(phones[1]) is True, [equal, less])
+        t.check(g, "a piece without linked expenses is warned against its buying price as before",
+                "equal to the buying price" in sell(spare[:1], 100000).get("message", "")
+                and "less than the buying price" in sell(spare[:1], 99999).get("message", "")
+                and in_stock(spare[0]) is True)
+        mixed = sell([phones[1], spare[0]], 100500)
+        t.check(g, "one line with both kinds of piece is warned for the one that falls below its final cost",
+                "less than the final cost" in mixed.get("message", "") and in_stock(spare[0]) is True, mixed)
+        draft = t.exec("SELECT create_draft(%s,%s,%s::jsonb,%s)", [
+            t.party_id(customer), "2025-07-04",
+            json.dumps([{"item_name": item, "qty": 2, "unit_price": None, "serials": [phones[2], spare[1]]}]),
+            t.user_id])
+        details = draft_details(draft)
+        t.check(g, "Confirm Draft is given the final cost of a reserved piece that carries linked expenses",
+                details[phones[2]].get("final_cost") == 101000.0 and D(str(details[phones[2]]["unit_cost"])) == 100000
+                and "final_cost" not in details[spare[1]] and D(str(details[spare[1]]["unit_cost"])) == 100000,
+                details)
+        t.check(g, "the warning read and stored nothing", books() == before and t.tb_diff() == 0)
+
         # ── switched off again, with links: what is attached keeps showing ───
         switch(False)
         t.check(g, "switched off with links, the reports keep showing what is attached",
                 D(str(serial_cost(manager, phones[1]).json()["cost"]["final_cost"])) == D("101000")
                 and worth() == with_links and manager.get("/landed-cost/report/").status_code == 200
                 and bill_cost(manager, bill).status_code == 200)
+        confirmed = sell(phones[3:4], 100500, force=True)
+        t.check(g, "the warning is confirmed, never blocked, and the sale posts at purchase cost",
+                confirmed.get("success") is True and in_stock(phones[3]) is False
+                and t.one("SELECT sum(jl.debit) FROM journallines jl JOIN salesinvoices s USING (journal_id) "
+                          "JOIN chartofaccounts a USING (account_id) "
+                          "WHERE s.sales_invoice_id = %s AND a.account_name = 'Cost of Goods Sold'",
+                          [confirmed.get("sale_id")]) == D("100000"), confirmed)
+        with_links = worth()
         t.exec("DELETE FROM landed_cost_links")
+        details = draft_details(draft)
+        t.check(g, "with nothing attached the warning and Confirm Draft go back to the buying price",
+                "final_cost" not in details[phones[2]]
+                and "equal to the buying price" in sell(phones[1:2], 100000).get("message", "")
+                and sell(phones[1:2], 100500).get("success") is True and in_stock(phones[1]) is False)
+        t.exec("SELECT cancel_draft(%s,%s)", [draft, t.user_id])
         t.check(g, "switched off with nothing attached, every report is the existing one again",
-                [list(row) for row in worth()] == [WORTH_COLUMNS] * len(with_links)
+                [list(row) for row in worth()] == [WORTH_COLUMNS] * (len(with_links) - 1)
                 and ledger(shipping) == off_ledger and ledger(shipping, "detailed-ledger2") == off_ledger2
                 and PER_REQUEST.sub(rb"\1", manager.get(stock_page).content)
                 == PER_REQUEST.sub(rb"\1", off_stock_page)

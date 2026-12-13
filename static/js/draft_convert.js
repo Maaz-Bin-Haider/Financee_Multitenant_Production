@@ -193,7 +193,8 @@ function buildLine(item, index) {
      plain array of strings. */
   const costs = {};
   (item.reserved_details || []).forEach((detail) => {
-    costs[detail.serial] = Number(detail.unit_cost);
+    // The final cost, where the piece carries linked expenses; otherwise its purchase cost.
+    costs[detail.serial] = Number(detail.final_cost != null ? detail.final_cost : detail.unit_cost);
   });
   const hasCost = (serial) => costs[serial] != null && Number.isFinite(costs[serial]);
 

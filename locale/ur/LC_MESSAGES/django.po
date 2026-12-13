@@ -5955,3 +5955,9 @@ msgstr "فہرست میں سے حالت منتخب کریں۔"
 
 msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
 msgstr "ہر خرچ کی ادائیگی، وہ اسٹاک جس سے یہ منسلک ہے، اور اس کا کتنا حصہ موجود اسٹاک، فروخت شدہ اسٹاک اور وینڈر کو واپس کیے گئے اسٹاک پر ہے۔"
+
+msgid "The selling price is equal to the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "فروخت کی قیمت اس پیس کی حتمی لاگت (خرید لاگت اور منسلک اخراجات) کے برابر ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"
+
+msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "فروخت کی قیمت اس پیس کی حتمی لاگت (خرید لاگت اور منسلک اخراجات) سے کم ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"

@@ -16,6 +16,7 @@ from attachments.utils import (
 )
 
 from . import walk_in
+from landed_cost.selling import final_cost_for_warning
 
 import logging
 logger = logging.getLogger(__name__)
@@ -251,8 +252,20 @@ def _serial_sales(request):
                                             
                                             cursor.execute("SELECT purchase_price FROM get_serial_number_details(%s)",[serial])
                                             buying_price = cursor.fetchone()
+                                            # A piece with expenses attached to it is compared against its final cost.
+                                            final_cost = final_cost_for_warning(
+                                                request, cursor, serial, buying_price[0] if buying_price else None)
 
                                             try:
+                                                if not force and final_cost is not None and unit_price <= float(final_cost):
+                                                    return JsonResponse({
+                                                        "success": False,
+                                                        "confirm": True,
+                                                        "message": (
+                                                            gettext("The selling price is equal to the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?")
+                                                            if unit_price == float(final_cost) else
+                                                            gettext("The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"))
+                                                    })
                                                 if not force:
                                                     if unit_price == float(buying_price[0]):
                                                         return JsonResponse({

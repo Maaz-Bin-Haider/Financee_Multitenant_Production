@@ -106,9 +106,13 @@ sales_sidebar_condition = next(
 # responses only. Posting SQL and serial lifecycle guards are unchanged.
 # Re-pinned 2026-12-05 for the purchase transaction and party account errors.
 # The sale and return implementations keep their existing pins.
+# Re-pinned 2026-12-13 for landed cost: sale/views.py only, where _serial_sales
+# compares the selling price of a piece that carries linked expenses with its
+# final cost before the existing buying-price check. Only the confirmation
+# changes; validation, posting SQL and serial lifecycle guards are unchanged.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "baa25f6620dcb9306832b9ac3208fefaae6fd50b35eb422c6802a702bfbc1c77",
-    "sale/views.py": "0bee0db2e947368632fd4cd5ab2eaddcc11e9e69c8630326a10d38951639d45c",
+    "sale/views.py": "1e5ab88362feacacc9b07824715d2e20a32ebfa3f04687b105a1d1f9f3eb29a7",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
 }
@@ -178,7 +182,7 @@ checks = {
     # attaches expenses to stock or already holds links.
     "258 serial UI source files match the landed cost attach baseline":
         len(serial_ui_paths) == 258
-        and files_hash(serial_ui_paths) == "21ef8176d5f9de60626e5ce33a3420dc2d62160b518a545988a6f5132a414d85",
+        and files_hash(serial_ui_paths) == "9715fcd7c318a688c058a9393cd9e4dc7e55ddda512f7c67747df082fd6c4cf4",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

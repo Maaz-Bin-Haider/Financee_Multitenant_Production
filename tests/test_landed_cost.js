@@ -248,4 +248,10 @@ assert.deepStrictEqual(Array.from(stockReports.matchAll(/FinanceeLandedCostRepor
   ["clear", "csv", "pdf", "serial"]);
 assert.ok(reportsScript.includes('"landed_cost_bill"') && reports.includes("?landed_cost_bill="));
 
+// Confirm Draft compares the final cost where the server sends one, and the server sends it under that name.
+const convert = fs.readFileSync(path.join(__dirname, "..", "static", "js", "draft_convert.js"), "utf8");
+const selling = fs.readFileSync(path.join(__dirname, "..", "landed_cost", "selling.py"), "utf8");
+assert.ok(convert.includes("detail.final_cost != null ? detail.final_cost : detail.unit_cost"));
+assert.ok(selling.includes('detail["final_cost"] = '));
+
 console.log("PASS: landed cost input helpers");
