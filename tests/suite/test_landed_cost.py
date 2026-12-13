@@ -248,6 +248,56 @@ def exercise(t):
     t.check(g, "one voucher can sit on several bills",
             t.one("SELECT attached FROM landed_cost_vouchers WHERE kind='payment' AND id=%s", [awkward]) == D("200.02"))
 
+    # ── what the attach screen reads ──────────────────────────────────────
+    before = books(), links()
+
+    def preview(bill_id, amount, method):
+        return t.call_json("SELECT landed_cost_preview_json(%s,%s,%s)", [bill_id, amount, method])
+
+    def found(query):
+        return [row["id"] for row in t.call_json("SELECT landed_cost_find_bills_json(%s)", [query])]
+
+    shown = preview(mixed, 6000, "value")
+    t.check(g, "the preview of an amount is exactly what attaching it then stores",
+            [D(str(row["share"])) for row in shown["shares"]] == shares(mixed, "payment", six)
+            and [row["serial"] for row in shown["shares"]] == trio
+            and [D(str(row["purchase_cost"])) for row in shown["shares"]] == [D("200000"), D("50000"), D("50000")]
+            and shown["bill"]["id"] == mixed and shown["bill"]["pieces"] == 3 and shown["method"] == "value",
+            shown)
+    t.check(g, "the preview shares 1,000 over three serials as 333.34, 333.33, 333.33",
+            [D(str(row["share"])) for row in preview(mixed, 1000, "equal")["shares"]]
+            == [D("333.34"), D("333.33"), D("333.33")])
+    for amount, method in ((0.01, "equal"), (0.02, "value"), (999999.99, "value"), (12345.67, "equal")):
+        parts = [D(str(row["share"])) for row in preview(uneven, amount, method)["shares"]]
+        t.check(g, f"a preview of {amount} by {method} is whole paisa and adds up",
+                sum(parts) == D(str(amount)) and len(parts) == 7 and all(part >= 0 for part in parts), parts)
+    t.check(g, "an unknown sharing method previews as equal, and a missing bill previews as nothing",
+            preview(mixed, 300, "other")["method"] == "equal"
+            and [D(str(row["share"])) for row in preview(mixed, 300, "other")["shares"]] == [D("100.00")] * 3
+            and t.one("SELECT landed_cost_preview_json(%s, 10, 'equal')", [2 ** 40]) is None)
+    t.check(g, "a bill's summary counts its serials and what is attached to it",
+            t.call_json("SELECT landed_cost_bill_json(%s)", [mixed])
+            == {"id": mixed, "opening": False, "vendor": vendor, "date": "2025-07-01", "total": 300000.0,
+                "pieces": 3, "expenses": 7100.01},
+            t.call_json("SELECT landed_cost_bill_json(%s)", [mixed]))
+    t.check(g, "a bill is found by number, by vendor, by date and by any serial on it",
+            found(str(mixed)) == [mixed] and {bill, mixed, uneven} <= set(found(vendor.lower()))
+            and mixed in found("2025-07-01") and found(trio[2]) == [mixed] and found(trio[2].lower()) == [mixed]
+            and found(f"  {mixed}  ") == [mixed])
+    t.check(g, "a bill search for nothing, for an unknown number or for another company's words finds nothing",
+            found("") == [] and found(None) == [] and found(str(2 ** 40)) == []
+            and found("no vendor is called this") == [] and found("'; DROP TABLE payments; --") == [])
+    t.check(g, "a bill search returns the newest bills first and at most 25",
+            len(found("2025-07-01")) <= 25 and found("2025-07-01") == sorted(found("2025-07-01"), reverse=True))
+    scanned = t.call_json("SELECT landed_cost_serials_json(%s::text[])",
+                          [[trio[1], "no such serial", f" {trio[0].lower()} ", phones[0]]])
+    t.check(g, "scanned serials come back in the order given, found or not, with item, bill and state",
+            [(row["entered"].strip(), row["found"], row["serial"], row["bill_id"], row["state"]) for row in scanned]
+            == [(trio[1], True, trio[1], mixed, "in_stock"), ("no such serial", False, None, None, None),
+                (trio[0].lower(), True, trio[0], mixed, "in_stock"), (phones[0], True, phones[0], bill, "in_stock")]
+            and D(str(scanned[0]["purchase_cost"])) == D("50000") and scanned[0]["item_name"] == item, scanned)
+    t.check(g, "reading for the attach screen changes nothing", before == (books(), links()))
+
     # ── limits and eligibility ────────────────────────────────────────────
     part = pay(repair, 900)
     save("payment", part, [serial_entry(phones[1], 400), serial_entry(phones[2], 300)])
@@ -310,6 +360,28 @@ def exercise(t):
                         "WHERE l.payment_id=%s AND u.serial_number=%s", [part, phones[2]]))
     t.err(g, "a request key cannot be reused for a different attachment", SAVE,
           link("payment", part, [serial_entry(phones[2], 5)], "wrong serial", key), contains="already used")
+    # A screen sends the amount it showed; if that moved, the change is refused and nothing is saved.
+    state = (links(), t.one("SELECT count(*) FROM landed_cost_link_history"))
+    t.err(g, "a change from a screen that showed an older amount is refused", SAVE,
+          link("payment", part, [dict(serial_entry(phones[1], 100), expected="400.00")], "stale"),
+          contains="has changed")
+    t.err(g, "a new link from a screen that did not show the existing one is refused", SAVE,
+          link("payment", part, [dict(serial_entry(phones[1], 100), expected="0.00")], "stale"),
+          contains="has changed")
+    t.err(g, "an unreadable expected amount is refused", SAVE,
+          link("payment", part, [dict(serial_entry(phones[1], 100), expected="lots")], "stale"),
+          contains="two decimals")
+    t.err(g, "one stale entry refuses the whole request", SAVE,
+          link("payment", part, [dict(serial_entry(phones[3], 10), expected="0.00"),
+                                 dict(serial_entry(phones[1], 100), expected="1.00")], "stale"),
+          contains="has changed")
+    t.check(g, "refused stale changes leave the links and their history alone",
+            state == (links(), t.one("SELECT count(*) FROM landed_cost_link_history")))
+    save("payment", part, [dict(serial_entry(phones[1], 360), expected="350.00")], "seen and changed")
+    save("payment", part, [dict(serial_entry(phones[1], 350), expected="360")], "and back")
+    t.check(g, "a change that names the amount now shown is saved",
+            t.one("SELECT amount FROM landed_cost_links l JOIN purchaseunits u USING (unit_id) "
+                  "WHERE l.payment_id=%s AND u.serial_number=%s", [part, phones[1]]) == D("350.00"))
     t.check(g, "changing and removing links posts nothing either", books() == before and t.tb_diff() == 0)
 
     # ── safeguards on vouchers ────────────────────────────────────────────

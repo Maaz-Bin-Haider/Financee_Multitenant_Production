@@ -249,34 +249,42 @@ LEFT JOIN LATERAL (
     FROM landed_cost_links l WHERE l.contra_id = c.contra_id
 ) linked ON true;
 
--- Each serial's amount from each link, for one bill or for every bill. A
--- bill-level amount is divided in whole paisa, equally or by purchase value,
--- and the paisa left over go to the largest remainders, lowest serial first,
--- so the shares always add up to the amount attached.
+-- Divide one amount over the serials currently on a bill, in whole paisa,
+-- equally or by purchase value. The paisa left over go to the largest
+-- remainders, lowest serial first, so the shares always add up to the amount.
+CREATE OR REPLACE FUNCTION landed_cost_split(p_invoice_id bigint, p_amount numeric, p_method text)
+RETURNS TABLE (unit_id bigint, amount numeric)
+LANGUAGE sql STABLE AS $$
+    WITH weighted AS (
+        SELECT u.unit_id, round(p_amount * 100) AS paisa,
+               CASE WHEN p_method = 'value' AND sum(GREATEST(i.unit_price, 0)) OVER () > 0
+                    THEN GREATEST(i.unit_price, 0) * 100 ELSE 1 END AS weight
+        FROM purchaseitems i
+        JOIN purchaseunits u ON u.purchase_item_id = i.purchase_item_id
+        WHERE i.purchase_invoice_id = p_invoice_id
+    ), divided AS (
+        SELECT w.unit_id, w.paisa,
+               div(w.paisa * w.weight, sum(w.weight) OVER ()) AS whole,
+               mod(w.paisa * w.weight, sum(w.weight) OVER ()) AS rest
+        FROM weighted w
+    ), placed AS (
+        SELECT d.unit_id, d.whole, d.paisa - sum(d.whole) OVER () AS spare,
+               row_number() OVER (ORDER BY d.rest DESC, d.unit_id) AS place
+        FROM divided d
+    )
+    SELECT p.unit_id, ((p.whole + CASE WHEN p.place <= p.spare THEN 1 ELSE 0 END) / 100)::numeric(14,2)
+    FROM placed p;
+$$;
+
+-- Each serial's amount from each link, for one bill or for every bill: a
+-- bill-level amount shared over the bill, a serial-level amount as it stands.
 CREATE OR REPLACE FUNCTION landed_cost_shares(p_invoice_id bigint DEFAULT NULL)
 RETURNS TABLE (link_id bigint, unit_id bigint, amount numeric)
 LANGUAGE sql STABLE AS $$
-    WITH weighted AS (
-        SELECT l.id AS link_id, u.unit_id, l.amount * 100 AS paisa,
-               CASE WHEN l.share_method = 'value' AND sum(GREATEST(i.unit_price, 0)) OVER (PARTITION BY l.id) > 0
-                    THEN GREATEST(i.unit_price, 0) * 100 ELSE 1 END AS weight
-        FROM landed_cost_links l
-        JOIN purchaseitems i ON i.purchase_invoice_id = l.purchase_invoice_id
-        JOIN purchaseunits u ON u.purchase_item_id = i.purchase_item_id
-        WHERE p_invoice_id IS NULL OR l.purchase_invoice_id = p_invoice_id
-    ), divided AS (
-        SELECT w.link_id, w.unit_id, w.paisa,
-               div(w.paisa * w.weight, sum(w.weight) OVER (PARTITION BY w.link_id)) AS whole,
-               mod(w.paisa * w.weight, sum(w.weight) OVER (PARTITION BY w.link_id)) AS rest
-        FROM weighted w
-    ), placed AS (
-        SELECT d.link_id, d.unit_id, d.whole,
-               d.paisa - sum(d.whole) OVER (PARTITION BY d.link_id) AS spare,
-               row_number() OVER (PARTITION BY d.link_id ORDER BY d.rest DESC, d.unit_id) AS place
-        FROM divided d
-    )
-    SELECT p.link_id, p.unit_id, ((p.whole + CASE WHEN p.place <= p.spare THEN 1 ELSE 0 END) / 100)::numeric(14,2)
-    FROM placed p
+    SELECT l.id, s.unit_id, s.amount
+    FROM landed_cost_links l
+    CROSS JOIN LATERAL landed_cost_split(l.purchase_invoice_id, l.amount, l.share_method) s
+    WHERE l.purchase_invoice_id IS NOT NULL AND (p_invoice_id IS NULL OR l.purchase_invoice_id = p_invoice_id)
     UNION ALL
     SELECT l.id, l.unit_id, l.amount
     FROM landed_cost_links l
@@ -346,9 +354,91 @@ LANGUAGE sql STABLE AS $$
     ) links ON true;
 $$;
 
+-- A purchase bill as the attach screen lists it.
+CREATE OR REPLACE FUNCTION landed_cost_bill_json(p_invoice_id bigint) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'id', b.purchase_invoice_id, 'opening', COALESCE(b.is_opening, false),
+        'vendor', v.party_name, 'date', b.invoice_date, 'total', b.total_amount,
+        'pieces', (SELECT count(*) FROM purchaseitems i JOIN purchaseunits u USING (purchase_item_id)
+                   WHERE i.purchase_invoice_id = b.purchase_invoice_id),
+        'expenses', (SELECT COALESCE(sum(l.amount), 0) FROM landed_cost_links l
+                     WHERE l.purchase_invoice_id = b.purchase_invoice_id))
+    FROM purchaseinvoices b
+    LEFT JOIN parties v ON v.party_id = b.vendor_id
+    WHERE b.purchase_invoice_id = p_invoice_id;
+$$;
+
+-- Bills matching what the user typed or scanned: a bill number, a date, part
+-- of a vendor name, or any serial on the bill. Newest first.
+CREATE OR REPLACE FUNCTION landed_cost_find_bills_json(p_query text) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH wanted AS (
+        SELECT btrim(COALESCE(p_query, '')) AS q
+    ), found AS (
+        SELECT b.purchase_invoice_id, b.invoice_date
+        FROM wanted
+        JOIN purchaseinvoices b ON wanted.q <> ''
+        LEFT JOIN parties v ON v.party_id = b.vendor_id
+        WHERE CASE WHEN wanted.q ~ '^[0-9]{1,18}$' THEN b.purchase_invoice_id = wanted.q::bigint ELSE false END
+           OR (wanted.q ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND b.invoice_date::text = wanted.q)
+           OR (wanted.q ~ '[^0-9-]' AND strpos(lower(v.party_name), lower(wanted.q)) > 0)
+           OR EXISTS (SELECT 1 FROM purchaseitems i JOIN purchaseunits u USING (purchase_item_id)
+                      WHERE i.purchase_invoice_id = b.purchase_invoice_id
+                        AND u.serial_number IN (wanted.q, upper(wanted.q)))
+        ORDER BY b.invoice_date DESC, b.purchase_invoice_id DESC
+        LIMIT 25
+    )
+    SELECT COALESCE(jsonb_agg(landed_cost_bill_json(f.purchase_invoice_id)
+                              ORDER BY f.invoice_date DESC, f.purchase_invoice_id DESC), '[]'::jsonb)
+    FROM found f;
+$$;
+
+-- What each serial on a bill would carry if this amount were attached to it.
+-- NULL when the bill does not exist.
+CREATE OR REPLACE FUNCTION landed_cost_preview_json(p_invoice_id bigint, p_amount numeric, p_method text)
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'bill', landed_cost_bill_json(b.purchase_invoice_id),
+        'method', CASE WHEN p_method = 'value' THEN 'value' ELSE 'equal' END,
+        'shares', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                       'serial', u.serial_number, 'item_name', item.item_name,
+                       'purchase_cost', i.unit_price, 'share', s.amount) ORDER BY u.unit_id)
+            FROM landed_cost_split(b.purchase_invoice_id, p_amount, p_method) s
+            JOIN purchaseunits u ON u.unit_id = s.unit_id
+            JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+            JOIN items item ON item.item_id = i.item_id), '[]'::jsonb))
+    FROM purchaseinvoices b
+    WHERE b.purchase_invoice_id = p_invoice_id;
+$$;
+
+-- The serials a user scanned or pasted, in the order given, each with its
+-- item, bill and state, or marked as not found.
+CREATE OR REPLACE FUNCTION landed_cost_serials_json(p_serials text[]) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+               'entered', wanted.serial, 'found', u.unit_id IS NOT NULL, 'serial', u.serial_number,
+               'item_name', item.item_name, 'bill_id', i.purchase_invoice_id,
+               'opening', COALESCE(b.is_opening, false), 'purchase_cost', i.unit_price,
+               'state', CASE WHEN u.unit_id IS NULL THEN NULL
+                             WHEN u.in_stock THEN 'in_stock'
+                             WHEN EXISTS (SELECT 1 FROM soldunits s
+                                          WHERE s.unit_id = u.unit_id AND s.status = 'Sold') THEN 'sold'
+                             ELSE 'returned' END
+           ) ORDER BY wanted.place), '[]'::jsonb)
+    FROM unnest(p_serials) WITH ORDINALITY AS wanted (serial, place)
+    LEFT JOIN purchaseunits u ON u.serial_number IN (btrim(wanted.serial), upper(btrim(wanted.serial)))
+    LEFT JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+    LEFT JOIN items item ON item.item_id = i.item_id
+    LEFT JOIN purchaseinvoices b ON b.purchase_invoice_id = i.purchase_invoice_id;
+$$;
+
 -- Set the amount attached from one voucher to each named bill or serial. Zero
--- removes a link; targets that are not named keep theirs. The voucher row is
--- locked first, so two requests for the same voucher run one after the other.
+-- removes a link; targets that are not named keep theirs. An entry may carry
+-- "expected", the amount its screen showed, and is refused if that has moved.
+-- The voucher row is locked first, so two requests for the same voucher run
+-- one after the other.
 CREATE OR REPLACE FUNCTION save_landed_cost_links(
     p_voucher_kind text, p_voucher_id bigint, p_links jsonb, p_actor integer, p_reason text, p_request_key uuid
 ) RETURNS jsonb LANGUAGE plpgsql AS $$
@@ -452,6 +542,17 @@ BEGIN
           AND ((v_target = 'bill' AND l.purchase_invoice_id = v_target_id)
             OR (v_target = 'serial' AND l.unit_id = v_target_id));
         v_previous := CASE WHEN FOUND THEN v_link.amount ELSE 0 END;
+        -- A screen says what it showed; if someone else changed the link since, it must be read again.
+        IF v_entry ? 'expected' THEN
+            IF COALESCE(v_entry->>'expected', '') !~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' THEN
+                RAISE EXCEPTION USING ERRCODE = 'ALC01',
+                    MESSAGE = 'Enter a bill or serial and an amount with at most two decimals.';
+            ELSIF (v_entry->>'expected')::numeric <> v_previous THEN
+                RAISE EXCEPTION USING ERRCODE = 'ALC01',
+                    MESSAGE = format('What is attached to %s has changed. Refresh and try again.',
+                                     v_target_reference);
+            END IF;
+        END IF;
         IF v_previous = v_wanted AND (v_wanted = 0 OR v_link.share_method = v_method) THEN
             CONTINUE;
         END IF;
