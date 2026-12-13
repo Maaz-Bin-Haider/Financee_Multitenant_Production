@@ -41,6 +41,32 @@ def restore(t, saved):
                f"SELECT * FROM jsonb_populate_recordset(NULL::{table}, %s::jsonb)", [saved[table]])
 
 
+def ledger(t):
+    """Everything a location must leave alone: journals, stock, serial states, documents and stock reports."""
+    return t.q("""
+        SELECT 'journals', count(*), md5(COALESCE(string_agg(to_jsonb(j)::text, ',' ORDER BY journal_id), ''))
+        FROM journalentries j
+        UNION ALL SELECT 'lines', count(*), md5(COALESCE(string_agg(to_jsonb(j)::text, ',' ORDER BY line_id), ''))
+        FROM journallines j
+        UNION ALL SELECT 'movements', count(*), md5(COALESCE(string_agg(to_jsonb(m)::text, ',' ORDER BY movement_id), ''))
+        FROM stockmovements m
+        UNION ALL SELECT 'units', count(*), md5(COALESCE(string_agg(to_jsonb(u)::text, ',' ORDER BY unit_id), ''))
+        FROM purchaseunits u
+        UNION ALL SELECT 'bills', count(*), md5(COALESCE(string_agg(to_jsonb(b)::text, ',' ORDER BY purchase_invoice_id), ''))
+        FROM purchaseinvoices b
+        UNION ALL SELECT 'sold', count(*), md5(COALESCE(string_agg(to_jsonb(s)::text, ',' ORDER BY sold_unit_id), ''))
+        FROM soldunits s
+        UNION ALL SELECT 'returned', count(*), md5(COALESCE(string_agg(to_jsonb(r)::text, ',' ORDER BY return_item_id), ''))
+        FROM purchasereturnitems r
+        UNION ALL SELECT 'trial balance', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
+        FROM vw_trial_balance v
+        UNION ALL SELECT 'stock summary', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
+        FROM stock_summary() v
+        UNION ALL SELECT 'stock report', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
+        FROM stock_report v
+    """)
+
+
 def run(t):
     g = GROUP
     saved = snapshot(t)
@@ -57,29 +83,7 @@ def exercise(t):
     g = GROUP
 
     def books():
-        """Everything a location must leave alone: journals, stock, serial states, documents and stock reports."""
-        return t.q("""
-            SELECT 'journals', count(*), md5(COALESCE(string_agg(to_jsonb(j)::text, ',' ORDER BY journal_id), ''))
-            FROM journalentries j
-            UNION ALL SELECT 'lines', count(*), md5(COALESCE(string_agg(to_jsonb(j)::text, ',' ORDER BY line_id), ''))
-            FROM journallines j
-            UNION ALL SELECT 'movements', count(*), md5(COALESCE(string_agg(to_jsonb(m)::text, ',' ORDER BY movement_id), ''))
-            FROM stockmovements m
-            UNION ALL SELECT 'units', count(*), md5(COALESCE(string_agg(to_jsonb(u)::text, ',' ORDER BY unit_id), ''))
-            FROM purchaseunits u
-            UNION ALL SELECT 'bills', count(*), md5(COALESCE(string_agg(to_jsonb(b)::text, ',' ORDER BY purchase_invoice_id), ''))
-            FROM purchaseinvoices b
-            UNION ALL SELECT 'sold', count(*), md5(COALESCE(string_agg(to_jsonb(s)::text, ',' ORDER BY sold_unit_id), ''))
-            FROM soldunits s
-            UNION ALL SELECT 'returned', count(*), md5(COALESCE(string_agg(to_jsonb(r)::text, ',' ORDER BY return_item_id), ''))
-            FROM purchasereturnitems r
-            UNION ALL SELECT 'trial balance', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
-            FROM vw_trial_balance v
-            UNION ALL SELECT 'stock summary', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
-            FROM stock_summary() v
-            UNION ALL SELECT 'stock report', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
-            FROM stock_report v
-        """)
+        return ledger(t)
 
     def settings(**changes):
         return t.call_json(SETTINGS, [json.dumps(changes)])
