@@ -377,6 +377,19 @@ def exercise(t, bills):
             and report["rows"][0]["shown"][0]["bill_id"] == charged_bill
             and D(str(report["rows"][0]["shown"][0]["amount"])) == D("500.00"), report["rows"])
 
+    # A vendor who also buys from the company (type Both) is owed the shipping on its payable side.
+    both_vendor, both_phones = t.add_party("Both"), t.serials("SHO", 2)
+    both_bill, both = buy(both_vendor, [(item, 1000, "100", both_phones)], {"kind": "vendor"})
+    both_journal = t.one("SELECT journal_id FROM landed_cost_charges WHERE charge_id = %s", [both["saved"]["voucher"]["id"]])
+    both_payable = t.one("SELECT a.account_name FROM parties p JOIN chartofaccounts a ON a.account_id = p.ap_account_id "
+                         "WHERE p.party_id = %s", [t.party_id(both_vendor)])
+    t.check(g, "a vendor of type Both is owed the bill plus the shipping, posted to its payable account",
+            both["saved"]["paid_from"] == {"kind": "vendor", "party": both_vendor} and owed(both_vendor) == D("2200.00")
+            and [row[0] for row in journal(both_journal) if row[1] == t.party_id(both_vendor)] == [both_payable]
+            and state(both_bill)[5:] == (D("200.00"), D("200.00"), True)
+            and all(cost(serial) == (D("1000.00"), D("100.00"), D("1100.00")) for serial in both_phones),
+            (both, journal(both_journal)))
+
     # ── the vendor changes; another party paid the carrier ────────────────
     first_vendor, second_before = owed(vendor), owed(second_vendor)
     followed = rewrite(charged_bill, second_vendor, [(item, 1000, "100", charged_phones)], {"kind": "vendor"})
