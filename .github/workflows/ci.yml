@@ -51,6 +51,7 @@ jobs:
       - run: node tests/test_team_activity.js
       - run: node tests/test_activity_ping.js
       - run: node tests/test_report_email.js
+      - run: node tests/test_landed_cost.js
       - run: python tests/test_report_email_rendering.py
       - run: bash tests/test_report_worker_lifecycle.sh
       - run: python tests/phase0_serial_only_discovery_contracts.py

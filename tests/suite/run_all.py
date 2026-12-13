@@ -28,6 +28,7 @@ MODULES = [
     "test_invoice_allocation_switch.py",
     "test_landed_cost.py",
     "test_landed_cost_switch.py",
+    "test_landed_cost_http.py",
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",
