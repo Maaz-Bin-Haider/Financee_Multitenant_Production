@@ -1,0 +1,293 @@
+# Financee stock locations plan: track where each serial is and ship stock between locations
+
+Created 2026-12-13. Baseline: `main` at `deec19b`. Status: the owner approved this plan and the start on 2026-12-13, under the working agreement used for landed cost. Work is on the local branch `feature/stock-locations`, built phase by phase in local commits, and nothing is pushed until the owner says so.
+
+## The request
+
+A client company has two locations. It buys stock into one of them and later ships part of it to the other. Today a purchase goes straight into the company's stock, and nothing records where a piece is.
+
+The client wants to:
+
+1. choose the location when entering a purchase;
+2. see the current location of each stock item in the stock reports;
+3. ship stock from one location to the other, and see those pieces as "in shipping" in the reports;
+4. receive the stock at the destination, after which the reports show the new location.
+
+This is for reporting only: it tracks where stock is. Existing behavior must not be disturbed.
+
+## How it works today
+
+These points were read from the code on the baseline commit.
+
+- **Every piece of stock is one row in `purchaseunits`,** including opening stock. Its `unit_id` stays the same through purchase edits, and a serial number exists once per company.
+- **"In stock" is one test used by every stock report:** the unit's in-stock flag is set, no sale of it is in force, and it has no purchase return. No table records a place.
+- **Sales and returns never delete a serial row.** They only switch the in-stock flag. Rows are deleted in three places: a purchase edit that removes a serial, a purchase delete and an opening stock delete.
+- **`stockmovements` records stock entering and leaving the company.** It allows only IN and OUT. A move between two locations of the same company is neither.
+- **The stock reports page draws its table from the columns the server returns.** A report that returns one more column shows it, and the PDF and CSV buttons export it, without a change to the page's script.
+- **The purchase save runs in one transaction,** and the view can run a further step in it without changing `create_purchase` or `update_purchase_invoice`. Shipping on purchase bills already works this way. The opening stock save is a single statement with no transaction around it.
+- **Per-company options added since walk-in payments are tenant-local settings** changed by a management command. They are off for every company until switched on, and installing them writes no row.
+- **New permissions are seeded by the app after every migrate,** as the draft invoice permissions are, because a new migration would fail the migration-history audit.
+- **The retired quantity family had warehouses and transfers of its own.** The serial-only audits still refuse its names: the tables `warehouses`, `warehouse_transfers`, `stock_movements` and `stock_balances`, the routes `/transfers/` and `/warehouses/quantity/`, and the permission `view_warehouse`. This feature uses none of them and shares nothing with that family: it labels serials and keeps no quantities and no second stock ledger.
+
+## Proposed design
+
+### Tracking rule
+
+- **A location never posts.** Shipping, receiving or changing a location creates no journal entry and no stock movement, and changes no purchase, sale, return, cost or in-stock flag.
+- **Where a serial is, is read from three facts in this order:**
+  1. it is on a transfer that has been shipped and not yet received: it is **in shipping** from one location to another;
+  2. otherwise, it has been received on a transfer: it is at the destination of the latest one;
+  3. otherwise, it is at the location recorded on its purchase bill, or at the company's starting location when the bill has none.
+- **A sale or a return needs no step.** A sold piece keeps its last location, so a customer return puts it back where it was sold from without anyone choosing.
+- **Company stock does not change.** For every item, the quantity at all locations plus the quantity in shipping equals today's stock quantity.
+
+### Acceptance example
+
+A company has the locations Main warehouse and Shop. Purchase bill 201 holds 10 phones bought into Main warehouse.
+
+| Step | Main warehouse | In shipping | Shop | Company stock |
+| --- | ---: | ---: | ---: | ---: |
+| Bill 201 is saved with location Main warehouse | 10 | 0 | 0 | 10 |
+| Transfer TR-1 ships 6 phones to Shop | 4 | 6 | 0 | 10 |
+| 5 of the 6 are received at Shop | 4 | 1 | 5 | 10 |
+| One phone is sold from Shop | 4 | 1 | 4 | 9 |
+| The customer returns it | 4 | 1 | 5 | 10 |
+| The last phone of TR-1 is received | 4 | 0 | 6 | 10 |
+
+At every step the Trial Balance, the Inventory account, Stock Worth, cost of goods sold and the vendor's balance are the same as they would be without the feature.
+
+### Rules
+
+**Locations**
+
+- A company keeps a list of locations by name. Names are unique within the company. Any number is allowed, and stock can be shipped in either direction.
+- One location is the **starting location**, named when the option is switched on. Stock that was bought before, and any bill saved without a location, counts there. It cannot be changed afterwards or deactivated.
+- One location is the **default for new bills**. The company can change it at any time; that never moves existing stock.
+- A location is never deleted. It can be deactivated when no stock is there and no open transfer leaves it or heads to it.
+
+**On the purchase bill**
+
+- The bill gets one Location box for the whole bill, pre-filled with the default. An opening stock load gets the same box.
+- The location is saved in the same transaction as the bill, so a bill is never saved without the location the user chose. Serials added to the bill later take the bill's location.
+- The bill's location can be corrected until one of its serials has been shipped. After that the box is read-only and stock is moved with a transfer.
+
+**Shipping**
+
+- A transfer has a number, a From and a To location, a ship date and an optional note.
+- A serial can be shipped when it is in stock, at the From location and not already in shipping. A serial reserved on a draft invoice can be shipped and stays reserved.
+- Until the first piece is received, serials can be added to the transfer or taken off it.
+
+**Receiving**
+
+- The receiver ticks the serials that arrived, or all of them, and gives the date, which cannot be before the ship date. Pieces that did not arrive stay in shipping on the same transfer.
+- A transfer shows as In shipping while any piece is still on the way, as Received when none is, and as Cancelled when it was cancelled before anything arrived.
+
+**Corrections**
+
+- A transfer's pieces that are still in shipping can be cancelled with a reason. They are back at the From location.
+- A receipt can be undone with a reason, as long as the piece has not been shipped again.
+- Every change is kept in a history with the user, the time and the reason.
+
+**Selling**
+
+- Location never restricts a sale. The Sale and Draft Invoice screens show where each entered serial is, and warn when a serial is in shipping, naming the transfer. The warning does not stop the save.
+- A piece sold while in shipping stays on its transfer and can still be received there.
+
+**Transfer slip**
+
+- A transfer can be printed as a PDF slip: company, transfer number, date, From, To, note, the items with their serials and counts, and lines for the sender's and the receiver's signature. It shows no prices.
+
+**Permissions**
+
+| New permission | Allows |
+| --- | --- |
+| `view_stock_transfer` | Open the transfer screen and the Stock Transfers report |
+| `create_stock_transfer` | Ship stock, change a transfer before its first receipt, cancel pieces in shipping |
+| `receive_stock_transfer` | Receive pieces and undo a receipt |
+| `manage_stock_locations` | Add, rename and deactivate locations and choose the default for new bills |
+
+The Location column appears for anyone who can open the stock report it is on. Choosing the location on a bill needs the purchase permission for that action. The view-only group is refused every change. Users are not tied to a location.
+
+### Per-company switch
+
+The option is off for every existing and new company. One tenant-local setting turns it on per company through a management command that also names the starting location. A missing settings row means off, and the install seeds no row, so a first deployment leaves every new table empty.
+
+| Company state | Behavior |
+| --- | --- |
+| Off, never used | Every screen, report, request and response is identical to today. |
+| On | The bill has the Location box, authorized users ship and receive, and the stock reports show locations. |
+| Switched off, records exist | Screens and reports return to today's form. Nothing is deleted. Bills saved meanwhile count at the starting location, and switching on again continues from the recorded state. |
+
+### Storage
+
+One new registered tenant patch, `tenancy/sql/add_stock_locations.sql`, applied at provisioning and at container start like `add_landed_cost.sql`. It adds only new objects, and every name begins with `stock_location`:
+
+- `stock_location_settings` (the switch and the starting location) and its append-only change history.
+- `stock_locations`: name, active flag, default for new bills.
+- `stock_location_bills`: the location of a purchase bill or opening stock load. It is removed with its bill by the database.
+- `stock_location_transfers`: number, From, To, ship date, note, user.
+- `stock_location_transfer_units`: one row per serial on a transfer, with its state (in shipping, received, cancelled), receive date and receiver. It keeps the serial number as text; when a serial row is deleted, the database clears the row's pointer and the text stays. An index allows a serial to be in shipping on one transfer only.
+- `stock_location_history`: append-only record of every shipment, receipt, undo, cancellation, location change and rename.
+- `stock_location_requests`: request keys so a repeated submission cannot ship or receive twice.
+- A read view that gives every serial's place by the tracking rule, and read functions for each report and screen.
+- Write functions that validate and lock in a fixed order: manage locations, set a bill's location, ship, change, receive, undo a receipt and cancel.
+
+No trigger is added to any existing table. Tenant schema version stays 6. There is no public migration, no change to `build_multitenant_db.sql`, and no write to any company row.
+
+### Returns and edits
+
+"Nothing changes" means no location record is touched.
+
+| Event | Effect on location |
+| --- | --- |
+| Sale, sale edit, sale delete | Nothing changes. A sold piece leaves the stock reports as today and keeps its last location. |
+| Sale return, then resale | The piece is back in stock where it was sold from. If it was sold while in shipping and not yet received, it is in shipping again. |
+| Purchase return of a serial, and editing or deleting that return | Nothing changes. A returned piece is not in stock, so no location counts it. If it was in shipping, the transfer shows it as returned to the vendor and no longer waits for it. Deleting the return puts it back where it was. |
+| Bill edited, all serials kept (price, item, date, vendor) | Nothing changes. |
+| Serials added to a bill | They take the bill's location. |
+| Serial removed from a bill | Allowed exactly as today. A transfer that carried it keeps the serial number, marked as removed from its bill. |
+| Serial corrected for a typo | The system has no rename: this is a removal and an addition. The corrected serial starts at the bill's location without the old serial's moves, so a piece that had been moved must be shipped again. |
+| Bill's location changed | Allowed until one of its serials has been shipped. |
+| Purchase bill or opening stock load deleted | Allowed exactly as today. The bill's location record goes with it. |
+| Draft reservation and conversion | Nothing changes. |
+| Expenses linked to a serial (landed cost) | Independent. Expenses stay on the serial wherever it is. The cost of shipping between locations can be attached to the shipped serials as an ordinary expense. |
+| Month close | No effect, because a location never posts. |
+| Location renamed | Every screen shows the new name. The history keeps the old one. |
+
+### What does not change
+
+- No existing table is altered. No existing database function, view or trigger body is replaced, and no trigger is added to an existing table.
+- `create_purchase`, `update_purchase_invoice`, `create_sale`, the return functions, the journal builders and every existing report function keep their current definitions.
+- The purchase and opening stock save views each gain one gated step. With the option off they run exactly today's statements.
+- Nothing is written to `stockmovements`, the journal, or any sale, return or purchase row.
+- Stock quantities, Stock Worth, profit reports, the dashboard, the daily report email and month close keep their current figures and definitions.
+
+## Owner decisions
+
+| # | Decision | Outcome |
+| --- | --- | --- |
+| 1 | Location chosen once per purchase bill, or for each line | **Decided by the owner, 2026-12-13: once per bill.** |
+| 2 | May a serial be sold while in shipping, or from any location | **Decided by the owner, 2026-12-13: yes,** with a warning on the sale screen, because this is for tracking only. |
+| 3 | Receive a shipment all at once, or only the serials that arrived | **Decided by the owner, 2026-12-13: tick what arrived;** the rest stays in shipping. |
+| 4 | Where a customer return goes | **Decided by the owner, 2026-12-13: the location it was sold from.** |
+| 5 | Printable transfer slip | **Decided by the owner, 2026-12-13: yes, a simple PDF.** |
+| 6 | Number of locations and direction of transfers | **Accepted with the plan, 2026-12-13:** any number, either direction. |
+| 7 | Cancelling a transfer | **Accepted with the plan, 2026-12-13:** allowed for pieces not yet received; they return to the From location. |
+| 8 | Should a location ever block a purchase return or a bill edit | **Accepted with the plan, 2026-12-13:** never. The transfer shows what happened to the piece. |
+| 9 | Who may ship, receive and manage locations | **Accepted with the plan, 2026-12-13:** the four new permissions above, given by the company's owner. Users are not tied to a location. |
+| 10 | Cost of shipping between locations | **Accepted with the plan, 2026-12-13:** not part of this feature. It is recorded and attached with landed cost. |
+
+## Phase 1 · Design and baseline
+
+1. Record the owner's five decisions and the five points accepted with the plan.
+2. Check every new name (tables, functions, routes, permission codenames, menu and report labels) against the serial-only audits, the retired-schema detection and the historical permission catalogue.
+3. Rebuild the disposable PostgreSQL 16 fixture used for landed cost on the baseline commit: two active companies, a suspended company, a company without members and a fresh company. Include opening stock, sold, returned, resold and purchase-returned serials, draft reservations, linked expenses and bills with shipping.
+4. Capture the baseline with the continuity tool, `tests/stock_locations_baseline.py`: row fingerprints of every business table, every existing definition, and the response of every report, purchase, opening stock and sale request for each company.
+5. Run the complete suite on the baseline commit and keep the result.
+
+**Exit criteria.** The decisions are recorded, no chosen name collides with a retired one, and the baseline can be reproduced for comparison after each later phase.
+
+## Phase 2 · Tenant storage, rules and switch
+
+1. Write `add_stock_locations.sql` with the tables, the read view and functions, and the write functions. Register it in `rollout_files` and `bootstrap_paths`, and add its apply step to `deploy/entrypoint.sh` after the landed cost step.
+2. Add the `stock_locations` management command: `status`, `enable` with the starting location, and `disable`, for one or several companies. Actor and reason are recorded.
+3. Add `tests/suite/test_stock_locations.py` and `tests/suite/test_stock_locations_switch.py` to the suite runner.
+4. Re-pin the tenant SQL count and hash and the entrypoint order in `tests/phase2_serial_runtime_removal_contracts.py`, add the new tables to the table sets in `tests/phase24_serial_matrix.py`, and extend `tests/phase30_additive_upgrade.py` to prove the tables are absent before the upgrade and empty after it.
+
+**Exit criteria.** Fresh and upgraded tenants hold the same objects and start with the option off. Installing the patch twice changes nothing. Every pre-existing function, view and trigger definition matches the Phase 1 capture, and no existing table has a new trigger. With the option off, every table fingerprint matches the baseline.
+
+## Phase 3 · Locations and the purchase bill
+
+1. Add a `stock_locations` app. Seed the four permissions after migrate, as the draft app does.
+2. Add the locations panel: add, rename, deactivate and choose the default for new bills.
+3. Add the Location box to the purchase bill and the opening stock load through an inline template tag, so the pages of a company that does not use the option stay byte-identical. Save the location in one gated step in the same transaction as the bill: the purchase view already has one, and the opening stock view gets one around its single statement and the new step. Re-pin the two views' source hashes in the same commit.
+4. A reopened bill shows its location, read-only once one of its serials has been shipped. A page loaded before the option was switched on sends no location, and its bill counts at the starting location.
+5. Add the interface text to all four language catalogues. Use the `Alerts` helper and semantic theme tokens.
+6. Add `tests/suite/test_stock_locations_http.py`. Re-pin the UI file count and hash.
+
+**Exit criteria.** In Chrome, a user adds a second location, saves a bill into each, corrects a bill's location and is refused after a shipment. Users without permission, the view-only group and a company with the option off are refused through the screen and through direct requests. With the option off, the purchase and opening stock pages, requests and responses match the baseline.
+
+## Phase 4 · Ship, receive and the transfer slip
+
+1. Add the transfer screen under `/stock-locations/`: a list of transfers by state, and a new transfer with From, To, date, note and serials entered by scanning or pasting. Each serial is checked as it is entered, and the screen shows the item names and counts before saving.
+2. Add receiving: open a transfer, tick the serials that arrived or all of them, give the date.
+3. Add the corrections: add or take off serials before the first receipt, cancel pieces in shipping, undo a receipt. Cancelling and undoing ask for a reason.
+4. Add the PDF transfer slip.
+5. Add the menu entry, shown only in a company with the option on to users who may open the screen.
+6. Add `tests/suite/test_stock_locations_transfer_http.py` and a Node test for the screen's serial list and counts. Re-pin the UI hash.
+
+**Exit criteria.** The acceptance example can be followed step by step in Chrome and shows the listed quantities. Two users shipping the same serial at the same moment result in exactly one success, and a repeated submission ships or receives once.
+
+## Phase 5 · Reports and the sale screen
+
+All of these are inside the existing Stock Reports page.
+
+1. **Stock Serial Wise** and **Item Detail:** add a Location column. A piece in shipping shows "In shipping to" and the destination. The page's search box then filters by location.
+2. **Stock Report:** add one quantity column per location and one for In shipping. The existing total stays and equals their sum.
+3. **Serial Ledger** and its variants: add a panel under the ledger listing the serial's location history: the bill's location, each shipment and each receipt with its transfer number and date.
+4. **Stock Transfers,** a new report chosen in the side panel like its neighbours: one row per shipped serial with the transfer number, ship date, From, To, item, state, receive date and days in shipping, filterable by date range, location, state and serial, with the page's own PDF and CSV.
+5. **Sale and Draft Invoice screens:** show where each entered serial is, and the in-shipping warning.
+
+Each report reads locations from a new function, and only when the company has the option on. The existing report functions stay untouched.
+
+**Exit criteria.** The acceptance example shows the exact quantities on every listed report, PDF and CSV, in light and dark themes and in a right-to-left language. For a company with the option off, every report and sale response matches the baseline byte for byte.
+
+## Phase 6 · Edits, deletions and returns
+
+1. Exercise every row of the "Returns and edits" table on every path that can touch a tracked serial: purchase edit that keeps, adds, replaces or removes serials, purchase delete, opening stock delete, purchase return and its edit and delete, sale, sale return, resale, draft reservation and conversion, each of them for a serial at its first location, in shipping and received.
+2. Exercise the transfer corrections: adding and taking off serials, partial receipt, receiving the rest, undoing a receipt, cancelling, shipping a piece back, and deactivating a location with and without stock.
+3. Confirm that each refused action shows a clear message naming the transfer, location or serial, and changes nothing.
+4. Confirm that each purchase, sale and return posts the same journal and stock movement as the baseline.
+
+**Exit criteria.** Every serial in stock is at exactly one location or in shipping on exactly one transfer. For every item, the quantities by location and in shipping add up to the stock quantity. No transfer row points at a missing serial, and no existing action is refused because of a location.
+
+## Phase 7 · Complete system test: local, CI and isolated staging
+
+No production deployment is requested until every item in this phase has passed on the exact release commit.
+
+| Test area | Required coverage |
+| --- | --- |
+| Tracking rule | Bill location, starting location for old stock and for bills without one, shipment, partial and complete receipt, shipping back, several transfers of one serial |
+| Refusals | Shipping a serial that is sold, returned, at another location or already in shipping; same From and To; an inactive location; a receipt dated before the shipment; cross-company ids |
+| Accounting and stock unchanged | Journal entries and lines, Trial Balance, party balances, cost of goods sold, Stock Worth, dashboard figures, stock movements and serial states identical before and after every location action |
+| Totals | Quantities by location plus in shipping equal the stock quantity for every item after every step |
+| Lifecycle | Every row of the "Returns and edits" table, plus duplicate submissions and concurrent writes |
+| With landed cost and drafts | Linked expenses, bills with shipping and draft reservations behave as on the baseline for serials that are moved |
+| Switch and isolation | Off for existing and new companies including `--all-features`, independent switches across three companies, today's screens when switched off with records, the opt-in kept after reinstall and restart |
+| Whole-system regression | Every module in `tests/suite/run_all.py`, `test_system.py`, `test_http.py` and `test_transaction_lifecycle_deep.py`, each run with the option off and on; every Node test; translation catalogues; all repository contract scripts |
+| Every screen by hand | A Chrome pass over every screen and report in the five languages, both themes, phone and desktop widths |
+| Load | A transfer of several hundred serials, and the stock reports over a large stock, compared with the baseline timings |
+| Upgrade and recovery | Upgrade of a populated database, a restart with transfers present, fresh provisioning, encrypted backup restore, and the previous production image started on an upgraded database that holds locations and open transfers |
+
+1. Run the focused tests and the whole-system regression with the option off and on.
+2. Compare the Phase 1 fingerprints before the upgrade, after startup, after a restart, after restoring an encrypted backup, and after starting the previous image.
+3. Start an isolated local review stack on the exact commit with synthetic companies and hand it to the owner with a manual checklist covering the acceptance example. Stop for the owner's review.
+4. After the owner authorizes a push, require the full CI workflow on the exact release commit.
+
+**Exit criteria.** The whole-system regression, the browser pass and CI are green with the option off and on. Location actions leave every accounting and stock comparison identical. The rollback rehearsal shows the previous image working on the upgraded database and passing its own regression suite. The owner has checked the acceptance example by hand.
+
+## Phase 8 · Production
+
+1. Obtain production approval for the exact tested commit. Confirm a current backup and the rehearsed rollback image.
+2. Deploy through the protected workflow with the option off for every company. Check the running commit, service health, each company's switch state, and accounting and stock continuity through the deployment's own before-and-after audit.
+3. Enable the option for the client company with its starting location and add its second location. Check its first real bill, shipment and receipt against the client's own records, and its Trial Balance and stock quantities, which must be unchanged.
+4. Enable further companies one at a time on request.
+5. If a problem appears, disable the option for the affected company. Its records are kept, its screens return to today's form, and other companies keep their settings.
+
+**Exit criteria.** The build is healthy in production, every company's books and stock match their pre-deployment state, and the client confirms that the reports show each piece where it really is.
+
+## Working agreement
+
+- Work on the local branch `feature/stock-locations` in small commits, one concern each, with tests and required contract re-pins in the same commit.
+- Check each phase the way landed cost was checked: restore the Phase 1 database, start the new build on it, compare a new capture with the baseline, and run the complete suite.
+- Use only synthetic data in local and staging tests. Production checks are read-only.
+- Do not push, deploy or enable a company without the owner's explicit instruction at each gate.
+- Update `PROJECT_CONTEXT.md`, `README.md` and `CLAUDE.md` with the new patch, command, routes, permissions and tests when the feature is complete.
+
+## Outside this release
+
+- A Location column on Stock Worth. That report already has two forms, with and without linked expenses, and worth by location can follow once the quantities are proven.
+- Restricting a sale to the stock of one location, and tying users to a location.
+- Sales reports by the location a piece was sold from.
+- Transfers on the dashboard, in Spotlight and in Team Activity.
+- Entering the cost of a shipment on the transfer itself.

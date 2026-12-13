@@ -31,6 +31,10 @@ RANGE = {"from_date": "2000-01-01", "to_date": "2099-12-31"}
 DATED_HTTP = ("/home/", "/accountsReports/stock-report/", "/accountsReports/monthly-")
 # The capture's own sign-ins and page views are recorded as Team Activity.
 SELF_WRITTEN = {"activity_events"}
+# A later feature reuses this tool: it names its own new objects, adds samples (name -> SQL returning one
+# column) and adds requests (functions taking the capture's `call` and the samples).
+EXTRA_SAMPLES = {}
+EXTRA_HTTP = []
 # Every container start re-stamps the schema version row; the version itself is what must not move.
 RESTAMPED = {"tenant_schema_version": "(SELECT id, version FROM {table})"}
 PUBLIC_TABLES = ("tenancy_company", "tenancy_membership", "django_migrations",
@@ -210,6 +214,7 @@ def capture_schema(schema):
                 "SELECT purchase_invoice_id FROM purchaseinvoices ORDER BY 1 DESC LIMIT 40")],
             "payments": [r[0] for r in rows("SELECT payment_id FROM payments ORDER BY 1 DESC LIMIT 40")],
             "contras": [r[0] for r in rows("SELECT contra_id FROM contra_entries ORDER BY 1 DESC LIMIT 40")],
+            **{name: [r[0] for r in rows(statement)] for name, statement in EXTRA_SAMPLES.items()},
         }
     finally:
         reset_search_path()
@@ -296,6 +301,8 @@ def capture_http(company, samples):
         call("GET", "/contra/contra/get/", {"action": "current", "current_id": contra})
     for path in ("/payments/get-old-payments/", "/contra/get-old-contras/"):
         call("GET", path)
+    for extra in EXTRA_HTTP:
+        extra(call, samples)
     return out
 
 
