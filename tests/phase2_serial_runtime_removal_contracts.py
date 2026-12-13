@@ -193,9 +193,11 @@ checks = {
     # production_hardening.sql brings the bootstrap tenant up at first start.
     # Re-pinned 2026-12-05 for the party account patch and credit purchase
     # journal guard. Startup and provisioning share the party account patch.
-    "24 tenant SQL files match the reviewed invoice allocation baseline":
-        len(serial_sql_paths) == 24
-        and files_hash(serial_sql_paths) == "44e25893233210a6bedae36483df58d59de3c529b683aab1e4e2f8c2aaebef18",
+    # Re-pinned 2026-12-13 for landed cost (24 -> 25): new
+    # tenancy/sql/add_landed_cost.sql. No existing tenant SQL file changed.
+    "25 tenant SQL files match the reviewed landed cost baseline":
+        len(serial_sql_paths) == 25
+        and files_hash(serial_sql_paths) == "b3f2d1da62c505d0bcddf4beb927002967b7fa085def0ae24a2b59f0741619d4",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -209,6 +211,12 @@ checks = {
         'SQL_DIR / "add_invoice_allocations.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and entrypoint.index("tenancy/sql/add_walk_in_sale_payments.sql")
         < entrypoint.index("tenancy/sql/add_invoice_allocations.sql"),
+    "landed cost SQL follows invoice allocations on startup and provisioning":
+        'SQL_DIR / "add_landed_cost.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_landed_cost.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_invoice_allocations.sql")
+        < entrypoint.index("tenancy/sql/add_landed_cost.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql"),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.
