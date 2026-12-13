@@ -1,6 +1,6 @@
 # Financee landed cost plan: attach expenses to purchase invoices and serials
 
-Created 2026-12-13 and revised the same day with shipping on the purchase bill, the owner's five decisions and a review of returns and edits. Baseline: `main` at `d1aaaa3`. Status: decisions recorded, awaiting the owner's go-ahead to start. Nothing is implemented.
+Created 2026-12-13 and revised the same day with shipping on the purchase bill, the owner's five decisions and a review of returns and edits. Baseline: `main` at `d1aaaa3`. Status: the owner approved the start on 2026-12-13. Work is on the local branch `feature/landed-cost`, built phase by phase in local commits, and nothing is pushed until the owner says so. Phase 1 is complete.
 
 ## The request
 
@@ -199,6 +199,23 @@ The choice in "Paid from" must match what really happened. Shipping that is stil
 4. Run the complete suite on the baseline commit and keep the result.
 
 **Exit criteria.** The decisions are recorded and the baseline can be reproduced for comparison after each later phase.
+
+### Local implementation baseline (2026-12-13)
+
+- **Baseline commit:** `f4d4bba`. It is `main` at `d1aaaa3` plus this plan, the continuity tool and two fixes to test tooling. It changes no application code and no tenant SQL.
+- **Environment:** an isolated review stack built from a clean checkout of that commit, with PostgreSQL 16 on 127.0.0.1: `python3 deploy/review_stack.py start --project financee_review_regression_landed --port 8190`.
+- **Suite on the baseline:** `python3 deploy/review_stack.py test --project financee_review_regression_landed` passed all 30 modules.
+- **Fixture:** the data the suite leaves behind, plus `python tests/landed_cost_baseline.py seed`. The two active review companies each hold 4 opening stock loads, about 47 purchase bills and 188 serials, sold, sale-returned, resold and purchase-returned serials, cash and bank-paid expenses, bank accounts, vendors of type Vendor and Both, a cash purchase, draft reservations, split sales, invoice allocations and a closed month. The suspended review company, a company without members and a fresh company on the default feature plan are captured as well.
+- **Capture:** `python tests/landed_cost_baseline.py capture` records, for each of the five company schemas, a row fingerprint of all 44 tables, about 1,030 definitions (functions, views, triggers, indexes, constraints and columns), the rows of every view, the serial ledgers of every serial and up to 460 report, purchase, payment and contra responses. Two captures taken one after the other compare with zero differences, and a deliberately altered copy is reported.
+- **Kept outside the repository:** the capture, a `pg_dump` of the fixture database and the suite log, in the session's working folder and in the Docker volume `financee_lc_baseline`.
+
+**How each later phase is checked.** Restore the dump, start the new build so that its startup applies the tenant SQL, capture again and compare. The comparison must report nothing except new `landed_cost` objects, and every new table must be empty. Then the complete suite runs on the new build.
+
+**Found while building the baseline.**
+
+- The review stack could no longer be seeded since walk-in payments were added, because the seed left the company schema before its commit-time checks ran. Fixed in the seed; logged in `FIXED_ISSUES.md`.
+- The invoice allocation HTTP suite crashed on the review stack's suspended company. It now lifts the suspension for its own run, as the Spotlight and report email suites do.
+- `update_purchase_invoice` writes a placeholder line with item number 1, so editing a purchase fails in a company that has no item numbered 1. This is an existing defect, it is not changed here, and it needs its own fix.
 
 ## Phase 2 · Tenant storage, rules, safeguards and switches
 
