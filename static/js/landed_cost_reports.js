@@ -1,7 +1,8 @@
 /* Linked expenses beside the reports: the breakdown under a Serial Ledger,
-   the panel on a purchase bill and the Linked Expenses report. Everything
-   here only reads; the figures come from the server as they are. */
-// The shared PDF theme (report_pdf.js) numbers its pages through this global, which each page's own script provides.
+   the panel on a purchase bill and the Linked Expenses report in the stock
+   reports page. Everything here only reads; the figures come from the server
+   as they are. */
+// The words every stock report's form uses ("From Date", "Generate") come from the script catalogue, as on that page.
 var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
 var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : function (message, values) {
   return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); });
@@ -93,9 +94,6 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     const text = String(value == null ? "" : value).replace(/[⁦⁩]/g, "");
     return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
-  function csvText(rows) {
-    return rows.map(function (row) { return row.map(csvCell).join(","); }).join("\n");
-  }
   // Which Serial Ledger a report address belongs to; undefined for reports that show no purchase cost.
   function serialReport(url) {
     const match = /\/(serial-ledger(?:-sold-flag|-purchase-only)?)\/$/.exec(String(url || ""));
@@ -105,7 +103,7 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
   const api = { money: money, plain: plain, billName: billName, expenseDetail: expenseDetail, serialRows: serialRows,
                 targetsText: targetsText, statusText: statusText, sourceText: sourceText,
                 REPORT_COLUMNS: REPORT_COLUMNS, reportCells: reportCells, reportTotals: reportTotals,
-                csvCell: csvCell, csvText: csvText, serialReport: serialReport };
+                csvCell: csvCell, serialReport: serialReport };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const document = root.document;
@@ -150,25 +148,32 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     const data = await response.json().catch(function () { return {}; });
     return response.ok && data.ok ? data : null;
   }
-  function download(name, text) {
-    const link = Object.assign(document.createElement("a"), {
-      href: URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" })), download: name,
+  // A bill number keeps its own direction through an element, not through marks in the text,
+  // so what the page's search box, PDF and CSV read from a cell is the plain text.
+  function isolated(text) {
+    const parts = document.createDocumentFragment();
+    String(text).split(/\u2066([^\u2069]*)\u2069/).forEach(function (part, index) {
+      if (part) parts.appendChild(index % 2 ? make("bdi", part) : document.createTextNode(part));
     });
-    document.body.appendChild(link); link.click(); document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
-    if (root.FinanceeActivity) root.FinanceeActivity.exported("csv");
+    return parts;
   }
 
   /* ── Under a Serial Ledger ───────────────────────────────────────────── */
   let shownCost = null;   // what the exports add to the ledger
   let asked = 0;
   root.FinanceeLandedCostReports = {
+    // Called whenever the page shows another report: nothing of the last one is left behind.
     clear: function () {
       asked += 1;
       shownCost = null;
-      const old = document.getElementById("landedCostBreakdown");
-      if (old) old.remove();
+      ["landedCostBreakdown", "landedCostSummary", "landedCostReportNote"].forEach(function (id) {
+        const old = document.getElementById(id);
+        if (old) old.remove();
+      });
+      const sheet = document.getElementById("reportTable");
+      if (sheet) { sheet.classList.remove("landed-cost-report-table"); sheet.deleteTFoot(); }
     },
+    report: linkedExpenses,
     serial: async function (url, serial) {
       const report = serialReport(url);
       const after = document.querySelector(".table-container");
@@ -272,100 +277,160 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     refresh();
   }
 
-  /* ── The Linked Expenses report ──────────────────────────────────────── */
-  function reportPage(page) {
-    const form = page.querySelector("[data-landed-cost-filters]");
-    const output = page.querySelector("[data-landed-cost-report]");
-    const chips = page.querySelector("[data-landed-cost-summary]");
-    const head = REPORT_COLUMNS.map(function (key) { return labels[key]; });
-    let shown = null;
-    const allowed = function (feature, sub) {
-      return !root.financeeFeatureEnabled || root.financeeFeatureEnabled(feature, sub);
-    };
-    const context = function () {
-      const parts = [labels.period + ": " + shown.from + " – " + shown.to];
-      ["party", "status", "bill", "serial"].forEach(function (name) {
-        const field = form.elements[name];
-        if (field && field.value) {
-          parts.push((field.labels && field.labels[0] ? field.labels[0].firstChild.textContent.trim() : name) + ": " +
-                     (field.selectedOptions ? field.selectedOptions[0].textContent.trim() : field.value));
-        }
+  /* ── The Linked Expenses report, one of the stock reports ───────────── */
+  // Its filters go in the page's form card and its rows in the page's table, so the search box,
+  // the row count, PDF and CSV work on it as on every other stock report.
+  function control(tag, name) {
+    const built = make(tag);
+    built.name = name;
+    built.id = "landed_cost_" + name;
+    return built;
+  }
+  function entry(type, name, value) {
+    const input = control("input", name);
+    input.type = type;
+    input.autocomplete = "off";
+    if (value) input.value = value;
+    return input;
+  }
+  function choice(name, options) {
+    const select = control("select", name);
+    options.forEach(function (option) {
+      const item = make("option", option[1]);
+      item.value = option[0];
+      select.appendChild(item);
+    });
+    return select;
+  }
+  function field(name, icon, input) {
+    const holder = make("div", null, "filter-field");
+    const label = make("label");
+    label.htmlFor = input.id;
+    label.appendChild(make("i", null, icon));
+    label.appendChild(document.createTextNode(" " + name));
+    holder.appendChild(label);
+    holder.appendChild(input);
+    return holder;
+  }
+  function linkedExpenses(setMeta) {
+    const list = config.report;
+    const holder = document.getElementById("report-form-container");
+    const sheet = document.getElementById("reportTable");
+    if (!list || !holder || !sheet) return;
+    const head = sheet.tHead, body = sheet.tBodies[0];
+    const columns = REPORT_COLUMNS.map(function (key) { return labels[key]; });
+    const all = [["", labels.all]];
+
+    const form = make("form", null, "filter-form landed-cost-filter");
+    form.noValidate = true;
+    const bill = entry("text", "bill");
+    bill.inputMode = "numeric";
+    bill.maxLength = 9;
+    const serial = entry("text", "serial");
+    serial.maxLength = 100;
+    const button = make("button", null, "generate-btn");
+    button.type = "submit";
+    button.appendChild(make("i", null, "fa-solid fa-bolt"));
+    button.appendChild(document.createTextNode(" " + financeeGettext("Generate")));
+    [field(financeeGettext("From Date"), "fa-regular fa-calendar", entry("date", "from", list.start)),
+     field(financeeGettext("To Date"), "fa-regular fa-calendar", entry("date", "to", list.end)),
+     field(labels.expense_party, "fa-solid fa-receipt",
+           choice("party", all.concat(list.parties.map(function (name) { return [name, name]; })))),
+     field(labels.status, "fa-solid fa-link",
+           choice("status", all.concat(list.statuses.map(function (name) { return [name, labels["status_" + name]]; })))),
+     field(labels.bill, "fa-solid fa-file-invoice", bill),
+     field(labels.serial, "fa-solid fa-barcode", serial),
+     button].forEach(function (part) { form.appendChild(part); });
+    holder.replaceChildren(form);
+
+    // What was asked for, for the heading of a PDF or CSV.
+    const asking = function (found) {
+      const used = {};
+      const day = typeof root.fmt === "function" ? root.fmt : String;
+      used[financeeGettext("From Date")] = day(found.from);
+      used[financeeGettext("To Date")] = day(found.to);
+      [["party", labels.expense_party], ["status", labels.status], ["bill", labels.bill],
+       ["serial", labels.serial]].forEach(function (pair) {
+        const input = form.elements[pair[0]];
+        if (input.value) used[pair[1]] = input.selectedOptions ? input.selectedOptions[0].textContent : input.value;
       });
-      return parts.join(" · ");
+      return used;
     };
-    const summary = function () {
-      const totals = shown.totals;
-      return [[labels.vouchers, String(totals.vouchers)], [labels.expense_amount, money(totals.amount)],
-              [labels.attached, money(totals.attached)], [labels.remaining, money(totals.remaining)],
-              [labels.in_hand, money(totals.in_hand)], [labels.on_sold, money(totals.on_sold)],
-              [labels.on_returned, money(totals.on_returned)]];
+    // The grouped amount on screen; the plain one, where it differs, for a file a spreadsheet will read.
+    const fill = function (section, shown, file) {
+      const row = line(section, shown);
+      file.forEach(function (text, index) {
+        if (text !== row.cells[index].textContent) row.cells[index].dataset.csv = text;
+      });
+      return row;
+    };
+    const nothing = function (message) {
+      head.replaceChildren();
+      body.replaceChildren();
+      const cell = body.insertRow().insertCell();
+      cell.className = "no-data";
+      cell.textContent = message;
+    };
+    const show = function (found) {
+      root.FinanceeLandedCostReports.clear();
+      setMeta({ title: labels.title, subtitle: "", filters: asking(found), pdfOrientation: "l" });
+      if (!found.rows.length) {
+        nothing(financeeGettext("No records found"));
+        return root.injectToolbar(0);
+      }
+      const totals = found.totals;
+      const chips = make("dl", null, "landed-cost-totals landed-cost-summary");
+      chips.id = "landedCostSummary";
+      [[labels.vouchers, String(totals.vouchers)], [labels.expense_amount, money(totals.amount)],
+       [labels.attached, money(totals.attached)], [labels.remaining, money(totals.remaining)]].forEach(function (pair) {
+        const chip = make("div");
+        chip.appendChild(make("dt", pair[0]));
+        chip.appendChild(make("dd", pair[1]));
+        chips.appendChild(chip);
+      });
+      holder.insertAdjacentElement("afterend", chips);
+
+      sheet.classList.add("landed-cost-report-table");
+      head.replaceChildren();
+      const titles = head.insertRow();
+      columns.forEach(function (name) { titles.appendChild(make("th", name)); });
+      body.replaceChildren();
+      found.rows.forEach(function (row) {
+        const shown = reportCells(labels, row);
+        shown[1] = linked(shown[1], row.url);
+        shown[9] = isolated(shown[9]);
+        fill(body, shown, reportCells(labels, row, true));
+      });
+      fill(sheet.createTFoot(), reportTotals(labels, totals), reportTotals(labels, totals, true));
+      root.injectToolbar(found.rows.length);
+      const note = make("p", labels.management, "landed-cost-muted");
+      note.id = "landedCostReportNote";
+      sheet.closest(".table-container").insertAdjacentElement("afterend", note);
     };
     const load = async function () {
       const query = new URLSearchParams(new FormData(form));
       if (!query.get("from") || !query.get("to") || query.get("from") > query.get("to")) {
         return root.Alerts.warning(labels.bad_dates);
       }
-      root.Alerts.loading(labels.title);
+      const mine = ++asked;
+      root.Alerts.loading(financeeFormat("Loading %(value0)s…", { value0: labels.title }));
       let found = null, message = labels.lookup_failed;
       try {
-        const response = await root.fetch(config.data_url + "?" + query, { headers: { Accept: "application/json" } });
+        const response = await root.fetch(list.data_url + "?" + query, { headers: { Accept: "application/json" } });
         const data = await response.json().catch(function () { return {}; });
         if (response.ok && data.ok) found = data; else if (data.message) message = data.message;
       } catch (error) { /* the message above stands */ }
       root.Alerts.close();
-      if (!found) return root.Alerts.error(message);
-      shown = found;
-      chips.replaceChildren();
-      summary().forEach(function (pair) {
-        const chip = make("div");
-        chip.appendChild(make("dt", pair[0]));
-        chip.appendChild(make("dd", pair[1]));
-        chips.appendChild(chip);
-      });
-      output.replaceChildren();
-      if (!found.rows.length) return output.appendChild(make("p", labels.no_rows, "landed-cost-muted"));
-      const built = table(head, "landed-cost-report-table");
-      found.rows.forEach(function (row) {
-        const cells = reportCells(labels, row);
-        cells[1] = linked(cells[1], row.url);
-        line(built.body, cells);
-      });
-      line(built.body, reportTotals(labels, found.totals), true);
-      output.appendChild(built.wrapper);
-      output.appendChild(make("p", labels.management, "landed-cost-muted"));
+      if (mine !== asked) return;   // another report was chosen meanwhile
+      if (found) return show(found);
+      if (!sheet.classList.contains("landed-cost-report-table")) nothing(message);
+      root.Alerts.error(message);
     };
     form.addEventListener("submit", function (event) { event.preventDefault(); load(); });
-    const pdfButton = page.querySelector("[data-landed-cost-pdf]");
-    if (pdfButton) pdfButton.addEventListener("click", function () {
-      if (!allowed("pdf_export", "reports") || !root.FinanceePdf || !root.jspdf) return;
-      if (!shown || !shown.rows.length) return root.Alerts.warning(labels.nothing_to_export);
-      // Grouped amounts, as on the screen; the direction marks around a bill number are for the page only.
-      const printed = function (cells) {
-        return cells.map(function (cell) { return String(cell).replace(/[\u2066\u2069]/g, ""); });
-      };
-      const body = shown.rows.map(function (row) { return printed(reportCells(labels, row)); });
-      body.push(printed(reportTotals(labels, shown.totals)));
-      root.FinanceePdf.save({
-        jsPDF: root.jspdf.jsPDF, module: "stock", title: labels.title,
-        context: [config.company, context()].filter(Boolean).join(" · "), orient: "l", fontSize: 6.5,
-        summary: summary().slice(0, 4), head: head, body: body,
-      });
-    });
-    const csvButton = page.querySelector("[data-landed-cost-csv]");
-    if (csvButton) csvButton.addEventListener("click", function () {
-      if (!allowed("excel_export")) return;
-      if (!shown || !shown.rows.length) return root.Alerts.warning(labels.nothing_to_export);
-      const rows = [[labels.title], [context()], [], head];
-      shown.rows.forEach(function (row) { rows.push(reportCells(labels, row, true)); });
-      rows.push(reportTotals(labels, shown.totals, true));
-      download(labels.title.replace(/\s+/g, "_") + "_" + shown.from + "_" + shown.to + ".csv", csvText(rows));
-    });
     load();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-landed-cost-bill-panel]").forEach(billPanel);
-    const page = document.querySelector("[data-landed-cost-report-page]");
-    if (page) reportPage(page);
   });
 })(typeof window !== "undefined" ? window : globalThis);

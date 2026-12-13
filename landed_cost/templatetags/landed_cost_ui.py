@@ -7,7 +7,8 @@ from django.utils.translation import gettext as _
 
 from landed_cost.purchase import page_data as bill_shipping_page_data
 from landed_cost.reports import (
-    REPORT_LABELS, SERIAL_REPORTS, can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_url)
+    REPORT_LABELS, SERIAL_REPORTS, can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_available,
+    report_page_data)
 from landed_cost.views import VOUCHERS, can_view, workspace_state
 
 register = template.Library()
@@ -48,19 +49,22 @@ def _labels():
 
 @register.simple_tag(takes_context=True)
 def landed_cost_reports(context):
-    """On the stock reports page: the way into Linked Expenses and what the breakdown under a
-    Serial Ledger needs. Nothing at all for a company that does not use linked expenses."""
+    """On the stock reports page: the Linked Expenses report in the side panel and what the breakdown
+    under a Serial Ledger needs. Nothing at all for a company that does not use linked expenses."""
     request = context.get("request")
     if request is None or not linked_costs_visible(request):
         return ""
     serial = any(can_see_serial_cost(request, name) for name in SERIAL_REPORTS)
-    link = report_url(request)
-    if not serial and not link:
+    listed = report_available(request)
+    if not serial and not listed:
         return ""
-    return render_to_string("landed_cost/reports_include.html", {
-        "report_url": link,
-        "page_data": {"serial_url": reverse("landed_cost:serial_cost") if serial else None, "labels": _labels()},
-    }, request=request)
+    page_data = {"serial_url": reverse("landed_cost:serial_cost") if serial else None, "labels": _labels()}
+    if listed:
+        report = report_page_data(request)
+        page_data["report"] = report["report"]
+        page_data["labels"].update(report["labels"])
+    return render_to_string("landed_cost/reports_include.html", {"listed": listed, "page_data": page_data},
+                            request=request)
 
 
 @register.simple_tag(takes_context=True)

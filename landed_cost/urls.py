@@ -5,7 +5,6 @@ from . import purchase, reports, views
 app_name = "landed_cost"
 
 urlpatterns = [
-    path("report/", reports.report, name="report"),
     path("lookup/report/", reports.report_data, name="report_data"),
     path("lookup/serial-cost/", reports.serial_cost, name="serial_cost"),
     path("lookup/bill-cost/<int:bill_id>/", reports.bill_cost, name="bill_cost"),

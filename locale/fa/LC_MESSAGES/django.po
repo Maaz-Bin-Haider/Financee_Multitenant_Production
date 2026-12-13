@@ -5938,23 +5938,14 @@ msgstr "تا حدی پیوست‌شده"
 msgid "No longer an expense account"
 msgstr "دیگر حساب هزینه نیست"
 
-msgid "No expense voucher matches."
-msgstr "هیچ سند هزینه‌ای مطابقت ندارد."
-
 msgid "Vouchers"
 msgstr "اسناد"
-
-msgid "Nothing to export."
-msgstr "چیزی برای خروجی گرفتن نیست."
 
 msgid "Choose a start date that is not after the end date."
 msgstr "تاریخ شروعی انتخاب کنید که پس از تاریخ پایان نباشد."
 
 msgid "Choose a status from the list."
 msgstr "وضعیتی را از فهرست انتخاب کنید."
-
-msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
-msgstr "هر پرداخت هزینه، موجودی‌ای که به آن پیوست شده، و اینکه چه مقدار از آن روی موجودی انبار، موجودی فروخته‌شده و موجودی برگشتی به فروشنده است."
 
 msgid "The selling price is equal to the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "قیمت فروش با هزینهٔ نهایی این قطعه (هزینهٔ خرید به‌علاوهٔ هزینه‌های مرتبط) برابر است. می‌خواهید ادامه دهید؟"

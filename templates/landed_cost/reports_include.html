@@ -1,6 +1,7 @@
-{% load static i18n %}{% if report_url %}<a class="report-btn landed-cost-report-link" href="{{ report_url }}">
-  <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>{% translate "Linked Expenses" %}
-</a>{% endif %}
+{% load static i18n %}{% if listed %}<button class="report-btn" id="btn-linked-expenses" data-report="linked-expenses"
+              onclick="selectReport('linked-expenses')">
+        <i class="fa-solid fa-boxes-stacked" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Linked Expenses" %}
+      </button>{% endif %}
 {{ page_data|json_script:"landed-cost-reports-data" }}
 <link rel="stylesheet" href="{% static 'css/landed_cost.css' %}">
 <script src="{% static 'js/landed_cost_reports.js' %}"></script>

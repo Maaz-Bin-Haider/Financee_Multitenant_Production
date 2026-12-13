@@ -42,6 +42,8 @@ function selectReport(type) {
   $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Loading…")}</td></tr>`);
   $("#reportToolbar").remove();
   $("#report-form-container").empty();
+  // What linked expenses added under the last report goes with it.
+  if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.clear();
 
   const map = {
     "history":                    () => renderHistoryForm(),
@@ -55,6 +57,8 @@ function selectReport(type) {
     "item-last-sale":             () => _fetchDirect("/accountsReports/item-last-sale/", financeeGettext("Item Last Sale"), financeeGettext("Most recent sale per item")),
     "stock":                      () => _fetchDirect("/accountsReports/stock-report/", financeeGettext("Stock Serial Wise"), financeeGettext("All serials and their status")),
     "worth":                      () => _fetchDirect("/accountsReports/stock-worth-report/", financeeGettext("Stock Worth Report"), financeeGettext("Valuation of current stock")),
+    // Listed only for a company that attaches expenses to stock; it fills this page's own form, table and toolbar.
+    "linked-expenses":            () => FinanceeLandedCostReports.report(meta => { _rMeta = meta; }),
   };
 
   (map[type] || map["summary"])();
@@ -281,6 +285,13 @@ function injectToolbar(total) {
   });
 }
 
+// A report's totals row, in the table's footer: exported only while every row is showing, since it adds them all up.
+function _totalRows(file) {
+  if (document.querySelector("#reportBody tr.filtered-out")) return [];
+  return [...document.querySelectorAll("#reportTable tfoot tr")].map(tr =>
+    [...tr.cells].map(td => file && td.dataset.csv != null ? td.dataset.csv : td.textContent.trim()));
+}
+
 // ═══════════════════════════════════════════
 // PDF  —  green branded header + footer
 // ═══════════════════════════════════════════
@@ -297,6 +308,7 @@ $(document).on("click", "#download_pdf", function () {
 
   // if (!rowData.length) { Swal.fire("No Data", "Nothing visible to export.", "warning"); return; }
   if (!rowData.length) { Alerts.warning(financeeGettext("Nothing visible to export."), { title: financeeGettext("No Data") }); return; }
+  const footData = _totalRows();
 
   const doc   = new jsPDF(_rMeta.pdfOrientation || "l", "pt", "a4");
   if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
@@ -341,6 +353,8 @@ $(document).on("click", "#download_pdf", function () {
     headStyles:         { fillColor: [4, 120, 87], textColor: [255,255,255], fontStyle: "bold", fontSize: 7.5, cellPadding: 5 },
     bodyStyles:         { fontSize: 7.5, textColor: [30, 41, 59], cellPadding: 4, lineColor: [226, 232, 240] },
     alternateRowStyles: { fillColor: [240, 253, 250] },
+    ...(footData.length ? { foot: footData, showFoot: "lastPage",
+                            footStyles: { fillColor: [236, 253, 245], textColor: [30, 41, 59], fontStyle: "bold", fontSize: 7.5, cellPadding: 4, lineColor: [226, 232, 240], lineWidth: 0.1 } } : {}),
     didDrawPage: d => drawHeader(d.pageNumber, "…"),
   });
 
@@ -372,12 +386,14 @@ $(document).on("click", "#download_csv", function () {
 
   tbl.querySelectorAll("tbody tr:not(.filtered-out)").forEach(tr => {
     const row = [...tr.querySelectorAll("td")].map(td => {
-      let v = td.textContent.trim();
+      // A cell may carry the plain number a spreadsheet reads beside the grouped one on screen.
+      let v = td.dataset.csv != null ? td.dataset.csv : td.textContent.trim();
       if (/[,"\n]/.test(v)) v = `"${v.replace(/"/g, '""')}"`;
       return v;
     });
     if (row.length && !row[0].includes(financeeGettext("No records"))) rows.push(row);
   });
+  _totalRows(true).forEach(row => rows.push(row.map(v => /[,"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)));
   if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.csv(rows);
 
   const a = Object.assign(document.createElement("a"), {

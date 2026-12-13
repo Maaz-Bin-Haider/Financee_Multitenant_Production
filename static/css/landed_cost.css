@@ -99,9 +99,7 @@
 .landed-cost-removed td:first-child strong { text-decoration: line-through; }
 
 
-/* Beside the reports: under a Serial Ledger, under a purchase bill, the Linked Expenses report. */
-.landed-cost-report-link { text-decoration: none; }
-.landed-cost-report-link i { margin-inline-end: 7px; font-size: .78rem; }
+/* Beside the reports: under a Serial Ledger and under a purchase bill. */
 .landed-cost-breakdown, .landed-cost-bill-panel {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -132,8 +130,7 @@
 .landed-cost-breakdown a, .landed-cost-bill-panel a, .landed-cost-report-table a { color: var(--ink-blue); }
 .landed-cost-breakdown-table :is(th, td):nth-child(3),
 .landed-cost-bill-expenses :is(th, td):nth-child(4),
-.landed-cost-bill-serials :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)),
-.landed-cost-report-table :is(th, td):is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(n+11)) {
+.landed-cost-bill-serials :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) {
   text-align: end;
   white-space: nowrap;
 }
@@ -141,10 +138,58 @@
 .landed-cost-breakdown .landed-cost-muted, .landed-cost-bill-panel .landed-cost-muted { margin: .6rem 0 0; }
 .landed-cost-bill-panel details { margin-top: .75rem; }
 .landed-cost-bill-panel summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
-.landed-cost-report-table { font-size: .85rem; }
-.landed-cost-report-table td:nth-child(1), .landed-cost-report-table td:nth-child(2) { white-space: nowrap; }
-.landed-cost-report-table td:nth-child(10) { min-width: 14rem; }
-.landed-cost-report-page [data-landed-cost-summary]:empty { display: none; }
+
+/* The Linked Expenses report, one of the stock reports: it fills that page's form card and table.
+   It has more filters than the other reports, so they sit on a grid with the button at its end. */
+#report-form-container .filter-form.landed-cost-filter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  max-width: 58rem;
+}
+#report-form-container .landed-cost-filter .filter-field { min-width: 0; }
+#report-form-container .landed-cost-filter .filter-field :is(input, select) {
+  width: 100%;
+  height: 34px;
+  padding: 0 .65rem;
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-md);
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  font-family: var(--font-sans);
+  font-size: .86rem;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+#report-form-container .landed-cost-filter .filter-field :is(input, select):focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+#report-form-container .landed-cost-filter .generate-btn { grid-column: -2 / -1; justify-content: center; }
+.landed-cost-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; max-width: 58rem; flex-shrink: 0; }
+.landed-cost-summary > div { padding: .65rem .9rem; }
+.landed-cost-summary dt { font-size: .76rem; }
+.landed-cost-summary dd { font-size: 1.1rem; margin-top: .2rem; }
+#reportTable.landed-cost-report-table :is(th, td):is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(n+11)) {
+  text-align: end;
+  white-space: nowrap;
+}
+#reportTable.landed-cost-report-table td:is(:nth-child(1), :nth-child(2), :nth-child(8), :nth-child(9)) { white-space: nowrap; }
+#reportTable.landed-cost-report-table td:nth-child(10) { min-width: 14rem; }
+#reportTable.landed-cost-report-table td { font-variant-numeric: tabular-nums; }
+/* Thirteen columns: the table scrolls inside its own frame, so the filters and the page stay where they are. */
+.main-content:has(#reportTable.landed-cost-report-table) { min-width: 0; }
+/* The totals add up every row, so they step aside while the search box hides some. */
+#reportTable.landed-cost-report-table:has(tbody tr.filtered-out) tfoot { display: none; }
+#landedCostReportNote { margin: 0; flex-shrink: 0; }
+@media (max-width: 900px) {
+  #report-form-container .filter-form.landed-cost-filter,
+  .landed-cost-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #report-form-container .filter-form.landed-cost-filter { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Shipping on a purchase bill: one more field on each line, and who pays under the lines. */
 .has-bill-shipping .item-row.purchase-row .row-fields,

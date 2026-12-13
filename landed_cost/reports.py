@@ -1,5 +1,5 @@
 """Where linked expenses are shown: beside the Serial Ledger, on a purchase
-bill, and in the Linked Expenses report.
+bill, and in the Linked Expenses report on the stock reports page.
 
 Read-only thin wrappers. Every figure comes from the tenant SQL in
 ``tenancy/sql/add_landed_cost.sql``; nothing here posts or stores anything.
@@ -12,7 +12,6 @@ from datetime import date
 from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.http import JsonResponse
-from django.shortcuts import render
 from django.urls import reverse
 from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
@@ -70,6 +69,7 @@ REPORT_LABELS = {
 }
 LIST_LABELS = {
     "title": gettext_noop("Linked Expenses"),
+    "all": gettext_noop("All"),
     "reference": gettext_noop("Reference"),
     "expense_party": gettext_noop("Expense account"),
     "paid_from": gettext_noop("Paid from"),
@@ -86,10 +86,7 @@ LIST_LABELS = {
     "status_attached": gettext_noop("Attached"),
     "more": gettext_noop("more"),
     "not_expense": gettext_noop("No longer an expense account"),
-    "no_rows": gettext_noop("No expense voucher matches."),
     "vouchers": gettext_noop("Vouchers"),
-    "period": gettext_noop("Period"),
-    "nothing_to_export": gettext_noop("Nothing to export."),
     "bad_dates": gettext_noop("Choose a start date that is not after the end date."),
 }
 
@@ -130,9 +127,25 @@ def report_kinds(request):
     return kinds + ["charge"] if kinds else []
 
 
-def report_url(request):
-    """The Linked Expenses report's address, or None when it has nothing to offer this user."""
-    return reverse("landed_cost:report") if linked_costs_visible(request) and report_kinds(request) else None
+def report_available(request):
+    """Linked Expenses is one of the stock reports: it needs that page, and a voucher screen to list from."""
+    company = _active_company(request)
+    return bool(company and company.feature_enabled("stock_reports")
+                and request.user.has_perm("auth.view_stock_reports_page")
+                and linked_costs_visible(request) and report_kinds(request))
+
+
+def report_page_data(request):
+    """What the stock reports page needs to show Linked Expenses: its filters and its labels."""
+    today = date.today()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT party_name FROM parties WHERE party_type = 'Expense' ORDER BY party_name")
+        parties = [row[0] for row in cursor.fetchall()]
+    return {
+        "report": {"data_url": reverse("landed_cost:report_data"), "parties": parties, "statuses": list(STATUSES),
+                   "start": today.replace(day=1).isoformat(), "end": today.isoformat()},
+        "labels": {key: _(text) for key, text in LIST_LABELS.items()},
+    }
 
 
 def _with_links(request, expenses, bill_id=None):
@@ -201,30 +214,9 @@ def _day(value):
 @login_required
 @never_cache
 @require_GET
-def report(request):
-    if not report_url(request):
-        return _not_found()
-    today = date.today()
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT party_name FROM parties WHERE party_type = 'Expense' ORDER BY party_name")
-        parties = [row[0] for row in cursor.fetchall()]
-    return render(request, "landed_cost/report.html", {
-        "parties": parties, "statuses": STATUSES,
-        "start": today.replace(day=1).isoformat(), "end": today.isoformat(),
-        "page_data": {
-            "data_url": reverse("landed_cost:report_data"),
-            "labels": {key: _(text) for key, text in {**REPORT_LABELS, **LIST_LABELS}.items()},
-            "company": getattr(request.tenant_company, "name", ""),
-        },
-    })
-
-
-@login_required
-@never_cache
-@require_GET
 def report_data(request):
     kinds = report_kinds(request)
-    if not linked_costs_visible(request) or not kinds:
+    if not report_available(request):
         return _refused(_(NO_ACCESS), 403)
     start, end = _day(request.GET.get("from")), _day(request.GET.get("to"))
     status = request.GET.get("status", "").strip()

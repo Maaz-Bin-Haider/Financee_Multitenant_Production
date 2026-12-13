@@ -5938,23 +5938,14 @@ msgstr "جزوی طور پر منسلک"
 msgid "No longer an expense account"
 msgstr "اب خرچ کا اکاؤنٹ نہیں رہا"
 
-msgid "No expense voucher matches."
-msgstr "کوئی خرچ واؤچر مطابقت نہیں رکھتا۔"
-
 msgid "Vouchers"
 msgstr "واؤچرز"
-
-msgid "Nothing to export."
-msgstr "برآمد کرنے کے لیے کچھ نہیں ہے۔"
 
 msgid "Choose a start date that is not after the end date."
 msgstr "ایسی ابتدائی تاریخ چنیں جو اختتامی تاریخ کے بعد نہ ہو۔"
 
 msgid "Choose a status from the list."
 msgstr "فہرست میں سے حالت منتخب کریں۔"
-
-msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
-msgstr "ہر خرچ کی ادائیگی، وہ اسٹاک جس سے یہ منسلک ہے، اور اس کا کتنا حصہ موجود اسٹاک، فروخت شدہ اسٹاک اور وینڈر کو واپس کیے گئے اسٹاک پر ہے۔"
 
 msgid "The selling price is equal to the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "فروخت کی قیمت اس پیس کی حتمی لاگت (خرید لاگت اور منسلک اخراجات) کے برابر ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"

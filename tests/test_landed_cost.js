@@ -230,7 +230,6 @@ assert.strictEqual(rp.csvCell('say "hi"'), '"say ""hi"""');
 assert.strictEqual(rp.csvCell("a\nb"), '"a\nb"');
 assert.strictEqual(rp.csvCell("⁦#11⁩"), "#11");
 assert.strictEqual(rp.csvCell(null), "");
-assert.strictEqual(rp.csvText([["a", "b,c"], [], ["1.00"]]), 'a,"b,c"\n\n1.00');
 
 // Every label the script reads is one the server sends, and every column has its label.
 const sent = new Set(Array.from(reports.matchAll(/^    "([a-z_]+)": gettext_noop\(/gm), match => match[1]));
@@ -242,17 +241,34 @@ for (const key of ["status_unattached", "status_partial", "status_attached", "in
                    "equal", "value"]) {
   assert.ok(sent.has(key), `the server sends no ${key} label`);
 }
-// The stock reports script hands over at the four places the breakdown needs, and nowhere else.
+// The stock reports script hands over where the breakdown and the Linked Expenses report need it, and nowhere else:
+// it clears what they added whenever another report is chosen or drawn.
 const stockReports = fs.readFileSync(path.join(__dirname, "..", "static", "js", "stock_reports.js"), "utf8");
 assert.deepStrictEqual(Array.from(stockReports.matchAll(/FinanceeLandedCostReports\.([a-z]+)\(/g), match => match[1]).sort(),
-  ["clear", "csv", "pdf", "serial"]);
+  ["clear", "clear", "csv", "pdf", "report", "serial"]);
+const chooser = stockReports.slice(stockReports.indexOf("function selectReport(type) {"), stockReports.indexOf("const map = {"));
+assert.ok(chooser.includes("FinanceeLandedCostReports.clear();"),
+  "choosing another report must clear what linked expenses added under the last one");
+assert.ok(stockReports.includes('"linked-expenses":            () => FinanceeLandedCostReports.report('));
+// The page's own exports serve the report: a plain number for a spreadsheet, and the totals row while no row is hidden.
+assert.ok(stockReports.includes("td.dataset.csv != null ? td.dataset.csv : td.textContent.trim()"));
+assert.ok(stockReports.includes('if (document.querySelector("#reportBody tr.filtered-out")) return [];'));
+// The report draws into the page's form card and table, and marks no text with direction characters there.
+for (const used of ['getElementById("report-form-container")', 'getElementById("reportTable")', "root.injectToolbar(",
+                    "isolated(shown[9])", '"filter-form landed-cost-filter"', '"generate-btn"']) {
+  assert.ok(reportsScript.includes(used), `the Linked Expenses report no longer uses ${used}`);
+}
 assert.ok(reportsScript.includes('"landed_cost_bill"') && views.includes("?landed_cost_bill="));
 
 const template = name => fs.readFileSync(path.join(__dirname, "..", "templates", name), "utf8");
-// The shared PDF theme numbers its pages through a global each page's script must provide.
-assert.ok(fs.readFileSync(path.join(__dirname, "..", "static", "js", "report_pdf.js"), "utf8").includes("financeeFormat("));
-assert.ok(/^var financeeFormat = /m.test(reportsScript), "the Linked Expenses PDF needs financeeFormat");
-assert.ok(template("landed_cost/report.html").indexOf("js/report_pdf.js") < template("landed_cost/report.html").indexOf("js/landed_cost_reports.js"));
+// Linked Expenses is a report button like its neighbours and opens in the page: dark mode colours every
+// link blue, so a link in the side panel reads as the chosen report, and a page of its own loses the panel.
+const listing = template("landed_cost/reports_include.html");
+assert.ok(listing.includes('<button class="report-btn" id="btn-linked-expenses" data-report="linked-expenses"'));
+assert.ok(listing.includes("onclick=\"selectReport('linked-expenses')\"") && !/<a[\s>]/.test(listing));
+assert.ok(!fs.existsSync(path.join(__dirname, "..", "templates", "landed_cost", "report.html")));
+assert.ok(/^var financeeFormat = /m.test(reportsScript) && /^var financeeGettext = /m.test(reportsScript),
+  "the report's form and loading message use the page's script catalogue");
 
 // Each tag sits on its neighbour's line: on a line of its own it would leave that line's
 // indentation behind, and a company that does not use the feature would get a different page.

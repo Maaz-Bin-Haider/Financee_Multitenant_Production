@@ -191,9 +191,14 @@ checks = {
     # The purchase template loads one more tag that renders nothing unless the
     # company has the option switched on, and purchasing_script.js calls into
     # window.BillShipping only where that script is on the page.
-    "260 serial UI source files match the landed cost attach baseline":
-        len(serial_ui_paths) == 260
-        and files_hash(serial_ui_paths) == "1d5ac39096fa774949a9204a010fe7531c4976bfe3337af6e71426bc3f2e020e",
+    # Re-pinned 2026-12-13 after the owner's review (260 -> 259): Linked Expenses
+    # is one of the stock reports, drawn in that page's form card and table, so
+    # templates/landed_cost/report.html is gone. stock_reports.js gains the
+    # report's entry, clears what linked expenses added when another report is
+    # chosen, and exports a totals row and a cell's plain number.
+    "259 serial UI source files match the landed cost attach baseline":
+        len(serial_ui_paths) == 259
+        and files_hash(serial_ui_paths) == "21307bad15646992a97bf25c625de9e1efb20ee0a96f6cbec243d1e169bfe23d",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
