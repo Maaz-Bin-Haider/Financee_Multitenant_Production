@@ -655,6 +655,7 @@ from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
 from financee.db_errors import allocation_database_message
+from landed_cost.views import attach_offer_url
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
@@ -757,7 +758,8 @@ def make_payment(request):
                             save_document_attachments(request, "payment", new_payment_id)
                             messages.success(request, gettext('Transaction completed: %(value0)s paid to %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'create', 'payment', new_payment_id, f'Payment #{new_payment_id}')
-                            return redirect("payments:payment")
+                            # A new expense in a company that attaches expenses to stock reopens with that offer.
+                            return redirect(attach_offer_url(request, "payment", new_payment_id) or "payments:payment")
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:

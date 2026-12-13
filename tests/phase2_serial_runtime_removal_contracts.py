@@ -171,9 +171,14 @@ checks = {
     # draft cross-links follow their screen switches; financee_admin.css nests
     # the admin sub-switches.
     # Previously re-pinned 2026-09-30 for draft sale invoices (212 -> 223).
-    "249 serial UI source files match the invoice allocation baseline":
-        len(serial_ui_paths) == 249
-        and files_hash(serial_ui_paths) == "487350c4ebbc820a22d338ffdffc6fc690e3a9bf5eada111d95aadbce856f356",
+    # Re-pinned 2026-12-13 for the landed cost attach screen (249 -> 254): new
+    # templates/landed_cost/entry.html and shortcut.html, static/js/landed_cost.js
+    # and landed_cost_shortcut.js, static/css/landed_cost.css. The Payment and
+    # Contra templates load one tag that renders nothing unless the company
+    # attaches expenses to stock or already holds links.
+    "254 serial UI source files match the landed cost attach baseline":
+        len(serial_ui_paths) == 254
+        and files_hash(serial_ui_paths) == "b3140e06516587684ed4d412d7b3e257f25c3d6d724e2acab95e73e343909faa",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

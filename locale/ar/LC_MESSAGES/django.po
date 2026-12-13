@@ -5625,3 +5625,240 @@ msgstr "الرصيد الدائن"
 
 msgid "Close"
 msgstr "إغلاق"
+
+msgid "Attach to stock"
+msgstr "ربط بالمخزون"
+
+msgid "Part. attached"
+msgstr "مربوط جزئيًا"
+
+msgid "Attached to stock"
+msgstr "مربوط بالمخزون"
+
+msgid "Bill shipping"
+msgstr "شحن الفاتورة"
+
+msgid "Linked stock"
+msgstr "المخزون المرتبط"
+
+msgid "Attach this expense to stock?"
+msgstr "هل تريد ربط هذا المصروف بالمخزون؟"
+
+msgid "Was it spent on a purchase bill or on particular serials? Attaching posts nothing; it lets reports show the final cost of each piece."
+msgstr "هل صُرف على فاتورة شراء أو على أرقام تسلسلية محددة؟ الربط لا يرحّل أي قيد؛ بل يتيح للتقارير عرض التكلفة النهائية لكل قطعة."
+
+msgid "Not now"
+msgstr "ليس الآن"
+
+msgid "Paid from"
+msgstr "مدفوع من"
+
+msgid "Open original record"
+msgstr "فتح السجل الأصلي"
+
+msgid "Attaching expenses to stock is switched off for this company. What is attached stays as it is."
+msgstr "ربط المصروفات بالمخزون متوقف لهذه الشركة. ما تم ربطه يبقى كما هو."
+
+msgid "This voucher is the shipping on a purchase bill. Change the shipping on the bill."
+msgstr "هذا السند هو شحن فاتورة شراء. عدّل الشحن من الفاتورة."
+
+msgid "This voucher no longer posts to an expense account. Its links can only be removed."
+msgstr "هذا السند لم يعد مرحّلًا إلى حساب مصروفات. يمكن إزالة روابطه فقط."
+
+msgid "Attaching posts nothing to the books. It records which stock this expense was spent on, so reports can show the final cost of each piece."
+msgstr "الربط لا يرحّل شيئًا إلى الدفاتر. إنه يسجّل المخزون الذي صُرف عليه هذا المصروف لتعرض التقارير التكلفة النهائية لكل قطعة."
+
+msgid "Expense amount"
+msgstr "مبلغ المصروف"
+
+msgid "Not attached"
+msgstr "غير مربوط"
+
+msgid "Attach to a purchase bill"
+msgstr "ربط بفاتورة شراء"
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every serial on the bill."
+msgstr "لتكلفة تخص الشحنة كلها، مثل الشحن. تُوزَّع على كل رقم تسلسلي في الفاتورة."
+
+msgid "Bill number, vendor, date or any serial on the bill"
+msgstr "رقم الفاتورة أو المورد أو التاريخ أو أي رقم تسلسلي في الفاتورة"
+
+msgid "Find"
+msgstr "بحث"
+
+msgid "Bill"
+msgstr "الفاتورة"
+
+msgid "Pieces"
+msgstr "القطع"
+
+msgid "Bill total"
+msgstr "إجمالي الفاتورة"
+
+msgid "Amount to attach"
+msgstr "المبلغ المراد ربطه"
+
+msgid "Share between serials"
+msgstr "التوزيع بين الأرقام التسلسلية"
+
+msgid "Equally per piece"
+msgstr "بالتساوي لكل قطعة"
+
+msgid "By purchase value"
+msgstr "حسب قيمة الشراء"
+
+msgid "Attach to this bill"
+msgstr "ربط بهذه الفاتورة"
+
+msgid "Serial"
+msgstr "الرقم التسلسلي"
+
+msgid "Purchase cost"
+msgstr "تكلفة الشراء"
+
+msgid "Share of this expense"
+msgstr "الحصة من هذا المصروف"
+
+msgid "Attach to serials"
+msgstr "ربط بأرقام تسلسلية"
+
+msgid "For a cost of particular pieces, such as a repair."
+msgstr "لتكلفة تخص قطعًا محددة، مثل الإصلاح."
+
+msgid "Scan or paste serials, one per line"
+msgstr "امسح أو الصق الأرقام التسلسلية، واحد في كل سطر"
+
+msgid "This amount is"
+msgstr "هذا المبلغ"
+
+msgid "Split over the serials"
+msgstr "موزّع على الأرقام التسلسلية"
+
+msgid "For each serial"
+msgstr "لكل رقم تسلسلي"
+
+msgid "Check serials"
+msgstr "تحقق من الأرقام التسلسلية"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Total to attach"
+msgstr "إجمالي ما سيُربط"
+
+msgid "Attach to these serials"
+msgstr "ربط بهذه الأرقام التسلسلية"
+
+msgid "Attached now"
+msgstr "المربوط حاليًا"
+
+msgid "Attached to"
+msgstr "مربوط بـ"
+
+msgid "Shared"
+msgstr "التوزيع"
+
+msgid "Opening stock"
+msgstr "المخزون الافتتاحي"
+
+msgid "Purchase bill"
+msgstr "فاتورة شراء"
+
+msgid "Shipping on the bill"
+msgstr "شحن على الفاتورة"
+
+msgid "This serial only"
+msgstr "هذا الرقم التسلسلي فقط"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Reason for the change"
+msgstr "سبب التغيير"
+
+msgid "Required when changing or removing what is attached"
+msgstr "مطلوب عند تغيير أو إزالة ما تم ربطه"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Nothing is attached from this voucher yet."
+msgstr "لم يُربط شيء من هذا السند بعد."
+
+msgid "New amount"
+msgstr "المبلغ الجديد"
+
+msgid "User ID"
+msgstr "معرّف المستخدم"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Contra entry"
+msgstr "قيد تحويل داخلي"
+
+msgid "Attaching expenses to stock is switched off for this company."
+msgstr "ربط المصروفات بالمخزون متوقف لهذه الشركة."
+
+msgid "Already attached. Change it under Attached now."
+msgstr "مربوط مسبقًا. عدّله ضمن «المربوط حاليًا»."
+
+msgid "No purchase bill matches."
+msgstr "لا توجد فاتورة شراء مطابقة."
+
+msgid "This bill has no serials."
+msgstr "هذه الفاتورة لا تحتوي على أرقام تسلسلية."
+
+msgid "Not found"
+msgstr "غير موجود"
+
+msgid "Amount for serial"
+msgstr "المبلغ للرقم التسلسلي"
+
+msgid "Enter an amount greater than zero, with at most two decimals."
+msgstr "أدخل مبلغًا أكبر من صفر بحد أقصى منزلتين عشريتين."
+
+msgid "That is more than what is left on this voucher."
+msgstr "هذا أكثر من المتبقي في هذا السند."
+
+msgid "Scan or paste at least one serial."
+msgstr "امسح أو الصق رقمًا تسلسليًا واحدًا على الأقل."
+
+msgid "Remove or correct the serials that were not found, then check again."
+msgstr "أزل أو صحّح الأرقام التسلسلية غير الموجودة ثم تحقق مجددًا."
+
+msgid "Enter a reason for the change."
+msgstr "أدخل سبب التغيير."
+
+msgid "Nothing was changed."
+msgstr "لم يتغير شيء."
+
+msgid "Unable to save. Refresh and try again."
+msgstr "تعذّر الحفظ. حدّث الصفحة وحاول مجددًا."
+
+msgid "Unable to load. Try again."
+msgstr "تعذّر التحميل. حاول مجددًا."
+
+msgid "Enter a bill or serial and an amount with at most two decimals."
+msgstr "أدخل فاتورة أو رقمًا تسلسليًا ومبلغًا بحد أقصى منزلتين عشريتين."
+
+msgid "Saved. Nothing was posted to the books."
+msgstr "تم الحفظ. لم يُرحَّل شيء إلى الدفاتر."
+
+msgid "You do not have permission to attach this expense to stock."
+msgstr "ليست لديك صلاحية ربط هذا المصروف بالمخزون."
+
+msgid "That purchase bill was not found."
+msgstr "لم يُعثر على فاتورة الشراء."
+
+msgid "Scan or paste between 1 and 1000 serials."
+msgstr "امسح أو الصق من 1 إلى 1000 رقم تسلسلي."
+
+msgid "There is nothing attached to stock to show here."
+msgstr "لا يوجد شيء مربوط بالمخزون لعرضه هنا."
+
+msgid "All of this expense is attached. To attach it somewhere else, lower or remove an amount below first."
+msgstr "تم ربط هذا المصروف بالكامل. لربطه بمكان آخر، خفّض مبلغًا أدناه أو أزله أولًا."
+
+msgid "Attached"
+msgstr "تم الربط"

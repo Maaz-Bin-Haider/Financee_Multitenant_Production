@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static i18n %}
+{% load static i18n landed_cost_ui %}
 
 {% block title %}{% translate "Contra Entry" %}{% endblock title %}
 
@@ -30,7 +30,7 @@
     </div>
 
     <div class="action-bar">
-      {% include "invoice_allocations/shortcut.html" with kind="contra" input_id="current_contra_id" navigate="navigateContra" %}
+      {% include "invoice_allocations/shortcut.html" with kind="contra" input_id="current_contra_id" navigate="navigateContra" %}{% landed_cost_shortcut "contra" "current_contra_id" "navigateContra" %}
       <button class="action-btn" id="btnOldContras" title="{% translate "View last 20 contra entries" %}">
         <i class="fa-solid fa-clock-rotate-left"></i> {% translate "History" %}
       </button>

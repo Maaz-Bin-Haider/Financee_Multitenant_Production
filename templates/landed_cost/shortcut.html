@@ -1,0 +1,16 @@
+{% load static i18n %}<a class="landed-cost-action action-btn" style="display:none"
+   data-landed-cost-lookup="{% url 'landed_cost:entry' kind 0 %}"
+   data-landed-cost-input="{{ input_id }}" data-landed-cost-navigate="{{ navigate }}"
+   data-landed-cost-unattached="{% translate 'Attach to stock' %}"
+   data-landed-cost-partial="{% translate 'Part. attached' %}"
+   data-landed-cost-attached="{% translate 'Attached to stock' %}"
+   data-landed-cost-bill="{% translate 'Bill shipping' %}"
+   data-landed-cost-view="{% translate 'Linked stock' %}"
+   data-landed-cost-offer-title="{% translate 'Attach this expense to stock?' %}"
+   data-landed-cost-offer-text="{% translate 'Was it spent on a purchase bill or on particular serials? Attaching posts nothing; it lets reports show the final cost of each piece.' %}"
+   data-landed-cost-offer-yes="{% translate 'Attach to stock' %}"
+   data-landed-cost-offer-no="{% translate 'Not now' %}">
+  <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+  <span>{% translate "Attach to stock" %}</span>
+</a>
+<script src="{% static 'js/landed_cost_shortcut.js' %}" defer></script>

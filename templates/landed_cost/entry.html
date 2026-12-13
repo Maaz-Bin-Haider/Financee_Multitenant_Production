@@ -1,0 +1,196 @@
+{% extends "base/base.html" %}
+{% load i18n static l10n landed_cost_ui %}
+{% block title %}{% translate "Attach to stock" %}{% endblock %}
+{% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/landed_cost.css' %}">{% endblock %}
+{% block body %}
+<section class="landed-cost-page">
+  <header class="landed-cost-header">
+    <div>
+      <h1>{{ entry_name }} {% if voucher.reference_no %}{{ voucher.reference_no }}{% else %}<bdi dir="ltr">#{{ entry_id|unlocalize }}</bdi>{% endif %}</h1>
+      {% if voucher.eligible %}
+      <p>{{ voucher.expense_party }} · {{ voucher.posted_on }}{% if voucher.paid_from %} · {% translate "Paid from" %} {{ voucher.paid_from }}{% endif %}</p>
+      {% endif %}
+    </div>
+    <div class="landed-cost-header-actions">
+      <a class="btn landed-cost-button" href="{{ source_url }}">
+        <i class="fa-solid fa-file-lines" aria-hidden="true"></i>{% translate "Open original record" %}
+      </a>
+    </div>
+  </header>
+
+  {% if not enabled %}
+  <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Attaching expenses to stock is switched off for this company. What is attached stays as it is." %}</p>
+  {% elif voucher.from_bill %}
+  <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "This voucher is the shipping on a purchase bill. Change the shipping on the bill." %}</p>
+  {% elif not voucher.eligible %}
+  <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "This voucher no longer posts to an expense account. Its links can only be removed." %}</p>
+  {% endif %}
+  <p class="landed-cost-explain"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>{% translate "Attaching posts nothing to the books. It records which stock this expense was spent on, so reports can show the final cost of each piece." %}</p>
+
+  {% if voucher.eligible %}
+  <dl class="landed-cost-totals">
+    <div><dt>{% translate "Expense amount" %}</dt><dd>{{ voucher.amount|landed_cost_money }}</dd></div>
+    <div><dt>{% translate "Attached to stock" %}</dt><dd>{{ voucher.attached|landed_cost_money }}</dd></div>
+    <div><dt>{% translate "Not attached" %}</dt><dd>{{ voucher.remaining|landed_cost_money }}</dd></div>
+  </dl>
+  {% endif %}
+
+  {% if fully_attached %}
+  <p class="landed-cost-notice"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% translate "All of this expense is attached. To attach it somewhere else, lower or remove an amount below first." %}</p>
+  {% endif %}
+  {% if can_add %}
+  <section class="landed-cost-card" data-landed-cost-bill>
+    <h2>{% translate "Attach to a purchase bill" %}</h2>
+    <p>{% translate "For a cost of the whole shipment, such as shipping. It is shared over every serial on the bill." %}</p>
+    <form class="landed-cost-actions" data-landed-cost-bill-search>
+      <label>{% translate "Bill number, vendor, date or any serial on the bill" %}
+        <input name="q" maxlength="100" autocomplete="off" required>
+      </label>
+      <button type="submit" class="btn landed-cost-button">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>{% translate "Find" %}
+      </button>
+    </form>
+    <div class="landed-cost-table-wrapper" data-landed-cost-bill-results hidden>
+      <table>
+        <thead><tr><th>{% translate "Bill" %}</th><th>{% translate "Vendor" %}</th><th>{% translate "Date" %}</th>
+          <th>{% translate "Pieces" %}</th><th>{% translate "Bill total" %}</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div data-landed-cost-bill-chosen hidden>
+      <h3 data-landed-cost-bill-title></h3>
+      <div class="landed-cost-actions">
+        <label>{% translate "Amount to attach" %}
+          <input type="number" inputmode="decimal" min="0.01" step="0.01" data-landed-cost-bill-amount>
+        </label>
+        <fieldset class="landed-cost-choice">
+          <legend>{% translate "Share between serials" %}</legend>
+          <label><input type="radio" name="share_method" value="equal" checked> {% translate "Equally per piece" %}</label>
+          <label><input type="radio" name="share_method" value="value"> {% translate "By purchase value" %}</label>
+        </fieldset>
+        <button type="button" class="btn btn-primary landed-cost-button" data-landed-cost-bill-save>
+          <i class="fa-solid fa-link" aria-hidden="true"></i>{% translate "Attach to this bill" %}
+        </button>
+      </div>
+      <div class="landed-cost-table-wrapper">
+        <table>
+          <thead><tr><th>{% translate "Serial" %}</th><th>{% translate "Item" %}</th>
+            <th>{% translate "Purchase cost" %}</th><th>{% translate "Share of this expense" %}</th></tr></thead>
+          <tbody data-landed-cost-bill-preview></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="landed-cost-card" data-landed-cost-serials>
+    <h2>{% translate "Attach to serials" %}</h2>
+    <p>{% translate "For a cost of particular pieces, such as a repair." %}</p>
+    <div class="landed-cost-actions">
+      <label class="landed-cost-wide">{% translate "Scan or paste serials, one per line" %}
+        <textarea rows="3" data-landed-cost-serial-input autocomplete="off"></textarea>
+      </label>
+      <label>{% translate "Amount" %}
+        <input type="number" inputmode="decimal" min="0.01" step="0.01" data-landed-cost-serial-amount>
+      </label>
+      <fieldset class="landed-cost-choice">
+        <legend>{% translate "This amount is" %}</legend>
+        <label><input type="radio" name="serial_mode" value="split" checked> {% translate "Split over the serials" %}</label>
+        <label><input type="radio" name="serial_mode" value="each"> {% translate "For each serial" %}</label>
+      </fieldset>
+      <button type="button" class="btn landed-cost-button" data-landed-cost-serial-check>
+        <i class="fa-solid fa-barcode" aria-hidden="true"></i>{% translate "Check serials" %}
+      </button>
+    </div>
+    <div data-landed-cost-serial-checked hidden>
+      <div class="landed-cost-table-wrapper">
+        <table>
+          <thead><tr><th>{% translate "Serial" %}</th><th>{% translate "Item" %}</th><th>{% translate "Bill" %}</th>
+            <th>{% translate "Status" %}</th><th>{% translate "Amount to attach" %}</th></tr></thead>
+          <tbody data-landed-cost-serial-rows></tbody>
+        </table>
+      </div>
+      <div class="landed-cost-actions">
+        <p>{% translate "Total to attach" %} <output data-landed-cost-serial-total>0.00</output></p>
+        <button type="button" class="btn btn-primary landed-cost-button" data-landed-cost-serial-save>
+          <i class="fa-solid fa-link" aria-hidden="true"></i>{% translate "Attach to these serials" %}
+        </button>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="landed-cost-card" data-landed-cost-current>
+    <h2>{% translate "Attached now" %}</h2>
+    {% if voucher.links %}
+    <div class="landed-cost-table-wrapper">
+      <table>
+        <thead><tr><th>{% translate "Attached to" %}</th><th>{% translate "Shared" %}</th><th>{% translate "Amount" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+        <tbody>{% for link in voucher.links %}
+        <tr data-landed-cost-link data-target="{{ link.target }}"
+            {% if link.target == "bill" %}data-id="{{ link.bill_id|unlocalize }}"{% else %}data-serial="{{ link.serial }}"{% endif %}
+            data-amount="{{ link.amount|landed_cost_plain }}" data-method="{{ link.share_method }}" data-source="{{ link.source }}">
+          <td>
+            {% if link.target == "serial" %}
+              <strong>{% translate "Serial" %} {{ link.serial }}</strong>
+              <span class="landed-cost-muted">{{ link.item_name }} · {% if link.opening %}{% translate "Opening stock" %}{% else %}{% translate "Purchase bill" %}{% endif %} <bdi dir="ltr">#{{ link.bill_id|unlocalize }}</bdi></span>
+            {% else %}
+              <strong>{% if link.opening %}{% translate "Opening stock" %}{% else %}{% translate "Purchase bill" %}{% endif %} <bdi dir="ltr">#{{ link.bill_id|unlocalize }}</bdi></strong>
+              <span class="landed-cost-muted">{% translate "Pieces" %}: {{ link.pieces|unlocalize }}</span>
+            {% endif %}
+            {% if link.source == "bill" %}<span class="landed-cost-tag">{% translate "Shipping on the bill" %}</span>{% endif %}
+          </td>
+          <td>
+            {% if link.target == "serial" %}{% translate "This serial only" %}
+            {% elif can_edit and link.source == "manual" %}
+            <select data-landed-cost-link-method aria-label="{% translate "Share between serials" %}">
+              <option value="equal"{% if link.share_method == "equal" %} selected{% endif %}>{% translate "Equally per piece" %}</option>
+              <option value="value"{% if link.share_method == "value" %} selected{% endif %}>{% translate "By purchase value" %}</option>
+            </select>
+            {% elif link.share_method == "value" %}{% translate "By purchase value" %}
+            {% else %}{% translate "Equally per piece" %}{% endif %}
+          </td>
+          <td>
+            {% if can_edit and link.source == "manual" %}
+            <input type="number" inputmode="decimal" min="0" step="0.01" value="{{ link.amount|landed_cost_plain }}"
+                   data-landed-cost-link-amount aria-label="{% translate "Amount" %}">
+            {% else %}{{ link.amount|landed_cost_money }}{% endif %}
+          </td>
+          {% if can_edit %}<td>{% if link.source == "manual" %}
+            <button type="button" class="btn landed-cost-button landed-cost-button-small" data-landed-cost-link-remove>
+              <i class="fa-solid fa-link-slash" aria-hidden="true"></i>{% translate "Remove" %}
+            </button>{% endif %}</td>{% endif %}
+        </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% if can_edit %}
+    <div class="landed-cost-actions">
+      <label class="landed-cost-wide">{% translate "Reason for the change" %}
+        <input maxlength="500" data-landed-cost-reason placeholder="{% translate "Required when changing or removing what is attached" %}">
+      </label>
+      <button type="button" class="btn btn-primary landed-cost-button" data-landed-cost-links-save>
+        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>{% translate "Save changes" %}
+      </button>
+    </div>
+    {% endif %}
+    {% else %}<p>{% translate "Nothing is attached from this voucher yet." %}</p>{% endif %}
+  </section>
+
+  {% if history %}
+  <section class="landed-cost-card">
+    <h2>{% translate "History" %}</h2>
+    <div class="landed-cost-table-wrapper"><table class="landed-cost-history">
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Attached to" %}</th><th>{% translate "Previous" %}</th>
+        <th>{% translate "New amount" %}</th><th>{% translate "User" %}</th><th>{% translate "Reason" %}</th></tr></thead>
+      <tbody>{% for row in history %}
+      <tr><td><time datetime="{{ row.at|date:"c" }}" data-landed-cost-time>{{ row.at|date:"Y-m-d H:i" }}</time></td><td>{{ row.target }}</td><td>{{ row.old|landed_cost_money }}</td>
+        <td>{{ row.new|landed_cost_money }}</td><td>{{ row.actor_name }}</td><td>{{ row.reason_shown }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+  <form hidden>{% csrf_token %}</form>
+</section>
+{{ page_data|json_script:"landed-cost-data" }}
+<script src="{% static 'js/landed_cost.js' %}" defer></script>
+{% endblock %}

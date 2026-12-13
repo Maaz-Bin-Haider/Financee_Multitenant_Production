@@ -1,0 +1,99 @@
+.main-content:has(> .landed-cost-page) { min-width: 0; }
+.landed-cost-page { max-width: 78rem; margin: 0 auto; padding: 1.5rem; color: var(--text-primary); }
+.landed-cost-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: 1.25rem; }
+.landed-cost-header h1 { font-size: clamp(1.45rem, 2.5vw, 2.1rem); font-weight: 700; margin: 0 0 .25rem; }
+.landed-cost-header p, .landed-cost-card > p { color: var(--text-secondary); margin: .2rem 0 .8rem; }
+.landed-cost-header-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.landed-cost-page .btn.landed-cost-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.35rem;
+  border: 1px solid transparent;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+.landed-cost-page .btn.landed-cost-button i { font-size: .78rem; }
+.landed-cost-page .btn.landed-cost-button:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 2px; }
+.landed-cost-page .btn.landed-cost-button.btn-primary { color: #fff; background: var(--brand-primary); }
+.landed-cost-page .btn.landed-cost-button.btn-primary:hover { background: var(--brand-primary-hover); }
+.landed-cost-page .btn.landed-cost-button:not(.btn-primary) {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+}
+.landed-cost-page .btn.landed-cost-button:not(.btn-primary):hover {
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+  border-color: var(--brand-primary-border);
+  box-shadow: var(--shadow-md);
+}
+.landed-cost-page .btn.landed-cost-button-small { min-height: 2rem; padding: .3rem .6rem; }
+
+.landed-cost-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; }
+.landed-cost-totals > div, .landed-cost-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.landed-cost-totals dt { font-size: .85rem; color: var(--text-secondary); }
+.landed-cost-totals dd { font-size: 1.35rem; margin: .35rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.landed-cost-card { margin-bottom: 1rem; }
+.landed-cost-card h2 { font-size: 1.1rem; margin: 0 0 .35rem; }
+.landed-cost-card h3 { font-size: 1rem; margin: 1rem 0 .25rem; }
+.landed-cost-notice, .landed-cost-explain {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius-md);
+  margin: 0 0 1rem;
+}
+.landed-cost-notice { background: var(--tint-amber); color: var(--ink-amber); }
+.landed-cost-explain { background: var(--tint-blue); color: var(--ink-blue); }
+
+.landed-cost-table-wrapper { overflow-x: auto; }
+.landed-cost-page table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.landed-cost-page th, .landed-cost-page td { text-align: start; padding: .6rem .7rem; border-bottom: 1px solid var(--border-color); }
+.landed-cost-page time, .landed-cost-page td.landed-cost-strong { white-space: nowrap; }
+.landed-cost-page time { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.landed-cost-history td:nth-child(2) { white-space: nowrap; }
+.landed-cost-history td:last-child { min-width: 14rem; }
+.landed-cost-page th { white-space: nowrap; font-size: .85rem; color: var(--text-secondary); background: var(--bg-surface-alt); }
+.landed-cost-page input, .landed-cost-page select, .landed-cost-page textarea {
+  min-height: 2.35rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: .45rem .65rem;
+  background: var(--bg-surface);
+  color: inherit;
+}
+.landed-cost-page input[type="number"] { width: 9rem; }
+.landed-cost-page input[type="radio"] { min-height: 0; }
+.landed-cost-page textarea { width: 100%; font-family: inherit; }
+.landed-cost-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1rem; padding: .75rem 0; }
+.landed-cost-actions label { display: grid; gap: .25rem; }
+.landed-cost-actions label:has(input[name="q"]), .landed-cost-actions .landed-cost-wide { flex: 1 1 16rem; }
+.landed-cost-actions p { margin: 0; }
+.landed-cost-actions output { font-weight: 700; }
+.landed-cost-choice { border: 0; padding: 0; margin: 0; display: grid; gap: .25rem; }
+.landed-cost-choice legend { font-size: inherit; padding: 0; margin: 0 0 .25rem; float: none; width: auto; }
+.landed-cost-choice label { display: flex; align-items: center; gap: .4rem; }
+.landed-cost-muted { display: block; color: var(--text-secondary); font-size: .85rem; }
+.landed-cost-strong { font-weight: 700; }
+.landed-cost-problem { color: var(--ink-red); font-weight: 600; }
+.landed-cost-tag {
+  display: inline-block;
+  margin-top: .25rem;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  background: var(--tint-blue);
+  color: var(--ink-blue);
+}
+.landed-cost-removed td { opacity: .55; }
+.landed-cost-removed td:first-child strong { text-decoration: line-through; }

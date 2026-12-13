@@ -5625,3 +5625,240 @@ msgstr "کریڈٹ بیلنس"
 
 msgid "Close"
 msgstr "بند کریں"
+
+msgid "Attach to stock"
+msgstr "اسٹاک سے منسلک کریں"
+
+msgid "Part. attached"
+msgstr "جزوی منسلک"
+
+msgid "Attached to stock"
+msgstr "اسٹاک سے منسلک"
+
+msgid "Bill shipping"
+msgstr "بل کی شپنگ"
+
+msgid "Linked stock"
+msgstr "منسلک اسٹاک"
+
+msgid "Attach this expense to stock?"
+msgstr "کیا یہ خرچ اسٹاک سے منسلک کریں؟"
+
+msgid "Was it spent on a purchase bill or on particular serials? Attaching posts nothing; it lets reports show the final cost of each piece."
+msgstr "کیا یہ کسی خریداری بل یا مخصوص سیریلز پر خرچ ہوا؟ منسلک کرنے سے کوئی اندراج پوسٹ نہیں ہوتا؛ اس سے رپورٹس ہر پیس کی حتمی لاگت دکھا سکتی ہیں۔"
+
+msgid "Not now"
+msgstr "ابھی نہیں"
+
+msgid "Paid from"
+msgstr "ادائیگی کا ذریعہ"
+
+msgid "Open original record"
+msgstr "اصل ریکارڈ کھولیں"
+
+msgid "Attaching expenses to stock is switched off for this company. What is attached stays as it is."
+msgstr "اس کمپنی کے لیے اخراجات کو اسٹاک سے منسلک کرنا بند ہے۔ جو منسلک ہے وہ ویسا ہی رہے گا۔"
+
+msgid "This voucher is the shipping on a purchase bill. Change the shipping on the bill."
+msgstr "یہ واؤچر ایک خریداری بل کی شپنگ ہے۔ شپنگ بل پر تبدیل کریں۔"
+
+msgid "This voucher no longer posts to an expense account. Its links can only be removed."
+msgstr "یہ واؤچر اب کسی خرچ کے کھاتے میں پوسٹ نہیں ہوتا۔ اس کے روابط صرف ہٹائے جا سکتے ہیں۔"
+
+msgid "Attaching posts nothing to the books. It records which stock this expense was spent on, so reports can show the final cost of each piece."
+msgstr "منسلک کرنے سے کھاتوں میں کچھ پوسٹ نہیں ہوتا۔ یہ صرف درج کرتا ہے کہ یہ خرچ کس اسٹاک پر ہوا، تاکہ رپورٹس ہر پیس کی حتمی لاگت دکھا سکیں۔"
+
+msgid "Expense amount"
+msgstr "خرچ کی رقم"
+
+msgid "Not attached"
+msgstr "غیر منسلک"
+
+msgid "Attach to a purchase bill"
+msgstr "خریداری بل سے منسلک کریں"
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every serial on the bill."
+msgstr "پوری کھیپ کے خرچ کے لیے، جیسے شپنگ۔ یہ بل کے ہر سیریل پر تقسیم ہوتا ہے۔"
+
+msgid "Bill number, vendor, date or any serial on the bill"
+msgstr "بل نمبر، فراہم کنندہ، تاریخ یا بل کا کوئی سیریل"
+
+msgid "Find"
+msgstr "تلاش کریں"
+
+msgid "Bill"
+msgstr "بل"
+
+msgid "Pieces"
+msgstr "پیس"
+
+msgid "Bill total"
+msgstr "بل کی کل رقم"
+
+msgid "Amount to attach"
+msgstr "منسلک کرنے کی رقم"
+
+msgid "Share between serials"
+msgstr "سیریلز میں تقسیم"
+
+msgid "Equally per piece"
+msgstr "ہر پیس پر برابر"
+
+msgid "By purchase value"
+msgstr "خریداری کی مالیت کے حساب سے"
+
+msgid "Attach to this bill"
+msgstr "اس بل سے منسلک کریں"
+
+msgid "Serial"
+msgstr "سیریل"
+
+msgid "Purchase cost"
+msgstr "خریداری لاگت"
+
+msgid "Share of this expense"
+msgstr "اس خرچ کا حصہ"
+
+msgid "Attach to serials"
+msgstr "سیریلز سے منسلک کریں"
+
+msgid "For a cost of particular pieces, such as a repair."
+msgstr "مخصوص پیسز کے خرچ کے لیے، جیسے مرمت۔"
+
+msgid "Scan or paste serials, one per line"
+msgstr "سیریلز اسکین یا پیسٹ کریں، ہر سطر میں ایک"
+
+msgid "This amount is"
+msgstr "یہ رقم ہے"
+
+msgid "Split over the serials"
+msgstr "سیریلز پر تقسیم"
+
+msgid "For each serial"
+msgstr "ہر سیریل کے لیے"
+
+msgid "Check serials"
+msgstr "سیریلز چیک کریں"
+
+msgid "Status"
+msgstr "حالت"
+
+msgid "Total to attach"
+msgstr "منسلک ہونے والی کل رقم"
+
+msgid "Attach to these serials"
+msgstr "ان سیریلز سے منسلک کریں"
+
+msgid "Attached now"
+msgstr "اس وقت منسلک"
+
+msgid "Attached to"
+msgstr "کس سے منسلک"
+
+msgid "Shared"
+msgstr "تقسیم"
+
+msgid "Opening stock"
+msgstr "ابتدائی اسٹاک"
+
+msgid "Purchase bill"
+msgstr "خریداری بل"
+
+msgid "Shipping on the bill"
+msgstr "بل پر شپنگ"
+
+msgid "This serial only"
+msgstr "صرف یہ سیریل"
+
+msgid "Remove"
+msgstr "ہٹائیں"
+
+msgid "Reason for the change"
+msgstr "تبدیلی کی وجہ"
+
+msgid "Required when changing or removing what is attached"
+msgstr "منسلک چیز تبدیل کرنے یا ہٹانے پر لازمی"
+
+msgid "Save changes"
+msgstr "تبدیلیاں محفوظ کریں"
+
+msgid "Nothing is attached from this voucher yet."
+msgstr "اس واؤچر سے ابھی کچھ منسلک نہیں۔"
+
+msgid "New amount"
+msgstr "نئی رقم"
+
+msgid "User ID"
+msgstr "صارف آئی ڈی"
+
+msgid "Reason"
+msgstr "وجہ"
+
+msgid "Contra entry"
+msgstr "داخلی منتقلی"
+
+msgid "Attaching expenses to stock is switched off for this company."
+msgstr "اس کمپنی کے لیے اخراجات کو اسٹاک سے منسلک کرنا بند ہے۔"
+
+msgid "Already attached. Change it under Attached now."
+msgstr "پہلے سے منسلک ہے۔ اسے «اس وقت منسلک» میں تبدیل کریں۔"
+
+msgid "No purchase bill matches."
+msgstr "کوئی خریداری بل نہیں ملا۔"
+
+msgid "This bill has no serials."
+msgstr "اس بل میں کوئی سیریل نہیں۔"
+
+msgid "Not found"
+msgstr "نہیں ملا"
+
+msgid "Amount for serial"
+msgstr "سیریل کی رقم"
+
+msgid "Enter an amount greater than zero, with at most two decimals."
+msgstr "صفر سے زیادہ رقم درج کریں، زیادہ سے زیادہ دو اعشاریہ کے ساتھ۔"
+
+msgid "That is more than what is left on this voucher."
+msgstr "یہ اس واؤچر کی باقی رقم سے زیادہ ہے۔"
+
+msgid "Scan or paste at least one serial."
+msgstr "کم از کم ایک سیریل اسکین یا پیسٹ کریں۔"
+
+msgid "Remove or correct the serials that were not found, then check again."
+msgstr "جو سیریلز نہیں ملے انہیں ہٹائیں یا درست کریں، پھر دوبارہ چیک کریں۔"
+
+msgid "Enter a reason for the change."
+msgstr "تبدیلی کی وجہ درج کریں۔"
+
+msgid "Nothing was changed."
+msgstr "کچھ تبدیل نہیں ہوا۔"
+
+msgid "Unable to save. Refresh and try again."
+msgstr "محفوظ نہیں ہو سکا۔ ریفریش کر کے دوبارہ کوشش کریں۔"
+
+msgid "Unable to load. Try again."
+msgstr "لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+
+msgid "Enter a bill or serial and an amount with at most two decimals."
+msgstr "بل یا سیریل اور زیادہ سے زیادہ دو اعشاریہ والی رقم درج کریں۔"
+
+msgid "Saved. Nothing was posted to the books."
+msgstr "محفوظ ہو گیا۔ کھاتوں میں کچھ پوسٹ نہیں ہوا۔"
+
+msgid "You do not have permission to attach this expense to stock."
+msgstr "آپ کو یہ خرچ اسٹاک سے منسلک کرنے کی اجازت نہیں۔"
+
+msgid "That purchase bill was not found."
+msgstr "وہ خریداری بل نہیں ملا۔"
+
+msgid "Scan or paste between 1 and 1000 serials."
+msgstr "1 سے 1000 تک سیریلز اسکین یا پیسٹ کریں۔"
+
+msgid "There is nothing attached to stock to show here."
+msgstr "یہاں دکھانے کے لیے اسٹاک سے کچھ منسلک نہیں۔"
+
+msgid "All of this expense is attached. To attach it somewhere else, lower or remove an amount below first."
+msgstr "یہ پورا خرچ منسلک ہو چکا ہے۔ اسے کہیں اور منسلک کرنے کے لیے پہلے نیچے کوئی رقم کم کریں یا ہٹائیں۔"
+
+msgid "Attached"
+msgstr "منسلک کیا گیا"

@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static i18n %}
+{% load static i18n landed_cost_ui %}
 
 {% block title %}{% translate "Payments" %}{% endblock title %}
 
@@ -30,7 +30,7 @@
 
     <!-- Quick Actions -->
     <div class="action-bar">
-      {% include "invoice_allocations/shortcut.html" with kind="payment" input_id="current_payment_id" navigate="navigatePayment" %}
+      {% include "invoice_allocations/shortcut.html" with kind="payment" input_id="current_payment_id" navigate="navigatePayment" %}{% landed_cost_shortcut "payment" "current_payment_id" "navigatePayment" %}
       <button class="action-btn" id="btnOldPayments" title="{% translate "View last 20 payments" %}">
         <i class="fa-solid fa-clock-rotate-left"></i>
         {% translate "History" %}

@@ -5625,3 +5625,240 @@ msgstr "مانده بستانکار"
 
 msgid "Close"
 msgstr "بستن"
+
+msgid "Attach to stock"
+msgstr "پیوند به موجودی"
+
+msgid "Part. attached"
+msgstr "پیوند جزئی"
+
+msgid "Attached to stock"
+msgstr "پیوندشده به موجودی"
+
+msgid "Bill shipping"
+msgstr "حمل فاکتور"
+
+msgid "Linked stock"
+msgstr "موجودی پیوندشده"
+
+msgid "Attach this expense to stock?"
+msgstr "این هزینه به موجودی پیوند شود؟"
+
+msgid "Was it spent on a purchase bill or on particular serials? Attaching posts nothing; it lets reports show the final cost of each piece."
+msgstr "آیا برای یک فاکتور خرید یا سریال‌های مشخصی خرج شده است؟ پیوند دادن چیزی ثبت نمی‌کند؛ فقط به گزارش‌ها امکان می‌دهد بهای نهایی هر عدد را نشان دهند."
+
+msgid "Not now"
+msgstr "فعلاً نه"
+
+msgid "Paid from"
+msgstr "پرداخت از"
+
+msgid "Open original record"
+msgstr "بازکردن سند اصلی"
+
+msgid "Attaching expenses to stock is switched off for this company. What is attached stays as it is."
+msgstr "پیوند هزینه‌ها به موجودی برای این شرکت خاموش است. آنچه پیوند شده همان‌طور می‌ماند."
+
+msgid "This voucher is the shipping on a purchase bill. Change the shipping on the bill."
+msgstr "این سند حملِ یک فاکتور خرید است. حمل را در خود فاکتور تغییر دهید."
+
+msgid "This voucher no longer posts to an expense account. Its links can only be removed."
+msgstr "این سند دیگر در حساب هزینه ثبت نمی‌شود. پیوندهای آن را فقط می‌توان حذف کرد."
+
+msgid "Attaching posts nothing to the books. It records which stock this expense was spent on, so reports can show the final cost of each piece."
+msgstr "پیوند دادن چیزی در دفاتر ثبت نمی‌کند. فقط مشخص می‌کند این هزینه برای کدام موجودی خرج شده تا گزارش‌ها بهای نهایی هر عدد را نشان دهند."
+
+msgid "Expense amount"
+msgstr "مبلغ هزینه"
+
+msgid "Not attached"
+msgstr "پیوندنشده"
+
+msgid "Attach to a purchase bill"
+msgstr "پیوند به فاکتور خرید"
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every serial on the bill."
+msgstr "برای هزینهٔ کل محموله، مانند حمل. بین همهٔ سریال‌های فاکتور تقسیم می‌شود."
+
+msgid "Bill number, vendor, date or any serial on the bill"
+msgstr "شمارهٔ فاکتور، تأمین‌کننده، تاریخ یا هر سریال روی فاکتور"
+
+msgid "Find"
+msgstr "یافتن"
+
+msgid "Bill"
+msgstr "فاکتور"
+
+msgid "Pieces"
+msgstr "تعداد"
+
+msgid "Bill total"
+msgstr "جمع فاکتور"
+
+msgid "Amount to attach"
+msgstr "مبلغ برای پیوند"
+
+msgid "Share between serials"
+msgstr "تقسیم بین سریال‌ها"
+
+msgid "Equally per piece"
+msgstr "مساوی برای هر عدد"
+
+msgid "By purchase value"
+msgstr "بر اساس ارزش خرید"
+
+msgid "Attach to this bill"
+msgstr "پیوند به این فاکتور"
+
+msgid "Serial"
+msgstr "سریال"
+
+msgid "Purchase cost"
+msgstr "بهای خرید"
+
+msgid "Share of this expense"
+msgstr "سهم از این هزینه"
+
+msgid "Attach to serials"
+msgstr "پیوند به سریال‌ها"
+
+msgid "For a cost of particular pieces, such as a repair."
+msgstr "برای هزینهٔ عددهای مشخص، مانند تعمیر."
+
+msgid "Scan or paste serials, one per line"
+msgstr "سریال‌ها را اسکن یا جای‌گذاری کنید، هر خط یکی"
+
+msgid "This amount is"
+msgstr "این مبلغ"
+
+msgid "Split over the serials"
+msgstr "تقسیم بین سریال‌ها"
+
+msgid "For each serial"
+msgstr "برای هر سریال"
+
+msgid "Check serials"
+msgstr "بررسی سریال‌ها"
+
+msgid "Status"
+msgstr "وضعیت"
+
+msgid "Total to attach"
+msgstr "جمع برای پیوند"
+
+msgid "Attach to these serials"
+msgstr "پیوند به این سریال‌ها"
+
+msgid "Attached now"
+msgstr "پیوندهای فعلی"
+
+msgid "Attached to"
+msgstr "پیوند به"
+
+msgid "Shared"
+msgstr "تقسیم"
+
+msgid "Opening stock"
+msgstr "موجودی اول دوره"
+
+msgid "Purchase bill"
+msgstr "فاکتور خرید"
+
+msgid "Shipping on the bill"
+msgstr "حمل روی فاکتور"
+
+msgid "This serial only"
+msgstr "فقط همین سریال"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Reason for the change"
+msgstr "دلیل تغییر"
+
+msgid "Required when changing or removing what is attached"
+msgstr "هنگام تغییر یا حذف پیوندها لازم است"
+
+msgid "Save changes"
+msgstr "ذخیرهٔ تغییرات"
+
+msgid "Nothing is attached from this voucher yet."
+msgstr "هنوز چیزی از این سند پیوند نشده است."
+
+msgid "New amount"
+msgstr "مبلغ جدید"
+
+msgid "User ID"
+msgstr "شناسهٔ کاربر"
+
+msgid "Reason"
+msgstr "دلیل"
+
+msgid "Contra entry"
+msgstr "سند انتقال داخلی"
+
+msgid "Attaching expenses to stock is switched off for this company."
+msgstr "پیوند هزینه‌ها به موجودی برای این شرکت خاموش است."
+
+msgid "Already attached. Change it under Attached now."
+msgstr "قبلاً پیوند شده است. آن را در «پیوندهای فعلی» تغییر دهید."
+
+msgid "No purchase bill matches."
+msgstr "فاکتور خریدی یافت نشد."
+
+msgid "This bill has no serials."
+msgstr "این فاکتور سریالی ندارد."
+
+msgid "Not found"
+msgstr "یافت نشد"
+
+msgid "Amount for serial"
+msgstr "مبلغ برای سریال"
+
+msgid "Enter an amount greater than zero, with at most two decimals."
+msgstr "مبلغی بزرگ‌تر از صفر با حداکثر دو رقم اعشار وارد کنید."
+
+msgid "That is more than what is left on this voucher."
+msgstr "این مقدار بیشتر از باقی‌ماندهٔ این سند است."
+
+msgid "Scan or paste at least one serial."
+msgstr "دست‌کم یک سریال اسکن یا جای‌گذاری کنید."
+
+msgid "Remove or correct the serials that were not found, then check again."
+msgstr "سریال‌های یافت‌نشده را حذف یا اصلاح کنید و دوباره بررسی کنید."
+
+msgid "Enter a reason for the change."
+msgstr "دلیل تغییر را وارد کنید."
+
+msgid "Nothing was changed."
+msgstr "چیزی تغییر نکرد."
+
+msgid "Unable to save. Refresh and try again."
+msgstr "ذخیره نشد. صفحه را تازه کنید و دوباره تلاش کنید."
+
+msgid "Unable to load. Try again."
+msgstr "بارگذاری نشد. دوباره تلاش کنید."
+
+msgid "Enter a bill or serial and an amount with at most two decimals."
+msgstr "یک فاکتور یا سریال و مبلغی با حداکثر دو رقم اعشار وارد کنید."
+
+msgid "Saved. Nothing was posted to the books."
+msgstr "ذخیره شد. چیزی در دفاتر ثبت نشد."
+
+msgid "You do not have permission to attach this expense to stock."
+msgstr "شما اجازهٔ پیوند این هزینه به موجودی را ندارید."
+
+msgid "That purchase bill was not found."
+msgstr "آن فاکتور خرید یافت نشد."
+
+msgid "Scan or paste between 1 and 1000 serials."
+msgstr "بین ۱ تا ۱۰۰۰ سریال اسکن یا جای‌گذاری کنید."
+
+msgid "There is nothing attached to stock to show here."
+msgstr "چیزی پیوندشده به موجودی برای نمایش در اینجا نیست."
+
+msgid "All of this expense is attached. To attach it somewhere else, lower or remove an amount below first."
+msgstr "تمام این هزینه پیوند شده است. برای پیوند آن به جای دیگر، ابتدا مبلغی را در پایین کم یا حذف کنید."
+
+msgid "Attached"
+msgstr "پیوند شد"
