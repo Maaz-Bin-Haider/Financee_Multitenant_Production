@@ -209,9 +209,15 @@ checks = {
     # static/css/stock_locations.css. The purchase and opening stock templates
     # load one tag that renders nothing unless the company tracks locations, and
     # their scripts call into window.BillLocation only where the box is on the page.
-    "264 serial UI source files match the stock locations bill baseline":
-        len(serial_ui_paths) == 264
-        and files_hash(serial_ui_paths) == "b02ba6635fa9330963b09528f4099267b51ac1b76bb2dd5d13edb1187ab00e3f",
+    # Re-pinned 2026-12-13 for stock transfers (264 -> 265): new
+    # static/js/stock_location_transfers.js. templates/stock_locations/page.html
+    # gains the transfers list, the new transfer form and one transfer's card,
+    # stock_locations.js and the transfers script tell each other when the list
+    # of locations changes, and stock_locations.css styles them. No page of a
+    # company that does not track locations loads any of these files.
+    "265 serial UI source files match the stock transfers baseline":
+        len(serial_ui_paths) == 265
+        and files_hash(serial_ui_paths) == "dc0bd23a7248564c9c3720833459c2fdaed5c28c339433159959718e3df81f7b",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

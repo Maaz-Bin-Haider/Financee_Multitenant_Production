@@ -16,6 +16,51 @@
   {% endif %}
   <p class="stock-locations-explain"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>{% translate "A location only says where stock is. Nothing here posts to the books or changes a stock quantity." %}</p>
 
+  {% if transfers %}
+  <section class="stock-locations-card" data-stock-transfers>
+    <div class="stock-locations-card-head">
+      <h2>{% translate "Transfers" %}</h2>
+      {% if transfers.can_ship %}
+      <button type="button" class="btn stock-locations-button btn-primary" data-stock-transfer-start>
+        <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>{% translate "New transfer" %}
+      </button>
+      {% endif %}
+    </div>
+    <div class="stock-locations-tabs" role="group" aria-label="{% translate "Status" %}" data-stock-transfer-tabs></div>
+    <div class="stock-locations-table-wrapper">
+      <table>
+        <thead><tr><th>{% translate "Transfer" %}</th><th>{% translate "Ship date" %}</th><th>{% translate "From location" %}</th>
+          <th>{% translate "To location" %}</th><th class="stock-locations-number">{% translate "Pieces" %}</th>
+          <th>{% translate "Status" %}</th><th><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+        <tbody data-stock-transfer-rows></tbody>
+      </table>
+    </div>
+    <p class="stock-locations-more" data-stock-transfer-more hidden></p>
+  </section>
+  {% if transfers.can_ship %}
+  <section class="stock-locations-card" data-stock-transfer-new hidden>
+    <h2>{% translate "New transfer" %}</h2>
+    <form data-stock-transfer-form>
+      <div class="stock-locations-fields">
+        <label>{% translate "From location" %}<select name="from_id" required></select></label>
+        <label>{% translate "To location" %}<select name="to_id" required></select></label>
+        <label>{% translate "Ship date" %}<input type="date" name="ship_date" required></label>
+        <label class="stock-locations-wide">{% translate "Transfer note" %}<input name="note" maxlength="500" autocomplete="off"></label>
+      </div>
+      <label class="stock-locations-block">{% translate "Serials" %}
+        <textarea name="serials" rows="5" dir="auto" spellcheck="false" autocomplete="off" placeholder="{% translate "Scan or paste serials, one per line." %}"></textarea>
+      </label>
+      <div class="stock-locations-check" data-stock-transfer-check role="status" aria-live="polite"></div>
+      <div class="stock-locations-actions">
+        <button type="submit" class="btn stock-locations-button btn-primary" data-stock-transfer-ship disabled></button>
+        <button type="button" class="btn stock-locations-button" data-stock-transfer-stop>{% translate "Cancel" %}</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+  <section class="stock-locations-card" data-stock-transfer-detail hidden></section>
+  {% endif %}
+
   <section class="stock-locations-card" data-stock-locations>
     <h2>{% translate "Locations" %}</h2>
     <div class="stock-locations-table-wrapper">
@@ -41,4 +86,6 @@
 </section>
 {{ page_data|json_script:"stock-locations-data" }}
 <script src="{% static 'js/stock_locations.js' %}" defer></script>
-{% endblock %}
+{% if transfers %}{% if features.pdf_export.subs.documents %}<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% endif %}<script src="{% static 'js/stock_location_transfers.js' %}" defer></script>
+{% endif %}{% endblock %}

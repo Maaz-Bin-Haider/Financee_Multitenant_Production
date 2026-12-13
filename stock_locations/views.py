@@ -118,10 +118,12 @@ def page(request):
     with connection.cursor() as cursor:
         locations = _locations(cursor)
     manage = enabled and can_manage(request)
+    from .transfers import page_data as transfers_data  # that module builds on this one
+    transfers = transfers_data(request, enabled)
     return render(request, "stock_locations/page.html", {
-        "enabled": enabled, "can_manage": manage,
+        "enabled": enabled, "can_manage": manage, "transfers": transfers,
         "page_data": {
-            "locations": locations, "can_manage": manage,
+            "locations": locations, "can_manage": manage, "transfers": transfers,
             "locations_url": reverse("stock_locations:locations"),
             "save_url": reverse("stock_locations:save_location"),
             "labels": {key: _(text) for key, text in LABELS.items()},

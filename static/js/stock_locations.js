@@ -60,6 +60,9 @@
       if (!result.ok) throw new Error(result.message || labels.failed);
       renaming = null;
       draw(result.locations);
+      // The transfers on this page offer the same list in From and To.
+      document.dispatchEvent(new CustomEvent("stock-locations:changed",
+                                             { detail: { locations: result.locations, by: "locations" } }));
       root.Alerts.success(done || labels.saved);
     }).catch(function (error) {
       root.Alerts.error(error.message || labels.failed);
@@ -145,5 +148,9 @@
       save({ name: name }, labels.added).then(function () { addForm.reset(); });
     });
   }
+  // A transfer saved on this page moves stock between the rows.
+  document.addEventListener("stock-locations:changed", function (event) {
+    if (event.detail.by !== "locations") draw(event.detail.locations);
+  });
   draw(config.locations);
 })(typeof window !== "undefined" ? window : globalThis);

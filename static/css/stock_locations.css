@@ -111,6 +111,60 @@
 .stock-locations-inactive td { color: var(--text-secondary); }
 .stock-locations-inactive td:first-child strong { font-weight: 500; }
 
+/* ── Transfers on the Stock Locations screen ── */
+.stock-locations-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: .7rem; }
+.stock-locations-card-head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; }
+.stock-locations-head-buttons, .stock-locations-tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
+.stock-locations-tabs { margin-bottom: .7rem; }
+.stock-locations-page .btn.stock-locations-button.stock-locations-tab-on {
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+  border-color: var(--brand-primary-border);
+}
+.stock-locations-page .btn.stock-locations-button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.stock-locations-current td { background: var(--tint-blue); }
+.stock-locations-more, .stock-locations-muted { color: var(--text-secondary); font-size: .85rem; }
+.stock-locations-more { margin: .6rem 0 0; }
+.stock-locations-page td.stock-locations-mix { white-space: normal; }
+.stock-locations-mix small { display: block; margin-top: .2rem; }
+.stock-locations-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem 1rem; margin-bottom: .8rem; }
+.stock-locations-fields label, .stock-locations-block, .stock-locations-step label { display: grid; gap: .25rem; }
+.stock-locations-fields .stock-locations-wide { grid-column: 1 / -1; }
+.stock-locations-block textarea, .stock-locations-step textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+/* A serial box takes the direction of the serials typed in it; while empty, its hint reads with the page. */
+.stock-locations-page textarea:placeholder-shown { direction: inherit; }
+.stock-locations-check { overflow-wrap: anywhere; }
+.stock-locations-check p { margin: .6rem 0 .2rem; font-weight: 600; }
+.stock-locations-check ul { margin: 0 0 .3rem; padding-inline-start: 1.2rem; }
+.stock-locations-check .stock-locations-muted { font-weight: 400; }
+.stock-locations-ready { color: var(--ink-green); }
+.stock-locations-problems, .stock-locations-problem-list { color: var(--ink-red); }
+.stock-locations-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .6rem 1.2rem; margin: 0 0 .8rem; }
+.stock-locations-facts dt { font-size: .78rem; font-weight: 500; color: var(--text-secondary); }
+.stock-locations-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.stock-locations-page .stock-locations-group th { white-space: normal; overflow-wrap: anywhere; color: var(--text-primary); }
+.stock-locations-page [data-stock-transfer-rows] td:first-child { white-space: nowrap; }
+.stock-locations-page :is(th, td).stock-locations-tick { width: 2.2rem; }
+.stock-locations-page input[type=checkbox] { width: 1.05rem; height: 1.05rem; min-height: 0; padding: 0; vertical-align: middle; }
+.stock-locations-page code { font-size: .9rem; color: inherit; }
+.stock-locations-page td.stock-locations-serial { min-width: 9rem; white-space: normal; overflow-wrap: anywhere; }
+.stock-locations-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .6rem .8rem;
+  margin-top: .9rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--border-color);
+}
+.stock-locations-step label { flex: 0 1 14rem; }
+.stock-locations-step label.stock-locations-wide { flex: 1 1 18rem; }
+.stock-locations-step small { flex-basis: 100%; }
+.stock-locations-tag-in_shipping { background: var(--tint-amber); color: var(--ink-amber); }
+.stock-locations-tag-received { background: var(--tint-green); color: var(--ink-green); }
+.stock-locations-tag-cancelled, .stock-locations-tag-removed, .stock-locations-tag-returned { background: var(--tint-neutral); color: var(--text-secondary); }
+.stock-locations-tag-sold { background: var(--tint-purple); color: var(--ink-purple); }
+
 @media (max-width: 640px) {
   .stock-locations-page { padding: 1rem .75rem; }
   .stock-locations-row-actions { white-space: normal; }
