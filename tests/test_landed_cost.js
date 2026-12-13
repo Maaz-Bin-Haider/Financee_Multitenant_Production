@@ -248,6 +248,21 @@ assert.deepStrictEqual(Array.from(stockReports.matchAll(/FinanceeLandedCostRepor
   ["clear", "csv", "pdf", "serial"]);
 assert.ok(reportsScript.includes('"landed_cost_bill"') && reports.includes("?landed_cost_bill="));
 
+const template = name => fs.readFileSync(path.join(__dirname, "..", "templates", name), "utf8");
+// The shared PDF theme numbers its pages through a global each page's script must provide.
+assert.ok(fs.readFileSync(path.join(__dirname, "..", "static", "js", "report_pdf.js"), "utf8").includes("financeeFormat("));
+assert.ok(/^var financeeFormat = /m.test(reportsScript), "the Linked Expenses PDF needs financeeFormat");
+assert.ok(template("landed_cost/report.html").indexOf("js/report_pdf.js") < template("landed_cost/report.html").indexOf("js/landed_cost_reports.js"));
+
+// Each tag sits on its neighbour's line: on a line of its own it would leave that line's
+// indentation behind, and a company that does not use the feature would get a different page.
+assert.ok(template("display_report_templates/stock_reports_template.html").includes("{% endif %}{% landed_cost_reports %}\n"));
+assert.ok(template("purchase_templates/purchasing_template.html")
+  .includes('</div><!-- /.sale-card -->{% landed_cost_bill_panel "current_purchase_id" "navigatePurchase" %}\n'));
+for (const page of ["payments_templates/payment.html", "contra_templates/contra.html"]) {
+  assert.ok(!/^\s*{% landed_cost_shortcut [^%]*%}\s*$/m.test(template(page)), `${page} gives the tag a line of its own`);
+}
+
 // Confirm Draft compares the final cost where the server sends one, and the server sends it under that name.
 const convert = fs.readFileSync(path.join(__dirname, "..", "static", "js", "draft_convert.js"), "utf8");
 const selling = fs.readFileSync(path.join(__dirname, "..", "landed_cost", "selling.py"), "utf8");

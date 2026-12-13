@@ -182,7 +182,7 @@ checks = {
     # attaches expenses to stock or already holds links.
     "258 serial UI source files match the landed cost attach baseline":
         len(serial_ui_paths) == 258
-        and files_hash(serial_ui_paths) == "9715fcd7c318a688c058a9393cd9e4dc7e55ddda512f7c67747df082fd6c4cf4",
+        and files_hash(serial_ui_paths) == "534d24355af24dc444e0a692b401525ad29e3d6ffa1dbfc6a61114bf4cef74de",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

@@ -1,6 +1,11 @@
 /* Linked expenses beside the reports: the breakdown under a Serial Ledger,
    the panel on a purchase bill and the Linked Expenses report. Everything
    here only reads; the figures come from the server as they are. */
+// The shared PDF theme (report_pdf.js) numbers its pages through this global, which each page's own script provides.
+var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
+var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : function (message, values) {
+  return financeeGettext(message).replace(/%\((\w+)\)s/g, function (_, key) { return String(values[key]); });
+};
 (function (root) {
   "use strict";
 
@@ -176,7 +181,7 @@
       const section = make("section", null, "landed-cost-breakdown");
       section.id = "landedCostBreakdown";
       section.appendChild(make("h3", labels.cost_title + " · " + found.cost.serial));
-      const built = table([labels.cost_title, labels.detail, labels.amount], "landed-cost-breakdown-table");
+      const built = table(["", labels.detail, labels.amount], "landed-cost-breakdown-table");
       serialRows(labels, found.cost).forEach(function (row) {
         line(built.body, [row.label, linked(row.detail, row.url), money(row.amount)], row.strong);
       });
@@ -229,7 +234,7 @@
       } catch (error) { return; }
       if (input.value !== id || !found || !found.ok || !found.expenses.length) return;
       panel.appendChild(make("h3", labels.bill_title));
-      const expenses = table([labels.expense, labels.voucher, labels.detail, labels.amount]);
+      const expenses = table([labels.expense, labels.voucher, labels.detail, labels.amount], "landed-cost-bill-expenses");
       found.expenses.forEach(function (expense) {
         const detail = [expense.posted_on, expense.serial ? labels.serial + " " + expense.serial : how(labels, expense),
                         expense.target === "bill" ? labels[expense.share_method] : ""].filter(Boolean).join(" · ");
@@ -243,7 +248,7 @@
       const each = make("details");
       each.appendChild(make("summary", labels.serial_costs));
       const serials = table([labels.serial, labels.item, labels.purchase_cost, labels.linked_expenses,
-                             labels.final_cost, labels.status]);
+                             labels.final_cost, labels.status], "landed-cost-bill-serials");
       found.serials.forEach(function (serial) {
         line(serials.body, [serial.serial, serial.item_name, money(serial.purchase_cost), money(serial.expenses),
                             money(serial.final_cost), labels[serial.state] || serial.state]);
@@ -332,8 +337,12 @@
     if (pdfButton) pdfButton.addEventListener("click", function () {
       if (!allowed("pdf_export", "reports") || !root.FinanceePdf || !root.jspdf) return;
       if (!shown || !shown.rows.length) return root.Alerts.warning(labels.nothing_to_export);
-      const body = shown.rows.map(function (row) { return reportCells(labels, row, true); });
-      body.push(reportTotals(labels, shown.totals, true));
+      // Grouped amounts, as on the screen; the direction marks around a bill number are for the page only.
+      const printed = function (cells) {
+        return cells.map(function (cell) { return String(cell).replace(/[\u2066\u2069]/g, ""); });
+      };
+      const body = shown.rows.map(function (row) { return printed(reportCells(labels, row)); });
+      body.push(printed(reportTotals(labels, shown.totals)));
       root.FinanceePdf.save({
         jsPDF: root.jspdf.jsPDF, module: "stock", title: labels.title,
         context: [config.company, context()].filter(Boolean).join(" · "), orient: "l", fontSize: 6.5,
