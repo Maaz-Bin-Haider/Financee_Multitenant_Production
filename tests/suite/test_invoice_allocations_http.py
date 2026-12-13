@@ -23,8 +23,10 @@ def run(t):
 
     company = Company.objects.get(schema_name=t.schema)
     disabled_features = company.disabled_features
+    suspended = company.is_suspended
     company.disabled_features = []
-    company.save(update_fields=["disabled_features"])
+    company.is_suspended = False  # a review stack keeps one suspended company
+    company.save(update_fields=["disabled_features", "is_suspended"])
     enabled = t.one("SELECT invoice_allocations_enabled()")
     cutover = t.q("SELECT sale_cutover_id, purchase_cutover_id FROM invoice_allocation_settings")[0]
     manager = get_user_model().objects.create(username=f"allocation_{uuid4().hex[:16]}", is_superuser=True)
@@ -247,7 +249,7 @@ def run(t):
     finally:
         switch(enabled)
         t.exec("UPDATE invoice_allocation_settings SET sale_cutover_id=%s, purchase_cutover_id=%s", cutover)
-        Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features)
+        Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features, is_suspended=suspended)
         viewer.delete()
         manager.delete()
 
