@@ -255,8 +255,149 @@ assert.ok(/\{% if features\.pdf_export\.subs\.documents %\}<script src="[^"]+jsp
 // Each write names its transfer in the address and carries a request key, except the date-and-note correction.
 assert.ok(transferScript.includes('step !== "update"') && transferViews.includes('"update": (can_ship'));
 
+// ── Beside the stock reports ───────────────────────────────────────────────
+const reports = require(path.join(root, "static", "js", "stock_location_reports.js"));
+const reportLabels = {
+  in_shipping: "In shipping", in_shipping_to: "In shipping to %(location)s", received: "Received",
+  cancelled: "Cancelled", removed: "Removed from its bill", returned: "Returned to vendor", sold: "Sold",
+  bought_into: "Bought into", now_at: "Now at", last_at: "Last location", pieces: "Pieces",
+  transfers: "Transfers", dropped: "No longer in stock",
+};
+// Only the reports that list stock take location columns, and all four ledgers take a piece's moves.
+assert.strictEqual(reports.stockReport("/accountsReports/stock-report/"), "stock-report");
+assert.strictEqual(reports.stockReport("/accountsReports/stock-summary/"), "stock-summary");
+assert.strictEqual(reports.stockReport("/accountsReports/item-detail/"), "item-detail");
+for (const other of ["/accountsReports/stock-worth-report/", "/accountsReports/item-last-sale/", "", undefined]) {
+  assert.strictEqual(reports.stockReport(other), undefined, String(other));
+}
+for (const ledger of ["serial-ledger", "serial-ledger-sold-flag", "serial-ledger-purchase-only", "serial-ledger-sale-only"]) {
+  assert.strictEqual(reports.serialReport("/accountsReports/" + ledger + "/"), ledger);
+}
+assert.strictEqual(reports.serialReport("/accountsReports/item-history/"), undefined);
+// A serial list's Location cell: the location, or where the piece is heading and on which transfer.
+const names = { 1: "Main warehouse", 2: "Shop" };
+const stock = { serials: [["A-1", 1, null, null], ["A-2", 1, 2, "TR-7"], ["A-3", 2, null, null]] };
+const where = (serial) => reports.plain(reports.place(reportLabels, names, reports.bySerial(stock).get(serial)));
+assert.strictEqual(where("A-1"), "Main warehouse");
+assert.strictEqual(where("A-2"), "In shipping to Shop · TR-7");
+assert.strictEqual(where("A-3"), "Shop");
+assert.strictEqual(where("A-9"), "");
+// The name and the transfer number are values: on screen each keeps its own direction inside the sentence.
+assert.deepStrictEqual(reports.place(reportLabels, names, stock.serials[1]),
+                       [{ text: "In shipping to " }, { value: "Shop" }, { text: " · " }, { value: "TR-7" }]);
+assert.deepStrictEqual(reports.parts("%(location)s کی طرف ترسیل میں", { location: "Shop" }),
+                       [{ value: "Shop" }, { text: " کی طرف ترسیل میں" }]);
+// The Stock Report: a column per location in the server's order, In shipping last, and a quantity in each.
+const summary = { locations: [{ id: 1, name: "Main warehouse" }, { id: 2, name: "Shop" }],
+                  items: { 11: { 1: 4, moving: 1, 2: 5 }, 12: { 2: 3 } } };
+const extra = reports.summaryColumns(reportLabels, summary);
+assert.deepStrictEqual(extra.map((column) => column.name), ["Main warehouse", "Shop", "In shipping"]);
+assert.deepStrictEqual(reports.summaryCells(extra, summary.items[11]), ["4", "5", "1"]);
+assert.deepStrictEqual(reports.summaryCells(extra, summary.items[12]), ["0", "3", "0"]);
+assert.deepStrictEqual(reports.summaryCells(extra, undefined), ["0", "0", "0"]);
+assert.strictEqual(reports.summaryCells(extra, summary.items[11]).reduce((sum, text) => sum + Number(text), 0), 10);
+// A piece's moves under its ledger: where it was bought into, where it is now, one row per transfer.
+const moved = { serial: "A-2", state: "in_stock", bill_location: "Main warehouse", location: "Main warehouse",
+                in_shipping: true, to_location: "Shop", transfer_no: "TR-7",
+                moves: [{ transfer_no: "TR-7", transfer_id: 7, from: "Main warehouse", to: "Shop",
+                          ship_date: "2026-12-13", state: "in_shipping", received_on: null }] };
+assert.deepStrictEqual(reports.facts(reportLabels, moved).map((fact) => [fact[0], reports.plain(fact[1])]),
+                       [["Bought into", "Main warehouse"], ["Now at", "In shipping to Shop · TR-7"]]);
+assert.deepStrictEqual(reports.moveCells(reportLabels, moved.moves[0]),
+                       ["TR-7", "2026-12-13", "Main warehouse", "Shop", "In shipping", ""]);
+assert.strictEqual(reports.MOVE_COLUMNS.length, reports.moveCells(reportLabels, moved.moves[0]).length);
+// Once it is sold or returned, the place is its last one.
+assert.deepStrictEqual(
+  reports.facts(reportLabels, { state: "sold", bill_location: "Main warehouse", location: "Shop", in_shipping: false })
+    .map((fact) => [fact[0], reports.plain(fact[1])]),
+  [["Bought into", "Main warehouse"], ["Last location", "Shop"]]);
+// The Stock Transfers report: one row of text per piece; a sold piece says so; no days for a cancelled one.
+const pieceRow = { transfer_no: "TR-7", ship_date: "2026-12-13", from: "Main warehouse", to: "Shop",
+                   item_name: "PHONE", serial: "A-2", state: "received", sold: true, received_on: "2026-12-16", days: 3 };
+assert.deepStrictEqual(reports.reportCells(reportLabels, pieceRow),
+                       ["TR-7", "2026-12-13", "Main warehouse", "Shop", "PHONE", "A-2", "Received · Sold", "2026-12-16", "3"]);
+assert.strictEqual(reports.REPORT_COLUMNS.length, reports.reportCells(reportLabels, pieceRow).length);
+assert.strictEqual(reports.reportCells(reportLabels, { ...pieceRow, state: "cancelled", sold: false, received_on: null, days: null })[8], "");
+assert.strictEqual(reports.reportCells(reportLabels, { ...pieceRow, state: "in_shipping", sold: false, days: 0 })[8], "0");
+assert.deepStrictEqual(
+  reports.reportChips(reportLabels, { pieces: 6, transfers: 1, in_shipping: 1, received: 5, cancelled: 0, dropped: 0 }),
+  [["Pieces", "6"], ["Transfers", "1"], ["In shipping", "1"], ["Received", "5"], ["Cancelled", "0"]]);
+assert.deepStrictEqual(
+  reports.reportChips(reportLabels, { pieces: 2, transfers: 1, in_shipping: 0, received: 0, cancelled: 0, dropped: 2 })[5],
+  ["No longer in stock", "2"]);
+assert.strictEqual(reports.csvCell('Shop, "north"'), '"Shop, ""north"""');
+assert.strictEqual(reports.csvCell(null), "");
+
+// ── On a sale screen ───────────────────────────────────────────────────────
+const sale = require(path.join(root, "static", "js", "stock_location_sale.js"));
+const saleLabels = { warn_one: "Serial %(serial)s is in shipping to %(location)s on transfer %(transfer)s.",
+                     warn_many: "Serials in shipping: %(count)s." };
+assert.deepStrictEqual(sale.unique([" A-1 ", "A-2", "", null, "A-1", "a-1"]), ["A-1", "A-2", "a-1"]);
+const told = [
+  { entered: "A-1", found: true, serial: "A-1", state: "in_stock", location_id: 1, location: "Main warehouse", in_shipping: false },
+  { entered: "A-2", found: true, serial: "A-2", state: "in_stock", location_id: 1, location: "Main warehouse",
+    in_shipping: true, transfer_id: 7, transfer_no: "TR-7", to_location: "Shop" },
+  { entered: "A-3", found: true, serial: "A-3", state: "in_stock", location_id: 2, location: "Shop", in_shipping: false },
+  { entered: "A-4", found: true, serial: "A-4", state: "in_stock", location_id: 1, location: "Main warehouse", in_shipping: false },
+  { entered: "A-5", found: true, serial: "A-5", state: "sold", location_id: 2, location: "Shop", in_shipping: false },
+  { entered: "A-6", found: true, serial: "A-6", state: "sold", location_id: 1, location: "Main warehouse",
+    in_shipping: true, transfer_id: 7, transfer_no: "TR-7", to_location: "Shop" },
+  { entered: "nope", found: false },
+];
+// Stock in hand is grouped by where it is, the pieces in shipping first; sold and unknown serials are left out.
+assert.deepStrictEqual(sale.places(told), [
+  { moving: true, to: "Shop", transfer_id: 7, transfer_no: "TR-7", serials: ["A-2"] },
+  { moving: false, location: "Main warehouse", serials: ["A-1", "A-4"] },
+  { moving: false, location: "Shop", serials: ["A-3"] },
+]);
+assert.deepStrictEqual(sale.places([told[4], told[6]]), []);
+// The warning is given once for each piece in shipping, never for a sold one, and never stops anything.
+const warned = new Set();
+assert.deepStrictEqual(sale.fresh(told, warned).map((entry) => entry.serial), ["A-2"]);
+assert.strictEqual(sale.warning(saleLabels, sale.fresh(told, warned)),
+                   "Serial A-2 is in shipping to Shop on transfer TR-7.");
+warned.add("A-2");
+assert.deepStrictEqual(sale.fresh(told, warned), []);
+assert.strictEqual(sale.warning(saleLabels, [told[1], { ...told[1], serial: "A-8" }]), "Serials in shipping: 2.");
+// A serial is asked about once, and again only when its answer has aged.
+const known = new Map([["A-1", { at: 1000 }], ["A-2", { at: 40000 }]]);
+assert.deepStrictEqual(sale.stale(["A-1", "A-2", "A-3"], known, 41000, 30000), ["A-1", "A-3"]);
+assert.deepStrictEqual(sale.stale(["A-2"], known, 41000, 30000), []);
+
+// On the pages: each tag sits inline, so a company that does not track locations gets its page byte for byte.
+const reportsTemplate = read("templates", "display_report_templates", "stock_reports_template.html");
+const reportsScript = read("static", "js", "stock_reports.js");
+const locationReportsScript = read("static", "js", "stock_location_reports.js");
+const saleScript = read("static", "js", "stock_location_sale.js");
+assert.ok(reportsTemplate.includes("{% endif %}{% landed_cost_reports %}{% stock_location_reports %}\n"));
+assert.ok(read("templates", "sale_templates", "sale_template.html")
+  .includes('<div id="items"></div>{% stock_location_sale_panel "sale" %}\n'));
+assert.ok(read("templates", "draft_templates", "draft_template.html")
+  .includes('<div id="items"></div>{% stock_location_sale_panel "draft" %}\n'));
+assert.ok(read("templates", "draft_templates", "convert_template.html")
+  .includes('</div>{% stock_location_sale_panel "convert" %}\n'));
+// The Stock Transfers report is a button of the side panel like its neighbours, never a link or a page of its own.
+const reportsInclude = read("templates", "stock_locations", "reports_include.html");
+assert.ok(/^\{% load static i18n %\}\{% if listed %\}<button class="report-btn" id="btn-stock-transfers"/.test(reportsInclude)
+          && !reportsInclude.includes("<a ") && reportsScript.includes('"stock-transfers":'));
+// The stock reports script calls in only when the locations script is on the page, at every place it needs to.
+assert.strictEqual((reportsScript.match(/window\.FinanceeStockLocationReports/g) || []).length, 7);
+for (const call of ["clear()", "load(url, data, sent)", "columns(data)", "serial(url, serial)", "pdf(doc)", "csv(rows)"]) {
+  assert.ok(reportsScript.includes("FinanceeStockLocationReports." + call), call);
+}
+for (const method of ["clear", "load", "columns", "serial", "pdf", "csv", "report"]) {
+  assert.ok(new RegExp("\\n    " + method + ": ").test(locationReportsScript), method);
+}
+// The sale panel reads serials where each screen keeps them and never touches the screen's own boxes.
+for (const selector of ['sale: { within: "#items", boxes: ".serials input.serial-valid" }',
+                        'draft: { within: "#items", boxes: ".serials input" }',
+                        'convert: { within: "#convertItems", boxes: ".serial-tick:checked" }']) {
+  assert.ok(saleScript.includes(selector), selector);
+}
+assert.ok(!/\bbox\.\w+\s*=[^=]/.test(saleScript) && !/\bwithin\.(append|insert|replace|remove)/.test(saleScript));
+
 // Alerts go through the shared helper, and nothing is written into the page as markup.
-for (const script of [boxScript, listScript, transferScript]) {
+for (const script of [boxScript, listScript, transferScript, locationReportsScript, saleScript]) {
   assert.ok(!script.includes("Swal.") && !script.includes("innerHTML") && !script.includes("alert("));
 }
 

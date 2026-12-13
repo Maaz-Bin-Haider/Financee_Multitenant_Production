@@ -36,6 +36,7 @@ MODULES = [
     "test_stock_locations_switch.py",
     "test_stock_locations_http.py",
     "test_stock_locations_transfer_http.py",
+    "test_stock_locations_reports_http.py",
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",
