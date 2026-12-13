@@ -7,6 +7,8 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from financee.db_errors import allocation_database_message
+
 VIEW_PERM      = "auth.view_opening_stock"
 CREATE_PERM    = "auth.create_opening_stock"
 DELETE_PERM    = "auth.delete_opening_stock"
@@ -131,11 +133,12 @@ def delete_opening_stock(request):
         with connection.cursor() as cursor:
             cursor.execute("SELECT delete_opening_stock(%s);", [load_id])
             data = _as_dict(cursor.fetchone())
-    except DatabaseError:
+    except DatabaseError as exc:
+        # A refusal the database words itself (an expense is attached to this load) is shown as it is.
         return JsonResponse(
             {
                 "status": "error",
-                "message": (
+                "message": allocation_database_message(exc) or (
                     gettext("Opening stock cannot be reversed after its quantity "
                     "has been consumed.")
                 ),
