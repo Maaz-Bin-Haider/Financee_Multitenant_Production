@@ -5961,3 +5961,148 @@ msgstr "बिक्री मूल्य इस पीस की अंति�
 
 msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "बिक्री मूल्य इस पीस की अंतिम लागत (खरीद लागत और जुड़े खर्च) से कम है। क्या आप जारी रखना चाहते हैं?"
+
+msgid "Shipping paid from Cash is a payment, and you do not have permission to create payments."
+msgstr "कैश से चुकाई गई शिपिंग एक भुगतान है, और आपको भुगतान बनाने की अनुमति नहीं है।"
+
+msgid "Shipping paid from a bank account is a contra entry, and you do not have permission to create contra entries."
+msgstr "बैंक खाते से चुकाई गई शिपिंग एक कॉन्ट्रा प्रविष्टि है, और आपको कॉन्ट्रा प्रविष्टियाँ बनाने की अनुमति नहीं है।"
+
+msgid "Shipping per piece"
+msgstr "प्रति पीस शिपिंग"
+
+msgid "Shipping"
+msgstr "शिपिंग"
+
+msgid "Shipping total"
+msgstr "कुल शिपिंग"
+
+msgctxt "paid from"
+msgid "Cash"
+msgstr "कैश"
+
+msgid "The vendor on this bill"
+msgstr "इस बिल का विक्रेता"
+
+msgid "Another party…"
+msgstr "कोई और पार्टी…"
+
+msgid "Bank accounts"
+msgstr "बैंक खाते"
+
+msgid "Search for a party"
+msgstr "पार्टी खोजें"
+
+msgid "Posts to %(account)s."
+msgstr "%(account)s में दर्ज होगी।"
+
+msgid "Shipping %(amount)s will be taken from %(account)s."
+msgstr "शिपिंग %(amount)s, %(account)s से ली जाएगी।"
+
+msgid "Shipping %(amount)s will be added to what you owe %(account)s."
+msgstr "शिपिंग %(amount)s उस रकम में जुड़ेगी जो आपको %(account)s को देनी है।"
+
+msgid "Choose who pays the shipping."
+msgstr "चुनें कि शिपिंग कौन चुकाएगा।"
+
+msgid "Choose the vendor first, or another account for \"Paid from\"."
+msgstr "पहले विक्रेता चुनें, या \"भुगतान का स्रोत\" के लिए कोई और खाता चुनें।"
+
+msgid "Confirm shipping"
+msgstr "शिपिंग की पुष्टि"
+
+msgid "The shipping on this bill will be removed, and its voucher with it."
+msgstr "इस बिल की शिपिंग हटा दी जाएगी, और उसका वाउचर भी।"
+
+msgid "Yes, save"
+msgstr "हाँ, सहेजें"
+
+msgid "Enter shipping per piece as zero or more, with at most two decimals."
+msgstr "प्रति पीस शिपिंग शून्य या उससे अधिक दर्ज करें, अधिकतम दो दशमलव के साथ।"
+
+msgid "Posted as %(reference)s"
+msgstr "%(reference)s के रूप में दर्ज"
+
+msgid "The shipping on this bill is still loading. Try again in a moment."
+msgstr "इस बिल की शिपिंग अभी लोड हो रही है। थोड़ी देर में फिर प्रयास करें।"
+
+msgid "The shipping on this bill could not be loaded. Reload the page before saving."
+msgstr "इस बिल की शिपिंग लोड नहीं हो सकी। सहेजने से पहले पेज दोबारा लोड करें।"
+
+msgid "Its shipping voucher %(reference)s will be deleted with it."
+msgstr "इसका शिपिंग वाउचर %(reference)s भी इसके साथ हट जाएगा।"
+
+msgid "Shipping, paid from %(account)s:"
+msgstr "शिपिंग, %(account)s से चुकाई गई:"
+
+msgid "Shipping, owed to %(account)s:"
+msgstr "शिपिंग, %(account)s को देय:"
+
+msgid "Shipping is not part of the invoice amount."
+msgstr "शिपिंग इनवॉइस राशि का हिस्सा नहीं है।"
+
+msgid "This bill has shipping entered on it. Reload the page, then save again."
+msgstr "इस बिल पर शिपिंग दर्ज है। पेज दोबारा लोड करें, फिर दोबारा सहेजें।"
+
+msgid "The shipping on this bill was removed."
+msgstr "इस बिल की शिपिंग हटा दी गई।"
+
+msgid "Shipping %(amount)s was taken from Cash (%(reference)s)."
+msgstr "शिपिंग %(amount)s कैश से ली गई (%(reference)s)।"
+
+msgid "Shipping %(amount)s was taken from %(account)s (%(reference)s)."
+msgstr "शिपिंग %(amount)s, %(account)s से ली गई (%(reference)s)।"
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s (%(reference)s)."
+msgstr "शिपिंग %(amount)s उस रकम में जोड़ी गई जो आपको %(account)s को देनी है (%(reference)s)।"
+
+msgid "Shipping on purchase bills is not available."
+msgstr "खरीद बिलों पर शिपिंग उपलब्ध नहीं है।"
+
+msgid "You can see this shipping but not change it: it was posted as a voucher you do not have permission to create."
+msgstr "आप यह शिपिंग देख सकते हैं पर बदल नहीं सकते: यह ऐसे वाउचर के रूप में दर्ज हुई जिसे बनाने की आपको अनुमति नहीं है।"
+
+msgid "Shipping entered on the bill"
+msgstr "बिल पर शिपिंग दर्ज की गई"
+
+msgid "Shipping changed on the bill"
+msgstr "बिल पर शिपिंग बदली गई"
+
+msgid "Shipping removed from the bill"
+msgstr "बिल से शिपिंग हटाई गई"
+
+msgid "\"Paid from\" changed on the bill"
+msgstr "बिल पर \"भुगतान का स्रोत\" बदला गया"
+
+msgid "Purchase bill deleted"
+msgstr "खरीद बिल हटाया गया"
+
+msgid "Choose Cash, the vendor on the bill, or one named account for \"Paid from\"."
+msgstr "\"भुगतान का स्रोत\" के लिए कैश, बिल का विक्रेता, या कोई एक नामित खाता चुनें।"
+
+msgid "Shipping on purchase bills is switched off for this company."
+msgstr "इस कंपनी के लिए खरीद बिलों पर शिपिंग बंद है।"
+
+msgid "The shipping account is not an expense account with a ledger account. Set the default shipping account again."
+msgstr "शिपिंग खाता लेजर खाते वाला खर्च खाता नहीं है। डिफ़ॉल्ट शिपिंग खाता दोबारा सेट करें।"
+
+msgid "Select an existing account for \"Paid from\"."
+msgstr "\"भुगतान का स्रोत\" के लिए कोई मौजूद खाता चुनें।"
+
+msgid "An expense account cannot pay for shipping."
+msgstr "खर्च खाता शिपिंग नहीं चुका सकता।"
+
+msgid "Choose Cash instead of the cash sale or cash purchase party."
+msgstr "कैश सेल या कैश परचेज़ पार्टी के बजाय कैश चुनें।"
+
+msgid "This bank account cannot be the paying side of a contra entry."
+msgstr "यह बैंक खाता कॉन्ट्रा प्रविष्टि का भुगतान करने वाला पक्ष नहीं हो सकता।"
+
+msgid "This party has no ledger account."
+msgstr "इस पार्टी का कोई लेजर खाता नहीं है।"
+
+msgid "Shipping %(amount)s was taken from %(account)s."
+msgstr "शिपिंग %(amount)s, %(account)s से ली गई।"
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s."
+msgstr "शिपिंग %(amount)s उस रकम में जोड़ी गई जो आपको %(account)s को देनी है।"

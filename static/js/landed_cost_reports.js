@@ -237,7 +237,9 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       const expenses = table([labels.expense, labels.voucher, labels.detail, labels.amount], "landed-cost-bill-expenses");
       found.expenses.forEach(function (expense) {
         const detail = [expense.posted_on, expense.serial ? labels.serial + " " + expense.serial : how(labels, expense),
-                        expense.target === "bill" ? labels[expense.share_method] : ""].filter(Boolean).join(" · ");
+                        // A bill's own shipping is entered per piece on each line; only a hand-attached share has a method.
+                        expense.target === "bill" && expense.source !== "bill" ? labels[expense.share_method] : ""]
+          .filter(Boolean).join(" · ");
         line(expenses.body, [expense.expense_party, linked(expense.reference_no || "#" + expense.voucher_id, expense.url),
                              detail, money(expense.amount)]);
       });

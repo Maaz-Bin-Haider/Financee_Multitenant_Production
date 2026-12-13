@@ -5,6 +5,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from landed_cost.purchase import page_data as bill_shipping_page_data
 from landed_cost.reports import (
     REPORT_LABELS, SERIAL_REPORTS, can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_url)
 from landed_cost.views import VOUCHERS, can_view, workspace_state
@@ -71,3 +72,13 @@ def landed_cost_bill_panel(context, input_id, navigate):
     return render_to_string("landed_cost/bill_panel.html", {
         "input_id": input_id, "navigate": navigate, "page_data": {"labels": _labels()},
     }, request=request)
+
+
+@register.simple_tag(takes_context=True)
+def landed_cost_bill_shipping(context):
+    """On the purchase screen: the shipping fields, only for a company that enters shipping on its bills."""
+    request = context.get("request")
+    data = bill_shipping_page_data(request) if request is not None else None
+    if data is None:
+        return ""
+    return render_to_string("landed_cost/bill_shipping.html", {"page_data": data}, request=request)

@@ -22,7 +22,15 @@ from financee.db_errors import allocation_database_message
 from tenancy.models import Membership
 
 MAX_ID = 9223372036854775807
-SYSTEM_REASONS = {"Attached": gettext_noop("Attached")}
+# Reasons the database writes by itself, shown in the reader's language.
+SYSTEM_REASONS = {text: text for text in (
+    gettext_noop("Attached"),
+    gettext_noop("Shipping entered on the bill"),
+    gettext_noop("Shipping changed on the bill"),
+    gettext_noop("Shipping removed from the bill"),
+    gettext_noop('"Paid from" changed on the bill'),
+    gettext_noop("Purchase bill deleted"),
+)}
 MAX_TARGETS = 1000
 
 
@@ -100,6 +108,10 @@ def workspace_state(request):
 
 def source_url(kind, entry_id):
     return f"{reverse(VOUCHERS[kind].url_name)}?landed_cost_entry={entry_id}"
+
+
+def bill_url(bill_id):
+    return f"{reverse('purchase:purchasing')}?landed_cost_bill={bill_id}"
 
 
 def attach_offer_url(request, kind, entry_id):
@@ -201,6 +213,8 @@ def entry(request, kind, entry_id):
                 "available": True, "status": _status(voucher),
                 "editable": bool(enabled and voucher["eligible"] and not voucher["from_bill"]
                                  and can_attach(request, kind)),
+                # A voucher that is a bill's shipping says which bill.
+                **({"bill_id": voucher["shipping_bill_id"]} if voucher.get("shipping_bill_id") else {}),
             })
         if not shown:
             return _not_found()
@@ -227,6 +241,7 @@ def entry(request, kind, entry_id):
         "can_edit": can_edit, "can_add": can_edit and voucher["eligible"] and left,
         "fully_attached": can_edit and voucher["eligible"] and not left,
         "source_url": source_url(kind, entry_id),
+        "bill_url": bill_url(voucher["shipping_bill_id"]) if voucher.get("shipping_bill_id") else None,
         "page_data": {
             "kind": kind, "id": entry_id, "voucher": voucher, "request_key": str(uuid4()),
             "labels": {key: _(text) for key, text in LABELS.items()},

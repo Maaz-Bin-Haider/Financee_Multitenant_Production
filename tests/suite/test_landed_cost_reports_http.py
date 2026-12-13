@@ -109,8 +109,8 @@ def run(t):
         return tuple(D(str(row[key])) for key in keys)
 
     stock_page, purchase_page = "/accountsReports/stock-worth-report/", "/purchase/purchasing/"
-    link_columns = ("id, payment_id, contra_id, purchase_invoice_id, unit_id, amount, share_method, source, "
-                    "created_by, created_at")
+    link_columns = ("id, payment_id, contra_id, charge_id, purchase_invoice_id, unit_id, amount, share_method, "
+                    "source, created_by, created_at")
     earlier_links = t.q(f"SELECT {link_columns} FROM landed_cost_links ORDER BY id")
     try:
         # A company that never attached anything; what earlier modules left is put back at the end.
@@ -402,7 +402,7 @@ def run(t):
     finally:
         t.exec("DELETE FROM landed_cost_links")
         for row in earlier_links:
-            t.exec(f"INSERT INTO landed_cost_links ({link_columns}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", list(row))
+            t.exec(f"INSERT INTO landed_cost_links ({link_columns}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", list(row))
         t.exec("DELETE FROM landed_cost_settings")
         if saved:
             t.exec("INSERT INTO landed_cost_settings (attach_enabled, bill_shipping_enabled, shipping_party_id, "

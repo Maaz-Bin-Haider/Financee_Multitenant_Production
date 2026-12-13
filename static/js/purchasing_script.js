@@ -3010,6 +3010,7 @@ function calculateTotal() {
   document.getElementById("totalAmount").textContent     = amount.toFixed(2);
   document.getElementById("totalQtyCount").textContent   = qty;
   document.getElementById("totalItemsCount").textContent = items;
+  if (window.BillShipping) BillShipping.totals();
 }
 
 function updateQty(row) {
@@ -3353,6 +3354,7 @@ function addItemRow(shouldFocus = true) {
   row.querySelector(".bulk-row-btn").onclick   = () => openBulkForRow(row);
   row.querySelector(".remove-item").onclick    = () => { row.remove(); calculateTotal(); };
   row.querySelector(".unit_price").oninput     = () => calculateTotal();
+  if (window.BillShipping) BillShipping.row(row);
 
   itemsDiv.appendChild(row);
   addSerialPair(row, "", "All Ok", false);
@@ -3391,7 +3393,9 @@ function buildAndSubmit(event) {
       .filter(s => s.serial);
 
     if (item_name && serials.length && !isNaN(unit_price) && unit_price > 0) {
-      items.push({ item_name, qty: serials.length, unit_price, serials });
+      const line = { item_name, qty: serials.length, unit_price, serials };
+      if (window.BillShipping) BillShipping.line(row, line);
+      items.push(line);
     }
   });
 
@@ -3408,6 +3412,9 @@ function buildAndSubmit(event) {
   const payload    = { party_name: partyName, purchase_date: purchaseDate,
                        items, action, description, purchase_type: purchaseType };
   if (purchaseId) payload.purchase_id = purchaseId;
+  // Shipping entered on the bill: who pays goes with the request, or the save stops with the reason on screen.
+  const withShipping = !!window.BillShipping && action !== "delete";
+  if (withShipping && !BillShipping.attach(payload)) return;
 
   const submitPurchase = () => {
     const options = window.DocumentAttachments
@@ -3436,12 +3443,19 @@ function buildAndSubmit(event) {
     .catch(() => Alerts.error(financeeGettext("Could not reach server."), { title: financeeGettext("Network Error") }));
   };
 
-  if (action !== "delete" && window.DocumentAttachments) {
-    DocumentAttachments.confirmReplacementIfNeeded().then(confirmed => {
-      if (confirmed) submitPurchase();
-    });
+  const sendPurchase = () => {
+    if (action !== "delete" && window.DocumentAttachments) {
+      DocumentAttachments.confirmReplacementIfNeeded().then(confirmed => {
+        if (confirmed) submitPurchase();
+      });
+    } else {
+      submitPurchase();
+    }
+  };
+  if (withShipping) {
+    BillShipping.confirm().then(confirmed => { if (confirmed) sendPurchase(); });
   } else {
-    submitPurchase();
+    sendPurchase();
   }
 }
 
@@ -3457,7 +3471,8 @@ function confirmDelete(event) {
   // }).then(r => {
   //   if (r.isConfirmed) {
   Alerts.confirm({
-    title:financeeGettext("Delete this Purchase?"), text:financeeGettext("This cannot be undone."),
+    title:financeeGettext("Delete this Purchase?"),
+    text:financeeGettext("This cannot be undone.") + (window.BillShipping ? BillShipping.deleteNote() : ""),
     confirmText:financeeGettext("Yes, delete"), danger: true,
   }).then(confirmed => {
     if (confirmed) {
@@ -3693,6 +3708,7 @@ function renderPurchaseData(data) {
       row.querySelector(".bulk-row-btn").onclick   = () => openBulkForRow(row);
       row.querySelector(".remove-item").onclick    = () => { row.remove(); calculateTotal(); };
       row.querySelector(".unit_price").oninput     = () => calculateTotal();
+      if (window.BillShipping) BillShipping.row(row);
 
       if (Array.isArray(item.serials)) {
         item.serials.forEach(sd => {
@@ -3714,6 +3730,7 @@ function renderPurchaseData(data) {
   document.getElementById("totalAmount").textContent =
     data.total_amount ? parseFloat(data.total_amount).toFixed(2) : "0.00";
   calculateTotal();
+  if (window.BillShipping) BillShipping.load(data.purchase_invoice_id || "");
 
   // Validation intentionally skipped on render — runs on user interaction only.
 }
@@ -3857,6 +3874,8 @@ function downloadInvoicePDF() {
   doc.setFont("helvetica","bold");
   doc.setFontSize(10);
   doc.text(financeeFormat("TOTAL AMOUNT:  PKR %(value0)s", {value0: (amount)}), PR, y+7, {align:"right"});
+  // Shipping entered on the bill is not part of the vendor total: it prints on its own line below it.
+  if (window.BillShipping) y = BillShipping.print(doc, y, { right: PR });
 
   // Footer
   doc.setFontSize(7.5);

@@ -93,8 +93,8 @@ def run(t):
                    f"FROM landed_cost_links l LEFT JOIN purchaseunits u USING (unit_id) "
                    f"WHERE l.{column} = %s ORDER BY 1", [voucher])
 
-    link_columns = ("id, payment_id, contra_id, purchase_invoice_id, unit_id, amount, share_method, source, "
-                    "created_by, created_at")
+    link_columns = ("id, payment_id, contra_id, charge_id, purchase_invoice_id, unit_id, amount, share_method, "
+                    "source, created_by, created_at")
     earlier_links = t.q(f"SELECT {link_columns} FROM landed_cost_links ORDER BY id")
     try:
         # Earlier modules leave links behind. This one starts as a company that never attached anything,
@@ -371,7 +371,7 @@ def run(t):
                     "amount": "65", "description": "off again"})["Location"] == payment_page)
     finally:
         for row in earlier_links:
-            t.exec(f"INSERT INTO landed_cost_links ({link_columns}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", list(row))
+            t.exec(f"INSERT INTO landed_cost_links ({link_columns}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", list(row))
         t.exec("DELETE FROM landed_cost_settings")
         if saved:
             t.exec("INSERT INTO landed_cost_settings (attach_enabled, bill_shipping_enabled, shipping_party_id, "

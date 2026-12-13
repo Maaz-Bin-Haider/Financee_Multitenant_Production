@@ -1,0 +1,19 @@
+{% load static i18n %}<section class="bill-shipping" data-bill-shipping hidden>
+  <div class="bill-shipping-row">
+    <div class="bill-shipping-title"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i>{% translate "Shipping" %}</div>
+    <label class="bill-shipping-field">{% translate "Paid from" %}
+      <select class="sale-input" data-bill-shipping-paid-from></select>
+    </label>
+    <div class="bill-shipping-field autocomplete-container" hidden>
+      <input type="text" class="sale-input" data-bill-shipping-party autocomplete="off" maxlength="200"
+             placeholder="{% translate 'Search for a party' %}" aria-label="{% translate 'Paid from' %}">
+      <div class="bill-shipping-suggestions" data-bill-shipping-suggestions hidden></div>
+    </div>
+    <div class="bill-shipping-total">{% translate "Shipping total" %} <strong>PKR <span data-bill-shipping-total>0.00</span></strong></div>
+  </div>
+  <p class="bill-shipping-notice"><span data-bill-shipping-notice role="status" aria-live="polite"></span> <a data-bill-shipping-voucher hidden></a></p>
+  <p class="bill-shipping-locked" data-bill-shipping-locked hidden><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "You can see this shipping but not change it: it was posted as a voucher you do not have permission to create." %}</p>
+</section>
+{{ page_data|json_script:"bill-shipping-data" }}
+<link rel="stylesheet" href="{% static 'css/landed_cost.css' %}">
+<script src="{% static 'js/landed_cost_purchase.js' %}" defer></script>

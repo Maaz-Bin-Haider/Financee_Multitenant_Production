@@ -4,12 +4,17 @@
 The plan's acceptance example B, three ways: paid from a bank account, from
 Cash, and charged to the vendor. Then what a bill does to its own voucher when
 it is edited or deleted, what everyone else is refused, and that the purchase
-itself posts exactly what it posts without shipping.
+itself posts exactly what it posts without shipping. The second half sends the
+purchase screen's own requests through the Django runtime.
 """
 
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
+import re
+import sys
+from uuid import uuid4
 
 from _harness import standalone
 
@@ -21,31 +26,45 @@ RELEASE = "SELECT release_landed_cost_bill_shipping(%s, %s::jsonb, %s)"
 UPDATE = "SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s)"
 DATE = "2025-07-01"
 D = Decimal
+PAGE = "/purchase/purchasing/"
+PER_REQUEST = re.compile(rb'(csrfmiddlewaretoken" value="|"(?:scope|token)":\s*"|nonce=")[^"]+')
 
 
 def run(t):
     g = GROUP
     saved = t.q("SELECT attach_enabled, bill_shipping_enabled, shipping_party_id, paid_from_kind, "
                 "paid_from_party_id FROM landed_cost_settings")
+    # Only this module's own bills are cleaned up: shipping entered by anyone else stays exactly as it is.
+    earlier = t.one("SELECT COALESCE(max(purchase_invoice_id), 0) FROM purchaseinvoices")
+    untouched = "SELECT count(*), COALESCE(sum(posted), 0) FROM landed_cost_bill_shipping_state() WHERE purchase_invoice_id <= %s"
+    before = t.q(untouched, [earlier])
     bills = []
     try:
         t.exec("DELETE FROM landed_cost_settings")
         exercise(t, bills)
+        t.exec("DELETE FROM landed_cost_settings")
+        requests(t)
     finally:
-        # Nothing of this module stays behind: later modules expect a company without bill shipping.
         t.exec("DELETE FROM landed_cost_settings")
         t.exec("INSERT INTO landed_cost_settings (attach_enabled, bill_shipping_enabled, shipping_party_id, "
                "paid_from_kind) SELECT true, true, party_id, 'cash' FROM parties WHERE party_type = 'Expense' "
                "ORDER BY party_id LIMIT 1")
-        for bill in t.q("SELECT purchase_invoice_id FROM landed_cost_bill_shipping ORDER BY 1"):
+        for bill in t.q("SELECT purchase_invoice_id FROM landed_cost_bill_shipping WHERE purchase_invoice_id > %s "
+                        "ORDER BY 1", [earlier]):
             t.exec(RELEASE, [bill[0], None, t.user_id])
-        left = t.one("SELECT (SELECT count(*) FROM landed_cost_bill_shipping) + (SELECT count(*) FROM landed_cost_charges) "
-                     "+ (SELECT count(*) FROM landed_cost_links WHERE source = 'bill')")
+        left = t.one(
+            "SELECT (SELECT count(*) FROM landed_cost_bill_shipping WHERE purchase_invoice_id > %s) "
+            "+ (SELECT count(*) FROM landed_cost_charges WHERE purchase_invoice_id > %s) "
+            "+ (SELECT count(*) FROM landed_cost_links l JOIN purchaseunits u USING (unit_id) "
+            "   JOIN purchaseitems i USING (purchase_item_id) WHERE l.source = 'bill' AND i.purchase_invoice_id > %s)",
+            [earlier, earlier, earlier])
         t.exec("DELETE FROM landed_cost_settings")
         if saved:
             t.exec("INSERT INTO landed_cost_settings (attach_enabled, bill_shipping_enabled, shipping_party_id, "
                    "paid_from_kind, paid_from_party_id) VALUES (%s,%s,%s,%s,%s)", list(saved[0]))
     t.check(g, "every bill's shipping can be released again, leaving no voucher, charge or link", left == 0, left)
+    t.check(g, "shipping on bills this module did not make is untouched", t.q(untouched, [earlier]) == before,
+            (before, t.q(untouched, [earlier])))
     t.assert_tb(g, "the bill shipping lifecycle")
     t.no_empty_journals(g, "bill shipping")
 
@@ -469,5 +488,312 @@ def exercise(t, bills):
     settings(bill_shipping_enabled=True)
 
 
+def requests(t):
+    """The purchase screen's own requests: what is saved, who may save it, and what a refusal leaves behind."""
+    from django.conf import settings as django_settings
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Permission
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from django.test import Client
+    from tenancy.models import Company, Membership
+
+    g = GROUP
+    company = Company.objects.get(schema_name=t.schema)
+    disabled_features, suspended = company.disabled_features, company.is_suspended
+    Company.objects.filter(pk=company.pk).update(disabled_features=[], is_suspended=False)
+    host = next((value.lstrip(".") for value in django_settings.ALLOWED_HOSTS if value not in ("*", "")), "localhost")
+    users = []
+
+    def member(*codenames, superuser=False):
+        user = get_user_model().objects.create(username=f"landed_{uuid4().hex[:16]}", is_superuser=superuser)
+        user.user_permissions.add(*Permission.objects.filter(content_type__app_label="auth", codename__in=codenames))
+        Membership.objects.create(user=user, company=company)
+        users.append(user)
+        session = Client(SERVER_NAME=host)
+        session.force_login(user)
+        return session
+
+    def settings(**changes):
+        return t.call_json(SETTINGS, [json.dumps(changes)])
+
+    def lines(*rows):
+        """rows: (item, unit price, shipping per piece or None for a line that sends none, serials)"""
+        return [{"item_name": item, "qty": len(serials), "unit_price": price,
+                 "serials": [{"serial": serial, "comment": "All Ok"} for serial in serials],
+                 **({} if rate is None else {"shipping": rate})} for item, price, rate, serials in rows]
+
+    def body(vendor, items, paid_from="unsent", bill=None, action="submit", kind="credit", date=DATE):
+        payload = {"party_name": vendor, "purchase_date": date, "items": items, "action": action,
+                   "description": "", "purchase_type": kind}
+        if paid_from != "unsent":
+            payload["shipping"] = {"paid_from": paid_from}
+        if bill:
+            payload["purchase_id"] = bill
+        return payload
+
+    def send(session, payload, file=None):
+        if file is None:
+            response = session.post(PAGE, json.dumps(payload), content_type="application/json")
+        else:
+            response = session.post(PAGE, data={"payload": json.dumps(payload), "attachment_pdf": file})
+        return response.json()
+
+    def last_bill():
+        return t.one("SELECT max(purchase_invoice_id) FROM purchaseinvoices")
+
+    def bill_of(serial):
+        return t.one("SELECT i.purchase_invoice_id FROM purchaseunits u JOIN purchaseitems i USING (purchase_item_id) "
+                     "WHERE u.serial_number = %s", [serial])
+
+    def state(bill):
+        rows = t.q("SELECT voucher_kind, voucher_id, reference_no, posted, linked, in_step "
+                   "FROM landed_cost_bill_shipping_state(%s)", [bill])
+        return rows[0] if rows else None
+
+    def bill_journal(bill):
+        return t.one("SELECT journal_id FROM purchaseinvoices WHERE purchase_invoice_id = %s", [bill])
+
+    def pieces(bill):
+        return t.one("SELECT count(*) FROM purchaseunits u JOIN purchaseitems i USING (purchase_item_id) "
+                     "WHERE i.purchase_invoice_id = %s", [bill])
+
+    def page_data(session):
+        page = session.get(PAGE).content
+        found = re.search(rb'<script id="bill-shipping-data" type="application/json">(.*?)</script>', page, re.S)
+        return json.loads(found.group(1)) if found else None
+
+    def without_block(page):
+        start = page.find(b'<section class="bill-shipping"')
+        if start >= 0:
+            end = page.index(b"</script>\n", page.index(b"js/landed_cost_purchase", start)) + len(b"</script>\n")
+            page = page[:start] + page[end:]
+        return PER_REQUEST.sub(rb"\1", page)
+
+    def saved(session, bill):
+        return session.get(f"/landed-cost/lookup/bill-shipping/{bill}/")
+
+    try:
+        purchase_rights = ("view_purchase", "create_purchase", "update_purchase", "delete_purchase")
+        manager = member(superuser=True)
+        buyer = member(*purchase_rights)
+        cashier = member(*purchase_rights, "view_payment", "create_payment")
+        shipping, vendor, other_vendor = t.add_party("Expense"), t.add_party("Vendor"), t.add_party("Vendor")
+        bank = t.add_party("Both")
+        t.exec("INSERT INTO party_reporting_classifications VALUES (%s, 'bank')", [t.party_id(bank)])
+        item = t.add_item()
+
+        # ── switched off: the purchase screen is the screen it was ──────────
+        settings(attach_enabled=True, shipping_party=shipping, paid_from_party=bank)
+        off_page = manager.get(PAGE).content
+        off_serials = t.serials("SRO", 2)
+        made = send(manager, body(vendor, lines((item, 1000, None, off_serials))))
+        off_bill = bill_of(off_serials[0])
+        t.check(g, "switched off, the purchase page carries no shipping field and a purchase saves as before",
+                b"bill-shipping" not in off_page and b"landed_cost_purchase" not in off_page
+                and made == {"success": True, "message": "Purchase Successfull"} and state(off_bill) is None, made)
+        stale = send(manager, body(vendor, lines((item, 1000, "50", t.serials("SRO", 1))), {"kind": "cash"}))
+        t.check(g, "switched off, a page left open that still sends a shipping amount is refused, not saved without it",
+                stale.get("success") is False and "switched off" in stale.get("message", "")
+                and last_bill() == off_bill, stale)
+        t.check(g, "switched off, the saved shipping of a bill cannot be looked up",
+                saved(manager, off_bill).status_code == 403)
+
+        # ── switched on ───────────────────────────────────────────────────
+        settings(bill_shipping_enabled=True)
+        on_page = manager.get(PAGE).content
+        t.check(g, "switched on, the page is the same page with the shipping block added in one place",
+                b'<section class="bill-shipping"' in on_page and without_block(on_page) == PER_REQUEST.sub(rb"\1", off_page))
+        data, buyer_data, cashier_data = page_data(manager), page_data(buyer), page_data(cashier)
+        t.check(g, "the page is given the addresses its script asks: a saved bill's shipping and the party search",
+                data["saved_url"] == "/landed-cost/lookup/bill-shipping/0/"
+                and data["party_search_url"] == "/parties/autocomplete-party"
+                and manager.get(data["party_search_url"], {"term": bank[:5]}).status_code == 200, data)
+        t.check(g, "the page is told the shipping account, the default payer, the banks and what this user may post",
+                data["shipping_party"] == shipping and data["default"] == {"kind": "party", "party": bank}
+                and bank in data["banks"] and data["can"] == {"cash": True, "bank": True}
+                and buyer_data["can"] == {"cash": False, "bank": False} and buyer_data["banks"] == []
+                and cashier_data["can"] == {"cash": True, "bank": False}
+                and data["labels"]["taken"] == "Shipping %(amount)s will be taken from %(account)s.", data)
+
+        # ── example B through the screen's request, paid from the default bank ─
+        phones = t.serials("SRQ", 5)
+        made = send(manager, body(vendor, lines((item, 1000, "100", phones)), {"kind": "party", "party": bank}))
+        bill = bill_of(phones[0])
+        contra = state(bill)
+        t.check(g, "example B saved through the purchase request posts 500 from the bank and says so",
+                made.get("success") is True and contra[0] == "contra" and contra[3:] == (D("500.00"), D("500.00"), True)
+                and made["message"] == f"Purchase Successfull. Shipping 500.00 was taken from {bank} ({contra[2]}).", made)
+        looked = saved(manager, bill).json()["saved"]
+        t.check(g, "the reopened bill reads its rates, payer and a link to the voucher's own screen",
+                {key: D(str(value)) for key, value in looked["rates"].items()} == dict.fromkeys(phones, D("100.00"))
+                and looked["paid_from"] == {"kind": "party", "party": bank}
+                and looked["voucher"]["url"] == f"/contra/contra/?landed_cost_entry={contra[1]}"
+                and saved(buyer, bill).json()["saved"]["voucher"]["url"] is None
+                and saved(manager, off_bill).json() == {"ok": True, "saved": None}
+                and saved(manager, 0).status_code == 404, looked)
+        available = manager.get(f"/landed-cost/contra/{contra[1]}/", {"availability": "1"}).json()
+        workspace = manager.get(f"/landed-cost/contra/{contra[1]}/").content
+        t.check(g, "the Contra screen is told which bill the voucher is the shipping of, and links to it",
+                available == {"available": True, "status": "bill", "editable": False, "bill_id": bill}
+                and f'href="/purchase/purchasing/?landed_cost_bill={bill}"'.encode() in workspace, available)
+
+        # ── saving again, and a change of shipping alone ──────────────────
+        history = t.one("SELECT count(*) FROM landed_cost_link_history")
+        again = send(manager, body(vendor, lines((item, 1000, "100", phones)), {"kind": "party", "party": bank}, bill))
+        t.check(g, "saving the same bill again leaves its shipping voucher and history untouched",
+                again == {"success": True, "message": "Update Successfull"} and state(bill) == contra
+                and t.one("SELECT count(*) FROM landed_cost_link_history") == history, again)
+        journal = bill_journal(bill)
+        rate_only = send(manager, body(vendor, lines((item, 1000, "120", phones)), {"kind": "party", "party": bank}, bill))
+        t.check(g, "a change of shipping alone saves the shipping and leaves the bill's own journal unwritten",
+                rate_only == {"success": True, "message": f"Shipping 600.00 was taken from {bank} ({contra[2]})."}
+                and state(bill)[3:] == (D("600.00"), D("600.00"), True) and bill_journal(bill) == journal, rate_only)
+        upload = SimpleUploadedFile("scan.pdf", b"%PDF-1.4\nshipping\n%%EOF\n", content_type="application/pdf")
+        with_file = send(manager, body(vendor, lines((item, 1000, "110", phones)), {"kind": "party", "party": bank}, bill),
+                         upload)
+        t.check(g, "a change of shipping sent together with an attachment saves both, not the attachment alone",
+                with_file.get("success") is True
+                and with_file["message"].startswith("Purchase attachments saved successfully. Shipping 550.00 was taken from")
+                and state(bill)[3:] == (D("550.00"), D("550.00"), True) and bill_journal(bill) == journal
+                and t.one("SELECT count(*) FROM document_attachments WHERE document_type = 'purchase' "
+                          "AND document_id = %s", [bill]) == 1, with_file)
+        fewer = send(manager, body(vendor, lines((item, 1000, "110", phones[:4])), {"kind": "party", "party": bank}, bill))
+        t.check(g, "removing a serial on the screen lowers the same voucher to four pieces",
+                fewer.get("success") is True and state(bill)[1] == contra[1]
+                and state(bill)[3:] == (D("440.00"), D("440.00"), True) and pieces(bill) == 4, fewer)
+
+        # ── a page that does not know about shipping ──────────────────────
+        unaware = send(manager, body(vendor, lines((item, 1000, None, phones[:3])), bill=bill))
+        t.check(g, "a page loaded before shipping was switched on cannot rewrite a bill that has shipping",
+                unaware.get("success") is False and "Reload the page" in unaware.get("message", "")
+                and pieces(bill) == 4 and state(bill)[3:] == (D("440.00"), D("440.00"), True), unaware)
+        plain = send(manager, body(vendor, lines((item, 1200, None, off_serials)), bill=off_bill))
+        t.check(g, "and it still edits a bill that has none, exactly as before",
+                plain == {"success": True, "message": "Update Successfull"} and state(off_bill) is None
+                and t.one("SELECT total_amount FROM purchaseinvoices WHERE purchase_invoice_id = %s", [off_bill])
+                == D("2400.00"), plain)
+
+        # ── who may post which voucher ────────────────────────────────────
+        bills_before = t.one("SELECT count(*) FROM purchaseinvoices")
+        wanted = t.serials("SRP", 2)
+        no_cash = send(buyer, body(vendor, lines((item, 1000, "10", wanted)), {"kind": "cash"}))
+        no_bank = send(cashier, body(vendor, lines((item, 1000, "10", wanted)), {"kind": "party", "party": bank}))
+        t.check(g, "shipping from Cash needs the right to create payments, and from a bank to create contra entries",
+                no_cash.get("success") is False and "permission to create payments" in no_cash.get("message", "")
+                and no_bank.get("success") is False and "permission to create contra entries" in no_bank.get("message", "")
+                and t.one("SELECT count(*) FROM purchaseinvoices") == bills_before
+                and t.one("SELECT count(*) FROM purchaseunits WHERE serial_number = ANY(%s)", [wanted]) == 0,
+                (no_cash, no_bank))
+        owed = send(buyer, body(vendor, lines((item, 1000, "10", wanted)), {"kind": "vendor"}))
+        charge_bill = bill_of(wanted[0])
+        charge = state(charge_bill)
+        t.check(g, "charging the vendor needs only the right to make the purchase",
+                owed.get("success") is True and charge[0] == "charge" and charge[3:] == (D("20.00"), D("20.00"), True)
+                and owed["message"] == f"Purchase Successfull. Shipping 20.00 was added to what you owe {vendor} ({charge[2]}).",
+                owed)
+        paid = send(cashier, body(vendor, lines((item, 1000, "10", wanted)), {"kind": "cash"}, charge_bill))
+        t.check(g, "a user who may create payments moves that shipping to Cash",
+                paid.get("success") is True and state(charge_bill)[0] == "payment"
+                and "was taken from Cash" in paid.get("message", ""), paid)
+        kept = send(buyer, body(vendor, lines((item, 1100, "10", wanted)), {"kind": "cash"}, charge_bill))
+        t.check(g, "a user without that right still edits the bill while its shipping stays as it is",
+                kept == {"success": True, "message": "Update Successfull"} and state(charge_bill)[0] == "payment"
+                and state(charge_bill)[3:] == (D("20.00"), D("20.00"), True), kept)
+        blocked = send(buyer, body(vendor, lines((item, 1100, "10", wanted[:1])), {"kind": "cash"}, charge_bill))
+        blocked_delete = send(buyer, body(vendor, lines((item, 1100, "10", wanted)), bill=charge_bill, action="delete"))
+        t.check(g, "but cannot change or delete what would change the payment, and the bill stays whole",
+                blocked.get("success") is False and "permission to create payments" in blocked.get("message", "")
+                and blocked_delete.get("success") is False
+                and "permission to create payments" in blocked_delete.get("message", "")
+                and pieces(charge_bill) == 2 and state(charge_bill)[3:] == (D("20.00"), D("20.00"), True),
+                (blocked, blocked_delete))
+
+        # ── refusals leave no bill behind ─────────────────────────────────
+        bills_before = t.one("SELECT count(*) FROM purchaseinvoices")
+        failing = t.serials("SRF", 1)
+        refusals = [send(manager, body(vendor, lines((item, 1000, rate, failing)), paid_from, kind=kind))
+                    for rate, paid_from, kind in (
+                        ("5", {"kind": "party", "party": shipping}, "credit"),
+                        ("abc", {"kind": "cash"}, "credit"),
+                        ("-1", {"kind": "cash"}, "credit"),
+                        ("5", {"kind": "party", "party": "NO SUCH PARTY"}, "credit"),
+                        ("5", {"kind": "vendor"}, "cash"))]
+        t.check(g, "a shipping post that is refused leaves no bill, serial or voucher behind, and says why",
+                [reply.get("success") for reply in refusals] == [False] * 5
+                and "expense account cannot pay" in refusals[0]["message"] and "zero or more" in refusals[1]["message"]
+                and "zero or more" in refusals[2]["message"] and "existing account" in refusals[3]["message"]
+                and "Choose Cash instead" in refusals[4]["message"]
+                and t.one("SELECT count(*) FROM purchaseinvoices") == bills_before
+                and t.one("SELECT count(*) FROM purchaseunits WHERE serial_number = %s", [failing[0]]) == 0, refusals)
+        counter = send(manager, body("Cash Purchase", lines((item, 1000, "5", failing)), {"kind": "cash"}, kind="cash"))
+        t.check(g, "a cash purchase pays its shipping from Cash",
+                counter.get("success") is True and state(bill_of(failing[0]))[0] == "payment", counter)
+
+        # ── the vendor changes ────────────────────────────────────────────
+        moving = t.serials("SRM", 2)
+        send(manager, body(vendor, lines((item, 1000, "25", moving)), {"kind": "vendor"}))
+        moved_bill = bill_of(moving[0])
+        moved = send(manager, body(other_vendor, lines((item, 1000, "25", moving)), {"kind": "vendor"}, moved_bill))
+        t.check(g, "changing the vendor on the screen moves shipping charged to the vendor, and says who is owed now",
+                moved.get("success") is True and f"what you owe {other_vendor}" in moved.get("message", "")
+                and saved(manager, moved_bill).json()["saved"]["paid_from"] == {"kind": "vendor", "party": other_vendor},
+                moved)
+        report = manager.get("/landed-cost/lookup/report/", {"from": DATE, "to": DATE, "bill": moved_bill}).json()
+        bill_cost = manager.get(f"/landed-cost/lookup/bill-cost/{moved_bill}/").json()
+        serial_cost = manager.get("/landed-cost/lookup/serial-cost/",
+                                  {"serial": moving[0], "report": "serial-ledger"}).json()["cost"]
+        t.check(g, "the reports list the shipping charge and open the bill it was entered on; under that bill it is plain text",
+                [(row["kind"], row["source"], row["url"]) for row in report["rows"]]
+                == [("charge", "bill", f"/purchase/purchasing/?landed_cost_bill={moved_bill}")]
+                and [(e["voucher_kind"], e["url"]) for e in bill_cost["expenses"]] == [("charge", None)]
+                and [(e["voucher_kind"], e["url"]) for e in serial_cost["expenses"]]
+                == [("charge", f"/purchase/purchasing/?landed_cost_bill={moved_bill}")],
+                (report["rows"], bill_cost, serial_cost))
+        no_purchases = member("view_payment")
+        t.check(g, "and a user who cannot see purchases is not shown the charge",
+                no_purchases.get("/landed-cost/lookup/report/", {"from": DATE, "to": DATE}).status_code == 403)
+
+        # ── deleting ──────────────────────────────────────────────────────
+        vouchers = t.one("SELECT count(*) FROM landed_cost_charges")
+        deleted = send(manager, body(other_vendor, lines((item, 1000, "25", moving)), bill=moved_bill, action="delete"))
+        t.check(g, "deleting the bill on the screen deletes its shipping voucher with it",
+                deleted == {"success": True, "message": "Deleted Successfully"}
+                and t.one("SELECT count(*) FROM purchaseinvoices WHERE purchase_invoice_id = %s", [moved_bill]) == 0
+                and t.one("SELECT count(*) FROM landed_cost_charges") == vouchers - 1 and state(moved_bill) is None,
+                deleted)
+
+        # ── switched off again: what is saved is kept, and kept whole ─────
+        settings(bill_shipping_enabled=False)
+        t.check(g, "switched off again, the page is the plain purchase page",
+                PER_REQUEST.sub(rb"\1", manager.get(PAGE).content) == PER_REQUEST.sub(rb"\1", off_page))
+        price_only = send(manager, body(vendor, lines((item, 1050, None, phones[:4])), bill=bill))
+        t.check(g, "switched off, a bill that has shipping can still be edited where its serials stay",
+                price_only == {"success": True, "message": "Update Successfull"}
+                and state(bill)[3:] == (D("440.00"), D("440.00"), True), price_only)
+        removing = send(manager, body(vendor, lines((item, 1050, None, phones[:3])), bill=bill))
+        deleting = send(manager, body(vendor, lines((item, 1050, None, phones[:4])), bill=bill, action="delete"))
+        t.check(g, "switched off, removing a serial that carries shipping or deleting the bill is refused with the reason",
+                removing.get("success") is False and "carries shipping entered on its purchase bill" in removing.get("message", "")
+                and deleting.get("success") is False and "while shipping on purchase bills is switched on" in deleting.get("message", "")
+                and pieces(bill) == 4 and state(bill)[3:] == (D("440.00"), D("440.00"), True), (removing, deleting))
+        settings(bill_shipping_enabled=True)
+    finally:
+        Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features, is_suspended=suspended)
+        members = [user.pk for user in users]
+        for (stored,) in t.q("SELECT storage_path FROM document_attachments WHERE document_type = 'purchase' "
+                             "AND uploaded_by = ANY(%s)", [members]):
+            (Path(django_settings.PRIVATE_MEDIA_ROOT) / "document_attachments" / stored).unlink(missing_ok=True)
+        t.exec("DELETE FROM document_attachments WHERE document_type = 'purchase' AND uploaded_by = ANY(%s)", [members])
+        for user in users:
+            user.delete()
+
+
 if __name__ == "__main__":
+    if not (ROOT / "landed_cost/purchase.py").is_file():
+        print("SKIP: the historical runtime predates shipping on purchase bills.")
+        raise SystemExit(0)
+    sys.path.insert(0, str(ROOT))
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "financee.settings")
+    import django
+    django.setup()
     raise SystemExit(standalone(run, GROUP))

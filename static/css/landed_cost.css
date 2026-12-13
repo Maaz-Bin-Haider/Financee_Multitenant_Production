@@ -145,3 +145,86 @@
 .landed-cost-report-table td:nth-child(1), .landed-cost-report-table td:nth-child(2) { white-space: nowrap; }
 .landed-cost-report-table td:nth-child(10) { min-width: 14rem; }
 .landed-cost-report-page [data-landed-cost-summary]:empty { display: none; }
+
+/* Shipping on a purchase bill: one more field on each line, and who pays under the lines. */
+.has-bill-shipping .item-row.purchase-row .row-fields,
+.has-bill-shipping .items-col-headers.purchase-col-headers { grid-template-columns: minmax(0, 1fr) 120px 130px 70px; }
+.has-bill-shipping .item-row.purchase-row .qty-box { grid-column: 4; }
+.item-row.purchase-row input.shipping-rate {
+  grid-column: 3;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 9px;
+  font-family: 'DM Mono', monospace;
+  font-size: .87rem;
+  color: var(--text-primary);
+  background: var(--card-bg);
+}
+.item-row.purchase-row input.shipping-rate:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+.item-row.purchase-row input.shipping-rate:disabled { background: var(--bg-surface-alt); color: var(--text-secondary); }
+.item-row.purchase-row input.shipping-rate-invalid { border-color: var(--ink-red); }
+.item-row.purchase-row .shipping-line-total {
+  margin-inline-end: auto;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.item-row.purchase-row .shipping-line-total:empty { display: none; }
+.bill-shipping {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+.bill-shipping-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; }
+.bill-shipping-title { font-weight: 700; padding-bottom: 9px; }
+.bill-shipping-title i { margin-inline-end: 8px; color: var(--text-secondary); }
+.bill-shipping-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 220px;
+  max-width: 340px;
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  position: relative;
+}
+.bill-shipping-field[hidden] { display: none; }
+.bill-shipping-total { margin-inline-start: auto; padding-bottom: 9px; font-size: .85rem; color: var(--text-secondary); }
+.bill-shipping-total strong { margin-inline-start: 8px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.bill-shipping-notice, .bill-shipping-locked { margin: 10px 0 0; font-size: .85rem; }
+.bill-shipping-notice:has(span:empty):has(a[hidden]) { display: none; }
+.bill-shipping-notice a { color: var(--ink-blue); font-weight: 600; white-space: nowrap; }
+.bill-shipping-locked { color: var(--text-secondary); }
+.bill-shipping-locked i { margin-inline-end: 7px; }
+.bill-shipping-suggestions {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 20;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+}
+.bill-shipping-suggestions .suggestion-item { padding: 8px 12px; cursor: pointer; font-weight: 500; color: var(--text-primary); }
+.bill-shipping-suggestions .suggestion-item:hover { background: var(--tint-blue); }
+@media (max-width: 900px) {
+  .has-bill-shipping .item-row.purchase-row .row-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .has-bill-shipping .item-row.purchase-row .item_name_field { grid-column: 1 / -1; }
+  .has-bill-shipping .item-row.purchase-row input.shipping-rate,
+  .has-bill-shipping .item-row.purchase-row .qty-box { grid-column: auto; }
+  .bill-shipping-total { margin-inline-start: 0; }
+}

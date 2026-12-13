@@ -31,6 +31,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 link.dataset.landedCostStatus = data.status || "";
                 label.textContent = data.editable || data.status !== "unattached"
                     ? names[data.status] || link.dataset.landedCostView : link.dataset.landedCostView;
+                // A voucher that is a bill's shipping names its bill.
+                if (data.status === "bill" && data.bill_id) label.textContent += " \u2066#" + data.bill_id + "\u2069";
                 if (icon) icon.className = `fa-solid ${icons[data.status] || icons.unattached}`;
                 link.style.removeProperty("display");
                 if (offer === id && data.editable && data.status === "unattached") {

@@ -5961,3 +5961,148 @@ msgstr "سعر البيع يساوي التكلفة النهائية لهذه ا
 
 msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "سعر البيع أقل من التكلفة النهائية لهذه القطعة (تكلفة الشراء مع المصروفات المرتبطة). هل تريد المتابعة؟"
+
+msgid "Shipping paid from Cash is a payment, and you do not have permission to create payments."
+msgstr "الشحن المدفوع من النقد هو دفعة، وليس لديك إذن لإنشاء الدفعات."
+
+msgid "Shipping paid from a bank account is a contra entry, and you do not have permission to create contra entries."
+msgstr "الشحن المدفوع من حساب بنكي هو قيد مقابل، وليس لديك إذن لإنشاء القيود المقابلة."
+
+msgid "Shipping per piece"
+msgstr "الشحن لكل قطعة"
+
+msgid "Shipping"
+msgstr "الشحن"
+
+msgid "Shipping total"
+msgstr "إجمالي الشحن"
+
+msgctxt "paid from"
+msgid "Cash"
+msgstr "نقد"
+
+msgid "The vendor on this bill"
+msgstr "المورّد في هذه الفاتورة"
+
+msgid "Another party…"
+msgstr "طرف آخر…"
+
+msgid "Bank accounts"
+msgstr "الحسابات البنكية"
+
+msgid "Search for a party"
+msgstr "ابحث عن طرف"
+
+msgid "Posts to %(account)s."
+msgstr "يُرحَّل إلى %(account)s."
+
+msgid "Shipping %(amount)s will be taken from %(account)s."
+msgstr "سيُخصم الشحن %(amount)s من %(account)s."
+
+msgid "Shipping %(amount)s will be added to what you owe %(account)s."
+msgstr "سيُضاف الشحن %(amount)s إلى ما تدين به لـ %(account)s."
+
+msgid "Choose who pays the shipping."
+msgstr "اختر من يدفع الشحن."
+
+msgid "Choose the vendor first, or another account for \"Paid from\"."
+msgstr "اختر المورّد أولاً، أو حساباً آخر لخانة \"مدفوع من\"."
+
+msgid "Confirm shipping"
+msgstr "تأكيد الشحن"
+
+msgid "The shipping on this bill will be removed, and its voucher with it."
+msgstr "سيُحذف الشحن من هذه الفاتورة، ومعه سنده."
+
+msgid "Yes, save"
+msgstr "نعم، احفظ"
+
+msgid "Enter shipping per piece as zero or more, with at most two decimals."
+msgstr "أدخل الشحن لكل قطعة صفراً أو أكثر، بخانتين عشريتين على الأكثر."
+
+msgid "Posted as %(reference)s"
+msgstr "رُحِّل باسم %(reference)s"
+
+msgid "The shipping on this bill is still loading. Try again in a moment."
+msgstr "ما زال شحن هذه الفاتورة قيد التحميل. حاول مرة أخرى بعد لحظة."
+
+msgid "The shipping on this bill could not be loaded. Reload the page before saving."
+msgstr "تعذّر تحميل شحن هذه الفاتورة. أعد تحميل الصفحة قبل الحفظ."
+
+msgid "Its shipping voucher %(reference)s will be deleted with it."
+msgstr "سيُحذف معها سند الشحن %(reference)s."
+
+msgid "Shipping, paid from %(account)s:"
+msgstr "الشحن، مدفوع من %(account)s:"
+
+msgid "Shipping, owed to %(account)s:"
+msgstr "الشحن، مستحق لـ %(account)s:"
+
+msgid "Shipping is not part of the invoice amount."
+msgstr "الشحن ليس جزءاً من مبلغ الفاتورة."
+
+msgid "This bill has shipping entered on it. Reload the page, then save again."
+msgstr "هذه الفاتورة مُدخل عليها شحن. أعد تحميل الصفحة ثم احفظ مرة أخرى."
+
+msgid "The shipping on this bill was removed."
+msgstr "حُذف الشحن من هذه الفاتورة."
+
+msgid "Shipping %(amount)s was taken from Cash (%(reference)s)."
+msgstr "خُصم الشحن %(amount)s من النقد (%(reference)s)."
+
+msgid "Shipping %(amount)s was taken from %(account)s (%(reference)s)."
+msgstr "خُصم الشحن %(amount)s من %(account)s (%(reference)s)."
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s (%(reference)s)."
+msgstr "أُضيف الشحن %(amount)s إلى ما تدين به لـ %(account)s (%(reference)s)."
+
+msgid "Shipping on purchase bills is not available."
+msgstr "الشحن على فواتير الشراء غير متاح."
+
+msgid "You can see this shipping but not change it: it was posted as a voucher you do not have permission to create."
+msgstr "يمكنك رؤية هذا الشحن دون تغييره: رُحِّل كسند ليس لديك إذن لإنشائه."
+
+msgid "Shipping entered on the bill"
+msgstr "أُدخل الشحن على الفاتورة"
+
+msgid "Shipping changed on the bill"
+msgstr "تغيّر الشحن على الفاتورة"
+
+msgid "Shipping removed from the bill"
+msgstr "حُذف الشحن من الفاتورة"
+
+msgid "\"Paid from\" changed on the bill"
+msgstr "تغيّرت خانة \"مدفوع من\" على الفاتورة"
+
+msgid "Purchase bill deleted"
+msgstr "حُذفت فاتورة الشراء"
+
+msgid "Choose Cash, the vendor on the bill, or one named account for \"Paid from\"."
+msgstr "اختر النقد أو المورّد في الفاتورة أو حساباً واحداً مسمّى لخانة \"مدفوع من\"."
+
+msgid "Shipping on purchase bills is switched off for this company."
+msgstr "الشحن على فواتير الشراء موقوف لهذه الشركة."
+
+msgid "The shipping account is not an expense account with a ledger account. Set the default shipping account again."
+msgstr "حساب الشحن ليس حساب مصروفات له حساب في الدفتر. عيّن حساب الشحن الافتراضي من جديد."
+
+msgid "Select an existing account for \"Paid from\"."
+msgstr "اختر حساباً موجوداً لخانة \"مدفوع من\"."
+
+msgid "An expense account cannot pay for shipping."
+msgstr "لا يمكن لحساب مصروفات أن يدفع الشحن."
+
+msgid "Choose Cash instead of the cash sale or cash purchase party."
+msgstr "اختر النقد بدلاً من طرف البيع النقدي أو الشراء النقدي."
+
+msgid "This bank account cannot be the paying side of a contra entry."
+msgstr "لا يمكن أن يكون هذا الحساب البنكي الطرف الدافع في قيد مقابل."
+
+msgid "This party has no ledger account."
+msgstr "هذا الطرف ليس له حساب في الدفتر."
+
+msgid "Shipping %(amount)s was taken from %(account)s."
+msgstr "خُصم الشحن %(amount)s من %(account)s."
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s."
+msgstr "أُضيف الشحن %(amount)s إلى ما تدين به لـ %(account)s."

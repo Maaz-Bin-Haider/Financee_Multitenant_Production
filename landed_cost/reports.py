@@ -18,7 +18,8 @@ from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from .views import MAX_ID, VOUCHERS, _loaded, _not_found, _refused, can_view, source_url, workspace_state
+from .views import (
+    MAX_ID, VOUCHERS, _loaded, _not_found, _refused, bill_url, can_view, source_url, workspace_state)
 
 # The Serial Ledger variants that show purchase cost today:
 # the report's own address -> (its permission, its company switch, whether it shows sale figures).
@@ -120,8 +121,13 @@ def can_see_bill_cost(request):
 
 
 def report_kinds(request):
-    """The voucher types whose expenses this user may list."""
-    return [kind for kind in VOUCHERS if can_view(request, kind)]
+    """The voucher types whose expenses this user may list.
+
+    The report is for users with a voucher screen, as before. They can all see purchase bills, so they
+    also see the shipping charged to a party on a bill, which has no screen of its own.
+    """
+    kinds = [kind for kind in VOUCHERS if can_view(request, kind)]
+    return kinds + ["charge"] if kinds else []
 
 
 def report_url(request):
@@ -129,18 +135,23 @@ def report_url(request):
     return reverse("landed_cost:report") if linked_costs_visible(request) and report_kinds(request) else None
 
 
-def _with_links(request, expenses):
-    """Name each expense's voucher screen, for the vouchers this user may open."""
+def _with_links(request, expenses, bill_id=None):
+    """Name each expense's voucher screen, for the vouchers this user may open.
+
+    A shipping charge has no screen of its own: it opens the bill it was entered on.
+    """
     openable = {kind for kind in VOUCHERS if can_view(request, kind)}
+    bills = can_see_bill_cost(request)
     for expense in expenses:
         kind = expense.get("voucher_kind") or expense.get("kind")
         number = expense.get("voucher_id") or expense.get("id")
-        expense["url"] = source_url(kind, number) if kind in openable else None
+        if kind == "charge":
+            shown = expense.get("shown") or [{}]
+            bill = bill_id or shown[0].get("bill_id")
+            expense["url"] = bill_url(bill) if bills and bill else None
+        else:
+            expense["url"] = source_url(kind, number) if kind in openable else None
     return expenses
-
-
-def bill_url(bill_id):
-    return f"{reverse('purchase:purchasing')}?landed_cost_bill={bill_id}"
 
 
 @login_required
@@ -157,7 +168,7 @@ def serial_cost(request):
         cursor.execute("SELECT landed_cost_serial_json(%s, %s)", [serial, SERIAL_REPORTS[report][2]])
         cost = _loaded(cursor.fetchone()[0])
     if cost:
-        _with_links(request, cost["expenses"])
+        _with_links(request, cost["expenses"], cost["bill_id"])
         cost["bill_url"] = bill_url(cost["bill_id"]) if can_see_bill_cost(request) else None
     return JsonResponse({"ok": True, "cost": cost})
 
@@ -175,6 +186,7 @@ def bill_cost(request, bill_id):
         cost = _loaded(cursor.fetchone()[0])
     if cost is None:
         return _refused(_("That purchase bill was not found."), 404)
+    # No bill is named here: a shipping charge shown under its own bill has nowhere else to open.
     _with_links(request, cost["expenses"])
     return JsonResponse({"ok": True, **cost})
 

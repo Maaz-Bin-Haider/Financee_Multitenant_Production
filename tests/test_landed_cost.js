@@ -246,7 +246,7 @@ for (const key of ["status_unattached", "status_partial", "status_attached", "in
 const stockReports = fs.readFileSync(path.join(__dirname, "..", "static", "js", "stock_reports.js"), "utf8");
 assert.deepStrictEqual(Array.from(stockReports.matchAll(/FinanceeLandedCostReports\.([a-z]+)\(/g), match => match[1]).sort(),
   ["clear", "csv", "pdf", "serial"]);
-assert.ok(reportsScript.includes('"landed_cost_bill"') && reports.includes("?landed_cost_bill="));
+assert.ok(reportsScript.includes('"landed_cost_bill"') && views.includes("?landed_cost_bill="));
 
 const template = name => fs.readFileSync(path.join(__dirname, "..", "templates", name), "utf8");
 // The shared PDF theme numbers its pages through a global each page's script must provide.
@@ -259,6 +259,7 @@ assert.ok(template("landed_cost/report.html").indexOf("js/report_pdf.js") < temp
 assert.ok(template("display_report_templates/stock_reports_template.html").includes("{% endif %}{% landed_cost_reports %}\n"));
 assert.ok(template("purchase_templates/purchasing_template.html")
   .includes('</div><!-- /.sale-card -->{% landed_cost_bill_panel "current_purchase_id" "navigatePurchase" %}\n'));
+assert.ok(template("purchase_templates/purchasing_template.html").includes("        </div>{% landed_cost_bill_shipping %}\n"));
 for (const page of ["payments_templates/payment.html", "contra_templates/contra.html"]) {
   assert.ok(!/^\s*{% landed_cost_shortcut [^%]*%}\s*$/m.test(template(page)), `${page} gives the tag a line of its own`);
 }
@@ -268,5 +269,83 @@ const convert = fs.readFileSync(path.join(__dirname, "..", "static", "js", "draf
 const selling = fs.readFileSync(path.join(__dirname, "..", "landed_cost", "selling.py"), "utf8");
 assert.ok(convert.includes("detail.final_cost != null ? detail.final_cost : detail.unit_cost"));
 assert.ok(selling.includes('detail["final_cost"] = '));
+
+// ── Shipping entered on a purchase bill ──────────────────────────────────────
+const ship = require(path.join(__dirname, "..", "static", "js", "landed_cost_purchase.js"));
+// A rate is nothing, or zero or more with at most two decimals, kept in whole paisa.
+assert.strictEqual(ship.paisa(""), 0);
+assert.strictEqual(ship.paisa(null), 0);
+assert.strictEqual(ship.paisa("100"), 10000);
+assert.strictEqual(ship.paisa(" 0.5 "), 50);
+assert.strictEqual(ship.paisa("19.99"), 1999);
+for (const bad of ["abc", "-1", "1.234", "1e3", ".5", "1,000", "12345678901", "?"]) {
+  assert.strictEqual(ship.paisa(bad), null, `paisa(${JSON.stringify(bad)})`);
+}
+for (const text of ["0.10", "0.29", "1.15", "4.35", "1001.01"]) assert.strictEqual(ship.plain(ship.paisa(text)), text);
+assert.strictEqual(ship.money(123456789), "1,234,567.89");
+// The plan's example: five phones at 100 a piece are 500; each line is its own rate times its own pieces.
+assert.deepStrictEqual(ship.totals([{ rate: "100", pieces: 5 }]), { lines: [50000], valid: true, total: 50000 });
+assert.deepStrictEqual(ship.totals([{ rate: "120", pieces: 4 }, { rate: "", pieces: 2 }, { rate: "0.35", pieces: 3 }]),
+  { lines: [48000, 0, 105], valid: true, total: 48105 });
+assert.deepStrictEqual(ship.totals([{ rate: "10", pieces: 0 }]), { lines: [0], valid: true, total: 0 });
+assert.deepStrictEqual(ship.totals([{ rate: "10", pieces: 2 }, { rate: "x", pieces: 1 }]),
+  { lines: [2000, null], valid: false, total: 2000 });
+assert.deepStrictEqual(ship.totals([]), { lines: [], valid: true, total: 0 });
+// The notice names the amount and the account: money leaves Cash or a bank now, a party is owed it.
+const shipLabels = { cash: "Cash", taken: "Shipping %(amount)s will be taken from %(account)s.",
+                     owed: "Shipping %(amount)s will be added to what you owe %(account)s." };
+const banks = ["Meezan Bank"];
+const said = (choice, vendor) => ship.sentence(shipLabels, 50000, ship.payer(choice, vendor, banks, shipLabels));
+assert.strictEqual(said({ kind: "cash" }, "Ali Traders"), "Shipping 500.00 will be taken from Cash.");
+assert.strictEqual(said({ kind: "party", party: "meezan bank" }, "Ali Traders"),
+  "Shipping 500.00 will be taken from meezan bank.");
+assert.strictEqual(said({ kind: "vendor" }, " Ali Traders "), "Shipping 500.00 will be added to what you owe Ali Traders.");
+assert.strictEqual(said({ kind: "party", party: "Fast Cargo" }, "Ali Traders"),
+  "Shipping 500.00 will be added to what you owe Fast Cargo.");
+const posted = { was_taken: "Shipping %(amount)s was taken from %(account)s.",
+                 was_owed: "Shipping %(amount)s was added to what you owe %(account)s." };
+assert.strictEqual(ship.sentence(posted, 50000, ship.payer({ kind: "cash" }, "", banks, shipLabels), true),
+  "Shipping 500.00 was taken from Cash.");
+assert.strictEqual(ship.sentence(posted, 50000, ship.payer({ kind: "vendor" }, "Ali Traders", banks, shipLabels), true),
+  "Shipping 500.00 was added to what you owe Ali Traders.");
+assert.strictEqual(ship.payer({ kind: "vendor" }, "", banks, shipLabels).known, false);
+assert.strictEqual(ship.payer({ kind: "party", party: "  " }, "Ali Traders", banks, shipLabels).known, false);
+assert.strictEqual(ship.payer({ kind: "cash" }, "", banks, shipLabels).known, true);
+// The confirmation is asked only when saving would post, change or remove shipping.
+const kept = { total: "500.00", paid_from: { kind: "party", party: "Meezan Bank" } };
+assert.strictEqual(ship.change(null, 0, { kind: "cash" }, "Ali"), "none");
+assert.strictEqual(ship.change(null, 50000, { kind: "cash" }, "Ali"), "new");
+assert.strictEqual(ship.change(kept, 50000, { kind: "party", party: "MEEZAN BANK" }, "Ali"), "none");
+assert.strictEqual(ship.change(kept, 48000, { kind: "party", party: "Meezan Bank" }, "Ali"), "changed");
+assert.strictEqual(ship.change(kept, 50000, { kind: "cash" }, "Ali"), "changed");
+assert.strictEqual(ship.change(kept, 50000, { kind: "party", party: "Other Bank" }, "Ali"), "changed");
+assert.strictEqual(ship.change(kept, 0, { kind: "party", party: "Meezan Bank" }, "Ali"), "removed");
+const charged = { total: 500, paid_from: { kind: "vendor", party: "Ali Traders" } };
+assert.strictEqual(ship.change(charged, 50000, { kind: "vendor" }, "ali traders"), "none");
+assert.strictEqual(ship.change(charged, 50000, { kind: "vendor" }, "Bilal Mobiles"), "changed");
+assert.strictEqual(ship.change({ total: "20.00", paid_from: { kind: "cash", party: null } }, 2000, { kind: "cash" }, ""), "none");
+// A reopened line shows its serials' saved rate.
+const rates = { "SN-1": 100, "SN-2": "100.00", "SN-9": 12.5 };
+assert.strictEqual(ship.savedRate(rates, ["sn-1", "SN-2"]), "100.00");
+assert.strictEqual(ship.savedRate(rates, ["SN-9"]), "12.50");
+assert.strictEqual(ship.savedRate(rates, ["SN-3"]), "");
+assert.strictEqual(ship.savedRate({}, ["SN-1"]), "");
+// Every label the script reads is one the server sends, and the purchase screen calls in only through the hooks.
+const shipScript = fs.readFileSync(path.join(__dirname, "..", "static", "js", "landed_cost_purchase.js"), "utf8");
+const shipServer = fs.readFileSync(path.join(__dirname, "..", "landed_cost", "purchase.py"), "utf8");
+const shipSent = new Set(Array.from(shipServer.matchAll(/^    "([a-z_]+)": gettext_noop\(/gm), match => match[1]));
+shipSent.add("cash");
+const shipRead = new Set(Array.from(shipScript.matchAll(/labels\.([a-z_]+)/g), match => match[1]));
+assert.ok(shipRead.size >= 15);
+for (const key of shipRead) assert.ok(shipSent.has(key), `the server sends no ${key} label`);
+for (const key of shipSent) assert.ok(shipRead.has(key), `the script never shows the ${key} label`);
+const purchaseScript = fs.readFileSync(path.join(__dirname, "..", "static", "js", "purchasing_script.js"), "utf8");
+assert.deepStrictEqual(Array.from(new Set(Array.from(purchaseScript.matchAll(/BillShipping\.([a-zA-Z]+)\(/g), match => match[1]))).sort(),
+  ["attach", "confirm", "deleteNote", "line", "load", "print", "row", "totals"]);
+assert.strictEqual((purchaseScript.match(/BillShipping\./g) || []).length,
+  (purchaseScript.match(/window\.BillShipping/g) || []).length + 1,
+  "every call is behind its own check that the script is on the page; saving checks once for its two calls");
+// The shipping block renders in one place, on its neighbour's line, and brings its own script.
+assert.ok(template("landed_cost/bill_shipping.html").includes("js/landed_cost_purchase.js"));
 
 console.log("PASS: landed cost input helpers");

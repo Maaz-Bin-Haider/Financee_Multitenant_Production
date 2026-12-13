@@ -21,7 +21,7 @@
   {% if not enabled %}
   <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Attaching expenses to stock is switched off for this company. What is attached stays as it is." %}</p>
   {% elif voucher.from_bill %}
-  <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "This voucher is the shipping on a purchase bill. Change the shipping on the bill." %}</p>
+  <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "This voucher is the shipping on a purchase bill. Change the shipping on the bill." %}{% if bill_url %} <a href="{{ bill_url }}">{% translate "Purchase bill" %} <bdi dir="ltr">#{{ voucher.shipping_bill_id|unlocalize }}</bdi></a>{% endif %}</p>
   {% elif not voucher.eligible %}
   <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "This voucher no longer posts to an expense account. Its links can only be removed." %}</p>
   {% endif %}

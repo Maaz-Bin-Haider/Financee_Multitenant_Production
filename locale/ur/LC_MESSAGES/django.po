@@ -5961,3 +5961,148 @@ msgstr "فروخت کی قیمت اس پیس کی حتمی لاگت (خرید ل
 
 msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "فروخت کی قیمت اس پیس کی حتمی لاگت (خرید لاگت اور منسلک اخراجات) سے کم ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"
+
+msgid "Shipping paid from Cash is a payment, and you do not have permission to create payments."
+msgstr "کیش سے ادا کی گئی شپنگ ایک ادائیگی ہے، اور آپ کو ادائیگیاں بنانے کی اجازت نہیں ہے۔"
+
+msgid "Shipping paid from a bank account is a contra entry, and you do not have permission to create contra entries."
+msgstr "بینک اکاؤنٹ سے ادا کی گئی شپنگ ایک کنٹرا اندراج ہے، اور آپ کو کنٹرا اندراجات بنانے کی اجازت نہیں ہے۔"
+
+msgid "Shipping per piece"
+msgstr "فی پیس شپنگ"
+
+msgid "Shipping"
+msgstr "شپنگ"
+
+msgid "Shipping total"
+msgstr "کل شپنگ"
+
+msgctxt "paid from"
+msgid "Cash"
+msgstr "کیش"
+
+msgid "The vendor on this bill"
+msgstr "اس بل کا وینڈر"
+
+msgid "Another party…"
+msgstr "کوئی اور پارٹی…"
+
+msgid "Bank accounts"
+msgstr "بینک اکاؤنٹس"
+
+msgid "Search for a party"
+msgstr "پارٹی تلاش کریں"
+
+msgid "Posts to %(account)s."
+msgstr "%(account)s میں درج ہوگی۔"
+
+msgid "Shipping %(amount)s will be taken from %(account)s."
+msgstr "شپنگ %(amount)s، %(account)s سے لی جائے گی۔"
+
+msgid "Shipping %(amount)s will be added to what you owe %(account)s."
+msgstr "شپنگ %(amount)s اس رقم میں شامل ہوگی جو آپ نے %(account)s کو دینی ہے۔"
+
+msgid "Choose who pays the shipping."
+msgstr "منتخب کریں کہ شپنگ کون ادا کرے گا۔"
+
+msgid "Choose the vendor first, or another account for \"Paid from\"."
+msgstr "پہلے وینڈر منتخب کریں، یا \"ادائیگی کا ذریعہ\" کے لیے کوئی اور اکاؤنٹ چنیں۔"
+
+msgid "Confirm shipping"
+msgstr "شپنگ کی تصدیق"
+
+msgid "The shipping on this bill will be removed, and its voucher with it."
+msgstr "اس بل کی شپنگ ہٹا دی جائے گی، اور اس کا واؤچر بھی۔"
+
+msgid "Yes, save"
+msgstr "جی ہاں، محفوظ کریں"
+
+msgid "Enter shipping per piece as zero or more, with at most two decimals."
+msgstr "فی پیس شپنگ صفر یا اس سے زیادہ درج کریں، زیادہ سے زیادہ دو اعشاریہ کے ساتھ۔"
+
+msgid "Posted as %(reference)s"
+msgstr "%(reference)s کے طور پر درج"
+
+msgid "The shipping on this bill is still loading. Try again in a moment."
+msgstr "اس بل کی شپنگ ابھی لوڈ ہو رہی ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔"
+
+msgid "The shipping on this bill could not be loaded. Reload the page before saving."
+msgstr "اس بل کی شپنگ لوڈ نہیں ہو سکی۔ محفوظ کرنے سے پہلے صفحہ دوبارہ لوڈ کریں۔"
+
+msgid "Its shipping voucher %(reference)s will be deleted with it."
+msgstr "اس کا شپنگ واؤچر %(reference)s بھی اس کے ساتھ حذف ہو جائے گا۔"
+
+msgid "Shipping, paid from %(account)s:"
+msgstr "شپنگ، %(account)s سے ادا شدہ:"
+
+msgid "Shipping, owed to %(account)s:"
+msgstr "شپنگ، %(account)s کو واجب الادا:"
+
+msgid "Shipping is not part of the invoice amount."
+msgstr "شپنگ انوائس کی رقم کا حصہ نہیں ہے۔"
+
+msgid "This bill has shipping entered on it. Reload the page, then save again."
+msgstr "اس بل پر شپنگ درج ہے۔ صفحہ دوبارہ لوڈ کریں، پھر دوبارہ محفوظ کریں۔"
+
+msgid "The shipping on this bill was removed."
+msgstr "اس بل کی شپنگ ہٹا دی گئی۔"
+
+msgid "Shipping %(amount)s was taken from Cash (%(reference)s)."
+msgstr "شپنگ %(amount)s کیش سے لی گئی (%(reference)s)۔"
+
+msgid "Shipping %(amount)s was taken from %(account)s (%(reference)s)."
+msgstr "شپنگ %(amount)s، %(account)s سے لی گئی (%(reference)s)۔"
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s (%(reference)s)."
+msgstr "شپنگ %(amount)s اس رقم میں شامل کی گئی جو آپ نے %(account)s کو دینی ہے (%(reference)s)۔"
+
+msgid "Shipping on purchase bills is not available."
+msgstr "خریداری بلوں پر شپنگ دستیاب نہیں ہے۔"
+
+msgid "You can see this shipping but not change it: it was posted as a voucher you do not have permission to create."
+msgstr "آپ یہ شپنگ دیکھ سکتے ہیں مگر بدل نہیں سکتے: یہ ایسے واؤچر کے طور پر درج ہوئی جسے بنانے کی آپ کو اجازت نہیں۔"
+
+msgid "Shipping entered on the bill"
+msgstr "بل پر شپنگ درج کی گئی"
+
+msgid "Shipping changed on the bill"
+msgstr "بل پر شپنگ بدلی گئی"
+
+msgid "Shipping removed from the bill"
+msgstr "بل سے شپنگ ہٹائی گئی"
+
+msgid "\"Paid from\" changed on the bill"
+msgstr "بل پر \"ادائیگی کا ذریعہ\" بدلا گیا"
+
+msgid "Purchase bill deleted"
+msgstr "خریداری بل حذف کیا گیا"
+
+msgid "Choose Cash, the vendor on the bill, or one named account for \"Paid from\"."
+msgstr "\"ادائیگی کا ذریعہ\" کے لیے کیش، بل کا وینڈر، یا کوئی ایک نامزد اکاؤنٹ منتخب کریں۔"
+
+msgid "Shipping on purchase bills is switched off for this company."
+msgstr "اس کمپنی کے لیے خریداری بلوں پر شپنگ بند ہے۔"
+
+msgid "The shipping account is not an expense account with a ledger account. Set the default shipping account again."
+msgstr "شپنگ اکاؤنٹ لیجر اکاؤنٹ والا اخراجات کا اکاؤنٹ نہیں ہے۔ ڈیفالٹ شپنگ اکاؤنٹ دوبارہ مقرر کریں۔"
+
+msgid "Select an existing account for \"Paid from\"."
+msgstr "\"ادائیگی کا ذریعہ\" کے لیے کوئی موجود اکاؤنٹ منتخب کریں۔"
+
+msgid "An expense account cannot pay for shipping."
+msgstr "اخراجات کا اکاؤنٹ شپنگ ادا نہیں کر سکتا۔"
+
+msgid "Choose Cash instead of the cash sale or cash purchase party."
+msgstr "کیش سیل یا کیش پرچیز پارٹی کے بجائے کیش منتخب کریں۔"
+
+msgid "This bank account cannot be the paying side of a contra entry."
+msgstr "یہ بینک اکاؤنٹ کنٹرا اندراج میں ادائیگی کرنے والا فریق نہیں ہو سکتا۔"
+
+msgid "This party has no ledger account."
+msgstr "اس پارٹی کا کوئی لیجر اکاؤنٹ نہیں ہے۔"
+
+msgid "Shipping %(amount)s was taken from %(account)s."
+msgstr "شپنگ %(amount)s، %(account)s سے لی گئی۔"
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s."
+msgstr "شپنگ %(amount)s اس رقم میں شامل کی گئی جو آپ نے %(account)s کو دینی ہے۔"

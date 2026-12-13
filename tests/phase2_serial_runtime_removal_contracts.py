@@ -110,8 +110,14 @@ sales_sidebar_condition = next(
 # compares the selling price of a piece that carries linked expenses with its
 # final cost before the existing buying-price check. Only the confirmation
 # changes; validation, posting SQL and serial lifecycle guards are unchanged.
+# Re-pinned 2026-12-13 for shipping on purchase bills: purchase/views.py only,
+# where _serial_purchasing runs the bill shipping step inside its transaction
+# (release before update_purchase_invoice and delete_purchase, save after
+# create_purchase and update_purchase_invoice) and puts the delete in one.
+# bill_shipping() returns None unless the company has the option switched on,
+# and then the view runs the statements it ran before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "baa25f6620dcb9306832b9ac3208fefaae6fd50b35eb422c6802a702bfbc1c77",
+    "purchase/views.py": "efacd588b11f5528ea42030be30ee51ddebdb7dab54792de256b14e7594bd77f",
     "sale/views.py": "1e5ab88362feacacc9b07824715d2e20a32ebfa3f04687b105a1d1f9f3eb29a7",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
@@ -180,9 +186,14 @@ checks = {
     # and landed_cost_shortcut.js, static/css/landed_cost.css. The Payment and
     # Contra templates load one tag that renders nothing unless the company
     # attaches expenses to stock or already holds links.
-    "258 serial UI source files match the landed cost attach baseline":
-        len(serial_ui_paths) == 258
-        and files_hash(serial_ui_paths) == "534d24355af24dc444e0a692b401525ad29e3d6ffa1dbfc6a61114bf4cef74de",
+    # Re-pinned 2026-12-13 for shipping on purchase bills (258 -> 260): new
+    # templates/landed_cost/bill_shipping.html and static/js/landed_cost_purchase.js.
+    # The purchase template loads one more tag that renders nothing unless the
+    # company has the option switched on, and purchasing_script.js calls into
+    # window.BillShipping only where that script is on the page.
+    "260 serial UI source files match the landed cost attach baseline":
+        len(serial_ui_paths) == 260
+        and files_hash(serial_ui_paths) == "1d5ac39096fa774949a9204a010fe7531c4976bfe3337af6e71426bc3f2e020e",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

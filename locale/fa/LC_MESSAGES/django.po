@@ -5961,3 +5961,148 @@ msgstr "قیمت فروش با هزینهٔ نهایی این قطعه (هزین
 
 msgid "The selling price is less than the final cost of this piece (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "قیمت فروش از هزینهٔ نهایی این قطعه (هزینهٔ خرید به‌علاوهٔ هزینه‌های مرتبط) کمتر است. می‌خواهید ادامه دهید؟"
+
+msgid "Shipping paid from Cash is a payment, and you do not have permission to create payments."
+msgstr "حمل پرداخت‌شده از صندوق یک پرداخت است و شما اجازهٔ ایجاد پرداخت ندارید."
+
+msgid "Shipping paid from a bank account is a contra entry, and you do not have permission to create contra entries."
+msgstr "حمل پرداخت‌شده از حساب بانکی یک سند انتقالی است و شما اجازهٔ ایجاد سند انتقالی ندارید."
+
+msgid "Shipping per piece"
+msgstr "حمل هر قطعه"
+
+msgid "Shipping"
+msgstr "حمل"
+
+msgid "Shipping total"
+msgstr "جمع حمل"
+
+msgctxt "paid from"
+msgid "Cash"
+msgstr "صندوق"
+
+msgid "The vendor on this bill"
+msgstr "فروشندهٔ این فاکتور"
+
+msgid "Another party…"
+msgstr "طرف دیگر…"
+
+msgid "Bank accounts"
+msgstr "حساب‌های بانکی"
+
+msgid "Search for a party"
+msgstr "جست‌وجوی طرف حساب"
+
+msgid "Posts to %(account)s."
+msgstr "در %(account)s ثبت می‌شود."
+
+msgid "Shipping %(amount)s will be taken from %(account)s."
+msgstr "حمل %(amount)s از %(account)s برداشت می‌شود."
+
+msgid "Shipping %(amount)s will be added to what you owe %(account)s."
+msgstr "حمل %(amount)s به بدهی شما به %(account)s افزوده می‌شود."
+
+msgid "Choose who pays the shipping."
+msgstr "انتخاب کنید چه کسی حمل را می‌پردازد."
+
+msgid "Choose the vendor first, or another account for \"Paid from\"."
+msgstr "ابتدا فروشنده را انتخاب کنید، یا حساب دیگری برای «پرداخت از» برگزینید."
+
+msgid "Confirm shipping"
+msgstr "تأیید حمل"
+
+msgid "The shipping on this bill will be removed, and its voucher with it."
+msgstr "حمل این فاکتور حذف می‌شود و سند آن نیز."
+
+msgid "Yes, save"
+msgstr "بله، ذخیره شود"
+
+msgid "Enter shipping per piece as zero or more, with at most two decimals."
+msgstr "حمل هر قطعه را صفر یا بیشتر وارد کنید، حداکثر با دو رقم اعشار."
+
+msgid "Posted as %(reference)s"
+msgstr "ثبت‌شده با %(reference)s"
+
+msgid "The shipping on this bill is still loading. Try again in a moment."
+msgstr "حمل این فاکتور هنوز در حال بارگیری است. لحظه‌ای دیگر دوباره تلاش کنید."
+
+msgid "The shipping on this bill could not be loaded. Reload the page before saving."
+msgstr "حمل این فاکتور بارگیری نشد. پیش از ذخیره، صفحه را دوباره بارگیری کنید."
+
+msgid "Its shipping voucher %(reference)s will be deleted with it."
+msgstr "سند حمل آن، %(reference)s، نیز همراه آن حذف می‌شود."
+
+msgid "Shipping, paid from %(account)s:"
+msgstr "حمل، پرداخت‌شده از %(account)s:"
+
+msgid "Shipping, owed to %(account)s:"
+msgstr "حمل، بدهی به %(account)s:"
+
+msgid "Shipping is not part of the invoice amount."
+msgstr "حمل بخشی از مبلغ فاکتور نیست."
+
+msgid "This bill has shipping entered on it. Reload the page, then save again."
+msgstr "روی این فاکتور حمل ثبت شده است. صفحه را دوباره بارگیری و سپس دوباره ذخیره کنید."
+
+msgid "The shipping on this bill was removed."
+msgstr "حمل این فاکتور حذف شد."
+
+msgid "Shipping %(amount)s was taken from Cash (%(reference)s)."
+msgstr "حمل %(amount)s از صندوق برداشت شد (%(reference)s)."
+
+msgid "Shipping %(amount)s was taken from %(account)s (%(reference)s)."
+msgstr "حمل %(amount)s از %(account)s برداشت شد (%(reference)s)."
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s (%(reference)s)."
+msgstr "حمل %(amount)s به بدهی شما به %(account)s افزوده شد (%(reference)s)."
+
+msgid "Shipping on purchase bills is not available."
+msgstr "حمل روی فاکتورهای خرید در دسترس نیست."
+
+msgid "You can see this shipping but not change it: it was posted as a voucher you do not have permission to create."
+msgstr "می‌توانید این حمل را ببینید اما تغییر ندهید: به‌صورت سندی ثبت شده که اجازهٔ ایجاد آن را ندارید."
+
+msgid "Shipping entered on the bill"
+msgstr "حمل روی فاکتور ثبت شد"
+
+msgid "Shipping changed on the bill"
+msgstr "حمل روی فاکتور تغییر کرد"
+
+msgid "Shipping removed from the bill"
+msgstr "حمل از فاکتور حذف شد"
+
+msgid "\"Paid from\" changed on the bill"
+msgstr "«پرداخت از» روی فاکتور تغییر کرد"
+
+msgid "Purchase bill deleted"
+msgstr "فاکتور خرید حذف شد"
+
+msgid "Choose Cash, the vendor on the bill, or one named account for \"Paid from\"."
+msgstr "برای «پرداخت از»، صندوق، فروشندهٔ فاکتور یا یک حساب مشخص را انتخاب کنید."
+
+msgid "Shipping on purchase bills is switched off for this company."
+msgstr "حمل روی فاکتورهای خرید برای این شرکت خاموش است."
+
+msgid "The shipping account is not an expense account with a ledger account. Set the default shipping account again."
+msgstr "حساب حمل یک حساب هزینه با حساب دفتری نیست. حساب پیش‌فرض حمل را دوباره تنظیم کنید."
+
+msgid "Select an existing account for \"Paid from\"."
+msgstr "برای «پرداخت از» یک حساب موجود را انتخاب کنید."
+
+msgid "An expense account cannot pay for shipping."
+msgstr "حساب هزینه نمی‌تواند حمل را بپردازد."
+
+msgid "Choose Cash instead of the cash sale or cash purchase party."
+msgstr "به‌جای طرف فروش نقدی یا خرید نقدی، صندوق را انتخاب کنید."
+
+msgid "This bank account cannot be the paying side of a contra entry."
+msgstr "این حساب بانکی نمی‌تواند طرف پرداخت‌کنندهٔ سند انتقالی باشد."
+
+msgid "This party has no ledger account."
+msgstr "این طرف حساب دفتری ندارد."
+
+msgid "Shipping %(amount)s was taken from %(account)s."
+msgstr "حمل %(amount)s از %(account)s برداشت شد."
+
+msgid "Shipping %(amount)s was added to what you owe %(account)s."
+msgstr "حمل %(amount)s به بدهی شما به %(account)s افزوده شد."

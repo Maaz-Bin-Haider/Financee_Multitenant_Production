@@ -629,6 +629,7 @@ from attachments.utils import (
 )
 from tenancy.party_errors import party_account_error
 from sale.walk_in import database_message
+from landed_cost.purchase import bill_shipping, with_shipping
 
 # Create your views here.
 
@@ -888,6 +889,8 @@ def _serial_purchasing(request):
                             # Convert Python list → JSON string
                             items_json = json.dumps(items_data)
 
+                            # None unless this company has shipping on purchase bills switched on.
+                            shipping = bill_shipping(request, data)
                             with transaction.atomic():
                                 cursor.execute(
                                     "SELECT create_purchase(%s, %s, %s::jsonb, %s)",
@@ -898,8 +901,10 @@ def _serial_purchasing(request):
                                     "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
                                     [(data.get("description") or "").strip() or None, invoice_id],
                                 )
+                                # The bill and its shipping are saved together or not at all.
+                                shipping_note = shipping.save(cursor, invoice_id, items_json) if shipping else ""
                             save_document_attachments(request, "purchase", invoice_id)
-                            return JsonResponse({"success": True, "message": gettext("Purchase Successfull")})
+                            return JsonResponse({"success": True, "message": with_shipping(gettext("Purchase Successfull"), shipping_note)})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
@@ -973,9 +978,16 @@ def _serial_purchasing(request):
                                 "message": gettext("You do not have permission to Update Purchase")
                             })
 
-                        if request.FILES and _purchase_payload_matches_current(purchase_id, data, purchase_date):
-                            save_document_attachments(request, "purchase", purchase_id)
-                            return JsonResponse({"success": True, "message": gettext("Purchase attachments saved successfully.")})
+                        shipping = bill_shipping(request, data)
+                        if (request.FILES or shipping) and _purchase_payload_matches_current(purchase_id, data, purchase_date):
+                            # The bill itself is unchanged, so its lines and journal are not rewritten:
+                            # only its shipping and its attachments are saved.
+                            shipping_note = shipping.save_alone(purchase_id, data.get("items")) if shipping else ""
+                            if request.FILES:
+                                save_document_attachments(request, "purchase", purchase_id)
+                                return JsonResponse({"success": True, "message": with_shipping(gettext("Purchase attachments saved successfully."), shipping_note)})
+                            if shipping_note:
+                                return JsonResponse({"success": True, "message": shipping_note})
                         
                         with connection.cursor() as cursor:
                             cursor.execute("""
@@ -1002,6 +1014,9 @@ def _serial_purchasing(request):
                             items_json = json.dumps(items_data)
                             
                             with transaction.atomic():
+                                if shipping:
+                                    # Let go of the shipping on serials that are leaving the bill.
+                                    shipping.release(cursor, purchase_id, items_json)
                                 cursor.execute(
                                     "SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s)",
                                     [purchase_id, items_json, data.get("party_name"), purchase_date, request.user.id],
@@ -1011,8 +1026,9 @@ def _serial_purchasing(request):
                                     "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
                                     [(data.get("description") or "").strip() or None, purchase_id],
                                 )
+                                shipping_note = shipping.save(cursor, purchase_id, items_json) if shipping else ""
                             save_document_attachments(request, "purchase", purchase_id)
-                            return JsonResponse({"success": True, "message": gettext("Update Successfull")})
+                            return JsonResponse({"success": True, "message": with_shipping(gettext("Update Successfull"), shipping_note)})
 
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
@@ -1085,9 +1101,18 @@ def _serial_purchasing(request):
                     })
                 
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT delete_purchase(%s)",[purchase_id])
+                    shipping = bill_shipping(request, data)
+                    if shipping:
+                        # The bill's shipping voucher goes with the bill, or neither goes.
+                        with transaction.atomic():
+                            shipping.release(cursor, purchase_id, None)
+                            cursor.execute("SELECT delete_purchase(%s)",[purchase_id])
+                    else:
+                        cursor.execute("SELECT delete_purchase(%s)",[purchase_id])
                     delete_document_attachments("purchase", purchase_id)
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
+            except ValidationError as e:
+                return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
             except Exception as exc:
                 return JsonResponse({"success": False, "message": database_message(exc)
                                      or gettext("Unable to delete this Purchase! Try Again..")})
