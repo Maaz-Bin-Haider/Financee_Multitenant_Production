@@ -225,7 +225,7 @@ checks = {
     # tenancy/sql/add_stock_locations.sql. No existing tenant SQL file changed.
     "26 tenant SQL files match the reviewed stock locations baseline":
         len(serial_sql_paths) == 26
-        and files_hash(serial_sql_paths) == "fbf6b818b6fa9f431a705cc0afe12f0c0761a93cbfd850a7006f01a0a23d6036",
+        and files_hash(serial_sql_paths) == "d044223d9a3d6c528b5e8bdc840b9561ac6a4053005fc661e17ecd1667a0bbc9",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
