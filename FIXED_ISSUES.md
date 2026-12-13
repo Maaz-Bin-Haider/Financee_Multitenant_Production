@@ -1008,3 +1008,15 @@ item's automatic minimum width. The activity stylesheet now sets that parent
 minimum to zero only when it contains this page, and constrains filter fields.
 The calendar/hour grids and team tables retain their own horizontal scrollers;
 shared report/sidebar styles are unchanged.
+
+## 2026-12-13: Review stack seed failed at commit after walk-in payments
+
+`deploy/review_stack.py start` stopped in `tests/review_seed.py` with
+`relation "salesinvoices" does not exist` raised from `verify_walk_in_journal()`.
+The walk-in payment and invoice allocation checks are commit-time (deferred)
+constraint triggers that read company tables by name. The seed creates its
+sales inside one outer transaction and returned to `public` before that
+transaction committed, so the checks ran outside the company schema. The seed
+now settles the pending checks while the company schema is still active. Only
+the synthetic review fixture changed; the web application commits inside the
+request while the company schema is active and was never affected.

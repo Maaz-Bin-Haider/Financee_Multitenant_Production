@@ -72,6 +72,10 @@ def seed_business(company, actor, offset):
             cur.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                         ["Synthetic review sale", sale])
         assert scalar("SELECT COALESCE(sum(debit),0)-COALESCE(sum(credit),0) FROM journallines") == 0
+        with connection.cursor() as cur:
+            # Commit-time checks read company tables by name; settle them inside the schema.
+            cur.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cur.execute("SET CONSTRAINTS ALL DEFERRED")
     finally:
         reset_search_path()
 
