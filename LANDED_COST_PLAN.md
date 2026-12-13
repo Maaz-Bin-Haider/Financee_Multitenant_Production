@@ -307,6 +307,13 @@ No production deployment is requested until every item in this phase has passed 
 
 **Exit criteria.** The build is healthy in production, every company's books and stock match their pre-deployment state, and the pilot company confirms that the three cost figures and the posted shipping agree with its own records.
 
+## Implementation log
+
+Each phase is checked the same way before its last commit: the Phase 1 database is restored, the new build is started on it so that its own startup applies the tenant SQL, a new capture is compared with the baseline, and the complete suite runs on the new build.
+
+- **Comparison basis.** Restoring a dump and restarting a build changes two things by itself, with or without this feature: PostgreSQL writes two draft status checks in a different but equivalent form, and every start re-stamps the time on the schema version row. A control run of the unchanged baseline build on the restored database showed exactly these and nothing else. Later phases are therefore compared with that control capture, and the comparison reads the schema version without its time stamp.
+- **Phase 2 (2026-12-13, commit `2f3e9ac`).** Comparison with the control capture: 0 differences in 5 company schemas. Each schema gained 5 empty `landed_cost` tables and only `landed_cost` functions, views and triggers; every existing table fingerprint, definition and all recorded report, purchase, payment and contra responses are identical. Complete suite: all 32 modules passed, including the two new ones. Applying the patch a second time changed nothing, and with the four safeguard triggers disabled the foreign keys still refused to delete a linked voucher, bill or serial.
+
 ## Working agreement
 
 - Work on a local branch in small commits, one concern each, with tests and required contract re-pins in the same commit.

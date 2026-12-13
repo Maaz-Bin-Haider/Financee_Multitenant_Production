@@ -31,6 +31,8 @@ RANGE = {"from_date": "2000-01-01", "to_date": "2099-12-31"}
 DATED_HTTP = ("/home/", "/accountsReports/stock-report/", "/accountsReports/monthly-")
 # The capture's own sign-ins and page views are recorded as Team Activity.
 SELF_WRITTEN = {"activity_events"}
+# Every container start re-stamps the schema version row; the version itself is what must not move.
+RESTAMPED = {"tenant_schema_version": "(SELECT id, version FROM {table})"}
 PUBLIC_TABLES = ("tenancy_company", "tenancy_membership", "django_migrations",
                  "auth_permission", "django_content_type", "tenancy_currency")
 STATIC_HASH = re.compile(r"\.[0-9a-f]{12}\.(js|css|png|svg|jpg|ico|woff2?)")
@@ -173,7 +175,8 @@ def capture_schema(schema):
     prefix = quoted(schema) + "."
     set_search_path(schema)
     try:
-        tables = {name: row_fingerprint(prefix + quoted(name)) for (name,) in rows(
+        tables = {name: row_fingerprint(RESTAMPED.get(name, "{table}").format(table=prefix + quoted(name)))
+                  for (name,) in rows(
             "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
             "WHERE n.nspname = %s AND c.relkind = 'r' ORDER BY 1", [schema])}
         definitions = {kind: dict(rows(sql, [schema])) for kind, sql in DEFINITIONS.items()}
