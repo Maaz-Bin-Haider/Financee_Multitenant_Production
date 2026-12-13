@@ -6097,3 +6097,129 @@ msgstr "خُصم الشحن %(amount)s من %(account)s."
 
 msgid "Shipping %(amount)s was added to what you owe %(account)s."
 msgstr "أُضيف الشحن %(amount)s إلى ما تدين به لـ %(account)s."
+
+msgid "Stock locations are switched off for this company."
+msgstr "مواقع المخزون متوقفة لهذه الشركة."
+
+msgid "Enter a location name."
+msgstr "أدخل اسم الموقع."
+
+msgid "A location name can have at most 60 characters."
+msgstr "اسم الموقع لا يتجاوز 60 حرفًا."
+
+msgid "That location was not found. Refresh and try again."
+msgstr "لم يُعثر على هذا الموقع. حدّث الصفحة وحاول مجددًا."
+
+msgid "The starting location cannot be deactivated."
+msgstr "لا يمكن تعطيل موقع البداية."
+
+msgid "Choose another default for new bills before deactivating this location."
+msgstr "اختر موقعًا افتراضيًا آخر للفواتير الجديدة قبل تعطيل هذا الموقع."
+
+msgid "Only an active location can be the default for new bills."
+msgstr "الموقع النشط فقط يمكن أن يكون الافتراضي للفواتير الجديدة."
+
+msgid "Starting location"
+msgstr "موقع البداية"
+
+msgid "Default for new bills"
+msgstr "الافتراضي للفواتير الجديدة"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Make default"
+msgstr "تعيين كافتراضي"
+
+msgid "Deactivate"
+msgstr "تعطيل"
+
+msgid "Activate"
+msgstr "تفعيل"
+
+msgid "Deactivate this location?"
+msgstr "تعطيل هذا الموقع؟"
+
+msgid "%(name)s will no longer be offered for new bills or transfers. Its history stays."
+msgstr "لن يُعرض %(name)s بعد الآن للفواتير أو التحويلات الجديدة. سجله يبقى كما هو."
+
+msgid "Location added."
+msgstr "أُضيف الموقع."
+
+msgid "Saved."
+msgstr "تم الحفظ."
+
+msgid "No locations yet."
+msgstr "لا توجد مواقع بعد."
+
+msgid "This company does not track stock locations."
+msgstr "هذه الشركة لا تتتبع مواقع المخزون."
+
+msgid "You do not have permission to see stock locations."
+msgstr "ليست لديك صلاحية عرض مواقع المخزون."
+
+msgid "You do not have permission to manage stock locations."
+msgstr "ليست لديك صلاحية إدارة مواقع المخزون."
+
+msgid "Location"
+msgstr "الموقع"
+
+msgid "%(name)s (inactive)"
+msgstr "%(name)s (غير نشط)"
+
+msgid "Serial %(serial)s of this bill has been shipped, so its location can no longer be changed here. Move the stock with a transfer."
+msgstr "الرقم التسلسلي %(serial)s من هذه الفاتورة شُحن، لذا لا يمكن تغيير موقعها من هنا بعد الآن. انقل المخزون بتحويل."
+
+msgid "The location of this bill could not be loaded. Saving will leave it as it is."
+msgstr "تعذّر تحميل موقع هذه الفاتورة. الحفظ سيتركه كما هو."
+
+msgid "The location was saved."
+msgstr "تم حفظ الموقع."
+
+msgid "Choose a location from the list."
+msgstr "اختر موقعًا من القائمة."
+
+msgid "The location of this bill is not available."
+msgstr "موقع هذه الفاتورة غير متاح."
+
+msgid "You do not have permission to change the location of opening stock."
+msgstr "ليست لديك صلاحية تغيير موقع المخزون الافتتاحي."
+
+msgid "The location of this bill is now %(location)s."
+msgstr "موقع هذه الفاتورة الآن %(location)s."
+
+msgid "Stock Locations"
+msgstr "مواقع المخزون"
+
+msgid "Where your stock is, and the stock on its way between your locations."
+msgstr "أين مخزونك، والمخزون الذي في طريقه بين مواقعك."
+
+msgid "Stock locations are switched off for this company. What is recorded stays as it is."
+msgstr "مواقع المخزون متوقفة لهذه الشركة. ما سُجّل يبقى كما هو."
+
+msgid "A location only says where stock is. Nothing here posts to the books or changes a stock quantity."
+msgstr "الموقع يبيّن فقط أين المخزون. لا شيء هنا يُرحَّل إلى الدفاتر أو يغيّر كمية المخزون."
+
+msgid "Locations"
+msgstr "المواقع"
+
+msgid "Leaving"
+msgstr "مغادر"
+
+msgid "Arriving"
+msgstr "قادم"
+
+msgid "New location"
+msgstr "موقع جديد"
+
+msgid "Add location"
+msgstr "إضافة موقع"

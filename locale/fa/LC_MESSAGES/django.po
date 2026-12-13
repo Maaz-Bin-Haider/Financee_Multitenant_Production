@@ -6097,3 +6097,129 @@ msgstr "حمل %(amount)s از %(account)s برداشت شد."
 
 msgid "Shipping %(amount)s was added to what you owe %(account)s."
 msgstr "حمل %(amount)s به بدهی شما به %(account)s افزوده شد."
+
+msgid "Stock locations are switched off for this company."
+msgstr "مکان‌های موجودی برای این شرکت خاموش است."
+
+msgid "Enter a location name."
+msgstr "نام مکان را وارد کنید."
+
+msgid "A location name can have at most 60 characters."
+msgstr "نام مکان حداکثر ۶۰ نویسه می‌تواند داشته باشد."
+
+msgid "That location was not found. Refresh and try again."
+msgstr "آن مکان یافت نشد. صفحه را تازه کنید و دوباره تلاش کنید."
+
+msgid "The starting location cannot be deactivated."
+msgstr "مکان آغازین را نمی‌توان غیرفعال کرد."
+
+msgid "Choose another default for new bills before deactivating this location."
+msgstr "پیش از غیرفعال کردن این مکان، پیش‌فرض دیگری برای فاکتورهای جدید انتخاب کنید."
+
+msgid "Only an active location can be the default for new bills."
+msgstr "فقط مکان فعال می‌تواند پیش‌فرض فاکتورهای جدید باشد."
+
+msgid "Starting location"
+msgstr "مکان آغازین"
+
+msgid "Default for new bills"
+msgstr "پیش‌فرض فاکتورهای جدید"
+
+msgid "Active"
+msgstr "فعال"
+
+msgid "Inactive"
+msgstr "غیرفعال"
+
+msgid "Rename"
+msgstr "تغییر نام"
+
+msgid "Cancel"
+msgstr "لغو"
+
+msgid "Make default"
+msgstr "پیش‌فرض کن"
+
+msgid "Deactivate"
+msgstr "غیرفعال کن"
+
+msgid "Activate"
+msgstr "فعال کن"
+
+msgid "Deactivate this location?"
+msgstr "این مکان غیرفعال شود؟"
+
+msgid "%(name)s will no longer be offered for new bills or transfers. Its history stays."
+msgstr "%(name)s دیگر برای فاکتورها یا انتقال‌های جدید پیشنهاد نمی‌شود. سابقهٔ آن می‌ماند."
+
+msgid "Location added."
+msgstr "مکان افزوده شد."
+
+msgid "Saved."
+msgstr "ذخیره شد."
+
+msgid "No locations yet."
+msgstr "هنوز مکانی نیست."
+
+msgid "This company does not track stock locations."
+msgstr "این شرکت مکان‌های موجودی را پیگیری نمی‌کند."
+
+msgid "You do not have permission to see stock locations."
+msgstr "شما اجازهٔ دیدن مکان‌های موجودی را ندارید."
+
+msgid "You do not have permission to manage stock locations."
+msgstr "شما اجازهٔ مدیریت مکان‌های موجودی را ندارید."
+
+msgid "Location"
+msgstr "مکان"
+
+msgid "%(name)s (inactive)"
+msgstr "%(name)s (غیرفعال)"
+
+msgid "Serial %(serial)s of this bill has been shipped, so its location can no longer be changed here. Move the stock with a transfer."
+msgstr "سریال %(serial)s این فاکتور ارسال شده است، پس مکان آن دیگر از اینجا تغییر نمی‌کند. موجودی را با انتقال جابه‌جا کنید."
+
+msgid "The location of this bill could not be loaded. Saving will leave it as it is."
+msgstr "مکان این فاکتور بارگذاری نشد. با ذخیره، همان‌طور که هست می‌ماند."
+
+msgid "The location was saved."
+msgstr "مکان ذخیره شد."
+
+msgid "Choose a location from the list."
+msgstr "یک مکان از فهرست انتخاب کنید."
+
+msgid "The location of this bill is not available."
+msgstr "مکان این فاکتور در دسترس نیست."
+
+msgid "You do not have permission to change the location of opening stock."
+msgstr "شما اجازهٔ تغییر مکان موجودی اول دوره را ندارید."
+
+msgid "The location of this bill is now %(location)s."
+msgstr "مکان این فاکتور اکنون %(location)s است."
+
+msgid "Stock Locations"
+msgstr "مکان‌های موجودی"
+
+msgid "Where your stock is, and the stock on its way between your locations."
+msgstr "موجودی شما کجاست، و موجودیِ در راه میان مکان‌هایتان."
+
+msgid "Stock locations are switched off for this company. What is recorded stays as it is."
+msgstr "مکان‌های موجودی برای این شرکت خاموش است. آنچه ثبت شده همان‌طور می‌ماند."
+
+msgid "A location only says where stock is. Nothing here posts to the books or changes a stock quantity."
+msgstr "مکان فقط می‌گوید موجودی کجاست. اینجا چیزی در دفاتر ثبت نمی‌شود و مقدار موجودی تغییر نمی‌کند."
+
+msgid "Locations"
+msgstr "مکان‌ها"
+
+msgid "Leaving"
+msgstr "در حال خروج"
+
+msgid "Arriving"
+msgstr "در راه ورود"
+
+msgid "New location"
+msgstr "مکان جدید"
+
+msgid "Add location"
+msgstr "افزودن مکان"

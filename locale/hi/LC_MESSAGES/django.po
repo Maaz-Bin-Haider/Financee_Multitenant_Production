@@ -6097,3 +6097,129 @@ msgstr "शिपिंग %(amount)s, %(account)s से ली गई।"
 
 msgid "Shipping %(amount)s was added to what you owe %(account)s."
 msgstr "शिपिंग %(amount)s उस रकम में जोड़ी गई जो आपको %(account)s को देनी है।"
+
+msgid "Stock locations are switched off for this company."
+msgstr "इस कंपनी के लिए स्टॉक स्थान बंद हैं।"
+
+msgid "Enter a location name."
+msgstr "स्थान का नाम दर्ज करें।"
+
+msgid "A location name can have at most 60 characters."
+msgstr "स्थान के नाम में अधिकतम 60 अक्षर हो सकते हैं।"
+
+msgid "That location was not found. Refresh and try again."
+msgstr "वह स्थान नहीं मिला। रीफ़्रेश करके फिर कोशिश करें।"
+
+msgid "The starting location cannot be deactivated."
+msgstr "शुरुआती स्थान को निष्क्रिय नहीं किया जा सकता।"
+
+msgid "Choose another default for new bills before deactivating this location."
+msgstr "इस स्थान को निष्क्रिय करने से पहले नए बिलों के लिए कोई और डिफ़ॉल्ट चुनें।"
+
+msgid "Only an active location can be the default for new bills."
+msgstr "केवल सक्रिय स्थान ही नए बिलों के लिए डिफ़ॉल्ट हो सकता है।"
+
+msgid "Starting location"
+msgstr "शुरुआती स्थान"
+
+msgid "Default for new bills"
+msgstr "नए बिलों के लिए डिफ़ॉल्ट"
+
+msgid "Active"
+msgstr "सक्रिय"
+
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+msgid "Rename"
+msgstr "नाम बदलें"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Make default"
+msgstr "डिफ़ॉल्ट बनाएँ"
+
+msgid "Deactivate"
+msgstr "निष्क्रिय करें"
+
+msgid "Activate"
+msgstr "सक्रिय करें"
+
+msgid "Deactivate this location?"
+msgstr "क्या यह स्थान निष्क्रिय करें?"
+
+msgid "%(name)s will no longer be offered for new bills or transfers. Its history stays."
+msgstr "%(name)s अब नए बिलों या स्थानांतरणों के लिए नहीं दिखाया जाएगा। इसका इतिहास बना रहेगा।"
+
+msgid "Location added."
+msgstr "स्थान जोड़ा गया।"
+
+msgid "Saved."
+msgstr "सहेजा गया।"
+
+msgid "No locations yet."
+msgstr "अभी कोई स्थान नहीं।"
+
+msgid "This company does not track stock locations."
+msgstr "यह कंपनी स्टॉक स्थानों का हिसाब नहीं रखती।"
+
+msgid "You do not have permission to see stock locations."
+msgstr "आपको स्टॉक स्थान देखने की अनुमति नहीं है।"
+
+msgid "You do not have permission to manage stock locations."
+msgstr "आपको स्टॉक स्थान प्रबंधित करने की अनुमति नहीं है।"
+
+msgid "Location"
+msgstr "स्थान"
+
+msgid "%(name)s (inactive)"
+msgstr "%(name)s (निष्क्रिय)"
+
+msgid "Serial %(serial)s of this bill has been shipped, so its location can no longer be changed here. Move the stock with a transfer."
+msgstr "इस बिल का सीरियल %(serial)s भेजा जा चुका है, इसलिए इसका स्थान अब यहाँ नहीं बदला जा सकता। स्टॉक को स्थानांतरण से ले जाएँ।"
+
+msgid "The location of this bill could not be loaded. Saving will leave it as it is."
+msgstr "इस बिल का स्थान लोड नहीं हो सका। सहेजने पर यह जैसा है वैसा रहेगा।"
+
+msgid "The location was saved."
+msgstr "स्थान सहेजा गया।"
+
+msgid "Choose a location from the list."
+msgstr "सूची से स्थान चुनें।"
+
+msgid "The location of this bill is not available."
+msgstr "इस बिल का स्थान उपलब्ध नहीं है।"
+
+msgid "You do not have permission to change the location of opening stock."
+msgstr "आपको प्रारंभिक स्टॉक का स्थान बदलने की अनुमति नहीं है।"
+
+msgid "The location of this bill is now %(location)s."
+msgstr "इस बिल का स्थान अब %(location)s है।"
+
+msgid "Stock Locations"
+msgstr "स्टॉक स्थान"
+
+msgid "Where your stock is, and the stock on its way between your locations."
+msgstr "आपका स्टॉक कहाँ है, और आपके स्थानों के बीच रास्ते में मौजूद स्टॉक।"
+
+msgid "Stock locations are switched off for this company. What is recorded stays as it is."
+msgstr "इस कंपनी के लिए स्टॉक स्थान बंद हैं। जो दर्ज है वह जैसा है वैसा रहेगा।"
+
+msgid "A location only says where stock is. Nothing here posts to the books or changes a stock quantity."
+msgstr "स्थान केवल यह बताता है कि स्टॉक कहाँ है। यहाँ कुछ भी बही में पोस्ट नहीं होता और न स्टॉक की मात्रा बदलती है।"
+
+msgid "Locations"
+msgstr "स्थान सूची"
+
+msgid "Leaving"
+msgstr "रवाना"
+
+msgid "Arriving"
+msgstr "आने वाला"
+
+msgid "New location"
+msgstr "नया स्थान"
+
+msgid "Add location"
+msgstr "स्थान जोड़ें"
