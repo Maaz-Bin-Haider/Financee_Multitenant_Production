@@ -1,0 +1,118 @@
+/* Stock locations: the Location box on a bill, and the Stock Locations screen.
+   Semantic tokens only, so both themes follow the rest of the application. */
+
+/* ── The Location box on a purchase bill and an opening stock load ── */
+.stock-location-bill { margin-top: 14px; max-width: 24rem; }
+.stock-location-bill select { width: 100%; }
+.stock-location-bill[data-stock-location-screen="opening"] { margin-bottom: 18px; }
+.stock-location-bill-note { margin: .4rem 0 0; font-size: .85rem; color: var(--ink-amber); }
+.stock-location-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .75rem;
+  padding: .6rem .8rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+.stock-location-detail select { width: auto; min-width: 11rem; }
+.stock-location-detail .stock-location-bill-note { flex-basis: 100%; margin: 0; }
+
+/* ── The Stock Locations screen ── */
+.main-content:has(> .stock-locations-page) { min-width: 0; }
+.stock-locations-page { max-width: 78rem; margin: 0 auto; padding: 1.5rem; color: var(--text-primary); }
+.stock-locations-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: 1.25rem; }
+.stock-locations-header h1 { font-size: clamp(1.45rem, 2.5vw, 2.1rem); font-weight: 700; margin: 0 0 .25rem; }
+.stock-locations-header p, .stock-locations-card > p { color: var(--text-secondary); margin: .2rem 0 .8rem; }
+
+.stock-locations-page .btn.stock-locations-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.35rem;
+  border: 1px solid transparent;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+.stock-locations-page .btn.stock-locations-button i { font-size: .78rem; }
+.stock-locations-page .btn.stock-locations-button:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 2px; }
+.stock-locations-page .btn.stock-locations-button.btn-primary { color: #fff; background: var(--brand-primary); }
+.stock-locations-page .btn.stock-locations-button.btn-primary:hover { background: var(--brand-primary-hover); }
+.stock-locations-page .btn.stock-locations-button:not(.btn-primary) {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+}
+.stock-locations-page .btn.stock-locations-button:not(.btn-primary):hover {
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+  border-color: var(--brand-primary-border);
+  box-shadow: var(--shadow-md);
+}
+.stock-locations-page .btn.stock-locations-button-small { min-height: 2rem; padding: .3rem .6rem; }
+
+.stock-locations-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1rem;
+}
+.stock-locations-card h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+.stock-locations-notice, .stock-locations-explain {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius-md);
+  margin: 0 0 1rem;
+}
+.stock-locations-notice { background: var(--tint-amber); color: var(--ink-amber); }
+.stock-locations-explain { background: var(--tint-blue); color: var(--ink-blue); }
+
+/* Positioned, so that the hidden heading of the buttons column is clipped with the table: left to the page it
+   widens a right-to-left page on a narrow screen. */
+.stock-locations-table-wrapper { position: relative; overflow-x: auto; }
+.stock-locations-page table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stock-locations-page th, .stock-locations-page td { text-align: start; padding: .6rem .7rem; border-bottom: 1px solid var(--border-color); }
+.stock-locations-page th { white-space: nowrap; font-size: .85rem; color: var(--text-secondary); background: var(--bg-surface-alt); }
+.stock-locations-page :is(th, td).stock-locations-number { text-align: end; }
+/* Only a location's name may wrap; its counts and status stay on one line. */
+.stock-locations-page td:not(:first-child) { white-space: nowrap; }
+.stock-locations-page td.stock-locations-empty { text-align: center; color: var(--text-secondary); padding: 1.5rem; }
+.stock-locations-page input, .stock-locations-page select, .stock-locations-page textarea {
+  min-height: 2.35rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: .45rem .65rem;
+  background: var(--bg-surface);
+  color: inherit;
+}
+.stock-locations-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1rem; padding: .9rem 0 0; }
+.stock-locations-actions label { display: grid; gap: .25rem; flex: 0 1 20rem; }
+.stock-locations-row-actions { white-space: nowrap; text-align: end; }
+.stock-locations-row-actions .btn + .btn { margin-inline-start: .35rem; }
+.stock-locations-rename { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.stock-locations-rename input { flex: 1 1 10rem; min-width: 8rem; }
+.stock-locations-tag {
+  display: inline-block;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  white-space: nowrap;
+  background: var(--tint-blue);
+  color: var(--ink-blue);
+}
+.stock-locations-inactive td { color: var(--text-secondary); }
+.stock-locations-inactive td:first-child strong { font-weight: 500; }
+
+@media (max-width: 640px) {
+  .stock-locations-page { padding: 1rem .75rem; }
+  .stock-locations-row-actions { white-space: normal; }
+  .stock-locations-row-actions .btn { margin: .15rem 0; }
+}

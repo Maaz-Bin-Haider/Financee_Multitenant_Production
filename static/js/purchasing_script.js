@@ -3415,6 +3415,8 @@ function buildAndSubmit(event) {
   // Shipping entered on the bill: who pays goes with the request, or the save stops with the reason on screen.
   const withShipping = !!window.BillShipping && action !== "delete";
   if (withShipping && !BillShipping.attach(payload)) return;
+  // The location the bill is bought into, when the company tracks stock locations.
+  if (window.BillLocation && action !== "delete") BillLocation.attach(payload);
 
   const submitPurchase = () => {
     const options = window.DocumentAttachments
@@ -3731,6 +3733,7 @@ function renderPurchaseData(data) {
     data.total_amount ? parseFloat(data.total_amount).toFixed(2) : "0.00";
   calculateTotal();
   if (window.BillShipping) BillShipping.load(data.purchase_invoice_id || "");
+  if (window.BillLocation) BillLocation.load(data.purchase_invoice_id || "");
 
   // Validation intentionally skipped on render — runs on user interaction only.
 }

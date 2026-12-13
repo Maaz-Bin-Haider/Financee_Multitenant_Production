@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     'attachments',
     'invoice_allocations',
     'landed_cost',
+    'stock_locations',
     'draft',
     'reportmailer',
     'spotlight',

@@ -630,6 +630,7 @@ from attachments.utils import (
 from tenancy.party_errors import party_account_error
 from sale.walk_in import database_message
 from landed_cost.purchase import bill_shipping, with_shipping
+from stock_locations.purchase import bill_location
 
 # Create your views here.
 
@@ -891,6 +892,8 @@ def _serial_purchasing(request):
 
                             # None unless this company has shipping on purchase bills switched on.
                             shipping = bill_shipping(request, data)
+                            # None unless this company tracks stock locations.
+                            location = bill_location(request, data)
                             with transaction.atomic():
                                 cursor.execute(
                                     "SELECT create_purchase(%s, %s, %s::jsonb, %s)",
@@ -903,6 +906,8 @@ def _serial_purchasing(request):
                                 )
                                 # The bill and its shipping are saved together or not at all.
                                 shipping_note = shipping.save(cursor, invoice_id, items_json) if shipping else ""
+                                if location:
+                                    location.save(cursor, invoice_id)
                             save_document_attachments(request, "purchase", invoice_id)
                             return JsonResponse({"success": True, "message": with_shipping(gettext("Purchase Successfull"), shipping_note)})
                     except ValidationError as e:
@@ -979,10 +984,14 @@ def _serial_purchasing(request):
                             })
 
                         shipping = bill_shipping(request, data)
-                        if (request.FILES or shipping) and _purchase_payload_matches_current(purchase_id, data, purchase_date):
+                        location = bill_location(request, data)
+                        if (request.FILES or shipping or location) and _purchase_payload_matches_current(purchase_id, data, purchase_date):
                             # The bill itself is unchanged, so its lines and journal are not rewritten:
-                            # only its shipping and its attachments are saved.
+                            # only its shipping, its location and its attachments are saved.
                             shipping_note = shipping.save_alone(purchase_id, data.get("items")) if shipping else ""
+                            location_note = location.save_alone(purchase_id) if location else ""
+                            if location_note:
+                                shipping_note = with_shipping(shipping_note, location_note) if shipping_note else location_note
                             if request.FILES:
                                 save_document_attachments(request, "purchase", purchase_id)
                                 return JsonResponse({"success": True, "message": with_shipping(gettext("Purchase attachments saved successfully."), shipping_note)})
@@ -1014,6 +1023,8 @@ def _serial_purchasing(request):
                             items_json = json.dumps(items_data)
                             
                             with transaction.atomic():
+                                # First, so that a bill edit and a stock transfer always wait in the same order.
+                                location_note = location.save(cursor, purchase_id) if location else ""
                                 if shipping:
                                     # Let go of the shipping on serials that are leaving the bill.
                                     shipping.release(cursor, purchase_id, items_json)
@@ -1028,7 +1039,7 @@ def _serial_purchasing(request):
                                 )
                                 shipping_note = shipping.save(cursor, purchase_id, items_json) if shipping else ""
                             save_document_attachments(request, "purchase", purchase_id)
-                            return JsonResponse({"success": True, "message": with_shipping(gettext("Update Successfull"), shipping_note)})
+                            return JsonResponse({"success": True, "message": with_shipping(with_shipping(gettext("Update Successfull"), shipping_note), location_note)})
 
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})

@@ -1,4 +1,4 @@
-{% load static i18n allocation_ui %}
+{% load static i18n allocation_ui stock_locations_ui %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
@@ -229,7 +229,10 @@
             <a href="{% url 'opening_stock:opening_stock' %}" class="{% if request.resolver_match.url_name == 'opening_stock' %}active{% endif %}">
                 <i class="fa-solid fa-boxes-stacked"></i> {% translate "Opening Stock" %}
             </a>
-            {% endif %}
+            {% endif %}{% stock_location_menu as show_stock_locations %}{% if show_stock_locations %}
+            <a href="{% url 'stock_locations:page' %}" class="{% if request.resolver_match.app_name == 'stock_locations' %}active{% endif %}">
+                <i class="fa-solid fa-location-dot"></i> {% translate "Stock Locations" %}
+            </a>{% endif %}
             {% if team_activity_available %}
             <a href="{% url 'activity:page' %}" class="{% if request.resolver_match.app_name == 'activity' %}active{% endif %}"><i class="fa-solid fa-chart-simple"></i> {% translate "Team Activity" %}</a>
             {% endif %}

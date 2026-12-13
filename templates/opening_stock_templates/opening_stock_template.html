@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n stock_locations_ui %}
 
 {% block title %}{% translate "Opening Stock" %}{% endblock title %}
 
@@ -75,7 +75,7 @@
           <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> {% translate "As-of date" %}</label>
           <input type="date" id="as_of_date" class="sale-input">
         </div>
-      </div>
+      </div>{% stock_location_bill_box "opening" %}
 
       <div class="items-section-header">
         <div class="items-section-title"><i class="fa-solid fa-boxes-stacked"></i> {% translate "Items" %}</div>

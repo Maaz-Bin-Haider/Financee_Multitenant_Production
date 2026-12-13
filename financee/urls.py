@@ -74,6 +74,7 @@ urlpatterns = [
     path('attachments/', include(attachments_urls, namespace='attachments')),
     path('invoice-allocations/', include('invoice_allocations.urls', namespace='invoice_allocations')),
     path('landed-cost/', include('landed_cost.urls', namespace='landed_cost')),
+    path('stock-locations/', include('stock_locations.urls', namespace='stock_locations')),
     path('draft/', include(draft_urls, namespace='draft')),
     path('activity/', include('activity.urls', namespace='activity')),
     path('spotlight/', include('spotlight.urls', namespace='spotlight')),

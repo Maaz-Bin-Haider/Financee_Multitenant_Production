@@ -360,6 +360,8 @@ var financeeFormat = function (message, values) { return financeeGettext(message
       vendor_name: _norm(document.getElementById("search_name").value) || null,
       items,
     };
+    // The location the load is at, when the company tracks stock locations.
+    if (window.BillLocation) BillLocation.attach(payload);
     const btn = document.getElementById("save-btn");
     btn.disabled = true;
     postJSON(U.create, payload).then(({ ok, data }) => {
@@ -430,6 +432,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
       }).join("");
       document.getElementById("details-body").innerHTML =
         `<div class="os-detail-meta">${financeeHtml("As-of")} ${esc(d.as_of_date || "")} ${financeeHtml("· Total")} ${fmt(d.total_cost)} ${financeeHtml("· by")} ${esc(d.created_by || "—")}</div>${items}`;
+      if (window.BillLocation) BillLocation.details(d.opening_stock_id, document.getElementById("details-body"));
       modal.style.display = "flex";
     });
   }

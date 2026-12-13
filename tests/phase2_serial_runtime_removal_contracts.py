@@ -117,8 +117,14 @@ sales_sidebar_condition = next(
 # create_purchase and update_purchase_invoice) and puts the delete in one.
 # bill_shipping() returns None unless the company has the option switched on,
 # and then the view runs the statements it ran before.
+# Re-pinned 2026-12-13 for stock locations: purchase/views.py only, where
+# _serial_purchasing saves the bill's location inside its transaction (after
+# create_purchase; first of all before update_purchase_invoice, so that a bill
+# edit and a stock transfer wait in the same order). bill_location() returns
+# None unless the company tracks stock locations, and then the view runs the
+# statements it ran before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "efacd588b11f5528ea42030be30ee51ddebdb7dab54792de256b14e7594bd77f",
+    "purchase/views.py": "c7c549c8d54fd8a8bbfec2c1fbb0817c27bf0ca90637f1813444dccaaeb3f8ee",
     "sale/views.py": "1e5ab88362feacacc9b07824715d2e20a32ebfa3f04687b105a1d1f9f3eb29a7",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
@@ -197,9 +203,15 @@ checks = {
     # templates/landed_cost/report.html is gone. stock_reports.js gains the
     # report's entry, clears what linked expenses added when another report is
     # chosen, and exports a totals row and a cell's plain number.
-    "259 serial UI source files match the landed cost attach baseline":
-        len(serial_ui_paths) == 259
-        and files_hash(serial_ui_paths) == "21307bad15646992a97bf25c625de9e1efb20ee0a96f6cbec243d1e169bfe23d",
+    # Re-pinned 2026-12-13 for stock locations on bills (259 -> 264): new
+    # templates/stock_locations/page.html and bill_box.html,
+    # static/js/stock_locations.js and stock_location_bill.js,
+    # static/css/stock_locations.css. The purchase and opening stock templates
+    # load one tag that renders nothing unless the company tracks locations, and
+    # their scripts call into window.BillLocation only where the box is on the page.
+    "264 serial UI source files match the stock locations bill baseline":
+        len(serial_ui_paths) == 264
+        and files_hash(serial_ui_paths) == "b02ba6635fa9330963b09528f4099267b51ac1b76bb2dd5d13edb1187ab00e3f",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

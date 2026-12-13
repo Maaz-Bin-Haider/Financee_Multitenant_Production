@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n landed_cost_ui %}
+{% load static i18n landed_cost_ui stock_locations_ui %}
 
 {% block title %}{% translate "Purchase Invoice" %}{% endblock title %}
 
@@ -163,7 +163,7 @@
             <label class="sale-field-label"><i class="fa-solid fa-calendar"></i> {% translate "Purchase Date" %}</label>
             <input type="date" id="purchase_date" name="purchase_date" class="sale-input">
           </div>
-        </div>
+        </div>{% stock_location_bill_box "purchase" %}
 
         <!-- Optional invoice description -->
         <div class="sale-field-group" style="margin-top:14px;">

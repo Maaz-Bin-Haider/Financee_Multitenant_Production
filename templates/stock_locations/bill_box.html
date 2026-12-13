@@ -1,0 +1,8 @@
+{% load static i18n %}<div class="sale-field-group stock-location-bill" data-stock-location-bill data-stock-location-screen="{{ page_data.screen }}" hidden>
+  <label class="sale-field-label" for="stock_location_id"><i class="fa-solid fa-location-dot"></i> {% translate "Location" %}</label>
+  <select id="stock_location_id" class="sale-input" data-stock-location-select></select>
+  <p class="stock-location-bill-note" data-stock-location-note role="status" aria-live="polite" hidden></p>
+</div>
+{{ page_data|json_script:"stock-location-bill-data" }}
+<link rel="stylesheet" href="{% static 'css/stock_locations.css' %}">
+<script src="{% static 'js/stock_location_bill.js' %}" defer></script>

@@ -1,0 +1,44 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Stock Locations" %}{% endblock %}
+{% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/stock_locations.css' %}">{% endblock %}
+{% block body %}
+<section class="stock-locations-page">
+  <header class="stock-locations-header">
+    <div>
+      <h1>{% translate "Stock Locations" %}</h1>
+      <p>{% translate "Where your stock is, and the stock on its way between your locations." %}</p>
+    </div>
+  </header>
+
+  {% if not enabled %}
+  <p class="stock-locations-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Stock locations are switched off for this company. What is recorded stays as it is." %}</p>
+  {% endif %}
+  <p class="stock-locations-explain"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>{% translate "A location only says where stock is. Nothing here posts to the books or changes a stock quantity." %}</p>
+
+  <section class="stock-locations-card" data-stock-locations>
+    <h2>{% translate "Locations" %}</h2>
+    <div class="stock-locations-table-wrapper">
+      <table>
+        <thead><tr><th>{% translate "Location" %}</th><th class="stock-locations-number">{% translate "In stock" %}</th>
+          <th class="stock-locations-number">{% translate "Leaving" %}</th><th class="stock-locations-number">{% translate "Arriving" %}</th>
+          <th>{% translate "Status" %}</th>{% if can_manage %}<th><span class="visually-hidden">{% translate "Actions" %}</span></th>{% endif %}</tr></thead>
+        <tbody data-stock-location-rows></tbody>
+      </table>
+    </div>
+    {% if can_manage %}
+    <form class="stock-locations-actions" data-stock-location-add>
+      <label>{% translate "New location" %}
+        <input name="name" maxlength="60" autocomplete="off" required>
+      </label>
+      <button type="submit" class="btn stock-locations-button btn-primary">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>{% translate "Add location" %}
+      </button>
+    </form>
+    {% endif %}
+  </section>
+  <form hidden>{% csrf_token %}</form>
+</section>
+{{ page_data|json_script:"stock-locations-data" }}
+<script src="{% static 'js/stock_locations.js' %}" defer></script>
+{% endblock %}

@@ -1,13 +1,15 @@
 from django.utils.translation import gettext
 import json
 
+from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
-from django.db import DatabaseError, connection
+from django.db import DatabaseError, connection, transaction
 from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 from financee.db_errors import allocation_database_message
+from stock_locations.purchase import bill_location
 
 VIEW_PERM      = "auth.view_opening_stock"
 CREATE_PERM    = "auth.create_opening_stock"
@@ -71,9 +73,21 @@ def create_opening_stock(request):
     }
     payload = json.dumps(payload_data)
     try:
+        # None unless this company tracks stock locations.
+        location = bill_location(request, body)
         with connection.cursor() as cursor:
-            cursor.execute("SELECT create_opening_stock(%s::jsonb);", [payload])
-            data = _as_dict(cursor.fetchone())
+            if location:
+                # The load and its location are saved together or not at all.
+                with transaction.atomic():
+                    cursor.execute("SELECT create_opening_stock(%s::jsonb);", [payload])
+                    data = _as_dict(cursor.fetchone())
+                    if data.get("status") == "success":
+                        location.save(cursor, data["opening_stock_id"])
+            else:
+                cursor.execute("SELECT create_opening_stock(%s::jsonb);", [payload])
+                data = _as_dict(cursor.fetchone())
+    except ValidationError as exc:
+        return JsonResponse({"status": "error", "message": exc.messages[0]}, status=400)
     except (DatabaseError, TypeError, ValueError):
         return JsonResponse(
             {"status": "error", "message": gettext("Opening-stock data is invalid.")},
