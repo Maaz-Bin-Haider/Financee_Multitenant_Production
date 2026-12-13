@@ -43,7 +43,8 @@ def assert_fingerprint_failure(company, **options):
 
 
 LANDED_COST_TABLES = ("landed_cost_settings", "landed_cost_settings_history", "landed_cost_links",
-                      "landed_cost_link_history", "landed_cost_requests")
+                      "landed_cost_link_history", "landed_cost_requests", "landed_cost_charges",
+                      "landed_cost_bill_shipping")
 
 
 def remove_landed_cost(cursor, schema_name):
@@ -51,7 +52,7 @@ def remove_landed_cost(cursor, schema_name):
     cursor.execute("""
         SELECT format('DROP TRIGGER %%I ON %%s', t.tgname, t.tgrelid::regclass), 1
           FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname = %(schema)s AND t.tgname LIKE 'protect_landed_cost%%' AND NOT t.tgisinternal
+         WHERE n.nspname = %(schema)s AND t.tgname LIKE '%%landed_cost%%' AND NOT t.tgisinternal
         UNION ALL
         SELECT format('DROP VIEW %%s CASCADE', c.oid::regclass), 2
           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -61,7 +62,13 @@ def remove_landed_cost(cursor, schema_name):
           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
          WHERE n.nspname = %(schema)s AND c.relkind = 'r' AND c.relname LIKE 'landed_cost%%'
         UNION ALL
-        SELECT format('DROP FUNCTION %%s', p.oid::regprocedure), 4
+        -- The shipping charge reference numbers come from a sequence no column owns.
+        SELECT format('DROP SEQUENCE %%s', c.oid::regclass), 4
+          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND c.relkind = 'S' AND c.relname LIKE 'landed_cost%%'
+           AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype IN ('a', 'i'))
+        UNION ALL
+        SELECT format('DROP FUNCTION %%s', p.oid::regprocedure), 5
           FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
          WHERE n.nspname = %(schema)s AND p.proname LIKE '%%landed_cost%%'
          ORDER BY 2

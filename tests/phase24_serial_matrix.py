@@ -80,7 +80,7 @@ INVOICE_ALLOCATION_TABLES = {
 HAS_INVOICE_ALLOCATIONS = (ROOT / "tenancy/sql/add_invoice_allocations.sql").is_file()
 LANDED_COST_TABLES = {
     "landed_cost_settings", "landed_cost_settings_history", "landed_cost_links", "landed_cost_link_history",
-    "landed_cost_requests",
+    "landed_cost_requests", "landed_cost_charges", "landed_cost_bill_shipping",
 }
 HAS_LANDED_COST = (ROOT / "tenancy/sql/add_landed_cost.sql").is_file()
 BASELINE_TABLES = (
