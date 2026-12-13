@@ -28,6 +28,8 @@ LINK = "SELECT save_landed_cost_links(%s,%s,%s::jsonb,%s,%s,%s)"
 SAVE = "SELECT save_landed_cost_bill_shipping(%s, %s::jsonb, %s::jsonb, %s)"
 RELEASE = "SELECT release_landed_cost_bill_shipping(%s, %s::jsonb, %s)"
 UPDATE = "SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s)"
+ALLOCATE = "SELECT apply_invoice_allocation(%s,%s,%s,%s,%s,%s,%s,%s)"
+ALLOCATIONS = "SELECT set_invoice_allocations_enabled(%s, 'lifecycle test', 'disposable fixture')"
 DATE = "2025-07-01"
 CLOSED = (2023, 3)
 D = Decimal
@@ -433,6 +435,39 @@ def exercise(t, closed):
             all(isinstance(outcome, dict) for outcome in payers) and after_payers[0] in ("charge", "contra")
             and after_payers[4:] == (D("120.00"), D("120.00"), True) and sum(vouchers_of(fifth)) == 1
             and vouchers_of(fifth)[0] == 0, (payers, after_payers, vouchers_of(fifth)))
+
+    # ── with invoice allocations ──────────────────────────────────────────
+    if t.has_function("apply_invoice_allocation"):
+        allocating = t.one("SELECT invoice_allocations_enabled()")
+        t.exec(ALLOCATIONS, [True])
+        try:
+            lot = t.serials("LLI", 2)
+            sixth = buy(vendor, [(item, 500, "40", lot)], {"kind": "vendor"})
+            refused("SELECT review_invoice_allocation_document('purchase', %s, 'fixture', 'reviewed test history')",
+                    [sixth])
+            document = ("SELECT total_amount, returned_amount, net_amount, verified FROM invoice_allocation_documents "
+                        "WHERE kind = 'purchase' AND id = %s")
+            listed = t.q(document, [sixth])
+            settle = pay(vendor, 1080)
+
+            def allocate(amount, reason=""):
+                return refused(ALLOCATE, ["payment", settle, "purchase", sixth, amount, t.user_id, reason, str(uuid4())])
+
+            whole, bill_only = allocate(1080), allocate(1000)
+            held = t.one("SELECT amount FROM invoice_allocations WHERE voucher_kind = 'payment' AND voucher_id = %s "
+                         "AND document_id = %s", [settle, sixth])
+            t.check(g, "the allocation workspace lists a bill with shipping owed to its vendor at its bill amount only",
+                    listed == [(D("1000.00"), D("0"), D("1000.00"), True)] and "document balance" in (whole or "")
+                    and bill_only is None and held == D("1000.00"),
+                    (listed, whole, bill_only, held))
+            released = allocate(0, "the piece is going back")
+            t.purchase_return(vendor, lot[:1])
+            t.check(g, "unallocating and returning a piece behave as before, and the shipping voucher is not touched",
+                    released is None and t.q(document, [sixth]) == [(D("1000.00"), D("500.00"), D("500.00"), True)]
+                    and voucher(sixth)[0] == "charge" and voucher(sixth)[4:] == (D("80.00"), D("80.00"), True),
+                    (released, t.q(document, [sixth]), voucher(sixth)))
+        finally:
+            t.exec(ALLOCATIONS, [allocating])
 
     # ── what must hold when everything above is done ──────────────────────
     status = t.call_json("SELECT landed_cost_status_json()")
