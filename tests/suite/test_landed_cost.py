@@ -143,6 +143,10 @@ def exercise(t):
     t.err(g, "an unknown setting is refused", SETTINGS, [json.dumps({"attach": True})], contains="known")
     t.err(g, "a switch must be true or false", SETTINGS, [json.dumps({"attach_enabled": "yes"})], contains="known")
     history_before = t.one("SELECT count(*) FROM landed_cost_settings_history")
+    # Counted separately: other modules and operators write history under their own names.
+    FIXTURE_HISTORY = ("SELECT count(*) FROM landed_cost_settings_history WHERE actor = 'landed cost test' "
+                       "AND reason = 'disposable fixture' AND old_settings <> new_settings")
+    fixture_before = t.one(FIXTURE_HISTORY)
     t.check(g, "switching off what is already off stores nothing",
             settings(attach_enabled=False)["attach_enabled"] is False
             and not t.q("SELECT 1 FROM landed_cost_settings")
@@ -192,8 +196,8 @@ def exercise(t):
     t.check(g, "bill shipping switches off and keeps its defaults",
             off["bill_shipping_enabled"] is False and off["shipping_party"] == shipping and off["attach_enabled"], off)
     t.check(g, "every settings change is recorded with its operator and reason",
-            t.one("SELECT count(*) FROM landed_cost_settings_history WHERE actor = 'landed cost test' "
-                  "AND reason = 'disposable fixture' AND old_settings <> new_settings") == history_before + 5)
+            t.one(FIXTURE_HISTORY) == fixture_before + 5
+            and t.one("SELECT count(*) FROM landed_cost_settings_history") == history_before + 5)
 
     # ── acceptance example A ──────────────────────────────────────────────
     before = books()
@@ -462,16 +466,174 @@ def exercise(t):
     # ── sales and returns never touch a link ──────────────────────────────
     before_links = links()
     before_costs = [cost(s) for s in phones]
+    def serial_cost(serial, show_sale=True):
+        return t.call_json("SELECT landed_cost_serial_json(%s, %s)", [serial, show_sale])
+
+    def figures(found):
+        return {key: D(str(value)) for key, value in (found or {}).items() if key in ("sold_price", "margin", "margin_after")}
+
     t.sale(customer, phones[:3], unit_price=110000, item_name=item)
+    first_sale = serial_cost(phones[0])
     t.sale_return(customer, phones[:1])
+    after_return = serial_cost(phones[0])
     t.sale(customer, phones[:1], unit_price=109000, item_name=item)
+    resold = serial_cost(phones[0])
     t.purchase_return(vendor, phones[9:])
+    t.check(g, "the repaired phone sold for 110,000 shows a margin of 10,000 and 6,500 after linked expenses",
+            first_sale["state"] == "sold" and figures(first_sale["sale"]) == {
+                "sold_price": D("110000"), "margin": D("10000"), "margin_after": D("6500")}, first_sale)
+    t.check(g, "a returned sale shows no margin and the piece is back in stock with the same final cost",
+            after_return["sale"] is None and after_return["state"] == "in_stock"
+            and D(str(after_return["final_cost"])) == D("103500"), after_return)
+    t.check(g, "expenses count once: the resale at 109,000 shows 9,000 and 5,500 after linked expenses",
+            figures(resold["sale"]) == {"sold_price": D("109000"), "margin": D("9000"), "margin_after": D("5500")}
+            and D(str(resold["expense_total"])) == D("3500"), resold)
     t.check(g, "selling, returning, reselling and purchase-returning serials leaves every link and cost as it was",
             links() == before_links and [cost(s) for s in phones] == before_costs
             and t.in_stock(phones[9]) is False and t.active_sold(phones[0]) == 1)
     t.check(g, "cost of goods sold stays the purchase price: the sale's profit ignores linked expenses",
             t.q("SELECT revenue, cost, profit FROM vw_sold_serial_profit WHERE serial_number = %s", [phones[1]])
             == [(D("110000.00"), D("100000.00"), D("10000.00"))])
+
+    # ── what reports read ─────────────────────────────────────────────────
+    before = books(), links()
+    one = serial_cost(phones[0])
+    t.check(g, "a serial's breakdown lists purchase cost, each expense with its voucher, and the final cost",
+            D(str(one["purchase_cost"])) == D("100000") and D(str(one["final_cost"])) == D("103500")
+            and one["bill_id"] == bill and one["item_name"] == item and one["opening"] is False
+            and sorted((e["expense_party"], e["voucher_kind"], e["voucher_id"], e["target"], e["source"],
+                        D(str(e["amount"]))) for e in one["expenses"])
+            == sorted([(shipping, "payment", shipping_payment, "bill", "manual", D("500")),
+                       (repair, "payment", repair_payment, "serial", "manual", D("3000"))])
+            and all(e["reference_no"] and e["posted_on"] for e in one["expenses"]), one)
+    t.check(g, "a report that hides sale prices gets the breakdown without the sale",
+            serial_cost(phones[0], False)["sale"] is None
+            and D(str(serial_cost(phones[0], False)["final_cost"])) == D("103500"))
+    t.check(g, "an unknown serial has no breakdown and no final cost",
+            t.one("SELECT landed_cost_serial_json(%s) IS NULL AND landed_cost_final_cost(%s) IS NULL",
+                  ["NO-SUCH-SERIAL-" + t.tag] * 2) is True)
+    t.check(g, "the final cost for the selling-below-cost warning is purchase cost plus linked expenses",
+            all(t.one("SELECT landed_cost_final_cost(%s)", [s]) == cost(s)[2] for s in phones))
+    whole = t.call_json("SELECT landed_cost_bill_cost_json(%s)", [bill])
+    t.check(g, "a bill's panel lists every serial with its purchase cost, expenses, final cost and state",
+            [(row["serial"], D(str(row["purchase_cost"])), D(str(row["expenses"])), D(str(row["final_cost"])))
+             for row in whole["serials"]] == [(s, *cost(s)) for s in phones]
+            and [row["state"] for row in whole["serials"]] == ["sold"] * 3 + ["in_stock"] * 6 + ["returned"], whole)
+    t.check(g, "a bill's expenses, serial by serial and voucher by voucher, add up to the same total",
+            D(str(whole["purchase_total"])) == D("1000000")
+            and D(str(whole["expense_total"])) == sum(cost(s)[1] for s in phones)
+            == sum(D(str(e["amount"])) for e in whole["expenses"])
+            and D(str(whole["final_total"])) == D(str(whole["purchase_total"])) + D(str(whole["expense_total"]))
+            and any(e["target"] == "bill" and e["voucher_id"] == shipping_payment and D(str(e["amount"])) == D("5000")
+                    and e["serial"] is None for e in whole["expenses"])
+            and any(e["target"] == "serial" and e["serial"] == phones[0] and e["voucher_id"] == repair_payment
+                    for e in whole["expenses"]), whole)
+    t.check(g, "a missing bill has no panel",
+            t.one("SELECT landed_cost_bill_cost_json(2147483000) IS NULL") is True)
+
+    worth = t.q("SELECT * FROM landed_cost_stock_worth()")
+    t.check(g, "Stock Worth keeps its own rows, order and nine columns",
+            [row[:9] for row in worth] == t.q("SELECT * FROM stock_worth_report") and len(worth) > 0)
+    by_serial = {row[3]: row for row in worth}
+    t.check(g, "Stock Worth adds each serial's linked expenses and final cost, for stock in hand only",
+            all(by_serial[s][9:11] == cost(s)[1:] for s in phones[3:9])
+            and not any(s in by_serial for s in phones[:3] + phones[9:]))
+    t.check(g, "the running total at final cost ends at purchase worth plus linked expenses",
+            worth[-1][11] == sum(row[10] for row in worth) == worth[-1][7] + sum(row[9] for row in worth)
+            and all(later[11] - earlier[11] == later[10] for earlier, later in zip(worth, worth[1:])))
+
+    for name in ("detailed_ledger", "detailed_ledger2"):
+        plain = t.q(f"SELECT * FROM {name}(%s, '2000-01-01', '2100-01-01')", [shipping])
+        noted = t.q(f"SELECT * FROM landed_cost_{name}(%s, '2000-01-01', '2100-01-01')", [shipping])
+        journal = t.one("SELECT journal_id FROM payments WHERE payment_id = %s", [shipping_payment])
+        changed = [(a, b) for a, b in zip(plain, noted) if a != b]
+        t.check(g, f"{name}: the expense ledger says what each payment was attached to and is otherwise unchanged",
+                len(plain) == len(noted) and len(changed) >= 1
+                and all(a[:2] == b[:2] and a[3:] == b[3:] and b[2].startswith(a[2])
+                        and "Attached to stock: " in b[2][len(a[2]):] for a, b in changed)
+                and any(a[1] == journal and b[2].endswith(f"Attached to stock: bill #{bill} 5,000.00")
+                        for a, b in changed), changed[:2])
+        t.check(g, f"{name}: a party with nothing attached reads exactly as before",
+                t.q(f"SELECT * FROM {name}(%s, '2000-01-01', '2100-01-01')", [customer])
+                == t.q(f"SELECT * FROM landed_cost_{name}(%s, '2000-01-01', '2100-01-01')", [customer]))
+    many = pay(repair, 600)
+    save("payment", many, [serial_entry(s, 100) for s in phones[3:9]])
+    t.check(g, "a voucher spread over many serials is summed up in one line",
+            t.one("SELECT n.note FROM landed_cost_journal_notes() n JOIN payments p USING (journal_id) "
+                  "WHERE p.payment_id = %s", [many])
+            == "Attached to stock: " + "; ".join(f"serial {s} 100.00" for s in phones[3:7]) + " and 2 more")
+    save("payment", many, [serial_entry(s, 0) for s in phones[3:9]], "undo")
+    t.ok(g, "the spread voucher deletes again", "SELECT delete_payment(%s)", [many])
+
+    def report(**filters):
+        return t.call_json(
+            "SELECT landed_cost_report_json(%s, %s, %s, %s, %s, %s, %s::text[])",
+            [filters.get("start", "2000-01-01"), filters.get("end", "2100-01-01"), filters.get("party"),
+             filters.get("status"), filters.get("bill"), filters.get("serial"),
+             filters.get("kinds", ["payment", "contra"])])
+
+    def money(row, *keys):
+        return tuple(D(str(row[key])) for key in keys)
+
+    everything = report()
+    rows = {(row["kind"], row["id"]): row for row in everything["rows"]}
+    t.check(g, "the Linked Expenses report lists every expense voucher with what is and is not attached",
+            {("payment", shipping_payment), ("payment", repair_payment), ("payment", part), ("contra", bank_paid)}
+            <= set(rows) and ("payment", vendor_payment) not in rows and ("contra", trade_contra) not in rows
+            and all(money(r, "attached")[0] + money(r, "remaining")[0] == money(r, "amount")[0]
+                    for r in everything["rows"]))
+    t.check(g, "each attached amount sits on stock in hand, sold stock or stock returned to the vendor",
+            all(sum(money(r, "in_hand", "on_sold", "on_returned")) == money(r, "attached")[0]
+                for r in everything["rows"])
+            and money(rows[("payment", shipping_payment)], "in_hand", "on_sold", "on_returned")
+            == (D("3000"), D("1500"), D("500"))
+            and money(rows[("payment", repair_payment)], "in_hand", "on_sold", "on_returned")
+            == (D("0"), D("3000"), D("0")), rows[("payment", shipping_payment)])
+    t.check(g, "the report names status, source and targets of a voucher",
+            rows[("payment", shipping_payment)]["status"] == "attached"
+            and rows[("payment", shipping_payment)]["source"] == "manual"
+            and rows[("payment", shipping_payment)]["shown"][0]["target"] == "bill"
+            and rows[("payment", shipping_payment)]["shown"][0]["bill_id"] == bill
+            and rows[("payment", repair_payment)]["shown"][0]["serial"] == phones[0]
+            and rows[("contra", bank_paid)]["paid_from"] == t.one(
+                "SELECT p.party_name FROM contra_entries c JOIN parties p ON p.party_id = c.from_party_id "
+                "WHERE c.contra_id = %s", [bank_paid])
+            and rows[("contra", bank_paid)]["status"] == "partial"
+            and {row["status"] for row in everything["rows"]} <= {"unattached", "partial", "attached"}
+            and all(row["eligible"] for row in everything["rows"]),
+            [rows[("payment", shipping_payment)], rows[("payment", repair_payment)], rows[("contra", bank_paid)]])
+    totals = everything["totals"]
+    t.check(g, "the report's totals are the sums of its rows",
+            totals["vouchers"] == len(everything["rows"])
+            and all(D(str(totals[key])) == sum(D(str(row[key])) for row in everything["rows"])
+                    for key in ("amount", "attached", "remaining", "in_hand", "on_sold", "on_returned")), totals)
+    t.check(g, "the report filters by expense party, status, bill, serial, voucher type and dates",
+            {row["expense_party"] for row in report(party=repair)["rows"]} == {repair}
+            and all(D(str(row["attached"])) == 0 for row in report(status="unattached")["rows"])
+            and all(row["status"] == "partial" for row in report(status="partial")["rows"])
+            and {("payment", shipping_payment), ("payment", repair_payment)}
+            <= {(row["kind"], row["id"]) for row in report(bill=bill)["rows"]}
+            and ("payment", shipping_payment) in {(row["kind"], row["id"]) for row in report(serial=phones[8])["rows"]}
+            and ("payment", repair_payment) not in {(row["kind"], row["id"]) for row in report(serial=phones[8])["rows"]}
+            and {row["kind"] for row in report(kinds=["contra"])["rows"]} == {"contra"}
+            and report(kinds=[])["rows"] == [] and report(start="1990-01-01", end="1990-12-31")["rows"] == []
+            and report(bill=2147483000)["rows"] == [] and report(party="no such party " + t.tag)["rows"] == [])
+    t.check(g, "reading for the reports changes nothing", before == (books(), links()))
+    t.exec("UPDATE parties SET party_type = 'Vendor' WHERE party_name = %s", [repair])
+    try:
+        stale = {(row["kind"], row["id"]): row for row in report()["rows"]}
+        flagged = t.call_json("SELECT landed_cost_status_json()")["vouchers_no_longer_expenses"]
+    finally:
+        t.exec("UPDATE parties SET party_type = 'Expense' WHERE party_name = %s", [repair])
+    t.check(g, "a linked voucher whose account stopped being an expense stays on the report, flagged",
+            stale[("payment", repair_payment)]["eligible"] is False
+            and money(stale[("payment", repair_payment)], "amount", "attached", "remaining", "on_sold")
+            == (D("3000"), D("3000"), D("0"), D("3000"))
+            and flagged >= 1 and stale[("payment", shipping_payment)]["eligible"] is True
+            and {key for key, row in stale.items() if not row["eligible"]}
+            == {key for key, row in rows.items() if row["expense_party"] == repair and D(str(row["attached"])) > 0},
+            stale.get(("payment", repair_payment)))
+    t.check(g, "putting the account back restores the report", report() == everything)
 
     # ── two requests for the last amount ──────────────────────────────────
     from test_split_payments import post_together

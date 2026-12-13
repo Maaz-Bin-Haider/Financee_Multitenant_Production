@@ -293,21 +293,43 @@ LANGUAGE sql STABLE AS $$
         WHERE u.unit_id = l.unit_id AND i.purchase_invoice_id = p_invoice_id));
 $$;
 
--- One row per expense on a serial, with the voucher that carries it.
+-- One row per expense on a serial, with the voucher that carries it: for the
+-- serials of one bill, or for every serial.
+CREATE OR REPLACE FUNCTION landed_cost_expenses(p_invoice_id bigint DEFAULT NULL)
+RETURNS TABLE (unit_id bigint, link_id bigint, amount numeric, source text, target_kind text, share_method text,
+               link_amount numeric, voucher_kind text, voucher_id bigint, reference_no text, posted_on date,
+               expense_party_id bigint, expense_party text)
+LANGUAGE sql STABLE AS $$
+    SELECT s.unit_id, s.link_id, s.amount, l.source,
+           CASE WHEN l.unit_id IS NULL THEN 'bill' ELSE 'serial' END,
+           l.share_method, l.amount,
+           CASE WHEN l.payment_id IS NULL THEN 'contra' ELSE 'payment' END,
+           COALESCE(l.payment_id, l.contra_id),
+           COALESCE(p.reference_no::text, c.reference_no::text),
+           COALESCE(p.payment_date, c.contra_date),
+           e.party_id, e.party_name::text
+    FROM landed_cost_shares(p_invoice_id) s
+    JOIN landed_cost_links l ON l.id = s.link_id
+    LEFT JOIN payments p ON p.payment_id = l.payment_id
+    LEFT JOIN contra_entries c ON c.contra_id = l.contra_id
+    JOIN parties e ON e.party_id = COALESCE(p.party_id, c.to_party_id);
+$$;
+
 CREATE OR REPLACE VIEW landed_cost_unit_expenses AS
-SELECT s.unit_id, s.link_id, s.amount, l.source,
-       CASE WHEN l.unit_id IS NULL THEN 'bill' ELSE 'serial' END AS target_kind,
-       l.share_method, l.amount AS link_amount,
-       CASE WHEN l.payment_id IS NULL THEN 'contra' ELSE 'payment' END AS voucher_kind,
-       COALESCE(l.payment_id, l.contra_id) AS voucher_id,
-       COALESCE(p.reference_no::text, c.reference_no) AS reference_no,
-       COALESCE(p.payment_date, c.contra_date) AS posted_on,
-       e.party_id AS expense_party_id, e.party_name::text AS expense_party
-FROM landed_cost_shares() s
-JOIN landed_cost_links l ON l.id = s.link_id
-LEFT JOIN payments p ON p.payment_id = l.payment_id
-LEFT JOIN contra_entries c ON c.contra_id = l.contra_id
-JOIN parties e ON e.party_id = COALESCE(p.party_id, c.to_party_id);
+SELECT e.unit_id, e.link_id, e.amount, e.source, e.target_kind, e.share_method,
+       e.link_amount::numeric(14,2) AS link_amount, e.voucher_kind, e.voucher_id, e.reference_no, e.posted_on,
+       e.expense_party_id, e.expense_party
+FROM landed_cost_expenses() e;
+
+-- Where a serial is now, in the words the stock screens use.
+CREATE OR REPLACE FUNCTION landed_cost_unit_state(p_unit_id bigint) RETURNS text
+LANGUAGE sql STABLE AS $$
+    SELECT CASE WHEN u.in_stock THEN 'in_stock'
+                WHEN EXISTS (SELECT 1 FROM soldunits s WHERE s.unit_id = u.unit_id AND s.status = 'Sold') THEN 'sold'
+                ELSE 'returned' END
+    FROM purchaseunits u
+    WHERE u.unit_id = p_unit_id;
+$$;
 
 -- Purchase cost, linked expenses and final cost of one serial.
 CREATE OR REPLACE FUNCTION landed_cost_unit_cost(p_unit_id bigint)
@@ -421,17 +443,296 @@ LANGUAGE sql STABLE AS $$
                'entered', wanted.serial, 'found', u.unit_id IS NOT NULL, 'serial', u.serial_number,
                'item_name', item.item_name, 'bill_id', i.purchase_invoice_id,
                'opening', COALESCE(b.is_opening, false), 'purchase_cost', i.unit_price,
-               'state', CASE WHEN u.unit_id IS NULL THEN NULL
-                             WHEN u.in_stock THEN 'in_stock'
-                             WHEN EXISTS (SELECT 1 FROM soldunits s
-                                          WHERE s.unit_id = u.unit_id AND s.status = 'Sold') THEN 'sold'
-                             ELSE 'returned' END
+               'state', landed_cost_unit_state(u.unit_id)
            ) ORDER BY wanted.place), '[]'::jsonb)
     FROM unnest(p_serials) WITH ORDINALITY AS wanted (serial, place)
     LEFT JOIN purchaseunits u ON u.serial_number IN (btrim(wanted.serial), upper(btrim(wanted.serial)))
     LEFT JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
     LEFT JOIN items item ON item.item_id = i.item_id
     LEFT JOIN purchaseinvoices b ON b.purchase_invoice_id = i.purchase_invoice_id;
+$$;
+
+-- ── What reports read ───────────────────────────────────────────────────
+-- Every figure below is read when a report is opened. Nothing is stored, and
+-- no existing report function or view is changed.
+
+-- One serial's cost: what it was bought for, each linked expense with its
+-- voucher, and the final cost. For a piece that is sold now, also the sale in
+-- force and the margin after linked expenses, unless the caller hides sale
+-- figures; a returned sale shows none. NULL when the serial does not exist.
+CREATE OR REPLACE FUNCTION landed_cost_serial_json(p_serial text, p_show_sale boolean DEFAULT true)
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'serial', u.serial_number, 'item_name', item.item_name,
+        'bill_id', i.purchase_invoice_id, 'opening', COALESCE(b.is_opening, false),
+        'state', landed_cost_unit_state(u.unit_id),
+        'purchase_cost', i.unit_price,
+        'expenses', COALESCE(linked.entries, '[]'::jsonb),
+        'expense_total', COALESCE(linked.total, 0),
+        'final_cost', i.unit_price + COALESCE(linked.total, 0),
+        'sale', CASE WHEN p_show_sale AND sold.sold_unit_id IS NOT NULL THEN jsonb_build_object(
+                    'invoice_id', sold.sales_invoice_id, 'sold_on', sold.invoice_date,
+                    'sold_price', sold.sold_price,
+                    'margin', sold.sold_price - i.unit_price,
+                    'margin_after', sold.sold_price - i.unit_price - COALESCE(linked.total, 0)) END)
+    FROM purchaseunits u
+    JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+    JOIN items item ON item.item_id = i.item_id
+    JOIN purchaseinvoices b ON b.purchase_invoice_id = i.purchase_invoice_id
+    LEFT JOIN LATERAL (
+        SELECT sum(e.amount) AS total, jsonb_agg(jsonb_build_object(
+                   'expense_party', e.expense_party, 'voucher_kind', e.voucher_kind, 'voucher_id', e.voucher_id,
+                   'reference_no', e.reference_no, 'posted_on', e.posted_on, 'source', e.source,
+                   'target', e.target_kind, 'share_method', e.share_method, 'amount', e.amount
+               ) ORDER BY e.posted_on, e.link_id) AS entries
+        FROM landed_cost_expenses(i.purchase_invoice_id) e
+        WHERE e.unit_id = u.unit_id
+    ) linked ON true
+    LEFT JOIN LATERAL (
+        SELECT s.sold_unit_id, s.sold_price, line.sales_invoice_id, sale.invoice_date
+        FROM soldunits s
+        JOIN salesitems line ON line.sales_item_id = s.sales_item_id
+        JOIN salesinvoices sale ON sale.sales_invoice_id = line.sales_invoice_id
+        WHERE s.unit_id = u.unit_id AND s.status = 'Sold'
+        ORDER BY s.sold_unit_id DESC
+        LIMIT 1
+    ) sold ON true
+    WHERE u.serial_number = p_serial;
+$$;
+
+-- The final cost of one serial, for the selling-below-cost warning.
+CREATE OR REPLACE FUNCTION landed_cost_final_cost(p_serial text) RETURNS numeric
+LANGUAGE sql STABLE AS $$
+    SELECT c.final_cost
+    FROM purchaseunits u
+    CROSS JOIN LATERAL landed_cost_unit_cost(u.unit_id) c
+    WHERE u.serial_number = p_serial;
+$$;
+
+-- A purchase bill with the expenses attached to it or to its serials, and each
+-- serial's final cost. NULL when the bill does not exist.
+CREATE OR REPLACE FUNCTION landed_cost_bill_cost_json(p_invoice_id bigint) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH expenses AS MATERIALIZED (
+        SELECT * FROM landed_cost_expenses(p_invoice_id)
+    ), units AS (
+        SELECT u.unit_id, u.serial_number, item.item_name, i.unit_price,
+               COALESCE((SELECT sum(e.amount) FROM expenses e WHERE e.unit_id = u.unit_id), 0) AS linked
+        FROM purchaseitems i
+        JOIN purchaseunits u ON u.purchase_item_id = i.purchase_item_id
+        JOIN items item ON item.item_id = i.item_id
+        WHERE i.purchase_invoice_id = p_invoice_id
+    ), vouchers AS (
+        SELECT e.link_id, e.expense_party, e.voucher_kind, e.voucher_id, e.reference_no, e.posted_on, e.source,
+               e.target_kind, e.share_method,
+               CASE WHEN e.target_kind = 'serial' THEN max(u.serial_number) END AS serial,
+               sum(e.amount) AS amount
+        FROM expenses e
+        JOIN units u ON u.unit_id = e.unit_id
+        GROUP BY e.link_id, e.expense_party, e.voucher_kind, e.voucher_id, e.reference_no, e.posted_on, e.source,
+                 e.target_kind, e.share_method
+    )
+    SELECT jsonb_build_object(
+        'bill', landed_cost_bill_json(b.purchase_invoice_id),
+        'expenses', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                       'expense_party', v.expense_party, 'voucher_kind', v.voucher_kind, 'voucher_id', v.voucher_id,
+                       'reference_no', v.reference_no, 'posted_on', v.posted_on, 'source', v.source,
+                       'target', v.target_kind, 'serial', v.serial, 'share_method', v.share_method,
+                       'amount', v.amount) ORDER BY v.posted_on, v.link_id)
+            FROM vouchers v), '[]'::jsonb),
+        'serials', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                       'serial', u.serial_number, 'item_name', u.item_name, 'purchase_cost', u.unit_price,
+                       'expenses', u.linked, 'final_cost', u.unit_price + u.linked,
+                       'state', landed_cost_unit_state(u.unit_id)) ORDER BY u.unit_id)
+            FROM units u), '[]'::jsonb),
+        'purchase_total', COALESCE((SELECT sum(u.unit_price) FROM units u), 0),
+        'expense_total', COALESCE((SELECT sum(u.linked) FROM units u), 0),
+        'final_total', COALESCE((SELECT sum(u.unit_price + u.linked) FROM units u), 0))
+    FROM purchaseinvoices b
+    WHERE b.purchase_invoice_id = p_invoice_id;
+$$;
+
+-- Stock Worth with each serial's linked expenses and final cost. The rows, their
+-- order and the first nine columns are the Stock Worth report's own. The final
+-- cost total is a management figure: the Inventory account stays at purchase cost.
+CREATE OR REPLACE FUNCTION landed_cost_stock_worth()
+RETURNS TABLE (item_id text, item_name character varying, quantity text, serial_number character varying,
+               serial_comment text, purchase_price numeric, market_price numeric,
+               running_total_purchase numeric, running_total_market numeric,
+               linked_expenses numeric, final_cost numeric, running_total_final numeric)
+LANGUAGE sql STABLE AS $$
+    SELECT w.item_id, w.item_name, w.quantity, w.serial_number, w.serial_comment, w.purchase_price,
+           w.market_price, w.running_total_purchase, w.running_total_market,
+           COALESCE(linked.total, 0), w.purchase_price + COALESCE(linked.total, 0),
+           sum(w.purchase_price + COALESCE(linked.total, 0)) OVER (ORDER BY i.item_id, u.serial_number)
+    FROM stock_worth_report w
+    JOIN purchaseunits u ON u.serial_number = w.serial_number
+    JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+    LEFT JOIN (
+        SELECT s.unit_id, sum(s.amount) AS total FROM landed_cost_shares() s GROUP BY s.unit_id
+    ) linked ON linked.unit_id = u.unit_id
+    ORDER BY i.item_id, u.serial_number;
+$$;
+
+-- What each journal's voucher is attached to, as one line for a ledger row.
+CREATE OR REPLACE FUNCTION landed_cost_journal_notes()
+RETURNS TABLE (journal_id bigint, note text)
+LANGUAGE sql STABLE AS $$
+    WITH linked AS (
+        SELECT COALESCE(p.journal_id, c.journal_id) AS journal_id, l.id,
+               CASE WHEN l.unit_id IS NOT NULL THEN 'serial ' || u.serial_number
+                    WHEN b.is_opening THEN 'opening stock #' || l.purchase_invoice_id
+                    ELSE 'bill #' || l.purchase_invoice_id END
+               || ' ' || to_char(l.amount, 'FM999,999,999,990.00') AS target
+        FROM landed_cost_links l
+        LEFT JOIN payments p ON p.payment_id = l.payment_id
+        LEFT JOIN contra_entries c ON c.contra_id = l.contra_id
+        LEFT JOIN purchaseunits u ON u.unit_id = l.unit_id
+        LEFT JOIN purchaseinvoices b ON b.purchase_invoice_id = l.purchase_invoice_id
+    ), numbered AS (
+        SELECT linked.*, row_number() OVER (PARTITION BY linked.journal_id ORDER BY linked.id) AS place
+        FROM linked
+        WHERE linked.journal_id IS NOT NULL
+    )
+    SELECT n.journal_id,
+           'Attached to stock: ' || string_agg(n.target, '; ' ORDER BY n.id) FILTER (WHERE n.place <= 4)
+           || CASE WHEN count(*) > 4 THEN format(' and %s more', count(*) - 4) ELSE '' END
+    FROM numbered n
+    GROUP BY n.journal_id;
+$$;
+
+-- The party ledger with that line added to the description of each attached
+-- voucher. Every other column and the order of the rows are the ledger's own.
+CREATE OR REPLACE FUNCTION landed_cost_detailed_ledger(p_party_name text, p_start_date date, p_end_date date)
+RETURNS TABLE (entry_date date, journal_id bigint, description text, party_name text, account_type text,
+               debit numeric, credit numeric, running_balance numeric, created_by text)
+LANGUAGE sql AS $$
+    SELECT l.entry_date, l.journal_id,
+           CASE WHEN n.note IS NULL THEN l.description
+                ELSE concat_ws(' — ', NULLIF(btrim(l.description), ''), n.note) END,
+           l.party_name, l.account_type, l.debit, l.credit, l.running_balance, l.created_by
+    FROM detailed_ledger(p_party_name, p_start_date, p_end_date) WITH ORDINALITY
+         AS l (entry_date, journal_id, description, party_name, account_type, debit, credit, running_balance,
+               created_by, place)
+    LEFT JOIN landed_cost_journal_notes() n ON n.journal_id = l.journal_id
+    ORDER BY l.place;
+$$;
+
+CREATE OR REPLACE FUNCTION landed_cost_detailed_ledger2(p_party_name text, p_start_date date, p_end_date date)
+RETURNS TABLE (entry_date date, journal_id bigint, description text, party_name text, account_type text,
+               debit numeric, credit numeric, running_balance numeric, invoice_details jsonb, created_by text)
+LANGUAGE sql AS $$
+    SELECT l.entry_date, l.journal_id,
+           CASE WHEN n.note IS NULL THEN l.description
+                ELSE concat_ws(' — ', NULLIF(btrim(l.description), ''), n.note) END,
+           l.party_name, l.account_type, l.debit, l.credit, l.running_balance, l.invoice_details, l.created_by
+    FROM detailed_ledger2(p_party_name, p_start_date, p_end_date) WITH ORDINALITY
+         AS l (entry_date, journal_id, description, party_name, account_type, debit, credit, running_balance,
+               invoice_details, created_by, place)
+    LEFT JOIN landed_cost_journal_notes() n ON n.journal_id = l.journal_id
+    ORDER BY l.place;
+$$;
+
+-- The Linked Expenses report: every expense voucher in a date range with what
+-- is attached and what is not, where it is attached, and how much of it sits
+-- on stock in hand, on sold stock and on stock returned to the vendor. A
+-- voucher that stopped posting to an expense account still appears while it
+-- holds links, so the report always adds up to what the serials carry.
+CREATE OR REPLACE FUNCTION landed_cost_report_json(
+    p_from date, p_to date, p_party text DEFAULT NULL, p_status text DEFAULT NULL,
+    p_bill bigint DEFAULT NULL, p_serial text DEFAULT NULL,
+    p_kinds text[] DEFAULT ARRAY['payment', 'contra'])
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+    WITH shares AS MATERIALIZED (
+        SELECT e.voucher_kind, e.voucher_id, e.unit_id, e.amount, landed_cost_unit_state(e.unit_id) AS state
+        FROM landed_cost_expenses() e
+    ), placed AS (
+        SELECT s.voucher_kind, s.voucher_id,
+               COALESCE(sum(s.amount) FILTER (WHERE s.state = 'in_stock'), 0) AS in_hand,
+               COALESCE(sum(s.amount) FILTER (WHERE s.state = 'sold'), 0) AS on_sold,
+               COALESCE(sum(s.amount) FILTER (WHERE s.state = 'returned'), 0) AS on_returned
+        FROM shares s
+        GROUP BY s.voucher_kind, s.voucher_id
+    ), links AS (
+        SELECT CASE WHEN l.payment_id IS NULL THEN 'contra' ELSE 'payment' END AS voucher_kind,
+               COALESCE(l.payment_id, l.contra_id) AS voucher_id, l.id, l.amount, l.source, l.share_method,
+               CASE WHEN l.unit_id IS NULL THEN 'bill' ELSE 'serial' END AS target,
+               COALESCE(l.purchase_invoice_id, i.purchase_invoice_id) AS bill_id,
+               COALESCE(b.is_opening, false) AS opening, u.serial_number
+        FROM landed_cost_links l
+        LEFT JOIN purchaseunits u ON u.unit_id = l.unit_id
+        LEFT JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+        LEFT JOIN purchaseinvoices b ON b.purchase_invoice_id = COALESCE(l.purchase_invoice_id, i.purchase_invoice_id)
+    ), attached AS (
+        SELECT k.voucher_kind, k.voucher_id, sum(k.amount) AS total, count(*) AS targets,
+               bool_or(k.source = 'bill') AS from_bill,
+               jsonb_agg(jsonb_build_object(
+                   'target', k.target, 'bill_id', k.bill_id, 'opening', k.opening, 'serial', k.serial_number,
+                   'amount', k.amount, 'share_method', k.share_method) ORDER BY k.id)
+                   FILTER (WHERE k.place <= 5) AS shown
+        FROM (SELECT links.*, row_number() OVER (PARTITION BY voucher_kind, voucher_id ORDER BY id) AS place
+              FROM links) k
+        GROUP BY k.voucher_kind, k.voucher_id
+    ), vouchers AS (
+        SELECT v.kind, v.id, v.reference_no, v.posted_on, v.expense_party, v.paid_from, v.amount, true AS eligible
+        FROM landed_cost_vouchers v
+        UNION ALL
+        SELECT 'payment', p.payment_id, p.reference_no::text, p.payment_date, e.party_name::text, NULL, a.total, false
+        FROM attached a
+        JOIN payments p ON a.voucher_kind = 'payment' AND p.payment_id = a.voucher_id
+        JOIN parties e ON e.party_id = p.party_id
+        WHERE NOT EXISTS (SELECT 1 FROM landed_cost_vouchers v WHERE v.kind = 'payment' AND v.id = p.payment_id)
+        UNION ALL
+        SELECT 'contra', c.contra_id, c.reference_no::text, c.contra_date, e.party_name::text, NULL, a.total, false
+        FROM attached a
+        JOIN contra_entries c ON a.voucher_kind = 'contra' AND c.contra_id = a.voucher_id
+        JOIN parties e ON e.party_id = c.to_party_id
+        WHERE NOT EXISTS (SELECT 1 FROM landed_cost_vouchers v WHERE v.kind = 'contra' AND v.id = c.contra_id)
+    ), listed AS (
+        SELECT v.kind, v.id, v.reference_no, v.posted_on, v.expense_party, v.paid_from, v.amount, v.eligible,
+               COALESCE(a.total, 0) AS attached, v.amount - COALESCE(a.total, 0) AS remaining,
+               CASE WHEN COALESCE(a.total, 0) = 0 THEN 'unattached'
+                    WHEN v.amount - a.total > 0 THEN 'partial' ELSE 'attached' END AS status,
+               CASE WHEN a.voucher_id IS NULL THEN NULL WHEN a.from_bill THEN 'bill' ELSE 'manual' END AS source,
+               COALESCE(a.targets, 0) AS targets, COALESCE(a.shown, '[]'::jsonb) AS shown,
+               COALESCE(d.in_hand, 0) AS in_hand, COALESCE(d.on_sold, 0) AS on_sold,
+               COALESCE(d.on_returned, 0) AS on_returned
+        FROM vouchers v
+        LEFT JOIN attached a ON a.voucher_kind = v.kind AND a.voucher_id = v.id
+        LEFT JOIN placed d ON d.voucher_kind = v.kind AND d.voucher_id = v.id
+        WHERE v.posted_on BETWEEN p_from AND p_to
+          AND v.kind = ANY (p_kinds)
+          AND (NULLIF(btrim(p_party), '') IS NULL OR v.expense_party = btrim(p_party))
+          AND (p_bill IS NULL OR EXISTS (
+                SELECT 1 FROM links k
+                WHERE k.voucher_kind = v.kind AND k.voucher_id = v.id AND k.bill_id = p_bill))
+          AND (NULLIF(btrim(p_serial), '') IS NULL OR EXISTS (
+                SELECT 1 FROM shares s JOIN purchaseunits u ON u.unit_id = s.unit_id
+                WHERE s.voucher_kind = v.kind AND s.voucher_id = v.id
+                  AND u.serial_number IN (btrim(p_serial), upper(btrim(p_serial)))))
+    ), wanted AS (
+        SELECT * FROM listed r
+        WHERE NULLIF(btrim(p_status), '') IS NULL OR r.status = btrim(p_status)
+    )
+    SELECT jsonb_build_object(
+        'rows', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                       'kind', r.kind, 'id', r.id, 'reference_no', r.reference_no, 'posted_on', r.posted_on,
+                       'expense_party', r.expense_party, 'paid_from', r.paid_from, 'amount', r.amount,
+                       'attached', r.attached, 'remaining', r.remaining, 'status', r.status, 'source', r.source,
+                       'eligible', r.eligible, 'targets', r.targets, 'shown', r.shown,
+                       'in_hand', r.in_hand, 'on_sold', r.on_sold, 'on_returned', r.on_returned)
+                   ORDER BY r.posted_on, r.kind DESC, r.id)
+            FROM wanted r), '[]'::jsonb),
+        'totals', (
+            SELECT jsonb_build_object(
+                       'vouchers', count(*), 'amount', COALESCE(sum(r.amount), 0),
+                       'attached', COALESCE(sum(r.attached), 0), 'remaining', COALESCE(sum(r.remaining), 0),
+                       'in_hand', COALESCE(sum(r.in_hand), 0), 'on_sold', COALESCE(sum(r.on_sold), 0),
+                       'on_returned', COALESCE(sum(r.on_returned), 0))
+            FROM wanted r));
 $$;
 
 -- Set the amount attached from one voucher to each named bill or serial. Zero
