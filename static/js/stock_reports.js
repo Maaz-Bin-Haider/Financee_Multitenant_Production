@@ -44,6 +44,8 @@ function selectReport(type) {
   $("#report-form-container").empty();
   // What linked expenses added under the last report goes with it.
   if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.clear();
+  // So does what stock locations added: a piece's moves, the Stock Transfers totals.
+  if (window.FinanceeStockLocationReports) FinanceeStockLocationReports.clear();
 
   const map = {
     "history":                    () => renderHistoryForm(),
@@ -59,6 +61,8 @@ function selectReport(type) {
     "worth":                      () => _fetchDirect("/accountsReports/stock-worth-report/", financeeGettext("Stock Worth Report"), financeeGettext("Valuation of current stock")),
     // Listed only for a company that attaches expenses to stock; it fills this page's own form, table and toolbar.
     "linked-expenses":            () => FinanceeLandedCostReports.report(meta => { _rMeta = meta; }),
+    // Listed only for a company that tracks stock locations; it too fills this page's form, table and toolbar.
+    "stock-transfers":            () => FinanceeStockLocationReports.report(meta => { _rMeta = meta; }),
   };
 
   (map[type] || map["summary"])();
@@ -135,11 +139,19 @@ function renderItemDetailForm() {
 // FETCH HELPERS
 // ═══════════════════════════════════════════
 
+// For a company that tracks stock locations, a stock report waits for where its pieces are and
+// renderTable then adds the columns. Every other company gets its rows straight back.
+function _located(url, data, sent) {
+  return window.FinanceeStockLocationReports && data && !data.error
+    ? FinanceeStockLocationReports.load(url, data, sent) : data;
+}
+
 function _fetchDirect(url, title, subtitle = "", pdfOrientation = "l") {
   _rMeta = { title, subtitle, filters: {}, pdfOrientation };
   showLoader(financeeFormat("Loading %(value0)s…", {value0: (title)}));
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() } })
   .then(r => r.json())
+  .then(data => _located(url, data))
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch data.", "error"));
@@ -185,6 +197,8 @@ function _fetchSerial(url, title) {
     Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data);
     // Linked expenses and final cost under the ledger, for a company that attaches expenses to stock.
     if (!data.error && window.FinanceeLandedCostReports) FinanceeLandedCostReports.serial(url, serial);
+    // Where the piece is and every move it made, for a company that tracks stock locations.
+    if (!data.error && window.FinanceeStockLocationReports) FinanceeStockLocationReports.serial(url, serial);
   })
   // .catch(() => Swal.fire("Error", "Unable to fetch serial ledger.", "error"));
   .catch(() => Alerts.error(financeeGettext("Unable to fetch serial ledger.")));
@@ -207,6 +221,7 @@ function fetchItemDetail() {
     body: JSON.stringify({ item_name: item })
   })
   .then(r => r.json())
+  .then(data => _located("/accountsReports/item-detail/", data, { item_name: item }))
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
   .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
   // .catch(() => Swal.fire("Error", "Unable to fetch item detail.", "error"));
@@ -226,6 +241,7 @@ function escapeCell(value) {
 
 function renderTable(data) {
   if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.clear();
+  if (window.FinanceeStockLocationReports) FinanceeStockLocationReports.clear();
   const $header = $("#reportHeader");
   const $body   = $("#reportBody");
 
@@ -242,6 +258,8 @@ function renderTable(data) {
     const zeroStock = row.quantity_in_stock === 0 || row.quantity_in_stock === "0";
     return `<tr${zeroStock ? " data-zero-stock" : ""}>${cols.map(c => `<td>${escapeCell(row[c])}</td>`).join("")}</tr>`;
   }).join(""));
+  // The Location column of a serial list, or the Stock Report's quantity at each location.
+  if (window.FinanceeStockLocationReports) FinanceeStockLocationReports.columns(data);
 
   injectToolbar(data.length);
 }
@@ -359,6 +377,7 @@ $(document).on("click", "#download_pdf", function () {
   });
 
   if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.pdf(doc);
+  if (window.FinanceeStockLocationReports) FinanceeStockLocationReports.pdf(doc);
   const totalPg = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPg; i++) { doc.setPage(i); drawHeader(i, totalPg); drawFooter(i, totalPg); }
 
@@ -395,6 +414,7 @@ $(document).on("click", "#download_csv", function () {
   });
   _totalRows(true).forEach(row => rows.push(row.map(v => /[,"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)));
   if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.csv(rows);
+  if (window.FinanceeStockLocationReports) FinanceeStockLocationReports.csv(rows);
 
   const a = Object.assign(document.createElement("a"), {
     href: URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" })),

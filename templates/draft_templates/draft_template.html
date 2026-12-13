@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n stock_locations_ui %}
 
 {% block title %}{% translate "Draft Invoice" %}{% endblock title %}
 
@@ -147,7 +147,7 @@ is not recognised and renders its prose onto the page.
           <strong>{% translate "Expected Rate is optional" %}</strong>{% translate ": leave it blank until the price is agreed, and set the final rate when you convert." %}</span>
         </p>
 
-        <div id="items"></div>
+        <div id="items"></div>{% stock_location_sale_panel "draft" %}
 
       </div><!-- /.sale-card-body -->
 

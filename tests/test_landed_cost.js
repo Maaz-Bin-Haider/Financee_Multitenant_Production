@@ -272,7 +272,9 @@ assert.ok(/^var financeeFormat = /m.test(reportsScript) && /^var financeeGettext
 
 // Each tag sits on its neighbour's line: on a line of its own it would leave that line's
 // indentation behind, and a company that does not use the feature would get a different page.
-assert.ok(template("display_report_templates/stock_reports_template.html").includes("{% endif %}{% landed_cost_reports %}\n"));
+// The stock locations tag follows on the same line, for the same reason (tests/test_stock_locations.js).
+assert.ok(/\{% endif %\}\{% landed_cost_reports %\}(\{% [a-z_]+ %\})*\n/
+  .test(template("display_report_templates/stock_reports_template.html")));
 assert.ok(template("purchase_templates/purchasing_template.html")
   .includes('</div><!-- /.sale-card -->{% landed_cost_bill_panel "current_purchase_id" "navigatePurchase" %}\n'));
 assert.ok(template("purchase_templates/purchasing_template.html").includes("        </div>{% landed_cost_bill_shipping %}\n"));

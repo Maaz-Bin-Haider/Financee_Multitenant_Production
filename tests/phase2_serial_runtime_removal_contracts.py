@@ -215,9 +215,17 @@ checks = {
     # stock_locations.js and the transfers script tell each other when the list
     # of locations changes, and stock_locations.css styles them. No page of a
     # company that does not track locations loads any of these files.
-    "265 serial UI source files match the stock transfers baseline":
-        len(serial_ui_paths) == 265
-        and files_hash(serial_ui_paths) == "dc0bd23a7248564c9c3720833459c2fdaed5c28c339433159959718e3df81f7b",
+    # Re-pinned 2026-12-13 for locations in the stock reports and on the sale
+    # screens (265 -> 269): new templates/stock_locations/reports_include.html
+    # and sale_panel.html, static/js/stock_location_reports.js and
+    # stock_location_sale.js. The stock reports, sale, draft and confirm draft
+    # templates load one tag that renders nothing unless the company tracks
+    # locations, stock_reports.js calls into window.FinanceeStockLocationReports
+    # only where that script is on the page, and stock_locations.css styles the
+    # new parts. The reports' own requests and answers are unchanged.
+    "269 serial UI source files match the stock location reports baseline":
+        len(serial_ui_paths) == 269
+        and files_hash(serial_ui_paths) == "24f42f184b5017d6a1579aeff5844d08db347b41006d5d50a3ed1377600a6aac",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -241,9 +249,13 @@ checks = {
     # tenancy/sql/add_landed_cost.sql. No existing tenant SQL file changed.
     # Re-pinned 2026-12-13 for stock locations (25 -> 26): new
     # tenancy/sql/add_stock_locations.sql. No existing tenant SQL file changed.
-    "26 tenant SQL files match the reviewed stock locations baseline":
+    # Re-pinned 2026-12-13 for the stock location reports: add_stock_locations.sql
+    # gains three read-only functions (stock_location_stock_json,
+    # stock_location_summary_json, stock_location_transfer_report_json). No other
+    # tenant SQL file changed, and no existing report function was touched.
+    "26 tenant SQL files match the reviewed stock location reports baseline":
         len(serial_sql_paths) == 26
-        and files_hash(serial_sql_paths) == "d044223d9a3d6c528b5e8bdc840b9561ac6a4053005fc661e17ecd1667a0bbc9",
+        and files_hash(serial_sql_paths) == "e1b619a916749578cddd5dbee7dcf46f52c6f49a49146f2a468d2a5492f6ec7c",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

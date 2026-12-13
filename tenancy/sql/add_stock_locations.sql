@@ -884,6 +884,91 @@ BEGIN
 END;
 $$;
 
+-- ── Reports ─────────────────────────────────────────────────────────
+
+-- Where every piece in stock is, for the stock reports that list serials: each
+-- piece as [serial, location, destination, transfer number], the last two only
+-- while it is in shipping. With an item name, that item's pieces only.
+CREATE OR REPLACE FUNCTION stock_location_stock_json(p_item_name text DEFAULT NULL) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'locations', (SELECT COALESCE(jsonb_object_agg(l.location_id::text, l.location_name), '{}'::jsonb)
+                      FROM stock_locations l),
+        'serials', (SELECT COALESCE(jsonb_agg(jsonb_build_array(
+                               u.serial_number, u.location_id, u.heading_to_id, u.transfer_no)), '[]'::jsonb)
+                    FROM stock_location_units u
+                    WHERE u.is_in_stock AND (p_item_name IS NULL OR u.item_name = p_item_name)));
+$$;
+
+-- How many pieces of each item are at each location and in shipping. One
+-- item's figures add up to its quantity in stock on the Stock Report.
+CREATE OR REPLACE FUNCTION stock_location_summary_json() RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH placed AS (
+        SELECT u.item_id, CASE WHEN u.transfer_id IS NULL THEN u.location_id END AS location_id,
+               count(*) AS pieces
+        FROM stock_location_units u
+        WHERE u.is_in_stock
+        GROUP BY 1, 2
+    )
+    SELECT jsonb_build_object(
+        -- A column for every active location, and for any other that still holds stock.
+        'locations', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', l.location_id, 'name', l.location_name)
+                                                ORDER BY NOT l.is_active, upper(l.location_name), l.location_id),
+                                      '[]'::jsonb)
+                      FROM stock_locations l
+                      WHERE l.is_active OR EXISTS (SELECT 1 FROM placed p WHERE p.location_id = l.location_id)),
+        'items', (SELECT COALESCE(jsonb_object_agg(i.item_id::text, i.counts), '{}'::jsonb)
+                  FROM (SELECT p.item_id,
+                               jsonb_object_agg(COALESCE(p.location_id::text, 'moving'), p.pieces) AS counts
+                        FROM placed p
+                        GROUP BY p.item_id) i));
+$$;
+
+-- The Stock Transfers report: one row per shipped piece, newest shipment
+-- first. Days in shipping run to today for a piece still on its way and to
+-- its receipt for a received one. The totals cover every piece the filters
+-- match, also when there are more than the rows returned.
+CREATE OR REPLACE FUNCTION stock_location_transfer_report_json(
+    p_from date, p_to date, p_location_id bigint DEFAULT NULL, p_state text DEFAULT NULL,
+    p_serial text DEFAULT NULL, p_limit integer DEFAULT 5000)
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+    WITH picked AS (
+        SELECT l.transfer_unit_id, t.transfer_id, t.transfer_no, t.ship_date,
+               f.location_name AS from_name, d.location_name AS to_name,
+               l.serial_number, l.item_name, l.line_state, l.sold, l.received_on,
+               CASE l.line_state WHEN 'in_shipping' THEN GREATEST(CURRENT_DATE - t.ship_date, 0)
+                                 WHEN 'received' THEN l.received_on - t.ship_date END AS days
+        FROM stock_location_transfer_lines l
+        JOIN stock_location_transfers t ON t.transfer_id = l.transfer_id
+        JOIN stock_locations f ON f.location_id = t.from_location_id
+        JOIN stock_locations d ON d.location_id = t.to_location_id
+        WHERE t.ship_date BETWEEN p_from AND p_to
+          AND (p_location_id IS NULL OR p_location_id IN (t.from_location_id, t.to_location_id))
+          AND (COALESCE(p_state, '') = '' OR l.line_state = p_state)
+          AND (COALESCE(btrim(p_serial), '') = ''
+               OR l.serial_number IN (btrim(p_serial), upper(btrim(p_serial))))
+    )
+    SELECT jsonb_build_object(
+        'totals', (SELECT jsonb_build_object(
+                       'pieces', count(*), 'transfers', count(DISTINCT transfer_id),
+                       'in_shipping', count(*) FILTER (WHERE line_state = 'in_shipping'),
+                       'received', count(*) FILTER (WHERE line_state = 'received'),
+                       'cancelled', count(*) FILTER (WHERE line_state = 'cancelled'),
+                       'dropped', count(*) FILTER (WHERE line_state IN ('removed', 'returned')))
+                   FROM picked),
+        'rows', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                       'transfer_id', s.transfer_id, 'transfer_no', s.transfer_no, 'ship_date', s.ship_date,
+                       'from', s.from_name, 'to', s.to_name, 'item_name', s.item_name,
+                       'serial', s.serial_number, 'state', s.line_state, 'sold', s.sold,
+                       'received_on', s.received_on, 'days', s.days)
+                   ORDER BY s.ship_date DESC, s.transfer_id DESC, s.item_name, s.serial_number, s.transfer_unit_id)
+            FROM (SELECT * FROM picked
+                  ORDER BY ship_date DESC, transfer_id DESC, item_name, serial_number, transfer_unit_id
+                  LIMIT LEAST(GREATEST(COALESCE(p_limit, 5000), 1), 5000)) s), '[]'::jsonb));
+$$;
+
 -- ── For the operator ────────────────────────────────────────────────
 
 -- The switch and what it holds, with two figures that must stay zero: pieces

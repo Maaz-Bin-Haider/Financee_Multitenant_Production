@@ -1,0 +1,7 @@
+{% load static i18n %}{% if listed %}<button class="report-btn" id="btn-stock-transfers" data-report="stock-transfers"
+              onclick="selectReport('stock-transfers')">
+        <i class="fa-solid fa-truck-fast" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Stock Transfers" %}
+      </button>{% endif %}
+{{ page_data|json_script:"stock-location-reports-data" }}
+<link rel="stylesheet" href="{% static 'css/stock_locations.css' %}">
+<script src="{% static 'js/stock_location_reports.js' %}"></script>

@@ -1,4 +1,5 @@
-/* Stock locations: the Location box on a bill, and the Stock Locations screen.
+/* Stock locations: the Location box on a bill, the Stock Locations screen, what the
+   stock reports show about locations, and the panel on a sale screen.
    Semantic tokens only, so both themes follow the rest of the application. */
 
 /* ── The Location box on a purchase bill and an opening stock load ── */
@@ -165,6 +166,117 @@
 .stock-locations-tag-cancelled, .stock-locations-tag-removed, .stock-locations-tag-returned { background: var(--tint-neutral); color: var(--text-secondary); }
 .stock-locations-tag-sold { background: var(--tint-purple); color: var(--ink-purple); }
 
+/* ── Beside the stock reports ── */
+/* A piece's moves under its Serial Ledger. */
+.stock-locations-history {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+.stock-locations-history h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .6rem; }
+.stock-locations-history table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.stock-locations-history :is(th, td) { text-align: start; padding: .45rem .7rem; border-bottom: 1px solid var(--border-color); }
+.stock-locations-history th { white-space: nowrap; font-size: .8rem; color: var(--text-secondary); background: var(--bg-surface-alt); }
+.stock-locations-history a, #reportTable.stock-locations-report-table a { color: var(--ink-blue); }
+.stock-locations-history .stock-locations-muted { margin: 0; }
+#reportTable td.stock-locations-number { font-variant-numeric: tabular-nums; }
+#reportTable td.stock-locations-place { white-space: nowrap; }
+#stockLocationReportNote { margin: 0; flex-shrink: 0; }
+/* The Stock Transfers report fills the page's form card and table. It has more filters than the
+   other reports, so they sit on a grid with the button at its end. */
+#report-form-container .filter-form.stock-locations-filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  max-width: 46rem;
+}
+#report-form-container .stock-locations-filter .filter-field { min-width: 0; }
+#report-form-container .stock-locations-filter .filter-field :is(input, select) {
+  width: 100%;
+  height: 34px;
+  padding: 0 .65rem;
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-md);
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  font-family: var(--font-sans);
+  font-size: .86rem;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+#report-form-container .stock-locations-filter .filter-field :is(input, select):focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+#report-form-container .stock-locations-filter .generate-btn { justify-content: center; }
+.stock-locations-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 12px;
+  margin: 0;
+  max-width: 58rem;
+  flex-shrink: 0;
+}
+.stock-locations-summary > div {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: .65rem .9rem;
+  box-shadow: var(--shadow-sm);
+}
+.stock-locations-summary dt { font-size: .76rem; color: var(--text-secondary); }
+.stock-locations-summary dd { font-size: 1.1rem; margin: .2rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+#reportTable.stock-locations-report-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#reportTable.stock-locations-report-table :is(th, td):last-child { text-align: end; }
+/* Nine columns: the table scrolls inside its own frame, so the filters and the page stay where they are. */
+.main-content:has(#reportTable.stock-locations-report-table) { min-width: 0; }
+
+/* ── Under the item lines of a sale screen ── */
+.stock-locations-sale {
+  margin-top: 14px;
+  padding: .8rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+.stock-locations-sale h3 { font-size: .9rem; font-weight: 700; margin: 0 0 .4rem; }
+.stock-locations-sale details + details { margin-top: .2rem; }
+.stock-locations-sale summary { cursor: pointer; font-weight: 600; font-size: .88rem; padding: .15rem 0; }
+.stock-locations-sale-count {
+  display: inline-block;
+  margin-inline-start: .5rem;
+  padding: 0 .5rem;
+  border-radius: 999px;
+  background: var(--tint-neutral);
+  color: var(--text-secondary);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.stock-locations-sale-moving summary { color: var(--ink-amber); }
+.stock-locations-sale-moving .stock-locations-sale-count { background: var(--tint-amber); color: var(--ink-amber); }
+.stock-locations-sale-serials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .9rem;
+  margin: .2rem 0 .4rem;
+  padding-inline-start: 1.1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+.stock-locations-sale .stock-locations-muted { margin: .4rem 0 0; }
+
+@media (max-width: 900px) {
+  #report-form-container .filter-form.stock-locations-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #report-form-container .filter-form.stock-locations-filter { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 640px) {
   .stock-locations-page { padding: 1rem .75rem; }
   .stock-locations-row-actions { white-space: normal; }

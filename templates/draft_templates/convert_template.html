@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n stock_locations_ui %}
 
 {% block title %}{% translate "Confirm Draft" %}{% endblock title %}
 
@@ -113,7 +113,7 @@
           <i class="fa-solid fa-arrow-up"></i>
           <span>{% translate "Choose a draft to begin." %}</span>
         </p>
-      </div>
+      </div>{% stock_location_sale_panel "convert" %}
 
     </div><!-- /.sale-card-body -->
 
