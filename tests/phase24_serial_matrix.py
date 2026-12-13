@@ -83,12 +83,19 @@ LANDED_COST_TABLES = {
     "landed_cost_requests", "landed_cost_charges", "landed_cost_bill_shipping",
 }
 HAS_LANDED_COST = (ROOT / "tenancy/sql/add_landed_cost.sql").is_file()
+STOCK_LOCATION_TABLES = {
+    "stock_locations", "stock_location_settings", "stock_location_settings_history", "stock_location_bills",
+    "stock_location_transfers", "stock_location_transfer_units", "stock_location_history",
+    "stock_location_requests",
+}
+HAS_STOCK_LOCATIONS = (ROOT / "tenancy/sql/add_stock_locations.sql").is_file()
 BASELINE_TABLES = (
     24 + (4 if _build_has_draft_invoices() else 0) + (3 if HAS_REPORT_EMAIL else 0)
     + int(HAS_TEAM_ACTIVITY) + int(HAS_PARTY_REPORTING_TYPES)
     + (len(WALK_IN_PAYMENT_TABLES) if HAS_WALK_IN_PAYMENTS else 0)
     + (len(INVOICE_ALLOCATION_TABLES) if HAS_INVOICE_ALLOCATIONS else 0)
     + (len(LANDED_COST_TABLES) if HAS_LANDED_COST else 0)
+    + (len(STOCK_LOCATION_TABLES) if HAS_STOCK_LOCATIONS else 0)
 )
 
 
@@ -244,7 +251,9 @@ def main():
                 and INVOICE_ALLOCATION_TABLES.intersection(schema_catalog["tables"])
                     == (INVOICE_ALLOCATION_TABLES if HAS_INVOICE_ALLOCATIONS else set())
                 and LANDED_COST_TABLES.intersection(schema_catalog["tables"])
-                    == (LANDED_COST_TABLES if HAS_LANDED_COST else set()),
+                    == (LANDED_COST_TABLES if HAS_LANDED_COST else set())
+                and STOCK_LOCATION_TABLES.intersection(schema_catalog["tables"])
+                    == (STOCK_LOCATION_TABLES if HAS_STOCK_LOCATIONS else set()),
                 (len(schema_catalog["tables"]), len(schema_catalog["indexes"])))
             chk(f"{company.name} trial balance remains balanced",
                 q(company.schema_name, """

@@ -4,6 +4,7 @@
 import ast
 import hashlib
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -220,9 +221,11 @@ checks = {
     # journal guard. Startup and provisioning share the party account patch.
     # Re-pinned 2026-12-13 for landed cost (24 -> 25): new
     # tenancy/sql/add_landed_cost.sql. No existing tenant SQL file changed.
-    "25 tenant SQL files match the reviewed landed cost baseline":
-        len(serial_sql_paths) == 25
-        and files_hash(serial_sql_paths) == "094a4031ecda7a3fb4b2aff1c8c185fc59ba3eaaddf9dc4d85ba294cea905b7a",
+    # Re-pinned 2026-12-13 for stock locations (25 -> 26): new
+    # tenancy/sql/add_stock_locations.sql. No existing tenant SQL file changed.
+    "26 tenant SQL files match the reviewed stock locations baseline":
+        len(serial_sql_paths) == 26
+        and files_hash(serial_sql_paths) == "fbf6b818b6fa9f431a705cc0afe12f0c0761a93cbfd850a7006f01a0a23d6036",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -242,6 +245,17 @@ checks = {
         and entrypoint.index("tenancy/sql/add_invoice_allocations.sql")
         < entrypoint.index("tenancy/sql/add_landed_cost.sql")
         < entrypoint.index("tenancy/sql/tenant_indexes.sql"),
+    # Stock locations add tables, views and functions of their own and no
+    # trigger: nothing that exists is replaced, so the patch only has to follow
+    # the purchase tables it points at.
+    "stock location SQL follows landed cost on startup and provisioning":
+        'SQL_DIR / "add_stock_locations.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_stock_locations.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_landed_cost.sql")
+        < entrypoint.index("tenancy/sql/add_stock_locations.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and "CREATE TRIGGER" not in read("tenancy/sql/add_stock_locations.sql")
+        and not re.search(r"(?i)^(ALTER|DROP) ", read("tenancy/sql/add_stock_locations.sql"), re.M),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

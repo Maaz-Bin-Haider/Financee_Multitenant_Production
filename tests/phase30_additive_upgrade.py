@@ -47,6 +47,45 @@ LANDED_COST_TABLES = ("landed_cost_settings", "landed_cost_settings_history", "l
                       "landed_cost_bill_shipping")
 
 
+STOCK_LOCATION_TABLES = ("stock_locations", "stock_location_settings", "stock_location_settings_history",
+                         "stock_location_bills", "stock_location_transfers", "stock_location_transfer_units",
+                         "stock_location_history", "stock_location_requests")
+
+
+def remove_stock_locations(cursor, schema_name):
+    """Return a new schema to the shape it had before stock locations existed."""
+    cursor.execute("""
+        -- One view reads another and one function returns a view's rows, so a drop may already be done.
+        SELECT format('DROP VIEW IF EXISTS %%s CASCADE', c.oid::regclass), 1
+          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND c.relkind = 'v' AND c.relname LIKE 'stock_location%%'
+        UNION ALL
+        SELECT format('DROP TABLE IF EXISTS %%s CASCADE', c.oid::regclass), 2
+          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND c.relkind = 'r' AND c.relname LIKE 'stock_location%%'
+        UNION ALL
+        -- The transfer numbers come from a sequence no column owns.
+        SELECT format('DROP SEQUENCE IF EXISTS %%s', c.oid::regclass), 3
+          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND c.relkind = 'S' AND c.relname LIKE 'stock_location%%'
+           AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype IN ('a', 'i'))
+        UNION ALL
+        SELECT format('DROP FUNCTION IF EXISTS %%s', p.oid::regprocedure), 4
+          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+         WHERE n.nspname = %(schema)s AND p.proname LIKE '%%stock_location%%'
+         ORDER BY 2
+    """, {"schema": schema_name})
+    for statement, _ in cursor.fetchall():
+        cursor.execute(statement)
+    cursor.execute("""
+        SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                 WHERE n.nspname = %(schema)s AND c.relname LIKE '%%stock_location%%')
+             + (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = %(schema)s AND p.proname LIKE '%%stock_location%%')
+    """, {"schema": schema_name})
+    assert cursor.fetchone() == (0,), "The historical fixture still holds stock location objects"
+
+
 def remove_landed_cost(cursor, schema_name):
     """Return a new schema to the shape it had before landed cost existed."""
     cursor.execute("""
@@ -91,6 +130,7 @@ def main():
             cursor.execute(f"DROP VIEW {schema}.invoice_allocation_documents, {schema}.invoice_allocation_vouchers")
             cursor.execute(f"DROP TABLE {schema}.invoice_allocation_settings")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
+            remove_stock_locations(cursor, company.schema_name)
             remove_landed_cost(cursor, company.schema_name)
         set_search_path(company.schema_name)
         try:
@@ -108,12 +148,13 @@ def main():
         baseline = audit(before_upgrade=True)
         assert baseline["ok"]
         with connection.cursor() as cursor:
-            cursor.execute("SELECT to_regclass(%s), to_regclass(%s), to_regclass(%s)", [
+            cursor.execute("SELECT to_regclass(%s), to_regclass(%s), to_regclass(%s), to_regclass(%s)", [
                 f"{company.schema_name}.party_reporting_classifications",
                 f"{company.schema_name}.invoice_allocation_settings",
                 f"{company.schema_name}.landed_cost_links",
+                f"{company.schema_name}.stock_location_transfers",
             ])
-            assert cursor.fetchone() == (None, None, None)
+            assert cursor.fetchone() == (None, None, None, None)
         assert not verify_company_schema(company).ok, "The baseline must not cache a relaxed runtime check"
 
         with transaction.atomic():
@@ -125,7 +166,8 @@ def main():
         baseline_path = Path(directory) / "continuity-before.json"
         baseline_path.write_text(json.dumps(baseline))
         with io.StringIO() as stdout:
-            for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql"):
+            for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql",
+                          "add_stock_locations.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,
@@ -148,6 +190,17 @@ def main():
             cursor.execute("SET LOCAL search_path TO public")
             assert landed["attach_enabled"] is False and landed["bill_shipping_enabled"] is False, landed
             assert landed["safeguards_installed"] is True and landed["links"] == 0, landed
+            # Stock locations install empty and off: no seeded row, no location, nothing tracked.
+            for table in STOCK_LOCATION_TABLES:
+                cursor.execute(f"SELECT count(*) FROM {schema}.{table}")
+                assert cursor.fetchone() == (0,), f"{table} is not empty after the upgrade"
+            cursor.execute(f"SET LOCAL search_path TO {schema}, public")
+            cursor.execute("SELECT stock_location_status_json()")
+            located = cursor.fetchone()[0]
+            located = json.loads(located) if isinstance(located, str) else located
+            cursor.execute("SET LOCAL search_path TO public")
+            assert located["enabled"] is False and located["starting_location"] is None, located
+            assert located["locations"] == 0 and located["transfers"] == 0, located
         assert verify_company_schema(company, use_cache=False).ok
         after = audit(compare=baseline_path)
         assert after["ok"] and after["comparison"]["continuity_unchanged"]
@@ -174,6 +227,20 @@ def main():
                 assert str(error) == "Phase 30 production foundation audit failed"
             else:
                 raise AssertionError("The audit accepted landed cost being switched on")
+            transaction.set_rollback(True)
+
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute(f"SET LOCAL search_path TO {schema}, public")
+                cursor.execute("SELECT set_stock_location_settings("
+                               "'{\"enabled\": true, \"starting_location\": \"Main\"}', 'phase 30', 'continuity check')")
+                cursor.execute("SET LOCAL search_path TO public")
+            try:
+                audit(compare=baseline_path)
+            except CommandError as error:
+                assert str(error) == "Phase 30 production foundation audit failed"
+            else:
+                raise AssertionError("The audit accepted stock locations being switched on")
             transaction.set_rollback(True)
         transaction.set_rollback(True)
     print("Phase 30 baseline, required-table enforcement and accounting continuity passed.")
