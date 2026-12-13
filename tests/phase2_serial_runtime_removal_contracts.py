@@ -217,7 +217,7 @@ checks = {
     # tenancy/sql/add_landed_cost.sql. No existing tenant SQL file changed.
     "25 tenant SQL files match the reviewed landed cost baseline":
         len(serial_sql_paths) == 25
-        and files_hash(serial_sql_paths) == "c5847d9169cb5d86bb28543c1f3bf10f55a88a757b82336533ee1ee33a3d072c",
+        and files_hash(serial_sql_paths) == "094a4031ecda7a3fb4b2aff1c8c185fc59ba3eaaddf9dc4d85ba294cea905b7a",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

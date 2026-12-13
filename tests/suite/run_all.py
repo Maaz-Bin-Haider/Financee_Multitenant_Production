@@ -31,6 +31,7 @@ MODULES = [
     "test_landed_cost_http.py",
     "test_landed_cost_reports_http.py",
     "test_landed_cost_purchase_shipping.py",
+    "test_landed_cost_lifecycle.py",
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",

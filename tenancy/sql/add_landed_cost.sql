@@ -1105,8 +1105,12 @@ RETURNS TABLE (purchase_invoice_id bigint, voucher_kind text, voucher_id bigint,
 LANGUAGE sql STABLE AS $$
     SELECT s.purchase_invoice_id, v.kind, v.id, v.reference_no, v.posted_on, b.invoice_date,
            COALESCE(v.posted, 0), COALESCE(k.linked, 0),
+           -- In step: the voucher posted exactly what the bill's serials carry, to the bill's shipping
+           -- account, on the bill's date, and shipping charged to the vendor is charged to the bill's vendor.
            COALESCE(v.posted > 0 AND v.posted = k.linked AND k.stray = 0
-                    AND v.expense_party_id = s.shipping_party_id, false)
+                    AND v.expense_party_id = s.shipping_party_id
+                    AND v.posted_on = b.invoice_date
+                    AND (s.paid_from_kind <> 'vendor' OR s.paid_from_party_id = b.vendor_id), false)
     FROM landed_cost_bill_shipping s
     JOIN purchaseinvoices b ON b.purchase_invoice_id = s.purchase_invoice_id
     LEFT JOIN LATERAL (
@@ -1509,6 +1513,11 @@ CREATE OR REPLACE FUNCTION landed_cost_bill_shipping_checked() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
     IF EXISTS (SELECT 1 FROM landed_cost_bill_shipping_state(NEW.purchase_invoice_id) s WHERE NOT s.in_step) THEN
+        IF NOT landed_cost_bill_shipping_enabled() THEN
+            RAISE EXCEPTION USING ERRCODE = 'ALC01',
+                MESSAGE = format('Purchase bill %s has shipping entered on it, and shipping on purchase bills is switched off for this company. Switch it on to change this bill''s date or vendor.',
+                                 NEW.purchase_invoice_id);
+        END IF;
         RAISE EXCEPTION USING ERRCODE = 'ALC01',
             MESSAGE = format('The shipping on purchase bill %s does not match its voucher. Nothing was saved. Refresh and try again.',
                              NEW.purchase_invoice_id);
@@ -1527,6 +1536,23 @@ BEGIN
     END IF;
 END;
 $$;
+
+-- A bill's date or vendor changed: its shipping voucher has to have followed
+-- by the time the change commits. Touching the bill's record queues the check
+-- above; the purchase screen's save has brought the voucher in step by then,
+-- and any other change of date or vendor is refused.
+CREATE OR REPLACE FUNCTION landed_cost_bill_changed() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE landed_cost_bill_shipping SET saved_at = saved_at WHERE purchase_invoice_id = NEW.purchase_invoice_id;
+    RETURN NULL;
+END;
+$$;
+CREATE OR REPLACE TRIGGER landed_cost_bill_follow
+    AFTER UPDATE OF vendor_id, invoice_date ON purchaseinvoices
+    FOR EACH ROW
+    WHEN (OLD.vendor_id IS DISTINCT FROM NEW.vendor_id OR OLD.invoice_date IS DISTINCT FROM NEW.invoice_date)
+    EXECUTE FUNCTION landed_cost_bill_changed();
 
 -- Safeguards. A linked voucher, bill or serial cannot be removed from under
 -- its links, and a voucher cannot drop below what is attached from it. A
@@ -1657,11 +1683,12 @@ LANGUAGE sql STABLE AS $$
         'bill_shipping_out_of_step', (SELECT count(*) FROM landed_cost_bill_shipping_state() s WHERE NOT s.in_step),
         'shipping_charges', (SELECT count(*) FROM landed_cost_charges),
         'safeguards_installed', (
-            SELECT count(*) = 7 FROM pg_trigger
+            SELECT count(*) = 8 FROM pg_trigger
             WHERE tgenabled IN ('O', 'A') AND (tgrelid, tgname) IN (
                 ('payments'::regclass, 'protect_landed_cost_payment'),
                 ('contra_entries'::regclass, 'protect_landed_cost_contra'),
                 ('purchaseinvoices'::regclass, 'protect_landed_cost_bill'),
+                ('purchaseinvoices'::regclass, 'landed_cost_bill_follow'),
                 ('purchaseunits'::regclass, 'protect_landed_cost_unit'),
                 ('landed_cost_charges'::regclass, 'landed_cost_charge_post'),
                 ('landed_cost_charges'::regclass, 'landed_cost_charge_unpost'),
