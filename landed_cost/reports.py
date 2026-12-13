@@ -1,0 +1,237 @@
+"""Where linked expenses are shown: beside the Serial Ledger, on a purchase
+bill, and in the Linked Expenses report.
+
+Read-only thin wrappers. Every figure comes from the tenant SQL in
+``tenancy/sql/add_landed_cost.sql``; nothing here posts or stores anything.
+A final cost appears only to someone who may already see the purchase cost
+on the screen it sits beside.
+"""
+
+from datetime import date
+
+from django.contrib.auth.decorators import login_required
+from django.db import connection
+from django.http import JsonResponse
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils.translation import gettext as _, gettext_noop
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from .views import MAX_ID, VOUCHERS, _loaded, _not_found, _refused, can_view, source_url, workspace_state
+
+# The Serial Ledger variants that show purchase cost today:
+# the report's own address -> (its permission, its company switch, whether it shows sale figures).
+SERIAL_REPORTS = {
+    "serial-ledger": ("view_serial_ledger", "stock_reports.serial_ledger", True),
+    "serial-ledger-sold-flag": ("view_last_purchasing", "stock_reports.serial_ledger_sold_flag", False),
+    "serial-ledger-purchase-only": (
+        "view_serial_ledger_purchase_only", "stock_reports.serial_ledger_purchase_only", False),
+}
+STATUSES = ("unattached", "partial", "attached")
+NO_ACCESS = gettext_noop("You do not have permission to see linked expenses here.")
+# Text the report scripts show; translated with the page.
+REPORT_LABELS = {
+    "cost_title": gettext_noop("Cost of this piece"),
+    "purchase_cost": gettext_noop("Purchase cost"),
+    "final_cost": gettext_noop("Final cost"),
+    "linked_expenses": gettext_noop("Linked expenses"),
+    "sold_for": gettext_noop("Sold for"),
+    "margin": gettext_noop("Margin on purchase cost"),
+    "margin_after": gettext_noop("Margin after linked expenses"),
+    "share_of_bill": gettext_noop("share of the bill"),
+    "this_serial": gettext_noop("this serial"),
+    "bill_shipping": gettext_noop("Shipping on the bill"),
+    "bill": gettext_noop("Purchase bill"),
+    "opening": gettext_noop("Opening stock"),
+    "serial": gettext_noop("Serial"),
+    "item": gettext_noop("Item"),
+    "detail": gettext_noop("Detail"),
+    "amount": gettext_noop("Amount"),
+    "expense": gettext_noop("Expense"),
+    "voucher": gettext_noop("Voucher"),
+    "date": gettext_noop("Date"),
+    "attached_to": gettext_noop("Attached to"),
+    "status": gettext_noop("Status"),
+    "no_expenses": gettext_noop("No expense is attached to this piece."),
+    "no_bill_expenses": gettext_noop("No expense is attached to this bill."),
+    "management": gettext_noop(
+        "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."),
+    "in_stock": gettext_noop("In stock"),
+    "sold": gettext_noop("Sold"),
+    "returned": gettext_noop("Returned to vendor"),
+    "total": gettext_noop("Total"),
+    "lookup_failed": gettext_noop("Unable to load. Try again."),
+    "bill_title": gettext_noop("Expenses on this bill"),
+    "serial_costs": gettext_noop("Final cost of each serial"),
+    "equal": gettext_noop("Equally per piece"),
+    "value": gettext_noop("By purchase value"),
+}
+LIST_LABELS = {
+    "title": gettext_noop("Linked Expenses"),
+    "reference": gettext_noop("Reference"),
+    "expense_party": gettext_noop("Expense account"),
+    "paid_from": gettext_noop("Paid from"),
+    "expense_amount": gettext_noop("Expense amount"),
+    "attached": gettext_noop("Attached to stock"),
+    "remaining": gettext_noop("Not attached"),
+    "source": gettext_noop("Source"),
+    "manual": gettext_noop("Attached by hand"),
+    "in_hand": gettext_noop("On stock in hand"),
+    "on_sold": gettext_noop("On sold stock"),
+    "on_returned": gettext_noop("On stock returned to vendor"),
+    "status_unattached": gettext_noop("Not attached"),
+    "status_partial": gettext_noop("Partly attached"),
+    "status_attached": gettext_noop("Attached"),
+    "more": gettext_noop("more"),
+    "not_expense": gettext_noop("No longer an expense account"),
+    "no_rows": gettext_noop("No expense voucher matches."),
+    "vouchers": gettext_noop("Vouchers"),
+    "period": gettext_noop("Period"),
+    "nothing_to_export": gettext_noop("Nothing to export."),
+    "bad_dates": gettext_noop("Choose a start date that is not after the end date."),
+}
+
+
+def _active_company(request):
+    company = getattr(request, "tenant_company", None)
+    return company if company and getattr(request, "tenant_is_active", False) else None
+
+
+def linked_costs_visible(request):
+    """Reports show linked expenses only for a company that uses them or holds links."""
+    return workspace_state(request)[0]
+
+
+def can_see_serial_cost(request, report):
+    """The breakdown under a Serial Ledger needs exactly what that ledger needs."""
+    company = _active_company(request)
+    if not company or report not in SERIAL_REPORTS:
+        return False
+    permission, feature, _sale = SERIAL_REPORTS[report]
+    return bool(company.feature_enabled(feature)
+                and request.user.has_perm("auth.view_stock_reports_page")
+                and request.user.has_perm(f"auth.{permission}"))
+
+
+def can_see_bill_cost(request):
+    company = _active_company(request)
+    return bool(company and company.feature_enabled("purchases") and request.user.has_perm("auth.view_purchase"))
+
+
+def report_kinds(request):
+    """The voucher types whose expenses this user may list."""
+    return [kind for kind in VOUCHERS if can_view(request, kind)]
+
+
+def report_url(request):
+    """The Linked Expenses report's address, or None when it has nothing to offer this user."""
+    return reverse("landed_cost:report") if linked_costs_visible(request) and report_kinds(request) else None
+
+
+def _with_links(request, expenses):
+    """Name each expense's voucher screen, for the vouchers this user may open."""
+    openable = {kind for kind in VOUCHERS if can_view(request, kind)}
+    for expense in expenses:
+        kind = expense.get("voucher_kind") or expense.get("kind")
+        number = expense.get("voucher_id") or expense.get("id")
+        expense["url"] = source_url(kind, number) if kind in openable else None
+    return expenses
+
+
+def bill_url(bill_id):
+    return f"{reverse('purchase:purchasing')}?landed_cost_bill={bill_id}"
+
+
+@login_required
+@never_cache
+@require_GET
+def serial_cost(request):
+    report = request.GET.get("report", "")
+    if not linked_costs_visible(request) or not can_see_serial_cost(request, report):
+        return _refused(_(NO_ACCESS), 403)
+    serial = request.GET.get("serial", "").strip()
+    if not serial or len(serial) > 100:
+        return _refused(_("Serial is required"), 400)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT landed_cost_serial_json(%s, %s)", [serial, SERIAL_REPORTS[report][2]])
+        cost = _loaded(cursor.fetchone()[0])
+    if cost:
+        _with_links(request, cost["expenses"])
+        cost["bill_url"] = bill_url(cost["bill_id"]) if can_see_bill_cost(request) else None
+    return JsonResponse({"ok": True, "cost": cost})
+
+
+@login_required
+@never_cache
+@require_GET
+def bill_cost(request, bill_id):
+    if not linked_costs_visible(request) or not can_see_bill_cost(request):
+        return _refused(_(NO_ACCESS), 403)
+    if not 0 < bill_id <= MAX_ID:
+        return _refused(_("That purchase bill was not found."), 404)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT landed_cost_bill_cost_json(%s)", [bill_id])
+        cost = _loaded(cursor.fetchone()[0])
+    if cost is None:
+        return _refused(_("That purchase bill was not found."), 404)
+    _with_links(request, cost["expenses"])
+    return JsonResponse({"ok": True, **cost})
+
+
+def _day(value):
+    try:
+        return date.fromisoformat(value or "")
+    except ValueError:
+        return None
+
+
+@login_required
+@never_cache
+@require_GET
+def report(request):
+    if not report_url(request):
+        return _not_found()
+    today = date.today()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT party_name FROM parties WHERE party_type = 'Expense' ORDER BY party_name")
+        parties = [row[0] for row in cursor.fetchall()]
+    return render(request, "landed_cost/report.html", {
+        "parties": parties, "statuses": STATUSES,
+        "start": today.replace(day=1).isoformat(), "end": today.isoformat(),
+        "page_data": {
+            "data_url": reverse("landed_cost:report_data"),
+            "labels": {key: _(text) for key, text in {**REPORT_LABELS, **LIST_LABELS}.items()},
+            "company": getattr(request.tenant_company, "name", ""),
+        },
+    })
+
+
+@login_required
+@never_cache
+@require_GET
+def report_data(request):
+    kinds = report_kinds(request)
+    if not linked_costs_visible(request) or not kinds:
+        return _refused(_(NO_ACCESS), 403)
+    start, end = _day(request.GET.get("from")), _day(request.GET.get("to"))
+    status = request.GET.get("status", "").strip()
+    bill = request.GET.get("bill", "").strip()
+    if not start or not end or start > end:
+        return _refused(_(LIST_LABELS["bad_dates"]), 400)
+    if status and status not in STATUSES:
+        return _refused(_("Choose a status from the list."), 400)
+    if bill and not (bill.isascii() and bill.isdigit() and 0 < int(bill) <= MAX_ID):
+        return _refused(_("That purchase bill was not found."), 400)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT landed_cost_report_json(%s, %s, %s, %s, %s, %s, %s::text[])",
+            [start, end, request.GET.get("party", "")[:200], status, int(bill) if bill else None,
+             request.GET.get("serial", "")[:100], kinds])
+        found = _loaded(cursor.fetchone()[0])
+    _with_links(request, found["rows"])
+    if can_see_bill_cost(request):
+        for row in found["rows"]:
+            for target in row["shown"]:
+                target["bill_url"] = bill_url(target["bill_id"])
+    return JsonResponse({"ok": True, "from": start.isoformat(), "to": end.isoformat(), **found})

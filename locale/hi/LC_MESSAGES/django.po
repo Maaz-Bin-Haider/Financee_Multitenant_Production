@@ -5862,3 +5862,96 @@ msgstr "यह पूरा खर्च जुड़ चुका है। इ
 
 msgid "Attached"
 msgstr "जोड़ा गया"
+
+msgid "You do not have permission to see linked expenses here."
+msgstr "आपको यहाँ जुड़े खर्च देखने की अनुमति नहीं है।"
+
+msgid "Cost of this piece"
+msgstr "इस पीस की लागत"
+
+msgid "Final cost"
+msgstr "अंतिम लागत"
+
+msgid "Linked expenses"
+msgstr "जुड़े खर्च"
+
+msgid "Sold for"
+msgstr "बिक्री मूल्य"
+
+msgid "Margin on purchase cost"
+msgstr "खरीद लागत पर मार्जिन"
+
+msgid "Margin after linked expenses"
+msgstr "जुड़े खर्चों के बाद मार्जिन"
+
+msgid "share of the bill"
+msgstr "बिल का हिस्सा"
+
+msgid "this serial"
+msgstr "यह सीरियल"
+
+msgid "Voucher"
+msgstr "वाउचर"
+
+msgid "No expense is attached to this piece."
+msgstr "इस पीस से कोई खर्च जुड़ा नहीं है।"
+
+msgid "No expense is attached to this bill."
+msgstr "इस बिल से कोई खर्च जुड़ा नहीं है।"
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "अंतिम लागत एक प्रबंधन आँकड़ा है। इन्वेंटरी खाता और बेचे गए माल की लागत खरीद लागत पर ही रहते हैं।"
+
+msgid "Expenses on this bill"
+msgstr "इस बिल के खर्च"
+
+msgid "Final cost of each serial"
+msgstr "हर सीरियल की अंतिम लागत"
+
+msgid "Linked Expenses"
+msgstr "जुड़े खर्च"
+
+msgid "Reference"
+msgstr "संदर्भ"
+
+msgid "Expense account"
+msgstr "खर्च खाता"
+
+msgid "Source"
+msgstr "स्रोत"
+
+msgid "Attached by hand"
+msgstr "हाथ से जोड़ा गया"
+
+msgid "On stock in hand"
+msgstr "मौजूद स्टॉक पर"
+
+msgid "On sold stock"
+msgstr "बिके स्टॉक पर"
+
+msgid "On stock returned to vendor"
+msgstr "विक्रेता को लौटाए गए स्टॉक पर"
+
+msgid "Partly attached"
+msgstr "आंशिक रूप से जुड़ा"
+
+msgid "No longer an expense account"
+msgstr "अब खर्च खाता नहीं है"
+
+msgid "No expense voucher matches."
+msgstr "कोई खर्च वाउचर मेल नहीं खाता।"
+
+msgid "Vouchers"
+msgstr "वाउचर"
+
+msgid "Nothing to export."
+msgstr "निर्यात करने के लिए कुछ नहीं है।"
+
+msgid "Choose a start date that is not after the end date."
+msgstr "ऐसी आरंभ तिथि चुनें जो अंतिम तिथि के बाद न हो।"
+
+msgid "Choose a status from the list."
+msgstr "सूची से स्थिति चुनें।"
+
+msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
+msgstr "हर खर्च भुगतान, वह स्टॉक जिससे यह जुड़ा है, और उसका कितना हिस्सा मौजूद स्टॉक, बिके स्टॉक और विक्रेता को लौटाए गए स्टॉक पर है।"

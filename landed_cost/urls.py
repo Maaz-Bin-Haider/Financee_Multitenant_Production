@@ -1,9 +1,14 @@
 from django.urls import path
 
-from . import views
+from . import reports, views
 
 app_name = "landed_cost"
+
 urlpatterns = [
+    path("report/", reports.report, name="report"),
+    path("lookup/report/", reports.report_data, name="report_data"),
+    path("lookup/serial-cost/", reports.serial_cost, name="serial_cost"),
+    path("lookup/bill-cost/<int:bill_id>/", reports.bill_cost, name="bill_cost"),
     path("<str:kind>/<int:entry_id>/", views.entry, name="entry"),
     path("<str:kind>/<int:entry_id>/lookup/bills/", views.find_bills, name="find_bills"),
     path("<str:kind>/<int:entry_id>/lookup/preview/", views.preview, name="preview"),

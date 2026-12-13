@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n landed_cost_ui %}
 
 {% block title %}{% translate "Stock Reports" %}{% endblock title %}
 
@@ -95,6 +95,7 @@
         <i class="fa-solid fa-arrow-trend-up" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Items Last Sale" %}
       </button>
       {% endif %}
+      {% landed_cost_reports %}
     </div>
   </aside>
 

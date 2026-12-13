@@ -1,0 +1,6 @@
+{% load static i18n %}{% if report_url %}<a class="report-btn landed-cost-report-link" href="{{ report_url }}">
+  <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>{% translate "Linked Expenses" %}
+</a>{% endif %}
+{{ page_data|json_script:"landed-cost-reports-data" }}
+<link rel="stylesheet" href="{% static 'css/landed_cost.css' %}">
+<script src="{% static 'js/landed_cost_reports.js' %}"></script>

@@ -5862,3 +5862,96 @@ msgstr "تمام این هزینه پیوند شده است. برای پیوند
 
 msgid "Attached"
 msgstr "پیوند شد"
+
+msgid "You do not have permission to see linked expenses here."
+msgstr "شما اجازهٔ دیدن هزینه‌های مرتبط را در اینجا ندارید."
+
+msgid "Cost of this piece"
+msgstr "هزینهٔ این قطعه"
+
+msgid "Final cost"
+msgstr "هزینهٔ نهایی"
+
+msgid "Linked expenses"
+msgstr "هزینه‌های مرتبط"
+
+msgid "Sold for"
+msgstr "فروخته‌شده به"
+
+msgid "Margin on purchase cost"
+msgstr "حاشیهٔ سود بر هزینهٔ خرید"
+
+msgid "Margin after linked expenses"
+msgstr "حاشیهٔ سود پس از هزینه‌های مرتبط"
+
+msgid "share of the bill"
+msgstr "سهم از صورت‌حساب"
+
+msgid "this serial"
+msgstr "این سریال"
+
+msgid "Voucher"
+msgstr "سند"
+
+msgid "No expense is attached to this piece."
+msgstr "هیچ هزینه‌ای به این قطعه پیوست نشده است."
+
+msgid "No expense is attached to this bill."
+msgstr "هیچ هزینه‌ای به این صورت‌حساب پیوست نشده است."
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "هزینهٔ نهایی یک رقم مدیریتی است. حساب موجودی و بهای تمام‌شدهٔ کالای فروخته‌شده بر پایهٔ هزینهٔ خرید می‌مانند."
+
+msgid "Expenses on this bill"
+msgstr "هزینه‌های این صورت‌حساب"
+
+msgid "Final cost of each serial"
+msgstr "هزینهٔ نهایی هر سریال"
+
+msgid "Linked Expenses"
+msgstr "هزینه‌های مرتبط"
+
+msgid "Reference"
+msgstr "مرجع"
+
+msgid "Expense account"
+msgstr "حساب هزینه"
+
+msgid "Source"
+msgstr "منبع"
+
+msgid "Attached by hand"
+msgstr "پیوست دستی"
+
+msgid "On stock in hand"
+msgstr "روی موجودی انبار"
+
+msgid "On sold stock"
+msgstr "روی موجودی فروخته‌شده"
+
+msgid "On stock returned to vendor"
+msgstr "روی موجودی برگشتی به فروشنده"
+
+msgid "Partly attached"
+msgstr "تا حدی پیوست‌شده"
+
+msgid "No longer an expense account"
+msgstr "دیگر حساب هزینه نیست"
+
+msgid "No expense voucher matches."
+msgstr "هیچ سند هزینه‌ای مطابقت ندارد."
+
+msgid "Vouchers"
+msgstr "اسناد"
+
+msgid "Nothing to export."
+msgstr "چیزی برای خروجی گرفتن نیست."
+
+msgid "Choose a start date that is not after the end date."
+msgstr "تاریخ شروعی انتخاب کنید که پس از تاریخ پایان نباشد."
+
+msgid "Choose a status from the list."
+msgstr "وضعیتی را از فهرست انتخاب کنید."
+
+msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
+msgstr "هر پرداخت هزینه، موجودی‌ای که به آن پیوست شده، و اینکه چه مقدار از آن روی موجودی انبار، موجودی فروخته‌شده و موجودی برگشتی به فروشنده است."

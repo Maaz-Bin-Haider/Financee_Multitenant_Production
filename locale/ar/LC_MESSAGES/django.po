@@ -5862,3 +5862,96 @@ msgstr "تم ربط هذا المصروف بالكامل. لربطه بمكان 
 
 msgid "Attached"
 msgstr "تم الربط"
+
+msgid "You do not have permission to see linked expenses here."
+msgstr "ليس لديك إذن لعرض المصروفات المرتبطة هنا."
+
+msgid "Cost of this piece"
+msgstr "تكلفة هذه القطعة"
+
+msgid "Final cost"
+msgstr "التكلفة النهائية"
+
+msgid "Linked expenses"
+msgstr "المصروفات المرتبطة"
+
+msgid "Sold for"
+msgstr "بيعت بمبلغ"
+
+msgid "Margin on purchase cost"
+msgstr "الهامش على تكلفة الشراء"
+
+msgid "Margin after linked expenses"
+msgstr "الهامش بعد المصروفات المرتبطة"
+
+msgid "share of the bill"
+msgstr "حصة من الفاتورة"
+
+msgid "this serial"
+msgstr "هذا الرقم التسلسلي"
+
+msgid "Voucher"
+msgstr "السند"
+
+msgid "No expense is attached to this piece."
+msgstr "لا يوجد مصروف مرتبط بهذه القطعة."
+
+msgid "No expense is attached to this bill."
+msgstr "لا يوجد مصروف مرتبط بهذه الفاتورة."
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "التكلفة النهائية رقم إداري. يبقى حساب المخزون وتكلفة البضاعة المباعة بتكلفة الشراء."
+
+msgid "Expenses on this bill"
+msgstr "مصروفات هذه الفاتورة"
+
+msgid "Final cost of each serial"
+msgstr "التكلفة النهائية لكل رقم تسلسلي"
+
+msgid "Linked Expenses"
+msgstr "المصروفات المرتبطة"
+
+msgid "Reference"
+msgstr "المرجع"
+
+msgid "Expense account"
+msgstr "حساب المصروف"
+
+msgid "Source"
+msgstr "المصدر"
+
+msgid "Attached by hand"
+msgstr "مرتبط يدويًا"
+
+msgid "On stock in hand"
+msgstr "على المخزون المتوفر"
+
+msgid "On sold stock"
+msgstr "على المخزون المباع"
+
+msgid "On stock returned to vendor"
+msgstr "على المخزون المرتجع إلى المورد"
+
+msgid "Partly attached"
+msgstr "مرتبط جزئيًا"
+
+msgid "No longer an expense account"
+msgstr "لم يعد حساب مصروف"
+
+msgid "No expense voucher matches."
+msgstr "لا يوجد سند مصروف مطابق."
+
+msgid "Vouchers"
+msgstr "السندات"
+
+msgid "Nothing to export."
+msgstr "لا يوجد ما يمكن تصديره."
+
+msgid "Choose a start date that is not after the end date."
+msgstr "اختر تاريخ بداية لا يتجاوز تاريخ النهاية."
+
+msgid "Choose a status from the list."
+msgstr "اختر حالة من القائمة."
+
+msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
+msgstr "كل دفعة مصروف، والمخزون المرتبطة به، وكم منها يقع على المخزون المتوفر والمخزون المباع والمخزون المرتجع إلى المورد."

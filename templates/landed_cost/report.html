@@ -1,0 +1,59 @@
+{% extends "base/base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Linked Expenses" %}{% endblock %}
+{% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/landed_cost.css' %}">{% endblock %}
+{% block body %}
+<section class="landed-cost-page landed-cost-report-page" data-landed-cost-report-page>
+  <header class="landed-cost-header">
+    <div>
+      <h1>{% translate "Linked Expenses" %}</h1>
+      <p>{% translate "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor." %}</p>
+    </div>
+    <div class="landed-cost-header-actions">
+      {% if features.pdf_export.subs.reports %}
+      <button type="button" class="btn landed-cost-button" data-landed-cost-pdf>
+        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF
+      </button>
+      {% endif %}
+      {% if features.excel_export.enabled %}
+      <button type="button" class="btn landed-cost-button" data-landed-cost-csv>
+        <i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV
+      </button>
+      {% endif %}
+    </div>
+  </header>
+
+  <form class="landed-cost-card landed-cost-actions" data-landed-cost-filters>
+    <label>{% translate "From" %}<input type="date" name="from" value="{{ start }}" required></label>
+    <label>{% translate "To" %}<input type="date" name="to" value="{{ end }}" required></label>
+    <label>{% translate "Expense account" %}
+      <select name="party">
+        <option value="">{% translate "All" %}</option>
+        {% for party in parties %}<option value="{{ party }}">{{ party }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{% translate "Status" %}
+      <select name="status">
+        <option value="">{% translate "All" %}</option>
+        <option value="unattached">{% translate "Not attached" %}</option>
+        <option value="partial">{% translate "Partly attached" %}</option>
+        <option value="attached">{% translate "Attached" %}</option>
+      </select>
+    </label>
+    <label>{% translate "Purchase bill" %}<input type="number" name="bill" min="1" step="1" inputmode="numeric"></label>
+    <label>{% translate "Serial" %}<input type="text" name="serial" maxlength="100" autocomplete="off"></label>
+    <button type="submit" class="btn btn-primary landed-cost-button">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>{% translate "Show" %}
+    </button>
+  </form>
+
+  <dl class="landed-cost-totals" data-landed-cost-summary></dl>
+  <div class="landed-cost-card" data-landed-cost-report></div>
+</section>
+{{ page_data|json_script:"landed-cost-reports-data" }}
+{% comment %}jsPDF, then autotable, in the body: the copy in base.html's head runs before jsPDF exists.{% endcomment %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="{% static 'js/report_pdf.js' %}"></script>
+<script src="{% static 'js/landed_cost_reports.js' %}" defer></script>
+{% endblock %}

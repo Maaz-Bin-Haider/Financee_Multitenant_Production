@@ -4590,3 +4590,12 @@ msgstr "مانده بستانکار"
 
 msgid "Unable to load bank accounts."
 msgstr "بارگیری حساب‌های بانکی ممکن نبود."
+
+msgid "Linked expenses"
+msgstr "هزینه‌های مرتبط"
+
+msgid "Final cost"
+msgstr "هزینهٔ نهایی"
+
+msgid "Running total at final cost"
+msgstr "جمع انباشته به هزینهٔ نهایی"

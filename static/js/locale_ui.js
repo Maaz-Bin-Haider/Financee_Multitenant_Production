@@ -32,7 +32,9 @@
     last_purchase_date: t('Last purchase date'), last_sale_date: t('Last sale date'),
     last_purchase_price: t('Last purchase price'), last_sale_price: t('Last sale price'),
     item_id_out: t('Item ID'), item_name_out: t('Item name'), quantity_out: t('Quantity'),
-    serial_number_out: t('Serial number'), serial_comment_out: t('Serial comment')
+    serial_number_out: t('Serial number'), serial_comment_out: t('Serial comment'),
+    linked_expenses: t('Linked expenses'), final_cost: t('Final cost'),
+    running_total_final: t('Running total at final cost')
   };
   root.financeeColumnLabel = function (key) {
     return columns[key] || key.replace(/_/g, ' ');

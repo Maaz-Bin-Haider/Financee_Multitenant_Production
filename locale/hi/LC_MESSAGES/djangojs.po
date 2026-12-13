@@ -4590,3 +4590,12 @@ msgstr "क्रेडिट शेष"
 
 msgid "Unable to load bank accounts."
 msgstr "बैंक खाते लोड नहीं हो सके।"
+
+msgid "Linked expenses"
+msgstr "जुड़े खर्च"
+
+msgid "Final cost"
+msgstr "अंतिम लागत"
+
+msgid "Running total at final cost"
+msgstr "अंतिम लागत पर चालू योग"

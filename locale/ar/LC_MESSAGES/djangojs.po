@@ -4590,3 +4590,12 @@ msgstr "الرصيد الدائن"
 
 msgid "Unable to load bank accounts."
 msgstr "تعذر تحميل الحسابات البنكية."
+
+msgid "Linked expenses"
+msgstr "المصروفات المرتبطة"
+
+msgid "Final cost"
+msgstr "التكلفة النهائية"
+
+msgid "Running total at final cost"
+msgstr "الإجمالي التراكمي بالتكلفة النهائية"

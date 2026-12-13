@@ -4590,3 +4590,12 @@ msgstr "کریڈٹ بیلنس"
 
 msgid "Unable to load bank accounts."
 msgstr "بینک اکاؤنٹس لوڈ نہیں ہو سکے۔"
+
+msgid "Linked expenses"
+msgstr "منسلک اخراجات"
+
+msgid "Final cost"
+msgstr "حتمی لاگت"
+
+msgid "Running total at final cost"
+msgstr "حتمی لاگت پر مجموعی کل"

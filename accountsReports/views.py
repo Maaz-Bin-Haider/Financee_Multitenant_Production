@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 
 from invoice_allocations.ledger import add_ledger_allocations
+from landed_cost.reports import linked_costs_visible
 
 from .balances import bank_balances, trade_balances
 
@@ -38,7 +39,11 @@ def detailed_ledger_view(request):
                 return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM detailed_ledger(%s, %s, %s)", [party_name, from_date, to_date])
+                # A company that attaches expenses to stock reads the same ledger with one line
+                # added to each attached payment; every other company reads it exactly as before.
+                cursor.execute(
+                    "SELECT * FROM landed_cost_detailed_ledger(%s, %s, %s)" if linked_costs_visible(request)
+                    else "SELECT * FROM detailed_ledger(%s, %s, %s)", [party_name, from_date, to_date])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -80,7 +85,8 @@ def detailed_ledger2_view(request):
 
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT * FROM detailed_ledger2(%s, %s, %s)",
+                    "SELECT * FROM landed_cost_detailed_ledger2(%s, %s, %s)" if linked_costs_visible(request)
+                    else "SELECT * FROM detailed_ledger2(%s, %s, %s)",
                     [party_name, from_date, to_date]
                 )
                 columns = [col[0] for col in cursor.description]
@@ -317,7 +323,9 @@ def stock__worth_report_view(request):
     elif request.method == "POST":
         try:
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM stock_worth_report")
+                # The same rows with linked expenses and final cost for a company that uses them.
+                cursor.execute("SELECT * FROM landed_cost_stock_worth()" if linked_costs_visible(request)
+                               else "SELECT * FROM stock_worth_report")
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 

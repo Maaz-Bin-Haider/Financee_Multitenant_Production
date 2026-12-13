@@ -5862,3 +5862,96 @@ msgstr "یہ پورا خرچ منسلک ہو چکا ہے۔ اسے کہیں او�
 
 msgid "Attached"
 msgstr "منسلک کیا گیا"
+
+msgid "You do not have permission to see linked expenses here."
+msgstr "آپ کو یہاں منسلک اخراجات دیکھنے کی اجازت نہیں ہے۔"
+
+msgid "Cost of this piece"
+msgstr "اس پیس کی لاگت"
+
+msgid "Final cost"
+msgstr "حتمی لاگت"
+
+msgid "Linked expenses"
+msgstr "منسلک اخراجات"
+
+msgid "Sold for"
+msgstr "فروخت کی قیمت"
+
+msgid "Margin on purchase cost"
+msgstr "خرید لاگت پر منافع"
+
+msgid "Margin after linked expenses"
+msgstr "منسلک اخراجات کے بعد منافع"
+
+msgid "share of the bill"
+msgstr "بل کا حصہ"
+
+msgid "this serial"
+msgstr "یہ سیریل"
+
+msgid "Voucher"
+msgstr "واؤچر"
+
+msgid "No expense is attached to this piece."
+msgstr "اس پیس سے کوئی خرچ منسلک نہیں ہے۔"
+
+msgid "No expense is attached to this bill."
+msgstr "اس بل سے کوئی خرچ منسلک نہیں ہے۔"
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "حتمی لاگت انتظامی جائزے کا عدد ہے۔ انوینٹری اکاؤنٹ اور فروخت شدہ مال کی لاگت خرید لاگت پر ہی رہتے ہیں۔"
+
+msgid "Expenses on this bill"
+msgstr "اس بل کے اخراجات"
+
+msgid "Final cost of each serial"
+msgstr "ہر سیریل کی حتمی لاگت"
+
+msgid "Linked Expenses"
+msgstr "منسلک اخراجات"
+
+msgid "Reference"
+msgstr "حوالہ"
+
+msgid "Expense account"
+msgstr "خرچ کا اکاؤنٹ"
+
+msgid "Source"
+msgstr "ذریعہ"
+
+msgid "Attached by hand"
+msgstr "دستی طور پر منسلک"
+
+msgid "On stock in hand"
+msgstr "موجود اسٹاک پر"
+
+msgid "On sold stock"
+msgstr "فروخت شدہ اسٹاک پر"
+
+msgid "On stock returned to vendor"
+msgstr "وینڈر کو واپس کیے گئے اسٹاک پر"
+
+msgid "Partly attached"
+msgstr "جزوی طور پر منسلک"
+
+msgid "No longer an expense account"
+msgstr "اب خرچ کا اکاؤنٹ نہیں رہا"
+
+msgid "No expense voucher matches."
+msgstr "کوئی خرچ واؤچر مطابقت نہیں رکھتا۔"
+
+msgid "Vouchers"
+msgstr "واؤچرز"
+
+msgid "Nothing to export."
+msgstr "برآمد کرنے کے لیے کچھ نہیں ہے۔"
+
+msgid "Choose a start date that is not after the end date."
+msgstr "ایسی ابتدائی تاریخ چنیں جو اختتامی تاریخ کے بعد نہ ہو۔"
+
+msgid "Choose a status from the list."
+msgstr "فہرست میں سے حالت منتخب کریں۔"
+
+msgid "Each expense payment, the stock it is attached to, and how much of it sits on stock in hand, on sold stock and on stock returned to the vendor."
+msgstr "ہر خرچ کی ادائیگی، وہ اسٹاک جس سے یہ منسلک ہے، اور اس کا کتنا حصہ موجود اسٹاک، فروخت شدہ اسٹاک اور وینڈر کو واپس کیے گئے اسٹاک پر ہے۔"

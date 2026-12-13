@@ -1,0 +1,6 @@
+{% load static %}<section class="landed-cost-bill-panel" hidden data-landed-cost-bill-panel
+         data-input="{{ input_id }}" data-navigate="{{ navigate }}"
+         data-lookup="{% url 'landed_cost:bill_cost' 0 %}"></section>
+{{ page_data|json_script:"landed-cost-reports-data" }}
+<link rel="stylesheet" href="{% static 'css/landed_cost.css' %}">
+<script src="{% static 'js/landed_cost_reports.js' %}" defer></script>

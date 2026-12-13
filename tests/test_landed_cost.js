@@ -133,4 +133,119 @@ for (const attribute of shortcutData) {
 assert.ok(shortcut.includes('"landed_cost_entry"') && views.includes("?landed_cost_entry=")
           && shortcut.includes("landed_cost_offer") && views.includes("&landed_cost_offer=1"));
 
+// ── beside the reports ─────────────────────────────────────────────────────
+const rp = require(path.join(__dirname, "..", "static", "js", "landed_cost_reports.js"));
+const reports = fs.readFileSync(path.join(__dirname, "..", "landed_cost", "reports.py"), "utf8");
+const reportsScript = fs.readFileSync(path.join(__dirname, "..", "static", "js", "landed_cost_reports.js"), "utf8");
+const labels = new Proxy({}, { get: (_, key) => "<" + String(key) + ">" });
+
+// Amounts read the same in every language; a file gets them bare.
+assert.strictEqual(rp.money("1234567.5"), "1,234,567.50");
+assert.strictEqual(rp.money(0), "0.00");
+assert.strictEqual(rp.money("-250.129"), "-250.13");
+assert.strictEqual(rp.money(null), "0.00");
+assert.strictEqual(rp.money(100.005 + 0.0000001), "100.01");
+assert.strictEqual(rp.plain("1234567.5"), "1234567.50");
+assert.strictEqual(rp.plain("x"), "0.00");
+
+// A bill number keeps its direction on a right-to-left page and is bare in a file.
+assert.strictEqual(rp.billName(labels, 11, false), "<bill> ⁦#11⁩");
+assert.strictEqual(rp.billName(labels, 11, false, true), "<bill> #11");
+assert.strictEqual(rp.billName(labels, 3, true, true), "<opening> #3");
+
+// One serial's breakdown: purchase cost, each expense, final cost, then the sale in force.
+const piece = {
+  serial: "S1", bill_id: 11, opening: false, purchase_cost: 100000, expense_total: 3500, final_cost: 103500,
+  bill_url: "/purchase/purchasing/?landed_cost_bill=11",
+  expenses: [
+    { expense_party: "Shipping", reference_no: "PMT-44", posted_on: "2026-01-12", source: "manual", target: "bill",
+      amount: 500, url: "/payments/payment/?landed_cost_entry=44" },
+    { expense_party: "Repair", reference_no: "PMT-51", posted_on: "2026-01-20", source: "manual", target: "serial",
+      amount: 3000, url: null },
+  ],
+  sale: { invoice_id: 9, sold_on: "2026-02-01", sold_price: 110000, margin: 10000, margin_after: 6500 },
+};
+const lines = rp.serialRows(labels, piece, true);
+assert.deepStrictEqual(lines.map(row => [row.label, row.detail, row.amount]), [
+  ["<purchase_cost>", "<bill> #11", 100000],
+  ["Shipping", "PMT-44 · 2026-01-12 · <share_of_bill>", 500],
+  ["Repair", "PMT-51 · 2026-01-20 · <this_serial>", 3000],
+  ["<final_cost>", "", 103500],
+  ["<sold_for>", "#9 · 2026-02-01", 110000],
+  ["<margin>", "", 10000],
+  ["<margin_after>", "", 6500],
+]);
+assert.deepStrictEqual(lines.map(row => row.url || null),
+  ["/purchase/purchasing/?landed_cost_bill=11", "/payments/payment/?landed_cost_entry=44", null, null, null, null, null]);
+assert.deepStrictEqual(lines.filter(row => row.strong).map(row => row.label), ["<final_cost>", "<margin_after>"]);
+// The amounts between purchase cost and final cost are the expenses, and they add up.
+assert.strictEqual(lines[0].amount + lines[1].amount + lines[2].amount, lines[3].amount);
+// Without a sale, or where the report hides sale prices, there are no sale lines.
+assert.strictEqual(rp.serialRows(labels, Object.assign({}, piece, { sale: null })).length, 4);
+assert.strictEqual(rp.serialRows(labels, Object.assign({}, piece, { sale: null, expenses: [] })).length, 2);
+assert.strictEqual(rp.expenseDetail(labels, { source: "bill", target: "bill", reference_no: null, posted_on: "2026-01-01" }),
+  "2026-01-01 · <bill_shipping>");
+
+// The Serial Ledger variants that show cost; the sale-only ledger and other reports get nothing.
+assert.strictEqual(rp.serialReport("/accountsReports/serial-ledger/"), "serial-ledger");
+assert.strictEqual(rp.serialReport("/accountsReports/serial-ledger-sold-flag/"), "serial-ledger-sold-flag");
+assert.strictEqual(rp.serialReport("/accountsReports/serial-ledger-purchase-only/"), "serial-ledger-purchase-only");
+assert.strictEqual(rp.serialReport("/accountsReports/serial-ledger-sale-only/"), undefined);
+assert.strictEqual(rp.serialReport("/accountsReports/stock-worth-report/"), undefined);
+assert.strictEqual(rp.serialReport(undefined), undefined);
+for (const name of ["serial-ledger", "serial-ledger-sold-flag", "serial-ledger-purchase-only"]) {
+  assert.ok(reports.includes(`"${name}": (`), `the server knows the ${name} report`);
+}
+assert.ok(!reports.includes('"serial-ledger-sale-only"'));
+
+// The Linked Expenses report: one voucher is one row, the same for the screen, the PDF and the CSV.
+const voucher = {
+  kind: "contra", id: 17, reference_no: "CON-17", posted_on: "2026-01-20", expense_party: "Repair, Lahore",
+  paid_from: "Bank", amount: 3000, attached: 1000, remaining: 2000, status: "partial", source: "manual",
+  eligible: true, targets: 7, in_hand: 0, on_sold: 1000, on_returned: 0,
+  shown: [{ target: "serial", serial: "S1", bill_id: 11, opening: false, amount: 1000 },
+          { target: "bill", serial: null, bill_id: 12, opening: true, amount: 0.5 }],
+};
+assert.strictEqual(rp.REPORT_COLUMNS.length, 13);
+assert.deepStrictEqual(rp.reportCells(labels, voucher, true), [
+  "2026-01-20", "CON-17", "Repair, Lahore", "Bank", "3000.00", "1000.00", "2000.00", "<status_partial>", "<manual>",
+  "<serial> S1 (1,000.00); <opening> #12 (0.50); +5 <more>", "0.00", "1000.00", "0.00"]);
+assert.strictEqual(rp.reportCells(labels, voucher)[4], "3,000.00");
+assert.ok(rp.reportCells(labels, voucher)[9].includes("⁦#12⁩"));
+assert.strictEqual(rp.reportCells(labels, Object.assign({}, voucher, { reference_no: null }))[1], "#17");
+assert.strictEqual(rp.statusText(labels, Object.assign({}, voucher, { eligible: false })),
+  "<status_partial> · <not_expense>");
+assert.strictEqual(rp.sourceText(labels, { source: "bill" }), "<bill_shipping>");
+assert.strictEqual(rp.sourceText(labels, { source: null }), "");
+assert.strictEqual(rp.targetsText(labels, { targets: 0, shown: [] }), "");
+const totals = { vouchers: 2, amount: 7000, attached: 5000, remaining: 2000, in_hand: 3000, on_sold: 2000, on_returned: 0 };
+assert.deepStrictEqual(rp.reportTotals(labels, totals, true),
+  ["<total>", "2", "", "", "7000.00", "5000.00", "2000.00", "", "", "", "3000.00", "2000.00", "0.00"]);
+assert.strictEqual(rp.reportTotals(labels, totals).length, rp.REPORT_COLUMNS.length);
+assert.strictEqual(rp.reportCells(labels, voucher).length, rp.REPORT_COLUMNS.length);
+
+// A CSV cell with a comma, a quote or a line break is quoted; direction marks never reach a file.
+assert.strictEqual(rp.csvCell("Repair, Lahore"), '"Repair, Lahore"');
+assert.strictEqual(rp.csvCell('say "hi"'), '"say ""hi"""');
+assert.strictEqual(rp.csvCell("a\nb"), '"a\nb"');
+assert.strictEqual(rp.csvCell("⁦#11⁩"), "#11");
+assert.strictEqual(rp.csvCell(null), "");
+assert.strictEqual(rp.csvText([["a", "b,c"], [], ["1.00"]]), 'a,"b,c"\n\n1.00');
+
+// Every label the script reads is one the server sends, and every column has its label.
+const sent = new Set(Array.from(reports.matchAll(/^    "([a-z_]+)": gettext_noop\(/gm), match => match[1]));
+const read = new Set(Array.from(reportsScript.matchAll(/labels\.([a-z_]+)/g), match => match[1]));
+assert.ok(read.size >= 30);
+for (const key of read) assert.ok(sent.has(key), `the server sends no ${key} label`);
+for (const key of rp.REPORT_COLUMNS) assert.ok(sent.has(key), `the server sends no ${key} column label`);
+for (const key of ["status_unattached", "status_partial", "status_attached", "in_stock", "sold", "returned",
+                   "equal", "value"]) {
+  assert.ok(sent.has(key), `the server sends no ${key} label`);
+}
+// The stock reports script hands over at the four places the breakdown needs, and nowhere else.
+const stockReports = fs.readFileSync(path.join(__dirname, "..", "static", "js", "stock_reports.js"), "utf8");
+assert.deepStrictEqual(Array.from(stockReports.matchAll(/FinanceeLandedCostReports\.([a-z]+)\(/g), match => match[1]).sort(),
+  ["clear", "csv", "pdf", "serial"]);
+assert.ok(reportsScript.includes('"landed_cost_bill"') && reports.includes("?landed_cost_bill="));
+
 console.log("PASS: landed cost input helpers");

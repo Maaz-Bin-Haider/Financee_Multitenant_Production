@@ -2,7 +2,11 @@ from decimal import Decimal, InvalidOperation
 
 from django import template
 from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.translation import gettext as _
 
+from landed_cost.reports import (
+    REPORT_LABELS, SERIAL_REPORTS, can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_url)
 from landed_cost.views import VOUCHERS, can_view, workspace_state
 
 register = template.Library()
@@ -35,3 +39,35 @@ def landed_cost_shortcut(context, kind, input_id, navigate):
         return ""
     return render_to_string("landed_cost/shortcut.html",
                             {"kind": kind, "input_id": input_id, "navigate": navigate}, request=request)
+
+
+def _labels():
+    return {key: _(text) for key, text in REPORT_LABELS.items()}
+
+
+@register.simple_tag(takes_context=True)
+def landed_cost_reports(context):
+    """On the stock reports page: the way into Linked Expenses and what the breakdown under a
+    Serial Ledger needs. Nothing at all for a company that does not use linked expenses."""
+    request = context.get("request")
+    if request is None or not linked_costs_visible(request):
+        return ""
+    serial = any(can_see_serial_cost(request, name) for name in SERIAL_REPORTS)
+    link = report_url(request)
+    if not serial and not link:
+        return ""
+    return render_to_string("landed_cost/reports_include.html", {
+        "report_url": link,
+        "page_data": {"serial_url": reverse("landed_cost:serial_cost") if serial else None, "labels": _labels()},
+    }, request=request)
+
+
+@register.simple_tag(takes_context=True)
+def landed_cost_bill_panel(context, input_id, navigate):
+    """Under a purchase bill: its expenses and each serial's final cost, read only."""
+    request = context.get("request")
+    if request is None or not linked_costs_visible(request) or not can_see_bill_cost(request):
+        return ""
+    return render_to_string("landed_cost/bill_panel.html", {
+        "input_id": input_id, "navigate": navigate, "page_data": {"labels": _labels()},
+    }, request=request)

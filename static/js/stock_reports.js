@@ -177,7 +177,11 @@ function _fetchSerial(url, title) {
   })
   .then(r => r.json())
   // .then(data => { Swal.close(); data.error ? Swal.fire("Error", data.error, "error") : renderTable(data); })
-  .then(data => { Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data); })
+  .then(data => {
+    Swal.close(); data.error ? Alerts.error(data.error) : renderTable(data);
+    // Linked expenses and final cost under the ledger, for a company that attaches expenses to stock.
+    if (!data.error && window.FinanceeLandedCostReports) FinanceeLandedCostReports.serial(url, serial);
+  })
   // .catch(() => Swal.fire("Error", "Unable to fetch serial ledger.", "error"));
   .catch(() => Alerts.error(financeeGettext("Unable to fetch serial ledger.")));
 }
@@ -217,6 +221,7 @@ function escapeCell(value) {
 }
 
 function renderTable(data) {
+  if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.clear();
   const $header = $("#reportHeader");
   const $body   = $("#reportBody");
 
@@ -339,6 +344,7 @@ $(document).on("click", "#download_pdf", function () {
     didDrawPage: d => drawHeader(d.pageNumber, "…"),
   });
 
+  if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.pdf(doc);
   const totalPg = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPg; i++) { doc.setPage(i); drawHeader(i, totalPg); drawFooter(i, totalPg); }
 
@@ -372,6 +378,7 @@ $(document).on("click", "#download_csv", function () {
     });
     if (row.length && !row[0].includes(financeeGettext("No records"))) rows.push(row);
   });
+  if (window.FinanceeLandedCostReports) FinanceeLandedCostReports.csv(rows);
 
   const a = Object.assign(document.createElement("a"), {
     href: URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" })),

@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n landed_cost_ui %}
 
 {% block title %}{% translate "Purchase Invoice" %}{% endblock title %}
 
@@ -241,6 +241,8 @@
 
     </form>
   </div><!-- /.sale-card -->
+
+  {% landed_cost_bill_panel "current_purchase_id" "navigatePurchase" %}
 
 </div><!-- /.sale-page-wrapper -->
 

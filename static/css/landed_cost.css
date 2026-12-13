@@ -97,3 +97,51 @@
 }
 .landed-cost-removed td { opacity: .55; }
 .landed-cost-removed td:first-child strong { text-decoration: line-through; }
+
+
+/* Beside the reports: under a Serial Ledger, under a purchase bill, the Linked Expenses report. */
+.landed-cost-report-link { text-decoration: none; }
+.landed-cost-report-link i { margin-inline-end: 7px; font-size: .78rem; }
+.landed-cost-breakdown, .landed-cost-bill-panel {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+.landed-cost-bill-panel { margin-top: 1rem; }
+.landed-cost-breakdown h3, .landed-cost-bill-panel h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .6rem; }
+.landed-cost-breakdown table, .landed-cost-bill-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.landed-cost-breakdown :is(th, td), .landed-cost-bill-panel :is(th, td) {
+  text-align: start;
+  padding: .45rem .7rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.landed-cost-breakdown th, .landed-cost-bill-panel th {
+  white-space: nowrap;
+  font-size: .8rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface-alt);
+}
+.landed-cost-breakdown a, .landed-cost-bill-panel a, .landed-cost-report-table a { color: var(--ink-blue); }
+.landed-cost-breakdown-table :is(th, td):nth-child(3),
+.landed-cost-bill-expenses :is(th, td):nth-child(4),
+.landed-cost-bill-serials :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)),
+.landed-cost-report-table :is(th, td):is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(n+11)) {
+  text-align: end;
+  white-space: nowrap;
+}
+.landed-cost-total-row td { font-weight: 700; }
+.landed-cost-breakdown .landed-cost-muted, .landed-cost-bill-panel .landed-cost-muted { margin: .6rem 0 0; }
+.landed-cost-bill-panel details { margin-top: .75rem; }
+.landed-cost-bill-panel summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
+.landed-cost-report-table { font-size: .85rem; }
+.landed-cost-report-table td:nth-child(1), .landed-cost-report-table td:nth-child(2) { white-space: nowrap; }
+.landed-cost-report-table td:nth-child(10) { min-width: 14rem; }
+.landed-cost-report-page [data-landed-cost-summary]:empty { display: none; }

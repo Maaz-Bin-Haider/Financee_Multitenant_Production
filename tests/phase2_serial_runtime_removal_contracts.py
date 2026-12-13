@@ -176,9 +176,9 @@ checks = {
     # and landed_cost_shortcut.js, static/css/landed_cost.css. The Payment and
     # Contra templates load one tag that renders nothing unless the company
     # attaches expenses to stock or already holds links.
-    "254 serial UI source files match the landed cost attach baseline":
-        len(serial_ui_paths) == 254
-        and files_hash(serial_ui_paths) == "b3140e06516587684ed4d412d7b3e257f25c3d6d724e2acab95e73e343909faa",
+    "258 serial UI source files match the landed cost attach baseline":
+        len(serial_ui_paths) == 258
+        and files_hash(serial_ui_paths) == "21ef8176d5f9de60626e5ce33a3420dc2d62160b518a545988a6f5132a414d85",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
