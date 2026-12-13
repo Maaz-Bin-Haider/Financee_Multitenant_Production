@@ -29,12 +29,15 @@ RANGE = {"from_date": "2000-01-01", "to_date": "2099-12-31"}
 # Outputs that legitimately move with the calendar; compared only between same-day captures.
 # Every rendered page is treated the same way.
 DATED_HTTP = ("/home/", "/accountsReports/stock-report/", "/accountsReports/monthly-")
+# The capture's own sign-ins and page views are recorded as Team Activity.
+SELF_WRITTEN = {"activity_events"}
 PUBLIC_TABLES = ("tenancy_company", "tenancy_membership", "django_migrations",
                  "auth_permission", "django_content_type", "tenancy_currency")
 STATIC_HASH = re.compile(r"\.[0-9a-f]{12}\.(js|css|png|svg|jpg|ico|woff2?)")
 TOKENS = (re.compile(r'(csrfmiddlewaretoken["\'] value=["\'])[^"\']+'),
           re.compile(r'(csrf[-_]?token["\']?\s*[:=]\s*["\'])[A-Za-z0-9]{20,}', re.I),
-          re.compile(r'(nonce=["\'])[^"\']+'))
+          re.compile(r'(nonce=["\'])[^"\']+'),
+          re.compile(r'("(?:scope|token)":\s*")[^"]+'))
 
 
 def digest(value):
@@ -84,7 +87,8 @@ def compare(before, after, volatile=(), allow_rows=False):
 
 def run_compare(args):
     before, after = (json.loads(Path(p).read_text()) for p in (args.before, args.after))
-    problems, notes = compare(before, after, set(filter(None, args.volatile.split(","))), args.allow_rows)
+    problems, notes = compare(before, after, SELF_WRITTEN | set(filter(None, args.volatile.split(","))),
+                              args.allow_rows)
     for note in sorted(set(notes)):
         print("note:", note)
     for problem in problems:
@@ -246,7 +250,7 @@ def capture_http(company, samples):
 
     reports = "/accountsReports/"
     for page in ("/home/", "/purchase/purchasing/", "/payments/payment/", "/contra/contra/", "/sales-reports/",
-                 "/sale/sales/", "/purchaseReturn/purchase-return/", "/saleReturn/sale-return/"):
+                 "/sale/sales/", "/purchaseReturn/create-purchase-return/", "/saleReturn/create-sale-return/"):
         call("GET", page)
     for name in ("detailed-ledger", "detailed-ledger2", "trial-balance", "cash-ledger", "accounts-receivable",
                  "accounts-payable", "bank-accounts", "stock-report", "stock-worth-report", "stock-summary",
@@ -382,6 +386,11 @@ def seed_company(company, actor):
             scalar("SELECT close_period_from_json(%s::jsonb)", json.dumps({
                 "year": 2026, "month": 10, "created_by_id": str(actor.pk)}))
         assert scalar("SELECT COALESCE(sum(debit), 0) - COALESCE(sum(credit), 0) FROM journallines") == 0
+        # Commit-time checks read company tables by name; settle them inside the schema.
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cursor.execute("SET CONSTRAINTS ALL DEFERRED")
         return True
     finally:
         reset_search_path()
