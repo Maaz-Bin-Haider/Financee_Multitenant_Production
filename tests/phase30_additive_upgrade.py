@@ -42,6 +42,39 @@ def assert_fingerprint_failure(company, **options):
         raise AssertionError("The audit accepted a missing required table")
 
 
+LANDED_COST_TABLES = ("landed_cost_settings", "landed_cost_settings_history", "landed_cost_links",
+                      "landed_cost_link_history", "landed_cost_requests")
+
+
+def remove_landed_cost(cursor, schema_name):
+    """Return a new schema to the shape it had before landed cost existed."""
+    cursor.execute("""
+        SELECT format('DROP TRIGGER %%I ON %%s', t.tgname, t.tgrelid::regclass), 1
+          FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND t.tgname LIKE 'protect_landed_cost%%' AND NOT t.tgisinternal
+        UNION ALL
+        SELECT format('DROP VIEW %%s CASCADE', c.oid::regclass), 2
+          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND c.relkind = 'v' AND c.relname LIKE 'landed_cost%%'
+        UNION ALL
+        SELECT format('DROP TABLE %%s CASCADE', c.oid::regclass), 3
+          FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %(schema)s AND c.relkind = 'r' AND c.relname LIKE 'landed_cost%%'
+        UNION ALL
+        SELECT format('DROP FUNCTION %%s', p.oid::regprocedure), 4
+          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+         WHERE n.nspname = %(schema)s AND p.proname LIKE '%%landed_cost%%'
+         ORDER BY 2
+    """, {"schema": schema_name})
+    for statement, _ in cursor.fetchall():
+        cursor.execute(statement)
+    cursor.execute("""
+        SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE n.nspname = %s AND c.relname LIKE '%%landed_cost%%'
+    """, [schema_name])
+    assert cursor.fetchone() == (0,), "The historical fixture still holds landed cost objects"
+
+
 def main():
     with transaction.atomic(), TemporaryDirectory() as directory:
         company = Company.objects.create(name=f"Phase 30 upgrade {uuid4().hex}")
@@ -51,6 +84,7 @@ def main():
             cursor.execute(f"DROP VIEW {schema}.invoice_allocation_documents, {schema}.invoice_allocation_vouchers")
             cursor.execute(f"DROP TABLE {schema}.invoice_allocation_settings")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
+            remove_landed_cost(cursor, company.schema_name)
         set_search_path(company.schema_name)
         try:
             with connection.cursor() as cursor:
@@ -67,11 +101,12 @@ def main():
         baseline = audit(before_upgrade=True)
         assert baseline["ok"]
         with connection.cursor() as cursor:
-            cursor.execute("SELECT to_regclass(%s), to_regclass(%s)", [
+            cursor.execute("SELECT to_regclass(%s), to_regclass(%s), to_regclass(%s)", [
                 f"{company.schema_name}.party_reporting_classifications",
                 f"{company.schema_name}.invoice_allocation_settings",
+                f"{company.schema_name}.landed_cost_links",
             ])
-            assert cursor.fetchone() == (None, None)
+            assert cursor.fetchone() == (None, None, None)
         assert not verify_company_schema(company).ok, "The baseline must not cache a relaxed runtime check"
 
         with transaction.atomic():
@@ -83,7 +118,7 @@ def main():
         baseline_path = Path(directory) / "continuity-before.json"
         baseline_path.write_text(json.dumps(baseline))
         with io.StringIO() as stdout:
-            for patch in ("production_hardening.sql", "add_invoice_allocations.sql"):
+            for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,
@@ -95,6 +130,17 @@ def main():
             assert cursor.fetchone() == (0,)
             cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_vouchers")
             assert cursor.fetchone() == (0,)
+            # Landed cost installs empty and off: no seeded row, both options off, safeguards in place.
+            for table in LANDED_COST_TABLES:
+                cursor.execute(f"SELECT count(*) FROM {schema}.{table}")
+                assert cursor.fetchone() == (0,), f"{table} is not empty after the upgrade"
+            cursor.execute(f"SET LOCAL search_path TO {schema}, public")
+            cursor.execute("SELECT landed_cost_status_json()")
+            landed = cursor.fetchone()[0]
+            landed = json.loads(landed) if isinstance(landed, str) else landed
+            cursor.execute("SET LOCAL search_path TO public")
+            assert landed["attach_enabled"] is False and landed["bill_shipping_enabled"] is False, landed
+            assert landed["safeguards_installed"] is True and landed["links"] == 0, landed
         assert verify_company_schema(company, use_cache=False).ok
         after = audit(compare=baseline_path)
         assert after["ok"] and after["comparison"]["continuity_unchanged"]
@@ -108,6 +154,19 @@ def main():
                 assert str(error) == "Phase 30 production foundation audit failed"
             else:
                 raise AssertionError("The audit accepted a change from default-off to enabled")
+            transaction.set_rollback(True)
+
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute(f"SET LOCAL search_path TO {schema}, public")
+                cursor.execute("SELECT set_landed_cost_settings('{\"attach_enabled\": true}', 'phase 30', 'continuity check')")
+                cursor.execute("SET LOCAL search_path TO public")
+            try:
+                audit(compare=baseline_path)
+            except CommandError as error:
+                assert str(error) == "Phase 30 production foundation audit failed"
+            else:
+                raise AssertionError("The audit accepted landed cost being switched on")
             transaction.set_rollback(True)
         transaction.set_rollback(True)
     print("Phase 30 baseline, required-table enforcement and accounting continuity passed.")
