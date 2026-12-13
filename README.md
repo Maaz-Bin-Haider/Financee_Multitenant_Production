@@ -458,6 +458,7 @@ Entity names are CamelCased for readability; the real tables are lowercase (`jou
 | `opening_stock` · `set_opening` · `owner_equity` · `month_close` | Onboarding & period close |
 | `accountsReports` · `sales_reports` | Ledgers, trial balance, stock/serial, monthly reports, sales analytics |
 | `attachments` | Authenticated image/PDF metadata, preview and download; upload/cleanup helpers used by the seven document views |
+| `landed_cost` | Per-company options, off by default: attach a paid expense to purchase bills or serials, and enter shipping per piece on the purchase bill; shows purchase cost, linked expenses and final cost on the cost reports without changing the books |
 
 ### Changing tenant SQL (critical workflow)
 
@@ -632,7 +633,7 @@ docker compose -f deploy/docker-compose.yml exec web python tests/test_transacti
 
 | Harness | Coverage |
 |---|---|
-| `tests/suite/run_all.py` | **Comprehensive** — 22 modules: every domain & every report on all active tenants, plus subscriptions, feature flags, attachments, draft invoices, company setup and the serial-only phase gates; double-entry balance, party balances, COGS, stock/serial coherence; `XFAIL` channel. This is what CI's `full-regression` gate runs |
+| `tests/suite/run_all.py` | **Comprehensive** — 36 modules: every domain & every report on all active tenants, plus subscriptions, feature flags, attachments, draft invoices, company setup and the serial-only phase gates; double-entry balance, party balances, COGS, stock/serial coherence; `XFAIL` channel. This is what CI's `full-regression` gate runs |
 | `test_system.py` | SQL business functions per tenant. It prints a `TOTAL FAILURES` summary but **always exits 0** — read the output |
 | `test_http.py` | Django test client over real views and templates, as a superuser attached to the first active company |
 | `test_transaction_lifecycle_deep.py` | Serial lifecycle stress (purchase→sale→return→resale, mixed invoices, return guards); **intentionally fails** on duplicate returns / invalid serial transitions. Run it by hand — it is not part of `run_tests.sh` or CI |
@@ -641,7 +642,7 @@ docker compose -f deploy/docker-compose.yml exec web python tests/test_transacti
 
 Latest recorded full run (2026-09-16, the dashboard-receivables release): **all 21 suite modules passed**, `test_system.py` reported 0 failures and the lifecycle harness fully passed — see `FIXED_ISSUES.md`. (`tests/suite/RESULTS.md` holds the older 2026-07-06 per-module matrix.)
 
-> **CI pins parts of the repo byte-for-byte.** `tests/phase2_serial_runtime_removal_contracts.py` hashes 225 files under `static/` and `templates/` (everything except `templates/base/base.html`), all 18 tenant SQL files, the bootstrap's example-tenant section and 12 serial document views; a deliberate change there must re-pin the hash in the same commit. `tests/phase4_repository_hygiene_contracts.py` also requires specific sentences to stay in `README.md`, `CLAUDE.md` and `PROJECT_CONTEXT.md`.
+> **CI pins parts of the repo byte-for-byte.** `tests/phase2_serial_runtime_removal_contracts.py` hashes 260 files under `static/` and `templates/` (everything except `templates/base/base.html`), all 25 tenant SQL files, the bootstrap's example-tenant section and 12 serial document views; a deliberate change there must re-pin the hash in the same commit. `tests/phase4_repository_hygiene_contracts.py` also requires specific sentences to stay in `README.md`, `CLAUDE.md` and `PROJECT_CONTEXT.md`.
 
 ---
 
@@ -744,6 +745,7 @@ Financee_Multitenant_Production/
 | **`PHASE30_PRODUCTION_FOUNDATION_RUNBOOK.md`** | The Phase 30 deploy controller that every production release runs |
 | **`PHASE29_STAGING_SECURITY_RUNBOOK.md`** | Staging acceptance & security gate |
 | **`DATABASE_BACKUP_GITHUB_RUNBOOK.md`** · **`PHASE28_RECOVERY_RUNBOOK.md`** | Backup & restore runbooks |
+| **`LANDED_COST_PLAN.md`** | Landed cost (expenses linked to stock): design, owner decisions, phase gates and verification log |
 | **`SERIAL_ONLY_REMOVAL_PLAN.md`** | Serial-only consolidation plan (complete), phase gates & audit trail |
 | **`PHASE3B_MAINTENANCE_RUNBOOK.md`** | Phase 3B cleanup and its reversal — the retained restore path |
 | **`todo.md`** | Historical record of the retired quantity-family rollout (33 planned phases, 0–29 recorded complete), plus open daily-backup follow-ups |

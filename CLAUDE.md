@@ -26,7 +26,7 @@ Business schema changes require **coordinated edits**, or new tenants and existi
 
 1. Update `tenancy/sql/tenant_template.sql` (so new tenants get it).
 2. Add/update an **idempotent** patch under `tenancy/sql/` using `CREATE OR REPLACE FUNCTION`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`.
-3. Register a new patch filename in `rollout_files` in `tenancy/schema_families.py` — `apply_sql_all_tenants` refuses any unregistered file (11 of the 20 files are registered today).
+3. Register a new patch filename in `rollout_files` in `tenancy/schema_families.py` — `apply_sql_all_tenants` refuses any unregistered file (16 of the 25 files are registered today).
 4. Apply to existing tenants: `python manage.py apply_sql_all_tenants tenancy/sql/<patch>.sql`
 5. Re-pin `tests/phase2_serial_runtime_removal_contracts.py` in the same commit — it pins the count and bytes of every tenant SQL file and the bootstrap's example-tenant section, so any SQL change fails CI until re-pinned.
 
@@ -85,7 +85,7 @@ The suite surfaced genuine **tenant schema drift** — idempotent `tenancy/sql/`
 - Retired **Profit Reports** routes (`/accountsReports/company-valuation/`, `/sale-wise-report/`) 404 by design; their DB objects and permissions were intentionally left in place for compatibility. Don't remove them without an audit.
 - The admin uses a **custom admin site** (`financee/admin_site.py`), not Django's default. Admin styling rules (muted palette, no inline styles, single-column responsive) are documented in `PROJECT_CONTEXT.md` → Admin UI Notes; put styles in `static/css/financee_admin.css`.
 - Deployment: Docker stack in `deploy/` (Postgres 16, Redis, Gunicorn, Nginx and a matching-image report worker). Static is collected at image build with `ManifestStaticFilesStorage` and synced into the shared volume by the entrypoint. Production deploys run `deploy/phase30_foundation_deploy.sh` from the CI `deploy` job (see `PHASE30_PRODUCTION_FOUNDATION_RUNBOOK.md`); rollback restores web and its matching worker, leaving the worker stopped for an older image without the command.
-- **CI byte-pins:** `tests/phase2_serial_runtime_removal_contracts.py` hashes 235 files under `static/` and `templates/` (all but `templates/base/base.html`), every tenant SQL file, the bootstrap's example-tenant section and 12 serial document views. A deliberate change there must re-pin the hash in the same commit.
+- **CI byte-pins:** `tests/phase2_serial_runtime_removal_contracts.py` hashes 260 files under `static/` and `templates/` (all but `templates/base/base.html`), every tenant SQL file, the bootstrap's example-tenant section and 12 serial document views. A deliberate change there must re-pin the hash in the same commit.
 - **Doc contracts:** `tests/phase4_repository_hygiene_contracts.py` requires exact sentences in `README.md`, `CLAUDE.md` and `PROJECT_CONTEXT.md` (e.g. "There is no inventory-mode concept left to configure" in the README). Keep each one verbatim and on a single line.
 - **Draft invoices (`draft` app, `tenancy/sql/add_draft_invoices.sql`):** a serial reserved on a draft is guarded by the trigger `trg_protect_reserved_units` on `purchaseunits`, so every path that would sell, return or delete it is refused — no accounting function was forked, and conversion goes through the unchanged `create_sale`. Switching drafts off (`DRAFT_SALES_ENABLED` or the company's `draft_invoices` flag) hides the UI but never frees reserved serials. The patch is appended to the template and hardening files but deliberately not to `build_multitenant_db.sql`. See `PROJECT_CONTEXT.md` → Draft Sale Invoices.
 - **Feature switches (`tenancy/features.py`):** every module, report, dashboard widget, PDF, CSV and attachment has a per-company switch, and a new company starts with `default_disabled_features()`. The admin add form and `provision_tenant` write that default plan; the model never does — its `default=list` is frozen in the migration, so companies created in code and the bootstrap "Company One" keep everything on, and existing companies are untouched. Keep `disabled_features` a list of strings (the Phase 3/3B/4 audits parse it), never map `/home/` to a switch (every denial redirects there), keep the shared pickers (`/parties/autocomplete-party`, `/items/autocomplete-item/`) unrestricted, and never write company rows from `post_migrate` (the checkpoint-4B gate needs them byte-identical). HTTP test harnesses must switch on the features they exercise. See `PROJECT_CONTEXT.md` → Per-Company Feature Flags.
@@ -133,3 +133,15 @@ company and requires an explicit cutoff plus exact schema confirmation to
 execute; production import needs separate owner authorization. See
 `TEAM_ACTIVITY_RUNBOOK.md` and `tests/PHASE4_TEAM_ACTIVITY_REVIEW.md`. Run the
 activity integration suite only against a disposable review database.
+
+Landed cost (`landed_cost` app, `tenancy/sql/add_landed_cost.sql`) links paid
+expenses and per-piece bill shipping to serials. Both per-company options
+default to off (`python manage.py landed_cost status --company-id <id>`).
+A link never posts: stock value and cost of goods sold stay at purchase price,
+and final cost is a reporting figure only. Keep every rule in the patch, keep
+the `landed_cost_ui` tags inline so unused pages stay byte-identical, and keep
+the eight safeguards and the commit-time shipping check intact. A new
+`landed_cost_*` table must also be added to the table sets in
+`tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`. See
+`LANDED_COST_PLAN.md` and `PROJECT_CONTEXT.md` → Landed cost; no push or
+company opt-in is authorized without the owner's instruction.

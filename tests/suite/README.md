@@ -40,6 +40,12 @@ PASS/FAIL summary. Exit code is non-zero if any real check fails.
 | `test_split_payments.py` | Walk-in cash and bank allocations, exact journals and cash ledger, request retries, concurrent IMEI checkout and refunds, closed months, and immutable posted settlement destinations. |
 | `test_split_payments_http.py` | Checkout permission and tenant isolation, invoice and refund payment detail, feature disable behavior, and reconciliation of Bank Accounts and trade balances. |
 | `test_cash_movement.py` | Payments, receipts, contra: accounting, balances, navigation, history, guards. |
+| `test_landed_cost.py` | Landed cost links: attaching whole and in part, equal and by-value shares with rounding, limits, stale-screen refusals, the safeguards on vouchers, bills and serials, the settings and their history, the cost readers and the Linked Expenses report, a books snapshot proving a link never posts, and two requests for a voucher's last amount. |
+| `test_landed_cost_switch.py` | Both options off for a new company, independent switches across companies, a refused group changing nothing, and settings kept across a reinstall. |
+| `test_landed_cost_http.py` | The attach screen and its lookups: searching, previewing, attaching, changing and removing with reasons, permissions and per-company screen switches, the offer on the Payment and Contra screens, and those pages staying as they were with attaching off. |
+| `test_landed_cost_reports_http.py` | Cost breakdowns on the Serial Ledger, Stock Worth, the purchase bill and the Linked Expenses report, who may see each, and the below-cost warning against final cost. |
+| `test_landed_cost_purchase_shipping.py` | Shipping entered on a purchase bill: the three "Paid from" postings with exact journals and balances, edits, removal and deletion, the switched-off state, and the purchase requests with their permissions and refusals. |
+| `test_landed_cost_lifecycle.py` | Returns, sales, resales, drafts, a closed month, invoice allocations and simultaneous saves on bills that carry both shipping and attached expenses; refused edits must leave links, vouchers and books as they were. |
 | `test_opening.py` | Opening cash (singleton), opening stock loads, Opening-Balance→Capital reclassification. |
 | `test_owner_equity.py` | Capital injections/withdrawals, Cash/Capital effect, listing, deletion, guards. |
 | `test_month_close.py` | Period preview / close / duplicate-close guard / listing / reverse (self-restoring). |

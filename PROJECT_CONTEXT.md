@@ -395,6 +395,7 @@ Financee is a multitenant accounting and inventory system for multiple companies
 - Opening stock: `opening_stock`
 - Owner equity: `owner_equity`
 - Month close: `month_close`
+- Landed cost (expenses linked to stock): `landed_cost`
 - Authentication: `authentication`
 - Tenancy/admin support: `tenancy`, `financee/admin_site.py`
 
@@ -403,6 +404,25 @@ Financee is a multitenant accounting and inventory system for multiple companies
 Bank and split payments use the existing Cash Sale invoice, with tenant-local settlement and refund allocations installed from `tenancy/sql/add_walk_in_sale_payments.sql`. The sale records inventory once and debits each payment destination in a single journal. The selected bank uses its existing debit-side posting account and bank party attribution. Posted refunds credit the original payment destinations and retain the normal stock and cost reversal.
 
 The per-company switch defaults to disabled. `python manage.py walk_in_payments status --company-id <id>` checks installation and reconciliation. Disabling checkout keeps existing split invoices and refunds available. Keep a split-aware image as the production rollback target after activation. See [the rollout plan](SPLIT_PAYMENT_ROLLOUT_PLAN.md) for the staged verification, pilot criteria, and rollback procedure.
+
+### Landed cost: expenses linked to stock
+
+Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
+
+- **Attach a paid expense.** A Payment or Contra entry posted to an Expense party can be attached, in whole or in part, to purchase bills, opening stock loads or single serials. The attach screen is `/landed-cost/<payment|contra>/<id>/`, reached from the Payment and Contra screens. A bill-level link is shared over the bill's serials equally or by purchase value.
+- **Shipping on the purchase bill.** Each item line takes an optional shipping amount per piece. Saving the bill posts one voucher for the bill's shipping to the company's default shipping account, with one link per serial at its line's rate. "Paid from" decides the voucher: a payment for Cash, a contra entry for a bank account, or a shipping charge (`landed_cost_charges`, reference `SHP-n`, its own balanced journal entry) when the vendor or another party is owed it.
+
+**Accounting rule.** A link never posts. Expenses stay in their expense accounts, and stock value and cost of goods sold stay at purchase price. Final cost (purchase cost plus linked expenses) is a reporting figure: it shows on the Serial Ledger, Stock Worth, the purchase bill and the Linked Expenses report (`/landed-cost/report/`), and the sale screen's below-cost warning compares against it. Do not move it into `create_sale`, the journal builders or the profit reports without a new owner decision; `LANDED_COST_PLAN.md` records the decisions.
+
+**Where the logic lives.** Every rule is in the patch: `save_landed_cost_links`, `save_landed_cost_bill_shipping`, `release_landed_cost_bill_shipping`, `set_landed_cost_settings` and the `landed_cost_*` readers. No existing function, view or trigger body is replaced. The `landed_cost` app holds thin views (`views.py` for the attach screen, `reports.py`, `selling.py`, `purchase.py`) and the `landed_cost_ui` template tags. Each tag renders nothing for a company that does not use the feature, and must stay on a neighbouring element's line, so that company's pages stay byte-identical. The purchase view calls `landed_cost.purchase.bill_shipping()`: release before `update_purchase_invoice` or `delete_purchase`, save after the bill is written, all in the bill's transaction.
+
+**Safeguards.** Eight triggers, reported by `landed_cost_status_json()` as `safeguards_installed`, refuse deleting a linked voucher, bill or serial, lowering a voucher below what is attached, and changing a bill's shipping voucher from the Payment or Contra screen. A deferred constraint trigger refuses to commit a change that leaves a bill's shipping voucher out of step with the bill: amount, account, date, and the vendor where the vendor is charged. Refusals use error code `ALC01`, which the screens show as worded.
+
+**Permissions.** No new permission. Attaching needs view and update on the voucher's screen plus `auth.view_purchase`. Shipping on a bill needs the purchase permission for the action plus `auth.create_payment` for Cash or `auth.create_contra_entry` for a bank account; charging a party needs only the purchase permission.
+
+**Operating it.** `python manage.py landed_cost status|enable|disable|configure --company-id <id>` with `--option attach|bill-shipping`, `--shipping-account`, `--paid-from cash|vendor|party`, `--paid-from-party`, `--actor` and `--reason`. Bill shipping needs attaching on, a default shipping account and a default "Paid from". Switching an option off keeps links and breakdowns readable and the safeguards in force; a bill that has shipping can then be edited only where its voucher would not be left behind.
+
+**Tests.** `tests/suite/test_landed_cost*.py` (six modules), `node tests/test_landed_cost.js`, the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`, and the UI, tenant SQL and purchase-view pins in `tests/phase2_serial_runtime_removal_contracts.py`. `tests/landed_cost_baseline.py` captures and compares table fingerprints, definitions and recorded responses across a release.
 
 ## Database Change Rule
 
