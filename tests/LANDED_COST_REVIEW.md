@@ -1,8 +1,9 @@
 # Landed cost: review checkpoint
 
 Date: 2026-12-13. Branch: `feature/landed-cost`, based on `main` at `d1aaaa3`.
-Application candidate: `288f2cc`. Later commits change tests and documentation only.
-Nothing is pushed. No real company is switched on. Owner manual review is pending.
+Application candidate: `e78a29c`, which holds the changes from the owner's first review
+(see "Owner review" below). Later commits change tests and documentation only.
+Nothing is pushed. No real company is switched on.
 
 `LANDED_COST_PLAN.md` holds the rules and the per-phase log. This file records what the
 complete system test showed and what the owner is asked to check by hand.
@@ -15,8 +16,8 @@ complete system test showed and what the owner is asked to check by hand.
   piece. Saving the bill posts one voucher for the bill's shipping, paid from Cash, a bank
   account, the bill's vendor or another party, and links each serial at its line's rate.
 - **Reports.** The Serial Ledger, the stock reports, Stock Worth and the bill itself show
-  purchase cost, linked expenses and final cost. Linked Expenses lists every voucher and
-  where it is attached.
+  purchase cost, linked expenses and final cost. Linked Expenses, one of the stock
+  reports, lists every voucher and where it is attached.
 - Both options are per company and off for every existing and new company. A link never
   posts: stock value and cost of goods sold stay at purchase price.
 
@@ -30,7 +31,7 @@ and `financee_review_regression_lcdev` (three companies holding links and shippi
 | --- | --- |
 | Existing behavior unchanged | The Phase 1 capture of five company schemas (tables, definitions, views and up to 460 recorded page responses each) was compared with the release build after startup, after a restart, after an encrypted backup was restored, with the previous build started on the upgraded database, and on the release build again: 0 differences each time |
 | Whole-system regression, three ways | With both options off, with attaching on, and with both on, for every company: all 36 suite modules passed, `test_system.py` reported 0 failures, `test_http.py` 66 of 66 requests, and the deep lifecycle harness passed. After each run every company's Trial Balance difference was 0 and no bill's shipping was out of step with its voucher |
-| Feature modules | Six `test_landed_cost*.py` modules per company: links 151 checks, switches, payment and contra screens 52, reports 49, bill shipping 100, lifecycle 36 |
+| Feature modules | Six `test_landed_cost*.py` modules per company: links 151 checks, switches, payment and contra screens 52, reports 51, bill shipping 100, lifecycle 36 |
 | Rollback rehearsal | The previous build (`d1aaaa3`) started without a refusal on a database holding 168 links and bills with shipping charged to the vendor, paid from Cash and paid from a bank. Journals, ledgers, Trial Balance and stock read identically, and the vendor's ledger still showed the shipping line. It refused, with the feature's own messages, deleting a linked payment, contra entry or bill, removing a serial that carries shipping, and moving such a bill's date; the bills were unchanged afterwards. Its own suite passed 29 of 30 modules; the thirtieth is a test-tool fault in that build on any review database with a suspended company, already corrected on this branch, and passes with the corrected file. Back on the release build the data was as before |
 | Backup with linked data | An encrypted dump of the database holding links and shipping was restored into a scratch database: every landed cost table, the journals, the serials, the triggers and the charge sequence matched in three company schemas, the commit-time check was still deferred, and deleting a linked payment or bill was still refused |
 | Fresh install and upgrade | The additive upgrade check passed on a schema from before landed cost existed. The tenant patch applied twice changed nothing. A company provisioned with `--all-features` starts with both options off |
@@ -59,6 +60,42 @@ These were present before this branch and are left as they are:
 - The stock report pages are about 90 pixels wider than a 1280-pixel window.
 - `/report-email/` answers 403 for an operator account that is not set up to save reports.
 - The invoice allocation and bank-split screens are not in the language catalogues.
+
+## Owner review, first round
+
+The owner reviewed the stack by hand on 2026-12-13 and accepted the feature apart from
+three points on the Linked Expenses report. All three are corrected in `e78a29c`.
+
+| Reported | Cause | Now |
+| --- | --- | --- |
+| The report's side panel entry looked selected in dark mode | The entry was a link, and dark mode colours every link in the page blue | It is a report button like its neighbours, with the same colours in both themes |
+| Opening the report replaced the stock reports page, and the side panel was gone | The report was a page of its own | It opens inside the stock reports page, in that page's form card, table, toolbar and search box |
+| The filter box looked uneven | Labels at different heights, controls of different sizes, one field alone on a second row | Four columns in the page's own field style, with **Generate** at the end of the second row |
+
+What else changed with it:
+
+- PDF and CSV are the stock reports page's own buttons. A PDF has the page's green
+  heading, the CSV keeps plain numbers, and both end with the totals row unless the
+  search box is hiding rows.
+- The four figures above the table are vouchers, expense amount, attached and not
+  attached. What sits on stock in hand, on sold stock and on returned stock is in the
+  table's last three columns and its totals row.
+- The report needs the stock reports page as well as a Payment or Contra screen. Before,
+  a user with only a voucher screen could reach it by typing its address; no screen
+  linked to it for that user.
+- `/landed-cost/report/` no longer exists. `?report=linked-expenses` on the stock reports
+  page opens the report.
+- A Serial Ledger's cost breakdown used to stay on screen under the next report's form.
+  Choosing another report now clears it.
+
+Checked again on `e78a29c`: 0 differences against the pre-feature capture of five company
+schemas; all 36 suite modules; `test_system.py` 0 failures; `test_http.py` 66 of 66; the
+deep lifecycle harness; the repository contracts and the nine Node test files; and a
+headless Chrome pass of all 43 screens and the report in five languages, both themes and
+two widths (880 page loads) with no findings. By eye: light and dark, desktop and phone
+width, English and Urdu, the empty state, a refused filter, switching between reports, and
+the contents of the PDF and the CSV. Not repeated: the three-configuration regression,
+the rollback and backup rehearsals and the load check, which this change does not touch.
 
 ## Review stack
 
@@ -124,5 +161,7 @@ account and REVIEW BANK as the default payer. Review Beta has both options off.
 ### Also worth a look
 
 - The same screens in Urdu (Settings → Language), in dark mode and on a phone.
-- **Stock Reports → Linked Expenses** and **Stock Worth**.
+- **Stock Reports → Linked Expenses** and **Stock Worth**. Linked Expenses opens inside
+  the stock reports page: choose it in the side panel, set the filters and press
+  **Generate**; the search box, PDF and CSV above the table are the page's own.
 - `python manage.py landed_cost status --company-id 1` inside the web container.
