@@ -23,23 +23,32 @@ TABLES = ("stock_locations", "stock_location_settings", "stock_location_settings
           "stock_location_history", "stock_location_requests")
 
 
+def snapshot(t):
+    """Every stock location row of this company, to put back after a module has had the tables to itself."""
+    return {table: t.one(f"SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]'::jsonb)::text FROM {table} r")
+            for table in TABLES}
+
+
+def clear(t):
+    for table in reversed(TABLES):
+        t.exec(f"DELETE FROM {table}")
+
+
+def restore(t, saved):
+    clear(t)
+    for table in TABLES:
+        t.exec(f"INSERT INTO {table} OVERRIDING SYSTEM VALUE "
+               f"SELECT * FROM jsonb_populate_recordset(NULL::{table}, %s::jsonb)", [saved[table]])
+
+
 def run(t):
     g = GROUP
-    saved = {table: t.one(f"SELECT COALESCE(jsonb_agg(to_jsonb(r)), '[]'::jsonb)::text FROM {table} r")
-             for table in TABLES}
-
-    def clear():
-        for table in reversed(TABLES):
-            t.exec(f"DELETE FROM {table}")
-
+    saved = snapshot(t)
     try:
-        clear()
+        clear(t)
         exercise(t)
     finally:
-        clear()
-        for table in TABLES:
-            t.exec(f"INSERT INTO {table} OVERRIDING SYSTEM VALUE "
-                   f"SELECT * FROM jsonb_populate_recordset(NULL::{table}, %s::jsonb)", [saved[table]])
+        restore(t, saved)
     t.assert_tb(g, "the stock locations lifecycle")
     t.no_empty_journals(g, "stock locations")
 
