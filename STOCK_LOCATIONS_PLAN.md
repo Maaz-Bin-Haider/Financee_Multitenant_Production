@@ -187,6 +187,27 @@ No trigger is added to any existing table. Tenant schema version stays 6. There 
 
 **Exit criteria.** The decisions are recorded, no chosen name collides with a retired one, and the baseline can be reproduced for comparison after each later phase.
 
+### Local implementation baseline (2026-12-13)
+
+- **Baseline commit:** `5d06c73`. It is `main` at `deec19b` plus this plan and the continuity tool. It changes no application code and no tenant SQL.
+- **Environment:** an isolated review stack built from a clean checkout of that commit, with PostgreSQL 16 on 127.0.0.1: `python3 deploy/review_stack.py start --project financee_review_regression_stockloc --port 8191`.
+- **Suite on the baseline:** `python3 deploy/review_stack.py test --project financee_review_regression_stockloc` passed all 36 modules.
+- **Fixture:** the data the suite leaves behind, plus `python tests/stock_locations_baseline.py seed`. That is the landed cost fixture and, in each of the two active review companies, two more bills with 10 serials, one more opening stock load, attaching and shipping on bills switched on, an expense linked to a bill and one to a serial, a bill with shipping, a sale, a customer return, a purchase return and a draft reservation.
+- **Capture:** `python tests/stock_locations_baseline.py capture` records, for each of the five company schemas, a row fingerprint of all 51 tables, about 1,230 definitions, the rows of every view, the serial ledgers of every serial and up to 722 responses. Besides the landed cost set these are the opening stock, sale, draft and linked expense requests, which are the screens that will show a location. Two captures taken one after the other compare with zero differences.
+- **Comparison basis:** restoring the dump and restarting the unchanged baseline build shows 10 differences and nothing else: PostgreSQL writes the two draft status checks of each schema in a different but equivalent form. Later phases are compared with that control capture, so the expected result is zero.
+- **Kept outside the repository:** the captures, a `pg_dump` of the fixture database and the suite log, in the session's working folder and in the Docker volume `financee_sl_baseline`.
+
+**How each later phase is checked.** Restore the dump, start the new build so that its startup applies the tenant SQL, capture again and compare. The comparison must report nothing except new `stock_location` objects, and every new table must be empty. Then the complete suite runs on the new build.
+
+**Names checked.** The serial-only audits refuse 13 permission codenames (`view_warehouse`, `create_warehouse_transfer`, `view_physical_count` and their siblings), 15 table names, 8 `quantity_` functions, 5 routes and any feature key that starts with `quantity`; the production audit treats a `tenant_schema_metadata` table as the retired schema. None of them matches by pattern. This feature adds no feature key, names every table, view, function, index and sequence with `stock_location`, puts its routes under `/stock-locations/`, and uses the codenames `view_stock_transfer`, `create_stock_transfer`, `receive_stock_transfer` and `manage_stock_locations`, none of which exists today.
+
+**Where a new tenant patch is registered.** `rollout_files` and `bootstrap_paths` in `tenancy/schema_families.py`, an apply step in `deploy/entrypoint.sh`, the app in `INSTALLED_APPS` and `financee/urls.py`, the suite runner, the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`, the pins in `tests/phase2_serial_runtime_removal_contracts.py`, and the Node test list in the CI workflow.
+
+**Decided while tracing the code.**
+
+- The location step of a bill edit runs before `update_purchase_invoice`, not after it. Location changes take one lock per company first, so a bill edit that removes a serial and a transfer that ships the same serial at that moment wait for each other in one order and cannot block each other.
+- "Taking a serial off a transfer" and "cancelling a piece" are one action: a piece in shipping is cancelled with a reason and is back at the From location.
+
 ## Phase 2 · Tenant storage, rules and switch
 
 1. Write `add_stock_locations.sql` with the tables, the read view and functions, and the write functions. Register it in `rollout_files` and `bootstrap_paths`, and add its apply step to `deploy/entrypoint.sh` after the landed cost step.
