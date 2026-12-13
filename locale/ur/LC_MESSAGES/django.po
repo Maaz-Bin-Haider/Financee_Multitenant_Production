@@ -6445,3 +6445,48 @@ msgstr "وصولی محفوظ ہو گئی۔"
 
 msgid "The transfers could not be loaded. Refresh and try again."
 msgstr "منتقلیاں لوڈ نہیں ہو سکیں۔ ریفریش کر کے دوبارہ کوشش کریں۔"
+
+msgid "Stock Transfers"
+msgstr "اسٹاک کی منتقلیاں"
+
+msgid "Days in shipping"
+msgstr "ترسیل میں دن"
+
+msgid "In shipping to %(location)s"
+msgstr "%(location)s کی طرف ترسیل میں"
+
+msgid "In shipping to %(location)s on transfer %(transfer)s"
+msgstr "منتقلی %(transfer)s پر %(location)s کی طرف ترسیل میں"
+
+msgid "A piece in shipping can still be sold. It stays on its transfer until it is received."
+msgstr "ترسیل میں موجود پیس اب بھی فروخت ہو سکتا ہے۔ وصول ہونے تک وہ اپنی منتقلی پر رہتا ہے۔"
+
+msgid "Serial %(serial)s is in shipping to %(location)s on transfer %(transfer)s. It can still be sold."
+msgstr "سیریل %(serial)s منتقلی %(transfer)s پر %(location)s کی طرف ترسیل میں ہے۔ یہ اب بھی فروخت ہو سکتا ہے۔"
+
+msgid "Serials in shipping: %(count)s. They can still be sold."
+msgstr "ترسیل میں سیریل: %(count)s۔ یہ اب بھی فروخت ہو سکتے ہیں۔"
+
+msgid "Where this stock is"
+msgstr "یہ اسٹاک کہاں ہے"
+
+msgid "Location of this piece"
+msgstr "اس پیس کا مقام"
+
+msgid "Bought into"
+msgstr "خریدا گیا مقام"
+
+msgid "Now at"
+msgstr "اب یہاں ہے"
+
+msgid "Last location"
+msgstr "آخری مقام"
+
+msgid "This piece has not been shipped."
+msgstr "یہ پیس بھیجا نہیں گیا۔"
+
+msgid "The locations could not be loaded, so this report is shown without them."
+msgstr "مقامات لوڈ نہیں ہو سکے، اس لیے یہ رپورٹ ان کے بغیر دکھائی گئی ہے۔"
+
+msgid "The first %(shown)s of %(total)s pieces are shown. Narrow the dates or the filters to see the rest."
+msgstr "%(total)s میں سے پہلے %(shown)s پیس دکھائے گئے ہیں۔ باقی دیکھنے کے لیے تاریخیں یا فلٹر محدود کریں۔"

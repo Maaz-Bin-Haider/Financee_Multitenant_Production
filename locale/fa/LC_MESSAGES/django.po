@@ -6445,3 +6445,48 @@ msgstr "دریافت ذخیره شد."
 
 msgid "The transfers could not be loaded. Refresh and try again."
 msgstr "انتقال‌ها بارگذاری نشدند. صفحه را تازه کنید و دوباره تلاش کنید."
+
+msgid "Stock Transfers"
+msgstr "انتقال‌های موجودی"
+
+msgid "Days in shipping"
+msgstr "روزهای در حال ارسال"
+
+msgid "In shipping to %(location)s"
+msgstr "در حال ارسال به %(location)s"
+
+msgid "In shipping to %(location)s on transfer %(transfer)s"
+msgstr "در حال ارسال به %(location)s در انتقال %(transfer)s"
+
+msgid "A piece in shipping can still be sold. It stays on its transfer until it is received."
+msgstr "قطعه‌ای که در حال ارسال است همچنان قابل فروش است. تا زمان دریافت در انتقال خود می‌ماند."
+
+msgid "Serial %(serial)s is in shipping to %(location)s on transfer %(transfer)s. It can still be sold."
+msgstr "سریال %(serial)s در انتقال %(transfer)s به %(location)s در حال ارسال است. همچنان قابل فروش است."
+
+msgid "Serials in shipping: %(count)s. They can still be sold."
+msgstr "سریال‌های در حال ارسال: %(count)s. همچنان قابل فروش هستند."
+
+msgid "Where this stock is"
+msgstr "این موجودی کجاست"
+
+msgid "Location of this piece"
+msgstr "مکان این قطعه"
+
+msgid "Bought into"
+msgstr "خریداری‌شده به"
+
+msgid "Now at"
+msgstr "اکنون در"
+
+msgid "Last location"
+msgstr "آخرین مکان"
+
+msgid "This piece has not been shipped."
+msgstr "این قطعه ارسال نشده است."
+
+msgid "The locations could not be loaded, so this report is shown without them."
+msgstr "مکان‌ها بارگذاری نشدند، بنابراین این گزارش بدون آن‌ها نمایش داده شده است."
+
+msgid "The first %(shown)s of %(total)s pieces are shown. Narrow the dates or the filters to see the rest."
+msgstr "نخستین %(shown)s قطعه از %(total)s نمایش داده شده است. برای دیدن بقیه، تاریخ‌ها یا فیلترها را محدودتر کنید."

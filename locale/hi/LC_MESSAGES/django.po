@@ -6445,3 +6445,48 @@ msgstr "प्राप्ति सहेजी गई।"
 
 msgid "The transfers could not be loaded. Refresh and try again."
 msgstr "स्थानांतरण लोड नहीं हो सके। रीफ़्रेश करके फिर कोशिश करें।"
+
+msgid "Stock Transfers"
+msgstr "स्टॉक स्थानांतरण"
+
+msgid "Days in shipping"
+msgstr "शिपिंग में दिन"
+
+msgid "In shipping to %(location)s"
+msgstr "%(location)s की ओर शिपिंग में"
+
+msgid "In shipping to %(location)s on transfer %(transfer)s"
+msgstr "स्थानांतरण %(transfer)s पर %(location)s की ओर शिपिंग में"
+
+msgid "A piece in shipping can still be sold. It stays on its transfer until it is received."
+msgstr "शिपिंग में मौजूद पीस अब भी बेचा जा सकता है। प्राप्त होने तक वह अपने स्थानांतरण पर रहता है।"
+
+msgid "Serial %(serial)s is in shipping to %(location)s on transfer %(transfer)s. It can still be sold."
+msgstr "सीरियल %(serial)s स्थानांतरण %(transfer)s पर %(location)s की ओर शिपिंग में है। इसे अब भी बेचा जा सकता है।"
+
+msgid "Serials in shipping: %(count)s. They can still be sold."
+msgstr "शिपिंग में सीरियल: %(count)s। इन्हें अब भी बेचा जा सकता है।"
+
+msgid "Where this stock is"
+msgstr "यह स्टॉक कहाँ है"
+
+msgid "Location of this piece"
+msgstr "इस पीस का स्थान"
+
+msgid "Bought into"
+msgstr "खरीदा गया स्थान"
+
+msgid "Now at"
+msgstr "अभी यहाँ है"
+
+msgid "Last location"
+msgstr "अंतिम स्थान"
+
+msgid "This piece has not been shipped."
+msgstr "यह पीस भेजा नहीं गया है।"
+
+msgid "The locations could not be loaded, so this report is shown without them."
+msgstr "स्थान लोड नहीं हो सके, इसलिए यह रिपोर्ट उनके बिना दिखाई गई है।"
+
+msgid "The first %(shown)s of %(total)s pieces are shown. Narrow the dates or the filters to see the rest."
+msgstr "%(total)s में से पहले %(shown)s पीस दिखाए गए हैं। बाकी देखने के लिए तारीखें या फ़िल्टर सीमित करें।"

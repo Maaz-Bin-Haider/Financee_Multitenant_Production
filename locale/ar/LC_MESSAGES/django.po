@@ -6445,3 +6445,48 @@ msgstr "تم حفظ الاستلام."
 
 msgid "The transfers could not be loaded. Refresh and try again."
 msgstr "تعذّر تحميل التحويلات. حدّث الصفحة وحاول مجددًا."
+
+msgid "Stock Transfers"
+msgstr "تحويلات المخزون"
+
+msgid "Days in shipping"
+msgstr "أيام الشحن"
+
+msgid "In shipping to %(location)s"
+msgstr "قيد الشحن إلى %(location)s"
+
+msgid "In shipping to %(location)s on transfer %(transfer)s"
+msgstr "قيد الشحن إلى %(location)s في التحويل %(transfer)s"
+
+msgid "A piece in shipping can still be sold. It stays on its transfer until it is received."
+msgstr "يمكن بيع القطعة وهي قيد الشحن. تبقى في تحويلها إلى أن تُستلَم."
+
+msgid "Serial %(serial)s is in shipping to %(location)s on transfer %(transfer)s. It can still be sold."
+msgstr "الرقم التسلسلي %(serial)s قيد الشحن إلى %(location)s في التحويل %(transfer)s. ما زال بيعه ممكنًا."
+
+msgid "Serials in shipping: %(count)s. They can still be sold."
+msgstr "أرقام تسلسلية قيد الشحن: %(count)s. ما زال بيعها ممكنًا."
+
+msgid "Where this stock is"
+msgstr "أين هذا المخزون"
+
+msgid "Location of this piece"
+msgstr "موقع هذه القطعة"
+
+msgid "Bought into"
+msgstr "اشتُريت إلى"
+
+msgid "Now at"
+msgstr "الآن في"
+
+msgid "Last location"
+msgstr "آخر موقع"
+
+msgid "This piece has not been shipped."
+msgstr "لم تُشحن هذه القطعة."
+
+msgid "The locations could not be loaded, so this report is shown without them."
+msgstr "تعذّر تحميل المواقع، لذلك يُعرض هذا التقرير بدونها."
+
+msgid "The first %(shown)s of %(total)s pieces are shown. Narrow the dates or the filters to see the rest."
+msgstr "تُعرض أول %(shown)s قطعة من %(total)s. ضيّق التواريخ أو عوامل التصفية لرؤية الباقي."
