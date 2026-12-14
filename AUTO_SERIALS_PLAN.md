@@ -524,6 +524,15 @@ on the branch and recorded in `tests/AUTO_SERIALS_REVIEW.md` → Owner review:
 
 **Exit criteria.** The build is healthy, other companies' books match their pre-deployment state, and the client confirms the first documents.
 
+### Production record (2026-12-15)
+
+- On the owner's word `main` was fast-forwarded to `f78985d` and pushed. CI run 49391465014 passed every gate,
+  and the owner approved the deploy: production runs `f78985d` with the option off for every company.
+- The owner switched the option on for company 4 (Global Mobile Enterprise) from the admin page while it had no
+  documents. Read-only check afterwards: `enabled: true`, no stock documents, no generated pieces. Linked expenses
+  are on; Draft Invoices, stock locations, shipping on purchase bills and invoice allocation are off.
+- Still open: the client's first real purchase and sale, checked against the client's own figures.
+
 ## Working agreement
 
 - Local branch `feature/auto-serials` from `main`, small commits with tests and re-pins in the same commit.
