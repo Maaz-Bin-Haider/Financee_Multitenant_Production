@@ -107,7 +107,9 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     let items = 0, units = 0, cost = 0;
     rows.forEach((row) => {
       const price = parseFloat(row.querySelector(".unit_price").value) || 0;
-      const qty = Array.from(row.querySelectorAll(".serials .sn")).filter((i) => i.value.trim()).length;
+      // A company with automatic serials types the quantity instead of entering serials.
+      const qty = window.AutoSerials ? AutoSerials.quantity(row)
+        : Array.from(row.querySelectorAll(".serials .sn")).filter((i) => i.value.trim()).length;
       const name = _norm(row.querySelector(".item_name").value);
       if (name || qty) items += 1;
       units += qty;
@@ -314,12 +316,18 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     const sugg = row.querySelector(".items_suggestions");
     setupAutocomplete(nameInput, sugg, ITEM_URL, null);
 
-    addSerialPair(row, "", "All Ok", false);
+    if (window.AutoSerials) AutoSerials.row(row, null, calculateTotal);
+    else addSerialPair(row, "", "All Ok", false);
     if (shouldFocus) nameInput.focus();
   }
 
   // ---- save -------------------------------------------------------------
   function collectItems() {
+    // A company with automatic serials sends item, quantity and cost: the database makes the serials.
+    if (window.AutoSerials) {
+      const lines = AutoSerials.lines();
+      return { items: lines.items, bad: lines.problem };
+    }
     const items = []; let bad = null;
     document.querySelectorAll("#items .item-row").forEach((row) => {
       const name = _norm(row.querySelector(".item_name").value);
@@ -420,7 +428,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
       if (!d || d.error) { Alerts.error((d && d.error) || "", { title: financeeGettext("Not found") }); return; }
       document.getElementById("details-title").textContent = financeeGettext("Opening Stock #") + d.opening_stock_id + (d.vendor ? " · " + d.vendor : "");
       const items = (d.items || []).map((it) => {
-        const serials = (it.serials || []).map((s) =>
+        const serials = window.AutoSerials ? AutoSerials.stockLine(it) : (it.serials || []).map((s) =>
           `<div class="os-serial-line ${s.in_stock ? "" : "sold"}">
              <span class="os-serial-chip ${s.in_stock ? "" : "sold"}">${esc(s.serial)}${s.in_stock ? "" : financeeGettext(" · sold")}</span>
              <span class="os-serial-note">${esc(s.comment || "")}</span>

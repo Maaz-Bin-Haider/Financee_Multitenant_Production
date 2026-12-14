@@ -3014,6 +3014,8 @@ function calculateTotal() {
 }
 
 function updateQty(row) {
+  // A company with automatic serials types the quantity: there are no serials to count.
+  if (window.AutoSerials) { calculateTotal(); return; }
   const filled = Array.from(row.querySelectorAll(".serials .sn"))
     .filter(i => i.value.trim()).length;
   row.querySelector(".qty-box").value = filled;
@@ -3357,7 +3359,9 @@ function addItemRow(shouldFocus = true) {
   if (window.BillShipping) BillShipping.row(row);
 
   itemsDiv.appendChild(row);
-  addSerialPair(row, "", "All Ok", false);
+  // A company with automatic serials types the quantity instead of adding serials.
+  if (window.AutoSerials) AutoSerials.row(row, null, calculateTotal);
+  else addSerialPair(row, "", "All Ok", false);
 
   if (shouldFocus) row.querySelector(".item_name").focus();
 }
@@ -3382,7 +3386,14 @@ function buildAndSubmit(event) {
   }
 
   const items = [];
-  document.querySelectorAll(".item-row").forEach(row => {
+  // A company with automatic serials sends item, quantity and price: the database makes the serials.
+  const autoLines = window.AutoSerials ? AutoSerials.lines() : null;
+  if (autoLines && autoLines.problem) {
+    Alerts.warning(autoLines.problem, { title: financeeGettext("No Valid Items") });
+    return;
+  }
+  if (autoLines) items.push(...autoLines.items);
+  else document.querySelectorAll(".item-row").forEach(row => {
     const item_name  = _norm(row.querySelector(".item_name")?.value);
     const unit_price = parseFloat(row.querySelector(".unit_price")?.value);
     const serials    = Array.from(row.querySelectorAll(".serial-pair"))
@@ -3711,6 +3722,7 @@ function renderPurchaseData(data) {
       row.querySelector(".remove-item").onclick    = () => { row.remove(); calculateTotal(); };
       row.querySelector(".unit_price").oninput     = () => calculateTotal();
       if (window.BillShipping) BillShipping.row(row);
+      if (window.AutoSerials) AutoSerials.row(row, item, calculateTotal);
 
       if (Array.isArray(item.serials)) {
         item.serials.forEach(sd => {
@@ -3771,7 +3783,7 @@ function downloadInvoicePDF() {
   if (!items.length) {
     // Swal.fire({ icon:"warning", title:"Nothing to Export",
     //   text:"Add items with serials and price first." });
-    Alerts.warning(financeeGettext("Add items with serials and price first."), { title: financeeGettext("Nothing to Export") });
+    Alerts.warning(window.AutoSerials ? AutoSerials.text("no_export") : financeeGettext("Add items with serials and price first."), { title: financeeGettext("Nothing to Export") });
     return;
   }
 

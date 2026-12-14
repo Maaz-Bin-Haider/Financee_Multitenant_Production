@@ -1,0 +1,101 @@
+"""Whether the request's company has automatic serials switched on, and the safe wording of a refusal.
+
+A company with the option enters item, quantity and price. The database makes a serial
+number for every piece (tenancy/sql/add_auto_serials.sql) and the company never sees one:
+no response sent to it may carry a generated number.
+"""
+
+import logging
+import re
+
+from django.db import connection
+from django.utils.translation import get_language, gettext, gettext_noop
+
+from financee.db_errors import allocation_database_message
+
+logger = logging.getLogger(__name__)
+
+# A serial number the database made: AS- and ten digits.
+GENERATED_SERIAL = re.compile(r"AS-\d{10}")
+
+
+def auto_serials_enabled(request):
+    """Whether the request's company has the option on; read once per request."""
+    cached = getattr(request, "_auto_serials_enabled", None)
+    if cached is None:
+        cached = False
+        if getattr(request, "tenant_is_active", False):
+            with connection.cursor() as cursor:
+                # A company schema the patch has not reached yet counts as off.
+                cursor.execute("SELECT to_regprocedure('auto_serial_enabled()') IS NOT NULL")
+                if cursor.fetchone()[0]:
+                    cursor.execute("SELECT auto_serial_enabled()")
+                    cached = bool(cursor.fetchone()[0])
+        request._auto_serials_enabled = cached
+    return cached
+
+
+def safe_message(message):
+    """The message, or None when it names a generated serial (which is logged instead)."""
+    if message and GENERATED_SERIAL.search(message):
+        logger.warning("A message naming a generated serial was not shown: %s", message)
+        return None
+    return message
+
+
+# The refusals the database words with values (tenancy/sql/add_auto_serials.sql), each with the same
+# words and named values for the catalogues. English keeps the database's own sentence.
+WORDED = tuple((re.compile(pattern), text) for pattern, text in (
+    (r'(?P<locked>\d+) of "(?P<item>.+)" on this bill are already sold, returned or held on a draft, '
+     r'so its quantity cannot go below (?P=locked)\.',
+     gettext_noop('%(locked)s of "%(item)s" on this bill are already sold, returned or held on a draft, '
+                  'so its quantity cannot go below %(locked)s.')),
+    (r"(?P<count>\d+) of this return's pieces (?:has|have) been sold again, so the return cannot be changed\.",
+     gettext_noop("%(count)s of this return's pieces have been sold again, so the return cannot be changed.")),
+    (r'A line cannot carry "(?P<field>.+)"\.', gettext_noop('A line cannot carry "%(field)s".')),
+    (r'Bill #(?P<bill>\d+) has only (?P<available>\d+) of "(?P<item>.+)" in stock to return\.',
+     gettext_noop('Bill #%(bill)s has only %(available)s of "%(item)s" in stock to return.')),
+    (r"Bill #(?P<bill>\d+) is not a purchase from this vendor\.",
+     gettext_noop("Bill #%(bill)s is not a purchase from this vendor.")),
+    (r'Customer "(?P<party>.+)" was not found\.', gettext_noop('Customer "%(party)s" was not found.')),
+    (r'Enter a price of zero or more for "(?P<item>.+)"\.', gettext_noop('Enter a price of zero or more for "%(item)s".')),
+    (r'Enter a whole quantity from 1 to 10,000 for "(?P<item>.+)"\.',
+     gettext_noop('Enter a whole quantity from 1 to 10,000 for "%(item)s".')),
+    (r"Invoice #(?P<invoice>\d+) came from a draft and is returned on its own screen\.",
+     gettext_noop("Invoice #%(invoice)s came from a draft and is returned on its own screen.")),
+    (r'Invoice #(?P<invoice>\d+) has only (?P<available>\d+) of "(?P<item>.+)" left to return\.',
+     gettext_noop('Invoice #%(invoice)s has only %(available)s of "%(item)s" left to return.')),
+    (r"Invoice #(?P<invoice>\d+) is not a sale to this customer\.",
+     gettext_noop("Invoice #%(invoice)s is not a sale to this customer.")),
+    (r'Item "(?P<item>.+)" was not found\.', gettext_noop('Item "%(item)s" was not found.')),
+    (r'Only (?P<available>\d+) of "(?P<item>.+)" (?:is|are) in stock; this sale needs (?P<needed>\d+)\.',
+     gettext_noop('Only %(available)s of "%(item)s" in stock; this sale needs %(needed)s.')),
+    (r"Purchase bill #(?P<bill>\d+) was not found\.", gettext_noop("Purchase bill #%(bill)s was not found.")),
+    (r"Purchase return #(?P<number>\d+) is not a return to this vendor\.",
+     gettext_noop("Purchase return #%(number)s is not a return to this vendor.")),
+    (r"Purchase return #(?P<number>\d+) was not found\.", gettext_noop("Purchase return #%(number)s was not found.")),
+    (r"Sale invoice #(?P<invoice>\d+) cannot be changed or deleted: a piece on it has been through a customer return\.",
+     gettext_noop("Sale invoice #%(invoice)s cannot be changed or deleted: a piece on it has been through a "
+                  "customer return.")),
+    (r"Sale invoice #(?P<invoice>\d+) was not found\.", gettext_noop("Sale invoice #%(invoice)s was not found.")),
+    (r"Sale return #(?P<number>\d+) is not a return of this customer\.",
+     gettext_noop("Sale return #%(number)s is not a return of this customer.")),
+    (r"Sale return #(?P<number>\d+) was not found\.", gettext_noop("Sale return #%(number)s was not found.")),
+    (r'Vendor "(?P<party>.+)" was not found\.', gettext_noop('Vendor "%(party)s" was not found.')),
+))
+
+
+def worded(message):
+    """A database refusal in the user's language, where the catalogues have it."""
+    if not message or (get_language() or "en").startswith("en"):
+        return message
+    for pattern, text in WORDED:
+        found = pattern.fullmatch(message)
+        if found:
+            return gettext(text) % found.groupdict()
+    return message
+
+
+def database_refusal(exc):
+    """The database's own refusal, translated, or None for any other error."""
+    return safe_message(worded(allocation_database_message(exc)))

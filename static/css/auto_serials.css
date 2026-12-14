@@ -1,0 +1,52 @@
+/* Item lines of a company with automatic serials: item, price and a typed quantity.
+   Loaded only for such a company, by {% auto_serials_lines %}. */
+
+.item-row.auto-serial-row .qty-box {
+  color: var(--text-primary);
+  background: var(--card-bg);
+}
+.item-row.auto-serial-row .qty-box:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-light);
+}
+.item-row.auto-serial-row .auto-serial-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Purchase bill: item, price, quantity and Remove on one line. */
+.item-row.purchase-row.auto-serial-row .row-fields,
+.items-col-headers.purchase-col-headers.auto-serial-headers {
+  grid-template-columns: minmax(0, 1fr) 120px 90px auto;
+}
+
+/* Opening stock load: the same four columns. */
+.os-form-card .items-col-headers.auto-serial-headers,
+.os-form-card .item-row.purchase-row.auto-serial-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 90px auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.auto-serial-stock {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .item-row.purchase-row.auto-serial-row .row-fields,
+  .os-form-card .item-row.purchase-row.auto-serial-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .item-row.purchase-row.auto-serial-row .item_name_field,
+  .item-row.purchase-row.auto-serial-row .auto-serial-actions {
+    grid-column: 1 / -1;
+  }
+  .os-form-card .item-row.purchase-row.auto-serial-row input.unit_price,
+  .os-form-card .item-row.purchase-row.auto-serial-row .qty-box {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

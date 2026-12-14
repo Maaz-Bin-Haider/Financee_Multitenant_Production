@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n landed_cost_ui stock_locations_ui %}
+{% load static i18n landed_cost_ui stock_locations_ui auto_serials_ui %}
 
 {% block title %}{% translate "Purchase Invoice" %}{% endblock title %}
 
@@ -201,7 +201,7 @@
           {% translate "Select item name first, then add serials. Use \"Bulk Paste\" on each row for Excel paste. Duplicates and stock conflicts are highlighted instantly." %}
         </p>
 
-        <div id="items"></div>
+        <div id="items"></div>{% auto_serials_lines "purchase" %}
 
         <div class="items-action-bar items-action-bar-bottom">
           <button type="button" class="custom-btn btn-add-item" onclick="addItemRow()">

@@ -123,8 +123,15 @@ sales_sidebar_condition = next(
 # edit and a stock transfer wait in the same order). bill_location() returns
 # None unless the company tracks stock locations, and then the view runs the
 # statements it ran before.
+# Re-pinned 2026-12-14 for automatic serials: purchase/views.py only. For a
+# company with the option, _serial_purchasing hands a save to
+# auto_serials.purchase.purchase_submit after the attachment check and counts
+# the pieces of a refused delete instead of listing their serials, and
+# _serial_get_purchase reopens a bill without its serials. For every other
+# company auto_serials_enabled() is false and the view runs the statements it
+# ran before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "c7c549c8d54fd8a8bbfec2c1fbb0817c27bf0ca90637f1813444dccaaeb3f8ee",
+    "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
     "sale/views.py": "1e5ab88362feacacc9b07824715d2e20a32ebfa3f04687b105a1d1f9f3eb29a7",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
@@ -227,9 +234,15 @@ checks = {
     # (still 269): static/js/admin_company_features.js also indents a text box
     # or a list under its main switch, and static/css/financee_admin.css keeps
     # a switch's name on one line. No screen of the application itself changed.
-    "269 serial UI source files match the admin module switches baseline":
-        len(serial_ui_paths) == 269
-        and files_hash(serial_ui_paths) == "be4ae52f7881de2ab2584f8e32f11a7f6b5e7a534df50b57edea94a9f5a37ebd",
+    # Re-pinned 2026-12-14 for automatic serials on the purchase and opening
+    # stock screens (269 -> 272): new templates/auto_serials/lines.html,
+    # static/js/auto_serial_lines.js and static/css/auto_serials.css. Both
+    # templates load one tag that renders nothing unless the company has the
+    # option on, and purchasing_script.js and opening_stock_page.js call into
+    # window.AutoSerials only where that script is on the page.
+    "272 serial UI source files match the automatic serials purchase baseline":
+        len(serial_ui_paths) == 272
+        and files_hash(serial_ui_paths) == "9691dd0cdb0fa05df73f9292a619295666ad57998916957341848f7fa76f0791",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

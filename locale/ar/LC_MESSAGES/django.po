@@ -6490,3 +6490,141 @@ msgstr "تعذّر تحميل المواقع، لذلك يُعرض هذا الت
 
 msgid "The first %(shown)s of %(total)s pieces are shown. Narrow the dates or the filters to see the rest."
 msgstr "تُعرض أول %(shown)s قطعة من %(total)s. ضيّق التواريخ أو عوامل التصفية لرؤية الباقي."
+
+msgid "Enter between 1 and 500 lines."
+msgstr "أدخل من 1 إلى 500 سطر."
+
+msgid "Each line needs an item and a quantity."
+msgstr "يحتاج كل سطر إلى صنف وكمية."
+
+msgid "Each line needs an item."
+msgstr "يحتاج كل سطر إلى صنف."
+
+msgid "This company enters quantities; serial numbers are made by the system."
+msgstr "تُدخل هذه الشركة الكميات؛ والنظام يُنشئ الأرقام التسلسلية."
+
+msgid "One document can hold at most 20,000 pieces."
+msgstr "يمكن أن يحتوي المستند الواحد على 20,000 قطعة كحد أقصى."
+
+msgid "A comment can have at most 500 characters."
+msgstr "يمكن أن يحتوي التعليق على 500 حرف كحد أقصى."
+
+msgid "A serial note can have at most 200 characters."
+msgstr "يمكن أن تحتوي ملاحظة الرقم التسلسلي على 200 حرف كحد أقصى."
+
+msgid "An opening stock load is not changed here: delete it and enter it again."
+msgstr "لا يُعدَّل إدخال المخزون الافتتاحي هنا: احذفه وأدخله من جديد."
+
+msgid "Automatic serials are switched off for this company."
+msgstr "الأرقام التسلسلية التلقائية متوقفة لهذه الشركة."
+
+msgid "Send the opening stock as one document."
+msgstr "أرسل المخزون الافتتاحي كمستند واحد."
+
+msgid "Choose the sale invoice of each line."
+msgstr "اختر فاتورة البيع لكل سطر."
+
+msgid "Choose the purchase bill of each line."
+msgstr "اختر فاتورة الشراء لكل سطر."
+
+msgid "This company does not enter serial numbers."
+msgstr "هذه الشركة لا تُدخل أرقامًا تسلسلية."
+
+msgid "Add at least one item with a quantity."
+msgstr "أضف صنفًا واحدًا على الأقل مع كميته."
+
+msgid "Enter a whole quantity from 1 to 10,000 and a cost of zero or more for %(item)s."
+msgstr "أدخل كمية صحيحة من 1 إلى 10,000 وتكلفة صفرًا أو أكثر للصنف %(item)s."
+
+msgid "Choose an item, then type its quantity and price."
+msgstr "اختر صنفًا، ثم اكتب كميته وسعره."
+
+msgid "Load the stock you already hold at go-live, costed and with no vendor payable."
+msgstr "حمّل المخزون الموجود لديك عند بدء التشغيل، بتكلفته ودون أي مستحقات للمورد."
+
+msgid "Quantity"
+msgstr "الكمية"
+
+msgid "Choose an item for every line."
+msgstr "اختر صنفًا لكل سطر."
+
+msgid "Enter a whole quantity from 1 to 10,000 and a price above zero for %(item)s."
+msgstr "أدخل كمية صحيحة من 1 إلى 10,000 وسعرًا أكبر من صفر للصنف %(item)s."
+
+msgid "Add at least one item with a quantity and a price above zero."
+msgstr "أضف صنفًا واحدًا على الأقل مع كمية وسعر أكبر من صفر."
+
+msgid "Add items with a quantity and a price first."
+msgstr "أضف الأصناف مع الكمية والسعر أولًا."
+
+msgid "%(in_stock)s in stock, %(sold)s sold"
+msgstr "%(in_stock)s في المخزون، %(sold)s مُباعة"
+
+msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
+msgstr "بيعت %(locked)s قطعة من \"%(item)s\" في هذه الفاتورة أو أُعيدت أو حُجزت في مسودة، لذا لا يمكن أن تقل كميته عن %(locked)s."
+
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed."
+msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى، لذا لا يمكن تعديل المرتجع."
+
+msgid "A line cannot carry \"%(field)s\"."
+msgstr "لا يمكن أن يحمل السطر \"%(field)s\"."
+
+msgid "Bill #%(bill)s has only %(available)s of \"%(item)s\" in stock to return."
+msgstr "في الفاتورة رقم %(bill)s توجد %(available)s قطعة فقط من \"%(item)s\" في المخزون للإرجاع."
+
+msgid "Bill #%(bill)s is not a purchase from this vendor."
+msgstr "الفاتورة رقم %(bill)s ليست شراءً من هذا المورد."
+
+msgid "Customer \"%(party)s\" was not found."
+msgstr "لم يُعثر على العميل \"%(party)s\"."
+
+msgid "Enter a price of zero or more for \"%(item)s\"."
+msgstr "أدخل سعرًا صفرًا أو أكثر للصنف \"%(item)s\"."
+
+msgid "Enter a whole quantity from 1 to 10,000 for \"%(item)s\"."
+msgstr "أدخل كمية صحيحة من 1 إلى 10,000 للصنف \"%(item)s\"."
+
+msgid "Invoice #%(invoice)s came from a draft and is returned on its own screen."
+msgstr "الفاتورة رقم %(invoice)s جاءت من مسودة وتُرجَع من شاشتها الخاصة."
+
+msgid "Invoice #%(invoice)s has only %(available)s of \"%(item)s\" left to return."
+msgstr "في الفاتورة رقم %(invoice)s بقيت %(available)s قطعة فقط من \"%(item)s\" للإرجاع."
+
+msgid "Invoice #%(invoice)s is not a sale to this customer."
+msgstr "الفاتورة رقم %(invoice)s ليست بيعًا لهذا العميل."
+
+msgid "Item \"%(item)s\" was not found."
+msgstr "لم يُعثر على الصنف \"%(item)s\"."
+
+msgid "Only %(available)s of \"%(item)s\" in stock; this sale needs %(needed)s."
+msgstr "يوجد %(available)s فقط من \"%(item)s\" في المخزون؛ وهذا البيع يحتاج إلى %(needed)s."
+
+msgid "Purchase bill #%(bill)s was not found."
+msgstr "لم يُعثر على فاتورة الشراء رقم %(bill)s."
+
+msgid "Purchase return #%(number)s is not a return to this vendor."
+msgstr "مرتجع الشراء رقم %(number)s ليس إرجاعًا لهذا المورد."
+
+msgid "Purchase return #%(number)s was not found."
+msgstr "لم يُعثر على مرتجع الشراء رقم %(number)s."
+
+msgid "Sale invoice #%(invoice)s cannot be changed or deleted: a piece on it has been through a customer return."
+msgstr "لا يمكن تعديل فاتورة البيع رقم %(invoice)s أو حذفها: مرّت قطعة منها بمرتجع من العميل."
+
+msgid "Sale invoice #%(invoice)s was not found."
+msgstr "لم يُعثر على فاتورة البيع رقم %(invoice)s."
+
+msgid "Sale return #%(number)s is not a return of this customer."
+msgstr "مرتجع البيع رقم %(number)s ليس مرتجعًا لهذا العميل."
+
+msgid "Sale return #%(number)s was not found."
+msgstr "لم يُعثر على مرتجع البيع رقم %(number)s."
+
+msgid "Vendor \"%(party)s\" was not found."
+msgstr "لم يُعثر على المورد \"%(party)s\"."
+
+msgid "Failed to make Purchase, try again!"
+msgstr "تعذّر إنشاء الشراء، حاول مجددًا!"
+
+msgid "This bill cannot be deleted: %(count)s of its pieces are already sold, returned or held on a draft."
+msgstr "لا يمكن حذف هذه الفاتورة: بيعت %(count)s من قطعها أو أُعيدت أو حُجزت في مسودة."

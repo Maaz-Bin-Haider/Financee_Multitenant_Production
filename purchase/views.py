@@ -631,6 +631,8 @@ from tenancy.party_errors import party_account_error
 from sale.walk_in import database_message
 from landed_cost.purchase import bill_shipping, with_shipping
 from stock_locations.purchase import bill_location
+from auto_serials.purchase import bill_without_serials, delete_refusal, purchase_submit
+from auto_serials.state import auto_serials_enabled
 
 # Create your views here.
 
@@ -709,6 +711,9 @@ def _serial_purchasing(request):
                 validate_request_attachments(request)
             except ValidationError as e:
                 return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
+            if auto_serials_enabled(request):
+                # Item, quantity and price only: the database makes the serial numbers.
+                return purchase_submit(request, data, purchase_id)
             
             try:
                 data = parse_json_or_multipart_payload(request)
@@ -1068,6 +1073,9 @@ def _serial_purchasing(request):
                     result = json.loads(result)
                             
                     if not result["is_valid"]:
+                        if auto_serials_enabled(request):
+                            # Counted, never listed: the company does not see serial numbers.
+                            return JsonResponse({"success": False, "message": delete_refusal(result)})
                         sold_serials = result.get("sold_serials", [])
                         returned_serials = result.get("returned_serials", [])
                         reserved_serials = result.get("reserved_serials", [])
@@ -1230,7 +1238,8 @@ def _serial_get_purchase(request):
     # Sending to frontend
     try:
         
-        return JsonResponse(result_data[0])
+        # A company with automatic serials gets each line's item, quantity and price only.
+        return JsonResponse(bill_without_serials(request, result_data[0]))
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid purchase data format.")})
 
@@ -1322,6 +1331,8 @@ def purchase_serial_check(request):
  
     if request.method != "POST":
         return JsonResponse({"success": False, "message": gettext("POST required.")})
+    if auto_serials_enabled(request):
+        return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
  
     try:
         payload = json.loads(request.body or "{}")

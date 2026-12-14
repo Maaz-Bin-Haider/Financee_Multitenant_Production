@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     'invoice_allocations',
     'landed_cost',
     'stock_locations',
+    'auto_serials',
     'draft',
     'reportmailer',
     'spotlight',

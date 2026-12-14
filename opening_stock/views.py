@@ -10,6 +10,8 @@ from django.contrib.auth.decorators import login_required
 
 from financee.db_errors import allocation_database_message
 from stock_locations.purchase import bill_location
+from auto_serials.opening_stock import load_without_serials, opening_stock_create
+from auto_serials.state import auto_serials_enabled
 
 VIEW_PERM      = "auth.view_opening_stock"
 CREATE_PERM    = "auth.create_opening_stock"
@@ -56,6 +58,9 @@ def create_opening_stock(request):
         body = json.loads(request.body or "{}")
     except (ValueError, TypeError):
         return JsonResponse({"status": "error", "message": gettext("Invalid request data.")}, status=400)
+    if auto_serials_enabled(request):
+        # Item, quantity and cost only: the database makes the serial numbers.
+        return opening_stock_create(request, body)
 
     items = body.get("items") or []
     if not items:
@@ -129,7 +134,8 @@ def opening_stock_details(request):
         data = _as_dict(cursor.fetchone())
     if not data:
         return JsonResponse({"error": gettext("Opening stock entry not found.")}, status=404)
-    return JsonResponse(data, safe=False)
+    # A company with automatic serials gets each line's quantities, not its serials.
+    return JsonResponse(load_without_serials(request, data), safe=False)
 
 
 @login_required
@@ -173,6 +179,8 @@ def check_serials(request):
         return JsonResponse({"success": False, "message": gettext("Permission denied.")})
     if request.method != "POST":
         return JsonResponse({"success": False, "message": gettext("POST required.")})
+    if auto_serials_enabled(request):
+        return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
     try:
         payload = json.loads(request.body or "{}")
     except (ValueError, TypeError):
