@@ -2631,6 +2631,12 @@ body.dashboard .fin-quicklink:nth-child(3) {
   opacity: 0.45;
 }
 
+/* A switch's name stays on one line beside its tick where there is room. */
+.feature-switches .checkbox-row label {
+  width: auto;
+  min-width: 0;
+}
+
 @media (max-width: 767px) {
   .feature-switches .feature-sub-row {
     padding-left: 28px;

@@ -34,6 +34,7 @@ from django.utils.html import format_html
 
 from financee.admin_site import financee_admin_site
 
+from . import company_modules
 from .features import (
     FEATURE_CATEGORIES,
     FEATURE_GROUPS,
@@ -158,12 +159,129 @@ def _feature_form_fields():
     return fields
 
 
+MODULES_FIELDSET = "Features — Invoice allocation, linked expenses, stock locations"
+
+# form field -> the setting it shows (a key of company_modules.MODULE_KEYS)
+MODULE_FIELDS = {
+    "module__invoice_allocations": "invoice_allocations",
+    "module__landed_cost_attach": "landed_cost_attach",
+    "module__landed_cost_bill_shipping": "landed_cost_bill_shipping",
+    "module__landed_cost_shipping_account": "shipping_account",
+    "module__landed_cost_paid_from": "paid_from",
+    "module__landed_cost_paid_from_party": "paid_from_party",
+    "module__stock_locations": "stock_locations",
+    "module__stock_locations_starting": "starting_location",
+}
+MODULE_OF_SETTING = {
+    key: module for module, keys in company_modules.MODULE_KEYS.items() for key in keys
+}
+FIELD_OF_SETTING = {key: name for name, key in MODULE_FIELDS.items()}
+# Sent by the rendered company page only. Without it the module switches of a
+# submission are left alone, so a partial post can never switch a module off.
+MODULES_MARKER = "module__shown"
+
+
+def _module_form_fields():
+    """The optional modules that are kept in the company's own records.
+
+    These are not part of ``disabled_features``: each module stores its own
+    setting and its history in the company schema (``tenancy.company_modules``).
+    The data attributes reuse the nesting of ``admin_company_features.js``.
+    """
+    landed, locations = "module_landed_cost", "module_stock_locations"
+    return {
+        "module__invoice_allocations": forms.BooleanField(
+            required=False,
+            label="Invoice allocation",
+            help_text=(
+                "Off by default. The first time it is switched on, that moment becomes "
+                "its starting point: later invoices and bills can be allocated straight "
+                "away, earlier ones only after a review."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-single": "module_invoice_allocations"}),
+        ),
+        "module__landed_cost_attach": forms.BooleanField(
+            required=False,
+            label="Linked expenses",
+            help_text=(
+                "Main switch — lets users attach a paid expense to a purchase bill or "
+                "to serials. Off by default."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-master": landed}),
+        ),
+        "module__landed_cost_bill_shipping": forms.BooleanField(
+            required=False,
+            label="Shipping on purchase bills",
+            help_text=(
+                "Adds shipping per piece to the purchase bill. Needs Linked expenses, "
+                "a default shipping account and a default “Paid from”."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-parent": landed}),
+        ),
+        "module__landed_cost_shipping_account": forms.CharField(
+            required=False,
+            max_length=200,
+            label="Default shipping account",
+            help_text="Name of an expense account of this company. Shipping entered on a bill posts to it.",
+            widget=forms.TextInput(attrs={"data-feature-parent": landed}),
+        ),
+        "module__landed_cost_paid_from": forms.ChoiceField(
+            required=False,
+            choices=company_modules.PAID_FROM_CHOICES,
+            label="Default “Paid from”",
+            help_text="Who pays the shipping unless the user chooses otherwise on the bill.",
+            widget=forms.Select(attrs={"data-feature-parent": landed}),
+        ),
+        "module__landed_cost_paid_from_party": forms.CharField(
+            required=False,
+            max_length=200,
+            label="Named account",
+            help_text="Name of the bank account or party, when “One named account” is chosen.",
+            widget=forms.TextInput(attrs={"data-feature-parent": landed}),
+        ),
+        "module__stock_locations": forms.BooleanField(
+            required=False,
+            label="Stock locations",
+            help_text=(
+                "Main switch — records where each serial is and ships stock between this "
+                "company's locations. Tracking only: it never posts. Off by default."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-master": locations}),
+        ),
+        "module__stock_locations_starting": forms.CharField(
+            required=False,
+            max_length=60,
+            label="Starting location",
+            help_text=(
+                "Needed the first time: the location where this company's existing stock "
+                "is, for example Main warehouse. It cannot be changed afterwards."
+            ),
+            widget=forms.TextInput(attrs={"data-feature-parent": locations}),
+        ),
+        "module__reason": forms.CharField(
+            required=False,
+            max_length=200,
+            label="Reason for the change",
+            help_text=(
+                "Optional. Saved with your user name in the company's own history of "
+                "these switches."
+            ),
+            widget=forms.TextInput(attrs={"data-feature-single": "module_reason"}),
+        ),
+        MODULES_MARKER: forms.BooleanField(required=False, initial=True, widget=forms.HiddenInput),
+    }
+
+
 class _CompanyAdminFormBase(forms.ModelForm):
     """
     Renders ``Company.disabled_features`` as on/off switches — one main switch
     per feature plus one per sub-feature — instead of raw JSON. Ticked = the
     company has it. A new company starts with the default plan
     (``tenancy.features.default_disabled_features``).
+
+    The ``module__`` fields are different: they show settings kept in the
+    company's own records. The form only works out what changed and asks the
+    modules whether they would accept it; ``CompanyAdmin.save_model`` applies it.
     """
 
     class Meta:
@@ -187,6 +305,101 @@ class _CompanyAdminFormBase(forms.ModelForm):
             disabled = set(self.instance.disabled_features or [])
             for key in all_feature_keys():
                 self.fields[_feature_field_name(key)].initial = key not in disabled
+        self._load_modules()
+
+    def _load_modules(self):
+        """Show the stored module settings; lock what cannot be changed here."""
+        state = company_modules.read_state(self.instance) if self.instance.pk else None
+        if self.is_bound and self.add_prefix(MODULES_MARKER) not in self.data:
+            state = None  # not the rendered company page: leave the modules as they are
+        self.module_state = state
+        for name, key in MODULE_FIELDS.items():
+            field = self.fields[name]
+            if state is None or MODULE_OF_SETTING[key] not in state["available"]:
+                field.disabled = True
+                continue
+            value = state[key]
+            field.initial = bool(value) if isinstance(field, forms.BooleanField) else (value or "")
+        if state is None:
+            self.fields["module__reason"].disabled = True
+            self.fields[MODULES_MARKER].disabled = True
+        elif state["starting_location"]:
+            starting = self.fields["module__stock_locations_starting"]
+            starting.disabled = True
+            starting.help_text = "Set when stock locations were first switched on. It cannot be changed."
+
+    def module_changes(self):
+        """The module settings this submission changes, keyed for ``company_modules``."""
+        state = self.module_state
+        if not state:
+            return {}
+        values = self.cleaned_data
+        changed = {MODULE_FIELDS[name] for name in self.changed_data if name in MODULE_FIELDS}
+        changes = {key: values[name] for name, key in MODULE_FIELDS.items()
+                   if key in changed and name in values}
+        if {"paid_from", "paid_from_party"} & changes.keys():
+            # Sent as a pair. A name counts only for one named account.
+            kind = values.get("module__landed_cost_paid_from", "")
+            name = values.get("module__landed_cost_paid_from_party", "")
+            changes["paid_from"] = kind
+            changes["paid_from_party"] = name if kind in ("", "party") else ""
+
+        def same(key):  # as stored already, whatever the capitals
+            return str(changes[key] or "").casefold() == str(state[key] or "").casefold()
+
+        if "paid_from" in changes and same("paid_from") and same("paid_from_party"):
+            del changes["paid_from"], changes["paid_from_party"]
+        for key in ("shipping_account", "starting_location"):
+            if key in changes and same(key):
+                del changes[key]
+        return changes
+
+    def _module_refusal(self, changes):
+        """What the modules answer to these changes; everything is rolled back."""
+        try:
+            company_modules.apply_changes(
+                self.instance, changes, "admin check", "admin check", dry_run=True,
+                active=self.cleaned_data.get("is_active", self.instance.is_active),
+            )
+        except company_modules.ModuleRefusal as refusal:
+            return refusal
+        return None
+
+    def _refused_field(self, refusal, changes):
+        """The field a refusal is shown under."""
+        if refusal.setting:
+            return FIELD_OF_SETTING[refusal.setting]
+        if refusal.module == company_modules.INVOICE_ALLOCATIONS:
+            return "module__invoice_allocations"
+        if refusal.module == company_modules.STOCK_LOCATIONS:
+            first_time = not self.module_state["starting_location"]
+            return "module__stock_locations_starting" if first_time else "module__stock_locations"
+        if refusal.module != company_modules.LANDED_COST:
+            return None
+        # Landed cost checks each default, then the switches together. Asking about
+        # one default alone tells which of them the sentence is about.
+        named = changes.get("paid_from") == "party"
+        for keys, name in (
+            (("shipping_account",), "module__landed_cost_shipping_account"),
+            (("paid_from", "paid_from_party"),
+             "module__landed_cost_paid_from_party" if named else "module__landed_cost_paid_from"),
+        ):
+            part = {key: changes[key] for key in keys if key in changes}
+            alone = self._module_refusal(part) if part else None
+            if alone is not None and alone.message == refusal.message:
+                return name
+        if changes.get("landed_cost_bill_shipping") or "landed_cost_attach" not in changes:
+            return "module__landed_cost_bill_shipping"
+        return "module__landed_cost_attach"
+
+    def clean(self):
+        cleaned = super().clean()
+        # Ask each module itself, then roll the trial back: the rules stay in SQL.
+        for part in company_modules.by_module(self.module_changes()).values():
+            refusal = self._module_refusal(part)
+            if refusal is not None:
+                self.add_error(self._refused_field(refusal, part), refusal.message)
+        return cleaned
 
     def save(self, commit=True):
         obj = super().save(commit=False)
@@ -200,7 +413,9 @@ class _CompanyAdminFormBase(forms.ModelForm):
         return obj
 
 
-CompanyAdminForm = type("CompanyAdminForm", (_CompanyAdminFormBase,), _feature_form_fields())
+CompanyAdminForm = type(
+    "CompanyAdminForm", (_CompanyAdminFormBase,), {**_feature_form_fields(), **_module_form_fields()}
+)
 
 
 def _feature_fieldsets():
@@ -231,6 +446,23 @@ def _feature_fieldsets():
             )
         )
     return tuple(sets)
+
+
+def _module_fieldset():
+    return (
+        MODULES_FIELDSET,
+        {
+            "fields": tuple(MODULE_FIELDS) + ("module__reason", MODULES_MARKER),
+            # Left open, unlike the long lists below: what a company has is read at a glance.
+            "classes": ("feature-switches",),
+            "description": (
+                "Ticked = this company has it. These are kept in the company's own "
+                "records, with a history of who changed each one and why. Switching one "
+                "off hides it and keeps everything already recorded; switching it on "
+                "again continues from there."
+            ),
+        },
+    )
 
 
 class CompanyAdmin(admin.ModelAdmin):
@@ -295,7 +527,14 @@ class CompanyAdmin(admin.ModelAdmin):
                 ),
             },
         ),
-    ) + _feature_fieldsets()
+    ) + (_module_fieldset(),) + _feature_fieldsets()
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if not company_modules.has_records(obj):
+            # No records yet (a new company, or one still being set up): nothing to switch.
+            return tuple(entry for entry in fieldsets if entry[0] != MODULES_FIELDSET)
+        return fieldsets
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
@@ -357,6 +596,27 @@ class CompanyAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
         if change and obj.is_suspended and not was_suspended:
             self._notify_manual_suspension(request, obj)
+        if change:
+            self._save_modules(request, obj, form)
+
+    def _save_modules(self, request, company, form):
+        """Apply the module switches the form found changed, under the admin's own name."""
+        changes = form.module_changes()
+        if not changes:
+            return
+        reason = form.cleaned_data.get("module__reason") or company_modules.DEFAULT_REASON
+        try:
+            company_modules.apply_changes(company, changes, request.user.get_username(), reason)
+        except company_modules.ModuleRefusal as refusal:
+            # The form's trial run accepted it, so the company's records changed in between.
+            self.message_user(
+                request,
+                f"The module switches of {company.name} were not changed: {refusal.message}",
+                level=messages.ERROR,
+            )
+            return
+        for line in company_modules.describe(changes):
+            self.message_user(request, f"{company.name}: {line}")
 
     def _notify_manual_suspension(self, request, company):
         ok, detail = send_manual_suspension_email(company)

@@ -5,7 +5,8 @@
  * switch with sub-features), data-feature-single (a switch without any) or
  * data-feature-parent (a sub-feature). Sub-feature rows are indented, and
  * dimmed while their main switch is off. Their ticks are kept and still
- * submitted: switching the main switch back on restores them.
+ * submitted: switching the main switch back on restores them. A sub-feature
+ * may also be a text box or a list, such as a module's defaults.
  */
 (function () {
   "use strict";
@@ -18,13 +19,13 @@
     document.querySelectorAll("input[data-feature-single]").forEach(function (input) {
       rowOf(input).classList.add("feature-master-row");
     });
-    document.querySelectorAll("input[data-feature-parent]").forEach(function (input) {
+    document.querySelectorAll("[data-feature-parent]").forEach(function (input) {
       rowOf(input).classList.add("feature-sub-row");
     });
     document.querySelectorAll("input[data-feature-master]").forEach(function (master) {
       rowOf(master).classList.add("feature-master-row");
       var group = master.getAttribute("data-feature-master");
-      var subs = document.querySelectorAll('input[data-feature-parent="' + group + '"]');
+      var subs = document.querySelectorAll('[data-feature-parent="' + group + '"]');
       var sync = function () {
         subs.forEach(function (sub) {
           rowOf(sub).classList.toggle("feature-sub-muted", !master.checked);

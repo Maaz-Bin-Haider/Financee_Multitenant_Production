@@ -223,9 +223,13 @@ checks = {
     # locations, stock_reports.js calls into window.FinanceeStockLocationReports
     # only where that script is on the page, and stock_locations.css styles the
     # new parts. The reports' own requests and answers are unchanged.
-    "269 serial UI source files match the stock location reports baseline":
+    # Re-pinned 2026-12-14 for the module switches on the admin's company page
+    # (still 269): static/js/admin_company_features.js also indents a text box
+    # or a list under its main switch, and static/css/financee_admin.css keeps
+    # a switch's name on one line. No screen of the application itself changed.
+    "269 serial UI source files match the admin module switches baseline":
         len(serial_ui_paths) == 269
-        and files_hash(serial_ui_paths) == "24f42f184b5017d6a1579aeff5844d08db347b41006d5d50a3ed1377600a6aac",
+        and files_hash(serial_ui_paths) == "be4ae52f7881de2ab2584f8e32f11a7f6b5e7a534df50b57edea94a9f5a37ebd",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
