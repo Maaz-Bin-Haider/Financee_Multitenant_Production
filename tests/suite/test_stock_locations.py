@@ -42,7 +42,8 @@ def restore(t, saved):
 
 
 def ledger(t):
-    """Everything a location must leave alone: journals, stock, serial states, documents and stock reports."""
+    """Everything a location must leave alone: journals, party balances, cost of goods sold, stock, serial
+    states, documents, the stock reports, Stock Worth and the dashboard's stock and sales figures."""
     return t.q("""
         SELECT 'journals', count(*), md5(COALESCE(string_agg(to_jsonb(j)::text, ',' ORDER BY journal_id), ''))
         FROM journalentries j
@@ -64,6 +65,15 @@ def ledger(t):
         FROM stock_summary() v
         UNION ALL SELECT 'stock report', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
         FROM stock_report v
+        UNION ALL SELECT 'stock worth', count(*), md5(COALESCE(string_agg(to_jsonb(v)::text, ',' ORDER BY to_jsonb(v)::text), ''))
+        FROM stock_worth_report v
+        UNION ALL SELECT 'party balances', count(*), md5(COALESCE(string_agg(b.party_id || ':' || b.balance, ',' ORDER BY b.party_id), ''))
+        FROM (SELECT party_id, sum(debit - credit) AS balance FROM journallines WHERE party_id IS NOT NULL GROUP BY party_id) b
+        UNION ALL SELECT 'cost of goods sold', count(*), md5(COALESCE(sum(l.debit - l.credit), 0)::text)
+        FROM journallines l JOIN chartofaccounts a USING (account_id) WHERE a.account_name ILIKE 'cost of goods sold'
+        UNION ALL SELECT 'dashboard', 6, md5(concat(fn_dash_stock_kpi(), fn_dash_low_stock_items(), fn_dash_stale_stock(),
+                                                    fn_dash_fast_moving_items(), fn_dash_sales_today_kpi(),
+                                                    fn_dash_smart_alerts()))
     """)
 
 

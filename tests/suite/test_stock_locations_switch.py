@@ -44,6 +44,15 @@ def run():
             cursor.execute(sql, params or [])
             return cursor.fetchall() if cursor.description else None
 
+    def schema_refusal(company, sql, params):
+        """The database's own words for a refusal in one company's schema; nothing of it is kept."""
+        try:
+            with transaction.atomic():
+                in_schema(company, sql, params)
+        except Exception as exc:
+            return str(exc).splitlines()[0]
+        raise AssertionError(f"{sql} {params} should have been refused in {company.schema_name}.")
+
     with transaction.atomic():
         existing = list(Company.objects.filter(is_active=True, provisioning_state=PROVISIONING_READY)
                         .exclude(schema_name__isnull=True).order_by("id")[:2])
@@ -91,6 +100,22 @@ def run():
         assert in_schema(first, "SELECT count(*) FROM stock_location_units u WHERE u.stock_state = 'in_stock'") \
             == in_schema(first, "SELECT COALESCE(sum(quantity_in_stock), 0)::bigint FROM stock_summary()")
 
+        # An id belongs to one company. What another company keeps under it cannot be reached from here:
+        # a location that exists only in the first company is unknown to the new one.
+        in_schema(first, "SELECT save_stock_location(%s::jsonb, 1)", ['{"name": "Their shop"}'])
+        own = in_schema(fresh, "SELECT location_id FROM stock_locations")[0][0]
+        theirs = in_schema(first, "SELECT location_id FROM stock_locations WHERE location_name = 'Their shop'")[0][0]
+        assert in_schema(fresh, "SELECT location_id, location_name FROM stock_locations") == [(own, "Main warehouse")] \
+            and theirs != own, "A location added in one company is listed in another."
+        assert "was not found" in schema_refusal(
+            fresh, "SELECT save_stock_location(%s::jsonb, 1)", [json.dumps({"id": theirs, "name": "Mine now"})])
+        assert "two different active locations" in schema_refusal(
+            fresh, "SELECT create_stock_location_transfer(%s,%s,%s,%s,%s,%s,%s)",
+            [own, theirs, "2025-07-05", "", ["ANY-SERIAL"], 1, str(uuid4())])
+        assert in_schema(fresh, "SELECT stock_location_transfer_json(2147483600)") == [(None,)]
+        assert in_schema(first, "SELECT location_name FROM stock_locations ORDER BY location_id") \
+            == [("Main warehouse",), ("Their shop",)], "A refused request from one company changed another's locations."
+
         assert "cannot be changed" in refused("enable", first.pk, starting_location="Shop")
         # A group is all or nothing: the first company refuses a new starting location, so the second stays off.
         assert "cannot be changed" in refused("enable", second.pk, first.pk, starting_location="Shop")
@@ -100,7 +125,7 @@ def run():
         command("disable", first.pk)
         states = command("status", first.pk, fresh.pk)
         assert not states[first.pk]["enabled"] and states[fresh.pk]["enabled"]
-        assert states[first.pk]["starting_location"] == "Main warehouse" and states[first.pk]["locations"] == 1, \
+        assert states[first.pk]["starting_location"] == "Main warehouse" and states[first.pk]["locations"] == 2, \
             "Switching off removed the company's locations."
         again = command("enable", first.pk)[first.pk]
         assert again["enabled"] and again["starting_location"] == "Main warehouse", again
@@ -117,7 +142,8 @@ def run():
 
     print("PASS: a new company starts with the option off, empty tables and no new trigger, selected companies "
           "switch independently, a refused group changes nothing, the starting location is named once, "
-          "switching off keeps every record, and reinstalling keeps every setting.")
+          "a location of one company cannot be reached from another, switching off keeps every record, "
+          "and reinstalling keeps every setting.")
 
 
 if __name__ == "__main__":

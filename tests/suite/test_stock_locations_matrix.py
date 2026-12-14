@@ -558,6 +558,61 @@ def exercise(t):
                 and not model.problems and ledger(t) == books, (cost, model.problems[:3]))
         t.exec(link, ["payment", carriage, json.dumps([{"target": "serial", "serial": c[11], "amount": 0}]),
                       t.user_id, "the test is over", str(uuid4())])
+
+        # A bill with shipping per piece: the same bill twice, the pieces of one moved about and the other left
+        # alone. Every change of its shipping and of the bill itself gives both the same cost per piece.
+        t.exec("SELECT set_landed_cost_settings(%s::jsonb, 'stock locations test', 'disposable fixture')",
+               [json.dumps({"bill_shipping_enabled": True, "shipping_party": carrier, "paid_from_kind": "cash"})])
+        save = "SELECT save_landed_cost_bill_shipping(%s, %s::jsonb, %s::jsonb, %s)"
+        rewrite = ("SELECT release_landed_cost_bill_shipping(%s, %s::jsonb, %s); "
+                   "SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s); " + save)
+
+        def charged(serials, price, rate):
+            return json.dumps([{"item_name": item, "qty": len(serials), "unit_price": price, "shipping": rate,
+                                "serials": [{"serial": serial, "comment": ""} for serial in serials]}])
+
+        def bought_with_shipping(serials):
+            bill = t.exec("SELECT create_purchase(%s,%s,%s::jsonb,%s)",
+                          [t.party_id(vendor), "2025-07-01", charged(serials, 1000, "50"), t.user_id])
+            t.exec(save, [bill, charged(serials, 1000, "50"), '{"kind": "vendor"}', t.user_id])
+            return bill
+
+        def costs(bill):
+            return t.q("SELECT c.purchase_cost, c.expenses, c.final_cost FROM purchaseitems i "
+                       "JOIN purchaseunits u USING (purchase_item_id), landed_cost_unit_cost(u.unit_id) c "
+                       "WHERE i.purchase_invoice_id = %s ORDER BY u.serial_number", [bill])
+
+        moved, still = t.serials("MXS", 4), t.serials("MXT", 4)
+        moved_bill, still_bill = bought_with_shipping(moved), bought_with_shipping(still)
+        model.bought(moved)
+        same = [costs(moved_bill) == costs(still_bill) and len(costs(moved_bill)) == 4]
+        books = ledger(t)
+        sent = t.call_json(*ship(main, depot, moved[:3]))
+        model.shipped(sent["id"], moved[:3], depot)
+        t.exec(*receive(sent["id"], moved[:2]))
+        model.arrived(sent["id"], moved[:2])
+        same.append(costs(moved_bill) == costs(still_bill) and ledger(t) == books)
+        for serials, bill in ((moved, moved_bill), (still, still_bill)):     # the rate alone
+            t.exec(save, [bill, charged(serials, 1000, "70"), None, t.user_id])
+        same.append(costs(moved_bill) == costs(still_bill))
+        for serials, bill in ((moved, moved_bill), (still, still_bill)):     # the bill's price, as the screen saves it
+            lines_now = charged(serials, 1200, "70")
+            t.exec(rewrite, [bill, lines_now, t.user_id, bill, lines_now, vendor, "2025-07-01", t.user_id,
+                             bill, lines_now, None, t.user_id])
+        same.append(costs(moved_bill) == costs(still_bill))
+        for serials, bill in ((moved, moved_bill), (still, still_bill)):     # the last serial taken off the bill
+            lines_now = charged(serials[:3], 1200, "70")
+            t.exec(rewrite, [bill, lines_now, t.user_id, bill, lines_now, vendor, "2025-07-01", t.user_id,
+                             bill, lines_now, None, t.user_id])
+        model.removed(moved[3:])
+        same.append(costs(moved_bill) == costs(still_bill)
+                    and [tuple(float(value) for value in row) for row in costs(moved_bill)] == [(1200.0, 70.0, 1270.0)] * 3)
+        model.check("a bill with shipping whose pieces are moved")
+        t.check(g, "a bill with shipping costs the same per piece whether its pieces were moved or not: as bought, "
+                   "after moving, after a change of rate, of price and of its serials",
+                all(same) and not model.problems, (same, model.problems[:3], costs(moved_bill), costs(still_bill)))
+        for bill in (moved_bill, still_bill):
+            t.exec("SELECT release_landed_cost_bill_shipping(%s, %s::jsonb, %s)", [bill, None, t.user_id])
     finally:
         t.exec("DELETE FROM landed_cost_settings")
         if kept_settings:
