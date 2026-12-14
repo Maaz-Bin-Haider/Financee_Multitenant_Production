@@ -31,6 +31,24 @@ import landed_cost_baseline as base  # noqa: E402
 import stock_locations_baseline as locations  # noqa: E402
 
 base.NEW_OBJECT = re.compile(r"auto_serial")
+# Values made fresh for every request or sign-in: the linked expense page's request key and
+# Spotlight's per-session scope. The earlier tools never read these screens.
+PER_REQUEST = (re.compile(r'("request_key":\s*")[0-9a-f-]{36}'),
+               re.compile(r'("scope":\s*")[0-9a-f]{40}'))
+base.TOKENS = base.TOKENS + PER_REQUEST[:1]
+_normalized_page = base.normalized
+
+
+def normalized(response):
+    if "json" not in response.headers.get("Content-Type", ""):
+        return _normalized_page(response)
+    text = response.content.decode("utf-8", "replace")
+    for pattern in PER_REQUEST:
+        text = pattern.sub(r"\1X", text)
+    return [response.status_code, base.digest(text.encode()), "data"]
+
+
+base.normalized = normalized
 base.EXTRA_SAMPLES.update({
     "sale_returns": "SELECT sales_return_id FROM salesreturns ORDER BY 1 DESC LIMIT 15",
     "purchase_returns": "SELECT purchase_return_id FROM purchasereturns ORDER BY 1 DESC LIMIT 15",
@@ -155,7 +173,7 @@ def seed_company(company, actor, with_locations):
             shop_id = scalar("SELECT location_id FROM stock_locations WHERE location_name = 'AS BASE SHOP'")
             transfer = scalar("SELECT create_stock_location_transfer(%s, %s, %s, %s, %s, %s, %s)",
                               main_id, shop_id, "2026-11-25", "baseline", [t[2], t[3]], actor.pk, str(uuid4()))
-            transfer_id = transfer["transfer_id"] if isinstance(transfer, dict) else json.loads(transfer)["transfer_id"]
+            transfer_id = (transfer if isinstance(transfer, dict) else json.loads(transfer))["id"]
             scalar("SELECT receive_stock_location_transfer(%s, %s, %s, %s, %s)",
                    transfer_id, [t[2]], "2026-11-26", actor.pk, str(uuid4()))
 
