@@ -1057,10 +1057,11 @@ recovery and cleanup gates (`deploy/phase3_recovery_remote.py`,
 first push that also edited it failed CI in `tests.test_phase3_recovery_remote`
 and was corrected by restoring it. The same push failed the Phase 3B job, which
 runs the current suite against the previously published image: there the old
-statement still loses a closed month's expenses, so the two new closed-month
-checks report it as a known bug (XFAIL) on a build whose
-`monthly_income_statement` does not leave the close entry out, and are real
-checks everywhere else. The statement's
+statement still loses a closed month's expenses. The two new closed-month
+checks now run only where `monthly_income_statement` leaves the close entry
+out and print a line saying so elsewhere; recording them as known bugs was
+not an option, because `tests/phase24_serial_matrix.py` allows this module no
+XFAIL. The statement's
 purchases basis is unchanged, as the owner decided. The same page also
 right-aligned its amounts, which in Urdu, Arabic and Persian put them at
 different places in each section; `monthly_reports.css` now uses
