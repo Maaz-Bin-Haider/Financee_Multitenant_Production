@@ -359,6 +359,31 @@ class Tester:
 # ------------------------------------------------------------------------- #
 #  Tenant discovery + runners
 # ------------------------------------------------------------------------- #
+def uses_automatic_serials(conn, schema):
+    """Whether the company enters stock by item and quantity. Its screens refuse serials and hide the serial reports, so the
+    serial checks leave it to tests/suite/test_auto_serials*.py."""
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT to_regclass(%s) IS NOT NULL", [f'"{schema}".auto_serial_settings'])
+        if not cur.fetchone()[0]:
+            return False
+        cur.execute(f'SELECT COALESCE((SELECT enabled FROM "{schema}".auto_serial_settings WHERE singleton), false)')
+        return bool(cur.fetchone()[0])
+    finally:
+        cur.close()
+
+
+def serial_tenants(conn, rows):
+    """The discovered companies that enter stock by serial; any other is named and left out."""
+    kept = []
+    for row in rows:
+        if uses_automatic_serials(conn, row[0]):
+            print(f"Skipping {row[0]}: automatic serials are on; tests/suite/test_auto_serials*.py cover it.")
+        else:
+            kept.append(row)
+    return kept
+
+
 def discover_tenants(conn):
     cur = conn.cursor()
     try:
@@ -374,9 +399,10 @@ def discover_tenants(conn):
             ORDER BY c.id
             """
         )
-        return cur.fetchall()
+        rows = cur.fetchall()
     finally:
         cur.close()
+    return serial_tenants(conn, rows)
 
 
 def _print_and_exit(results):
