@@ -141,7 +141,8 @@ def run(t, setup_conn):
         ("serials sent with a line", [{"item_name": phone, "qty": 1, "unit_price": 1, "serials": ["X1"]}],
          "serial numbers are made by the system"),
         ("an unknown key", [{"item_name": phone, "qty": 1, "unit_price": 1, "warehouse": "A"}], 'cannot carry "warehouse"'),
-        ("a note on a bill", [{"item_name": phone, "qty": 1, "unit_price": 1, "note": "x"}], 'cannot carry "note"'),
+        ("serials typed on a bill", [{"item_name": phone, "qty": 1, "unit_price": 1, "notes": ["x"]}],
+         'cannot carry "notes"'),
         ("no item", [{"item_name": " ", "qty": 1, "unit_price": 1}], "needs an item"),
         ("a quantity of zero", [{"item_name": phone, "qty": 0, "unit_price": 1}], "whole quantity from 1 to 10,000"),
         ("a part quantity", [{"item_name": phone, "qty": 1.5, "unit_price": 1}], "whole quantity"),
@@ -153,10 +154,25 @@ def run(t, setup_conn):
     ):
         refused(f"a bill with {name} is refused", "SELECT auto_serial_create_purchase(%s, '2025-07-01', %s::jsonb, %s)",
                 [vendor_id, json.dumps(lines), t.user_id], contains)
-    refused("a sale note over 200 characters is refused",
-            "SELECT auto_serial_create_sale(%s, '2025-07-05', %s::jsonb, %s)",
-            [customer_id, json.dumps([{"item_name": phone, "qty": 1, "unit_price": 1, "note": "n" * 201}]), t.user_id],
-            "at most 200 characters")
+    for name, lines, contains in (
+        ("a typed serial over 200 characters",
+         [{"item_name": phone, "qty": 2, "unit_price": 1, "notes": ["", "n" * 201]}], "at most 200 characters"),
+        ("a typed serial that is not text", [{"item_name": phone, "qty": 1, "unit_price": 1, "notes": [7]}],
+         "at most 200 characters"),
+        ("serials not in a list", [{"item_name": phone, "qty": 1, "unit_price": 1, "notes": "SN-1"}],
+         '"AS PHONE" has more serials than pieces.'),
+        ("more serials than pieces", [{"item_name": phone, "qty": 2, "unit_price": 1, "notes": ["a", "b", "c"]}],
+         '"AS PHONE" has more serials than pieces.'),
+        ("the old single note", [{"item_name": phone, "qty": 1, "unit_price": 1, "note": "SN-1"}],
+         'cannot carry "note"'),
+        ("a serial typed twice on one line", [{"item_name": phone, "qty": 2, "unit_price": 1, "notes": ["SN-1", "sn-1 "]}],
+         'The serial "SN-1" is typed more than once on this sale.'),
+        ("a serial typed twice across lines", [{"item_name": phone, "qty": 1, "unit_price": 1, "notes": ["B 2"]},
+                                               {"item_name": case, "qty": 2, "unit_price": 1, "notes": ["", "b 2"]}],
+         'The serial "B 2" is typed more than once on this sale.'),
+    ):
+        refused(f"a sale with {name} is refused", "SELECT auto_serial_create_sale(%s, '2025-07-05', %s::jsonb, %s)",
+                [customer_id, json.dumps(lines), t.user_id], contains)
     refused("a sale of an unknown item is refused", "SELECT auto_serial_create_sale(%s, '2025-07-05', %s::jsonb, %s)",
             [customer_id, json.dumps([{"item_name": "AS NO SUCH ITEM", "qty": 1, "unit_price": 1}]), t.user_id],
             'Item "AS NO SUCH ITEM" was not found')
@@ -220,14 +236,14 @@ def run(t, setup_conn):
     t.check(g, "the preview costs the oldest pieces and takes nothing",
             preview and preview[0]["pieces"] == 4 and float(preview[0]["cost"]) == 420
             and float(preview[0]["final_cost"]) == 420 and in_stock(phone) == 10, preview)
-    first_sale = sale([{"item_name": phone, "qty": 4, "unit_price": 200, "note": "  box 7  "},
-                       {"item_name": case, "qty": 2, "unit_price": 25, "note": " "}])
+    first_sale = sale([{"item_name": phone, "qty": 4, "unit_price": 200, "notes": ["  box 7  ", "", "box 9"]},
+                       {"item_name": case, "qty": 2, "unit_price": 25, "notes": [" ", ""]}])
     t.check(g, "a sale takes opening stock first, then bills by date", cost_of_sale(first_sale) == 440,
             cost_of_sale(first_sale))
     t.check(g, "the sale's journal carries that cost", journal_cogs(first_sale) == 440, journal_cogs(first_sale))
-    t.check(g, "a note is kept trimmed on its line, and a blank note is not kept",
-            t.q("SELECT n.note FROM auto_serial_sale_notes n JOIN salesitems si USING (sales_item_id) "
-                "WHERE si.sales_invoice_id = %s", [first_sale]) == [("box 7",)])
+    t.check(g, "each typed serial is kept trimmed with its line and box, and an empty box keeps nothing",
+            t.q("SELECT n.piece, n.note FROM auto_serial_sale_notes n JOIN salesitems si USING (sales_item_id) "
+                "WHERE si.sales_invoice_id = %s ORDER BY n.piece", [first_sale]) == [(1, "box 7"), (3, "box 9")])
     refused("a sale beyond the stock is refused in items", "SELECT auto_serial_create_sale(%s, '2025-07-06', %s::jsonb, %s)",
             [walk_in_id, json.dumps([{"item_name": phone, "qty": 7, "unit_price": 1}]), t.user_id],
             'Only 6 of "AS PHONE" are in stock; this sale needs 7.')
@@ -240,13 +256,13 @@ def run(t, setup_conn):
             cost_of_sale(second_sale) == 215, cost_of_sale(second_sale))
     kept = sale_pieces(second_sale)
     t.exec("SELECT auto_serial_update_sale(%s, %s::jsonb, NULL, NULL, %s)",
-           [second_sale, json.dumps([{"item_name": phone, "qty": 3, "unit_price": 210, "note": "added"}]), t.user_id])
+           [second_sale, json.dumps([{"item_name": phone, "qty": 3, "unit_price": 210, "notes": ["added"]}]), t.user_id])
     t.check(g, "a sale edited up keeps its pieces and adds the next oldest",
             sale_pieces(second_sale)[:2] == kept and cost_of_sale(second_sale) == 335
             and journal_cogs(second_sale) == 335, cost_of_sale(second_sale))
     t.exec("SELECT auto_serial_update_sale(%s, %s::jsonb, NULL, NULL, %s)",
            [second_sale, json.dumps([{"item_name": phone, "qty": 1, "unit_price": 210}]), t.user_id])
-    t.check(g, "a sale edited down keeps its first pieces and drops its note",
+    t.check(g, "a sale edited down keeps its first pieces and drops its typed serials",
             sale_pieces(second_sale) == kept[:1] and in_stock(phone) == 5
             and t.one("SELECT count(*) FROM auto_serial_sale_notes n JOIN salesitems si USING (sales_item_id) "
                       "WHERE si.sales_invoice_id = %s", [second_sale]) == 0)
@@ -432,7 +448,7 @@ def run(t, setup_conn):
     state = status()
     t.check(g, "every piece is generated and the status counts them",
             state["other_pieces"] == 0 and state["generated_pieces"] == t.one("SELECT count(*) FROM purchaseunits")
-            and state["sale_notes"] == t.one("SELECT count(*) FROM auto_serial_sale_notes") == 1, state)
+            and state["sale_notes"] == t.one("SELECT count(*) FROM auto_serial_sale_notes") == 2, state)
     t.check(g, "no refusal names a serial", not any(NAMES_A_SERIAL.search(m or "") for m in refusals),
             [m for m in refusals if NAMES_A_SERIAL.search(m or "")])
 
@@ -442,8 +458,8 @@ def run(t, setup_conn):
         "as_of_date": "2025-12-01", "created_by_id": str(t.user_id),
         "items": [{"item_name": a10, "qty": 5, "unit_price": 30000}]})])
     december = bill([{"item_name": a10, "qty": 10, "unit_price": 32000}], date="2025-12-10")
-    example = sale([{"item_name": a10, "qty": 7, "unit_price": 40000, "note": "IMEI 356789012345678"}],
-                   date="2025-12-12")
+    example = sale([{"item_name": a10, "qty": 7, "unit_price": 40000,
+                     "notes": ["IMEI 356789012345678", "", "IMEI 356789012345679"]}], date="2025-12-12")
     t.check(g, "example: the sale of 7 costs 5 x 30,000 + 2 x 32,000 = 214,000",
             cost_of_sale(example) == 214000 and journal_cogs(example) == 214000, cost_of_sale(example))
     t.exec("SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
@@ -548,8 +564,8 @@ def run(t, setup_conn):
                     for kind in {r[0] for r in history}}.items())
     t.check(g, "Item History by line counts the same pieces at the same prices",
             [(kind, count, value) for kind, (count, value) in after] == before, (after, before))
-    t.check(g, "Item History shows the serial typed on the example's sale line",
-            ("SALE", 7, 40000.0, "IMEI 356789012345678", example, customer) in history)
+    t.check(g, "Item History shows the serials typed on the example's sale line, in box order",
+            ("SALE", 7, 40000.0, "IMEI 356789012345678, IMEI 356789012345679", example, customer) in history)
     t.check(g, "Item History for one item keeps its period",
             [r[1] for r in t.q("SELECT transaction_type, quantity FROM auto_serial_item_history(%s, '2025-12-10', "
                                "'2025-12-11')", [a10])] == [10])
@@ -565,7 +581,35 @@ def run(t, setup_conn):
     line = [r for r in wise["rows"] if r["invoice_id"] == example]
     t.check(g, "Sale-wise Profit: the example's line keeps 5 pieces after the return, costing 150,000",
             [(r["quantity"], float(r["sale_price"]), float(r["purchase_price"]), r["serial_note"]) for r in line]
-            == [(5, 200000.0, 150000.0, "IMEI 356789012345678")], line)
+            == [(5, 200000.0, 150000.0, "IMEI 356789012345678, IMEI 356789012345679")], line)
+
+    # Income Statement: the cost of the goods sold in place of purchases.
+    whole = t.call_json("SELECT auto_serial_income_statement('2000-01-01', '2100-12-31')")
+    own = t.call_json("SELECT monthly_income_statement('2000-01-01', '2100-12-31')")
+    books_cogs = float(t.one("SELECT COALESCE(sum(l.debit) - sum(l.credit), 0) FROM journallines l "
+                             "JOIN chartofaccounts a ON a.account_id = l.account_id "
+                             "WHERE a.account_name = 'Cost of Goods Sold'"))
+    t.check(g, "Income Statement: cost of goods sold in place of purchases, as the books carry it",
+            whole["cost_basis"] == "sold" and "total_purchases" not in whole
+            and float(whole["total_cogs"]) == books_cogs
+            == round(float(whole["cogs_gross"]) - float(whole["cogs_returns"]), 2)
+            and float(whole["cogs_returns"]) == float(t.one("SELECT COALESCE(sum(cost_price), 0) FROM salesreturnitems")),
+            (whole, books_cogs))
+    t.check(g, "Income Statement: sales and expenses as the report's own, and profit from them",
+            [whole[k] for k in ("sales_gross", "sales_returns", "total_sales", "expenses", "total_expenses")]
+            == [own[k] for k in ("sales_gross", "sales_returns", "total_sales", "expenses", "total_expenses")]
+            and float(whole["gross_profit"]) == round(float(whole["total_sales"]) - float(whole["total_cogs"]), 2)
+            and float(whole["profit_loss"])
+            == round(float(whole["total_sales"]) - float(whole["total_cogs"]) - float(whole["total_expenses"]), 2),
+            (whole, own))
+    month = t.call_json("SELECT auto_serial_income_statement('2025-12-01', '2025-12-31')")
+    # December 2025: the example's sale (7 at 40,000, costing 214,000) and the guard's two sales (15 and 18,
+    # costing 10 each); the bills of 320,000 and 10 stay out, and the returns are dated today.
+    t.check(g, "Income Statement: December has the cost of the pieces sold, not of the bills",
+            [float(month[k]) for k in ("total_sales", "cogs_gross", "cogs_returns", "total_cogs", "gross_profit")]
+            == [280033.0, 214020.0, 0.0, 214020.0, 66013.0]
+            and float(t.call_json("SELECT monthly_income_statement('2025-12-01', '2025-12-31')")["total_purchases"])
+            == 320010.0, month)
 
     span = ("2000-01-01", "2100-12-31")
     documents = ("Purchase Invoice", "Sale Invoice", "Purchase Return", "Sale Return")
@@ -595,9 +639,10 @@ def run(t, setup_conn):
                     and all(same_document(new[6], old[6]) for new, old in zip(reshaped, ledger)), len(ledger))
     sold = [r[8] for r in t.q("SELECT * FROM auto_serial_detailed_ledger2(%s, %s, %s, false)", [customer, *span])
             if (r[8] or {}).get("sales_invoice_id") == example]
-    t.check(g, "Detailed Ledger: the example's sale shows 7 A10 with the serial typed on the line",
+    t.check(g, "Detailed Ledger: the example's sale shows 7 A10 with the serials typed on the line",
             sold and sold[0]["items"] == [{"item_name": a10, "qty": 7, "unit_price": 40000, "line_total": 280000,
-                                           "serials": [{"serial": "IMEI 356789012345678"}]}], sold)
+                                           "serials": [{"serial": "IMEI 356789012345678"},
+                                                       {"serial": "IMEI 356789012345679"}]}], sold)
 
     preview = t.call_json("SELECT auto_serial_preview_json(%s, 100.01, 'equal')", [december])
     own_preview = t.call_json("SELECT landed_cost_preview_json(%s, 100.01, 'equal')", [december])

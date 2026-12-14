@@ -31,6 +31,9 @@ LABELS = {
     "search_item": gettext_noop("Search item name…"),
     "note": gettext_noop("Serial (optional)"),
     "note_problem": gettext_noop("A serial note can have at most 200 characters."),
+    "serial_twice": gettext_noop('The serial "%(serial)s" is typed more than once on this sale.'),
+    "paste_left_out": gettext_noop("Only the first %(count)s pasted serials fit this line's boxes; the rest "
+                                   "were left out."),
     "in_stock": gettext_noop("%(count)s in stock"),
     "more_in_stock": gettext_noop("%(count)s more in stock"),
     "over_stock": gettext_noop("Only %(count)s available"),
@@ -100,8 +103,9 @@ def auto_serials_lines(context, screen):
     return render_to_string("auto_serials/lines.html", {"page_data": page_data}, request=request)
 
 
-# The reports pages: names of the columns the company's reports add, and Sale-wise Profit by line.
-REPORT_PAGES = ("stock", "sales")
+# The reports pages: names of the columns the company's reports add, Sale-wise Profit by line, and
+# the Income Statement with the cost of the goods sold in place of purchases.
+REPORT_PAGES = ("stock", "sales", "monthly")
 REPORT_LABELS = {
     "bill_id": gettext_noop("Bill"),
     "bill_date": gettext_noop("Bill date"),
@@ -114,6 +118,13 @@ REPORT_LABELS = {
     "sale_wise_sub": gettext_noop("Per-line profit (returned pieces excluded)"),
     "summary_sub": gettext_noop("Net totals for the selected period (returned pieces excluded)"),
 }
+MONTHLY_LABELS = {
+    "cogs": gettext_noop("Cost of Goods Sold"),
+    "cogs_gross": gettext_noop("Cost of Pieces Sold"),
+    "cogs_returns": gettext_noop("Less: Cost of Pieces Returned"),
+    "total_cogs": gettext_noop("Total Cost of Goods Sold"),
+    "profit_formula": gettext_noop("(Sales − Cost of Goods Sold − Expenses)"),
+}
 
 
 @register.filter
@@ -125,10 +136,11 @@ def auto_serials_on(request):
 
 @register.simple_tag(takes_context=True)
 def auto_serials_reports(context, page):
-    """On the stock and sales reports pages: what the company's reports by item and line need to show;
-    nothing at all for a company without automatic serials."""
+    """On the stock, sales and monthly reports pages: what the company's reports by item and line, and
+    its Income Statement, need to show; nothing at all for a company without automatic serials."""
     request = context.get("request")
     if request is None or page not in REPORT_PAGES or not auto_serials_enabled(request):
         return ""
-    page_data = {"page": page, "labels": {key: _(text) for key, text in REPORT_LABELS.items()}}
+    labels = MONTHLY_LABELS if page == "monthly" else REPORT_LABELS
+    page_data = {"page": page, "labels": {key: _(text) for key, text in labels.items()}}
     return render_to_string("auto_serials/reports.html", {"page_data": page_data}, request=request)

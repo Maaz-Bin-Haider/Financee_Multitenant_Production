@@ -1,10 +1,11 @@
-"""Sale invoices of a company with automatic serials: item, quantity, price and an optional serial note.
+"""Sale invoices of a company with automatic serials: item, quantity, price and optional serials.
 
 Thin, like the sale view it stands in for. Which pieces a sale takes (the item's
 oldest first), keeps or gives back, and every refusal about quantities, live in the
 tenant SQL (``auto_serial_create_sale`` and ``auto_serial_update_sale``, which call
-``create_sale`` and ``update_sale_invoice`` unchanged). The note a user may type on a
-line is kept beside the line and never matched to stock. This module checks the
+``create_sale`` and ``update_sale_invoice`` unchanged). The serial a user may type in
+each of a line's boxes, one box for each piece, is kept beside the line as a note and
+never matched to stock. This module checks the
 request as the sale view does, warns before selling below the cost of the pieces the
 sale would take, and never sends a serial number to the browser.
 """
@@ -29,8 +30,21 @@ from .state import auto_serials_enabled, database_refusal
 logger = logging.getLogger(__name__)
 
 CASH_PARTY = "Cash Sale"
-# Longest serial note a line may carry; the database checks the same.
+# Longest serial a box may carry; the database checks the same.
 NOTE_LENGTH = 200
+
+
+def line_notes(value, qty):
+    """The serials typed in a line's boxes, one for each piece in box order, trimmed, with no empty
+    boxes at the end; or None when the request does not hold a list of at most ``qty`` texts."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or len(value) > qty or not all(isinstance(note, str) for note in value):
+        return None
+    notes = [note.strip() for note in value]
+    while notes and not notes[-1]:
+        notes.pop()
+    return notes
 
 
 def sale_lines(cursor, items):
@@ -59,17 +73,14 @@ def sale_lines(cursor, items):
         price = _price(item.get("unit_price"))
         if price is None:
             return None, None, gettext("Invalid Price")
-        note = item.get("note")
-        if note is None:
-            note = ""
-        if not isinstance(note, str):
+        notes = line_notes(item.get("notes"), qty)
+        if notes is None:
             return None, None, gettext("Invalid request data!")
-        note = note.strip()
-        if len(note) > NOTE_LENGTH:
+        if any(len(note) > NOTE_LENGTH for note in notes):
             return None, None, gettext("A serial note can have at most 200 characters.")
         line = {"item_name": row[0], "qty": qty, "unit_price": float(price)}
-        if note:
-            line["note"] = note
+        if notes:
+            line["notes"] = notes
         lines.append(line)
         prices.append(price)
     return lines, prices, None
@@ -112,20 +123,27 @@ def below_cost_warning(request, cursor, lines, prices, sale_id):
 
 
 def shown_lines(cursor, sale_id):
-    """A saved invoice's lines in order: item, quantity, price and the serial note, if any."""
+    """A saved invoice's lines in order: item, quantity, price and the serials typed in its boxes,
+    in box order with an empty text for an empty box."""
     cursor.execute(
-        "SELECT i.item_name, si.quantity, si.unit_price, n.note "
+        "SELECT i.item_name, si.quantity, si.unit_price, "
+        "COALESCE((SELECT json_agg(json_build_array(n.piece, n.note) ORDER BY n.piece) "
+        "FROM auto_serial_sale_notes n WHERE n.sales_item_id = si.sales_item_id), '[]') "
         "FROM salesitems si JOIN items i ON i.item_id = si.item_id "
-        "LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = si.sales_item_id "
         "WHERE si.sales_invoice_id = %s ORDER BY si.sales_item_id", [sale_id])
-    return [{"item_name": name, "qty": qty, "unit_price": float(price), "note": note or ""}
-            for name, qty, price, note in cursor.fetchall()]
+    lines = []
+    for name, qty, price, typed in cursor.fetchall():
+        notes = [""] * max([piece for piece, _ in _json(typed)] or [0])
+        for piece, note in _json(typed):
+            notes[piece - 1] = note
+        lines.append({"item_name": name, "qty": qty, "unit_price": float(price), "notes": notes})
+    return lines
 
 
 def _line_key(lines):
     return [((line.get("item_name") or "").strip().upper(), int(line.get("qty") or 0),
              Decimal(str(line.get("unit_price") or 0)).quantize(Decimal("0.0001")),
-             (line.get("note") or "").strip())
+             line_notes(line.get("notes"), int(line.get("qty") or 0)))
             for line in lines or []]
 
 
@@ -238,7 +256,7 @@ def delete_refusal(sale_id):
 
 def sale_without_serials(request, invoice):
     """An invoice as the sale screen reopens it: for a company with automatic serials, each line's
-    item, quantity, price and serial note; for any other company, exactly as it came."""
+    item, quantity, price and typed serials; for any other company, exactly as it came."""
     if not auto_serials_enabled(request):
         return invoice
     invoice = _json(invoice)

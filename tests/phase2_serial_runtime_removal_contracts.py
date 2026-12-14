@@ -273,9 +273,15 @@ checks = {
     # detailed_ledger2.js shows a document by item where the server says so.
     # The stock reports page's subtitle leaves out the serial ledger for such a
     # company through an inline filter, so other companies' pages are unchanged.
+    # Re-pinned 2026-12-15 for the owner's review of automatic serials (still
+    # 275): auto_serial_lines.js gives a sale line a serial box for each piece,
+    # auto_serials.css puts the column headings on the lines' grid, and
+    # auto_serial_reports.js draws the Income Statement with the cost of goods
+    # sold, which monthly_reports_template.html loads through the same tag. The
+    # tag renders nothing for other companies, so their pages are unchanged.
     "275 serial UI source files match the automatic serials reports baseline":
         len(serial_ui_paths) == 275
-        and files_hash(serial_ui_paths) == "fed0d83a628214d6610d6abf23a0241df755e6f61008a5b27ff483742017056b",
+        and files_hash(serial_ui_paths) == "10f58feb770976ad7ebd72142725daa3ce67bae18119023260f26d5bb822e0b3",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -316,9 +322,13 @@ checks = {
     # only, whose generator makes a bill's serials in one query planned on every
     # call (auto_serial_new_serials), and whose bill panel sums the serial reader's
     # own pieces by line instead of reading them again. No other tenant SQL file changed.
+    # Re-pinned 2026-12-15 for the owner's review of automatic serials:
+    # add_auto_serials.sql only, which keeps a sale line's typed serials one per
+    # piece and gains auto_serial_line_notes and auto_serial_income_statement.
+    # No other tenant SQL file changed, and no existing report function was touched.
     "27 tenant SQL files match the reviewed automatic serials baseline":
         len(serial_sql_paths) == 27
-        and files_hash(serial_sql_paths) == "bb8f6d8fa7c6b613240dd69c4d36067a784eac67043b5d6650d04a9be5e0b230",
+        and files_hash(serial_sql_paths) == "650fbf7c8c5e57c70242610beb676ddf6dcdd7413c0d4a0182db4581d7091171",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

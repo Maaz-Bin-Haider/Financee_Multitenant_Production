@@ -1,6 +1,8 @@
 /* Item lines of a company with automatic serials: item, price and a typed quantity, on a sale
-   an optional serial note, and on the return screens an invoice (or bill) and item with the
-   quantity coming back. Loaded only for such a company, by {% auto_serials_lines %}. */
+   an optional serial box for each piece, and on the return screens an invoice (or bill) and item
+   with the quantity coming back. Loaded only for such a company, by {% auto_serials_lines %}.
+   The column headings sit on the same grid as the lines: the same columns, a Remove column of
+   fixed width, and the line's own inline padding (14px and its 1.5px border). */
 
 .item-row.auto-serial-row .qty-box {
   color: var(--text-primary);
@@ -13,20 +15,27 @@
 }
 .item-row.auto-serial-row .auto-serial-actions {
   display: flex;
-  justify-content: flex-end;
+  min-width: 0;
+}
+.item-row.auto-serial-row .auto-serial-actions .remove-item {
+  width: 100%;
+  white-space: nowrap;
+}
+.items-col-headers.auto-serial-headers {
+  padding-inline: 15.5px;
 }
 
 /* Purchase bill: item, price, quantity and Remove on one line. */
 .item-row.purchase-row.auto-serial-row .row-fields,
 .items-col-headers.purchase-col-headers.auto-serial-headers {
-  grid-template-columns: minmax(0, 1fr) 120px 90px auto;
+  grid-template-columns: minmax(0, 1fr) 120px 90px 96px;
 }
 
 /* Opening stock load: the same four columns. */
 .os-form-card .items-col-headers.auto-serial-headers,
 .os-form-card .item-row.purchase-row.auto-serial-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px 90px auto;
+  grid-template-columns: minmax(0, 1fr) 120px 90px 96px;
   gap: 10px;
   align-items: center;
 }
@@ -36,10 +45,50 @@
   color: var(--text-secondary);
 }
 
-/* Sale invoice: the item with the stock left under it, price, quantity, serial note and Remove. */
+/* Sale invoice: the item with the stock left under it, price, quantity, a serial box for each
+   piece and Remove. The boxes stack and scroll past a few, as the serial boxes of other companies'
+   sales do; their 3px inset keeps the focus ring inside the scrolling column. */
 .item-row.auto-serial-row.auto-serial-sale,
 .items-col-headers.auto-serial-headers.auto-serial-sale-headers {
-  grid-template-columns: minmax(0, 1.3fr) 120px 90px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.3fr) 120px 90px minmax(0, 1fr) 96px;
+}
+.item-row.auto-serial-sale .auto-serial-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 214px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: 0;
+  margin: -3px;
+  padding: 3px;
+}
+.item-row.auto-serial-sale .auto-serial-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.item-row.auto-serial-sale .auto-serial-piece {
+  display: none;
+  flex: 0 0 auto;
+  min-width: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+.item-row.auto-serial-sale .auto-serial-numbered .auto-serial-piece {
+  display: inline-block;
+}
+.item-row.auto-serial-sale input.auto-serial-note {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.item-row.auto-serial-sale input.auto-serial-note.auto-serial-twice {
+  border-color: var(--ink-red);
+  background: var(--tint-red);
 }
 .item-row.auto-serial-sale .item_name_field input.auto-serial-item,
 .item-row.auto-serial-sale input.auto-serial-note {
@@ -127,6 +176,17 @@
 }
 
 @media (max-width: 900px) {
+  /* The lines wrap, so the headings go, as they do on the other screens. */
+  .os-form-card .items-col-headers.auto-serial-headers {
+    display: none;
+  }
+  /* Remove keeps its own width at the end of its own line. */
+  .item-row.auto-serial-row .auto-serial-actions {
+    justify-content: flex-end;
+  }
+  .item-row.auto-serial-row .auto-serial-actions .remove-item {
+    width: auto;
+  }
   .item-row.purchase-row.auto-serial-row .row-fields,
   .os-form-card .item-row.purchase-row.auto-serial-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -139,7 +199,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .item-row.auto-serial-sale .item_name_field,
-  .item-row.auto-serial-sale .auto-serial-note,
+  .item-row.auto-serial-sale .auto-serial-notes,
   .item-row.auto-serial-sale .auto-serial-actions {
     grid-column: 1 / -1;
   }

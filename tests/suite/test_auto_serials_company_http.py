@@ -149,7 +149,7 @@ def run(t, other_schema):
     bill = t.one("SELECT max(purchase_invoice_id) FROM purchaseinvoices WHERE NOT is_opening")
     sold = post("/sale/sales/", {
         "party_name": names["customer"], "sale_date": "2025-12-12", "action": "submit", "description": "",
-        "sale_type": "credit", "items": [{"item_name": a10, "qty": 7, "unit_price": 40000, "note": "IMEI 3567"},
+        "sale_type": "credit", "items": [{"item_name": a10, "qty": 7, "unit_price": 40000, "notes": ["IMEI 3567"]},
                                          {"item_name": cover, "qty": 1, "unit_price": 900}]}).json()
     back = post("/saleReturn/create-sale-return/", {
         "action": "submit", "party_name": names["customer"], "return_date": "2025-12-13", "description": "",
@@ -227,6 +227,14 @@ def run(t, other_schema):
             preview.status_code == 200 and closed.get("status") == "success" and again.status_code >= 400
             and b"2025" in overview.content, f"{closed} {again.status_code}")
     t.assert_tb(g, "the month-end close")
+    statement = post("/accountsReports/monthly-income/", {"from_date": "2025-12-01", "to_date": "2025-12-31"}).json()
+    figures = t.q("SELECT sales_amount, cogs_amount, expenses_amount, profit_amount FROM period_closes "
+                  "WHERE period_year = 2025 AND period_month = 12")
+    t.check(g, "the closed December's Income Statement agrees with its close, the freight still in its expenses",
+            statement.get("cost_basis") == "sold" and figures
+            and [Decimal(str(statement.get(k))) for k in ("total_sales", "total_cogs", "total_expenses", "profit_loss")]
+            == [Decimal(str(v)) for v in figures[0]]
+            and Decimal(str(statement["total_expenses"])) == Decimal("1300"), f"{statement} {figures}")
 
     # ── Every switched-on screen and report opens ────────────────────────
     pages = ("/home/", "/items/items-dash/", "/parties/parties-dash/", "/payments/payment/", "/receipts/receipt/",

@@ -6784,3 +6784,27 @@ msgstr "مجموع خالص دورهٔ انتخابی (بدون قطعه‌ها�
 
 msgid "Per-line profit (returned pieces excluded)"
 msgstr "سود هر ردیف (بدون قطعه‌های برگشتی)"
+
+msgid "The serial \"%(serial)s\" is typed more than once on this sale."
+msgstr "سریال \"%(serial)s\" در این فروش بیش از یک بار وارد شده است."
+
+msgid "\"%(item)s\" has more serials than pieces."
+msgstr "تعداد سریال‌های \"%(item)s\" از تعداد قطعه‌ها بیشتر است."
+
+msgid "Only the first %(count)s pasted serials fit this line's boxes; the rest were left out."
+msgstr "فقط %(count)s سریالِ اولِ چسبانده‌شده در کادرهای این ردیف جا شد؛ بقیه کنار گذاشته شد."
+
+msgid "Cost of Goods Sold"
+msgstr "بهای کالای فروش‌رفته"
+
+msgid "Cost of Pieces Sold"
+msgstr "بهای قطعه‌های فروش‌رفته"
+
+msgid "Less: Cost of Pieces Returned"
+msgstr "کسر: بهای قطعه‌های برگشتی"
+
+msgid "Total Cost of Goods Sold"
+msgstr "مجموع بهای کالای فروش‌رفته"
+
+msgid "(Sales − Cost of Goods Sold − Expenses)"
+msgstr "(فروش − بهای کالای فروش‌رفته − هزینه‌ها)"

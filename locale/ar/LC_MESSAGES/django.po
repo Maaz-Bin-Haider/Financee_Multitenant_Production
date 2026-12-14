@@ -6784,3 +6784,27 @@ msgstr "صافي إجماليات الفترة المحددة (دون القطع
 
 msgid "Per-line profit (returned pieces excluded)"
 msgstr "الربح لكل سطر (دون القطع المرتجعة)"
+
+msgid "The serial \"%(serial)s\" is typed more than once on this sale."
+msgstr "الرقم التسلسلي \"%(serial)s\" مُدخل أكثر من مرة في هذا البيع."
+
+msgid "\"%(item)s\" has more serials than pieces."
+msgstr "عدد الأرقام التسلسلية لـ \"%(item)s\" أكبر من عدد القطع."
+
+msgid "Only the first %(count)s pasted serials fit this line's boxes; the rest were left out."
+msgstr "اتسعت مربعات هذا السطر لأول %(count)s أرقام تسلسلية ملصقة فقط؛ وتم ترك الباقي."
+
+msgid "Cost of Goods Sold"
+msgstr "تكلفة البضاعة المباعة"
+
+msgid "Cost of Pieces Sold"
+msgstr "تكلفة القطع المباعة"
+
+msgid "Less: Cost of Pieces Returned"
+msgstr "ناقص: تكلفة القطع المرتجعة"
+
+msgid "Total Cost of Goods Sold"
+msgstr "إجمالي تكلفة البضاعة المباعة"
+
+msgid "(Sales − Cost of Goods Sold − Expenses)"
+msgstr "(المبيعات − تكلفة البضاعة المباعة − المصروفات)"

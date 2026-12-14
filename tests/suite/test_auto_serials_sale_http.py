@@ -2,7 +2,7 @@
 """Automatic serials through the Django runtime: the sale screen.
 
 A company of its own, provisioned for this module and dropped at the end, sells
-by item, quantity and price with an optional serial note. It follows the plan's
+by item, quantity and price with an optional serial for each piece. It follows the plan's
 acceptance example up to its sale (the oldest pieces go first and cost of goods
 sold is 214,000), then covers the below-cost questions against buying price and
 final cost, every refusal, permissions, reopening, changes that keep the pieces
@@ -140,12 +140,14 @@ def run(t, other_schema):
     t.check(g, "the sale screen loads the item lines with the items in stock",
             page.status_code == 200 and data and data["screen"] == "sale"
             and {(row["item_name"], row["in_stock"]) for row in data["stock"]} == {(phone, 15), (cover, 3), (case, 2)}
-            and data["labels"]["note"] == "Serial (optional)" and data["labels"]["in_stock"] == "%(count)s in stock",
+            and data["labels"]["note"] == "Serial (optional)" and data["labels"]["in_stock"] == "%(count)s in stock"
+            and data["labels"]["serial_twice"] == 'The serial "%(serial)s" is typed more than once on this sale.',
             str(data)[:400])
 
     # ── The acceptance example's sale ────────────────────────────────────
     sold = sell(owner, sale_body(buyer, [{"item_name": phone.lower(), "qty": 7, "unit_price": 40000,
-                                          "note": "  IMEI 3567  "}], description="acceptance"))
+                                          "notes": ["  IMEI 3567  ", "", "IMEI 3569", "", ""]}],
+                                 description="acceptance"))
     first = sold.get("sale_id")
     opening_pieces = {row[0] for row in t.q("SELECT u.serial_number FROM purchaseunits u JOIN purchaseitems i "
                                             "USING (purchase_item_id) WHERE i.purchase_invoice_id = %s",
@@ -156,10 +158,11 @@ def run(t, other_schema):
     t.check(g, "its cost of goods sold is 5 x 30,000 + 2 x 32,000 = 214,000",
             first and cost_of_sale(first) == 214000 and journal_cogs(first) == 214000,
             first and (cost_of_sale(first), journal_cogs(first)))
-    t.check(g, "the typed serial is kept as the line's note, trimmed, and the item by its own name",
-            t.q("SELECT i.item_name, n.note FROM salesitems si JOIN items i USING (item_id) "
-                "LEFT JOIN auto_serial_sale_notes n USING (sales_item_id) WHERE si.sales_invoice_id = %s", [first])
-            == [(phone, "IMEI 3567")]
+    t.check(g, "each typed serial is kept with its line and box, trimmed, and the item by its own name",
+            t.q("SELECT i.item_name, n.piece, n.note FROM salesitems si JOIN items i USING (item_id) "
+                "LEFT JOIN auto_serial_sale_notes n USING (sales_item_id) WHERE si.sales_invoice_id = %s "
+                "ORDER BY n.piece", [first])
+            == [(phone, 1, "IMEI 3567"), (phone, 3, "IMEI 3569")]
             and t.one("SELECT description FROM salesinvoices WHERE sales_invoice_id = %s", [first]) == "acceptance")
 
     # ── Selling at or below cost asks first ──────────────────────────────
@@ -205,10 +208,17 @@ def run(t, other_schema):
         ("a part quantity", [{"item_name": phone, "qty": 1.5, "unit_price": 50000}], "Invalid Quantity"),
         ("a price of zero", [{"item_name": phone, "qty": 1, "unit_price": 0}], "Invalid Price"),
         ("an unknown item", [{"item_name": "NO SUCH ITEM " + uuid4().hex[:6], "qty": 1, "unit_price": 9}], "Not exists"),
-        ("a note longer than 200 characters", [{"item_name": phone, "qty": 1, "unit_price": 50000, "note": "x" * 201}],
-         "at most 200 characters"),
-        ("a note that is not text", [{"item_name": phone, "qty": 1, "unit_price": 50000, "note": 123}],
+        ("a serial longer than 200 characters",
+         [{"item_name": phone, "qty": 1, "unit_price": 50000, "notes": ["x" * 201]}], "at most 200 characters"),
+        ("a serial that is not text", [{"item_name": phone, "qty": 1, "unit_price": 50000, "notes": [123]}],
          "Invalid request data"),
+        ("serials not in a list", [{"item_name": phone, "qty": 1, "unit_price": 50000, "notes": "SN-1"}],
+         "Invalid request data"),
+        ("more serials than pieces", [{"item_name": phone, "qty": 1, "unit_price": 50000, "notes": ["A", "B"]}],
+         "Invalid request data"),
+        ("a serial typed twice", [{"item_name": phone, "qty": 1, "unit_price": 50000, "notes": ["SN-9"]},
+                                  {"item_name": cover, "qty": 1, "unit_price": 900, "notes": ["sn-9"]}],
+         'The serial "SN-9" is typed more than once on this sale.'),
         ("no lines", [], "Atlest one item"),
         ("more than is in stock", [{"item_name": phone, "qty": 50, "unit_price": 50000}],
          f'Only 7 of "{phone}" are in stock; this sale needs 50.'),
@@ -251,33 +261,34 @@ def run(t, other_schema):
 
     # ── Reopening ───────────────────────────────────────────────────────
     shown = reopen(owner, first)
-    t.check(g, "a reopened sale has item, quantity, price and note per line, and no serial",
+    t.check(g, "a reopened sale has item, quantity, price and the typed serials in their boxes, and no serial",
             shown.get("sales_invoice_id") == first and shown.get("description") == "acceptance"
-            and shown.get("items") == [{"item_name": phone, "qty": 7, "unit_price": 40000.0, "note": "IMEI 3567"}]
+            and shown.get("items") == [{"item_name": phone, "qty": 7, "unit_price": 40000.0,
+                                        "notes": ["IMEI 3567", "", "IMEI 3569"]}]
             and shown.get("walk_in_payments") == [], str(shown)[:400])
     neighbours = [reopen(owner, first, "next"), reopen(owner, cash_sale, "previous"), reopen(owner, "", "previous")]
     t.check(g, "the previous, next and last sales come without serials too",
-            all(isinstance(n, dict) and n.get("items") and all(sorted(row) == ["item_name", "note", "qty", "unit_price"]
+            all(isinstance(n, dict) and n.get("items") and all(sorted(row) == ["item_name", "notes", "qty", "unit_price"]
                                                                for row in n["items"]) for n in neighbours),
             str(neighbours)[:400])
 
     # ── Changing a sale ─────────────────────────────────────────────────
     before = sale_pieces(first)
     raised = sell(owner, sale_body(buyer.lower(), [{"item_name": phone, "qty": 8, "unit_price": 41000,
-                                                    "note": "IMEI 3568"}], sale=first, description="changed"))
+                                                    "notes": ["", "IMEI 3568"]}], sale=first, description="changed"))
     after = sale_pieces(first)
     t.check(g, "raising a quantity keeps the pieces already sold and adds the oldest in stock",
             raised.get("success") is True and len(after) == 8 and set(before) <= set(after)
             and cost_of_sale(first) == 214000 + 32000
             and t.one("SELECT party_name FROM salesinvoices s JOIN parties p ON p.party_id = s.customer_id "
                       "WHERE s.sales_invoice_id = %s", [first]) == buyer, f"{raised} {cost_of_sale(first)}")
-    t.check(g, "the change keeps its note and description",
-            t.one("SELECT n.note FROM salesitems si JOIN auto_serial_sale_notes n USING (sales_item_id) "
-                  "WHERE si.sales_invoice_id = %s", [first]) == "IMEI 3568"
+    t.check(g, "the change keeps its typed serials as sent, and its description",
+            t.q("SELECT n.piece, n.note FROM salesitems si JOIN auto_serial_sale_notes n USING (sales_item_id) "
+                "WHERE si.sales_invoice_id = %s", [first]) == [(2, "IMEI 3568")]
             and t.one("SELECT description FROM salesinvoices WHERE sales_invoice_id = %s", [first]) == "changed")
     lowered = sell(owner, sale_body(buyer, [{"item_name": phone, "qty": 6, "unit_price": 41000}], sale=first,
                                     description="changed"))
-    t.check(g, "lowering a quantity gives back the pieces picked last, and a cleared note is dropped",
+    t.check(g, "lowering a quantity gives back the pieces picked last, and cleared serials are dropped",
             lowered.get("success") is True and sale_pieces(first) == after[:6]
             and cost_of_sale(first) == 5 * 30000 + 32000 and journal_cogs(first) == 5 * 30000 + 32000
             and t.one("SELECT count(*) FROM auto_serial_sale_notes n JOIN salesitems si USING (sales_item_id) "

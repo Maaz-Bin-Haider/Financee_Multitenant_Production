@@ -18,6 +18,7 @@ const labels = {
   no_items: "No lines.",
   no_items_opening: "No load lines.",
   note_problem: "Note too long.",
+  serial_twice: "%(serial)s twice.",
 };
 
 // ── One line ───────────────────────────────────────────────────────────────
@@ -41,17 +42,37 @@ assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "-1" }, tr
 assert.deepStrictEqual(lines.readLine({ name: "", qty: "2", price: "5" }, false, labels),
                        { problem: "Choose an item for every line." });
 
-// A sale line's serial note is sent trimmed, and only when one is typed.
-assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", note: "  SN-77 " }, false, labels),
-                       { line: { item_name: "A10", qty: 2, unit_price: 5, note: "SN-77" } });
-assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", note: "   " }, false, labels),
+// A sale line's serials, one box for each piece, are sent trimmed in box order, without the
+// empty boxes at the end, and only when one is typed.
+assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "3", price: "5", notes: ["  SN-77 ", "", "SN-79", " "] },
+                                      false, labels),
+                       { line: { item_name: "A10", qty: 3, unit_price: 5, notes: ["SN-77", "", "SN-79"] } });
+assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", notes: ["   ", ""] }, false, labels),
                        { line: { item_name: "A10", qty: 2, unit_price: 5 } });
-assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", note: "x".repeat(201) }, false, labels),
+assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "5" }, false, labels),
+                       { line: { item_name: "A10", qty: 2, unit_price: 5 } });
+// Boxes past the quantity (kept while it went down) are not sent.
+assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "1", price: "5", notes: ["SN-1", "SN-2"] }, false, labels),
+                       { line: { item_name: "A10", qty: 1, unit_price: 5, notes: ["SN-1"] } });
+assert.deepStrictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", notes: ["", "x".repeat(201)] }, false, labels),
                        { problem: "Note too long." });
-assert.strictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", note: "x".repeat(200) }, false, labels).line.note.length, 200);
-// A note alone still needs its item.
-assert.deepStrictEqual(lines.readLine({ name: "", qty: "", price: "", note: "SN-1" }, false, labels),
+assert.strictEqual(lines.readLine({ name: "A10", qty: "2", price: "5", notes: ["x".repeat(200)] }, false, labels)
+                     .line.notes[0].length, 200);
+// A serial alone still needs its item.
+assert.deepStrictEqual(lines.readLine({ name: "", qty: "", price: "", notes: ["", "SN-1"] }, false, labels),
                        { problem: "Choose an item for every line." });
+// A serial typed twice on a sale, in any case and on any line, is shown before anything is sent.
+assert.strictEqual(lines.collect([{ name: "A10", qty: "2", price: "5", notes: ["SN-1", "SN-2"] },
+                                  { name: "B20", qty: "1", price: "5", notes: [" sn-2"] }], false, labels).problem,
+                   "sn-2 twice.");
+assert.strictEqual(lines.collect([{ name: "A10", qty: "2", price: "5", notes: ["SN-1", "SN-2"] }], false, labels).problem,
+                   null);
+assert.deepStrictEqual([...lines.twiceKeys(["SN-1", " sn-1", "", " ", "SN-2"])], ["SN-1"]);
+assert.strictEqual(lines.serialKey("  ab-1 "), "AB-1");
+// Serials pasted one to a line (or cell) fill the boxes; a single one is pasted as it is.
+assert.deepStrictEqual(lines.pastedSerials("SN-1\r\nSN-2\n\nSN-3\tSN-4\n"), ["SN-1", "SN-2", "SN-3", "SN-4"]);
+assert.strictEqual(lines.pastedSerials("SN-1\n"), null);
+assert.strictEqual(lines.pastedSerials(""), null);
 
 // ── Every line ─────────────────────────────────────────────────────────────
 assert.deepStrictEqual(lines.collect([{ name: "", qty: "", price: "" }, { name: "A10", qty: "3", price: "9" },
@@ -90,7 +111,7 @@ assert.deepStrictEqual(lines.stockHints([{ name: "B20", qty: "" }, { name: "b20"
 assert.deepStrictEqual(lines.stockHints([{ name: "B20", qty: "3" }], stock, { B20: 2 }),
                        [{ key: "over_stock", count: 2, short: true }]);
 
-// ── A serial note on the sale PDF ─────────────────────────────────────────
+// ── A line's typed serials on the sale PDF ────────────────────────────────
 assert.deepStrictEqual(lines.noteLines("", 10), []);
 assert.deepStrictEqual(lines.noteLines("  SN-77  ", 10), ["SN-77"]);
 assert.deepStrictEqual(lines.noteLines("one two three four", 9), ["one two", "three", "four"]);
@@ -281,6 +302,41 @@ const salesPage = read("templates", "sales_reports_templates", "sales_reports_te
 assert.strictEqual((salesPage.match(/{% auto_serials_reports /g) || []).length, 1);
 assert.ok(salesPage.includes(`<script src="{% static 'js/sales_reports.js' %}"></script>{% auto_serials_reports "sales" %}`));
 assert.ok(salesPage.includes("{% load static i18n auto_serials_ui %}"));
+// The Income Statement with the cost of the goods sold, drawn as the monthly reports page draws its own.
+const incomeLabels = { cogs: "Cost of Goods Sold", cogs_gross: "Cost of Pieces Sold",
+                       cogs_returns: "Less: Cost of Pieces Returned", total_cogs: "Total Cost of Goods Sold",
+                       profit_formula: "(Sales − Cost of Goods Sold − Expenses)" };
+const income = { from_date: "2025-12-01", to_date: "2025-12-31", cost_basis: "sold", sales_gross: 280900,
+                 sales_returns: 80000, total_sales: 200900, cogs_gross: 214500, cogs_returns: 64000,
+                 total_cogs: 150500, gross_profit: 50400, expenses: [{ category: "Freight <b>", amount: 1300 }],
+                 total_expenses: 1300, profit_loss: 49100 };
+assert.deepStrictEqual(reports.incomeSections(income, incomeLabels, text => "~" + text), [
+  { title: "~Sales", rows: [["~Gross Sales", 280900, ""], ["~Less: Sales Returns", 80000, "less"],
+                            ["~Total Sales", 200900, "sub"]] },
+  { title: "Cost of Goods Sold", rows: [["Cost of Pieces Sold", 214500, ""],
+                                        ["Less: Cost of Pieces Returned", 64000, "less"],
+                                        ["Total Cost of Goods Sold", 150500, "sub"], ["~Gross Profit", 50400, "sub"]] }]);
+const page = { gettext: text => text, fmt: value => Number(value).toFixed(2), fmtDate: value => value, pdf: true };
+const drawn = reports.incomeHtml(income, incomeLabels, page);
+assert.ok(drawn.includes("<td>Less: Cost of Pieces Returned</td><td style=\"text-align:end\">(64000.00)</td>")
+          && drawn.includes('<tr class="mpr-subtotal"><td>Gross Profit</td><td style="text-align:end">50400.00</td></tr>')
+          && drawn.includes("<td>Freight &lt;b&gt;</td><td style=\"text-align:end\">1300.00</td>")
+          && drawn.includes("Net Profit (Sales − Cost of Goods Sold − Expenses)")
+          && drawn.includes('id="mpr-income-card"') && drawn.includes("mprPdfIncome()")
+          && !drawn.includes("Purchases"), drawn);
+assert.ok(reports.incomeHtml({ ...income, profit_loss: -5 }, incomeLabels, { ...page, pdf: false }).includes("mpr-loss")
+          && !reports.incomeHtml(income, incomeLabels, { ...page, pdf: false }).includes("mprPdfIncome()"));
+const monthlyPage = read("templates", "display_report_templates", "monthly_reports_template.html");
+assert.strictEqual((monthlyPage.match(/{% auto_serials_reports /g) || []).length, 1);
+assert.ok(monthlyPage.includes(`<script src="{% static 'js/monthly_reports.js' %}"></script>{% auto_serials_reports "monthly" %}\n`)
+          && monthlyPage.includes("{% load static i18n auto_serials_ui %}"));
+// The functions and value the script stands in for or reads are the monthly page's own globals.
+const monthlyScript = read("static", "js", "monthly_reports.js");
+for (const own of [/^function mprRenderIncome\(data\) \{/m, /^function mprPdfIncome\(\) \{/m, /^function mprFmt\(num\) \{/m,
+                   /^function mprFmtDate\(str\) \{/m, /^let _mprLastData /m, /mprRenderIncome\(data\);/]) {
+  assert.ok(own.test(monthlyScript), String(own));
+}
+
 // The globals the script reshapes are the sales page's own.
 const salesScript = read("static", "js", "sales_reports.js");
 assert.ok(/^const REPORTS = \{/m.test(salesScript) && /^function fmtCell\(c, v\) \{/m.test(salesScript)

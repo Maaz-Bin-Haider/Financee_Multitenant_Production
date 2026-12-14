@@ -67,6 +67,7 @@ def safe_message(message):
 # The refusals the database words with values (tenancy/sql/add_auto_serials.sql), each with the same
 # words and named values for the catalogues. English keeps the database's own sentence.
 WORDED = tuple((re.compile(pattern), text) for pattern, text in (
+    (r'"(?P<item>.+)" has more serials than pieces\.', gettext_noop('"%(item)s" has more serials than pieces.')),
     (r'(?P<locked>\d+) of "(?P<item>.+)" on this bill are already sold, returned or held on a draft, '
      r'so its quantity cannot go below (?P=locked)\.',
      gettext_noop('%(locked)s of "%(item)s" on this bill are already sold, returned or held on a draft, '
@@ -104,6 +105,8 @@ WORDED = tuple((re.compile(pattern), text) for pattern, text in (
     (r"Sale return #(?P<number>\d+) is not a return of this customer\.",
      gettext_noop("Sale return #%(number)s is not a return of this customer.")),
     (r"Sale return #(?P<number>\d+) was not found\.", gettext_noop("Sale return #%(number)s was not found.")),
+    (r'The serial "(?P<serial>.+)" is typed more than once on this sale\.',
+     gettext_noop('The serial "%(serial)s" is typed more than once on this sale.')),
     (r'Vendor "(?P<party>.+)" was not found\.', gettext_noop('Vendor "%(party)s" was not found.')),
 ))
 

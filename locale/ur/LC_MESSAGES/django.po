@@ -6784,3 +6784,27 @@ msgstr "منتخب مدت کے خالص مجموعے (واپس شدہ پیس خ�
 
 msgid "Per-line profit (returned pieces excluded)"
 msgstr "فی لائن منافع (واپس شدہ پیس خارج)"
+
+msgid "The serial \"%(serial)s\" is typed more than once on this sale."
+msgstr "سیریل \"%(serial)s\" اس فروخت میں ایک سے زیادہ بار درج ہے۔"
+
+msgid "\"%(item)s\" has more serials than pieces."
+msgstr "\"%(item)s\" کے سیریل اس کے پیس سے زیادہ ہیں۔"
+
+msgid "Only the first %(count)s pasted serials fit this line's boxes; the rest were left out."
+msgstr "اس لائن کے خانوں میں صرف پہلے %(count)s چسپاں سیریل آ سکے؛ باقی چھوڑ دیے گئے۔"
+
+msgid "Cost of Goods Sold"
+msgstr "فروخت شدہ مال کی لاگت"
+
+msgid "Cost of Pieces Sold"
+msgstr "فروخت شدہ پیس کی لاگت"
+
+msgid "Less: Cost of Pieces Returned"
+msgstr "منہا: واپس آئے پیس کی لاگت"
+
+msgid "Total Cost of Goods Sold"
+msgstr "فروخت شدہ مال کی کل لاگت"
+
+msgid "(Sales − Cost of Goods Sold − Expenses)"
+msgstr "(فروخت − فروخت شدہ مال کی لاگت − اخراجات)"

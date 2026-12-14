@@ -1,5 +1,5 @@
 /* Item lines of a company with automatic serials: item, quantity and price, and on a
-   sale an optional serial note. Loaded only for such a company, by {% auto_serials_lines %}
+   sale an optional serial box for each piece. Loaded only for such a company, by {% auto_serials_lines %}
    on the purchase, opening stock and sale screens. Their scripts call in where they would
    add, count or send serials. The database makes a serial number for every piece and picks
    the pieces a sale takes; no screen shows one. */
@@ -8,7 +8,7 @@
 
   const MAX_QTY = 10000;
   const NOTE_LENGTH = 200;
-  // Characters of a serial note on one line of the sale PDF.
+  // Characters of a line's typed serials on one line of the sale PDF.
   const NOTE_LINE = 90;
 
   function fill(text, values) {
@@ -21,15 +21,22 @@
     const text = String(raw == null ? "" : raw).trim();
     return /^\d+$/.test(text) ? Number(text) : 0;
   }
+  // A typed serial as the sale compares it with the others: trimmed, in any case.
+  function serialKey(value) {
+    return String(value == null ? "" : value).trim().toUpperCase();
+  }
   // One row as typed: the line it sends, nothing for an empty row, or the problem to show.
   // A bill or a sale needs a price above zero; an opening stock load takes a cost of zero or more.
-  // A sale line may carry a serial note, sent only when one is typed.
+  // A sale line may carry a serial for each of its pieces, one box each, sent in box order with
+  // the empty boxes at the end left out, and only when one is typed.
   function readLine(typed, opening, labels) {
     const name = String(typed.name || "").trim();
     const qtyRaw = String(typed.qty == null ? "" : typed.qty).trim();
     const priceRaw = String(typed.price == null ? "" : typed.price).trim();
-    const note = String(typed.note == null ? "" : typed.note).trim();
-    if (!name && !qtyRaw && !priceRaw && !note) return null;
+    const typedNotes = (Array.isArray(typed.notes) ? typed.notes : []).map(function (note) {
+      return String(note == null ? "" : note).trim();
+    });
+    if (!name && !qtyRaw && !priceRaw && !typedNotes.some(Boolean)) return null;
     if (!name) return { problem: fill(labels.choose_item) };
     const qty = wholeQuantity(qtyRaw);
     const price = priceRaw === "" ? NaN : Number(priceRaw);
@@ -37,12 +44,28 @@
     if (qty < 1 || qty > MAX_QTY || !priceOk) {
       return { problem: fill(opening ? labels.line_problem_opening : labels.line_problem, { item: name }) };
     }
-    if (note.length > NOTE_LENGTH) return { problem: fill(labels.note_problem, { item: name }) };
+    const notes = typedNotes.slice(0, qty);
+    while (notes.length && !notes[notes.length - 1]) notes.pop();
+    if (notes.some(function (note) { return note.length > NOTE_LENGTH; })) {
+      return { problem: fill(labels.note_problem, { item: name }) };
+    }
     const line = { item_name: name, qty: qty, unit_price: price };
-    if (note) line.note = note;
+    if (notes.length) line.notes = notes;
     return { line: line };
   }
-  // Every row: the lines to send, or the first problem.
+  // The typed serials that appear more than once, as serialKey gives them.
+  function twiceKeys(values) {
+    const seen = new Set();
+    const twice = new Set();
+    values.forEach(function (value) {
+      const key = serialKey(value);
+      if (!key) return;
+      if (seen.has(key)) twice.add(key);
+      seen.add(key);
+    });
+    return twice;
+  }
+  // Every row: the lines to send, or the first problem. A serial may be typed only once on a sale.
   function collect(rows, opening, labels) {
     const items = [];
     let problem = null;
@@ -53,7 +76,25 @@
       else items.push(read.line);
     });
     if (!problem && !items.length) problem = fill(opening ? labels.no_items_opening : labels.no_items);
+    if (!problem) {
+      const seen = new Set();
+      items.some(function (line) {
+        return (line.notes || []).some(function (note) {
+          const key = serialKey(note);
+          if (key && seen.has(key)) { problem = fill(labels.serial_twice, { serial: note }); return true; }
+          if (key) seen.add(key);
+          return false;
+        });
+      });
+    }
     return { items: items, problem: problem };
+  }
+  // Serials pasted in one go, one to a line (or cell): each of them, or null for a single one.
+  function pastedSerials(text) {
+    const pieces = String(text == null ? "" : text).split(/\r\n|\r|\n|\t/).map(function (piece) {
+      return piece.trim();
+    }).filter(Boolean);
+    return pieces.length > 1 ? pieces : null;
   }
   // What each sale row says about stock. `rows` are {name, qty}. `stock` maps an item's name in
   // capitals to the pieces in stock, and `held` to the pieces a reopened invoice already holds: it
@@ -78,7 +119,7 @@
       return { key: mine ? "more_in_stock" : "in_stock", count: free, short: false };
     });
   }
-  // A serial note as lines of the sale PDF, broken between words where it can be.
+  // A line's typed serials, joined, as lines of the sale PDF, broken between words where it can be.
   function noteLines(note, width) {
     const words = String(note == null ? "" : note).trim().split(/\s+/).filter(Boolean);
     const out = [];
@@ -98,7 +139,8 @@
   }
 
   const api = { fill: fill, wholeQuantity: wholeQuantity, readLine: readLine, collect: collect,
-                stockHints: stockHints, noteLines: noteLines, MAX_QTY: MAX_QTY, NOTE_LINE: NOTE_LINE };
+                stockHints: stockHints, noteLines: noteLines, serialKey: serialKey, twiceKeys: twiceKeys,
+                pastedSerials: pastedSerials, MAX_QTY: MAX_QTY, NOTE_LINE: NOTE_LINE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const document = root.document;
@@ -156,7 +198,84 @@
     if (sale) saleRow(rowEl, line, actions);
   }
 
-  // A sale row: the item is chosen from the items in stock, and a serial note may be typed.
+  // What was typed in each serial box of a sale row, kept when its quantity goes down and back up.
+  const typedNotes = new WeakMap();
+  function notesOf(rowEl) {
+    if (!typedNotes.has(rowEl)) typedNotes.set(rowEl, []);
+    return typedNotes.get(rowEl);
+  }
+  // The serials typed in a sale row's boxes, in box order.
+  function shownNotes(rowEl) {
+    return Array.from(rowEl.querySelectorAll(".auto-serial-note")).map(function (box) { return box.value; });
+  }
+
+  // One serial box: its piece number and the box. Enter goes to the next box, as a scanner sends
+  // it; serials pasted one to a line fill this box and the ones after it.
+  function noteBox(rowEl, index) {
+    const box = document.createElement("div");
+    box.className = "auto-serial-box";
+    const number = document.createElement("span");
+    number.className = "auto-serial-piece";
+    number.setAttribute("aria-hidden", "true");
+    number.textContent = String(index + 1);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "auto-serial-note";
+    input.maxLength = NOTE_LENGTH;
+    input.autocomplete = "off";
+    input.placeholder = text("note");
+    input.setAttribute("aria-label", text("note") + " " + (index + 1));
+    input.value = notesOf(rowEl)[index] || "";
+    input.addEventListener("input", function () {
+      notesOf(rowEl)[index] = input.value;
+      refreshTwice();
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const next = box.nextElementSibling && box.nextElementSibling.querySelector(".auto-serial-note");
+      if (next) next.focus();
+    });
+    input.addEventListener("paste", function (e) {
+      const pieces = pastedSerials(e.clipboardData ? e.clipboardData.getData("text") : "");
+      if (!pieces) return;
+      e.preventDefault();
+      const boxes = Array.from(rowEl.querySelectorAll(".auto-serial-note")).slice(index);
+      boxes.forEach(function (el, i) {
+        if (i >= pieces.length) return;
+        el.value = pieces[i].slice(0, NOTE_LENGTH);
+        notesOf(rowEl)[index + i] = el.value;
+      });
+      boxes[Math.min(pieces.length, boxes.length) - 1].focus();
+      refreshTwice();
+      if (pieces.length > boxes.length && typeof Alerts !== "undefined") {
+        Alerts.warning(text("paste_left_out", { count: boxes.length }));
+      }
+    });
+    box.appendChild(number);
+    box.appendChild(input);
+    return box;
+  }
+
+  // A box for each piece of the row's quantity (one before a quantity is typed), numbered when
+  // there is more than one.
+  function drawNotes(rowEl) {
+    const holder = rowEl.querySelector(".auto-serial-notes");
+    if (!holder) return;
+    const wanted = Math.min(Math.max(quantity(rowEl), 1), MAX_QTY);
+    while (holder.children.length > wanted) holder.lastElementChild.remove();
+    for (let i = holder.children.length; i < wanted; i++) holder.appendChild(noteBox(rowEl, i));
+    holder.classList.toggle("auto-serial-numbered", wanted > 1);
+  }
+
+  // Marks every serial typed more than once on the sale.
+  function refreshTwice() {
+    const boxes = Array.from(document.querySelectorAll("#items .auto-serial-note"));
+    const twice = twiceKeys(boxes.map(function (box) { return box.value; }));
+    boxes.forEach(function (box) { box.classList.toggle("auto-serial-twice", twice.has(serialKey(box.value))); });
+  }
+
+  // A sale row: the item is chosen from the items in stock, and a serial may be typed for each piece.
   function saleRow(rowEl, line, actions) {
     rowEl.classList.add("auto-serial-sale");
     Array.from(rowEl.children).forEach(function (el) {
@@ -182,15 +301,17 @@
     field.appendChild(hint);
     suggest(item, box);
 
-    const note = document.createElement("input");
-    note.type = "text";
-    note.className = "auto-serial-note";
-    note.maxLength = NOTE_LENGTH;
-    note.placeholder = text("note");
-    note.setAttribute("aria-label", text("note"));
-    note.value = line && line.note ? line.note : "";
-    note.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
-    rowEl.insertBefore(note, actions);
+    const holder = document.createElement("div");
+    holder.className = "auto-serial-notes";
+    rowEl.insertBefore(holder, actions);
+    typedNotes.set(rowEl, line && Array.isArray(line.notes) ? line.notes.slice() : []);
+    drawNotes(rowEl);
+    rowEl.querySelector(".qty-box").addEventListener("input", function () {
+      drawNotes(rowEl);
+      refreshTwice();
+    });
+    const remove = actions.querySelector(".remove-item");
+    if (remove) remove.addEventListener("click", function () { setTimeout(refreshTwice, 0); });
 
     if (line && line.item_name) {
       const invoice = currentInvoice();
@@ -273,7 +394,7 @@
     return Array.from(document.querySelectorAll("#items .item-row")).map(function (rowEl) {
       const value = function (selector) { const el = rowEl.querySelector(selector); return el ? el.value : ""; };
       return { el: rowEl, name: value(".item_name"), qty: value(".qty-box"), price: value(".unit_price"),
-               note: value(".auto-serial-note") };
+               notes: shownNotes(rowEl) };
     });
   }
 
@@ -293,15 +414,15 @@
     });
   }
 
-  // The lines to send, item, quantity and price, with a sale's notes; or the first problem to show.
+  // The lines to send, item, quantity and price, with a sale's typed serials; or the first problem to show.
   function lines() {
     return collect(typedRows(), opening, labels);
   }
 
-  // A sale row's serial note as lines of the PDF; none when the row has no note.
+  // A sale row's typed serials as lines of the PDF; none when the row has none.
   function notes(rowEl) {
-    const note = rowEl.querySelector(".auto-serial-note");
-    return noteLines(note ? note.value : "", NOTE_LINE);
+    const typed = shownNotes(rowEl).map(function (note) { return note.trim(); }).filter(Boolean);
+    return noteLines(typed.join(", "), NOTE_LINE);
   }
 
   // A saved opening stock line: how many of its pieces are still in stock.

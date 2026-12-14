@@ -30,12 +30,15 @@ CREATE TABLE IF NOT EXISTS auto_serial_settings_history (
 -- Generated serials are AS- and ten digits, from this sequence.
 CREATE SEQUENCE IF NOT EXISTS auto_serial_number_seq;
 
--- The optional serial typed on a sale line: a note, printed and searchable,
--- never matched to stock. The database removes it with its line; a sale edit
+-- The optional serials typed on a sale line, one box for each piece the line
+-- sells (piece 1 to the line's quantity): notes, printed and searchable, never
+-- matched to stock. The database removes them with their line; a sale edit
 -- writes the lines again and saves the notes again.
 CREATE TABLE IF NOT EXISTS auto_serial_sale_notes (
-    sales_item_id bigint PRIMARY KEY REFERENCES salesitems (sales_item_id) ON DELETE CASCADE,
-    note text NOT NULL CHECK (note = btrim(note) AND length(note) BETWEEN 1 AND 200)
+    sales_item_id bigint NOT NULL REFERENCES salesitems (sales_item_id) ON DELETE CASCADE,
+    piece integer NOT NULL CHECK (piece BETWEEN 1 AND 10000),
+    note text NOT NULL CHECK (note = btrim(note) AND length(note) BETWEEN 1 AND 200),
+    PRIMARY KEY (sales_item_id, piece)
 );
 
 -- ── Switch ──────────────────────────────────────────────────────────
@@ -161,7 +164,8 @@ $$;
 -- ── Requests ────────────────────────────────────────────────────────
 
 -- The lines of a request. bill and opening: item, quantity, price (and an
--- opening comment); sale: item, quantity, price and an optional note;
+-- opening comment); sale: item, quantity, price and the optional serials typed
+-- for its pieces, at most one for each piece and none twice on one sale;
 -- sale_return: invoice, item, quantity; purchase_return: bill, item, quantity.
 CREATE OR REPLACE FUNCTION auto_serial_check_lines(p_lines jsonb, p_kind text) RETURNS void
 LANGUAGE plpgsql IMMUTABLE AS $$
@@ -171,11 +175,12 @@ DECLARE
     v_key text;
     v_total bigint := 0;
     v_qty numeric;
+    v_twice text;
 BEGIN
     v_allowed := CASE p_kind
         WHEN 'bill' THEN ARRAY['item_name', 'qty', 'unit_price']
         WHEN 'opening' THEN ARRAY['item_name', 'qty', 'unit_price', 'comment']
-        WHEN 'sale' THEN ARRAY['item_name', 'qty', 'unit_price', 'note']
+        WHEN 'sale' THEN ARRAY['item_name', 'qty', 'unit_price', 'notes']
         WHEN 'sale_return' THEN ARRAY['invoice_id', 'item_name', 'qty']
         WHEN 'purchase_return' THEN ARRAY['bill_id', 'item_name', 'qty']
     END;
@@ -214,7 +219,14 @@ BEGIN
             RAISE EXCEPTION USING ERRCODE = 'ALC01',
                 MESSAGE = format('Enter a price of zero or more for "%s".', v_line->>'item_name');
         END IF;
-        IF v_line ? 'note' AND (jsonb_typeof(v_line->'note') <> 'string' OR length(btrim(v_line->>'note')) > 200) THEN
+        IF v_line ? 'notes' AND (jsonb_typeof(v_line->'notes') <> 'array'
+                                 OR jsonb_array_length(v_line->'notes') > v_qty) THEN
+            RAISE EXCEPTION USING ERRCODE = 'ALC01',
+                MESSAGE = format('"%s" has more serials than pieces.', v_line->>'item_name');
+        END IF;
+        IF v_line ? 'notes' AND EXISTS (
+                SELECT 1 FROM jsonb_array_elements(v_line->'notes') x(value)
+                WHERE jsonb_typeof(x.value) <> 'string' OR length(btrim(x.value #>> '{}')) > 200) THEN
             RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'A serial note can have at most 200 characters.';
         END IF;
         IF v_line ? 'comment' AND (jsonb_typeof(v_line->'comment') <> 'string' OR length(v_line->>'comment') > 500) THEN
@@ -232,6 +244,22 @@ BEGIN
     END LOOP;
     IF v_total > 20000 THEN
         RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'One document can hold at most 20,000 pieces.';
+    END IF;
+    -- A serial typed twice on one sale, in any case: the first one, in the order typed.
+    SELECT min(n.serial) INTO v_twice
+    FROM (SELECT btrim(x.value) AS serial, upper(btrim(x.value)) AS serial_key, l.n * 100000 + x.piece AS place
+          FROM jsonb_array_elements(p_lines) WITH ORDINALITY l(value, n)
+          CROSS JOIN LATERAL jsonb_array_elements_text(
+              CASE WHEN jsonb_typeof(l.value->'notes') = 'array' THEN l.value->'notes' ELSE '[]'::jsonb END)
+              WITH ORDINALITY x(value, piece)
+          WHERE p_kind = 'sale' AND btrim(x.value) <> '') n
+    GROUP BY n.serial_key
+    HAVING count(*) > 1
+    ORDER BY min(n.place)
+    LIMIT 1;
+    IF v_twice IS NOT NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01',
+            MESSAGE = format('The serial "%s" is typed more than once on this sale.', v_twice);
     END IF;
 END;
 $$;
@@ -551,7 +579,8 @@ BEGIN
 END;
 $$;
 
--- The notes of a sale's lines, in the order the lines were written.
+-- The serials typed on a sale's lines, each kept with its line and its box
+-- (piece), in the order the lines were written. An empty box keeps nothing.
 CREATE OR REPLACE FUNCTION auto_serial_save_sale_notes(p_invoice_id bigint, p_lines jsonb) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -560,13 +589,22 @@ BEGIN
     END IF;
     DELETE FROM auto_serial_sale_notes n USING salesitems si
     WHERE si.sales_item_id = n.sales_item_id AND si.sales_invoice_id = p_invoice_id;
-    INSERT INTO auto_serial_sale_notes (sales_item_id, note)
-    SELECT si.sales_item_id, btrim(l.value->>'note')
+    INSERT INTO auto_serial_sale_notes (sales_item_id, piece, note)
+    SELECT si.sales_item_id, x.piece, btrim(x.value)
     FROM (SELECT sales_item_id, row_number() OVER (ORDER BY sales_item_id) AS n
           FROM salesitems WHERE sales_invoice_id = p_invoice_id) si
     JOIN jsonb_array_elements(p_lines) WITH ORDINALITY l(value, n) ON l.n = si.n
-    WHERE NULLIF(btrim(l.value->>'note'), '') IS NOT NULL;
+    CROSS JOIN LATERAL jsonb_array_elements_text(
+        CASE WHEN jsonb_typeof(l.value->'notes') = 'array' THEN l.value->'notes' ELSE '[]'::jsonb END)
+        WITH ORDINALITY x(value, piece)
+    WHERE btrim(x.value) <> '';
 END;
+$$;
+
+-- The serials typed on a sale line, in box order, as one text; NULL when none was typed.
+CREATE OR REPLACE FUNCTION auto_serial_line_notes(p_sales_item_id bigint) RETURNS text
+LANGUAGE sql STABLE AS $$
+    SELECT string_agg(note, ', ' ORDER BY piece) FROM auto_serial_sale_notes WHERE sales_item_id = p_sales_item_id;
 $$;
 
 CREATE OR REPLACE FUNCTION auto_serial_create_sale(p_party_id bigint, p_invoice_date date, p_lines jsonb,
@@ -1084,17 +1122,16 @@ LANGUAGE sql STABLE AS $$
         GROUP BY i.item_name, p.invoice_date, p.purchase_invoice_id, v.party_name, pi.unit_price, pi.purchase_item_id
         UNION ALL
         SELECT i.item_name::text, s.invoice_date, 'SALE'::text, s.sales_invoice_id, c.party_name::text, count(*),
-               su.sold_price, n.note, si.sales_item_id
+               su.sold_price, auto_serial_line_notes(si.sales_item_id), si.sales_item_id
         FROM soldunits su
         JOIN salesitems si ON su.sales_item_id = si.sales_item_id
         JOIN salesinvoices s ON si.sales_invoice_id = s.sales_invoice_id
         JOIN items i ON si.item_id = i.item_id
         JOIN parties c ON s.customer_id = c.party_id
-        LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = si.sales_item_id
         WHERE i.item_name ILIKE ('%' || p_item_name || '%')
           AND (p_from_date IS NULL OR s.invoice_date >= p_from_date)
           AND (p_to_date IS NULL OR s.invoice_date <= p_to_date)
-        GROUP BY i.item_name, s.invoice_date, s.sales_invoice_id, c.party_name, su.sold_price, n.note, si.sales_item_id
+        GROUP BY i.item_name, s.invoice_date, s.sales_invoice_id, c.party_name, su.sold_price, si.sales_item_id
     ) h
     ORDER BY h.transaction_date, h.transaction_type DESC, h.document_id, h.line, h.price;
 $$;
@@ -1130,14 +1167,14 @@ LANGUAGE sql STABLE AS $$
         'rows', COALESCE((
             SELECT jsonb_agg(jsonb_build_object(
                        'sale_date', l.invoice_date, 'invoice_id', l.sales_invoice_id, 'item_name', l.item_name,
-                       'serial_note', n.note, 'customer_name', l.customer_name, 'quantity', l.units,
+                       'serial_note', auto_serial_line_notes(l.sales_item_id), 'customer_name', l.customer_name,
+                       'quantity', l.units,
                        'sale_price', ROUND(l.revenue, 2), 'purchase_price', ROUND(l.cost, 2),
                        'profit_loss', ROUND(l.profit, 2),
                        'profit_loss_percent', CASE WHEN l.cost > 0 THEN ROUND(l.profit / l.cost * 100, 2) END,
                        'vendor_name', l.vendors)
                    ORDER BY l.invoice_date, l.sales_invoice_id, l.sales_item_id)
-            FROM lines l
-            LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = l.sales_item_id), '[]'::jsonb),
+            FROM lines l), '[]'::jsonb),
         'totals', (
             SELECT jsonb_build_object('units', count(*), 'revenue', ROUND(COALESCE(sum(d.revenue), 0), 2),
                        'cost', ROUND(COALESCE(sum(d.cost), 0), 2),
@@ -1147,8 +1184,55 @@ LANGUAGE sql STABLE AS $$
             FROM sold d));
 $$;
 
+-- Income Statement (Monthly Reports): sales less customer returns, as the
+-- report has them, then the cost of goods sold in place of purchases: the
+-- purchase price of the pieces sold in the period, less that of the pieces
+-- customers returned in it, as the sales and returns posted it to Cost of
+-- Goods Sold. A bill or an opening stock load reaches profit only as its
+-- pieces are sold. Month-end close entries are left out of cost and expenses,
+-- as the close itself leaves them out, so a closed month keeps its figures.
+-- json, as the report's own function answers.
+CREATE OR REPLACE FUNCTION auto_serial_income_statement(p_from date, p_to date) RETURNS json
+LANGUAGE sql STABLE AS $$
+    WITH sales AS (
+        SELECT (SELECT COALESCE(sum(total_amount), 0) FROM salesinvoices
+                WHERE invoice_date BETWEEN p_from AND p_to) AS gross,
+               (SELECT COALESCE(sum(total_amount), 0) FROM salesreturns
+                WHERE return_date BETWEEN p_from AND p_to) AS returned
+    ), posted AS (
+        SELECT c.account_name, c.account_name ILIKE '%cost of goods%' AS is_cost,
+               COALESCE(sum(jl.debit), 0) AS debit, COALESCE(sum(jl.credit), 0) AS credit
+        FROM journallines jl
+        JOIN journalentries je ON je.journal_id = jl.journal_id
+        JOIN chartofaccounts c ON c.account_id = jl.account_id
+        WHERE c.account_type = 'Expense'
+          AND je.entry_date BETWEEN p_from AND p_to
+          AND je.description NOT ILIKE 'Month-End Close%'
+        GROUP BY c.account_name
+    ), cost AS (
+        SELECT COALESCE(sum(debit), 0) AS sold, COALESCE(sum(credit), 0) AS returned FROM posted WHERE is_cost
+    ), expenses AS (
+        SELECT account_name AS category, ROUND(debit - credit, 2) AS amount
+        FROM posted WHERE NOT is_cost AND ROUND(debit - credit, 2) <> 0
+    ), totals AS (
+        SELECT s.gross - s.returned AS sales, c.sold - c.returned AS cogs,
+               (SELECT COALESCE(sum(amount), 0) FROM expenses) AS expenses
+        FROM sales s, cost c
+    )
+    SELECT jsonb_build_object(
+        'from_date', p_from, 'to_date', p_to, 'cost_basis', 'sold',
+        'sales_gross', ROUND(s.gross, 2), 'sales_returns', ROUND(s.returned, 2), 'total_sales', ROUND(t.sales, 2),
+        'cogs_gross', ROUND(c.sold, 2), 'cogs_returns', ROUND(c.returned, 2), 'total_cogs', ROUND(t.cogs, 2),
+        'gross_profit', ROUND(t.sales - t.cogs, 2),
+        'expenses', COALESCE((SELECT jsonb_agg(jsonb_build_object('category', e.category, 'amount', e.amount)
+                                               ORDER BY e.category) FROM expenses e), '[]'::jsonb),
+        'total_expenses', ROUND(t.expenses, 2),
+        'profit_loss', ROUND(t.sales - t.cogs - t.expenses, 2))::json
+    FROM sales s, cost c, totals t;
+$$;
+
 -- The Detailed Ledger's invoice panel by item and quantity: a bill or a sale
--- by its lines, with the serial typed on a sale line as that line's serial; a
+-- by its lines, with the serials typed on a sale line as that line's serials; a
 -- return by item and price. Any other entry is returned as it is.
 CREATE OR REPLACE FUNCTION auto_serial_ledger_details(p_details jsonb) RETURNS jsonb
 LANGUAGE sql STABLE AS $$
@@ -1162,13 +1246,13 @@ LANGUAGE sql STABLE AS $$
         WHEN 'Sale Invoice' THEN p_details || jsonb_build_object('by_item', true, 'items', COALESCE((
             SELECT jsonb_agg(jsonb_build_object('item_name', i.item_name, 'qty', s.quantity,
                        'unit_price', s.unit_price, 'line_total', s.quantity * s.unit_price)
-                       || CASE WHEN n.note IS NULL THEN '{}'::jsonb
-                               ELSE jsonb_build_object('serials', jsonb_build_array(jsonb_build_object('serial', n.note)))
-                          END
+                       || COALESCE((SELECT jsonb_build_object('serials', jsonb_agg(jsonb_build_object('serial', n.note)
+                                                                                 ORDER BY n.piece))
+                                    FROM auto_serial_sale_notes n WHERE n.sales_item_id = s.sales_item_id
+                                    HAVING count(*) > 0), '{}'::jsonb)
                    ORDER BY s.sales_item_id)
             FROM salesitems s
             JOIN items i ON i.item_id = s.item_id
-            LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = s.sales_item_id
             WHERE s.sales_invoice_id = (p_details->>'sales_invoice_id')::bigint), '[]'::jsonb))
         WHEN 'Purchase Return' THEN p_details || jsonb_build_object('by_item', true, 'items', COALESCE((
             SELECT jsonb_agg(jsonb_build_object('item_name', g.item_name, 'qty', g.qty, 'unit_price', g.price,

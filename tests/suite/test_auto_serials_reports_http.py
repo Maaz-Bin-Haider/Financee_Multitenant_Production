@@ -109,7 +109,7 @@ def run(t, other_schema):
     opening = t.one("SELECT max(purchase_invoice_id) FROM purchaseinvoices WHERE is_opening")
     sold = post(owner, "/sale/sales/", {
         "party_name": buyer, "sale_date": "2025-12-12", "action": "submit", "description": "", "sale_type": "credit",
-        "items": [{"item_name": a10, "qty": 7, "unit_price": 40000, "note": NOTE},
+        "items": [{"item_name": a10, "qty": 7, "unit_price": 40000, "notes": [NOTE]},
                   {"item_name": cover, "qty": 1, "unit_price": 900}]}).json()
     sale = sold.get("sale_id")
     back = post(owner, "/saleReturn/create-sale-return/", {
@@ -190,6 +190,24 @@ def run(t, other_schema):
     t.check(g, "the sales reports page gives Sale-wise Profit its columns by line",
             sales_page.status_code == 200 and data and data["page"] == "sales"
             and data["labels"]["serial_note"] == "Serial", str(data)[:200])
+
+    # ── Income Statement: the cost of the goods sold, not of the bills ──
+    # Over everything: sales of 280,900 less the 80,000 returned; the pieces sold cost 214,500 (5 x 30,000,
+    # 2 x 32,000 and a cover at 500) less the 64,000 of the 2 returned, so 150,500, as Sale-wise Profit has it.
+    income = post(owner, R + "monthly-income/", {"from_date": "2025-01-01", "to_date": "2100-12-31"}).json()
+    t.check(g, "Income Statement: cost of goods sold in place of purchases, matching Sale-wise Profit",
+            income.get("cost_basis") == "sold" and "total_purchases" not in income
+            and [float(income[k]) for k in ("sales_gross", "sales_returns", "total_sales", "cogs_gross",
+                                            "cogs_returns", "total_cogs", "gross_profit")]
+            == [280900.0, 80000.0, 200900.0, 214500.0, 64000.0, 150500.0, 50400.0]
+            and float(income["profit_loss"]) == round(50400.0 - float(income["total_expenses"]), 2),
+            str(income)[:400])
+    monthly_page = get(owner, R + "monthly-income/")
+    data = reports_data(monthly_page.content)
+    t.check(g, "the monthly reports page shows the Income Statement with the cost of goods sold",
+            monthly_page.status_code == 200 and data and data["page"] == "monthly"
+            and data["labels"]["cogs"] == "Cost of Goods Sold"
+            and data["labels"]["profit_formula"] == "(Sales − Cost of Goods Sold − Expenses)", str(data)[:200])
 
     # ── The ledgers ─────────────────────────────────────────────────────
     ledger = post(owner, R + "detailed-ledger2/", {"party_name": buyer, **SPAN}).json()
@@ -346,6 +364,14 @@ def run(t, other_schema):
         found = elsewhere.get("/spotlight/search/", {"q": piece}).json()
         t.check(g, "a company without the option still finds a serial in Spotlight",
                 "serial" in {group["key"] for group in found["groups"]}, str(found)[:300])
+        span = {"from_date": "2000-01-01", "to_date": "2100-12-31"}
+        their_income = elsewhere.post(R + "monthly-income/", json.dumps(span), content_type="application/json").json()
+        t.check(g, "a company without the option keeps its Income Statement, purchases and all",
+                sorted(their_income) == ["expenses", "from_date", "profit_loss", "purchase_returns", "purchases_gross",
+                                         "sales_gross", "sales_returns", "to_date", "total_expenses",
+                                         "total_purchases", "total_sales"]
+                and b"auto-serials-reports-data" not in elsewhere.get(R + "monthly-income/").content,
+                str(their_income)[:300])
     finally:
         Company.objects.filter(pk=other.pk).update(disabled_features=saved_features)
 

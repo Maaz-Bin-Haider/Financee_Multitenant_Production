@@ -6784,3 +6784,27 @@ msgstr "चुनी अवधि के शुद्ध योग (वापस
 
 msgid "Per-line profit (returned pieces excluded)"
 msgstr "प्रति लाइन लाभ (वापस पीस छोड़कर)"
+
+msgid "The serial \"%(serial)s\" is typed more than once on this sale."
+msgstr "सीरियल \"%(serial)s\" इस बिक्री में एक से अधिक बार लिखा गया है।"
+
+msgid "\"%(item)s\" has more serials than pieces."
+msgstr "\"%(item)s\" के सीरियल उसके पीस से अधिक हैं।"
+
+msgid "Only the first %(count)s pasted serials fit this line's boxes; the rest were left out."
+msgstr "इस लाइन के बॉक्स में चिपकाए गए केवल पहले %(count)s सीरियल आ सके; बाकी छोड़ दिए गए।"
+
+msgid "Cost of Goods Sold"
+msgstr "बेचे गए माल की लागत"
+
+msgid "Cost of Pieces Sold"
+msgstr "बेचे गए पीस की लागत"
+
+msgid "Less: Cost of Pieces Returned"
+msgstr "घटाएँ: वापस आए पीस की लागत"
+
+msgid "Total Cost of Goods Sold"
+msgstr "बेचे गए माल की कुल लागत"
+
+msgid "(Sales − Cost of Goods Sold − Expenses)"
+msgstr "(बिक्री − बेचे गए माल की लागत − खर्च)"
