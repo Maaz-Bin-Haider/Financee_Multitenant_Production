@@ -6628,3 +6628,36 @@ msgstr "خرید انجام نشد، دوباره تلاش کنید!"
 
 msgid "This bill cannot be deleted: %(count)s of its pieces are already sold, returned or held on a draft."
 msgstr "این فاکتور قابل حذف نیست: %(count)s قطعه از آن فروخته، برگشت داده یا در پیش‌نویس نگه داشته شده است."
+
+msgid "%(count)s in stock"
+msgstr "%(count)s در انبار"
+
+msgid "%(count)s more in stock"
+msgstr "%(count)s عدد دیگر در انبار"
+
+msgid "Only %(count)s available"
+msgstr "فقط %(count)s موجود"
+
+msgid "Search item name…"
+msgstr "جستجوی نام کالا"
+
+msgid "Serial (optional)"
+msgstr "سریال (اختیاری)"
+
+msgid "Choose an item, then type its quantity and price. A serial number is optional."
+msgstr "یک کالا انتخاب کنید، سپس تعداد و قیمت آن را بنویسید. شماره سریال اختیاری است."
+
+msgid "Bank payments on a cash sale are not available with automatic serials."
+msgstr "پرداخت بانکی در فروش نقدی با سریال خودکار در دسترس نیست."
+
+msgid "The selling price of \"%(item)s\" is equal to the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "قیمت فروش \"%(item)s\" با قیمت خرید قطعه‌هایی که این فروش برمی‌دارد برابر است. می‌خواهید ادامه دهید؟"
+
+msgid "The selling price of \"%(item)s\" is less than the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "قیمت فروش \"%(item)s\" از قیمت خرید قطعه‌هایی که این فروش برمی‌دارد کمتر است. می‌خواهید ادامه دهید؟"
+
+msgid "The selling price of \"%(item)s\" is equal to the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "قیمت فروش \"%(item)s\" با هزینهٔ نهایی قطعه‌هایی که این فروش برمی‌دارد (هزینهٔ خرید به‌علاوهٔ هزینه‌های مرتبط) برابر است. می‌خواهید ادامه دهید؟"
+
+msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "قیمت فروش \"%(item)s\" از هزینهٔ نهایی قطعه‌هایی که این فروش برمی‌دارد (هزینهٔ خرید به‌علاوهٔ هزینه‌های مرتبط) کمتر است. می‌خواهید ادامه دهید؟"

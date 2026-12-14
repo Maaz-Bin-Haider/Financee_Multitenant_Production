@@ -141,7 +141,7 @@ def purchase_submit(request, data, purchase_id):
     try:
         with connection.cursor() as cursor:
             if not is_cash:
-                cursor.execute("SELECT party_id, COALESCE(is_cash, false) FROM parties "
+                cursor.execute("SELECT party_id, COALESCE(is_cash, false), party_name FROM parties "
                                "WHERE UPPER(party_name) = UPPER(%s) ORDER BY party_id LIMIT 1", [party_name])
                 party = cursor.fetchone()
                 if not party:
@@ -169,8 +169,9 @@ def purchase_submit(request, data, purchase_id):
                 save_document_attachments(request, "purchase", invoice_id)
                 return JsonResponse({"success": True, "message": gettext("Purchase Successfull")})
 
-            # A cash bill keeps the cash party, which the bill names.
-            bill_party = CASH_PARTY if is_cash else party_name
+            # A cash bill keeps the cash party, which the bill names. update_purchase_invoice matches
+            # the vendor's name exactly, so it gets the name as stored, whatever case was typed.
+            bill_party = CASH_PARTY if is_cash else party[2]
             if request.FILES and _unchanged(cursor, purchase_id, bill_party, purchase_date, description, lines):
                 # The bill itself is unchanged, so its lines and journal are not rewritten.
                 save_document_attachments(request, "purchase", purchase_id)

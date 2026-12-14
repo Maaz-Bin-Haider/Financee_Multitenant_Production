@@ -6628,3 +6628,36 @@ msgstr "खरीद नहीं हो सकी, फिर प्रयास
 
 msgid "This bill cannot be deleted: %(count)s of its pieces are already sold, returned or held on a draft."
 msgstr "यह बिल हटाया नहीं जा सकता: इसके %(count)s पीस पहले ही बिक चुके हैं, लौटाए जा चुके हैं या ड्राफ़्ट पर रखे हैं।"
+
+msgid "%(count)s in stock"
+msgstr "%(count)s स्टॉक में"
+
+msgid "%(count)s more in stock"
+msgstr "%(count)s और स्टॉक में"
+
+msgid "Only %(count)s available"
+msgstr "केवल %(count)s उपलब्ध"
+
+msgid "Search item name…"
+msgstr "वस्तु का नाम खोजें"
+
+msgid "Serial (optional)"
+msgstr "सीरियल (वैकल्पिक)"
+
+msgid "Choose an item, then type its quantity and price. A serial number is optional."
+msgstr "आइटम चुनें, फिर उसकी मात्रा और कीमत लिखें। सीरियल नंबर वैकल्पिक है।"
+
+msgid "Bank payments on a cash sale are not available with automatic serials."
+msgstr "स्वचालित सीरियल के साथ नकद बिक्री पर बैंक भुगतान उपलब्ध नहीं हैं।"
+
+msgid "The selling price of \"%(item)s\" is equal to the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "\"%(item)s\" का बिक्री मूल्य इस बिक्री में जाने वाले पीस के खरीद मूल्य के बराबर है। क्या आप जारी रखना चाहते हैं?"
+
+msgid "The selling price of \"%(item)s\" is less than the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "\"%(item)s\" का बिक्री मूल्य इस बिक्री में जाने वाले पीस के खरीद मूल्य से कम है। क्या आप जारी रखना चाहते हैं?"
+
+msgid "The selling price of \"%(item)s\" is equal to the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "\"%(item)s\" का बिक्री मूल्य इस बिक्री में जाने वाले पीस की अंतिम लागत (खरीद लागत और जुड़े खर्च) के बराबर है। क्या आप जारी रखना चाहते हैं?"
+
+msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "\"%(item)s\" का बिक्री मूल्य इस बिक्री में जाने वाले पीस की अंतिम लागत (खरीद लागत और जुड़े खर्च) से कम है। क्या आप जारी रखना चाहते हैं?"

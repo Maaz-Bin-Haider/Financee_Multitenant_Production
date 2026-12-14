@@ -17,6 +17,8 @@ from attachments.utils import (
 
 from . import walk_in
 from landed_cost.selling import final_cost_for_warning
+from auto_serials.sale import delete_refusal, sale_submit, sale_without_serials
+from auto_serials.state import auto_serials_enabled
 
 import logging
 logger = logging.getLogger(__name__)
@@ -111,6 +113,9 @@ def _serial_sales(request):
                 validate_request_attachments(request)
             except ValidationError as e:
                 return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
+            if auto_serials_enabled(request):
+                # Item, quantity, price and an optional note: the database picks the pieces.
+                return sale_submit(request, data, sale_id)
             
             try:
                 data = parse_json_or_multipart_payload(request)
@@ -488,6 +493,9 @@ def _serial_sales(request):
                     result = json.loads(result)
                             
                     if not result["is_valid"]:
+                        if auto_serials_enabled(request):
+                            # Never listed: the company does not see serial numbers.
+                            return JsonResponse({"success": False, "message": delete_refusal(sale_id)})
                         returned_serials = result.get("returned_serials", [])
 
                         # Build detailed message lines
@@ -631,7 +639,8 @@ def _serial_get_sale(request):
     # Sending to frontend
     try:
         
-        invoice = result_data[0]
+        # A company with automatic serials gets each line's item, quantity, price and note only.
+        invoice = sale_without_serials(request, result_data[0])
         invoice_id = invoice.get("sales_invoice_id")
         if invoice_id:
             invoice["walk_in_payments"] = walk_in.sale_payments(invoice_id)
@@ -739,6 +748,8 @@ def sale_lookup_serial(request, serial: str):
             {"success": False, "message": gettext("You do not have permission to view sales.")}
         )
 
+    if auto_serials_enabled(request):
+        return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
     result = get_item_by_serial_for_sale(serial)
     return JsonResponse(result)
 
@@ -779,6 +790,8 @@ def sale_bulk_serial_lookup(request):
 
     if request.method != "POST":
         return JsonResponse({"success": False, "message": gettext("POST required.")})
+    if auto_serials_enabled(request):
+        return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
 
     # ---------- Parse payload ----------
     try:

@@ -6628,3 +6628,36 @@ msgstr "تعذّر إنشاء الشراء، حاول مجددًا!"
 
 msgid "This bill cannot be deleted: %(count)s of its pieces are already sold, returned or held on a draft."
 msgstr "لا يمكن حذف هذه الفاتورة: بيعت %(count)s من قطعها أو أُعيدت أو حُجزت في مسودة."
+
+msgid "%(count)s in stock"
+msgstr "%(count)s في المخزون"
+
+msgid "%(count)s more in stock"
+msgstr "%(count)s أخرى في المخزون"
+
+msgid "Only %(count)s available"
+msgstr "المتاح %(count)s فقط"
+
+msgid "Search item name…"
+msgstr "البحث عن اسم الصنف"
+
+msgid "Serial (optional)"
+msgstr "الرقم التسلسلي (اختياري)"
+
+msgid "Choose an item, then type its quantity and price. A serial number is optional."
+msgstr "اختر صنفًا، ثم اكتب كميته وسعره. الرقم التسلسلي اختياري."
+
+msgid "Bank payments on a cash sale are not available with automatic serials."
+msgstr "المدفوعات المصرفية في البيع النقدي غير متاحة مع الأرقام التسلسلية التلقائية."
+
+msgid "The selling price of \"%(item)s\" is equal to the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "سعر بيع \"%(item)s\" يساوي سعر شراء القطع التي يأخذها هذا البيع. هل تريد المتابعة؟"
+
+msgid "The selling price of \"%(item)s\" is less than the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "سعر بيع \"%(item)s\" أقل من سعر شراء القطع التي يأخذها هذا البيع. هل تريد المتابعة؟"
+
+msgid "The selling price of \"%(item)s\" is equal to the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "سعر بيع \"%(item)s\" يساوي التكلفة النهائية للقطع التي يأخذها هذا البيع (تكلفة الشراء مع المصروفات المرتبطة). هل تريد المتابعة؟"
+
+msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "سعر بيع \"%(item)s\" أقل من التكلفة النهائية للقطع التي يأخذها هذا البيع (تكلفة الشراء مع المصروفات المرتبطة). هل تريد المتابعة؟"

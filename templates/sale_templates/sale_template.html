@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n stock_locations_ui %}
+{% load static i18n stock_locations_ui auto_serials_ui %}
 
 {% block title %}{% translate "Sale Invoice" %}{% endblock title %}
 
@@ -194,7 +194,7 @@
           {% translate "Enter a serial number — item name fills automatically. Paste multiple serials at once from Excel." %}
         </p>
 
-        <div id="items"></div>{% stock_location_sale_panel "sale" %}
+        <div id="items"></div>{% auto_serials_lines "sale" %}{% stock_location_sale_panel "sale" %}
 
       </div><!-- /.sale-card-body -->
 

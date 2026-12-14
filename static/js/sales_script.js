@@ -1134,6 +1134,7 @@ function calculateTotal() {
 }
 
 function updateQty(row) {
+  if (window.AutoSerials) { calculateTotal(); return; }
   const inputs = row.querySelectorAll(".serials input");
   let count = 0;
   inputs.forEach(inp => { if (inp.value.trim()) count++; });
@@ -1362,11 +1363,12 @@ function addItemRow(shouldFocus = true) {
   itemsDiv.appendChild(row);
 
   // First serial input (no autofocus on initial load)
-  addSerial(row, false);
+  if (window.AutoSerials) AutoSerials.row(row, null, calculateTotal);
+  else addSerial(row, false);
 
   if (shouldFocus) {
     // Focus the first serial input since item name is auto-filled
-    const firstSerial = row.querySelector(".serials input");
+    const firstSerial = row.querySelector(window.AutoSerials ? ".auto-serial-item" : ".serials input");
     if (firstSerial) firstSerial.focus();
   }
 }
@@ -1567,7 +1569,14 @@ function buildAndSubmit(event) {
   }
 
   const items = [];
-  document.querySelectorAll(".item-row").forEach(row => {
+  // A company with automatic serials sends item, quantity, price and an optional note per line.
+  const autoLines = window.AutoSerials ? AutoSerials.lines() : null;
+  if (autoLines && autoLines.problem) {
+    Alerts.warning(autoLines.problem, { title: financeeGettext("No Valid Items") });
+    return;
+  }
+  if (autoLines) items.push(...autoLines.items);
+  else document.querySelectorAll(".item-row").forEach(row => {
     const item_name  = getItemNameFromRow(row);
     const unit_price = parseFloat(row.querySelector(".unit_price").value);
     const serials    = Array.from(row.querySelectorAll(".serials input"))
@@ -1879,7 +1888,8 @@ function renderSaleData(data) {
       }
 
       itemsDiv.appendChild(row);
-      updateQty(row);
+      if (window.AutoSerials) AutoSerials.row(row, item, calculateTotal);
+      else updateQty(row);
     });
   }
 
@@ -1932,14 +1942,15 @@ function downloadInvoicePDF() {
     const name   = getItemNameFromRow(row);
     const price  = parseFloat(row.querySelector(".unit_price")?.value) || 0;
     const qty    = parseInt(row.querySelector(".qty-box")?.value) || 0;
-    const serials = Array.from(row.querySelectorAll(".serials input"))
+    const serials = window.AutoSerials ? AutoSerials.notes(row) : Array.from(row.querySelectorAll(".serials input"))
       .map(s => s.value.trim()).filter(Boolean);
     if (name && qty > 0) items.push({ no: i + 1, name, price, qty, serials, subtotal: price * qty });
   });
 
   if (items.length === 0) {
     // Swal.fire({ icon: "warning", title: "Nothing to Export", text: "Add at least one item with serials and price." });
-    Alerts.warning(financeeGettext("Add at least one item with serials and price."), { title: financeeGettext("Nothing to Export") });
+    Alerts.warning(window.AutoSerials ? AutoSerials.text("no_export")
+      : financeeGettext("Add at least one item with serials and price."), { title: financeeGettext("Nothing to Export") });
     return;
   }
 
@@ -2001,8 +2012,10 @@ function downloadInvoicePDF() {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
 
+  // Serials print four to a line; a serial note, already broken into lines, one.
+  const perLine = window.AutoSerials ? 1 : 4;
   items.forEach((item, idx) => {
-    const rowH = 7 + Math.ceil(item.serials.length / 4) * 4;
+    const rowH = 7 + Math.ceil(item.serials.length / perLine) * 4;
     if (y + rowH > 270) { doc.addPage(); y = 20; }
 
     // Alternating row bg
@@ -2024,7 +2037,7 @@ function downloadInvoicePDF() {
       doc.setFontSize(7);
       doc.setTextColor(107, 114, 128);
       const chunks = [];
-      for (let i = 0; i < item.serials.length; i += 4) chunks.push(item.serials.slice(i, i+4).join("   "));
+      for (let i = 0; i < item.serials.length; i += perLine) chunks.push(item.serials.slice(i, i+perLine).join("   "));
       chunks.forEach((chunk, ci) => doc.text(chunk, PL + 10, y + 7 + ci * 4));
       doc.setFontSize(8);
       doc.setTextColor(30, 30, 30);

@@ -370,8 +370,9 @@ const reportsScript = read("static", "js", "stock_reports.js");
 const locationReportsScript = read("static", "js", "stock_location_reports.js");
 const saleScript = read("static", "js", "stock_location_sale.js");
 assert.ok(reportsTemplate.includes("{% endif %}{% landed_cost_reports %}{% stock_location_reports %}\n"));
+// The sale page's automatic serials tag sits inline just before the panel's.
 assert.ok(read("templates", "sale_templates", "sale_template.html")
-  .includes('<div id="items"></div>{% stock_location_sale_panel "sale" %}\n'));
+  .includes('<div id="items"></div>{% auto_serials_lines "sale" %}{% stock_location_sale_panel "sale" %}\n'));
 assert.ok(read("templates", "draft_templates", "draft_template.html")
   .includes('<div id="items"></div>{% stock_location_sale_panel "draft" %}\n'));
 assert.ok(read("templates", "draft_templates", "convert_template.html")

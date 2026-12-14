@@ -130,9 +130,15 @@ sales_sidebar_condition = next(
 # _serial_get_purchase reopens a bill without its serials. For every other
 # company auto_serials_enabled() is false and the view runs the statements it
 # ran before.
+# Re-pinned 2026-12-14 for automatic serials on the sale screen: sale/views.py
+# only. For a company with the option, _serial_sales hands a save to
+# auto_serials.sale.sale_submit after the attachment check and words a refused
+# delete without listing serials, _serial_get_sale reopens an invoice without
+# its serials, and both serial lookups refuse. For every other company
+# auto_serials_enabled() is false and the view runs the statements it ran before.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
-    "sale/views.py": "1e5ab88362feacacc9b07824715d2e20a32ebfa3f04687b105a1d1f9f3eb29a7",
+    "sale/views.py": "257c000e81b734422e6d07cd0c491fa0ce66dd149958fd527f196691156a10d9",
     "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
     "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
 }
@@ -240,9 +246,13 @@ checks = {
     # templates load one tag that renders nothing unless the company has the
     # option on, and purchasing_script.js and opening_stock_page.js call into
     # window.AutoSerials only where that script is on the page.
-    "272 serial UI source files match the automatic serials purchase baseline":
+    # Re-pinned 2026-12-14 for automatic serials on the sale screen (still
+    # 272): sale_template.html loads the same tag, sales_script.js calls into
+    # window.AutoSerials only where that script is on the page, and
+    # auto_serial_lines.js and auto_serials.css gain the sale line.
+    "272 serial UI source files match the automatic serials sale baseline":
         len(serial_ui_paths) == 272
-        and files_hash(serial_ui_paths) == "9691dd0cdb0fa05df73f9292a619295666ad57998916957341848f7fa76f0791",
+        and files_hash(serial_ui_paths) == "22b4b3ed8602b66a2ba68c50b55527b0243cbebc5145fae058a9722377d542f3",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

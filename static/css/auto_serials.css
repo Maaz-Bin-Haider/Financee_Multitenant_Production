@@ -1,5 +1,5 @@
-/* Item lines of a company with automatic serials: item, price and a typed quantity.
-   Loaded only for such a company, by {% auto_serials_lines %}. */
+/* Item lines of a company with automatic serials: item, price and a typed quantity, and on
+   a sale an optional serial note. Loaded only for such a company, by {% auto_serials_lines %}. */
 
 .item-row.auto-serial-row .qty-box {
   color: var(--text-primary);
@@ -35,6 +35,54 @@
   color: var(--text-secondary);
 }
 
+/* Sale invoice: the item with the stock left under it, price, quantity, serial note and Remove. */
+.item-row.auto-serial-row.auto-serial-sale,
+.items-col-headers.auto-serial-headers.auto-serial-sale-headers {
+  grid-template-columns: minmax(0, 1.3fr) 120px 90px minmax(0, 1fr) auto;
+}
+.item-row.auto-serial-sale .item_name_field input.auto-serial-item,
+.item-row.auto-serial-sale input.auto-serial-note {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.87rem;
+  color: var(--text-primary);
+  background: var(--card-bg);
+}
+.item-row.auto-serial-sale .item_name_field input.auto-serial-item {
+  font-weight: 600;
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+  border-color: var(--brand-primary-border);
+}
+.item-row.auto-serial-sale .item_name_field input.auto-serial-item:focus,
+.item-row.auto-serial-sale input.auto-serial-note:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-light);
+}
+.item-row.auto-serial-sale .auto-serial-stock {
+  margin-top: 4px;
+  min-height: 1em;
+}
+.auto-serial-stock.auto-serial-short {
+  color: var(--ink-red);
+  font-weight: 600;
+}
+.items_suggestions .auto-serial-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.items_suggestions .auto-serial-option-stock {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
 @media (max-width: 900px) {
   .item-row.purchase-row.auto-serial-row .row-fields,
   .os-form-card .item-row.purchase-row.auto-serial-row {
@@ -42,6 +90,14 @@
   }
   .item-row.purchase-row.auto-serial-row .item_name_field,
   .item-row.purchase-row.auto-serial-row .auto-serial-actions {
+    grid-column: 1 / -1;
+  }
+  .item-row.auto-serial-row.auto-serial-sale {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .item-row.auto-serial-sale .item_name_field,
+  .item-row.auto-serial-sale .auto-serial-note,
+  .item-row.auto-serial-sale .auto-serial-actions {
     grid-column: 1 / -1;
   }
   .os-form-card .item-row.purchase-row.auto-serial-row input.unit_price,

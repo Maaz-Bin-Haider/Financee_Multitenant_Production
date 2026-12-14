@@ -6628,3 +6628,36 @@ msgstr "خریداری نہیں ہو سکی، دوبارہ کوشش کریں!"
 
 msgid "This bill cannot be deleted: %(count)s of its pieces are already sold, returned or held on a draft."
 msgstr "یہ بل حذف نہیں ہو سکتا: اس کے %(count)s پیس پہلے ہی فروخت، واپس یا ڈرافٹ پر رکھے جا چکے ہیں۔"
+
+msgid "%(count)s in stock"
+msgstr "%(count)s اسٹاک میں"
+
+msgid "%(count)s more in stock"
+msgstr "%(count)s مزید اسٹاک میں"
+
+msgid "Only %(count)s available"
+msgstr "صرف %(count)s دستیاب"
+
+msgid "Search item name…"
+msgstr "شے کا نام تلاش کریں"
+
+msgid "Serial (optional)"
+msgstr "سیریل (اختیاری)"
+
+msgid "Choose an item, then type its quantity and price. A serial number is optional."
+msgstr "آئٹم منتخب کریں، پھر اس کی تعداد اور قیمت لکھیں۔ سیریل نمبر اختیاری ہے۔"
+
+msgid "Bank payments on a cash sale are not available with automatic serials."
+msgstr "خودکار سیریل کے ساتھ نقد فروخت پر بینک ادائیگیاں دستیاب نہیں ہیں۔"
+
+msgid "The selling price of \"%(item)s\" is equal to the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "\"%(item)s\" کی فروخت کی قیمت اس فروخت میں جانے والے پیسوں کی خرید قیمت کے برابر ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"
+
+msgid "The selling price of \"%(item)s\" is less than the buying price of the pieces this sale takes. Do you want to continue?"
+msgstr "\"%(item)s\" کی فروخت کی قیمت اس فروخت میں جانے والے پیسوں کی خرید قیمت سے کم ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"
+
+msgid "The selling price of \"%(item)s\" is equal to the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "\"%(item)s\" کی فروخت کی قیمت اس فروخت میں جانے والے پیسوں کی حتمی لاگت (خرید لاگت اور منسلک اخراجات) کے برابر ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"
+
+msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
+msgstr "\"%(item)s\" کی فروخت کی قیمت اس فروخت میں جانے والے پیسوں کی حتمی لاگت (خرید لاگت اور منسلک اخراجات) سے کم ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟"
