@@ -321,6 +321,60 @@ Two safeguards apply across all of them:
 
 **Exit criteria.** Steps 4 and 5 of the acceptance example give the listed stock and cost; over-returning is refused in quantities.
 
+### Phase 5 record (2026-12-14)
+
+- **Commits:** `469d1b2` (the return screens, translations and the re-pins) and `dae34c7` (tests).
+- **`auto_serials/returns.py`** serves both return screens. `saleReturn/views.py` and `purchaseReturn/views.py` hand every post to it, right after reading the request, only when the option is on.
+  - `returnable` answers what the chosen customer can still return, by sale invoice and item, or what can still go back to the vendor, by bill and item. The party may be typed in any case. On a return being changed, its own pieces count as returnable.
+  - A save takes lines of invoice (or bill), item and quantity and calls the create or update function in one transaction with the description, then the attachments.
+  - A saved return keeps its customer or vendor. Walk-in refunds are refused, because they belong to the walk-in payments option, which is off for such a company.
+  - A customer return is deleted only after the guard below. A return reopens, and Previous and Next show, as lines with price and amount. The serial lookups of both screens refuse such a company.
+- **In the patch:**
+  - `auto_serial_assert_sale_return_changeable` holds a customer return whose pieces were sold again, or came back again on a later return, from being changed or deleted. The engine undoes a return through each piece's latest sale, which by then is another sale. The latest return of a piece returned twice can still be changed. The refusal is a count: "1 of this return's pieces has been sold again, so the return cannot be changed or deleted."
+  - `auto_serial_sale_return_lines_json` and `auto_serial_purchase_return_lines_json` give a saved return as invoice or bill, item, quantity, amount, and price when every piece came back at one price. A piece returned twice is matched with its sales in turn.
+  - Both returnable readers now carry that one price.
+  - Over-returning is refused in quantities, counting every line of one invoice (or bill) and item together: "Invoice #1 has only 5 of "A10" left to return."
+- **The screen.** The inline tags `{% auto_serials_lines "sale_return" %}` and `"purchase_return"` load `static/js/auto_serial_returns.js`.
+  - Each row becomes a search over the party's returnable lines, such as "Invoice #1 · 2025-12-12 · A10" with "7 can be returned". Then come the quantity and the price, which is read-only.
+  - Under the line it shows "7 can be returned", or "Only 2 can be returned" in red when the rows ask for more.
+  - The totals read "Total Quantity" and the amount. The PDFs print invoice or bill, item, quantity and amount.
+  - The history lists already showed only number, date, party and amount, so they are unchanged.
+- **Changed from the plan:**
+  - Two lines of one invoice and item were refused with what was left after the first line ("only 2"). The refusal now counts both ("only 5"). Found by the HTTP suite.
+  - Typing "#12" in the search also found a bill dated 2025-12-10. "#" now matches the number. A chosen line's text, edited, still finds its line. Found by the Node test.
+- **Tests:**
+  - `tests/suite/test_auto_serials_returns_http.py` provisions a company of its own. It enters the acceptance example on its screens and finishes it:
+    - the customer returns 2 A10, which come back at **32,000** each from the 10 December bill at the sale price of 40,000;
+    - 3 go back to the vendor from that bill;
+    - the Stock Report shows **7**.
+  - It also covers:
+    - over-returning refused in quantities on both screens;
+    - eighteen customer and six vendor refusals before anything is saved;
+    - rights and the view-only group;
+    - reopening as lines, and raising, lowering and resaving a return with its pieces kept;
+    - a changed party refused;
+    - a cash sale's return to the cash account;
+    - the sold-again guard on change and delete;
+    - deletion of both kinds, the lookups and an Urdu refusal;
+    - more than forty responses with no generated serial;
+    - another company still returning and reopening returns by serial.
+  - 65 of 65 checks pass. A copy of `returns.py` without the guard, the party check and the rights check fails 13 of them.
+  - `test_auto_serials.py` adds the readers, the prices, lines counted together and the guard, and passes 93 of 93.
+  - `node tests/test_auto_serials.js` adds the return line rules and hooks, and passes with the ten other Node tests. The translation catalogue test and the ten repository contract scripts pass.
+  - `tests/phase2_serial_runtime_removal_contracts.py` is re-pinned for the tenant SQL, both return views and the 273 serial UI files.
+- **In the browser** (a new review company on `financee_review_regression_asp2`, with the acceptance example's stock and a sale of 7 A10 and 2 covers):
+  - The customer's lines were offered as "Invoice #1 · 2025-12-12 · A10, 7 can be returned" and the 2 covers.
+  - 3 covers showed "Only 2 can be returned" in red. Saving was refused: "Invoice #1 has only 2 of "COVER" left to return."
+  - 2 A10 saved. In the database they came back from the 10 December bill at cost 32,000 and price 40,000.
+  - Reopened, the return showed its line and description, "7 can be returned" and no serial on the page. Raised to 3 and lowered to 2, it saved each time.
+  - The PDF printed "Total Quantity: 2" and the line "#1 · A10 · 2 · 80000.00", with no serial.
+  - 3 A10 went back to the vendor from "Bill #2 · 2025-12-10", which offered 10. The stock is **7 A10**, every journal balances, and the return reopens as its line.
+  - Checked in dark and light themes, at phone width with no sideways scrolling, and in Urdu, right to left, where an over-return was refused with its invoice, item and count.
+- **Against the baseline:** the Phase 1 dump was restored into the same stack and captured. Compared with the control capture there are **0 differences** across the five company schemas, including the recorded responses of both return screens.
+- **Suite:** on the same stack, over the restored fixture, 47 of the 48 modules pass, including the five automatic serial modules and 109 of 109 HTTP checks.
+  - `test_stock_locations.py` failed the same check as in Phases 2 and 4 on its first run over this fixture: "setting and correcting a bill's location changes no book, no stock and no stock report".
+  - Run again alone, it passes 111 of 111 on all four companies. The cause is still not known.
+
 ## Phase 6 · Reports, dashboard, Spotlight and linked expenses
 
 1. Stock Worth, Item History and Sale-wise Profit by item or line for the company, inside the existing Stock Reports and Sales Reports pages, with PDF and CSV.
