@@ -170,6 +170,26 @@ Two safeguards apply across all of them:
 
 **Exit criteria.** Decisions recorded, no name collides with a retired one, and the baseline can be reproduced.
 
+### Local implementation baseline (2026-12-14)
+
+- **Baseline commit:** `ee78775`. It is `main` at `809deae` plus the production notes, this plan and the continuity tool. It changes no application code and no tenant SQL. The tool's two later fixes (the transfer's id key and the per-request values below) touch only the tool.
+- **Environment:** an isolated review stack built from a clean checkout of that commit, with PostgreSQL 16 on 127.0.0.1: `python3 deploy/review_stack.py start --project financee_review_regression_asbase --port 8211 --mail-port 8212`.
+- **Suite on the baseline:** `python3 deploy/review_stack.py test --project financee_review_regression_asbase` passed all 43 modules: the 39 suite modules, the four serial-only phase checks run by the same runner, and 109 of 109 HTTP checks.
+- **Fixture:** the data the suite leaves behind, plus `python tests/auto_serials_baseline.py seed`. That is the landed cost and stock locations fixtures and, in each of the two active review companies, a new item bought on two bills at two prices, a bill and a sale with two lines, an edited bill (new price, one piece added, one unsold piece removed), an edited sale (one piece swapped, new price), an edited customer return and an edited return to a vendor. The first active company also has stock locations switched on, with two locations and a transfer of two pieces, one of them received.
+- **Capture:** `python tests/auto_serials_baseline.py capture` records, for each of the five company schemas, a row fingerprint of all 59 tables, about 1,380 definitions, the rows of every view, the serial ledgers of every serial and up to 1,044 responses, 3,225 in all. Besides the landed cost and stock locations sets these are the screens the work will change for a company with the option: both returns (summary, reopen, next and previous, serial lookups), opening stock, the linked expense attach page with its bill search, preview and serial check, Spotlight search, the item and party pickers and lists, and every stock location read. In the company with stock locations on these answer with data; with locations off the location reads are refused; the suspended company is refused everywhere; the fresh company is redirected; the company without members has no capture user.
+- **Per-request values:** Spotlight's search answer carries a per-session `scope` and the linked expense page a fresh `request_key` on every load. The tool blanks both before hashing. With that, two captures taken one after the other compare with zero differences.
+- **Comparison basis:** restoring the dump and restarting the unchanged baseline build shows 10 differences and nothing else: PostgreSQL writes the two draft status checks of each schema in a different but equivalent form, as it did for stock locations. Later phases are compared with that control capture, so the expected result is zero.
+- **Kept outside the repository:** the three captures, a `pg_dump` of the fixture database and the suite log, in the session's working folder and in the Docker volume `financee_as_baseline`.
+
+**How each later phase is checked.** Restore the dump, start the new build so that its startup applies the tenant SQL, capture again and compare with the control capture. The comparison must report nothing except new `auto_serial` objects, and every new table must be empty. Then the complete suite runs on the new build.
+
+### Names checked (2026-12-14)
+
+- **What the audits refuse.** The serial-only audits refuse 14 permission codenames (`view_warehouse`, `create_warehouse_transfer`, `view_physical_count` and their siblings), 15 table names (`fifo_layers`, `fifo_allocations`, `stock_movements`, `stock_balances`, `warehouses`, `products` and others), the `quantity_` functions, 5 routes, any feature key that starts with `quantity` or `purchase_reports.`, and the tenant SQL files `quantity_platform_controls.sql` and `quantity_reports_dashboards.sql`. The production audit treats a schema holding `tenant_schema_metadata` as the retired family. Every match is by exact name, except the feature key prefixes.
+- **What the document views refuse.** `tenancy/capabilities.py` refuses a request carrying `variant_id`, `warehouse_id`, `source_warehouse_id`, `destination_warehouse_id`, `source_sale_line_id`, `source_purchase_line_id` or `counted_quantity`.
+- **This feature's names.** Every table, sequence, view, function and index begins with `auto_serial`; the patch is `tenancy/sql/add_auto_serials.sql`; the app and management command are `auto_serials`; its read requests sit under `/auto-serials/`; generated serials begin with `AS-`. The option is a company setting kept in the company schema, like linked expenses, so it adds **no feature key**. The screens use the permissions they use today, so it adds **no permission codename**. No request field uses a refused name; sale lines go on carrying `item_name`, `qty` and `unit_price`.
+- **Free.** On the baseline commit no file in the repository contains `auto_serial`, `auto-serials` or `add_auto_serials`.
+
 ## Phase 2 · Tenant storage, rules and switch
 
 1. Write `add_auto_serials.sql`: tables, sequence, the `auto_serial_*` write functions for every row of the Rules table, the previews and the readers. Register it in `rollout_files` and `bootstrap_paths` and add its step to `deploy/entrypoint.sh`.
@@ -226,7 +246,7 @@ The owner requires a full test of every function. No production deployment is re
 | Accounting | Journal balance, Trial Balance, party balances, cost of goods sold equal to oldest-first by hand, Stock Worth equal to the remaining pieces' cost, linked expenses in final cost |
 | Hidden serials | No generated serial in any screen, PDF, CSV, message or search result |
 | Switch and isolation | Off for existing and new companies; refused on a company with documents; refusals of draft invoices, stock locations and shipping on bills; two companies with different settings side by side |
-| Whole-system regression | Every module of `tests/suite/run_all.py` (39 today), `test_system.py`, `test_http.py`, `test_transaction_lifecycle_deep.py`, every Node test and every repository contract, with the option off and on |
+| Whole-system regression | Every module of `tests/suite/run_all.py` (43 today, with the four serial-only phase checks), `test_system.py`, `test_http.py`, `test_transaction_lifecycle_deep.py`, every Node test and every repository contract, with the option off and on |
 | Every screen by hand | A Chrome pass over every screen the company uses, in five languages, both themes, phone and desktop widths |
 | Load | A bill of 2,000 pieces, a sale of 500 and the reports over 20,000 pieces, compared with baseline timings |
 | Upgrade and recovery | Upgrade of a populated database, restart, fresh provisioning, encrypted backup restore, and the previous image started on the upgraded database |
