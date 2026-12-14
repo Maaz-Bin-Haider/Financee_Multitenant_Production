@@ -1,17 +1,21 @@
 """Switches for the optional modules that are kept in a company's own records.
 
 Invoice allocation, landed cost (linked expenses and shipping on purchase
-bills) and stock locations are each off until someone switches them on for a
-company. Their settings, and the history of who changed them and why, live in
-the company schema, and each module has one SQL function that owns its rules.
+bills), stock locations and automatic serials are each off until someone
+switches them on for a company. Their settings, and the history of who changed
+them and why, live in the company schema, and each module has one SQL function
+that owns its rules.
 
 This module only reads those settings and hands changes to those functions,
 for the company page of the admin panel. ``manage.py invoice_allocations``,
-``landed_cost`` and ``stock_locations`` call the same functions from a
-terminal. No accounting or stock rule is repeated here: a refusal is the
-database's own sentence. The two checks made before the database is asked are
-the ones those commands make: only an active company is switched on, and a
-starting location is named only while stock locations are being switched on.
+``landed_cost``, ``stock_locations`` and ``auto_serials`` call the same
+functions from a terminal. No accounting or stock rule is repeated here: a
+refusal is the database's own sentence. The checks made before the database is
+asked are the ones those commands make: only an active company is switched on,
+a starting location is named only while stock locations are being switched on,
+and the options that work on particular serials (stock locations, shipping on
+purchase bills, invoice allocation and Draft Invoices) stay off while automatic
+serials are on, because that company never sees a serial.
 """
 
 from contextlib import contextmanager
@@ -25,6 +29,7 @@ from .utils import search_path_for
 INVOICE_ALLOCATIONS = "invoice_allocations"
 LANDED_COST = "landed_cost"
 STOCK_LOCATIONS = "stock_locations"
+AUTO_SERIALS = "auto_serials"
 
 DEFAULT_REASON = "Changed on the company page of the admin panel"
 UNAVAILABLE = "This module's records could not be reached for the company. Nothing was changed."
@@ -49,12 +54,14 @@ _READERS = (
     (STOCK_LOCATIONS, """
         SELECT jsonb_build_object('stock_locations', s->'enabled', 'starting_location', s->'starting_location')
         FROM stock_location_settings_json() s"""),
+    (AUTO_SERIALS, "SELECT jsonb_build_object('auto_serials', s->'enabled') FROM auto_serial_settings_json() s"),
 )
 MODULE_KEYS = {
     INVOICE_ALLOCATIONS: ("invoice_allocations",),
     LANDED_COST: ("landed_cost_attach", "landed_cost_bill_shipping", "shipping_account", "paid_from",
                   "paid_from_party"),
     STOCK_LOCATIONS: ("stock_locations", "starting_location"),
+    AUTO_SERIALS: ("auto_serials",),
 }
 
 
@@ -64,7 +71,34 @@ _SWITCHES = {
     "landed_cost_attach": (LANDED_COST, "linked expenses"),
     "landed_cost_bill_shipping": (LANDED_COST, "shipping on purchase bills"),
     "stock_locations": (STOCK_LOCATIONS, "stock locations"),
+    "auto_serials": (AUTO_SERIALS, "automatic serials"),
 }
+
+# The switches that work on particular serials, which a company with automatic
+# serials never sees: they stay off while that option is on.
+PIECE_OPTIONS = {
+    "stock_locations": "Stock locations",
+    "landed_cost_bill_shipping": "Shipping on purchase bills",
+    "invoice_allocations": "Invoice allocation",
+}
+DRAFTS_FEATURE = "draft_invoices.drafts"
+DRAFTS_WITH_AUTO_SERIALS = (
+    "Switch Draft Invoices off first: a draft holds particular serials, which this company will not see."
+)
+
+
+def piece_option_refusal(label):
+    return (f"{label} cannot be switched on while automatic serials are on: it works on particular "
+            "serials, which this company does not see.")
+
+
+def auto_serials_on(cursor):
+    """Whether automatic serials are on in the company schema the cursor is set to."""
+    cursor.execute("SELECT to_regprocedure('auto_serial_enabled()') IS NOT NULL")
+    if not cursor.fetchone()[0]:
+        return False
+    cursor.execute("SELECT auto_serial_enabled()")
+    return bool(cursor.fetchone()[0])
 
 
 class ModuleRefusal(Exception):
@@ -157,6 +191,11 @@ def _statements(changes, actor, reason):
         yield (STOCK_LOCATIONS, "SELECT set_stock_location_settings(%s::jsonb, %s, %s)",
                [json.dumps(locations), actor, reason])
 
+    # Last, so that options switched off in the same change are off when it is asked.
+    if "auto_serials" in changes:
+        yield (AUTO_SERIALS, "SELECT set_auto_serial_settings(%s::jsonb, %s, %s)",
+               [json.dumps({"enabled": bool(changes["auto_serials"])}), actor, reason])
+
 
 def _check_before_asking(changes, active):
     """The same two checks the management commands make before they call the database."""
@@ -172,7 +211,24 @@ def _check_before_asking(changes, active):
         )
 
 
-def apply_changes(company, changes, actor, reason, dry_run=False, active=None):
+def _check_combinations(company, changes, drafts):
+    """Automatic serials and the options that work on particular serials are never on together."""
+    if changes.get("auto_serials") and drafts:
+        raise ModuleRefusal(AUTO_SERIALS, DRAFTS_WITH_AUTO_SERIALS, "auto_serials")
+    wanted = [key for key in PIECE_OPTIONS if changes.get(key)]
+    if not wanted:
+        return
+    if "auto_serials" in changes:
+        auto = bool(changes["auto_serials"])
+    else:
+        state = read_state(company)
+        auto = bool(state and state.get("auto_serials"))
+    if auto:
+        key = wanted[0]
+        raise ModuleRefusal(_SWITCHES[key][0], piece_option_refusal(PIECE_OPTIONS[key]), key)
+
+
+def apply_changes(company, changes, actor, reason, dry_run=False, active=None, drafts=None):
     """Hand changed settings to each module's own function, all or nothing.
 
     ``changes`` holds only the settings that differ from what is stored,
@@ -180,13 +236,16 @@ def apply_changes(company, changes, actor, reason, dry_run=False, active=None):
     with the module's own words and leaves every module as it was. With
     ``dry_run`` the functions run and everything is rolled back, which is how
     the form asks whether a change would be accepted. ``active`` is the
-    company's Active tick when it is being saved in the same form.
+    company's Active tick, and ``drafts`` whether Draft Invoices are on, when
+    they are being saved in the same form.
     """
     if not changes:
         return
     if not has_records(company):
         raise ModuleRefusal(None, "This company's records are not ready yet.")
     _check_before_asking(changes, company.is_active if active is None else active)
+    _check_combinations(company, changes,
+                        company.feature_enabled(DRAFTS_FEATURE) if drafts is None else drafts)
     module = None
     try:
         with _company_schema(company) as cursor:
@@ -220,6 +279,7 @@ def describe(changes):
         ("landed_cost_attach", "Linked expenses"),
         ("landed_cost_bill_shipping", "Shipping on purchase bills"),
         ("stock_locations", "Stock locations"),
+        ("auto_serials", "Automatic serials"),
     )
     lines = [f"{label} switched {'on' if changes[key] else 'off'}." for key, label in names if key in changes]
     if {"shipping_account", "paid_from", "paid_from_party"} & changes.keys():

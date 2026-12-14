@@ -159,7 +159,7 @@ def _feature_form_fields():
     return fields
 
 
-MODULES_FIELDSET = "Features — Invoice allocation, linked expenses, stock locations"
+MODULES_FIELDSET = "Features — Invoice allocation, linked expenses, stock locations, automatic serials"
 
 # form field -> the setting it shows (a key of company_modules.MODULE_KEYS)
 MODULE_FIELDS = {
@@ -171,6 +171,7 @@ MODULE_FIELDS = {
     "module__landed_cost_paid_from_party": "paid_from_party",
     "module__stock_locations": "stock_locations",
     "module__stock_locations_starting": "starting_location",
+    "module__auto_serials": "auto_serials",
 }
 MODULE_OF_SETTING = {
     key: module for module, keys in company_modules.MODULE_KEYS.items() for key in keys
@@ -257,6 +258,16 @@ def _module_form_fields():
                 "is, for example Main warehouse. It cannot be changed afterwards."
             ),
             widget=forms.TextInput(attrs={"data-feature-parent": locations}),
+        ),
+        "module__auto_serials": forms.BooleanField(
+            required=False,
+            label="Automatic serials",
+            help_text=(
+                "For a company that buys and sells by quantity: the system numbers each piece "
+                "and sells the oldest first, and no serial is shown. Switched only while the "
+                "company has no purchase, opening stock, sale, return or draft. Off by default."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-single": "module_auto_serials"}),
         ),
         "module__reason": forms.CharField(
             required=False,
@@ -354,12 +365,18 @@ class _CompanyAdminFormBase(forms.ModelForm):
                 del changes[key]
         return changes
 
+    def _drafts_ticked(self):
+        """Whether Draft Invoices will be on once this form is saved."""
+        return all(self.cleaned_data.get(_feature_field_name(key), False)
+                   for key in ("draft_invoices", company_modules.DRAFTS_FEATURE))
+
     def _module_refusal(self, changes):
         """What the modules answer to these changes; everything is rolled back."""
         try:
             company_modules.apply_changes(
                 self.instance, changes, "admin check", "admin check", dry_run=True,
                 active=self.cleaned_data.get("is_active", self.instance.is_active),
+                drafts=self._drafts_ticked(),
             )
         except company_modules.ModuleRefusal as refusal:
             return refusal
@@ -371,6 +388,8 @@ class _CompanyAdminFormBase(forms.ModelForm):
             return FIELD_OF_SETTING[refusal.setting]
         if refusal.module == company_modules.INVOICE_ALLOCATIONS:
             return "module__invoice_allocations"
+        if refusal.module == company_modules.AUTO_SERIALS:
+            return "module__auto_serials"
         if refusal.module == company_modules.STOCK_LOCATIONS:
             first_time = not self.module_state["starting_location"]
             return "module__stock_locations_starting" if first_time else "module__stock_locations"
@@ -395,10 +414,19 @@ class _CompanyAdminFormBase(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         # Ask each module itself, then roll the trial back: the rules stay in SQL.
-        for part in company_modules.by_module(self.module_changes()).values():
+        changes = self.module_changes()
+        for part in company_modules.by_module(changes).values():
             refusal = self._module_refusal(part)
             if refusal is not None:
                 self.add_error(self._refused_field(refusal, part), refusal.message)
+        # Draft Invoices is a feature switch, kept on the company row: it stays off
+        # while automatic serials are on, as the modules that work on serials do.
+        # (Switching automatic serials on is checked by apply_changes above.)
+        state = self.module_state
+        if (state and state["auto_serials"] and "auto_serials" not in changes and self._drafts_ticked()
+                and not self.instance.feature_enabled(company_modules.DRAFTS_FEATURE)):
+            self.add_error(_feature_field_name(company_modules.DRAFTS_FEATURE),
+                           company_modules.piece_option_refusal("Draft Invoices"))
         return cleaned
 
     def save(self, commit=True):

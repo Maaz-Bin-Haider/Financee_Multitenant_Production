@@ -257,9 +257,11 @@ checks = {
     # gains three read-only functions (stock_location_stock_json,
     # stock_location_summary_json, stock_location_transfer_report_json). No other
     # tenant SQL file changed, and no existing report function was touched.
-    "26 tenant SQL files match the reviewed stock location reports baseline":
-        len(serial_sql_paths) == 26
-        and files_hash(serial_sql_paths) == "e1b619a916749578cddd5dbee7dcf46f52c6f49a49146f2a468d2a5492f6ec7c",
+    # Re-pinned 2026-12-14 for automatic serials (26 -> 27): new
+    # tenancy/sql/add_auto_serials.sql. No existing tenant SQL file changed.
+    "27 tenant SQL files match the reviewed automatic serials baseline":
+        len(serial_sql_paths) == 27
+        and files_hash(serial_sql_paths) == "22d04483faae781926663953e47e17e80512b341f602510d8f2f5ca3b238314a",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -290,6 +292,17 @@ checks = {
         < entrypoint.index("tenancy/sql/tenant_indexes.sql")
         and "CREATE TRIGGER" not in read("tenancy/sql/add_stock_locations.sql")
         and not re.search(r"(?i)^(ALTER|DROP) ", read("tenancy/sql/add_stock_locations.sql"), re.M),
+    # Automatic serials add their own tables and functions and call the existing
+    # purchase, sale and return functions unchanged: no trigger, and nothing that
+    # exists is altered or dropped.
+    "automatic serial SQL follows stock locations on startup and provisioning":
+        'SQL_DIR / "add_auto_serials.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_auto_serials.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_stock_locations.sql")
+        < entrypoint.index("tenancy/sql/add_auto_serials.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and "CREATE TRIGGER" not in read("tenancy/sql/add_auto_serials.sql")
+        and not re.search(r"(?i)^(ALTER|DROP) ", read("tenancy/sql/add_auto_serials.sql"), re.M),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

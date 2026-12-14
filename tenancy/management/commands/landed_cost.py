@@ -11,6 +11,7 @@ import json
 from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connection, transaction
 
+from tenancy.company_modules import auto_serials_on, piece_option_refusal
 from tenancy.models import Company, PROVISIONING_READY
 from tenancy.utils import search_path_for
 
@@ -71,6 +72,8 @@ class Command(BaseCommand):
                 for company_id in ids:
                     company = companies[company_id]
                     cursor.execute(f"SET LOCAL search_path TO {search_path_for(company.schema_name)}")
+                    if changes.get("bill_shipping_enabled") and auto_serials_on(cursor):
+                        raise CommandError(f"{company.name}: {piece_option_refusal('Shipping on purchase bills')}")
                     if changes:
                         cursor.execute("SELECT set_landed_cost_settings(%s::jsonb, %s, %s)",
                                        [json.dumps(changes), options["actor"], options["reason"]])

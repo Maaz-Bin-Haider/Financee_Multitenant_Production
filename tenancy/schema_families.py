@@ -64,6 +64,7 @@ def serial_schema_family() -> SchemaFamily:
             "add_invoice_allocations.sql",
             "add_landed_cost.sql",
             "add_stock_locations.sql",
+            "add_auto_serials.sql",
         ),
         bootstrap_paths=(
             SQL_DIR / "fix_party_account_links.sql",
@@ -71,6 +72,7 @@ def serial_schema_family() -> SchemaFamily:
             SQL_DIR / "add_invoice_allocations.sql",
             SQL_DIR / "add_landed_cost.sql",
             SQL_DIR / "add_stock_locations.sql",
+            SQL_DIR / "add_auto_serials.sql",
         ),
     )
 
