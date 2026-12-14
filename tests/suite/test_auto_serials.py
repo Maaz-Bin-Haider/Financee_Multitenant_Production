@@ -496,6 +496,140 @@ def run(t, setup_conn):
                  t.call_json("SELECT auto_serial_sale_return_lines_json(%s)", [came_back_again])] == [(again, 18)])
     t.check(g, "the guard's refusals name no serial", not any(NAMES_A_SERIAL.search(m or "") for m in guarded))
 
+    # ── the reports by item and line ─────────────────────────────────
+    # Each reader is checked against the report it stands in for, over everything this company holds.
+    freight = t.payment(shipping, 1300, date="2025-12-11", ref="AS-FREIGHT")
+    freight_id = t.one("SELECT max(payment_id) FROM payments")
+    t.exec("SELECT auto_serial_save_landed_cost_links('payment', %s, %s::jsonb, %s, 'reports', %s)",
+           [freight_id, json.dumps([{"target": "bill", "id": december, "amount": "1000.00", "share_method": "equal"}]),
+            t.user_id, "00000000-0000-4000-8000-000000000601"])
+    serial = t.one("SELECT u.serial_number FROM purchaseunits u JOIN purchaseitems pi USING (purchase_item_id) "
+                   "WHERE pi.purchase_invoice_id = %s ORDER BY u.unit_id LIMIT 1", [december])
+    refused("a linked expense cannot go on one piece",
+            "SELECT auto_serial_save_landed_cost_links('payment', %s, %s::jsonb, %s, 'reports', %s)",
+            [freight_id, json.dumps([{"target": "serial", "serial": serial, "amount": "100.00"}]), t.user_id,
+             "00000000-0000-4000-8000-000000000602"], "attached to a purchase bill or an opening stock load")
+    shown = []
+
+    def reader(sql, params=()):
+        rows = t.q(sql, list(params))
+        shown.append(json.dumps(rows, default=str))
+        return rows
+
+    worth = reader("SELECT item_id, item_name, quantity, bill_id, pieces, purchase_price::float, market_price::float, "
+                   "purchase_value::float, running_total_purchase::float, running_total_market::float, "
+                   "linked_expenses::float, final_cost::float, running_total_final::float FROM auto_serial_stock_worth()")
+    original = t.q("SELECT count(*), COALESCE(sum(purchase_price), 0)::float, COALESCE(sum(market_price), 0)::float "
+                   "FROM stock_worth_report")[0]
+    linked = t.q("SELECT COALESCE(sum(linked_expenses), 0)::float, COALESCE(sum(final_cost), 0)::float "
+                 "FROM landed_cost_stock_worth()")[0]
+    t.check(g, "Stock Worth by bill line holds the same pieces, purchase value and market value",
+            (sum(r[4] for r in worth), round(sum(r[7] for r in worth), 2), worth[-1][8], worth[-1][9])
+            == (original[0], original[1], original[1], original[2]), (worth[-1], original))
+    t.check(g, "Stock Worth by bill line carries the same linked expenses and final cost",
+            (round(sum(r[10] for r in worth), 2), round(sum(r[11] for r in worth), 2)) == linked
+            and worth[-1][12] == linked[1] and linked[0] > 0, (linked, worth[-1]))
+    a10_rows = [r for r in worth if r[3] == december]
+    t.check(g, "Stock Worth: the 7 A10 in stock are one row of the 10 December bill, at 32,000 with 700 linked",
+            [(r[1], r[2], r[4], r[5], r[7], r[10]) for r in a10_rows] == [(a10, "7", 7, 32000.0, 224000.0, 700.0)],
+            a10_rows)
+    names = {}
+    for row in t.q("SELECT item_id, quantity FROM stock_worth_report WHERE item_id <> ''"):
+        names[row[0]] = row[1]
+    t.check(g, "Stock Worth names each item and its quantity once, as the report does",
+            {r[0]: r[2] for r in worth if r[0]} == names, names)
+
+    history = reader("SELECT transaction_type, quantity, price::float, serial_note, document_id, counterparty "
+                     "FROM auto_serial_item_history('', NULL, NULL)")
+    before = t.q("SELECT transaction_type, count(*), COALESCE(sum(price), 0)::float "
+                 "FROM item_transaction_history('', NULL, NULL) GROUP BY 1 ORDER BY 1")
+    after = sorted({kind: (sum(r[1] for r in history if r[0] == kind),
+                           round(sum(r[1] * r[2] for r in history if r[0] == kind), 2))
+                    for kind in {r[0] for r in history}}.items())
+    t.check(g, "Item History by line counts the same pieces at the same prices",
+            [(kind, count, value) for kind, (count, value) in after] == before, (after, before))
+    t.check(g, "Item History shows the serial typed on the example's sale line",
+            ("SALE", 7, 40000.0, "IMEI 356789012345678", example, customer) in history)
+    t.check(g, "Item History for one item keeps its period",
+            [r[1] for r in t.q("SELECT transaction_type, quantity FROM auto_serial_item_history(%s, '2025-12-10', "
+                               "'2025-12-11')", [a10])] == [10])
+
+    wise = t.call_json("SELECT auto_serial_sale_wise_json('2000-01-01', '2100-12-31')")
+    shown.append(json.dumps(wise))
+    plain = t.call_json("SELECT sale_wise_profit_json('2000-01-01', '2100-12-31')")
+    t.check(g, "Sale-wise Profit by line has the report's own totals",
+            wise["totals"] == plain["totals"] and wise["by_line"] is True, (wise["totals"], plain["totals"]))
+    t.check(g, "Sale-wise Profit's lines add up to its totals",
+            sum(r["quantity"] for r in wise["rows"]) == plain["totals"]["units"]
+            and round(sum(float(r["profit_loss"]) for r in wise["rows"]), 2) == float(plain["totals"]["profit"]))
+    line = [r for r in wise["rows"] if r["invoice_id"] == example]
+    t.check(g, "Sale-wise Profit: the example's line keeps 5 pieces after the return, costing 150,000",
+            [(r["quantity"], float(r["sale_price"]), float(r["purchase_price"]), r["serial_note"]) for r in line]
+            == [(5, 200000.0, 150000.0, "IMEI 356789012345678")], line)
+
+    span = ("2000-01-01", "2100-12-31")
+    documents = ("Purchase Invoice", "Sale Invoice", "Purchase Return", "Sale Return")
+
+    def same_document(new, old):
+        """A document's panel by item: the same pieces and amount as the ledger's own; anything else unchanged."""
+        if (old or {}).get("type") not in documents:
+            return new == old
+        items = old.get("items") or []
+        pieces = sum(int(item["qty"]) if "qty" in item else 1 for item in items)
+        amount = sum(float(item["line_total"]) if "line_total" in item
+                     else float(item.get("unit_price") or item.get("sold_price") or 0) for item in items)
+        return (new.get("by_item") is True and sum(item["qty"] for item in new["items"]) == pieces
+                and round(sum(float(item["line_total"]) for item in new["items"]), 2) == round(amount, 2)
+                and {k: v for k, v in new.items() if k != "items" and k != "by_item"}
+                == {k: v for k, v in old.items() if k != "items"})
+
+    for party in (vendor, customer, walk_in, shipping):
+        for linked_on, own in ((False, "detailed_ledger2"), (True, "landed_cost_detailed_ledger2")):
+            reshaped = reader(f"SELECT entry_date, journal_id, description, debit, credit, running_balance, "
+                              f"invoice_details FROM auto_serial_detailed_ledger2(%s, %s, %s, {linked_on})",
+                              [party, *span])
+            ledger = t.q(f"SELECT entry_date, journal_id, description, debit, credit, running_balance, "
+                         f"invoice_details FROM {own}(%s, %s, %s)", [party, *span])
+            t.check(g, f"Detailed Ledger of {party} ({own}): the same rows, each document by item and quantity",
+                    len(ledger) > 0 and [r[:6] for r in reshaped] == [r[:6] for r in ledger]
+                    and all(same_document(new[6], old[6]) for new, old in zip(reshaped, ledger)), len(ledger))
+    sold = [r[8] for r in t.q("SELECT * FROM auto_serial_detailed_ledger2(%s, %s, %s, false)", [customer, *span])
+            if (r[8] or {}).get("sales_invoice_id") == example]
+    t.check(g, "Detailed Ledger: the example's sale shows 7 A10 with the serial typed on the line",
+            sold and sold[0]["items"] == [{"item_name": a10, "qty": 7, "unit_price": 40000, "line_total": 280000,
+                                           "serials": [{"serial": "IMEI 356789012345678"}]}], sold)
+
+    preview = t.call_json("SELECT auto_serial_preview_json(%s, 100.01, 'equal')", [december])
+    own_preview = t.call_json("SELECT landed_cost_preview_json(%s, 100.01, 'equal')", [december])
+    shown.append(json.dumps(preview))
+    t.check(g, "the attach preview by line shares the whole amount over the bill's pieces",
+            "shares" not in preview and preview["bill"] == own_preview["bill"]
+            and round(sum(float(l["share"]) for l in preview["lines"]), 2) == 100.01
+            and sum(l["qty"] for l in preview["lines"]) == len(own_preview["shares"])
+            and round(sum(float(l["purchase_cost"]) for l in preview["lines"]), 2)
+            == round(sum(float(share["purchase_cost"]) for share in own_preview["shares"]), 2), preview)
+    t.check(g, "the attach preview of a missing bill is empty",
+            t.one("SELECT auto_serial_preview_json(987654321, 1, 'equal')") is None)
+    cost = t.call_json("SELECT auto_serial_bill_cost_json(%s)", [december])
+    own_cost = t.call_json("SELECT landed_cost_bill_cost_json(%s)", [december])
+    shown.append(json.dumps(cost))
+    t.check(g, "a bill's linked expenses by line add up to the bill's own figures",
+            "serials" not in cost and cost["expenses"] == own_cost["expenses"]
+            and round(sum(float(l["purchase_cost"]) for l in cost["lines"]), 2) == float(own_cost["purchase_total"])
+            and round(sum(float(l["expenses"]) for l in cost["lines"]), 2) == float(own_cost["expense_total"])
+            and round(sum(float(l["final_cost"]) for l in cost["lines"]), 2) == float(own_cost["final_total"]), cost)
+    t.check(g, "a bill line says how many of its pieces are in stock, sold and returned",
+            [(l["qty"], l["in_stock"], l["sold"], l["returned"]) for l in cost["lines"]] == [(10, 7, 0, 3)], cost["lines"])
+    t.check(g, "a bill is found by its vendor, never by a serial on it",
+            december in [b["id"] for b in t.call_json("SELECT auto_serial_find_bills_json(%s)", [vendor[:6]])]
+            and t.call_json("SELECT auto_serial_find_bills_json(%s)", [serial]) == []
+            and december in [b["id"] for b in t.call_json("SELECT landed_cost_find_bills_json(%s)", [serial])])
+    t.check(g, "a sale is found by the serial typed on its line",
+            [r[0] for r in t.q("SELECT * FROM auto_serial_noted_sales('3567890123')")] == [example]
+            and t.q("SELECT * FROM auto_serial_noted_sales('3')") == []
+            and t.q("SELECT * FROM auto_serial_noted_sales(%s)", [serial]) == [])
+    t.check(g, "no report reader shows a generated serial", not any(NAMES_A_SERIAL.search(text) for text in shown))
+
     # ── a reinstall keeps everything ─────────────────────────────────
     before = status()
     last = t.one("SELECT max(serial_number) FROM purchaseunits")

@@ -193,6 +193,18 @@ assert.strictEqual(rp.serialReport("/accountsReports/serial-ledger-purchase-only
 assert.strictEqual(rp.serialReport("/accountsReports/serial-ledger-sale-only/"), undefined);
 assert.strictEqual(rp.serialReport("/accountsReports/stock-worth-report/"), undefined);
 assert.strictEqual(rp.serialReport(undefined), undefined);
+// A bill line's pieces, for a company with automatic serials: only the states it has.
+const states = { in_stock: "In stock", sold: "Sold", returned: "Returned to vendor" };
+assert.strictEqual(rp.lineState(states, { in_stock: 7, sold: 0, returned: 3 }), "7 In stock · 3 Returned to vendor");
+assert.strictEqual(rp.lineState(states, { in_stock: "0", sold: "2", returned: 0 }), "2 Sold");
+assert.strictEqual(rp.lineState(states, { in_stock: 0, sold: 0, returned: 0 }), "");
+// Its Linked Expenses report has no serial filter, and its bill panel shows lines.
+assert.ok(reportsScript.includes("const serial = list.no_serials ? null : entry(\"text\", \"serial\");")
+          && reportsScript.includes("].filter(Boolean).forEach(function (part) { form.appendChild(part); });")
+          && reportsScript.includes("if (input && input.value)") && reportsScript.includes("if (found.lines) {"));
+// The attach preview reads a bill's lines as well as its serials.
+assert.ok(fs.readFileSync(path.join(__dirname, "..", "static", "js", "landed_cost.js"), "utf8")
+          .includes("result.lines || result.shares"));
 for (const name of ["serial-ledger", "serial-ledger-sold-flag", "serial-ledger-purchase-only"]) {
   assert.ok(reports.includes(`"${name}": (`), `the server knows the ${name} report`);
 }

@@ -234,4 +234,64 @@ for (const key of new Set((returnScript.match(/text\("(\w+)"/g) || []).map(found
 }
 assert.ok(!/AS-\d/.test(returnScript), "the return script names a generated serial");
 
+
+// ── The reports pages ──────────────────────────────────────────────────────
+const reports = require(path.join(root, "static", "js", "auto_serial_reports.js"));
+const reportLabels = { bill_id: "Bill", bill_date: "Bill date", pieces: "Pieces", purchase_value: "Purchase value",
+                       document_id: "Document", serial_note: "Serial", invoice_id: "Invoice", quantity: "Quantity" };
+// The stock reports name the new columns and leave every other column to the page.
+const named = reports.columnLabel(key => "page:" + key, reportLabels);
+assert.deepStrictEqual(["bill_id", "bill_date", "pieces", "purchase_value", "document_id", "serial_note",
+                        "purchase_price", "item_name", "serial_number"].map(named),
+                       ["Bill", "Bill date", "Pieces", "Purchase value", "Document", "Serial", "page:purchase_price",
+                        "page:item_name", "page:serial_number"]);
+assert.strictEqual(reports.columnLabel(key => "page:" + key, {})("bill_id"), "page:bill_id");
+// Sale-wise Profit by line: the page's own columns where they stay, the invoice, the typed serial and the quantity.
+const saleWise = [
+  { k: "sale_date", label: "Date", t: "date" }, { k: "item_name", label: "Product" },
+  { k: "serial_number", label: "Serial" }, { k: "customer_name", label: "Customer" },
+  { k: "sale_price", label: "Sale", t: "money" }, { k: "purchase_price", label: "Cost", t: "money" },
+  { k: "profit_loss", label: "Profit", t: "profit" }, { k: "profit_loss_percent", label: "P %", t: "pct" },
+  { k: "vendor_name", label: "Vendor" }];
+const byLine = reports.saleWiseColumns(saleWise, reportLabels);
+assert.deepStrictEqual(byLine.map(c => [c.k, c.label, c.t]), [
+  ["sale_date", "Date", "date"], ["invoice_id", "Invoice", undefined], ["item_name", "Product", "text"],
+  ["serial_note", "Serial", "text"], ["customer_name", "Customer", "text"], ["quantity", "Quantity", "int"],
+  ["sale_price", "Sale", "money"], ["purchase_price", "Cost", "money"], ["profit_loss", "Profit", "profit"],
+  ["profit_loss_percent", "P %", "pct"], ["vendor_name", "Vendor", "text"]]);
+assert.ok(!byLine.some(c => c.k === "serial_number"), "Sale-wise Profit keeps a serial number column");
+assert.strictEqual(saleWise[1].t, undefined, "the page's own columns were changed in place");
+// A text cell is escaped; every other cell is drawn by the page.
+const cell = reports.textCell((column, value) => `page:${column.k}:${value}`);
+assert.strictEqual(cell({ k: "serial_note", t: "text" }, `<img src=x onerror="a('1')">&`),
+                   "<td>&lt;img src=x onerror=&quot;a(&#39;1&#39;)&quot;&gt;&amp;</td>");
+assert.strictEqual(cell({ k: "serial_note", t: "text" }, null), "<td>—</td>");
+assert.strictEqual(cell({ k: "serial_note", t: "text" }, ""), "<td>—</td>");
+assert.strictEqual(cell({ k: "quantity", t: "int" }, 5), "page:quantity:5");
+// The tag sends every label the script uses, and the two pages load it once, after their own scripts.
+const reportsScript = read("static", "js", "auto_serial_reports.js");
+for (const key of new Set((reportsScript.match(/labels\.(\w+)/g) || []).map(found => found.slice(7)))) {
+  assert.ok(tags.includes(`"${key}": gettext_noop(`), `the server sends no report label ${key}`);
+}
+assert.ok(read("templates", "auto_serials", "reports.html").includes("js/auto_serial_reports.js"));
+const stockPage = read("templates", "display_report_templates", "stock_reports_template.html");
+assert.strictEqual((stockPage.match(/{% auto_serials_reports /g) || []).length, 1);
+assert.ok(stockPage.includes(`<script src="{% static 'js/stock_reports.js' %}"></script>{% auto_serials_reports "stock" %}\n`));
+const salesPage = read("templates", "sales_reports_templates", "sales_reports_template.html");
+assert.strictEqual((salesPage.match(/{% auto_serials_reports /g) || []).length, 1);
+assert.ok(salesPage.includes(`<script src="{% static 'js/sales_reports.js' %}"></script>{% auto_serials_reports "sales" %}`));
+assert.ok(salesPage.includes("{% load static i18n auto_serials_ui %}"));
+// The globals the script reshapes are the sales page's own.
+const salesScript = read("static", "js", "sales_reports.js");
+assert.ok(/^const REPORTS = \{/m.test(salesScript) && /^function fmtCell\(c, v\) \{/m.test(salesScript)
+          && /sale_wise:\s*\{/.test(salesScript));
+assert.ok(!/AS-\d/.test(reportsScript), "the reports script names a generated serial");
+
+// ── The Detailed Ledger by item ────────────────────────────────────────────
+const ledgerScript = read("static", "js", "detailed_ledger2.js");
+assert.ok(ledgerScript.includes('d.by_item ? "" :') && /const byItem\s+= !!inv\.by_item;/.test(ledgerScript)
+          && /const isSaleRet\s+= type === "Sale Return" && !byItem;/.test(ledgerScript)
+          && ledgerScript.includes("d.by_item ? invoiceItemsTable(d.items) : srItemsTable(d.items)")
+          && ledgerScript.includes("d.by_item ? invoiceItemsTable(d.items) : prItemsTable(d.items)"));
+
 console.log("automatic serials browser checks passed");
