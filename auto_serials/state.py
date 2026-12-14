@@ -50,8 +50,10 @@ WORDED = tuple((re.compile(pattern), text) for pattern, text in (
      r'so its quantity cannot go below (?P=locked)\.',
      gettext_noop('%(locked)s of "%(item)s" on this bill are already sold, returned or held on a draft, '
                   'so its quantity cannot go below %(locked)s.')),
-    (r"(?P<count>\d+) of this return's pieces (?:has|have) been sold again, so the return cannot be changed\.",
-     gettext_noop("%(count)s of this return's pieces have been sold again, so the return cannot be changed.")),
+    (r"(?P<count>\d+) of this return's pieces (?:has|have) been sold again, so the return cannot be changed "
+     r"or deleted\.",
+     gettext_noop("%(count)s of this return's pieces have been sold again, so the return cannot be changed "
+                  "or deleted.")),
     (r'A line cannot carry "(?P<field>.+)"\.', gettext_noop('A line cannot carry "%(field)s".')),
     (r'Bill #(?P<bill>\d+) has only (?P<available>\d+) of "(?P<item>.+)" in stock to return\.',
      gettext_noop('Bill #%(bill)s has only %(available)s of "%(item)s" in stock to return.')),

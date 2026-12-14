@@ -136,11 +136,19 @@ sales_sidebar_condition = next(
 # delete without listing serials, _serial_get_sale reopens an invoice without
 # its serials, and both serial lookups refuse. For every other company
 # auto_serials_enabled() is false and the view runs the statements it ran before.
+# Re-pinned 2026-12-14 for automatic serials on the two return screens:
+# saleReturn/views.py and purchaseReturn/views.py only. For a company with the
+# option, _serial_create_sale_return and _serial_create_purchase_return hand
+# every post to auto_serials.returns.return_post right after parsing it, and
+# _serial_get_sale_return and _serial_get_purchase_return reopen a return as
+# lines of invoice (or bill), item and quantity; both serial lookups refuse.
+# For every other company auto_serials_enabled() is false and the views run the
+# statements they ran before.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
     "sale/views.py": "257c000e81b734422e6d07cd0c491fa0ce66dd149958fd527f196691156a10d9",
-    "purchaseReturn/views.py": "976a5d5a17561523a29068f93d2d6df0cec257ea17804862b0d00aa24ece1220",
-    "saleReturn/views.py": "5b2f08801e27acee3780cec8777f5ed9d0179ce1e7afbb896d0cea8466908702",
+    "purchaseReturn/views.py": "27b93ed263d1e68974abc401340a5afd05f2a1624b97db3421c70209b70a5d96",
+    "saleReturn/views.py": "02a0be4188371796cd276e5fdbb78e5428635dfb8201ec6da55787136de74a97",
 }
 
 
@@ -250,9 +258,14 @@ checks = {
     # 272): sale_template.html loads the same tag, sales_script.js calls into
     # window.AutoSerials only where that script is on the page, and
     # auto_serial_lines.js and auto_serials.css gain the sale line.
-    "272 serial UI source files match the automatic serials sale baseline":
-        len(serial_ui_paths) == 272
-        and files_hash(serial_ui_paths) == "22b4b3ed8602b66a2ba68c50b55527b0243cbebc5145fae058a9722377d542f3",
+    # Re-pinned 2026-12-14 for automatic serials on the return screens (272 ->
+    # 273): new static/js/auto_serial_returns.js. The two return templates load
+    # the same tag, which picks that script for them; sale_return_script.js and
+    # purchase_return_script.js call into window.AutoSerialReturns only where it
+    # is on the page; auto_serials.css gains the return line.
+    "273 serial UI source files match the automatic serials returns baseline":
+        len(serial_ui_paths) == 273
+        and files_hash(serial_ui_paths) == "d5ba859668c26817ad3ada4af66b5d3eb59e1768e1fbd226fe762ae283db3f39",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -282,9 +295,12 @@ checks = {
     # tenant SQL file changed, and no existing report function was touched.
     # Re-pinned 2026-12-14 for automatic serials (26 -> 27): new
     # tenancy/sql/add_auto_serials.sql. No existing tenant SQL file changed.
+    # Re-pinned 2026-12-14 for automatic serials returns: add_auto_serials.sql
+    # only, which gains the return guard, two return readers and the price of
+    # what is returnable. No other tenant SQL file changed.
     "27 tenant SQL files match the reviewed automatic serials baseline":
         len(serial_sql_paths) == 27
-        and files_hash(serial_sql_paths) == "22d04483faae781926663953e47e17e80512b341f602510d8f2f5ca3b238314a",
+        and files_hash(serial_sql_paths) == "d62e2a057882cb4edc9bd5aad609266bd27f83d652542f65038eff1cec7958b5",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

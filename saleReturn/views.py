@@ -705,6 +705,8 @@ from attachments.utils import (
 )
 
 from sale import walk_in
+from auto_serials.returns import return_post, return_without_serials
+from auto_serials.state import auto_serials_enabled
 
 
 def _return_serials(serials):
@@ -751,6 +753,10 @@ def _serial_create_sale_return(request):
                 sale_return_ID = int(sale_return_ID)
         except json.JSONDecodeError:
             return JsonResponse({"success": False, "message": gettext("Invalid JSON")})
+
+        # A company with automatic serials returns by invoice, item and quantity.
+        if auto_serials_enabled(request):
+            return return_post(request, data, action, sale_return_ID, "sale")
         
         if action == "refund_preview":
             if (not request.user.has_perm("auth.create_sale_return")
@@ -994,6 +1000,8 @@ def _serial_create_sale_return(request):
 
 @login_required
 def sale_return_lookup(request,serial:str):
+    if auto_serials_enabled(request):
+        return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
     #validating Serial Number
     try:
         serial = str(serial)
@@ -1134,7 +1142,7 @@ def _serial_get_sale_return(request):
     # Sending to frontend
     try:
         
-        result = result_data[0]
+        result = return_without_serials(request, result_data[0], "sale")
         return_id = result.get("sales_return_id")
         if return_id:
             result["walk_in_refunds"] = walk_in.refund_payments(return_id)

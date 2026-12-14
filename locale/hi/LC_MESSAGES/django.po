@@ -6563,8 +6563,8 @@ msgstr "%(in_stock)s स्टॉक में, %(sold)s बिके"
 msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
 msgstr "इस बिल पर \"%(item)s\" के %(locked)s पीस पहले ही बिक चुके हैं, लौटाए जा चुके हैं या ड्राफ़्ट पर रखे हैं, इसलिए इसकी मात्रा %(locked)s से कम नहीं हो सकती।"
 
-msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed."
-msgstr "इस वापसी के %(count)s पीस फिर से बिक चुके हैं, इसलिए वापसी बदली नहीं जा सकती।"
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted."
+msgstr "इस वापसी के %(count)s पीस फिर से बिक चुके हैं, इसलिए वापसी बदली या हटाई नहीं जा सकती।"
 
 msgid "A line cannot carry \"%(field)s\"."
 msgstr "पंक्ति में \"%(field)s\" नहीं हो सकता।"
@@ -6661,3 +6661,90 @@ msgstr "\"%(item)s\" का बिक्री मूल्य इस बिक�
 
 msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "\"%(item)s\" का बिक्री मूल्य इस बिक्री में जाने वाले पीस की अंतिम लागत (खरीद लागत और जुड़े खर्च) से कम है। क्या आप जारी रखना चाहते हैं?"
+
+msgid "%(count)s can be returned"
+msgstr "%(count)s वापस हो सकते हैं"
+
+msgid "Only %(count)s can be returned"
+msgstr "केवल %(count)s वापस हो सकते हैं"
+
+msgid "Add Line"
+msgstr "लाइन जोड़ें"
+
+msgid "Items to Return"
+msgstr "वापस करने वाली वस्तुएँ"
+
+msgid "Total Quantity"
+msgstr "कुल मात्रा"
+
+msgid "Total Quantity:"
+msgstr "कुल मात्रा:"
+
+msgid "Invoice"
+msgstr "इनवॉइस"
+
+msgid "Invoice and item"
+msgstr "इनवॉइस और आइटम"
+
+msgid "Bill and item"
+msgstr "बिल और आइटम"
+
+msgid "Search invoice or item…"
+msgstr "इनवॉइस या आइटम खोजें…"
+
+msgid "Search bill or item…"
+msgstr "बिल या आइटम खोजें…"
+
+msgid "Invoice #%(number)s · %(date)s"
+msgstr "इनवॉइस #%(number)s · %(date)s"
+
+msgid "Invoice #%(number)s · %(item)s"
+msgstr "इनवॉइस #%(number)s · %(item)s"
+
+msgid "Bill #%(number)s · %(date)s"
+msgstr "बिल #%(number)s · %(date)s"
+
+msgid "Bill #%(number)s · %(item)s"
+msgstr "बिल #%(number)s · %(item)s"
+
+msgid "Choose a sale invoice and item, then type how many come back."
+msgstr "बिक्री इनवॉइस और आइटम चुनें, फिर लिखें कि कितने वापस आए।"
+
+msgid "Choose a bill and item, then type how many go back."
+msgstr "बिल और आइटम चुनें, फिर लिखें कि कितने वापस जाएँगे।"
+
+msgid "Choose a sale invoice and item for every line."
+msgstr "हर लाइन के लिए बिक्री इनवॉइस और आइटम चुनें।"
+
+msgid "Choose a bill and item for every line."
+msgstr "हर लाइन के लिए बिल और आइटम चुनें।"
+
+msgid "Add at least one line with an invoice, an item and a quantity."
+msgstr "कम से कम एक लाइन इनवॉइस, आइटम और मात्रा के साथ जोड़ें।"
+
+msgid "Add at least one line with a bill, an item and a quantity."
+msgstr "कम से कम एक लाइन बिल, आइटम और मात्रा के साथ जोड़ें।"
+
+msgid "Enter a whole quantity from 1 to 10,000 for %(item)s."
+msgstr "%(item)s के लिए 1 से 10,000 तक पूरी मात्रा लिखें।"
+
+msgid "Nothing left to return for this customer."
+msgstr "इस ग्राहक के लिए वापस करने को कुछ बाकी नहीं।"
+
+msgid "Nothing in stock to return to this vendor."
+msgstr "इस विक्रेता को वापस करने के लिए स्टॉक में कुछ नहीं।"
+
+msgid "The customer of a saved return cannot be changed."
+msgstr "सहेजी गई वापसी का ग्राहक बदला नहीं जा सकता।"
+
+msgid "The vendor of a saved return cannot be changed."
+msgstr "सहेजी गई वापसी का विक्रेता बदला नहीं जा सकता।"
+
+msgid "Bank refunds on a cash sale return are not available with automatic serials."
+msgstr "स्वचालित सीरियल के साथ नकद बिक्री की वापसी पर बैंक रिफंड उपलब्ध नहीं हैं।"
+
+msgid "Failed to save the return, try again!"
+msgstr "वापसी सहेजी नहीं जा सकी, फिर से कोशिश करें!"
+
+msgid "Failed to delete the return, try again!"
+msgstr "वापसी हटाई नहीं जा सकी, फिर से कोशिश करें!"

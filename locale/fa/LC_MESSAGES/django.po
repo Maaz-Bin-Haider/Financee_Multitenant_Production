@@ -6563,8 +6563,8 @@ msgstr "%(in_stock)s در انبار، %(sold)s فروخته‌شده"
 msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
 msgstr "%(locked)s قطعه از \"%(item)s\" در این فاکتور فروخته، برگشت داده یا در پیش‌نویس نگه داشته شده است، پس تعداد آن نمی‌تواند کمتر از %(locked)s شود."
 
-msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed."
-msgstr "%(count)s قطعه از این برگشتی دوباره فروخته شده است، پس برگشتی قابل تغییر نیست."
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted."
+msgstr "%(count)s قطعه از این برگشتی دوباره فروخته شده است، پس برگشتی قابل تغییر یا حذف نیست."
 
 msgid "A line cannot carry \"%(field)s\"."
 msgstr "سطر نمی‌تواند \"%(field)s\" داشته باشد."
@@ -6661,3 +6661,90 @@ msgstr "قیمت فروش \"%(item)s\" با هزینهٔ نهایی قطعه‌�
 
 msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "قیمت فروش \"%(item)s\" از هزینهٔ نهایی قطعه‌هایی که این فروش برمی‌دارد (هزینهٔ خرید به‌علاوهٔ هزینه‌های مرتبط) کمتر است. می‌خواهید ادامه دهید؟"
+
+msgid "%(count)s can be returned"
+msgstr "%(count)s قابل برگشت"
+
+msgid "Only %(count)s can be returned"
+msgstr "فقط %(count)s قابل برگشت"
+
+msgid "Add Line"
+msgstr "افزودن ردیف"
+
+msgid "Items to Return"
+msgstr "کالاهای برگشتی"
+
+msgid "Total Quantity"
+msgstr "تعداد کل"
+
+msgid "Total Quantity:"
+msgstr "تعداد کل:"
+
+msgid "Invoice"
+msgstr "فاکتور"
+
+msgid "Invoice and item"
+msgstr "فاکتور و کالا"
+
+msgid "Bill and item"
+msgstr "صورتحساب و کالا"
+
+msgid "Search invoice or item…"
+msgstr "جستجوی فاکتور یا کالا…"
+
+msgid "Search bill or item…"
+msgstr "جستجوی صورتحساب یا کالا…"
+
+msgid "Invoice #%(number)s · %(date)s"
+msgstr "فاکتور #%(number)s · %(date)s"
+
+msgid "Invoice #%(number)s · %(item)s"
+msgstr "فاکتور #%(number)s · %(item)s"
+
+msgid "Bill #%(number)s · %(date)s"
+msgstr "صورتحساب #%(number)s · %(date)s"
+
+msgid "Bill #%(number)s · %(item)s"
+msgstr "صورتحساب #%(number)s · %(item)s"
+
+msgid "Choose a sale invoice and item, then type how many come back."
+msgstr "فاکتور فروش و کالا را انتخاب کنید، سپس بنویسید چند عدد برمی‌گردد."
+
+msgid "Choose a bill and item, then type how many go back."
+msgstr "صورتحساب و کالا را انتخاب کنید، سپس بنویسید چند عدد برگردانده می‌شود."
+
+msgid "Choose a sale invoice and item for every line."
+msgstr "برای هر ردیف فاکتور فروش و کالا را انتخاب کنید."
+
+msgid "Choose a bill and item for every line."
+msgstr "برای هر ردیف صورتحساب و کالا را انتخاب کنید."
+
+msgid "Add at least one line with an invoice, an item and a quantity."
+msgstr "دست‌کم یک ردیف با فاکتور، کالا و تعداد اضافه کنید."
+
+msgid "Add at least one line with a bill, an item and a quantity."
+msgstr "دست‌کم یک ردیف با صورتحساب، کالا و تعداد اضافه کنید."
+
+msgid "Enter a whole quantity from 1 to 10,000 for %(item)s."
+msgstr "برای %(item)s تعداد صحیحی از 1 تا 10,000 وارد کنید."
+
+msgid "Nothing left to return for this customer."
+msgstr "چیزی برای برگشت از این مشتری باقی نمانده است."
+
+msgid "Nothing in stock to return to this vendor."
+msgstr "چیزی در انبار برای برگشت به این فروشنده نیست."
+
+msgid "The customer of a saved return cannot be changed."
+msgstr "مشتری یک برگشتی ذخیره‌شده قابل تغییر نیست."
+
+msgid "The vendor of a saved return cannot be changed."
+msgstr "فروشندهٔ یک برگشتی ذخیره‌شده قابل تغییر نیست."
+
+msgid "Bank refunds on a cash sale return are not available with automatic serials."
+msgstr "بازپرداخت بانکی در برگشت فروش نقدی با سریال خودکار در دسترس نیست."
+
+msgid "Failed to save the return, try again!"
+msgstr "برگشتی ذخیره نشد، دوباره تلاش کنید!"
+
+msgid "Failed to delete the return, try again!"
+msgstr "برگشتی حذف نشد، دوباره تلاش کنید!"

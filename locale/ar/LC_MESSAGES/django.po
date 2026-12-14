@@ -6563,8 +6563,8 @@ msgstr "%(in_stock)s في المخزون، %(sold)s مُباعة"
 msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
 msgstr "بيعت %(locked)s قطعة من \"%(item)s\" في هذه الفاتورة أو أُعيدت أو حُجزت في مسودة، لذا لا يمكن أن تقل كميته عن %(locked)s."
 
-msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed."
-msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى، لذا لا يمكن تعديل المرتجع."
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted."
+msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى، لذا لا يمكن تعديل المرتجع أو حذفه."
 
 msgid "A line cannot carry \"%(field)s\"."
 msgstr "لا يمكن أن يحمل السطر \"%(field)s\"."
@@ -6661,3 +6661,90 @@ msgstr "سعر بيع \"%(item)s\" يساوي التكلفة النهائية ل
 
 msgid "The selling price of \"%(item)s\" is less than the final cost of the pieces this sale takes (purchase cost plus linked expenses). Do you want to continue?"
 msgstr "سعر بيع \"%(item)s\" أقل من التكلفة النهائية للقطع التي يأخذها هذا البيع (تكلفة الشراء مع المصروفات المرتبطة). هل تريد المتابعة؟"
+
+msgid "%(count)s can be returned"
+msgstr "يمكن إرجاع %(count)s"
+
+msgid "Only %(count)s can be returned"
+msgstr "يمكن إرجاع %(count)s فقط"
+
+msgid "Add Line"
+msgstr "إضافة سطر"
+
+msgid "Items to Return"
+msgstr "الأصناف المرتجعة"
+
+msgid "Total Quantity"
+msgstr "إجمالي الكمية"
+
+msgid "Total Quantity:"
+msgstr "إجمالي الكمية:"
+
+msgid "Invoice"
+msgstr "الفاتورة"
+
+msgid "Invoice and item"
+msgstr "الفاتورة والصنف"
+
+msgid "Bill and item"
+msgstr "الفاتورة والصنف"
+
+msgid "Search invoice or item…"
+msgstr "ابحث عن فاتورة أو صنف…"
+
+msgid "Search bill or item…"
+msgstr "ابحث عن فاتورة أو صنف…"
+
+msgid "Invoice #%(number)s · %(date)s"
+msgstr "الفاتورة #%(number)s · %(date)s"
+
+msgid "Invoice #%(number)s · %(item)s"
+msgstr "الفاتورة #%(number)s · %(item)s"
+
+msgid "Bill #%(number)s · %(date)s"
+msgstr "فاتورة الشراء #%(number)s · %(date)s"
+
+msgid "Bill #%(number)s · %(item)s"
+msgstr "فاتورة الشراء #%(number)s · %(item)s"
+
+msgid "Choose a sale invoice and item, then type how many come back."
+msgstr "اختر فاتورة البيع والصنف، ثم اكتب عدد القطع المرتجعة."
+
+msgid "Choose a bill and item, then type how many go back."
+msgstr "اختر فاتورة الشراء والصنف، ثم اكتب عدد القطع التي ستُرجع."
+
+msgid "Choose a sale invoice and item for every line."
+msgstr "اختر فاتورة البيع والصنف لكل سطر."
+
+msgid "Choose a bill and item for every line."
+msgstr "اختر فاتورة الشراء والصنف لكل سطر."
+
+msgid "Add at least one line with an invoice, an item and a quantity."
+msgstr "أضف سطرًا واحدًا على الأقل بفاتورة وصنف وكمية."
+
+msgid "Add at least one line with a bill, an item and a quantity."
+msgstr "أضف سطرًا واحدًا على الأقل بفاتورة شراء وصنف وكمية."
+
+msgid "Enter a whole quantity from 1 to 10,000 for %(item)s."
+msgstr "أدخل كمية صحيحة من 1 إلى 10,000 لـ %(item)s."
+
+msgid "Nothing left to return for this customer."
+msgstr "لا يوجد ما يُرجع لهذا العميل."
+
+msgid "Nothing in stock to return to this vendor."
+msgstr "لا يوجد في المخزون ما يُرجع لهذا المورد."
+
+msgid "The customer of a saved return cannot be changed."
+msgstr "لا يمكن تغيير عميل مرتجع محفوظ."
+
+msgid "The vendor of a saved return cannot be changed."
+msgstr "لا يمكن تغيير مورد مرتجع محفوظ."
+
+msgid "Bank refunds on a cash sale return are not available with automatic serials."
+msgstr "الاستردادات المصرفية في مرتجع البيع النقدي غير متاحة مع الأرقام التسلسلية التلقائية."
+
+msgid "Failed to save the return, try again!"
+msgstr "تعذر حفظ المرتجع، حاول مرة أخرى!"
+
+msgid "Failed to delete the return, try again!"
+msgstr "تعذر حذف المرتجع، حاول مرة أخرى!"

@@ -1,5 +1,6 @@
-/* Item lines of a company with automatic serials: item, price and a typed quantity, and on
-   a sale an optional serial note. Loaded only for such a company, by {% auto_serials_lines %}. */
+/* Item lines of a company with automatic serials: item, price and a typed quantity, on a sale
+   an optional serial note, and on the return screens an invoice (or bill) and item with the
+   quantity coming back. Loaded only for such a company, by {% auto_serials_lines %}. */
 
 .item-row.auto-serial-row .qty-box {
   color: var(--text-primary);
@@ -81,6 +82,48 @@
   flex-shrink: 0;
   font-size: 0.8rem;
   color: var(--text-secondary);
+}
+
+/* Return screens: the invoice (or bill) and item with what can come back under it, the quantity,
+   the price the pieces come back at and Remove. */
+.return-serial-row.auto-serial-return-row,
+.return-col-headers.auto-serial-return-headers {
+  grid-template-columns: minmax(0, 2fr) 110px minmax(0, 1fr) auto;
+}
+.return-serial-row.auto-serial-return-row {
+  align-items: start;
+}
+.auto-serial-return-field {
+  position: relative;
+  min-width: 0;
+}
+.return-serial-row.auto-serial-return-row input.auto-serial-pick {
+  font-weight: 600;
+}
+.return-serial-row.auto-serial-return-row .auto-serial-stock {
+  margin-top: 4px;
+  min-height: 1em;
+}
+.return-serial-row.auto-serial-return-row .return-row-remove {
+  margin-top: 4px;
+}
+.items_suggestions.auto-serial-return-options .auto-serial-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.items_suggestions.auto-serial-return-options .auto-serial-option-none {
+  cursor: default;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 700px) {
+  .return-serial-row.auto-serial-return-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .return-serial-row.auto-serial-return-row .auto-serial-return-field {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 900px) {

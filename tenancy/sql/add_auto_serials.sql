@@ -634,6 +634,29 @@ $$;
 
 -- ── Returns ─────────────────────────────────────────────────────────
 
+-- A customer return can be changed or deleted only while none of its pieces has
+-- been sold again: the engine undoes a return through each piece's latest sale,
+-- which is another sale once the piece has left again, even if it came back on a
+-- later return. Counted, so the refusal names no serial.
+CREATE OR REPLACE FUNCTION auto_serial_assert_sale_return_changeable(p_return_id bigint) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_again integer;
+BEGIN
+    SELECT count(*) INTO v_again FROM salesreturnitems r
+    WHERE r.sales_return_id = p_return_id
+      AND (EXISTS (SELECT 1 FROM soldunits su JOIN purchaseunits u ON u.unit_id = su.unit_id
+                   WHERE u.serial_number = r.serial_number AND su.status = 'Sold')
+           OR EXISTS (SELECT 1 FROM salesreturnitems o
+                      WHERE o.serial_number = r.serial_number AND o.sales_return_id > p_return_id));
+    IF v_again > 0 THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01',
+            MESSAGE = format('%s of this return''s pieces %s been sold again, so the return cannot be changed or deleted.',
+                             v_again, CASE WHEN v_again = 1 THEN 'has' ELSE 'have' END);
+    END IF;
+END;
+$$;
+
 -- The pieces a customer return means: each line names a sale invoice of the
 -- customer, an item and a quantity. An edited return keeps its pieces first;
 -- more come from the invoice, the pieces taken last first.
@@ -649,7 +672,9 @@ DECLARE
     v_keep text[];
     v_more text[];
     v_given text[] := '{}';
-    v_resold integer;
+    -- Pieces earlier lines took per invoice (or bill) and item, so a refusal counts them all.
+    v_taken jsonb := '{}';
+    v_key text;
 BEGIN
     PERFORM auto_serial_require_on();
     PERFORM auto_serial_check_lines(p_lines, 'sale_return');
@@ -662,15 +687,7 @@ BEGIN
             RAISE EXCEPTION USING ERRCODE = 'ALC01',
                 MESSAGE = format('Sale return #%s is not a return of this customer.', p_return_id);
         END IF;
-        SELECT count(*) INTO v_resold FROM salesreturnitems r
-        WHERE r.sales_return_id = p_return_id
-          AND EXISTS (SELECT 1 FROM soldunits su JOIN purchaseunits u ON u.unit_id = su.unit_id
-                      WHERE u.serial_number = r.serial_number AND su.status = 'Sold');
-        IF v_resold > 0 THEN
-            RAISE EXCEPTION USING ERRCODE = 'ALC01',
-                MESSAGE = format('%s of this return''s pieces %s been sold again, so the return cannot be changed.',
-                                 v_resold, CASE WHEN v_resold = 1 THEN 'has' ELSE 'have' END);
-        END IF;
+        PERFORM auto_serial_assert_sale_return_changeable(p_return_id);
     END IF;
 
     FOR v_line IN SELECT l.value, l.n FROM jsonb_array_elements(p_lines) WITH ORDINALITY l(value, n) ORDER BY l.n LOOP
@@ -687,6 +704,7 @@ BEGIN
         END IF;
         v_item := auto_serial_item_id(v_line.value->>'item_name');
         v_need := (v_line.value->>'qty')::int;
+        v_key := v_invoice.sales_invoice_id || ':' || v_item;
         v_keep := '{}';
         IF p_return_id IS NOT NULL THEN
             SELECT COALESCE(array_agg(k.s ORDER BY k.o), '{}') INTO v_keep
@@ -712,8 +730,10 @@ BEGIN
         IF cardinality(v_keep) + cardinality(v_more) < v_need THEN
             RAISE EXCEPTION USING ERRCODE = 'ALC01',
                 MESSAGE = format('Invoice #%s has only %s of "%s" left to return.', v_invoice.sales_invoice_id,
-                                 cardinality(v_keep) + cardinality(v_more), v_line.value->>'item_name');
+                                 COALESCE((v_taken->>v_key)::int, 0) + cardinality(v_keep) + cardinality(v_more),
+                                 v_line.value->>'item_name');
         END IF;
+        v_taken := v_taken || jsonb_build_object(v_key, COALESCE((v_taken->>v_key)::int, 0) + v_need);
         v_given := v_given || v_keep || v_more;
     END LOOP;
     RETURN to_jsonb(v_given);
@@ -757,6 +777,9 @@ DECLARE
     v_keep text[];
     v_more text[];
     v_given text[] := '{}';
+    -- Pieces earlier lines took per invoice (or bill) and item, so a refusal counts them all.
+    v_taken jsonb := '{}';
+    v_key text;
 BEGIN
     PERFORM auto_serial_require_on();
     PERFORM auto_serial_check_lines(p_lines, 'purchase_return');
@@ -779,6 +802,7 @@ BEGIN
         END IF;
         v_item := auto_serial_item_id(v_line.value->>'item_name');
         v_need := (v_line.value->>'qty')::int;
+        v_key := v_bill || ':' || v_item;
         v_keep := '{}';
         IF p_return_id IS NOT NULL THEN
             SELECT COALESCE(array_agg(k.s ORDER BY k.o), '{}') INTO v_keep
@@ -801,8 +825,10 @@ BEGIN
         IF cardinality(v_keep) + cardinality(v_more) < v_need THEN
             RAISE EXCEPTION USING ERRCODE = 'ALC01',
                 MESSAGE = format('Bill #%s has only %s of "%s" in stock to return.', v_bill,
-                                 cardinality(v_keep) + cardinality(v_more), v_line.value->>'item_name');
+                                 COALESCE((v_taken->>v_key)::int, 0) + cardinality(v_keep) + cardinality(v_more),
+                                 v_line.value->>'item_name');
         END IF;
+        v_taken := v_taken || jsonb_build_object(v_key, COALESCE((v_taken->>v_key)::int, 0) + v_need);
         v_given := v_given || v_keep || v_more;
     END LOOP;
     RETURN to_jsonb(v_given);
@@ -834,7 +860,8 @@ $$;
 
 -- What a customer can return: per sale invoice and item, how many were sold
 -- and how many are still out with the customer, counting the pieces already
--- on the return being edited.
+-- on the return being edited, and the price they come back at when all of
+-- them were sold at one price.
 CREATE OR REPLACE FUNCTION auto_serial_sale_returnable_json(p_party_name text, p_return_id bigint DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
 DECLARE
@@ -842,23 +869,27 @@ DECLARE
 BEGIN
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
                'invoice_id', x.sales_invoice_id, 'invoice_date', x.invoice_date, 'item_name', x.item_name,
-               'sold', x.sold, 'returnable', x.returnable)
+               'unit_price', x.unit_price, 'sold', x.sold, 'returnable', x.returnable)
            ORDER BY x.invoice_date DESC, x.sales_invoice_id DESC, x.item_name), '[]'::jsonb)
       INTO v_out
-    FROM (SELECT s.sales_invoice_id, s.invoice_date, it.item_name::text AS item_name, count(*) AS sold,
-                 count(*) FILTER (WHERE su.status = 'Sold' OR (p_return_id IS NOT NULL AND EXISTS (
-                     SELECT 1 FROM salesreturnitems r WHERE r.sales_return_id = p_return_id
-                       AND r.serial_number = u.serial_number)
-                     AND su.sold_unit_id = (SELECT max(su2.sold_unit_id) FROM soldunits su2
-                                            WHERE su2.unit_id = su.unit_id))) AS returnable
-          FROM salesinvoices s
-          JOIN parties p ON p.party_id = s.customer_id
-          JOIN salesitems si ON si.sales_invoice_id = s.sales_invoice_id
-          JOIN items it ON it.item_id = si.item_id
-          JOIN soldunits su ON su.sales_item_id = si.sales_item_id
-          JOIN purchaseunits u ON u.unit_id = su.unit_id
-          WHERE p.party_name = p_party_name AND s.draft_invoice_id IS NULL
-          GROUP BY s.sales_invoice_id, s.invoice_date, it.item_name) x
+    FROM (SELECT y.sales_invoice_id, y.invoice_date, y.item_name, count(*) AS sold,
+                 count(*) FILTER (WHERE y.open) AS returnable,
+                 CASE WHEN min(y.sold_price) FILTER (WHERE y.open) = max(y.sold_price) FILTER (WHERE y.open)
+                      THEN min(y.sold_price) FILTER (WHERE y.open) END AS unit_price
+          FROM (SELECT s.sales_invoice_id, s.invoice_date, it.item_name::text AS item_name, su.sold_price,
+                       (su.status = 'Sold' OR (p_return_id IS NOT NULL AND EXISTS (
+                           SELECT 1 FROM salesreturnitems r WHERE r.sales_return_id = p_return_id
+                             AND r.serial_number = u.serial_number)
+                           AND su.sold_unit_id = (SELECT max(su2.sold_unit_id) FROM soldunits su2
+                                                  WHERE su2.unit_id = su.unit_id))) AS open
+                FROM salesinvoices s
+                JOIN parties p ON p.party_id = s.customer_id
+                JOIN salesitems si ON si.sales_invoice_id = s.sales_invoice_id
+                JOIN items it ON it.item_id = si.item_id
+                JOIN soldunits su ON su.sales_item_id = si.sales_item_id
+                JOIN purchaseunits u ON u.unit_id = su.unit_id
+                WHERE p.party_name = p_party_name AND s.draft_invoice_id IS NULL) y
+          GROUP BY y.sales_invoice_id, y.invoice_date, y.item_name) x
     WHERE x.returnable > 0;
     RETURN v_out;
 END;
@@ -876,23 +907,85 @@ BEGIN
                'unit_price', x.unit_price, 'bought', x.bought, 'returnable', x.returnable)
            ORDER BY x.invoice_date DESC, x.purchase_invoice_id DESC, x.item_name), '[]'::jsonb)
       INTO v_out
-    FROM (SELECT b.purchase_invoice_id, b.invoice_date, it.item_name::text AS item_name,
-                 -- One price when every line of the item on the bill has the same price.
-                 CASE WHEN min(pi.unit_price) = max(pi.unit_price) THEN min(pi.unit_price) END AS unit_price,
+    FROM (SELECT y.purchase_invoice_id, y.invoice_date, y.item_name,
+                 -- One price when every piece that can go back was bought at the same price.
+                 CASE WHEN min(y.unit_price) FILTER (WHERE y.open) = max(y.unit_price) FILTER (WHERE y.open)
+                      THEN min(y.unit_price) FILTER (WHERE y.open) END AS unit_price,
                  count(*) AS bought,
-                 count(*) FILTER (WHERE (u.in_stock AND NOT EXISTS (
-                                          SELECT 1 FROM draftunits d WHERE d.unit_id = u.unit_id AND d.status = 'Reserved'))
-                                  OR (p_return_id IS NOT NULL AND EXISTS (
-                                          SELECT 1 FROM purchasereturnitems r WHERE r.purchase_return_id = p_return_id
-                                            AND r.serial_number = u.serial_number))) AS returnable
-          FROM purchaseinvoices b
-          JOIN parties p ON p.party_id = b.vendor_id
-          JOIN purchaseitems pi ON pi.purchase_invoice_id = b.purchase_invoice_id
-          JOIN items it ON it.item_id = pi.item_id
-          JOIN purchaseunits u ON u.purchase_item_id = pi.purchase_item_id
-          WHERE p.party_name = p_party_name
-          GROUP BY b.purchase_invoice_id, b.invoice_date, it.item_name) x
+                 count(*) FILTER (WHERE y.open) AS returnable
+          FROM (SELECT b.purchase_invoice_id, b.invoice_date, it.item_name::text AS item_name, pi.unit_price,
+                       ((u.in_stock AND NOT EXISTS (
+                             SELECT 1 FROM draftunits d WHERE d.unit_id = u.unit_id AND d.status = 'Reserved'))
+                        OR (p_return_id IS NOT NULL AND EXISTS (
+                             SELECT 1 FROM purchasereturnitems r WHERE r.purchase_return_id = p_return_id
+                               AND r.serial_number = u.serial_number))) AS open
+                FROM purchaseinvoices b
+                JOIN parties p ON p.party_id = b.vendor_id
+                JOIN purchaseitems pi ON pi.purchase_invoice_id = b.purchase_invoice_id
+                JOIN items it ON it.item_id = pi.item_id
+                JOIN purchaseunits u ON u.purchase_item_id = pi.purchase_item_id
+                WHERE p.party_name = p_party_name) y
+          GROUP BY y.purchase_invoice_id, y.invoice_date, y.item_name) x
     WHERE x.returnable > 0;
+    RETURN v_out;
+END;
+$$;
+
+-- ── Returns as lines ────────────────────────────────────────────────
+
+-- A saved customer return as lines of invoice, item and quantity, in the order
+-- they were entered, each with what it came to and its price when every piece
+-- came back at one price. A piece returned twice (sold again in between) is
+-- matched with its sales in turn: its first return with its first returned sale.
+CREATE OR REPLACE FUNCTION auto_serial_sale_return_lines_json(p_return_id bigint) RETURNS jsonb
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_out jsonb;
+BEGIN
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+               'invoice_id', g.invoice_id, 'item_name', it.item_name, 'qty', g.qty,
+               'unit_price', g.unit_price, 'amount', g.amount) ORDER BY g.first), '[]'::jsonb)
+      INTO v_out
+    FROM (SELECT x.invoice_id, x.item_id, count(*) AS qty, sum(x.sold_price) AS amount,
+                 CASE WHEN min(x.sold_price) = max(x.sold_price) THEN min(x.sold_price) END AS unit_price,
+                 min(x.return_item_id) AS first
+          FROM (SELECT r.return_item_id, r.item_id, r.sold_price,
+                       (SELECT si.sales_invoice_id FROM soldunits su
+                        JOIN salesitems si ON si.sales_item_id = su.sales_item_id
+                        JOIN purchaseunits u ON u.unit_id = su.unit_id
+                        WHERE u.serial_number = r.serial_number AND su.status = 'Returned'
+                        ORDER BY su.sold_unit_id
+                        OFFSET (SELECT count(*) FROM salesreturnitems o
+                                WHERE o.serial_number = r.serial_number AND o.sales_return_id < r.sales_return_id)
+                        LIMIT 1) AS invoice_id
+                FROM salesreturnitems r WHERE r.sales_return_id = p_return_id) x
+          GROUP BY x.invoice_id, x.item_id) g
+    JOIN items it ON it.item_id = g.item_id;
+    RETURN v_out;
+END;
+$$;
+
+-- A saved return to a vendor as lines of bill, item and quantity, in the order
+-- they were entered, each with what it came to and its price when every piece
+-- went back at one price.
+CREATE OR REPLACE FUNCTION auto_serial_purchase_return_lines_json(p_return_id bigint) RETURNS jsonb
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_out jsonb;
+BEGIN
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+               'bill_id', g.bill_id, 'item_name', it.item_name, 'qty', g.qty,
+               'unit_price', g.unit_price, 'amount', g.amount) ORDER BY g.first), '[]'::jsonb)
+      INTO v_out
+    FROM (SELECT pi.purchase_invoice_id AS bill_id, r.item_id, count(*) AS qty, sum(r.unit_price) AS amount,
+                 CASE WHEN min(r.unit_price) = max(r.unit_price) THEN min(r.unit_price) END AS unit_price,
+                 min(r.return_item_id) AS first
+          FROM purchasereturnitems r
+          JOIN purchaseunits u ON u.serial_number = r.serial_number
+          JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id
+          WHERE r.purchase_return_id = p_return_id
+          GROUP BY pi.purchase_invoice_id, r.item_id) g
+    JOIN items it ON it.item_id = g.item_id;
     RETURN v_out;
 END;
 $$;

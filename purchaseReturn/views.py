@@ -707,6 +707,8 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+from auto_serials.returns import return_post, return_without_serials
+from auto_serials.state import auto_serials_enabled
 
 # Create your views here.
 
@@ -754,6 +756,10 @@ def _serial_create_purchase_return(request):
                 purchase_return_ID = int(purchase_return_ID)
         except json.JSONDecodeError:
             return JsonResponse({"success": False, "message": gettext("Invalid JSON")})
+
+        # A company with automatic serials returns by bill, item and quantity.
+        if auto_serials_enabled(request):
+            return return_post(request, data, action, purchase_return_ID, "purchase")
         
         # New or Update Purchase Return
         if action == "submit":
@@ -933,6 +939,8 @@ def _serial_create_purchase_return(request):
 
 @login_required
 def purchase_return_lookup(request,serial:str):
+    if auto_serials_enabled(request):
+        return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
     #validating Serial Number
     try:
         serial = str(serial)
@@ -1064,7 +1072,7 @@ def _serial_get_purchase_return(request):
     # Sending to frontend
     try:
         
-        return JsonResponse(result_data[0],safe=False)
+        return JsonResponse(return_without_serials(request, result_data[0], "purchase"),safe=False)
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid purchase-return data format.")})
     

@@ -658,6 +658,7 @@ function getCSRFToken() {
 
 // ── updateCount — FIX: count only .serial-input with non-empty values ──────
 function updateCount() {
+  if (window.AutoSerialReturns) { AutoSerialReturns.count(); return; }
   const serials = Array.from(document.querySelectorAll("#serials .serial-input"))
     .map(i => i.value.trim())
     .filter(v => v !== "");
@@ -681,6 +682,7 @@ function recalcAmount() {
 
 // ── addSerial — create a styled return-serial-row ────────────────────────────
 function addSerial(autoFocus = true) {
+  if (window.AutoSerialReturns) { AutoSerialReturns.add(autoFocus); return; }
   const container = document.getElementById("serials");
 
   const row = document.createElement("div");
@@ -782,10 +784,16 @@ async function submitReturn(event) {
   }
 
   const returnDate = document.getElementById("return_date").value || new Date().toISOString().slice(0, 10);
-  const serials    = Array.from(document.querySelectorAll("#serials .serial-input"))
+  // A company with automatic serials sends lines of bill, item and quantity.
+  const autoLines = window.AutoSerialReturns ? (action === "delete" ? { items: [] } : AutoSerialReturns.lines()) : null;
+  if (autoLines && autoLines.problem) {
+    Alerts.warning(autoLines.problem, { title: financeeGettext("No Valid Items") });
+    return;
+  }
+  const serials    = autoLines ? [] : Array.from(document.querySelectorAll("#serials .serial-input"))
                        .map(i => i.value.trim()).filter(Boolean);
 
-  if (serials.length === 0) {
+  if (!autoLines && serials.length === 0) {
     // Swal.fire({ icon: "warning", title: "No Serials", text: "Enter at least one serial number." });
     Alerts.warning(financeeGettext("Enter at least one serial number."), { title: financeeGettext("No Serials") });
     return;
@@ -799,8 +807,9 @@ async function submitReturn(event) {
     action,
     description: (document.getElementById("purchase_return_description")?.value || "").trim()
   };
+  if (autoLines) { delete payload.serials; payload.lines = autoLines.items; }
 
-  if (action === "submit" && window.InvoiceAllocationReturn &&
+  if (action === "submit" && !autoLines && window.InvoiceAllocationReturn &&
       !await InvoiceAllocationReturn.confirm("purchase", serials, payload.return_id, () => {
         const current = Array.from(document.querySelectorAll("#serials .serial-input"))
           .map(input => input.value.trim()).filter(Boolean);
@@ -860,7 +869,8 @@ function renderPurchaseReturnData(data) {
   const container = document.getElementById("serials");
   container.innerHTML = "";
 
-  if (Array.isArray(data.items)) {
+  if (window.AutoSerialReturns) AutoSerialReturns.render(data);
+  else if (Array.isArray(data.items)) {
     data.items.forEach(item => {
       const row = document.createElement("div");
       row.className = "return-serial-row";
@@ -1151,40 +1161,44 @@ function downloadReturnPDF() {
   doc.text(financeeGettext("Vendor:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(vendor, margin + 22, y);
   y += 8;
   doc.setFont("helvetica", "bold");
-  doc.text(financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
+  doc.text(window.AutoSerialReturns ? AutoSerialReturns.text("pdf_total") : financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
   y += 8;
   doc.setFont("helvetica", "bold");
   doc.text(financeeGettext("Return Amount:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(financeeFormat("PKR %(value0)s", {value0: (totalAmt)}), margin + 38, y);
   y += 14;
 
-  // Table header
-  doc.setFillColor(243, 244, 246);
-  doc.rect(margin, y, W - margin * 2, 8, "F");
-  doc.setFont("helvetica", "bold"); doc.setFontSize(9);
-  doc.text("#",       margin + 2,  y + 5.5);
-  doc.text(financeeGettext("Serial"),  margin + 10, y + 5.5);
-  doc.text(financeeGettext("Item"),    margin + 60, y + 5.5);
-  doc.text(financeeGettext("Price"),   margin + 130, y + 5.5);
-  y += 10;
+  // A company with automatic serials prints its lines of bill, item and quantity.
+  if (window.AutoSerialReturns) y = AutoSerialReturns.pdfTable(doc, margin, W, y);
+  else {
+    // Table header
+    doc.setFillColor(243, 244, 246);
+    doc.rect(margin, y, W - margin * 2, 8, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+    doc.text("#",       margin + 2,  y + 5.5);
+    doc.text(financeeGettext("Serial"),  margin + 10, y + 5.5);
+    doc.text(financeeGettext("Item"),    margin + 60, y + 5.5);
+    doc.text(financeeGettext("Price"),   margin + 130, y + 5.5);
+    y += 10;
 
-  const rows = document.querySelectorAll("#serials .return-serial-row");
-  doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-  let idx = 0;
-  rows.forEach(row => {
-    const serial = row.querySelector(".serial-input")?.value.trim();
-    const item   = row.querySelector(".item-name-input")?.value.trim();
-    const price  = row.querySelector(".item-price-input")?.value.trim();
-    if (!serial) return;
-    idx++;
-    if (idx % 2 === 0) { doc.setFillColor(249, 250, 251); doc.rect(margin, y - 1, W - margin * 2, 7, "F"); }
-    doc.setTextColor(30, 30, 30);
-    doc.text(String(idx),   margin + 2,  y + 4);
-    doc.text(serial,        margin + 10, y + 4, { maxWidth: 48 });
-    doc.text(item || "—",  margin + 60, y + 4, { maxWidth: 68 });
-    doc.text(price || "—", margin + 130, y + 4);
-    y += 7;
-    if (y > 270) { doc.addPage(); y = 20; }
-  });
+    const rows = document.querySelectorAll("#serials .return-serial-row");
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+    let idx = 0;
+    rows.forEach(row => {
+      const serial = row.querySelector(".serial-input")?.value.trim();
+      const item   = row.querySelector(".item-name-input")?.value.trim();
+      const price  = row.querySelector(".item-price-input")?.value.trim();
+      if (!serial) return;
+      idx++;
+      if (idx % 2 === 0) { doc.setFillColor(249, 250, 251); doc.rect(margin, y - 1, W - margin * 2, 7, "F"); }
+      doc.setTextColor(30, 30, 30);
+      doc.text(String(idx),   margin + 2,  y + 4);
+      doc.text(serial,        margin + 10, y + 4, { maxWidth: 48 });
+      doc.text(item || "—",  margin + 60, y + 4, { maxWidth: 68 });
+      doc.text(price || "—", margin + 130, y + 4);
+      y += 7;
+      if (y > 270) { doc.addPage(); y = 20; }
+    });
+  }
 
   // Footer line
   y += 6;

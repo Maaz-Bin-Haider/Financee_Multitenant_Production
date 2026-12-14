@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Automatic serials in the browser: what a line of item, quantity and price
-   sends, the problems it shows instead, the stock a sale line is shown, and that
-   the purchase, opening stock and sale scripts call in only when the item lines'
-   script is on the page. */
+   sends, the problems it shows instead, the stock a sale line is shown, what a
+   return line of invoice (or bill), item and quantity sends and what it says can
+   come back, and that the purchase, opening stock, sale and return scripts call
+   in only when the matching script is on the page. */
 const assert = require("assert");
 const path = require("path");
 const fs = require("fs");
@@ -137,5 +138,100 @@ for (const key of new Set((script.match(/(?:labels\.|text\(")(\w+)/g) || []).map
   assert.ok(tags.includes(`"${key}": gettext_noop(`), `the server sends no label ${key}`);
 }
 assert.ok(!/AS-\d/.test(script), "the script names a generated serial");
+
+// ── Return lines ───────────────────────────────────────────────────────────
+const returns = require(path.join(root, "static", "js", "auto_serial_returns.js"));
+const returnLabels = { choose_line: "Choose a line.", line_problem: "Quantity for %(item)s.", no_lines: "No lines." };
+assert.deepStrictEqual(returns.readReturnLine({ number: "", item: "", qty: " " }, returnLabels), { empty: true });
+assert.deepStrictEqual(returns.readReturnLine({ number: "12", item: "A10", qty: " 2 " }, returnLabels),
+                       { line: { number: 12, item_name: "A10", qty: 2 } });
+assert.deepStrictEqual(returns.readReturnLine({ number: "", item: "", qty: "2" }, returnLabels), { problem: "Choose a line." });
+assert.deepStrictEqual(returns.readReturnLine({ number: "12", item: "", qty: "2" }, returnLabels), { problem: "Choose a line." });
+for (const qty of ["0", "10001", "1.5", "-1", "two", ""]) {
+  assert.deepStrictEqual(returns.readReturnLine({ number: "12", item: "A10", qty }, returnLabels),
+                         { problem: "Quantity for A10." }, qty);
+}
+// The request names the invoice or the bill, and skips empty rows.
+assert.deepStrictEqual(returns.collectReturn([{ number: "", item: "", qty: "" },
+                                              { number: "12", item: "A10", qty: "2" }], returnLabels, "invoice_id"),
+                       { items: [{ item_name: "A10", qty: 2, invoice_id: 12 }], problem: null });
+assert.deepStrictEqual(returns.collectReturn([{ number: "7", item: "A10", qty: "3" }], returnLabels, "bill_id").items,
+                       [{ item_name: "A10", qty: 3, bill_id: 7 }]);
+assert.deepStrictEqual(returns.collectReturn([{ number: "", item: "", qty: "" }], returnLabels, "invoice_id"),
+                       { items: [], problem: "No lines." });
+assert.deepStrictEqual(returns.collectReturn([{ number: "12", item: "A10", qty: "2" }, { number: "", item: "", qty: "1" }],
+                                             returnLabels, "invoice_id"), { items: [], problem: "Choose a line." });
+// What can come back: two rows of one invoice and item count together, in any case.
+const choices = [{ number: 12, item_name: "A10", returnable: 5 }, { number: 9, item_name: "COVER", returnable: 1 }];
+assert.deepStrictEqual(returns.returnHints([{ number: "12", item: "a10", qty: "3" }, { number: "12", item: "A10", qty: "2" },
+                                            { number: "9", item: "COVER", qty: "2" }, { number: "", item: "", qty: "" }],
+                                           choices),
+                       [{ key: "returnable", count: 5, short: false }, { key: "returnable", count: 5, short: false },
+                        { key: "over_returnable", count: 1, short: true }, null]);
+assert.deepStrictEqual(returns.returnHints([{ number: "12", item: "A10", qty: "6" }], choices),
+                       [{ key: "over_returnable", count: 5, short: true }]);
+// A line no longer offered (all returned elsewhere) can return none.
+assert.deepStrictEqual(returns.returnHints([{ number: "3", item: "A10", qty: "1" }], choices),
+                       [{ key: "over_returnable", count: 0, short: true }]);
+// What a line comes to: quantity at its price, or a reopened line's saved amount while its quantity is unchanged.
+assert.strictEqual(returns.lineAmount({ qty: "2", price: "32000" }), 64000);
+assert.strictEqual(returns.lineAmount({ qty: "2", price: "", savedQty: "2", savedAmount: "61000" }), 61000);
+assert.strictEqual(returns.lineAmount({ qty: "3", price: "", savedQty: "2", savedAmount: "61000" }), 0);
+assert.strictEqual(returns.lineAmount({ qty: "x", price: "10" }), 0);
+// The choices a search finds: by number (with or without #), date or item, every word.
+const dated = [{ number: 12, date: "2025-12-12", item_name: "A10" }, { number: 9, date: "2025-12-10", item_name: "COVER A10" },
+               { number: 21, date: "2025-11-02", item_name: "CASE" }];
+assert.deepStrictEqual(returns.matchChoices(dated, "#12").map(c => c.number), [12]);
+assert.deepStrictEqual(returns.matchChoices(dated, "12").map(c => c.number), [12, 9]);
+// A chosen line's own wording, edited, still finds it.
+assert.deepStrictEqual(returns.matchChoices([{ number: 12, item_name: "A10", label: "Invoice #12 · 2025-12-12 · A10" }],
+                                            "Invoice #12 · A1").map(c => c.number), [12]);
+assert.deepStrictEqual(returns.matchChoices(dated, "a10").map(c => c.number), [12, 9]);
+assert.deepStrictEqual(returns.matchChoices(dated, "cover a10").map(c => c.number), [9]);
+assert.deepStrictEqual(returns.matchChoices(dated, "2025-11").map(c => c.number), [21]);
+assert.deepStrictEqual(returns.matchChoices(dated, "").map(c => c.number), [12, 9, 21]);
+assert.strictEqual(returns.matchChoices(Array.from({ length: 50 }, (_, i) => ({ number: i, item_name: "X" })), "").length, 30);
+
+const returnScript = read("static", "js", "auto_serial_returns.js");
+const saleReturnScript = read("static", "js", "sale_return_script.js");
+const purchaseReturnScript = read("static", "js", "purchase_return_script.js");
+// Every call into the return lines is behind its own check that their script is on the page.
+for (const [source, calls] of [[saleReturnScript, 6], [purchaseReturnScript, 6]]) {
+  assert.strictEqual((source.match(/AutoSerialReturns\./g) || []).length, calls);
+  const rows = source.split("\n");
+  rows.forEach((line, index) => {
+    if (/AutoSerialReturns\./.test(line)) {
+      assert.ok(/window\.AutoSerialReturns|autoLines/.test(line + rows[index - 1] + rows[index - 2]), line);
+    }
+  });
+}
+for (const source of [saleReturnScript, purchaseReturnScript]) {
+  assert.ok(source.includes("if (window.AutoSerialReturns) { AutoSerialReturns.count(); return; }"));
+  assert.ok(source.includes("if (window.AutoSerialReturns) { AutoSerialReturns.add(autoFocus); return; }"));
+  assert.ok(source.includes("if (window.AutoSerialReturns) AutoSerialReturns.render(data);\n  else if (Array.isArray(data.items))"));
+  assert.ok(source.includes("if (window.AutoSerialReturns) y = AutoSerialReturns.pdfTable(doc, margin, W, y);\n  else {"));
+}
+// The return lines never ask about invoice allocation or a walk-in refund.
+assert.ok(purchaseReturnScript.includes('action === "submit" && !autoLines && window.InvoiceAllocationReturn'));
+const autoSubmit = saleReturnScript.slice(saleReturnScript.indexOf("if (window.AutoSerialReturns) {\n    const autoLines"),
+                                          saleReturnScript.indexOf("const serials    = returnSerials();\n\n  if (serials.length"));
+assert.ok(autoSubmit.includes("return postSaleReturn(") && !autoSubmit.includes("prepareWalkInRefund")
+          && !autoSubmit.includes("InvoiceAllocationReturn"));
+// The lines render in one place on each return screen and bring the return script.
+for (const [template, screen] of [
+  [read("templates", "sale_return_templates", "sale_return_template.html"), "sale_return"],
+  [read("templates", "purchase_return_templates", "purchase_return_template.html"), "purchase_return"],
+]) {
+  assert.strictEqual((template.match(/{% auto_serials_lines /g) || []).length, 1);
+  assert.ok(template.includes(`<div class="return-serial-section" id="serials"></div>{% auto_serials_lines "${screen}" %}\n`));
+  assert.ok(template.includes("{% load static i18n auto_serials_ui %}"));
+}
+assert.ok(include.includes("{% if returns %}") && include.includes("js/auto_serial_returns.js")
+          && returnScript.includes('getElementById("auto-serials-data")'));
+// Every label the return script shows is sent, translated, by the server.
+for (const key of new Set((returnScript.match(/text\("(\w+)"/g) || []).map(found => found.slice(6, -1)))) {
+  assert.ok(tags.includes(`"${key}": gettext_noop(`), `the server sends no return label ${key}`);
+}
+assert.ok(!/AS-\d/.test(returnScript), "the return script names a generated serial");
 
 console.log("automatic serials browser checks passed");

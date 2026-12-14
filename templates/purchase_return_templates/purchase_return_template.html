@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n auto_serials_ui %}
 
 {% block title %}{% translate "Purchase Return" %}{% endblock title %}
 
@@ -248,7 +248,7 @@
           {% translate "Enter a serial number — item name and price will fill automatically from the original purchase." %}
         </p>
 
-        <div class="return-serial-section" id="serials"></div>
+        <div class="return-serial-section" id="serials"></div>{% auto_serials_lines "purchase_return" %}
 
       </div><!-- /.sale-card-body -->
 
