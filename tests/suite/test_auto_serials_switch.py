@@ -140,7 +140,9 @@ def run():
         assert command("landed_cost", "status", fresh.pk)[fresh.pk]["attach_enabled"] is True
         assert command("stock_locations", "disable", fresh.pk)[fresh.pk]["enabled"] is False, \
             "Switching an option off was refused."
-        command("stock_locations", "enable", first.pk, starting_location="Main")  # another company is unaffected
+        # Another company is unaffected. It may have named its starting location already, which is named once.
+        named = command("stock_locations", "status", first.pk)[first.pk]["starting_location"]
+        command("stock_locations", "enable", first.pk, **({} if named else {"starting_location": "Main"}))
         command("stock_locations", "disable", first.pk)
 
         state = auto("disable", fresh.pk)[fresh.pk]

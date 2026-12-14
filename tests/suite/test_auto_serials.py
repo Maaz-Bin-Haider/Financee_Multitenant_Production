@@ -400,9 +400,39 @@ def run(t, setup_conn):
     state = status()
     t.check(g, "every piece is generated and the status counts them",
             state["other_pieces"] == 0 and state["generated_pieces"] == t.one("SELECT count(*) FROM purchaseunits")
-            and state["sale_notes"] == 1, state)
+            and state["sale_notes"] == t.one("SELECT count(*) FROM auto_serial_sale_notes") == 1, state)
     t.check(g, "no refusal names a serial", not any(NAMES_A_SERIAL.search(m or "") for m in refusals),
             [m for m in refusals if NAMES_A_SERIAL.search(m or "")])
+
+    # ── the plan's acceptance example, through SQL alone ─────────────
+    a10 = t.add_item(name="A10", sale_price=40000)
+    t.call_json("SELECT auto_serial_create_opening_stock(%s::jsonb)", [json.dumps({
+        "as_of_date": "2025-12-01", "created_by_id": str(t.user_id),
+        "items": [{"item_name": a10, "qty": 5, "unit_price": 30000}]})])
+    december = bill([{"item_name": a10, "qty": 10, "unit_price": 32000}], date="2025-12-10")
+    example = sale([{"item_name": a10, "qty": 7, "unit_price": 40000, "note": "IMEI 356789012345678"}],
+                   date="2025-12-12")
+    t.check(g, "example: the sale of 7 costs 5 x 30,000 + 2 x 32,000 = 214,000",
+            cost_of_sale(example) == 214000 and journal_cogs(example) == 214000, cost_of_sale(example))
+    t.exec("SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
+           [customer, json.dumps([{"invoice_id": example, "item_name": a10, "qty": 2}]), t.user_id])
+    t.check(g, "example: the customer return brings back the 2 pieces taken last, at 32,000 each",
+            t.q("SELECT r.sold_price::float, r.cost_price::float, pi.purchase_invoice_id FROM salesreturnitems r "
+                "JOIN purchaseunits u ON u.serial_number = r.serial_number "
+                "JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id "
+                "WHERE r.item_id = %s ORDER BY r.return_item_id", [t.item_id(a10)])
+            == [(40000.0, 32000.0, december)] * 2)
+    t.exec("SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)",
+           [vendor, json.dumps([{"bill_id": december, "item_name": a10, "qty": 3}]), t.user_id])
+    t.check(g, "example: the Stock Report shows 7 (5 + 10 - 7 + 2 - 3)",
+            t.one("SELECT quantity_in_stock FROM stock_summary() WHERE item_name = %s", [a10]) == 7)
+    # Stock Worth names the item and its quantity on the item's first row only, so its rows are found by piece.
+    worth = t.q("SELECT count(*), min(w.purchase_price)::float, max(w.purchase_price)::float, "
+                "max(NULLIF(w.quantity, '')) FROM stock_worth_report w "
+                "JOIN purchaseunits u ON u.serial_number = w.serial_number "
+                "JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id WHERE pi.item_id = %s",
+                [t.item_id(a10)])
+    t.check(g, "example: Stock Worth shows them at 32,000 each", worth == [(7, 32000.0, 32000.0, "7")], worth)
 
     # ── a reinstall keeps everything ─────────────────────────────────
     before = status()
