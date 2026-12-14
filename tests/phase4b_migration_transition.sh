@@ -26,6 +26,9 @@ activity_permission_expected=0
 [[ -f ../activity/apps.py ]] && activity_permission_expected=1
 report_permission_expected=0
 [[ -f ../reportmailer/apps.py ]] && report_permission_expected=1
+stock_location_permissions="'view_stock_transfer','create_stock_transfer','receive_stock_transfer','manage_stock_locations'"
+stock_location_permission_expected=0
+[[ -f ../stock_locations/apps.py ]] && stock_location_permission_expected=4
 
 check() { if [ "$2" = "$3" ]; then printf 'PASS: %s\n' "$1"
   else printf 'FAIL: %s (got %s, want %s)\n' "$1" "$2" "$3"; FAILED=1; fi; }
@@ -53,8 +56,9 @@ rows() { psql "SELECT count(*) FROM django_migrations WHERE app IN ('tenancy','a
 # migration), so any later release adds them on its first migrate. The
 # retention checks below compare every OTHER permission. Report Email adds
 # send_reports the same way; assert its seed separately without masking changes
-# to any preexisting permission or grant.
-perms() { psql "SELECT count(*) FROM auth_permission WHERE codename NOT LIKE '%draft%' AND codename NOT IN ('send_reports','view_team_activity')"; }
+# to any preexisting permission or grant. Team Activity and stock locations
+# seed theirs the same way and are asserted separately below.
+perms() { psql "SELECT count(*) FROM auth_permission WHERE codename NOT LIKE '%draft%' AND codename NOT IN ('send_reports','view_team_activity',$stock_location_permissions)"; }
 
 echo "== Part 1: fresh install on the 4B release =="
 mkproj fresh; trap teardown EXIT
@@ -75,6 +79,8 @@ check "fresh install seeds only the report-email capability"   "$(psql "SELECT c
 check "report-email capability is not automatically granted"   "$(psql "SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename='send_reports'")" 0
 check "fresh install seeds the team-activity capability" "$(psql "SELECT count(*) FROM auth_permission WHERE codename='view_team_activity'")" "$activity_permission_expected"
 check "team-activity capability is not automatically granted" "$(psql "SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename='view_team_activity'")" 0
+check "fresh install seeds the stock location capabilities" "$(psql "SELECT count(*) FROM auth_permission WHERE codename IN ($stock_location_permissions)")" "$stock_location_permission_expected"
+check "stock location capabilities are not automatically granted" "$(psql "SELECT (SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename IN ($stock_location_permissions)) + (SELECT count(*) FROM auth_group_permissions gp JOIN auth_permission p ON p.id=gp.permission_id WHERE p.codename IN ($stock_location_permissions))")" 0
 check "fresh install has nothing left to migrate" \
   "$(WEB_IMAGE="$IMG_4B" dc exec -T web python manage.py migrate --plan 2>/dev/null | grep -c 'No planned migration operations.')" 1
 teardown; trap - EXIT
@@ -108,6 +114,8 @@ check "the registry is byte-identical across the 4B upgrade" \
   "$(psql "SELECT md5(string_agg(t::text,'|' ORDER BY id)) FROM tenancy_company t")" "$before_digest"
 check "upgrade seeds the report-email capability without a migration"   "$(psql "SELECT count(*) FROM auth_permission WHERE codename='send_reports'")" "$report_permission_expected"
 check "upgrade seeds team activity without a migration" "$(psql "SELECT count(*) FROM auth_permission WHERE codename='view_team_activity'")" "$activity_permission_expected"
+check "upgrade seeds the stock location capabilities without a migration" "$(psql "SELECT count(*) FROM auth_permission WHERE codename IN ($stock_location_permissions)")" "$stock_location_permission_expected"
+check "upgrade grants the stock location capabilities to no one" "$(psql "SELECT (SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename IN ($stock_location_permissions)) + (SELECT count(*) FROM auth_group_permissions gp JOIN auth_permission p ON p.id=gp.permission_id WHERE p.codename IN ($stock_location_permissions))")" 0
 check "permissions are retained across the 4B upgrade" "$(perms)" "$before_perms"
 check "the upgrade seeds the draft invoice permissions without a migration" \
   "$(psql "SELECT count(*) FROM auth_permission WHERE codename LIKE '%draft%'")" 11
