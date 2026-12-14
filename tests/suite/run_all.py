@@ -41,6 +41,7 @@ MODULES = [
     "test_auto_serials.py",
     "test_auto_serials_switch.py",
     "test_auto_serials_http.py",
+    "test_auto_serials_sale_http.py",
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",

@@ -216,6 +216,13 @@ def run(t, other_schema):
     t.check(g, "lowering a quantity to the pieces sold removes only pieces in stock",
             lowered.get("success") is True and counts(first) == [(phone, 2, 31000.0), (cover, 1, 500.0)]
             and sold_kept == 2, f"{lowered} {counts(first)}")
+    recased = send(owner, bill_body(vendor.lower(), [{"item_name": phone, "qty": 2, "unit_price": 31000},
+                                                     {"item_name": cover, "qty": 1, "unit_price": 500}],
+                                    bill=first, description="vendor in other letters"))
+    t.check(g, "a bill changed with its vendor typed in other letters keeps that vendor",
+            recased.get("success") is True
+            and t.one("SELECT p.party_name FROM purchaseinvoices b JOIN parties p ON p.party_id = b.vendor_id "
+                      "WHERE b.purchase_invoice_id = %s", [first]) == vendor, str(recased))
     deleted = send(owner, {"action": "delete", "purchase_id": first, "party_name": vendor, "purchase_date": DATE,
                            "items": []})
     t.check(g, "a bill with sold pieces cannot be deleted, and the refusal counts its pieces",
