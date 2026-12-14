@@ -355,7 +355,8 @@ def main():
 
     conn = psycopg2.connect(**DSN)
     conn.autocommit = True
-    others = [schema for schema, _ in discover_tenants(conn)]
+    # Every other company, automatic serials or not, must read the same after the run.
+    others = [schema for schema, _ in discover_tenants(conn, serial_only=False)]
     name = f"Auto Serials Screens {RUN_TAG}"
     call_command("provision_tenant", name, all_features=True, stdout=StringIO())
     company = Company.objects.get(name=name)

@@ -301,7 +301,10 @@ def main():
     try:
         user.membership
     except Membership.DoesNotExist:
-        co = Company.objects.filter(is_active=True).first()
+        # The checks below enter stock by serial: a company with automatic serials has its own suites.
+        from _harness import uses_automatic_serials
+        co = next((company for company in Company.objects.filter(is_active=True)
+                   if not uses_automatic_serials(connection, company.schema_name)), None)
         if co is None:
             chk("an active company exists", False, "no active company")
             return _report()

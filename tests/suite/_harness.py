@@ -384,7 +384,7 @@ def serial_tenants(conn, rows):
     return kept
 
 
-def discover_tenants(conn):
+def discover_tenants(conn, serial_only=True):
     cur = conn.cursor()
     try:
         # One representative membership per schema (a tenant may have many users).
@@ -402,7 +402,7 @@ def discover_tenants(conn):
         rows = cur.fetchall()
     finally:
         cur.close()
-    return serial_tenants(conn, rows)
+    return serial_tenants(conn, rows) if serial_only else rows
 
 
 def _print_and_exit(results):

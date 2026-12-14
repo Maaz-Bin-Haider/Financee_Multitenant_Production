@@ -525,6 +525,9 @@ def main():
         is_active=True,
         schema_name__isnull=False,
     ).order_by("id"))
+    # Documents are made here by serial; a company with automatic serials has its own suites.
+    from _harness import uses_automatic_serials
+    companies = [c for c in companies if not uses_automatic_serials(connection, c.schema_name)]
     if not companies:
         chk("an active company exists", False, "no active tenant companies")
         return report()
