@@ -423,7 +423,7 @@ Two per-company options, both off for every existing and new company, installed 
 
 **Permissions.** No new permission. Attaching needs view and update on the voucher's screen plus `auth.view_purchase`. Linked Expenses needs the stock reports page (`auth.view_stock_reports_page` and the company's `stock_reports` switch) and a Payment or Contra screen with `auth.view_purchase`, and lists only the voucher types the user may open. Shipping on a bill needs the purchase permission for the action plus `auth.create_payment` for Cash or `auth.create_contra_entry` for a bank account; charging a party needs only the purchase permission.
 
-**Operating it.** `python manage.py landed_cost status|enable|disable|configure --company-id <id>` with `--option attach|bill-shipping`, `--shipping-account`, `--paid-from cash|vendor|party`, `--paid-from-party`, `--actor` and `--reason`. Bill shipping needs attaching on, a default shipping account and a default "Paid from". Switching an option off keeps links and breakdowns readable and the safeguards in force; a bill that has shipping can then be edited only where its voucher would not be left behind.
+**Operating it.** The company page of the admin panel has both switches and the two defaults (see Per-Company Feature Flags, module switches). From a terminal: `python manage.py landed_cost status|enable|disable|configure --company-id <id>` with `--option attach|bill-shipping`, `--shipping-account`, `--paid-from cash|vendor|party`, `--paid-from-party`, `--actor` and `--reason`. Bill shipping needs attaching on, a default shipping account and a default "Paid from". Switching an option off keeps links and breakdowns readable and the safeguards in force; a bill that has shipping can then be edited only where its voucher would not be left behind.
 
 **Rollback.** Rehearsed on 2026-12-13 with the previous build (`d1aaaa3`) started on a database holding hand-made links and bills with shipping charged to the vendor, paid from Cash and paid from a bank. It started without a refusal and left every `landed_cost_*` object in place. Journals, ledgers, Trial Balance and stock read exactly as under the new build, and shipping charged to a vendor still shows on that vendor's ledger because it is an ordinary journal entry. The triggers kept refusing, with their own messages, deleting a linked payment, contra entry or bill, removing a serial that carries shipping, and moving such a bill's date. A build without the feature cannot change a bill's shipping, so return to the new build for that. Returning to it found the data unchanged. Switching an option off for a company is the first response to a problem and changing the build is the second; neither needs a data change.
 
@@ -448,7 +448,7 @@ One per-company option, off for every existing and new company, installed from `
 
 **Permissions.** Four, seeded by an idempotent `post_migrate` handler in `stock_locations/apps.py` so that no migration row is added: `auth.view_stock_transfer` (open the screen and the Stock Transfers report), `auth.create_stock_transfer` (ship, change a transfer before its first receipt, cancel pieces in shipping), `auth.receive_stock_transfer` (receive and undo a receipt) and `auth.manage_stock_locations` (add, rename and deactivate locations, choose the default for new bills). The Location column beside a stock report needs exactly what that report needs. Choosing the location on a bill needs the purchase or opening stock permission for that action. The panel on a sale screen needs what that screen's own serial lookup needs. The view-only group is refused every change. Users are not tied to a location. There is no route guard prefix and no feature switch in `tenancy/features.py`: the views check the company's own setting and the permissions. The four codenames are named in `tests/phase4b_migration_transition.sh`: that gate requires every other permission to be retained across an upgrade, so it leaves the `post_migrate` ones out of its count and asserts separately that a fresh install and an upgrade each seed exactly four and grant them to no one.
 
-**Operating it.** `python manage.py stock_locations status|enable|disable --company-id <id>` with `--starting-location <name>` the first time a company is switched on, and `--actor` and `--reason` for every change. Several `--company-id` values are all or nothing. Switching off keeps every location, transfer and history row and returns the purchase, opening stock, sale and report pages to their earlier form; the stock locations screen then shows what is recorded, read only, and bills saved meanwhile count at the starting location. Switching on again continues from the recorded state. The starting location cannot be changed afterwards. `stock_location_status_json()` reports, per company, the switch, the counts, `stock_without_location` and `pieces_in_two_transfers`, which must both be 0.
+**Operating it.** The company page of the admin panel has the switch and the starting location (see Per-Company Feature Flags, module switches). From a terminal: `python manage.py stock_locations status|enable|disable --company-id <id>` with `--starting-location <name>` the first time a company is switched on, and `--actor` and `--reason` for every change. Several `--company-id` values are all or nothing. Switching off keeps every location, transfer and history row and returns the purchase, opening stock, sale and report pages to their earlier form; the stock locations screen then shows what is recorded, read only, and bills saved meanwhile count at the starting location. Switching on again continues from the recorded state. The starting location cannot be changed afterwards. `stock_location_status_json()` reports, per company, the switch, the counts, `stock_without_location` and `pieces_in_two_transfers`, which must both be 0.
 
 **Rollback.** Rehearsed on 2026-12-14 with the previous build (`deec19b`) started on a database where every company had the option on, a second location and a transfer in progress. It started without a refusal, applied none of this patch and left every `stock_location` object in place, and its own suite passed there. Through its purchase and sale screens a bill whose pieces were on a transfer was repriced, a piece in shipping was taken off its bill, another was sold, another returned to the vendor, the sold one returned by the customer, and new stock was bought; nothing was refused, because the patch adds no trigger. Back on the new build the company read the same as under the previous build, the sold, removed and returned pieces showed as such on their transfer, the stock bought meanwhile counted at the starting location, and the transfer could be finished. A build without the feature shows no location and cannot ship or receive. Switching the option off for a company is the first response to a problem and changing the build is the second; neither needs a data change.
 
@@ -782,6 +782,26 @@ text says how each switch starts for a new company. `fieldsets` stays a static
 attribute (the Phase 30 deploy audit reads it). The changelist shows a
 "Features off" count. Tests: `tests/suite/test_feature_flags.py` (wired into
 `run_all.py`; checks that need the default plan skip on older images).
+
+Module switches kept in the company's own records. Invoice allocation,
+linked expenses, shipping on purchase bills and stock locations are **not** in
+`disabled_features`: each keeps its setting and its history in the company
+schema. The company page shows them in one more section, "Features — Invoice
+allocation, linked expenses, stock locations", left open and shown for an
+existing company only. `tenancy/company_modules.py` reads the settings and
+hands a change to `set_invoice_allocations_enabled`, `set_landed_cost_settings`
+or `set_stock_location_settings` (the functions the three management commands
+call) with the admin's user name as the actor and the page's optional reason.
+The form asks each module in a trial run that is rolled back, so a refusal is
+the database's own sentence under the field it concerns and nothing is saved;
+`save_model` applies what was accepted inside the admin's own transaction. Two
+checks come before the database is asked, the same two the commands make: only
+an active company is switched on, and a starting location is named only while
+stock locations are being switched on. The hidden `module__shown` field marks
+a rendered page: a post without it changes no module. The search path the
+request had is put back after every read and change. There is no SQL, model,
+migration or schema version change behind this. Test:
+`tests/suite/test_admin_module_switches.py`.
 
 Rollback: an older image ignores keys it does not know (they fail open, so
 e.g. Owner Equity reappears for a company that had it off), and saving a

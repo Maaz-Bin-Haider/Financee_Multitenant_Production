@@ -134,6 +134,8 @@ Run the focused tests and the [full regression suite](tests/suite/run_all.py) wi
 
 Use the commands on a disposable or explicitly authorized environment. Repeat `--company-id` to select several companies. The command reports the result for each company and records switch changes with the operator and reason.
 
+The company page of the admin panel has the same switch, under "Features — Invoice allocation, linked expenses, stock locations"; it records the admin's user name and the reason entered there.
+
 ```sh
 python manage.py invoice_allocations status --company-id 1 --company-id 2
 python manage.py invoice_allocations enable --company-id 1 --actor 'operator name' --reason 'pilot approval'
