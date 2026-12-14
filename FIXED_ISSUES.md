@@ -1037,3 +1037,37 @@ of digits it passed. The check now asserts what it means: the partially
 settled invoice is not listed and no listed row is partial. Only
 `tests/suite/test_invoice_allocations_http.py` changed; the report and its
 search are as they were.
+
+## 2026-12-15: Income Statement showed no expenses for a closed month
+
+Found while writing the automatic serials Income Statement: Monthly Reports →
+Income Statement summed every expense account's journal lines dated in the
+period, including the Month-End Close entry. That entry (dated the month's last
+day, described `Month-End Close YYYY-MM`) credits every expense account back to
+zero, so once a month was closed its statement listed no expenses and its net
+profit rose by the month's expenses. Every other Month Close function already
+leaves that entry out by its description. `monthly_income_statement` now does
+the same; sales and purchases come from the documents and were never affected.
+The fixed definition is in `tenancy/sql/tenant_template.sql` and
+`build_multitenant_db.sql`, and appended to
+`tenancy/sql/production_hardening.sql` so every existing company gets it at the
+next container start (no new SQL file, schema version stays 6). The statement's
+purchases basis is unchanged, as the owner decided. The same page also
+right-aligned its amounts, which in Urdu, Arabic and Persian put them at
+different places in each section; `monthly_reports.css` now uses
+`text-align: end`.
+
+Production, read-only on 2026-12-15: no company has closed a month yet, so no
+statement showed the wrong figure.
+
+Verification: on a restored review database, both closed months (October 2026
+in two companies, 1,050 of expenses each at close) showed 0.00 before the fix
+and 1,050.00 after. `tests/suite/test_month_close.py` now pays an expense in
+July 2025 and checks that closing and reopening the month leave its statement
+unchanged and that the closed month's expenses equal the close's: 17/17 in
+every company. Full regression on that database: 49/50 suite modules (the
+known first-run stock locations check, which passes 111/111 when run again),
+`test_system.py` 0 failures, `test_http.py` 66/0, the deep lifecycle harness
+passed; Phase 2 contracts 35/35 after re-pinning the UI, tenant SQL and
+bootstrap hashes.
+
