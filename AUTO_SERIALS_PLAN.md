@@ -386,6 +386,68 @@ Two safeguards apply across all of them:
 
 **Exit criteria.** No generated serial appears anywhere for the company, checked by screen, PDF, CSV and a database search of every response; other companies' reports match the baseline byte for byte.
 
+### Phase 6 record (2026-12-14)
+
+- **Commits:** `ebc748c` (the reports, Spotlight and linked expenses, translations and the re-pins) and `ac91c8d` (tests).
+- **Hidden reports.** Stock Serial Wise, the four Serial Ledgers and Item Detail list serial numbers, so they are hidden for the company whatever their switches say.
+  - `auto_serials.state.HIDDEN_FEATURES` reaches the page's feature map through the context processor, so their buttons are not drawn.
+  - The middleware refuses their requests: a data request gets 403, and opening the page goes to the first report left (the Stock Report).
+  - Spotlight leaves them out of its pages and has no serial results at all.
+- **Reports by item and line.** The views read new functions of the patch only when the option is on. No existing report function changed.
+  - `auto_serial_stock_worth`: Stock Worth with one row for each bill line in stock, oldest first: bill, bill date, pieces, purchase price, purchase value and the running totals, with linked expenses and final cost when they are shown.
+  - `auto_serial_item_history`: Item History with one row for each document line: document, counterparty, quantity, price and the serial typed on a sale line.
+  - `auto_serial_sale_wise_json`: Sale-wise Profit with one row for each sale line, returned pieces left out, with the report's own totals.
+  - `auto_serial_detailed_ledger2`: the Detailed Ledger with each bill, sale and return by item and quantity (`auto_serial_ledger_details`), on screen and in its PDF, a sale line with its typed serial. The ledger rows themselves are unchanged.
+  - The Party Ledger needed no change: once a piece cannot be a target, its linked-expense descriptions name bills only.
+- **Spotlight** finds a sale by a serial typed on one of its lines (`auto_serial_noted_sales`), as well as by number, party and date.
+- **Linked expenses.**
+  - An expense attaches to a bill or an opening stock load only. `auto_serial_save_landed_cost_links` refuses a piece with "With automatic serials, an expense is attached to a purchase bill or an opening stock load.", and the serial lookup refuses too.
+  - Bills are found by number, vendor or date, never by a serial on them (`auto_serial_find_bills_json`).
+  - The attach preview and a bill's costs come by line: `auto_serial_preview_json` and `auto_serial_bill_cost_json`. The bill panel shows each line's quantity, purchase price and cost, linked expenses, final cost, and where its pieces are now ("7 In stock · 3 Returned to vendor").
+  - The Linked Expenses report has no serial filter, and the cost of one piece is refused.
+- **On the pages.**
+  - `{% auto_serials_reports "stock" %}` and `"sales"` follow each page's own script and load `static/js/auto_serial_reports.js`. It names the new columns and gives Sale-wise Profit its columns by line, escaping the typed text.
+  - The attach screen, the stock reports subtitle ("Item history, stock worth & more") and the sales summary's subtitle ("returned pieces excluded") are worded for pieces.
+  - Other companies' pages render as before.
+- **Changed from the plan:**
+  - The attach preview showed a line's purchase price under "Purchase cost", beside its quantity. It now shows the line's cost, as the bill panel does. Found in the browser.
+  - The Sale-wise Profit invoice column had no heading, because the script read a label the server did not send. Found by the Node test.
+  - The stock reports subtitle and the sales summary still named serials. Found in the browser.
+  - The stock page's tag sits after `stock_reports.js`, not beside the linked-expense and location tags, because two existing tests pin that line.
+- **Not changed:** report emails still send `sale_wise_profit_json`, by serial. They are outside this release and off for the company.
+- **Tests:**
+  - `tests/suite/test_auto_serials_reports_http.py` provisions a company of its own and enters the acceptance example on its screens, with a serial typed on the sale line and 1,300 of freight attached to the bill. It then checks:
+    - the six reports hidden, their requests refused and their page sent on;
+    - Stock Worth: 7 A10 at 32,000 with 700 of freight and 2 covers;
+    - Item History and Sale-wise Profit by line, with the reports' own totals;
+    - the Detailed Ledger by item;
+    - Spotlight finding the sale by its typed serial and listing no serial;
+    - the attach screen, preview, bill costs and report by line, a piece refused, and the refusal in Urdu;
+    - more than ninety responses with no generated serial;
+    - another company still listing and reading its serial reports.
+  - 38 of 38 checks pass. A copy without the middleware's refusal and Spotlight's serial guard fails 4 of them.
+  - `test_auto_serials.py` compares each new reader with the report it stands in for, for four parties, with and without linked expenses. It passes 120 of 120.
+  - `node tests/test_auto_serials.js` covers the reports script and the Detailed Ledger hooks, and `tests/test_landed_cost.js` covers the bill lines. All eleven Node tests pass, as do the translation catalogue test and the repository contract scripts.
+  - `tests/phase2_serial_runtime_removal_contracts.py` is re-pinned for the tenant SQL and 275 serial UI files.
+  - A probe of 97 responses for one such company found a generated serial in 18 before this phase and in none after it.
+- **In the browser** (a review company on `financee_review_regression_asp2`, with the acceptance example, a serial typed on the sale and both returns):
+  - The stock reports listed Stock Report, Item History, Stock Worth, Item Last Purchase, Items Last Sale and Linked Expenses.
+  - Stock Worth showed 7 A10 from bill 2 at 32,000 and 2 covers.
+  - Item History showed the opening load, the bill and the sale of 7 with "IMEI 356789012345678".
+  - The freight was found by date, previewed by line (A10 10 · 320,000 · 1,000; COVER 3 · 1,500 · 300) and attached. The bill panel showed the lines and their states.
+  - Sale-wise Profit showed A10 5 · 200,000 · 150,000 with the typed serial, and COVER 1 · 900 · 500, totalling 6 pieces and 50,400 profit.
+  - The Detailed Ledger and its PDF showed the sale and the return by item and quantity.
+  - Checked in dark and light themes, and at phone width in Urdu, right to left: the translated subtitles, Sale-wise Profit, Spotlight finding the sale by "IMEI 3567", and the Linked Expenses report with no serial filter.
+  - No page held a generated serial.
+- **Found, not changed (before this work):**
+  - At phone width the sales reports page is wider than the screen for every company: the Sales Summary is 397 px and the Invoice Register 460 px on a 375 px screen, because the table's wrapper grows instead of scrolling. Sale-wise Profit by line is 921 px.
+  - The page's text cells are not escaped for other companies.
+  - Both return screens date a new return today whatever date is sent, as the serial screens do.
+- **Against the baseline:** the Phase 1 dump was restored into the same stack and captured. Compared with the control capture there are **0 differences** across the five company schemas.
+- **Suite:** on the same stack, over the restored fixture, 48 of the 49 modules pass, including the six automatic serial modules and 109 of 109 HTTP checks.
+  - `test_stock_locations.py` failed one check on company 1 on its first run over the fixture: "setting and correcting a bill's location changes no book, no stock and no stock report". Run again alone, it passes 111 of 111 on all four companies.
+  - The Phase 1 baseline run of `main`, before any of this work, fails the same check on the same company over the same fixture, so the flake predates automatic serials.
+
 ## Phase 7 · Complete system test: local, CI and isolated staging
 
 The owner requires a full test of every function. No production deployment is requested until every item has passed on the exact release commit.
