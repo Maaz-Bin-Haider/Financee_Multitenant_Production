@@ -2,7 +2,7 @@
 
 Date: 2026-12-14. Branch: `feature/stock-locations`, based on `main` at `deec19b`.
 Application candidate: `bbd2728`, the last commit that changes application code.
-Later commits change tests and documentation only.
+Later commits change tests, one CI gate script and documentation only.
 Nothing is pushed. No real company is switched on.
 
 `STOCK_LOCATIONS_PLAN.md` holds the rules, the owner's decisions and the per-phase log.
@@ -60,6 +60,7 @@ stacks that the CI gate scripts build and remove.
 | Every screen in the browser | Headless Chrome loaded 49 screens and report addresses. With the option on: 980 loads in English, Urdu, Arabic, Hindi and Persian, light and dark, at 1,280 and 375 px wide. With the option off and the records kept: 392 loads in English and Urdu. No script error and no failed request in either run. One layout point, described under "Found along the way": the Location column widens the Stock Serial Wise table, which was already wider than the window |
 | Repository checks | On the working tree: the ten Node tests, the translation catalogue test, the review stack test, 13 contract scripts, the four remote-tool unit tests, the rollback and worker lifecycle simulations and the three backup tests all passed. In the stack: `manage.py check`, `makemigrations --check --dry-run` (no changes), `test_user_settings.py`, `test_report_email_rendering.py` and `pip check` |
 | Translations | 156 strings are marked in the feature's Python files and templates; none is missing, empty or fuzzy in the Urdu, Arabic, Hindi and Persian catalogues |
+| Final commit | The build of `f3862cf` was started on the restored Phase 1 database: 1 difference from the Phase 1 capture, the four permissions, and all 42 suite modules passed. Pages that print the date compare as notes in that comparison, because the Phase 1 capture is a day old; the same-day comparison in the first row is the strict one. The commit that records this row differs from `f3862cf` only in this file and the plan's log |
 
 ### Found and fixed in this phase
 
