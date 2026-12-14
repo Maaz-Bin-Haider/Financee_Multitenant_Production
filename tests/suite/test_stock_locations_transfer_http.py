@@ -13,9 +13,11 @@ from pathlib import Path
 import re
 import sys
 import threading
+import time
 from uuid import uuid4
 
-from _harness import standalone
+from _harness import DSN, psycopg2, standalone
+from psycopg2 import sql
 from test_stock_locations import clear, ledger, restore, snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -381,6 +383,57 @@ def requests(t):
                 codes == [200, 409] and moving(contested) == 1 and moving(serials[7]) + moving(serials[8]) == 1
                 and any(said(answer, "already in shipping") for answer in answers),
                 [(answer.status_code, answer.content[:160]) for answer in answers])
+
+        # ── one piece arrives while it is being cancelled ────────────────
+        # The receipt is held open, not yet committed, until the cancellation is seen waiting for it.
+        won = t.one("SELECT tu.transfer_id FROM stock_location_transfer_units tu JOIN purchaseunits u USING (unit_id) "
+                    "WHERE u.serial_number = %s AND tu.state = 'shipped'", [contested])
+
+        def direct():
+            link = psycopg2.connect(**DSN)
+            cursor = link.cursor()
+            cursor.execute(sql.SQL("SET search_path TO {}, public").format(sql.Identifier(t.schema)))
+            cursor.execute("SET statement_timeout TO '30s'")
+            link.commit()
+            return link, cursor
+
+        outcome, waited = [], False
+        receipt, receipt_cursor = direct()
+        try:
+            receipt_cursor.execute("SELECT receive_stock_location_transfer(%s, %s, %s::date, %s, %s::uuid)",
+                                   [won, [contested], SHIP_DATE, receiver_user.pk, str(uuid4())])
+
+            def cancel():
+                link, cursor = direct()
+                try:
+                    cursor.execute("SELECT cancel_stock_location_transfer(%s, %s, %s, %s, %s::uuid)",
+                                   [won, [contested], "sent by mistake", shipper_user.pk, str(uuid4())])
+                    link.commit()
+                    outcome.append("saved")
+                except psycopg2.Error as exc:
+                    link.rollback()
+                    outcome.append(exc.diag.message_primary)
+                finally:
+                    link.close()
+            runner = threading.Thread(target=cancel)
+            runner.start()
+            for _ in range(200):
+                if not runner.is_alive():
+                    break
+                if t.one("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' "
+                         "AND pid <> pg_backend_pid() AND query LIKE %s", ["%cancel_stock_location_transfer(%"]):
+                    waited = True
+                    break
+                time.sleep(0.05)
+            receipt.commit()
+            runner.join(timeout=60)
+        finally:
+            receipt.close()
+        ended = t.q("SELECT state FROM stock_location_transfer_units WHERE transfer_id = %s AND serial_number = %s",
+                    [won, contested])
+        t.check(g, "a cancellation sent while the same piece is being received waits for the receipt, then is refused in words",
+                waited and ended == [("received",)] and moving(contested) == 0
+                and outcome == [f"Serial {contested} is not in shipping on this transfer."], (waited, ended, outcome))
 
         # ── switched off again ───────────────────────────────────────────
         count = transfers()
