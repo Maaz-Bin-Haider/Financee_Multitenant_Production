@@ -235,6 +235,39 @@ Two safeguards apply across all of them:
 
 **Exit criteria.** In Chrome, a bill and an opening stock load are entered, reopened, changed and deleted with no serial on screen or PDF; a reduction below the sold quantity is refused in quantities. Other companies' pages and requests match the baseline.
 
+### Phase 3 record (2026-12-14)
+
+- **Commits:** `9f56ab4` (the `auto_serials` app, the screens, translations and the re-pin) and `4ce56e3` (tests and CI).
+- **The `auto_serials` app** holds the screen side and has no models.
+  - `state.py` decides per request whether the option is on, translates the refusals that carry figures and drops any message that names a generated serial.
+  - `purchase.py` and `opening_stock.py` turn lines of item, quantity and price into the Phase 2 requests, in one transaction with the bill's description and attachments.
+  - `purchase/views.py` and `opening_stock/views.py` hand over to them only when the option is on. Other companies keep their code path unchanged.
+  - The inline tag `{% auto_serials_lines %}` renders nothing unless the option is on. Otherwise it loads `auto_serial_lines.js` and `auto_serials.css`, which reshape the existing rows into item, price and quantity. No route was added.
+- **What the company sees.**
+  - The purchase screen takes item, price and quantity per line. Reopening, Previous and Next show quantities, and the PDF lists items and quantities.
+  - Raising a quantity adds pieces and lowering it removes pieces still in stock. A reduction below what is sold, returned or held is refused in quantities, for example "2 of "A10" on this bill are already sold, returned or held on a draft, so its quantity cannot go below 2."
+  - A bill with sold pieces cannot be deleted, and the refusal counts the pieces instead of listing them.
+  - The opening stock screen takes item, cost and quantity. Its details show "5 in stock, 0 sold". The opening stock screen has no PDF.
+  - The serial checks of both screens refuse such a company.
+- **Changed from the plan:**
+  - Item and party names typed in another case now match the existing item and party. Without this, `create_purchase` would have made a new item.
+  - Refusals with figures are translated through `worded()` in `state.py`, which matches each one and fills in its figures. Urdu was checked in the browser.
+  - The linked expenses panel on the purchase screen is left as it is until Phase 6, where linked expenses are reshaped. Shipping on purchase bills and stock locations stay off for such a company, so the bill's shipping and location steps never run.
+- **Found while testing.** The purchase delete refusal of the existing engine lists the serials it blocks on. The new test caught it; the company now gets a count instead.
+- **Tests:**
+  - `tests/suite/test_auto_serials_http.py` provisions a company of its own. It covers bills (credit and cash), edits, deletes, opening stock loads, every line and header refusal, permissions and the view-only group, the serial checks, an Urdu refusal, more than thirty responses with no generated serial, and another company buying and reopening by serial. 49 of 49 checks pass.
+  - `node tests/test_auto_serials.js`, added to CI, checks the line rules, the hooks and that the script holds no serial pattern. It passes, as do the ten other `node tests/test_*.js` scripts and the translation catalogue test.
+  - `tests/phase2_serial_runtime_removal_contracts.py` is re-pinned for `purchase/views.py` and the 272 serial UI files. All ten repository contract scripts pass.
+- **In the browser** (the review company on `financee_review_regression_asp2`):
+  - A bill of 10 × A10 and 3 × COVER was entered, reopened and printed with no serial on screen, in the reopen response or in the PDF.
+  - An opening stock load of 5 × A10 was entered and its details opened.
+  - A sale of 7 × A10 through `auto_serial_create_sale` took the 5 opening pieces and 2 from the bill.
+  - Lowering A10 to 1 was refused in quantities, and lowering it to 4 kept the 2 sold pieces. The books balanced afterwards.
+  - Deleting the bill was refused with a count.
+  - Both screens were checked in dark and light themes and at phone width, and the purchase screen in Urdu, right to left.
+- **Against the baseline:** the Phase 1 dump was restored into the same stack and captured. Compared with the control capture there are **0 differences** across the five company schemas, including every recorded response.
+- **Suite:** on the same stack, over the restored fixture, all 46 modules pass, including the four serial-only phase checks, the three automatic serial modules and 109 of 109 HTTP checks. `test_stock_locations.py`, which failed one check on its first run over this fixture in Phase 2 (on the baseline build too), passes.
+
 ## Phase 4 · Sale screen
 
 1. Quantity-only lines with the available quantity, the optional serial note and the below-cost warning against the cost of the pieces the sale would take.
