@@ -4964,3 +4964,87 @@ CREATE TABLE IF NOT EXISTS party_reporting_classifications (
     secondary_account_type text NOT NULL
         CHECK (secondary_account_type IN ('bank', 'customer', 'vendor'))
 );
+
+-- Monthly Reports -> Income Statement: a closed month keeps its expenses.
+-- The month-end close entry ('Month-End Close YYYY-MM') credits every expense
+-- account back to zero; counting it made a closed month show no expenses.
+-- Same definition as the template's; only the close entry is left out.
+CREATE OR REPLACE FUNCTION monthly_income_statement(p_from_date date, p_to_date date)
+RETURNS json
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    v_sales_gross     NUMERIC(14,2) := 0;
+    v_sales_returns   NUMERIC(14,2) := 0;
+    v_total_sales     NUMERIC(14,2) := 0;
+    v_purch_gross     NUMERIC(14,2) := 0;
+    v_purch_returns   NUMERIC(14,2) := 0;
+    v_total_purchases NUMERIC(14,2) := 0;
+    v_expenses_json   json := '[]'::json;
+    v_total_expenses  NUMERIC(14,2) := 0;
+    v_profit_loss     NUMERIC(14,2) := 0;
+BEGIN
+    -- Sales (net of sales returns) within the period
+    SELECT COALESCE(SUM(total_amount), 0) INTO v_sales_gross
+    FROM   salesinvoices
+    WHERE  invoice_date BETWEEN p_from_date AND p_to_date;
+
+    SELECT COALESCE(SUM(total_amount), 0) INTO v_sales_returns
+    FROM   salesreturns
+    WHERE  return_date BETWEEN p_from_date AND p_to_date;
+
+    v_total_sales := v_sales_gross - v_sales_returns;
+
+    -- Purchases (net of purchase returns) within the period.
+    -- Opening-stock loads are excluded: they are not purchases of the period,
+    -- their cost is carried in Opening Balance Equity / Owner's Capital.
+    SELECT COALESCE(SUM(total_amount), 0) INTO v_purch_gross
+    FROM   purchaseinvoices
+    WHERE  invoice_date BETWEEN p_from_date AND p_to_date
+      AND  NOT COALESCE(is_opening, false);
+
+    SELECT COALESCE(SUM(total_amount), 0) INTO v_purch_returns
+    FROM   purchasereturns
+    WHERE  return_date BETWEEN p_from_date AND p_to_date;
+
+    v_total_purchases := v_purch_gross - v_purch_returns;
+
+    SELECT
+        COALESCE(json_agg(json_build_object('category', name, 'amount', amt)
+                          ORDER BY name) FILTER (WHERE amt <> 0), '[]'::json),
+        COALESCE(SUM(amt), 0)
+    INTO v_expenses_json, v_total_expenses
+    FROM (
+        SELECT c.account_name AS name,
+               ROUND(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0), 2) AS amt
+        FROM   chartofaccounts c
+        JOIN   journallines    jl ON jl.account_id = c.account_id
+        JOIN   journalentries  je ON je.journal_id = jl.journal_id
+        WHERE  c.account_type = 'Expense'
+          AND  c.account_name NOT ILIKE '%cost of goods%'
+          AND  je.entry_date BETWEEN p_from_date AND p_to_date
+          -- A month-end close empties every expense account into Retained
+          -- Earnings; it is not an expense of the month, so a closed month
+          -- keeps its expenses (as preview_period_close counts them).
+          AND  je.description NOT ILIKE 'Month-End Close%'
+        GROUP  BY c.account_name
+    ) ex;
+
+    v_profit_loss := v_total_sales - v_total_purchases - v_total_expenses;
+
+    RETURN json_build_object(
+        'from_date',        p_from_date,
+        'to_date',          p_to_date,
+        'sales_gross',      ROUND(v_sales_gross, 2),
+        'sales_returns',    ROUND(v_sales_returns, 2),
+        'total_sales',      ROUND(v_total_sales, 2),
+        'purchases_gross',  ROUND(v_purch_gross, 2),
+        'purchase_returns', ROUND(v_purch_returns, 2),
+        'total_purchases',  ROUND(v_total_purchases, 2),
+        'expenses',         v_expenses_json,
+        'total_expenses',   ROUND(v_total_expenses, 2),
+        'profit_loss',      ROUND(v_profit_loss, 2)
+    );
+END;
+$function$;

@@ -279,9 +279,13 @@ checks = {
     # auto_serial_reports.js draws the Income Statement with the cost of goods
     # sold, which monthly_reports_template.html loads through the same tag. The
     # tag renders nothing for other companies, so their pages are unchanged.
+    # Re-pinned 2026-12-15 for the shared Income Statement (still 275):
+    # monthly_reports.css aligns the Company Position and Income Statement
+    # amounts with text-align: end, the same in English and one column in
+    # right-to-left languages.
     "275 serial UI source files match the automatic serials reports baseline":
         len(serial_ui_paths) == 275
-        and files_hash(serial_ui_paths) == "10f58feb770976ad7ebd72142725daa3ce67bae18119023260f26d5bb822e0b3",
+        and files_hash(serial_ui_paths) == "f729774bb5b047a41d466fbb04cd1907ee10b257382be032c467895da2692477",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -326,9 +330,12 @@ checks = {
     # add_auto_serials.sql only, which keeps a sale line's typed serials one per
     # piece and gains auto_serial_line_notes and auto_serial_income_statement.
     # No other tenant SQL file changed, and no existing report function was touched.
+    # Re-pinned 2026-12-15 for the shared Income Statement: tenant_template.sql
+    # and production_hardening.sql, where monthly_income_statement leaves the
+    # Month-End Close entry out of a month's expenses. No other file changed.
     "27 tenant SQL files match the reviewed automatic serials baseline":
         len(serial_sql_paths) == 27
-        and files_hash(serial_sql_paths) == "650fbf7c8c5e57c70242610beb676ddf6dcdd7413c0d4a0182db4581d7091171",
+        and files_hash(serial_sql_paths) == "866bad3c1513f03b21a93cfee657c022baeef4f8542eb6bcba8f5af65bc5a79a",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -376,9 +383,12 @@ checks = {
     "draft invoice SQL is folded byte-identically into the template and the hardening file":
         read("tenancy/sql/add_draft_invoices.sql") in read("tenancy/sql/tenant_template.sql")
         and read("tenancy/sql/add_draft_invoices.sql") in read("tenancy/sql/production_hardening.sql"),
+    # Re-pinned 2026-12-15, the first change since 2026-09-16: the example
+    # tenant's monthly_income_statement leaves the Month-End Close entry out
+    # of a month's expenses, as in the template and the hardening file.
     "bootstrap tenant business schema is byte-identical to the reviewed 2026-09-16 baseline":
         hashlib.sha256(bootstrap_tenant_section.encode()).hexdigest()
-        == "b72da12191984c2c262b8e395403ffac8fe6a5930239589f4b35a289a4d7d2e3",
+        == "3e483fa1202f2b4b7ad39941780e810b7acdf647dae2d410507e6a8ba28ad57f",
     "bootstrap no longer defeats the serial-only squashed migration":
         "CREATE TABLE IF NOT EXISTS public.tenancy_company" not in bootstrap
         and "'tenancy', '0001_initial'" not in bootstrap

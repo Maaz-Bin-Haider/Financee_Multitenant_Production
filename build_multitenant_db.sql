@@ -10667,6 +10667,10 @@ BEGIN
         WHERE  c.account_type = 'Expense'
           AND  c.account_name NOT ILIKE '%cost of goods%'
           AND  je.entry_date BETWEEN p_from_date AND p_to_date
+          -- A month-end close empties every expense account into Retained
+          -- Earnings; it is not an expense of the month, so a closed month
+          -- keeps its expenses (as preview_period_close counts them).
+          AND  je.description NOT ILIKE 'Month-End Close%'
         GROUP  BY c.account_name
     ) ex;
 

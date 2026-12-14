@@ -197,7 +197,8 @@
   color: var(--text-primary);
 }
 .mpr-breakdown-table td:last-child {
-  text-align: right;
+  /* end: right in English, left in Urdu, Arabic and Persian, so amounts form one column */
+  text-align: end;
   font-family: var(--font-mono);
   font-weight: 500;
   white-space: nowrap;
@@ -280,7 +281,8 @@
   color: var(--text-primary);
 }
 .mpr-income-table td:last-child {
-  text-align: right;
+  /* end: right in English, left in Urdu, Arabic and Persian, so amounts form one column */
+  text-align: end;
   font-family: var(--font-mono);
   font-weight: 500;
   white-space: nowrap;
