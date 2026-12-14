@@ -459,7 +459,7 @@ The owner requires a full test of every function. No production deployment is re
 | Accounting | Journal balance, Trial Balance, party balances, cost of goods sold equal to oldest-first by hand, Stock Worth equal to the remaining pieces' cost, linked expenses in final cost |
 | Hidden serials | No generated serial in any screen, PDF, CSV, message or search result |
 | Switch and isolation | Off for existing and new companies; refused on a company with documents; refusals of draft invoices, stock locations and shipping on bills; two companies with different settings side by side |
-| Whole-system regression | Every module of `tests/suite/run_all.py` (43 today, with the four serial-only phase checks), `test_system.py`, `test_http.py`, `test_transaction_lifecycle_deep.py`, every Node test and every repository contract, with the option off and on |
+| Whole-system regression | Every module of `tests/suite/run_all.py` (43 at Phase 1 and 50 now, with the four serial-only phase checks), `test_system.py`, `test_http.py`, `test_transaction_lifecycle_deep.py`, every Node test and every repository contract, with the option off and on |
 | Every screen by hand | A Chrome pass over every screen the company uses, in five languages, both themes, phone and desktop widths |
 | Load | A bill of 2,000 pieces, a sale of 500 and the reports over 20,000 pieces, compared with baseline timings |
 | Upgrade and recovery | Upgrade of a populated database, restart, fresh provisioning, encrypted backup restore, and the previous image started on the upgraded database |
@@ -470,6 +470,27 @@ The owner requires a full test of every function. No production deployment is re
 4. After the owner authorizes a push, require the full CI workflow on the exact release commit.
 
 **Exit criteria.** Everything above is green; the owner has checked the acceptance example by hand.
+
+### Phase 7 record (2026-12-15)
+
+- **Release candidate:** `2ed26eb`. Commits in this phase: `198fe5d` and `a69c94f` (the serial harnesses leave a company with the option to its own modules), `257c3ba` and `1a67442` (two load fixes), `2ed26eb` (the company module). `tests/AUTO_SERIALS_REVIEW.md` holds the full verification table, what was found, what is not covered and the owner's checklist.
+- **Load fixes.**
+  - Bills after the first, in one connection, slowed to 680 ms against 45 ms by serial: the check for numbers already taken kept a plan made when the table was small. `auto_serial_new_serials(count)` now makes a bill's or a load's numbers in one query planned on every call; `auto_serial_next()` asks it for one. Bills now take 49 to 59 ms in order, against 43 to 50 ms by serial.
+  - The bill's cost panel read each piece twice: 260 ms for 2,000 pieces against 113 ms by serial, now 114 ms with the same answer.
+  - The patch now defines 45 `auto_serial` functions; the Phase 2 record lists 32, before the screens, returns and reports added theirs.
+- **Harnesses.** `test_system.py`, the deep lifecycle harness and the suite's serial modules found the company with the option and entered serials on it, which its screens refuse. They now skip it with a line that says why (`_harness.uses_automatic_serials`, `serial_tenants`, `discover_tenants(serial_only=...)`), and the suite's `test_http.py` picks a company without the option.
+- **New module.** `tests/suite/test_auto_serials_company_http.py`: on a company with the client's switches, items and parties added and edited, opening cash, payments, receipts, a contra entry, owner equity and a month-end close around the acceptance example, with the balances, cost of goods sold and the Trial Balance, every switched-on screen and report opening and every switched-off feature refused. 20 checks.
+- **Results** (each in the review file):
+  - Against the Phase 1 control capture, the release build after its upgrade: 0 differences. The previous build on the upgraded database: 0 differences with the current capture tool.
+  - Whole regression on the final build with the option off and on: 49 of 50 suite modules, `test_system.py` 0 failures, `test_http.py` 66 of 66, the deep harness passed. The client-like company was byte-identical before and after.
+  - The deployment's own audit, restart, reinstall, encrypted backup restore, fresh provisioning, the additive upgrade check, every CI gate but arm64, the 31 static checks and the eleven Node tests: passed.
+  - Browser: 660 loads and 2,700 states with the option on, 264 loads without it; no fault and no generated serial.
+- **Found, not changed:**
+  - `test_stock_locations.py` fails "setting and correcting a bill's location changes no book, no stock and no stock report" on company 1 on the first run over the Phase 1 fixture, under the previous build too, and passes when run again.
+  - The creator badge on the purchase and sale screens cannot be read in the dark theme, for every company.
+  - Closing a month with no activity leaves a journal entry without lines, for every company.
+  - `test_feature_flags.py` leaves its companies behind.
+- **Review stack:** `financee_review_regression_asreview` on port 8240, from a clean checkout of `2ed26eb`, with an empty Client Replica (company 4) for the owner's checklist. **Stopped here for the owner's review.** Nothing is pushed, deployed or switched on.
 
 ## Phase 8 · Production
 
