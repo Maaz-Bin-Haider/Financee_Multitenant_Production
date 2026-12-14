@@ -69,8 +69,8 @@ These points were read from the code on the baseline commit.
 | --- | --- | --- |
 | Purchase | Vendor, date, item, quantity, price per line | Makes one hidden serial per piece and calls `create_purchase` |
 | Opening stock | Item, quantity, price, as-of date | Makes the serials and calls `create_opening_stock` |
-| Sale | Customer, date, item, quantity, price, optional serial note per line | Under a company lock, picks the item's oldest pieces in stock (bill date, then bill number, then piece) and calls `create_sale`; stores the note |
-| Purchase edit | New quantities and prices | Keeps the bill's pieces; adds new ones, or removes pieces still in stock, newest first; refuses in quantities ("3 of these pieces are already sold") and calls `update_purchase_invoice` |
+| Sale | Customer, date, item, quantity, price, optional serial note per line | Under a company lock, picks the item's oldest pieces in stock (bill date, then bill number, then bill line, then piece; within a bill line a piece a customer returned goes last) and calls `create_sale`; stores the note |
+| Purchase edit | New quantities and prices | Keeps the bill's pieces; adds new ones, or removes pieces still in stock, newest first; refuses in quantities ("3 of "A10" on this bill are already sold, returned or held on a draft, so its quantity cannot go below 3.") and calls `update_purchase_invoice` |
 | Sale edit | New quantities and prices | Keeps the pieces already on the invoice (same cost); adds oldest pieces, or gives back the last picked; calls `update_sale_invoice` |
 | Customer return | Customer, invoice, item, quantity | Returns that invoice's pieces, last picked first, up to what is still returnable; calls `create_sale_return` |
 | Return to vendor | Vendor, bill, item, quantity | Returns that bill's pieces still in stock; calls `create_purchase_return` |
@@ -98,8 +98,8 @@ Every reshaped report keeps its PDF and CSV. The existing report functions are n
 
 - Off for every existing and new company.
 - **Switched on only for an active company that has no purchase, opening stock, sale or return yet,** so generated and real serials never mix. **Switched off only while that is still true** (decision 6).
-- While it is on, the admin refuses to switch on the options that work on specific pieces: Draft Invoices, stock locations and shipping on purchase bills. Options that are off today need no other change.
-- A switch on the admin company page, in the "Features — Invoice allocation, linked expenses, stock locations" section, through `tenancy/company_modules.py`. A management command `auto_serials status|enable|disable --company-id <id> --actor --reason` gives the same from a terminal.
+- While it is on, the admin and the terminal commands refuse to switch on the options that work on specific pieces: Draft Invoices, stock locations, shipping on purchase bills and invoice allocation. While any of them is on, the option itself is refused. Linked expenses can be on with it. Options that are off today need no other change.
+- A switch on the admin company page, in the "Features — Invoice allocation, linked expenses, stock locations, automatic serials" section, through `tenancy/company_modules.py`. A management command `auto_serials status|enable|disable --company-id <id> --actor --reason` gives the same from a terminal.
 
 ### Storage
 
@@ -158,7 +158,7 @@ Two safeguards apply across all of them:
 | 6 | When the option can be switched | **Accepted with the plan, 2026-12-14:** on and off only while the company has no stock documents. |
 | 7 | Stock Serial Wise and Serial Ledger | **Accepted with the plan, 2026-12-14:** hidden automatically while the option is on. |
 | 8 | Linked expense on a single piece | **Accepted with the plan, 2026-12-14:** not offered; a purchase bill or an opening stock load as today. |
-| 9 | Options that work on specific pieces (Draft Invoices, stock locations, shipping on bills) | **Accepted with the plan, 2026-12-14:** refused while the option is on. |
+| 9 | Options that work on specific pieces (Draft Invoices, stock locations, shipping on bills) | **Accepted with the plan, 2026-12-14:** refused while the option is on. Invoice allocation was added in Phase 2: its return step works by serial. |
 | 10 | Return dates | **Accepted with the plan, 2026-12-14:** as today, the day of entry. |
 
 ## Phase 1 · Design and baseline
@@ -198,6 +198,33 @@ Two safeguards apply across all of them:
 4. Re-pin `tests/phase2_serial_runtime_removal_contracts.py`, and add the new tables to `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`.
 
 **Exit criteria.** Fresh and upgraded companies hold the same objects with the option off. Installing twice changes nothing. With the option off, every fingerprint and response matches the baseline. With it on, the acceptance example gives the listed figures through SQL alone.
+
+### Phase 2 record (2026-12-14)
+
+- **Commits:** `588e769` (patch, registration, command, admin switch, SQL re-pin), `7428326` (tests and table sets) and `cf130fa` (the acceptance example, and the switch test on any fixture).
+- **The patch** adds three tables, the number sequence and 32 `auto_serial_*` functions. It replaces nothing that exists and adds no trigger, and a contract in `tests/phase2_serial_runtime_removal_contracts.py` now holds it to that.
+  - **Switch.** `set_auto_serial_settings` writes the setting and its history. It refuses while the company has a purchase, opening stock, sale, return or draft. Switching on is refused while stock locations, shipping on purchase bills or invoice allocation is on.
+  - **Requests.** Each request is checked as lines of item, quantity and price (or invoice or bill, item and quantity), and turned into the serials the existing functions take: `auto_serial_create_purchase`, `auto_serial_update_purchase`, `auto_serial_create_opening_stock`, `auto_serial_create_sale`, `auto_serial_update_sale`, the two returns and their edits.
+  - **Previews** give stock, the cost of the pieces a sale would take and what can be returned.
+  - **Concurrency.** Every request takes one lock per company until it commits, so two sales cannot pick the same last pieces.
+- **Changed from the plan:**
+  - The `auto_serials` command sits with its sibling commands in `tenancy/management/commands/`. The `auto_serials` app arrives in Phase 3 with the first screen.
+  - The report readers move to Phase 6, where their reports are built.
+  - Invoice allocation joins the options that stay off (decision 9): its return step works by serial.
+  - Draft Invoices is a feature switch kept on the company row, not in the company schema. So the admin form and the command refuse it, not the database.
+- **Found while tracing.** The existing guard `assert_sale_invoice_has_no_returns` refuses to change or delete a sale that holds a piece a customer ever returned, in words that mention serials.
+  - Within a bill line, where every piece costs the same, a sale takes a returned piece last. The cost stays first in, first out, and fewer sales get locked.
+  - The guard's refusal is given again in items: "Sale invoice #N cannot be changed or deleted: a piece on it has been through a customer return."
+- **Tests:**
+  - `test_auto_serials.py` provisions its own company and drops it at the end. It covers numbering, oldest-first sales, notes, edits, both returns and their edits, every refusal, a piece held on a draft, two connections racing for the last pieces, the books and stock afterwards, a reinstall and the acceptance example. Every check passes, and no refusal names a serial.
+  - `test_auto_serials_switch.py` covers the command, the admin company page and every refusal between options. It passes, as do the admin module switch, feature flag, company setup and the three other switch tests.
+- **Against the baseline:**
+  - A clean stack at `7428326` (`financee_review_regression_asp2`, ports 8231/8232) had the Phase 1 dump restored and was restarted. Startup applied the patch to all five company schemas.
+  - Compared with the control capture, there are **0 differences**. Each schema has the three new tables, all empty, and nothing else changed.
+  - All ten repository contract scripts pass.
+- **Suite** (`python3 deploy/review_stack.py test` on that stack, over the restored fixture): 43 of 45 modules passed, including the four serial-only phase checks and 109 of 109 HTTP checks.
+  - `test_auto_serials_switch.py` failed because it named a starting location for the fixture's first company, which already has one. That is fixed in `cf130fa`, and the module passes on the same stack. `cf130fa` also adds the acceptance example to `test_auto_serials.py`, which then passed 81 of 81 checks there.
+  - `test_stock_locations.py` failed one check in the first company: "setting and correcting a bill's location changes no book, no stock and no stock report". The **unchanged baseline build fails the same check in the same way** over the same restored fixture, and the module passes twice when run again. It comes from running the module for the first time over this fixture, not from this work. It is left as it is and noted for the owner.
 
 ## Phase 3 · Purchase and opening stock screens
 

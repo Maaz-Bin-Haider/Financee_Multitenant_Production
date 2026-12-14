@@ -490,13 +490,25 @@ One per-company option, off for every existing and new company, installed from `
 
 **Tests.** `tests/suite/test_stock_locations*.py` (six modules: rules, switch and isolation, the screens, transfers, reports and sale screens, and the matrix of every document action on a piece in each place), `node tests/test_stock_locations.js`, the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`, and the UI, tenant SQL and purchase-view pins in `tests/phase2_serial_runtime_removal_contracts.py`. `tests/stock_locations_baseline.py` captures and compares table fingerprints, definitions and recorded responses across a release. `tests/STOCK_LOCATIONS_REVIEW.md` records the complete system test and the owner's review checklist.
 
+### Automatic serials: stock by item, quantity and price (in progress)
+
+One per-company option, off for every existing and new company, installed from `tenancy/sql/add_auto_serials.sql`; `AUTO_SERIALS_PLAN.md` is the plan and its record. Phase 2 of 8 is done on the local branch `feature/auto-serials`: storage, rules and the switch. The screens come in Phases 3 to 6, so no screen uses the option yet. The patch is registered for rollout and provisioning and applied at every container start after the stock locations patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
+
+**Rule.** The serial engine stays. For a company with the option, the database gives every piece bought its own serial number (`AS-` and ten digits, from `auto_serial_number_seq`), a sale takes the item's oldest pieces in stock (bill date, bill, bill line, piece; within a bill line a piece a customer returned goes last), a customer return names an invoice, an item and a quantity and brings back the pieces that invoice took last, and a return to a vendor names a bill and returns its pieces still in stock. Edits keep the pieces a document already has. The existing `create_purchase`, `update_purchase_invoice`, `create_opening_stock`, `create_sale`, `update_sale_invoice`, return functions and journal builders are called unchanged, so the books are those of any serial company and cost of goods sold is first in, first out. The numbers are never to be shown to the company. Refusals are worded in items and quantities and never name a serial. A sale line may carry a note (the optional serial the user types), kept in `auto_serial_sale_notes` and never matched to stock.
+
+**Where the logic lives.** Every rule is in the patch: `set_auto_serial_settings`, `auto_serial_status_json`, the request functions `auto_serial_create_purchase`, `auto_serial_update_purchase`, `auto_serial_create_opening_stock`, `auto_serial_create_sale`, `auto_serial_update_sale`, `auto_serial_create_sale_return`, `auto_serial_update_sale_return`, `auto_serial_create_purchase_return`, `auto_serial_update_purchase_return`, and the previews `auto_serial_sale_preview_json`, `auto_serial_stock_json`, `auto_serial_sale_returnable_json` and `auto_serial_bill_returnable_json`. Each request takes one lock per company until it commits (`auto_serial_lock`), so two sales cannot pick the same last pieces. Every object's name begins with `auto_serial`; no existing object is altered or replaced, and the patch adds no trigger (a contract holds it to that). Refusals use error code `ALC01`.
+
+**Switch.** Switched on or off only while the company has no purchase, opening stock, sale, return or draft. While it is on, Draft Invoices, stock locations, shipping on purchase bills and invoice allocation are refused; while any of them is on, the option is refused. Linked expenses can be on with it. The admin company page has the switch (see Per-Company Feature Flags, module switches). From a terminal: `python manage.py auto_serials status|enable|disable --company-id <id> --actor <name> --reason <text>`; several `--company-id` values are all or nothing.
+
+**Tests.** `tests/suite/test_auto_serials.py` (provisions a company of its own and drops it at the end: every rule, the refusals, two connections racing for the last pieces, the books afterwards and the plan's acceptance example) and `tests/suite/test_auto_serials_switch.py` (the command, the admin page, the refusals between options and isolation), the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`, and the tenant SQL pin and registration contract in `tests/phase2_serial_runtime_removal_contracts.py`. `tests/auto_serials_baseline.py` captures and compares table fingerprints, definitions and recorded responses across a release.
+
 ## Database Change Rule
 
 For any tenant business database change:
 
 1. Update `tenancy/sql/tenant_template.sql` for new tenants.
 2. Add or update an idempotent patch SQL file under `tenancy/sql/` for existing tenants.
-3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (17 of the 26 are registered today).
+3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (18 of the 27 are registered today).
 4. Apply with `python manage.py apply_sql_all_tenants <sql-file>`.
 5. Fold critical changes into `tenancy/sql/production_hardening.sql` and the example-tenant section of `build_multitenant_db.sql`, and re-pin the Phase 2 byte-identity contract (`tests/phase2_serial_runtime_removal_contracts.py`) in the same commit.
 6. Leave the tenant schema version at 6 unless code depends on the change — the Phase 3B restore guard requires exactly 6.
@@ -820,14 +832,20 @@ attribute (the Phase 30 deploy audit reads it). The changelist shows a
 `run_all.py`; checks that need the default plan skip on older images).
 
 Module switches kept in the company's own records. Invoice allocation,
-linked expenses, shipping on purchase bills and stock locations are **not** in
-`disabled_features`: each keeps its setting and its history in the company
-schema. The company page shows them in one more section, "Features — Invoice
-allocation, linked expenses, stock locations", left open and shown for an
-existing company only. `tenancy/company_modules.py` reads the settings and
-hands a change to `set_invoice_allocations_enabled`, `set_landed_cost_settings`
-or `set_stock_location_settings` (the functions the three management commands
-call) with the admin's user name as the actor and the page's optional reason.
+linked expenses, shipping on purchase bills, stock locations and automatic
+serials are **not** in `disabled_features`: each keeps its setting and its
+history in the company schema. The company page shows them in one more
+section, "Features — Invoice allocation, linked expenses, stock locations,
+automatic serials", left open and shown for an existing company only.
+`tenancy/company_modules.py` reads the settings and hands a change to
+`set_invoice_allocations_enabled`, `set_landed_cost_settings`,
+`set_stock_location_settings` or `set_auto_serial_settings` (the functions the
+four management commands call) with the admin's user name as the actor and
+the page's optional reason. Automatic serials never share a company with Draft
+Invoices, stock locations, shipping on purchase bills or invoice allocation:
+the page and the commands refuse whichever is switched on second (Draft
+Invoices is a feature switch, so the form checks it against the ticks being
+saved).
 The form asks each module in a trial run that is rolled back, so a refusal is
 the database's own sentence under the field it concerns and nothing is saved;
 `save_model` applies what was accepted inside the admin's own transaction. Two
