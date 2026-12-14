@@ -1,6 +1,6 @@
 # Project Context
 
-Last updated: 2026-11-29
+Last updated: 2026-12-14
 
 This file is the persistent engineering context for Financee. Update it on every meaningful project change, especially changes to architecture, routes, permissions, tenant SQL, deployment behavior, environment variables, tests, or data model assumptions.
 
@@ -234,19 +234,48 @@ This file is the persistent engineering context for Financee. Update it on every
     4A (`a4f915f`) shipped the squashed replacements beside the originals;
     checkpoint 4B (`5f42cd1`) deleted the replaced files and removed
     `replaces`, so each squash is now an ordinary initial migration.
-- **Last release:** `cf12d6a` (pushed to `main` 2026-10-01) added Draft Sale
-  Invoices (Proforma) — see that section below. The release before it,
-  `53a12e0` (2026-09-26), fixed two sidebar bugs in
-  `templates/base/base.html`: the Sales Reports link now honours all eight
-  `SALES_REPORT_PERMS`, and the empty inventory-mode badge is gone. See
-  `FIXED_ISSUES.md`.
-- **Production today:** image
-  `cf12d6a54f828e41cbb0f72001eda59d2fe35d7e` (deployed 2026-10-01, workflow run
-  `36856609567`, Phase 30 controller PASS with matching before/after continuity
-  fingerprints and no rollback), one serial company, tenant schema version 6,
-  no `inventory_mode` column, no retired permissions or feature keys. The
+- **Recent releases:** each deploy leaves its evidence in
+  `deploy/phase30-evidence/<sha>/` on the server, which is the record of what
+  ran. Since `cf12d6a` (Draft Sale Invoices, 2026-10-01) seventeen releases
+  have gone out. The latest: `31d75d2` personal settings and languages
+  (2026-11-29); `3121ce7`, `a3af4fb`, `c18f80d` (2026-12-03); `7066458`,
+  `78beff0`, `be04bcd`, `b3de2d2` (2026-12-05 to 12-08, payable safeguards and
+  walk-in payments); `ca8a3b5` invoice allocation (2026-12-09); `d1aaaa3` Trial
+  Balance totals from posted journal amounts (2026-12-10); `deec19b` landed cost
+  (2026-12-13); `93dfd85` stock locations and `809deae` the module switches on
+  the admin company page (both 2026-12-14).
+- **Production today (checked read-only on 2026-12-14):** image
+  `809deae2fb082d42f958b921ee4b84dcc976facd` (deployed 2026-12-14 08:44 UTC,
+  workflow run `49242926104`); the previous release was
+  `93dfd855b649945ab6eaf9d8dcb0ff49bd4aa4da`. Web, report worker, PostgreSQL 16,
+  Redis and Nginx (HTTPS through the Cloudflare origin certificate) are
+  healthy. **Four serial companies**, each at tenant schema version 6 with the
+  same 59 tables and 307 functions and balanced journals: `tenant_company_1`
+  (the bootstrap tenant, trading since 2026-09-01; invoice allocation and stock
+  locations on), `tenant_company_3` (created 2026-12-03; walk-in bank and split
+  payments on), `tenant_company_4` (created 2026-12-14; linked expenses with
+  bill shipping on) and `tenant_company_5` (created 2026-12-14, no documents
+  yet; stock locations on). There is no `tenant_company_2` schema. Eight
+  users, one superuser, no groups (every permission is granted per user), 141
+  permissions, and no recorded subscription payments (paid-until dates are set
+  by hand). No company has a month close, an attachment or a report email
+  mailbox yet. The database is 31 MB. There is no `inventory_mode` column. The
   Phase 3B archive remains `applied` and is the reversal path — do not delete
-  it. The previous release was `53a12e0966f6519e8372f652b215c85b71fc31c3`.
+  it.
+- **Production server:** EC2 `t4g.medium` with an **8 GB** EBS volume, and
+  deploys refuse to start below 1 GiB free. On 2026-12-14 the root file
+  system was 79% full (1.5 GB free); a cleanup that day emptied the Nginx
+  container log (190 MB since 2026-07-09), capped the system journal at
+  100 MB (`/etc/systemd/journald.conf.d/size.conf`; it was 210 MB, and the cap
+  left history back to 2026-11-29), removed three disabled snap revisions and
+  ran `apt-get clean`, leaving 2.0 GB free. The Nginx container log is still
+  not rotated and grows by roughly 1 MB a day. The nightly `financee-db-backup.timer` (02:20 UTC) keeps only the newest
+  encrypted dump in `/var/lib/financee-backup` (about 2 MB) once GitHub has
+  confirmed the upload; the evidence folders beside it are part of the
+  reversal path. A reboot is pending to load the installed kernel. Each deploy
+  produces a few seconds of Nginx 502s while web is recreated, and the report
+  worker logs one line per company per minute for every company whose report
+  email is off or has no mailbox.
 - **Tenant schema version stays at 6** after the 2026-09-16 dashboard
   receivables fix. That fix replaces one reporting view and is compatible in
   both directions, so it needs no version gate — and bumping would have blocked
