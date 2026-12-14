@@ -644,6 +644,27 @@ def run(t, setup_conn):
             and t.one("SELECT count(*) FROM auto_serial_settings_history") == 1
             and t.one("SELECT max(serial_number) FROM purchaseunits") > last)
 
+    # ── a number a piece already has is passed over ──────────────────
+    # The screens never let a typed serial in; the existing function is called directly here to
+    # plant two pieces on the next numbers, on an item of their own, after every other check.
+    drawn, called = t.q("SELECT last_value, is_called FROM auto_serial_number_seq")[0]
+    upcoming = drawn + 1 if called else drawn
+    number = "AS-{:010d}".format
+    planted = t.add_item(sale_price=1, name=t.name("AS PLANTED"))
+    t.exec("SELECT create_purchase(%s, '2025-07-12', %s::jsonb, %s)", [vendor_id, json.dumps([{
+        "item_name": planted, "qty": 2, "unit_price": 1,
+        "serials": [{"serial": number(upcoming), "comment": ""}, {"serial": number(upcoming + 2), "comment": ""}]}]),
+        t.user_id])
+    made = bill([{"item_name": planted, "qty": 3, "unit_price": 1}], date="2025-07-12")
+    given = [row[0] for row in t.q("SELECT u.serial_number FROM purchaseunits u JOIN purchaseitems pi "
+                                   "ON pi.purchase_item_id = u.purchase_item_id WHERE pi.purchase_invoice_id = %s "
+                                   "ORDER BY u.unit_id", [made])]
+    t.check(g, "a number a piece already has is passed over, in number order",
+            given == [number(upcoming + 1), number(upcoming + 3), number(upcoming + 4)], given)
+    t.check(g, "the generator gives what it is asked for, and nothing for zero",
+            t.one("SELECT cardinality(auto_serial_new_serials(0))") == 0
+            and len(set(t.one("SELECT auto_serial_new_serials(5)"))) == 5)
+
 
 def main():
     sys.path.insert(0, str(ROOT))

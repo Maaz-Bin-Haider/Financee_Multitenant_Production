@@ -236,17 +236,33 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION auto_serial_next() RETURNS text
+-- p_count new serials in number order. The sequence never gives a number twice,
+-- so the check only passes over a number that a piece already has. It is one
+-- query for the whole count, planned on every call: a plan kept from the
+-- session's first bill, made while the company held few pieces, would read
+-- every piece once for each serial made.
+CREATE OR REPLACE FUNCTION auto_serial_new_serials(p_count integer) RETURNS text[]
 LANGUAGE plpgsql AS $$
 DECLARE
-    v_serial text;
+    v_serials text[] := '{}';
+    v_drawn text[];
 BEGIN
-    LOOP
-        v_serial := 'AS-' || lpad(nextval('auto_serial_number_seq')::text, 10, '0');
-        EXIT WHEN NOT EXISTS (SELECT 1 FROM purchaseunits WHERE serial_number = v_serial);
+    WHILE cardinality(v_serials) < p_count LOOP
+        SELECT array_agg('AS-' || lpad(nextval('auto_serial_number_seq')::text, 10, '0') ORDER BY g)
+          INTO v_drawn
+        FROM generate_series(1, p_count - cardinality(v_serials)) g;
+        EXECUTE 'SELECT COALESCE(array_agg(d.s ORDER BY d.n), ''{}'') FROM unnest($1) WITH ORDINALITY d(s, n) '
+             || 'WHERE NOT EXISTS (SELECT 1 FROM purchaseunits u WHERE u.serial_number = d.s)'
+           INTO v_drawn USING v_drawn;
+        v_serials := v_serials || v_drawn;
     END LOOP;
-    RETURN v_serial;
+    RETURN v_serials;
 END;
+$$;
+
+CREATE OR REPLACE FUNCTION auto_serial_next() RETURNS text
+LANGUAGE sql AS $$
+    SELECT (auto_serial_new_serials(1))[1];
 $$;
 
 CREATE OR REPLACE FUNCTION auto_serial_item_id(p_item_name text) RETURNS bigint
@@ -336,8 +352,9 @@ BEGIN
             'serials', (SELECT COALESCE(jsonb_agg(jsonb_build_object('serial', s, 'comment', '') ORDER BY n), '[]'::jsonb)
                         FROM (SELECT k.s, k.n FROM unnest(v_keep) WITH ORDINALITY k(s, n)
                               UNION ALL
-                              SELECT auto_serial_next(), cardinality(v_keep) + g
-                              FROM generate_series(1, v_need - cardinality(v_keep)) g) pieces)));
+                              SELECT f.s, cardinality(v_keep) + f.n
+                              FROM unnest(auto_serial_new_serials(v_need - cardinality(v_keep)))
+                                   WITH ORDINALITY f(s, n)) pieces)));
     END LOOP;
     RETURN v_out;
 END;
@@ -377,8 +394,8 @@ BEGIN
                'item_name', l.value->>'item_name',
                'unit_price', l.value->'unit_price',
                'comment', COALESCE(l.value->>'comment', ''),
-               'serials', (SELECT jsonb_agg(jsonb_build_object('serial', auto_serial_next(), 'comment', '') ORDER BY g)
-                           FROM generate_series(1, (l.value->>'qty')::int) g))
+               'serials', (SELECT jsonb_agg(jsonb_build_object('serial', f.s, 'comment', '') ORDER BY f.n)
+                           FROM unnest(auto_serial_new_serials((l.value->>'qty')::int)) WITH ORDINALITY f(s, n)))
            ORDER BY l.n)
       INTO v_items
     FROM jsonb_array_elements(p_data->'items') WITH ORDINALITY l(value, n);

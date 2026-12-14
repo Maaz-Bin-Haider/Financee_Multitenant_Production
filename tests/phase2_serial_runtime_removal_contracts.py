@@ -312,9 +312,12 @@ checks = {
     # expenses: add_auto_serials.sql only, which gains read-only report readers
     # by item and line and refuses a linked expense on one piece. No other
     # tenant SQL file changed, and no existing report function was touched.
+    # Re-pinned 2026-12-14 for the automatic serials load check: add_auto_serials.sql
+    # only, whose generator makes a bill's serials in one query planned on every
+    # call (auto_serial_new_serials). No other tenant SQL file changed.
     "27 tenant SQL files match the reviewed automatic serials baseline":
         len(serial_sql_paths) == 27
-        and files_hash(serial_sql_paths) == "7782a90288f0198ec0fbc7f05b864e7802cbc7d39f74047e1ddb3438d80941b3",
+        and files_hash(serial_sql_paths) == "0204c667d13a83c5b1716b13fee9e66dbc48ddd47ec01a03ea46fa9eafdf1e28",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
