@@ -1263,19 +1263,24 @@ $$;
 -- returned. NULL when the bill does not exist.
 CREATE OR REPLACE FUNCTION auto_serial_bill_cost_json(p_invoice_id bigint) RETURNS jsonb
 LANGUAGE sql STABLE AS $$
-    WITH shares AS MATERIALIZED (
-        SELECT e.unit_id, sum(e.amount) AS amount FROM landed_cost_expenses(p_invoice_id) e GROUP BY e.unit_id
+    -- The serial reader's answer with its pieces summed by bill line. It already
+    -- holds each piece's linked expenses and state, so neither is read again.
+    WITH cost AS MATERIALIZED (
+        SELECT landed_cost_bill_cost_json(p_invoice_id) AS cost
+    ), pieces AS (
+        SELECT u.purchase_item_id, (p.value->>'expenses')::numeric AS linked, p.value->>'state' AS state
+        FROM cost c
+        CROSS JOIN LATERAL jsonb_array_elements(c.cost->'serials') p(value)
+        JOIN purchaseunits u ON u.serial_number = p.value->>'serial'
     ), lines AS (
         SELECT i.purchase_item_id, item.item_name, i.unit_price, count(*) AS qty,
-               COALESCE(sum(s.amount), 0) AS linked,
-               count(*) FILTER (WHERE landed_cost_unit_state(u.unit_id) = 'in_stock') AS in_stock,
-               count(*) FILTER (WHERE landed_cost_unit_state(u.unit_id) = 'sold') AS sold,
-               count(*) FILTER (WHERE landed_cost_unit_state(u.unit_id) = 'returned') AS returned
-        FROM purchaseitems i
-        JOIN purchaseunits u ON u.purchase_item_id = i.purchase_item_id
+               COALESCE(sum(p.linked), 0) AS linked,
+               count(*) FILTER (WHERE p.state = 'in_stock') AS in_stock,
+               count(*) FILTER (WHERE p.state = 'sold') AS sold,
+               count(*) FILTER (WHERE p.state = 'returned') AS returned
+        FROM pieces p
+        JOIN purchaseitems i ON i.purchase_item_id = p.purchase_item_id
         JOIN items item ON item.item_id = i.item_id
-        LEFT JOIN shares s ON s.unit_id = u.unit_id
-        WHERE i.purchase_invoice_id = p_invoice_id
         GROUP BY i.purchase_item_id, item.item_name, i.unit_price
     )
     SELECT (c.cost - 'serials') || jsonb_build_object('lines', COALESCE((
@@ -1286,7 +1291,7 @@ LANGUAGE sql STABLE AS $$
                           'in_stock', l.in_stock, 'sold', l.sold, 'returned', l.returned)
                       ORDER BY l.purchase_item_id)
                FROM lines l), '[]'::jsonb))
-    FROM (SELECT landed_cost_bill_cost_json(p_invoice_id) AS cost) c
+    FROM cost c
     WHERE c.cost IS NOT NULL;
 $$;
 
