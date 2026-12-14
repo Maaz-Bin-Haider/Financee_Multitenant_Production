@@ -169,9 +169,13 @@ def run(t):
             t.check(GROUP, f"{key} filter matches the corresponding report status badge",
                     f'data-status="{key}"'.encode() in response.content
                     and f'href="/invoice-allocations/sale/{doc}/"'.encode() in response.content)
+        # The search also matches party names, and a fixture name carries the clock time and a process
+        # number: the page may list other open invoices, never the partially settled one.
         excluded = client.get("/invoice-allocations/", {"status": "open", "q": a})
         t.check(GROUP, "open filter excludes partially settled invoices",
-                b"No matching documents." in excluded.content)
+                excluded.status_code == 200
+                and f'href="/invoice-allocations/sale/{a}/"'.encode() not in excluded.content
+                and b'data-status="partial"' not in excluded.content)
         purchase_report = client.get("/invoice-allocations/", {"kind": "purchase", "status": "partial", "q": bill})
         t.check(GROUP, "purchase report uses its own theme and the same status filters",
                 b'data-document-kind="purchase"' in purchase_report.content

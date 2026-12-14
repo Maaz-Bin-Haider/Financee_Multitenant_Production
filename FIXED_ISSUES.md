@@ -1020,3 +1020,20 @@ transaction committed, so the checks ran outside the company schema. The seed
 now settles the pending checks while the company schema is still active. Only
 the synthetic review fixture changed; the web application commits inside the
 request while the company schema is active and was never affected.
+
+## 2026-12-14: Invoice allocation report test failed by the time of day
+
+A local rehearsal of the complete regression gate failed one check,
+"open filter excludes partially settled invoices", in both companies of a new
+database, on a change that touches no allocation code. The check searched the
+allocation report for an invoice number and expected an empty page. The report
+search matches a party name as well as a document number, and the test's
+parties are named from the clock time and the process number, so whenever
+those digits contained the invoice number the page listed that party's other
+open invoices. New databases have one- and two-digit invoice numbers, which
+makes the clash likely. Proven on a database where the next number was 266:
+with `RUN_TAG=T266T` the check failed for that company only, with a tag free
+of digits it passed. The check now asserts what it means: the partially
+settled invoice is not listed and no listed row is partial. Only
+`tests/suite/test_invoice_allocations_http.py` changed; the report and its
+search are as they were.
