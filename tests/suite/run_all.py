@@ -50,6 +50,7 @@ MODULES = [
     "test_spotlight.py",
     "test_team_activity.py",
     "test_feature_flags.py",
+    "test_admin_module_switches.py",
     "test_company_metadata.py",
     "test_company_setup.py",
     "../phase1_serial_only_creation.py",
