@@ -253,9 +253,16 @@ This file is the persistent engineering context for Financee. Update it on every
   same 59 tables and 307 functions and balanced journals: `tenant_company_1`
   (the bootstrap tenant, trading since 2026-09-01; invoice allocation and stock
   locations on), `tenant_company_3` (created 2026-12-03; walk-in bank and split
-  payments on), `tenant_company_4` (created 2026-12-14; linked expenses with
-  bill shipping on) and `tenant_company_5` (created 2026-12-14, no documents
-  yet; stock locations on). There is no `tenant_company_2` schema. Eight
+  payments on), `tenant_company_4` (created 2026-12-14) and `tenant_company_5`
+  (created 2026-12-14, no documents yet; stock locations on). At the owner's
+  request `tenant_company_4` was reset the same day to a new company's state:
+  its schema was dropped and rebuilt by `provision_schema` in one transaction
+  that refused to commit if anything outside it changed, and its feature
+  switches were set to `default_disabled_features()`. Its user, permissions
+  and paid-until date were kept. The restore points are GitHub backup
+  `db-backup-20261214T132503Z`, taken just before, and
+  `~/company4-reset-20261214/` on the server: a `pg_dump -n tenant_company_4`
+  file and the company's earlier feature switches. There is no `tenant_company_2` schema. Eight
   users, one superuser, no groups (every permission is granted per user), 141
   permissions, and no recorded subscription payments (paid-until dates are set
   by hand). No company has a month close, an attachment or a report email
