@@ -10,7 +10,8 @@ company at the end.
 
 It checks the switch and the options that stay off with it, the line checks,
 generated numbering, oldest-first sales, the serial note, edits that keep their
-pieces, returns by invoice and by bill, that no refusal names a serial, that a
+pieces, returns by invoice and by bill read back as lines, that a customer
+return whose pieces were sold again stays as it is, that no refusal names a serial, that a
 piece held on a draft is never sold, that two sales cannot take the same last
 pieces, and that the books, cost of goods sold and stock agree afterwards.
 """
@@ -264,6 +265,11 @@ def run(t, setup_conn):
     refused("returning more than is left is refused", "SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
             [customer, json.dumps([{"invoice_id": first_sale, "item_name": phone, "qty": 4}]), t.user_id],
             f'Invoice #{first_sale} has only 3 of "AS PHONE" left to return.')
+    refused("two return lines of one invoice and item count together",
+            "SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
+            [customer, json.dumps([{"invoice_id": first_sale, "item_name": phone, "qty": 2},
+                                   {"invoice_id": first_sale, "item_name": phone, "qty": 2}]), t.user_id],
+            f'Invoice #{first_sale} has only 3 of "AS PHONE" left to return.')
     refused("another customer's invoice is refused", "SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
             [walk_in, json.dumps([{"invoice_id": first_sale, "item_name": phone, "qty": 1}]), t.user_id],
             f"Invoice #{first_sale} is not a sale to this customer.")
@@ -282,15 +288,31 @@ def run(t, setup_conn):
     t.check(g, "a return edited down keeps its first piece",
             [row[0] for row in t.q("SELECT serial_number FROM salesreturnitems WHERE sales_return_id = %s", [back])]
             == [latest] and in_stock(phone) == 6 and in_stock(case) == 3)
+    t.check(g, "a saved customer return reads back as its invoice, item, quantity and price",
+            t.call_json("SELECT auto_serial_sale_return_lines_json(%s)", [back])
+            == [{"invoice_id": first_sale, "item_name": phone, "qty": 1, "unit_price": 200, "amount": 200}],
+            t.call_json("SELECT auto_serial_sale_return_lines_json(%s)", [back]))
+    open_lines = {(r["invoice_id"], r["item_name"]): (r["returnable"], r["unit_price"])
+                  for r in t.call_json("SELECT auto_serial_sale_returnable_json(%s)", [customer])}
+    editing = {(r["invoice_id"], r["item_name"]): r["returnable"]
+               for r in t.call_json("SELECT auto_serial_sale_returnable_json(%s, %s)", [customer, back])}
+    t.check(g, "what a customer can return carries its price, and a return being changed counts its own pieces",
+            open_lines == {(first_sale, phone): (3, 200), (first_sale, case): (2, 25)}
+            and editing == {(first_sale, phone): 4, (first_sale, case): 2}, (open_lines, editing))
 
     # ── returns to vendors ───────────────────────────────────────────
     bill_lines = t.call_json("SELECT auto_serial_bill_returnable_json(%s)", [vendor])
-    t.check(g, "a vendor's returnable lines are by bill and item, with what is still in stock",
-            {(r["bill_id"], r["item_name"], r["bought"], r["returnable"]) for r in bill_lines}
-            == {(first, phone, 3, 1), (first, case, 5, 3), (later, phone, 4, 4)}, bill_lines)
+    t.check(g, "a vendor's returnable lines are by bill and item, with what is still in stock and its price",
+            {(r["bill_id"], r["item_name"], r["bought"], r["returnable"], r["unit_price"]) for r in bill_lines}
+            == {(first, phone, 3, 1, 110), (first, case, 5, 3, 10), (later, phone, 4, 4, 120)}, bill_lines)
     refused("returning more than the bill has in stock is refused",
             "SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)",
             [vendor, json.dumps([{"bill_id": later, "item_name": phone, "qty": 5}]), t.user_id],
+            f'Bill #{later} has only 4 of "AS PHONE" in stock to return.')
+    refused("two vendor return lines of one bill and item count together",
+            "SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)",
+            [vendor, json.dumps([{"bill_id": later, "item_name": phone, "qty": 3},
+                                 {"bill_id": later, "item_name": phone, "qty": 2}]), t.user_id],
             f'Bill #{later} has only 4 of "AS PHONE" in stock to return.')
     refused("another vendor's bill is refused", "SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)",
             [other_vendor, json.dumps([{"bill_id": later, "item_name": phone, "qty": 1}]), t.user_id],
@@ -307,6 +329,16 @@ def run(t, setup_conn):
     t.check(g, "a vendor return edited down keeps its first piece",
             t.q("SELECT serial_number FROM purchasereturnitems WHERE purchase_return_id = %s", [to_vendor])
             == [(first_back,)] and in_stock(phone) == 5)
+    t.check(g, "a saved vendor return reads back as its bill, item, quantity and price",
+            t.call_json("SELECT auto_serial_purchase_return_lines_json(%s)", [to_vendor])
+            == [{"bill_id": later, "item_name": phone, "qty": 1, "unit_price": 120, "amount": 120}],
+            t.call_json("SELECT auto_serial_purchase_return_lines_json(%s)", [to_vendor]))
+    left = {(r["bill_id"], r["item_name"]): r["returnable"]
+            for r in t.call_json("SELECT auto_serial_bill_returnable_json(%s)", [vendor])}
+    left_editing = {(r["bill_id"], r["item_name"]): r["returnable"]
+                    for r in t.call_json("SELECT auto_serial_bill_returnable_json(%s, %s)", [vendor, to_vendor])}
+    t.check(g, "a vendor return being changed counts its own pieces",
+            left[(later, phone)] == 3 and left_editing[(later, phone)] == 4, (left, left_editing))
 
     # ── bill edits ───────────────────────────────────────────────────
     refused("a bill cannot go below what has left it", "SELECT auto_serial_update_purchase(%s, %s::jsonb, NULL, NULL, %s)",
@@ -433,6 +465,36 @@ def run(t, setup_conn):
                 "JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id WHERE pi.item_id = %s",
                 [t.item_id(a10)])
     t.check(g, "example: Stock Worth shows them at 32,000 each", worth == [(7, 32000.0, 32000.0, "7")], worth)
+
+    # ── a customer return whose piece was sold again ─────────────────
+    guard = t.add_item(name="AS GUARD")
+    bill([{"item_name": guard, "qty": 1, "unit_price": 10}], date="2025-12-13")
+    first_out = sale([{"item_name": guard, "qty": 1, "unit_price": 15}], party_id=walk_in_id, date="2025-12-13")
+    came_back = t.exec("SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
+                       [walk_in, json.dumps([{"invoice_id": first_out, "item_name": guard, "qty": 1}]), t.user_id])
+    again = sale([{"item_name": guard, "qty": 1, "unit_price": 18}], party_id=walk_in_id, date="2025-12-14")
+    sold_again = "1 of this return's pieces has been sold again, so the return cannot be changed or deleted."
+    guarded = [
+        refused("a return whose piece was sold again cannot be changed",
+                "SELECT auto_serial_update_sale_return(%s, %s::jsonb, %s)",
+                [came_back, json.dumps([{"invoice_id": first_out, "item_name": guard, "qty": 1}]), t.user_id],
+                sold_again),
+        refused("a return whose piece was sold again cannot be deleted",
+                "SELECT auto_serial_assert_sale_return_changeable(%s)", [came_back], sold_again)]
+    came_back_again = t.exec("SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
+                             [walk_in, json.dumps([{"invoice_id": again, "item_name": guard, "qty": 1}]), t.user_id])
+    guarded.append(refused("a return whose piece came back again on a later return still cannot be changed",
+                           "SELECT auto_serial_assert_sale_return_changeable(%s)", [came_back], sold_again))
+    t.exec("SELECT auto_serial_assert_sale_return_changeable(%s)", [came_back_again])
+    t.exec("SELECT auto_serial_update_sale_return(%s, %s::jsonb, %s)",
+           [came_back_again, json.dumps([{"invoice_id": again, "item_name": guard, "qty": 1}]), t.user_id])
+    t.check(g, "the latest return of a piece returned twice can still be changed", in_stock(guard) == 1)
+    t.check(g, "a piece returned twice reads back on each return with the sale it came from",
+            [line["invoice_id"] for line in t.call_json("SELECT auto_serial_sale_return_lines_json(%s)", [came_back])]
+            == [first_out]
+            and [(line["invoice_id"], line["unit_price"]) for line in
+                 t.call_json("SELECT auto_serial_sale_return_lines_json(%s)", [came_back_again])] == [(again, 18)])
+    t.check(g, "the guard's refusals name no serial", not any(NAMES_A_SERIAL.search(m or "") for m in guarded))
 
     # ── a reinstall keeps everything ─────────────────────────────────
     before = status()
