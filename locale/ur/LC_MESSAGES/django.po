@@ -6748,3 +6748,39 @@ msgstr "واپسی محفوظ نہیں ہو سکی، دوبارہ کوشش کر�
 
 msgid "Failed to delete the return, try again!"
 msgstr "واپسی حذف نہیں ہو سکی، دوبارہ کوشش کریں!"
+
+msgid "With automatic serials, an expense is attached to a purchase bill or an opening stock load."
+msgstr "خودکار سیریل کے ساتھ خرچ خریداری کے بل یا اوپننگ اسٹاک کے اندراج سے جوڑا جاتا ہے۔"
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every piece on the bill."
+msgstr "پوری کھیپ کے خرچ کے لیے، جیسے شپنگ۔ یہ بل کے ہر پیس پر تقسیم ہوتا ہے۔"
+
+msgid "Bill number, vendor or date"
+msgstr "بل نمبر، وینڈر یا تاریخ"
+
+msgid "Share between pieces"
+msgstr "پیسوں میں تقسیم"
+
+msgid "Final cost of each line"
+msgstr "ہر لائن کی آخری لاگت"
+
+msgid "Purchase price"
+msgstr "خریداری قیمت"
+
+msgid "Bill date"
+msgstr "بل کی تاریخ"
+
+msgid "Purchase value"
+msgstr "خریداری مالیت"
+
+msgid "Document"
+msgstr "دستاویز"
+
+msgid "Item history, stock worth"
+msgstr "شے کا تاریخچہ، اسٹاک کی مالیت"
+
+msgid "Net totals for the selected period (returned pieces excluded)"
+msgstr "منتخب مدت کے خالص مجموعے (واپس شدہ پیس خارج)"
+
+msgid "Per-line profit (returned pieces excluded)"
+msgstr "فی لائن منافع (واپس شدہ پیس خارج)"

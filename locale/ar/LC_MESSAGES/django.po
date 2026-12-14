@@ -6748,3 +6748,39 @@ msgstr "تعذر حفظ المرتجع، حاول مرة أخرى!"
 
 msgid "Failed to delete the return, try again!"
 msgstr "تعذر حذف المرتجع، حاول مرة أخرى!"
+
+msgid "With automatic serials, an expense is attached to a purchase bill or an opening stock load."
+msgstr "مع الأرقام التسلسلية التلقائية، يُربط المصروف بفاتورة شراء أو بإدخال مخزون افتتاحي."
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every piece on the bill."
+msgstr "لتكلفة الشحنة كاملة، مثل الشحن. تُوزَّع على كل قطعة في الفاتورة."
+
+msgid "Bill number, vendor or date"
+msgstr "رقم الفاتورة أو المورد أو التاريخ"
+
+msgid "Share between pieces"
+msgstr "التوزيع على القطع"
+
+msgid "Final cost of each line"
+msgstr "التكلفة النهائية لكل سطر"
+
+msgid "Purchase price"
+msgstr "سعر الشراء"
+
+msgid "Bill date"
+msgstr "تاريخ الفاتورة"
+
+msgid "Purchase value"
+msgstr "قيمة الشراء"
+
+msgid "Document"
+msgstr "المستند"
+
+msgid "Item history, stock worth"
+msgstr "سجل الصنف وقيمة المخزون"
+
+msgid "Net totals for the selected period (returned pieces excluded)"
+msgstr "صافي إجماليات الفترة المحددة (دون القطع المرتجعة)"
+
+msgid "Per-line profit (returned pieces excluded)"
+msgstr "الربح لكل سطر (دون القطع المرتجعة)"

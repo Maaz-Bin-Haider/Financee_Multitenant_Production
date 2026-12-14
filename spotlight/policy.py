@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.utils.translation import gettext_lazy, gettext_noop
 from tenancy.features import feature_for_path
+from auto_serials.state import auto_serials_enabled, feature_hidden
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,9 @@ class Target:
         company = getattr(request, 'tenant_company', None)
         feature = self.feature or feature_for_path(self.path)
         if not company or (feature and not company.feature_enabled(feature)):
+            return False
+        # A report that lists serial numbers is hidden while automatic serials are on.
+        if feature and feature_hidden(request, feature):
             return False
         if any(perm.startswith('create_') for perm in self.perms) and request.user.groups.filter(name='view_only_users').exists():
             return False
@@ -117,6 +121,9 @@ ACTIONS = {
 
 
 def serial_access(request):
+    # A company with automatic serials never sees a serial number: no serial results at all.
+    if auto_serials_enabled(request):
+        return dict(search=False, bought=False, sold=False, reserved=False)
     bought = DOCUMENTS['purchase'].allowed(request) or any(PAGES[key].allowed(request) for key in ('serial', 'serial_purchase', 'serial_flag'))
     sold = DOCUMENTS['sale'].allowed(request) or any(PAGES[key].allowed(request) for key in ('serial', 'serial_sale'))
     reserved = DOCUMENTS['sale'].allowed(request) or DOCUMENTS['draft'].allowed(request) or PAGES['confirm'].allowed(request)

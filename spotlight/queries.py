@@ -38,7 +38,7 @@ DOC_SQL = {
 }
 
 
-def search(kind, text, offset=0):
+def search(kind, text, offset=0, notes=False):
     like = '%' + escaped(text.lower()) + '%'
     prefix = escaped(text.lower()) + '%'
     number = int(text) if re.fullmatch(r'[1-9][0-9]{0,15}', text) and int(text) <= MAX_ID else -1
@@ -69,12 +69,23 @@ def search(kind, text, offset=0):
     party_sql = "concat_ws(' → ',p.party_name,pto.party_name)" if kind == 'contra' else 'p.party_name'
     columns = (f"SELECT d.{pk}::text AS id, {party_sql} AS party, {date_sql} AS date, {amount}::text AS amount, "
                f"coalesce({desc_sql},'') AS description, {reference} AS reference FROM {table} d {joins} {to_join} JOIN parties p ON p.party_id={party} ")
+    if notes and kind == 'sale':
+        # A company with automatic serials finds a sale by its number or by a serial typed on one of its lines.
+        noted = 'd.sales_invoice_id IN (SELECT sales_invoice_id FROM auto_serial_noted_sales(%s))'
+        if number > 0:
+            return fetch(columns + f"WHERE ({where}) AND (d.{pk}=%s OR {noted}) "
+                         f"ORDER BY (d.{pk}=%s) DESC, {date_sql} DESC, d.{pk} DESC LIMIT %s OFFSET %s",
+                         [number, text, number, LIMIT + 1, offset])
     if number > 0:
         # Numeric document lookups use the existing tenant primary-key index.
         return fetch(columns + f"WHERE ({where}) AND d.{pk}=%s", [number])
     fields = f"concat_ws(' ',{party_sql},{desc_sql},{reference},{date_sql}::text)"
     tokens = text.lower().split()[:8]
     predicate = ' AND '.join(f"lower({fields}) LIKE %s ESCAPE '\\'" for _ in tokens)
+    if notes and kind == 'sale':
+        return fetch(columns + f"WHERE ({where}) AND (({predicate}) OR {noted}) "
+                     f"ORDER BY {date_sql} DESC, d.{pk} DESC LIMIT %s OFFSET %s",
+                     ['%' + escaped(token) + '%' for token in tokens] + [text, LIMIT + 1, offset])
     return fetch(columns + f"WHERE ({where}) AND ({predicate}) "
                  f"ORDER BY {date_sql} DESC, d.{pk} DESC LIMIT %s OFFSET %s",
                  ['%' + escaped(token) + '%' for token in tokens] + [LIMIT + 1, offset])

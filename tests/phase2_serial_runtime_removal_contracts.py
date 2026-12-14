@@ -263,9 +263,19 @@ checks = {
     # the same tag, which picks that script for them; sale_return_script.js and
     # purchase_return_script.js call into window.AutoSerialReturns only where it
     # is on the page; auto_serials.css gains the return line.
-    "273 serial UI source files match the automatic serials returns baseline":
-        len(serial_ui_paths) == 273
-        and files_hash(serial_ui_paths) == "d5ba859668c26817ad3ada4af66b5d3eb59e1768e1fbd226fe762ae283db3f39",
+    # Re-pinned 2026-12-14 for automatic serials in the reports (273 -> 275):
+    # new templates/auto_serials/reports.html and static/js/auto_serial_reports.js,
+    # which the stock and sales reports pages load through one tag that renders
+    # nothing unless the company has the option on. The attach screen
+    # (landed_cost/entry.html) words its texts for pieces and bills and leaves
+    # out the serial card for such a company; landed_cost.js and
+    # landed_cost_reports.js read a bill's lines where the server sends them;
+    # detailed_ledger2.js shows a document by item where the server says so.
+    # The stock reports page's subtitle leaves out the serial ledger for such a
+    # company through an inline filter, so other companies' pages are unchanged.
+    "275 serial UI source files match the automatic serials reports baseline":
+        len(serial_ui_paths) == 275
+        and files_hash(serial_ui_paths) == "fed0d83a628214d6610d6abf23a0241df755e6f61008a5b27ff483742017056b",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -298,9 +308,13 @@ checks = {
     # Re-pinned 2026-12-14 for automatic serials returns: add_auto_serials.sql
     # only, which gains the return guard, two return readers and the price of
     # what is returnable. No other tenant SQL file changed.
+    # Re-pinned 2026-12-14 for automatic serials in the reports and linked
+    # expenses: add_auto_serials.sql only, which gains read-only report readers
+    # by item and line and refuses a linked expense on one piece. No other
+    # tenant SQL file changed, and no existing report function was touched.
     "27 tenant SQL files match the reviewed automatic serials baseline":
         len(serial_sql_paths) == 27
-        and files_hash(serial_sql_paths) == "d62e2a057882cb4edc9bd5aad609266bd27f83d652542f65038eff1cec7958b5",
+        and files_hash(serial_sql_paths) == "7782a90288f0198ec0fbc7f05b864e7802cbc7d39f74047e1ddb3438d80941b3",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

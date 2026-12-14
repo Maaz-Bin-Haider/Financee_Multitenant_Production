@@ -6748,3 +6748,39 @@ msgstr "वापसी सहेजी नहीं जा सकी, फिर
 
 msgid "Failed to delete the return, try again!"
 msgstr "वापसी हटाई नहीं जा सकी, फिर से कोशिश करें!"
+
+msgid "With automatic serials, an expense is attached to a purchase bill or an opening stock load."
+msgstr "स्वचालित सीरियल के साथ खर्च खरीद बिल या ओपनिंग स्टॉक प्रविष्टि से जोड़ा जाता है।"
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every piece on the bill."
+msgstr "पूरी खेप की लागत के लिए, जैसे शिपिंग। यह बिल के हर पीस पर बाँटी जाती है।"
+
+msgid "Bill number, vendor or date"
+msgstr "बिल नंबर, विक्रेता या तारीख"
+
+msgid "Share between pieces"
+msgstr "पीसों में बाँटें"
+
+msgid "Final cost of each line"
+msgstr "हर लाइन की अंतिम लागत"
+
+msgid "Purchase price"
+msgstr "खरीद मूल्य"
+
+msgid "Bill date"
+msgstr "बिल की तारीख"
+
+msgid "Purchase value"
+msgstr "खरीद मूल्यांकन"
+
+msgid "Document"
+msgstr "दस्तावेज़"
+
+msgid "Item history, stock worth"
+msgstr "वस्तु इतिहास, स्टॉक मूल्य"
+
+msgid "Net totals for the selected period (returned pieces excluded)"
+msgstr "चुनी अवधि के शुद्ध योग (वापस पीस छोड़कर)"
+
+msgid "Per-line profit (returned pieces excluded)"
+msgstr "प्रति लाइन लाभ (वापस पीस छोड़कर)"

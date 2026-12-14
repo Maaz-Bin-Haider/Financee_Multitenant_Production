@@ -3833,7 +3833,7 @@ function buildInvoicePanel(rawDetail) {
       <table class="dp-items-table">
         <thead><tr>
           <th class="dp-th dp-th-num">#</th>
-          <th class="dp-th">${financeeHtml("Item")} &amp; ${financeeHtml("Serials")}</th>
+          <th class="dp-th">${financeeHtml("Item")}${d.by_item ? "" : ` &amp; ${financeeHtml("Serials")}`}</th>
           <th class="dp-th dp-th-r">${financeeHtml("Qty")}</th>
           <th class="dp-th dp-th-r">${financeeHtml("Unit Price")}</th>
           <th class="dp-th dp-th-r">${financeeHtml("Total")}</th>
@@ -3965,12 +3965,13 @@ function buildInvoicePanel(rawDetail) {
             ])}</div>`;
 
   } else if (type === "Purchase Return") {
+    // A company with automatic serials sees a return by item and quantity, as an invoice is shown.
     return topStrip("Return", d.purchase_return_id, "Vendor", d.vendor, d.return_date, "Total", d.total_amount)
-         + `<div class="dp-body">${prItemsTable(d.items)}</div>`;
+         + `<div class="dp-body">${d.by_item ? invoiceItemsTable(d.items) : prItemsTable(d.items)}</div>`;
 
   } else if (type === "Sale Return") {
     return topStrip("Return", d.sales_return_id, "Customer", d.customer, d.return_date, "Total", d.total_amount)
-         + `<div class="dp-body">${srItemsTable(d.items)}</div>`;
+         + `<div class="dp-body">${d.by_item ? invoiceItemsTable(d.items) : srItemsTable(d.items)}</div>`;
 
   } else if (type === "Contra Entry") {
     return topStrip("Contra", d.contra_id, financeeGettext("From → To"), `${d.from_party} → ${d.to_party}`, d.contra_date, "Amount", d.amount)
@@ -4490,10 +4491,14 @@ function downloadLedger2PDF(withDetails) {
       doc.setTextColor(0);
       curY += 18;
 
-      const isSaleRet  = type === "Sale Return";
-      const isPurchRet = type === "Purchase Return";
+      // A company with automatic serials: every document by item and quantity, a sale line with its typed serial.
+      const byItem     = !!inv.by_item;
+      const isSaleRet  = type === "Sale Return" && !byItem;
+      const isPurchRet = type === "Purchase Return" && !byItem;
 
-      const iHead = isSaleRet
+      const iHead = byItem
+        ? ["#", "Item", "Qty", financeeGettext("Unit Price"), "Total"]
+        : isSaleRet
         ? ["#", "Item", "Serial", financeeGettext("Sold Price"), financeeGettext("Cost Price")]
         : isPurchRet
         ? ["#", "Item", "Serial", financeeGettext("Unit Price")]
@@ -4504,12 +4509,15 @@ function downloadLedger2PDF(withDetails) {
         const serStr = it.serials
           ? it.serials.map(s => s.serial + (s.sold_price != null ? ` @${fmt(s.sold_price)}` : "")).join(", ")
           : sNum;
+        if (byItem)     return [i+1, (it.item_name||"") + (serStr ? ` — ${serStr}` : ""), it.qty??0, fmt(it.unit_price), fmt(it.line_total)];
         if (isSaleRet)  return [i+1, it.item_name||"", sNum,   fmt(it.sold_price), fmt(it.cost_price)];
         if (isPurchRet) return [i+1, it.item_name||"", sNum,   fmt(it.unit_price)];
         return              [i+1, it.item_name||"", serStr, it.qty??0, fmt(it.unit_price), fmt(it.line_total)];
       });
 
-      const iColW = isSaleRet
+      const iColW = byItem
+        ? { 0:{cellWidth:18}, 1:{cellWidth:250}, 2:{cellWidth:40,halign:"center"}, 3:{cellWidth:80,halign:"right"}, 4:{cellWidth:80,halign:"right"} }
+        : isSaleRet
         ? { 0:{cellWidth:18}, 1:{cellWidth:140}, 2:{cellWidth:110}, 3:{cellWidth:80,halign:"right"}, 4:{cellWidth:80,halign:"right"} }
         : isPurchRet
         ? { 0:{cellWidth:18}, 1:{cellWidth:140}, 2:{cellWidth:110}, 3:{cellWidth:80,halign:"right"} }

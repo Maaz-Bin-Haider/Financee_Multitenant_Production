@@ -35,6 +35,27 @@ def auto_serials_enabled(request):
     return cached
 
 
+# The stock reports that list serial numbers: hidden while the option is on, whatever their switch says.
+HIDDEN_FEATURES = (
+    "stock_reports.stock_report",
+    "stock_reports.serial_ledger",
+    "stock_reports.serial_ledger_sold_flag",
+    "stock_reports.serial_ledger_purchase_only",
+    "stock_reports.serial_ledger_sale_only",
+    "stock_reports.item_detail",
+)
+
+
+def hidden_features(request):
+    """The switches the request's company has hidden by the option: none for any other company."""
+    return HIDDEN_FEATURES if auto_serials_enabled(request) else ()
+
+
+def feature_hidden(request, key):
+    """Whether this switch is hidden by the option; reads nothing for any other switch."""
+    return key in HIDDEN_FEATURES and auto_serials_enabled(request)
+
+
 def safe_message(message):
     """The message, or None when it names a generated serial (which is logged instead)."""
     if message and GENERATED_SERIAL.search(message):

@@ -164,9 +164,11 @@
         try {
           const query = new URLSearchParams({ bill: bill.id, amount: money(amount), method: method() });
           const result = await ask(data.preview_url + "?" + query, { signal: previewRequest.signal });
-          for (const share of result.shares) {
+          // With automatic serials the shares come added up by bill line: item and quantity, no serial.
+          for (const share of result.lines || result.shares) {
             const row = document.createElement("tr");
-            cell(row, share.serial); cell(row, share.item_name);
+            if (result.lines) { cell(row, share.item_name); cell(row, share.qty); }
+            else { cell(row, share.serial); cell(row, share.item_name); }
             cell(row, shown(fromNumber(share.purchase_cost)));
             cell(row, shown(fromNumber(share.share)), "landed-cost-strong");
             previewRows.appendChild(row);

@@ -17,6 +17,7 @@ from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from auto_serials.state import auto_serials_enabled, feature_hidden
 from .views import (
     MAX_ID, VOUCHERS, _loaded, _not_found, _refused, bill_url, can_view, source_url, workspace_state)
 
@@ -67,6 +68,12 @@ REPORT_LABELS = {
     "equal": gettext_noop("Equally per piece"),
     "value": gettext_noop("By purchase value"),
 }
+# What a company with automatic serials sees instead of a serial's cost: each bill line's.
+AUTO_LABELS = {
+    "line_costs": gettext_noop("Final cost of each line"),
+    "quantity": gettext_noop("Quantity"),
+    "purchase_price": gettext_noop("Purchase price"),
+}
 LIST_LABELS = {
     "title": gettext_noop("Linked Expenses"),
     "all": gettext_noop("All"),
@@ -107,7 +114,7 @@ def can_see_serial_cost(request, report):
     if not company or report not in SERIAL_REPORTS:
         return False
     permission, feature, _sale = SERIAL_REPORTS[report]
-    return bool(company.feature_enabled(feature)
+    return bool(company.feature_enabled(feature) and not feature_hidden(request, feature)
                 and request.user.has_perm("auth.view_stock_reports_page")
                 and request.user.has_perm(f"auth.{permission}"))
 
@@ -141,9 +148,13 @@ def report_page_data(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT party_name FROM parties WHERE party_type = 'Expense' ORDER BY party_name")
         parties = [row[0] for row in cursor.fetchall()]
+    report = {"data_url": reverse("landed_cost:report_data"), "parties": parties, "statuses": list(STATUSES),
+              "start": today.replace(day=1).isoformat(), "end": today.isoformat()}
+    if auto_serials_enabled(request):
+        # No serial filter: the company never sees a serial.
+        report["no_serials"] = True
     return {
-        "report": {"data_url": reverse("landed_cost:report_data"), "parties": parties, "statuses": list(STATUSES),
-                   "start": today.replace(day=1).isoformat(), "end": today.isoformat()},
+        "report": report,
         "labels": {key: _(text) for key, text in LIST_LABELS.items()},
     }
 
@@ -195,7 +206,9 @@ def bill_cost(request, bill_id):
     if not 0 < bill_id <= MAX_ID:
         return _refused(_("That purchase bill was not found."), 404)
     with connection.cursor() as cursor:
-        cursor.execute("SELECT landed_cost_bill_cost_json(%s)", [bill_id])
+        # With automatic serials, each bill line's costs instead of each serial's.
+        cursor.execute("SELECT auto_serial_bill_cost_json(%s)" if auto_serials_enabled(request)
+                       else "SELECT landed_cost_bill_cost_json(%s)", [bill_id])
         cost = _loaded(cursor.fetchone()[0])
     if cost is None:
         return _refused(_("That purchase bill was not found."), 404)
@@ -231,7 +244,7 @@ def report_data(request):
         cursor.execute(
             "SELECT landed_cost_report_json(%s, %s, %s, %s, %s, %s, %s::text[])",
             [start, end, request.GET.get("party", "")[:200], status, int(bill) if bill else None,
-             request.GET.get("serial", "")[:100], kinds])
+             "" if auto_serials_enabled(request) else request.GET.get("serial", "")[:100], kinds])
         found = _loaded(cursor.fetchone()[0])
     _with_links(request, found["rows"])
     if can_see_bill_cost(request):

@@ -6,8 +6,9 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from landed_cost.purchase import page_data as bill_shipping_page_data
+from auto_serials.state import auto_serials_enabled
 from landed_cost.reports import (
-    REPORT_LABELS, SERIAL_REPORTS, can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_available,
+    AUTO_LABELS, REPORT_LABELS, SERIAL_REPORTS, can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_available,
     report_page_data)
 from landed_cost.views import VOUCHERS, can_view, workspace_state
 
@@ -43,8 +44,11 @@ def landed_cost_shortcut(context, kind, input_id, navigate):
                             {"kind": kind, "input_id": input_id, "navigate": navigate}, request=request)
 
 
-def _labels():
-    return {key: _(text) for key, text in REPORT_LABELS.items()}
+def _labels(request):
+    labels = {key: _(text) for key, text in REPORT_LABELS.items()}
+    if auto_serials_enabled(request):
+        labels.update({key: _(text) for key, text in AUTO_LABELS.items()})
+    return labels
 
 
 @register.simple_tag(takes_context=True)
@@ -58,7 +62,7 @@ def landed_cost_reports(context):
     listed = report_available(request)
     if not serial and not listed:
         return ""
-    page_data = {"serial_url": reverse("landed_cost:serial_cost") if serial else None, "labels": _labels()}
+    page_data = {"serial_url": reverse("landed_cost:serial_cost") if serial else None, "labels": _labels(request)}
     if listed:
         report = report_page_data(request)
         page_data["report"] = report["report"]
@@ -74,7 +78,7 @@ def landed_cost_bill_panel(context, input_id, navigate):
     if request is None or not linked_costs_visible(request) or not can_see_bill_cost(request):
         return ""
     return render_to_string("landed_cost/bill_panel.html", {
-        "input_id": input_id, "navigate": navigate, "page_data": {"labels": _labels()},
+        "input_id": input_id, "navigate": navigate, "page_data": {"labels": _labels(request)},
     }, request=request)
 
 

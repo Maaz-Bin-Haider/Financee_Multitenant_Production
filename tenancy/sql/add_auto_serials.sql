@@ -989,3 +989,312 @@ BEGIN
     RETURN v_out;
 END;
 $$;
+
+-- ── Reports ─────────────────────────────────────────────────────────
+-- A company with the option sees its reports by item, quantity and line. Each
+-- reader below takes the same rows as the report it stands in for, so the
+-- figures and totals are the report's own; only the serial is left out.
+
+-- Stock Worth: the pieces in stock, one row for each bill line they came from,
+-- in the order a sale takes them. Quantity is the item's total, on its first
+-- row. Linked expenses and final cost are those of the pieces on the row.
+CREATE OR REPLACE FUNCTION auto_serial_stock_worth()
+RETURNS TABLE (item_id text, item_name text, quantity text, bill_id bigint, bill_date date, pieces bigint,
+               purchase_price numeric, market_price numeric, purchase_value numeric,
+               running_total_purchase numeric, running_total_market numeric,
+               linked_expenses numeric, final_cost numeric, running_total_final numeric)
+LANGUAGE sql STABLE AS $$
+    WITH stock AS (
+        SELECT pi.item_id, pi.purchase_item_id, pi.purchase_invoice_id, b.invoice_date, it.item_name::text AS item_name,
+               w.purchase_price, w.market_price, u.unit_id
+        FROM stock_worth_report w
+        JOIN purchaseunits u ON u.serial_number = w.serial_number
+        JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id
+        JOIN purchaseinvoices b ON b.purchase_invoice_id = pi.purchase_invoice_id
+        JOIN items it ON it.item_id = pi.item_id
+    ), linked AS (
+        SELECT s.unit_id, sum(s.amount) AS total
+        FROM landed_cost_shares() s
+        WHERE s.unit_id IN (SELECT unit_id FROM stock)
+        GROUP BY s.unit_id
+    ), grouped AS (
+        SELECT s.item_id, s.item_name, s.purchase_invoice_id, s.invoice_date, s.purchase_item_id,
+               count(*) AS pieces, s.purchase_price, s.market_price,
+               COALESCE(sum(l.total), 0) AS linked,
+               sum(count(*)) OVER (PARTITION BY s.item_id) AS item_quantity,
+               row_number() OVER (PARTITION BY s.item_id
+                                  ORDER BY s.invoice_date, s.purchase_invoice_id, s.purchase_item_id) AS place
+        FROM stock s
+        LEFT JOIN linked l ON l.unit_id = s.unit_id
+        GROUP BY s.item_id, s.item_name, s.purchase_invoice_id, s.invoice_date, s.purchase_item_id,
+                 s.purchase_price, s.market_price
+    )
+    SELECT CASE WHEN g.place = 1 THEN g.item_id::text ELSE '' END,
+           CASE WHEN g.place = 1 THEN g.item_name ELSE '' END,
+           CASE WHEN g.place = 1 THEN g.item_quantity::text ELSE '' END,
+           g.purchase_invoice_id, g.invoice_date, g.pieces, g.purchase_price, g.market_price,
+           g.pieces * g.purchase_price,
+           sum(g.pieces * g.purchase_price) OVER w, sum(g.pieces * g.market_price) OVER w,
+           g.linked, g.pieces * g.purchase_price + g.linked,
+           sum(g.pieces * g.purchase_price + g.linked) OVER w
+    FROM grouped g
+    WINDOW w AS (ORDER BY g.item_id, g.place)
+    ORDER BY g.item_id, g.place;
+$$;
+
+-- Item History: each purchase or opening stock line and each sale line of the
+-- matching items in the period, with how many pieces it holds, its price and
+-- the serial typed on a sale line. The rows are Item History's own, counted.
+CREATE OR REPLACE FUNCTION auto_serial_item_history(p_item_name text, p_from_date date DEFAULT NULL,
+                                                    p_to_date date DEFAULT NULL)
+RETURNS TABLE (item_name text, transaction_date date, transaction_type text, document_id bigint,
+               counterparty text, quantity bigint, price numeric, serial_note text)
+LANGUAGE sql STABLE AS $$
+    SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
+           h.price, h.serial_note
+    FROM (
+        SELECT i.item_name::text AS item_name, p.invoice_date AS transaction_date, 'PURCHASE'::text AS transaction_type,
+               p.purchase_invoice_id AS document_id, v.party_name::text AS counterparty, count(*) AS quantity,
+               pi.unit_price AS price, NULL::text AS serial_note, pi.purchase_item_id AS line
+        FROM purchaseunits pu
+        JOIN purchaseitems pi ON pu.purchase_item_id = pi.purchase_item_id
+        JOIN purchaseinvoices p ON pi.purchase_invoice_id = p.purchase_invoice_id
+        JOIN items i ON pi.item_id = i.item_id
+        JOIN parties v ON p.vendor_id = v.party_id
+        WHERE i.item_name ILIKE ('%' || p_item_name || '%')
+          AND (p_from_date IS NULL OR p.invoice_date >= p_from_date)
+          AND (p_to_date IS NULL OR p.invoice_date <= p_to_date)
+        GROUP BY i.item_name, p.invoice_date, p.purchase_invoice_id, v.party_name, pi.unit_price, pi.purchase_item_id
+        UNION ALL
+        SELECT i.item_name::text, s.invoice_date, 'SALE'::text, s.sales_invoice_id, c.party_name::text, count(*),
+               su.sold_price, n.note, si.sales_item_id
+        FROM soldunits su
+        JOIN salesitems si ON su.sales_item_id = si.sales_item_id
+        JOIN salesinvoices s ON si.sales_invoice_id = s.sales_invoice_id
+        JOIN items i ON si.item_id = i.item_id
+        JOIN parties c ON s.customer_id = c.party_id
+        LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = si.sales_item_id
+        WHERE i.item_name ILIKE ('%' || p_item_name || '%')
+          AND (p_from_date IS NULL OR s.invoice_date >= p_from_date)
+          AND (p_to_date IS NULL OR s.invoice_date <= p_to_date)
+        GROUP BY i.item_name, s.invoice_date, s.sales_invoice_id, c.party_name, su.sold_price, n.note, si.sales_item_id
+    ) h
+    ORDER BY h.transaction_date, h.transaction_type DESC, h.document_id, h.line, h.price;
+$$;
+
+-- Sale-wise Profit: one row for each sale line, counting the pieces still sold
+-- on it (returned pieces are left out, as in the report). The totals are the
+-- report's own.
+CREATE OR REPLACE FUNCTION auto_serial_sale_wise_json(p_from date, p_to date) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH sold AS (
+        SELECT su.sales_item_id, s.sales_invoice_id, s.invoice_date, it.item_name::text AS item_name,
+               COALESCE(cust.party_name, 'No customer')::text AS customer_name,
+               su.sold_price AS revenue, COALESCE(pi.unit_price, 0) AS cost, vend.party_name::text AS vendor_name
+        FROM soldunits su
+        JOIN salesitems si ON si.sales_item_id = su.sales_item_id
+        JOIN salesinvoices s ON s.sales_invoice_id = si.sales_invoice_id
+        JOIN items it ON it.item_id = si.item_id
+        LEFT JOIN parties cust ON cust.party_id = s.customer_id
+        LEFT JOIN purchaseunits pu ON pu.unit_id = su.unit_id
+        LEFT JOIN purchaseitems pi ON pi.purchase_item_id = pu.purchase_item_id
+        LEFT JOIN purchaseinvoices pv ON pv.purchase_invoice_id = pi.purchase_invoice_id
+        LEFT JOIN parties vend ON vend.party_id = pv.vendor_id
+        WHERE su.status = 'Sold' AND s.invoice_date BETWEEN p_from AND p_to
+    ), lines AS (
+        SELECT d.sales_item_id, d.sales_invoice_id, d.invoice_date, d.item_name, d.customer_name,
+               count(*) AS units, sum(d.revenue) AS revenue, sum(d.cost) AS cost,
+               sum(d.revenue) - sum(d.cost) AS profit,
+               string_agg(DISTINCT d.vendor_name, ', ' ORDER BY d.vendor_name) AS vendors
+        FROM sold d
+        GROUP BY d.sales_item_id, d.sales_invoice_id, d.invoice_date, d.item_name, d.customer_name
+    )
+    SELECT jsonb_build_object('from', p_from, 'to', p_to, 'by_line', true,
+        'rows', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                       'sale_date', l.invoice_date, 'invoice_id', l.sales_invoice_id, 'item_name', l.item_name,
+                       'serial_note', n.note, 'customer_name', l.customer_name, 'quantity', l.units,
+                       'sale_price', ROUND(l.revenue, 2), 'purchase_price', ROUND(l.cost, 2),
+                       'profit_loss', ROUND(l.profit, 2),
+                       'profit_loss_percent', CASE WHEN l.cost > 0 THEN ROUND(l.profit / l.cost * 100, 2) END,
+                       'vendor_name', l.vendors)
+                   ORDER BY l.invoice_date, l.sales_invoice_id, l.sales_item_id)
+            FROM lines l
+            LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = l.sales_item_id), '[]'::jsonb),
+        'totals', (
+            SELECT jsonb_build_object('units', count(*), 'revenue', ROUND(COALESCE(sum(d.revenue), 0), 2),
+                       'cost', ROUND(COALESCE(sum(d.cost), 0), 2),
+                       'profit', ROUND(COALESCE(sum(d.revenue - d.cost), 0), 2),
+                       'margin_pct', CASE WHEN COALESCE(sum(d.revenue), 0) > 0
+                                          THEN ROUND(sum(d.revenue - d.cost) / sum(d.revenue) * 100, 2) ELSE 0 END)
+            FROM sold d));
+$$;
+
+-- The Detailed Ledger's invoice panel by item and quantity: a bill or a sale
+-- by its lines, with the serial typed on a sale line as that line's serial; a
+-- return by item and price. Any other entry is returned as it is.
+CREATE OR REPLACE FUNCTION auto_serial_ledger_details(p_details jsonb) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    SELECT CASE p_details->>'type'
+        WHEN 'Purchase Invoice' THEN p_details || jsonb_build_object('by_item', true, 'items', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object('item_name', i.item_name, 'qty', pit.quantity,
+                       'unit_price', pit.unit_price, 'line_total', pit.quantity * pit.unit_price)
+                   ORDER BY pit.purchase_item_id)
+            FROM purchaseitems pit JOIN items i ON i.item_id = pit.item_id
+            WHERE pit.purchase_invoice_id = (p_details->>'purchase_invoice_id')::bigint), '[]'::jsonb))
+        WHEN 'Sale Invoice' THEN p_details || jsonb_build_object('by_item', true, 'items', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object('item_name', i.item_name, 'qty', s.quantity,
+                       'unit_price', s.unit_price, 'line_total', s.quantity * s.unit_price)
+                       || CASE WHEN n.note IS NULL THEN '{}'::jsonb
+                               ELSE jsonb_build_object('serials', jsonb_build_array(jsonb_build_object('serial', n.note)))
+                          END
+                   ORDER BY s.sales_item_id)
+            FROM salesitems s
+            JOIN items i ON i.item_id = s.item_id
+            LEFT JOIN auto_serial_sale_notes n ON n.sales_item_id = s.sales_item_id
+            WHERE s.sales_invoice_id = (p_details->>'sales_invoice_id')::bigint), '[]'::jsonb))
+        WHEN 'Purchase Return' THEN p_details || jsonb_build_object('by_item', true, 'items', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object('item_name', g.item_name, 'qty', g.qty, 'unit_price', g.price,
+                       'line_total', g.qty * g.price) ORDER BY g.first)
+            FROM (SELECT i.item_name, r.unit_price AS price, count(*) AS qty, min(r.return_item_id) AS first
+                  FROM purchasereturnitems r JOIN items i ON i.item_id = r.item_id
+                  WHERE r.purchase_return_id = (p_details->>'purchase_return_id')::bigint
+                  GROUP BY i.item_name, r.item_id, r.unit_price) g), '[]'::jsonb))
+        WHEN 'Sale Return' THEN p_details || jsonb_build_object('by_item', true, 'items', COALESCE((
+            SELECT jsonb_agg(jsonb_build_object('item_name', g.item_name, 'qty', g.qty, 'unit_price', g.price,
+                       'line_total', g.qty * g.price) ORDER BY g.first)
+            FROM (SELECT i.item_name, r.sold_price AS price, count(*) AS qty, min(r.return_item_id) AS first
+                  FROM salesreturnitems r JOIN items i ON i.item_id = r.item_id
+                  WHERE r.sales_return_id = (p_details->>'sales_return_id')::bigint
+                  GROUP BY i.item_name, r.item_id, r.sold_price) g), '[]'::jsonb))
+        ELSE p_details END;
+$$;
+
+-- The Detailed Ledger with that panel, from the ledger the company would see:
+-- with linked expenses named in the descriptions, or without. The rows, their
+-- order and every other column are the ledger's own.
+CREATE OR REPLACE FUNCTION auto_serial_detailed_ledger2(p_party_name text, p_start_date date, p_end_date date,
+                                                        p_linked boolean)
+RETURNS TABLE (entry_date date, journal_id bigint, description text, party_name text, account_type text,
+               debit numeric, credit numeric, running_balance numeric, invoice_details jsonb, created_by text)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_linked THEN
+        RETURN QUERY
+        SELECT l.entry_date, l.journal_id, l.description, l.party_name, l.account_type, l.debit, l.credit,
+               l.running_balance, auto_serial_ledger_details(l.invoice_details), l.created_by
+        FROM landed_cost_detailed_ledger2(p_party_name, p_start_date, p_end_date) WITH ORDINALITY
+             AS l (entry_date, journal_id, description, party_name, account_type, debit, credit, running_balance,
+                   invoice_details, created_by, place)
+        ORDER BY l.place;
+    ELSE
+        RETURN QUERY
+        SELECT l.entry_date, l.journal_id, l.description, l.party_name, l.account_type, l.debit, l.credit,
+               l.running_balance, auto_serial_ledger_details(l.invoice_details), l.created_by
+        FROM detailed_ledger2(p_party_name, p_start_date, p_end_date) WITH ORDINALITY
+             AS l (entry_date, journal_id, description, party_name, account_type, debit, credit, running_balance,
+                   invoice_details, created_by, place)
+        ORDER BY l.place;
+    END IF;
+END;
+$$;
+
+-- ── Linked expenses ─────────────────────────────────────────────────
+-- An expense is attached to a purchase bill or an opening stock load, shared
+-- over its pieces as before. The screens show it by bill line.
+
+-- Bills matching a bill number, a date or part of a vendor name, newest first.
+CREATE OR REPLACE FUNCTION auto_serial_find_bills_json(p_query text) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH wanted AS (
+        SELECT btrim(COALESCE(p_query, '')) AS q
+    ), found AS (
+        SELECT b.purchase_invoice_id, b.invoice_date
+        FROM wanted
+        JOIN purchaseinvoices b ON wanted.q <> ''
+        LEFT JOIN parties v ON v.party_id = b.vendor_id
+        WHERE CASE WHEN wanted.q ~ '^[0-9]{1,18}$' THEN b.purchase_invoice_id = wanted.q::bigint ELSE false END
+           OR (wanted.q ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND b.invoice_date::text = wanted.q)
+           OR (wanted.q ~ '[^0-9-]' AND strpos(lower(v.party_name), lower(wanted.q)) > 0)
+        ORDER BY b.invoice_date DESC, b.purchase_invoice_id DESC
+        LIMIT 25
+    )
+    SELECT COALESCE(jsonb_agg(landed_cost_bill_json(f.purchase_invoice_id)
+                              ORDER BY f.invoice_date DESC, f.purchase_invoice_id DESC), '[]'::jsonb)
+    FROM found f;
+$$;
+
+-- What each line of a bill would carry if this amount were attached to the
+-- bill: the pieces' shares, added up by line. NULL when the bill does not exist.
+CREATE OR REPLACE FUNCTION auto_serial_preview_json(p_invoice_id bigint, p_amount numeric, p_method text)
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+    SELECT (landed_cost_preview_json(p_invoice_id, p_amount, p_method) - 'shares')
+           || jsonb_build_object('lines', COALESCE((
+               SELECT jsonb_agg(jsonb_build_object('item_name', g.item_name, 'qty', g.qty,
+                          'purchase_cost', g.qty * g.unit_price, 'share', g.share) ORDER BY g.purchase_item_id)
+               FROM (SELECT i.purchase_item_id, item.item_name, i.unit_price, count(*) AS qty, sum(s.amount) AS share
+                     FROM landed_cost_split(p_invoice_id, p_amount, p_method) s
+                     JOIN purchaseunits u ON u.unit_id = s.unit_id
+                     JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+                     JOIN items item ON item.item_id = i.item_id
+                     GROUP BY i.purchase_item_id, item.item_name, i.unit_price) g), '[]'::jsonb))
+    WHERE EXISTS (SELECT 1 FROM purchaseinvoices b WHERE b.purchase_invoice_id = p_invoice_id);
+$$;
+
+-- A bill's linked expenses with each line's quantity, purchase cost, linked
+-- expenses and final cost, and how many of its pieces are in stock, sold or
+-- returned. NULL when the bill does not exist.
+CREATE OR REPLACE FUNCTION auto_serial_bill_cost_json(p_invoice_id bigint) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH shares AS MATERIALIZED (
+        SELECT e.unit_id, sum(e.amount) AS amount FROM landed_cost_expenses(p_invoice_id) e GROUP BY e.unit_id
+    ), lines AS (
+        SELECT i.purchase_item_id, item.item_name, i.unit_price, count(*) AS qty,
+               COALESCE(sum(s.amount), 0) AS linked,
+               count(*) FILTER (WHERE landed_cost_unit_state(u.unit_id) = 'in_stock') AS in_stock,
+               count(*) FILTER (WHERE landed_cost_unit_state(u.unit_id) = 'sold') AS sold,
+               count(*) FILTER (WHERE landed_cost_unit_state(u.unit_id) = 'returned') AS returned
+        FROM purchaseitems i
+        JOIN purchaseunits u ON u.purchase_item_id = i.purchase_item_id
+        JOIN items item ON item.item_id = i.item_id
+        LEFT JOIN shares s ON s.unit_id = u.unit_id
+        WHERE i.purchase_invoice_id = p_invoice_id
+        GROUP BY i.purchase_item_id, item.item_name, i.unit_price
+    )
+    SELECT (c.cost - 'serials') || jsonb_build_object('lines', COALESCE((
+               SELECT jsonb_agg(jsonb_build_object(
+                          'item_name', l.item_name, 'qty', l.qty, 'purchase_price', l.unit_price,
+                          'purchase_cost', l.qty * l.unit_price, 'expenses', l.linked,
+                          'final_cost', l.qty * l.unit_price + l.linked,
+                          'in_stock', l.in_stock, 'sold', l.sold, 'returned', l.returned)
+                      ORDER BY l.purchase_item_id)
+               FROM lines l), '[]'::jsonb))
+    FROM (SELECT landed_cost_bill_cost_json(p_invoice_id) AS cost) c
+    WHERE c.cost IS NOT NULL;
+$$;
+
+-- Attaching an expense: to a purchase bill or an opening stock load only. The
+-- rest is save_landed_cost_links, unchanged.
+CREATE OR REPLACE FUNCTION auto_serial_save_landed_cost_links(
+    p_voucher_kind text, p_voucher_id bigint, p_links jsonb, p_actor integer, p_reason text, p_request_key uuid
+) RETURNS jsonb LANGUAGE plpgsql AS $$
+BEGIN
+    IF jsonb_typeof(p_links) = 'array' AND EXISTS (
+            SELECT 1 FROM jsonb_array_elements(p_links) l(value)
+            WHERE jsonb_typeof(l.value) <> 'object' OR COALESCE(l.value->>'target', '') <> 'bill') THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01',
+            MESSAGE = 'With automatic serials, an expense is attached to a purchase bill or an opening stock load.';
+    END IF;
+    RETURN save_landed_cost_links(p_voucher_kind, p_voucher_id, p_links, p_actor, p_reason, p_request_key);
+END;
+$$;
+
+-- Spotlight: the sales whose lines carry a typed serial matching the text.
+CREATE OR REPLACE FUNCTION auto_serial_noted_sales(p_text text) RETURNS TABLE (sales_invoice_id bigint)
+LANGUAGE sql STABLE AS $$
+    SELECT DISTINCT si.sales_invoice_id
+    FROM auto_serial_sale_notes n
+    JOIN salesitems si ON si.sales_item_id = n.sales_item_id
+    WHERE length(btrim(COALESCE(p_text, ''))) >= 2
+      AND strpos(lower(n.note), lower(btrim(p_text))) > 0;
+$$;

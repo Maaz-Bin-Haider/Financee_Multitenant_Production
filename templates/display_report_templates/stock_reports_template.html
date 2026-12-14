@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n landed_cost_ui stock_locations_ui %}
+{% load static i18n landed_cost_ui stock_locations_ui auto_serials_ui %}
 
 {% block title %}{% translate "Stock Reports" %}{% endblock title %}
 
@@ -18,7 +18,7 @@
   </div>
   <div>
     <h2 style="margin:0;font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;">{% translate "Stock Reports" %}</h2>
-    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% translate "Item history, serial ledger, stock worth" %} &amp; {% translate "more" %}</p>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-tertiary);">{% if request|auto_serials_on %}{% translate "Item history, stock worth" %}{% else %}{% translate "Item history, serial ledger, stock worth" %}{% endif %} &amp; {% translate "more" %}</p>
   </div>
 </div>
 
@@ -143,6 +143,6 @@
 <script>
   window.ITEM_AUTOCOMPLETE_URL = "{% url 'items:autocomplete_item' %}";
 </script>
-<script src="{% static 'js/stock_reports.js' %}"></script>
+<script src="{% static 'js/stock_reports.js' %}"></script>{% auto_serials_reports "stock" %}
 
 {% endblock body %}

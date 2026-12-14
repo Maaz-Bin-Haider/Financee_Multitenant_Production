@@ -51,6 +51,7 @@ from financee.security import (
     tenant_required_response,
 )
 from .features import feature_for_path
+from auto_serials.state import HIDDEN_FEATURES, feature_hidden
 from .models import BLOCKED_STATES, PROVISIONING_READY
 from .schema_verification import verify_company_schema
 from .utils import (
@@ -103,6 +104,9 @@ class TenantSchemaMiddleware(MiddlewareMixin):
             feature_key = feature_for_path(request.path)
             if feature_key and not company.feature_enabled(feature_key):
                 return feature_disabled_response(request, company, feature_key)
+            # A report that lists serial numbers is hidden while automatic serials are on.
+            if feature_key and feature_hidden(request, feature_key):
+                return feature_disabled_response(request, company, feature_key, HIDDEN_FEATURES)
 
         perms, mode = required_permissions_for_path(request.path)
         if perms and not has_required_permissions(user, perms, mode):

@@ -94,6 +94,11 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     const text = String(value == null ? "" : value).replace(/[⁦⁩]/g, "");
     return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
   }
+  // Where a bill line's pieces are now: "7 In stock · 2 Sold", leaving out what has none.
+  function lineState(labels, row) {
+    return ["in_stock", "sold", "returned"].filter(function (state) { return Number(row[state]) > 0; })
+      .map(function (state) { return row[state] + " " + labels[state]; }).join(" · ");
+  }
   // Which Serial Ledger a report address belongs to; undefined for reports that show no purchase cost.
   function serialReport(url) {
     const match = /\/(serial-ledger(?:-sold-flag|-purchase-only)?)\/$/.exec(String(url || ""));
@@ -103,7 +108,7 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
   const api = { money: money, plain: plain, billName: billName, expenseDetail: expenseDetail, serialRows: serialRows,
                 targetsText: targetsText, statusText: statusText, sourceText: sourceText,
                 REPORT_COLUMNS: REPORT_COLUMNS, reportCells: reportCells, reportTotals: reportTotals,
-                csvCell: csvCell, serialReport: serialReport };
+                csvCell: csvCell, serialReport: serialReport, lineState: lineState };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const document = root.document;
@@ -253,14 +258,26 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       line(expenses.body, [labels.final_cost, "", "", money(found.final_total)], true);
       panel.appendChild(expenses.wrapper);
       const each = make("details");
-      each.appendChild(make("summary", labels.serial_costs));
-      const serials = table([labels.serial, labels.item, labels.purchase_cost, labels.linked_expenses,
-                             labels.final_cost, labels.status], "landed-cost-bill-serials");
-      found.serials.forEach(function (serial) {
-        line(serials.body, [serial.serial, serial.item_name, money(serial.purchase_cost), money(serial.expenses),
-                            money(serial.final_cost), labels[serial.state] || serial.state]);
-      });
-      each.appendChild(serials.wrapper);
+      if (found.lines) {
+        // A company with automatic serials: each bill line's costs, and where its pieces are now.
+        each.appendChild(make("summary", labels.line_costs));
+        const lines = table([labels.item, labels.quantity, labels.purchase_price, labels.purchase_cost,
+                             labels.linked_expenses, labels.final_cost, labels.status], "landed-cost-bill-serials");
+        found.lines.forEach(function (row) {
+          line(lines.body, [row.item_name, String(row.qty), money(row.purchase_price), money(row.purchase_cost),
+                            money(row.expenses), money(row.final_cost), lineState(labels, row)]);
+        });
+        each.appendChild(lines.wrapper);
+      } else {
+        each.appendChild(make("summary", labels.serial_costs));
+        const serials = table([labels.serial, labels.item, labels.purchase_cost, labels.linked_expenses,
+                               labels.final_cost, labels.status], "landed-cost-bill-serials");
+        found.serials.forEach(function (serial) {
+          line(serials.body, [serial.serial, serial.item_name, money(serial.purchase_cost), money(serial.expenses),
+                              money(serial.final_cost), labels[serial.state] || serial.state]);
+        });
+        each.appendChild(serials.wrapper);
+      }
       panel.appendChild(each);
       panel.appendChild(make("p", labels.management, "landed-cost-muted"));
       panel.hidden = false;
@@ -326,8 +343,9 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     const bill = entry("text", "bill");
     bill.inputMode = "numeric";
     bill.maxLength = 9;
-    const serial = entry("text", "serial");
-    serial.maxLength = 100;
+    // A company with automatic serials has no serial to filter by.
+    const serial = list.no_serials ? null : entry("text", "serial");
+    if (serial) serial.maxLength = 100;
     const button = make("button", null, "generate-btn");
     button.type = "submit";
     button.appendChild(make("i", null, "fa-solid fa-bolt"));
@@ -339,8 +357,8 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
      field(labels.status, "fa-solid fa-link",
            choice("status", all.concat(list.statuses.map(function (name) { return [name, labels["status_" + name]]; })))),
      field(labels.bill, "fa-solid fa-file-invoice", bill),
-     field(labels.serial, "fa-solid fa-barcode", serial),
-     button].forEach(function (part) { form.appendChild(part); });
+     serial && field(labels.serial, "fa-solid fa-barcode", serial),
+     button].filter(Boolean).forEach(function (part) { form.appendChild(part); });
     holder.replaceChildren(form);
 
     // What was asked for, for the heading of a PDF or CSV.
@@ -352,7 +370,7 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       [["party", labels.expense_party], ["status", labels.status], ["bill", labels.bill],
        ["serial", labels.serial]].forEach(function (pair) {
         const input = form.elements[pair[0]];
-        if (input.value) used[pair[1]] = input.selectedOptions ? input.selectedOptions[0].textContent : input.value;
+        if (input && input.value) used[pair[1]] = input.selectedOptions ? input.selectedOptions[0].textContent : input.value;
       });
       return used;
     };

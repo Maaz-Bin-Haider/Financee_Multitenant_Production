@@ -365,33 +365,36 @@ GROUP_LANDING_PATHS = {
 }
 
 
-def enabled_sibling_path(company, group):
-    """First enabled sub-feature page of the group, or None."""
+def enabled_sibling_path(company, group, hidden=()):
+    """First enabled sub-feature page of the group, or None. ``hidden`` switches count as off."""
     for sub, path in GROUP_LANDING_PATHS.get(group, ()):
-        if company.feature_enabled(f"{group}.{sub}"):
+        if f"{group}.{sub}" not in hidden and company.feature_enabled(f"{group}.{sub}"):
             return path
     return None
 
 
-def features_map(company=None):
+def features_map(company=None, hidden=()):
     """
     Nested {group: {"enabled", "applicable", "subs", "landing"}} for templates
     and the frontend. A group with sub-features counts as enabled only while
     at least one of them is on. ``landing`` is the first enabled page of a
     report group ("" when it has none). With no company (public pages, no
     membership) everything is enabled so shared screens render normally.
+    ``hidden`` names switches shown as off whatever the company's setting:
+    the reports a company with automatic serials has no use for.
     """
     result = {}
     for group, spec in FEATURE_GROUPS.items():
         subs = {
-            sub: (company.feature_enabled(f"{group}.{sub}") if company else True)
+            sub: (company.feature_enabled(f"{group}.{sub}") and f"{group}.{sub}" not in hidden
+                  if company else True)
             for sub in spec["subs"]
         }
         group_on = company.feature_enabled(group) if company else True
         if subs:
             group_on = group_on and any(subs.values())
         if company:
-            landing = enabled_sibling_path(company, group)
+            landing = enabled_sibling_path(company, group, hidden)
         else:
             landing = next(iter(GROUP_LANDING_PATHS.get(group, ())), (None, None))[1]
         result[group] = {

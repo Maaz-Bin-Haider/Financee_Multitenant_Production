@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n auto_serials_ui %}
 
 {% block title %}{% translate "Sales Reports" %}{% endblock title %}
 
@@ -123,6 +123,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-<script src="{% static 'js/sales_reports.js' %}"></script>
+<script src="{% static 'js/sales_reports.js' %}"></script>{% auto_serials_reports "sales" %}
 
 {% endblock body %}

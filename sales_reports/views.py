@@ -7,6 +7,8 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from auto_serials.state import auto_serials_enabled
+
 # Per-report permissions (each report gated independently)
 PERMS = {
     "summary":               "auth.can_view_sales_summary",
@@ -92,7 +94,9 @@ def api_sales_by_customer(request):
 
 @login_required
 def api_sale_wise(request):
-    return _report(request, PERMS["sale_wise"], "SELECT sale_wise_profit_json(%s, %s);")
+    # One row for each sale line, with the serial typed on it, for a company with automatic serials.
+    return _report(request, PERMS["sale_wise"], "SELECT auto_serial_sale_wise_json(%s, %s);"
+                   if auto_serials_enabled(request) else "SELECT sale_wise_profit_json(%s, %s);")
 
 @login_required
 def api_trend(request):

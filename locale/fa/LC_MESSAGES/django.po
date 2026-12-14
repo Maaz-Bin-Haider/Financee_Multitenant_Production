@@ -6748,3 +6748,39 @@ msgstr "برگشتی ذخیره نشد، دوباره تلاش کنید!"
 
 msgid "Failed to delete the return, try again!"
 msgstr "برگشتی حذف نشد، دوباره تلاش کنید!"
+
+msgid "With automatic serials, an expense is attached to a purchase bill or an opening stock load."
+msgstr "با سریال خودکار، هزینه به صورتحساب خرید یا ثبت موجودی اول دوره پیوست می‌شود."
+
+msgid "For a cost of the whole shipment, such as shipping. It is shared over every piece on the bill."
+msgstr "برای هزینه کل محموله، مانند حمل. بین همه قطعه‌های صورتحساب تقسیم می‌شود."
+
+msgid "Bill number, vendor or date"
+msgstr "شماره صورتحساب، فروشنده یا تاریخ"
+
+msgid "Share between pieces"
+msgstr "تقسیم بین قطعه‌ها"
+
+msgid "Final cost of each line"
+msgstr "بهای نهایی هر ردیف"
+
+msgid "Purchase price"
+msgstr "قیمت خرید"
+
+msgid "Bill date"
+msgstr "تاریخ صورتحساب"
+
+msgid "Purchase value"
+msgstr "ارزش خرید"
+
+msgid "Document"
+msgstr "سند"
+
+msgid "Item history, stock worth"
+msgstr "تاریخچهٔ کالا، ارزش موجودی"
+
+msgid "Net totals for the selected period (returned pieces excluded)"
+msgstr "مجموع خالص دورهٔ انتخابی (بدون قطعه‌های برگشتی)"
+
+msgid "Per-line profit (returned pieces excluded)"
+msgstr "سود هر ردیف (بدون قطعه‌های برگشتی)"

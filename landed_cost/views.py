@@ -18,6 +18,7 @@ from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from auto_serials.state import auto_serials_enabled
 from financee.db_errors import allocation_database_message
 from tenancy.models import Membership
 
@@ -47,6 +48,8 @@ VOUCHERS = {
     "contra": Voucher("contra:contra", "contra", "contra_entry", gettext_noop("Contra entry")),
 }
 OFF_MESSAGE = gettext_noop("Attaching expenses to stock is switched off for this company.")
+# A company with automatic serials attaches to a bill or an opening stock load; it never sees a serial.
+BILLS_ONLY = gettext_noop("With automatic serials, an expense is attached to a purchase bill or an opening stock load.")
 # Text the attach screen's script shows; translated with the page.
 LABELS = {
     "bill": gettext_noop("Purchase bill"),
@@ -179,7 +182,10 @@ def _save(request, kind, entry_id):
         return _refused(_("Enter a bill or serial and an amount with at most two decimals."), 400)
     try:
         with transaction.atomic(), connection.cursor() as cursor:
-            cursor.execute("SELECT save_landed_cost_links(%s, %s, %s::jsonb, %s, %s, %s)",
+            # With automatic serials, the database refuses a serial target first.
+            cursor.execute("SELECT auto_serial_save_landed_cost_links(%s, %s, %s::jsonb, %s, %s, %s)"
+                           if auto_serials_enabled(request) else
+                           "SELECT save_landed_cost_links(%s, %s, %s::jsonb, %s, %s, %s)",
                            [kind, entry_id, json.dumps(links), request.user.pk, reason, str(request_key)])
             voucher = _loaded(cursor.fetchone()[0])
     except DatabaseError as exc:
@@ -237,6 +243,7 @@ def entry(request, kind, entry_id):
     left = Decimal(str(voucher.get("remaining") or 0)) > 0
     return render(request, "landed_cost/entry.html", {
         "kind": kind, "entry_id": entry_id, "entry_name": _(VOUCHERS[kind].name),
+        "auto_serials": auto_serials_enabled(request),
         "voucher": voucher, "history": history, "enabled": enabled,
         "can_edit": can_edit, "can_add": can_edit and voucher["eligible"] and left,
         "fully_attached": can_edit and voucher["eligible"] and not left,
@@ -260,7 +267,9 @@ def find_bills(request, kind, entry_id):
     if not _gate(request, kind, entry_id, attach=True)[1]:
         return _refused(_(OFF_MESSAGE), 403)
     with connection.cursor() as cursor:
-        cursor.execute("SELECT landed_cost_find_bills_json(%s)", [request.GET.get("q", "")[:100]])
+        # With automatic serials, a bill is found by its number, date or vendor only.
+        cursor.execute("SELECT auto_serial_find_bills_json(%s)" if auto_serials_enabled(request)
+                       else "SELECT landed_cost_find_bills_json(%s)", [request.GET.get("q", "")[:100]])
         return JsonResponse({"ok": True, "bills": _loaded(cursor.fetchone()[0])})
 
 
@@ -280,7 +289,9 @@ def preview(request, kind, entry_id):
         return _refused(_("Enter a bill or serial and an amount with at most two decimals."), 400)
     method = "value" if request.GET.get("method") == "value" else "equal"
     with connection.cursor() as cursor:
-        cursor.execute("SELECT landed_cost_preview_json(%s, %s, %s)", [bill, amount, method])
+        # With automatic serials, the shares are added up by bill line.
+        cursor.execute("SELECT auto_serial_preview_json(%s, %s, %s)" if auto_serials_enabled(request)
+                       else "SELECT landed_cost_preview_json(%s, %s, %s)", [bill, amount, method])
         result = _loaded(cursor.fetchone()[0])
     if result is None:
         return _refused(_("That purchase bill was not found."), 404)
@@ -293,6 +304,8 @@ def preview(request, kind, entry_id):
 def check_serials(request, kind, entry_id):
     if not _gate(request, kind, entry_id, attach=True)[1]:
         return _refused(_(OFF_MESSAGE), 403)
+    if auto_serials_enabled(request):
+        return _refused(_(BILLS_ONLY), 403)
     try:
         serials = json.loads(request.body)["serials"]
         if not isinstance(serials, list) or not 0 < len(serials) <= MAX_TARGETS \

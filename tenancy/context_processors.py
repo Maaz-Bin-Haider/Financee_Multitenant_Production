@@ -27,8 +27,11 @@ def company_features(request):
     get an all-enabled map so shared pages render unchanged.
     """
     company = getattr(request, "tenant_company", None)
+    # Imported here: auto_serials loads after tenancy.
+    from auto_serials.state import hidden_features
+
     return {
-        "features": features_map(company),
+        "features": features_map(company, hidden_features(request)),
     }
 
 

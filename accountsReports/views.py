@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from invoice_allocations.ledger import add_ledger_allocations
 from landed_cost.reports import linked_costs_visible
+from auto_serials.state import auto_serials_enabled
 
 from .balances import bank_balances, trade_balances
 
@@ -84,11 +85,16 @@ def detailed_ledger2_view(request):
                 return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
 
             with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT * FROM landed_cost_detailed_ledger2(%s, %s, %s)" if linked_costs_visible(request)
-                    else "SELECT * FROM detailed_ledger2(%s, %s, %s)",
-                    [party_name, from_date, to_date]
-                )
+                if auto_serials_enabled(request):
+                    # The same ledger with its invoice panel by item and quantity, and no serial.
+                    cursor.execute("SELECT * FROM auto_serial_detailed_ledger2(%s, %s, %s, %s)",
+                                   [party_name, from_date, to_date, linked_costs_visible(request)])
+                else:
+                    cursor.execute(
+                        "SELECT * FROM landed_cost_detailed_ledger2(%s, %s, %s)" if linked_costs_visible(request)
+                        else "SELECT * FROM detailed_ledger2(%s, %s, %s)",
+                        [party_name, from_date, to_date]
+                    )
                 columns = [col[0] for col in cursor.description]
                 rows    = cursor.fetchall()
 
@@ -323,9 +329,16 @@ def stock__worth_report_view(request):
     elif request.method == "POST":
         try:
             with connection.cursor() as cursor:
+                if auto_serials_enabled(request):
+                    # One row for each bill line in stock, with linked expenses for a company that uses them.
+                    cursor.execute("SELECT * FROM auto_serial_stock_worth()" if linked_costs_visible(request)
+                                   else "SELECT item_id, item_name, quantity, bill_id, bill_date, pieces, purchase_price,"
+                                        " market_price, purchase_value, running_total_purchase, running_total_market"
+                                        " FROM auto_serial_stock_worth()")
                 # The same rows with linked expenses and final cost for a company that uses them.
-                cursor.execute("SELECT * FROM landed_cost_stock_worth()" if linked_costs_visible(request)
-                               else "SELECT * FROM stock_worth_report")
+                else:
+                    cursor.execute("SELECT * FROM landed_cost_stock_worth()" if linked_costs_visible(request)
+                                   else "SELECT * FROM stock_worth_report")
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -366,7 +379,9 @@ def item_history_view(request):
 
 
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM item_transaction_history(%s,%s, %s)",[item_name_cap,from_date,to_date])
+                # One row for each document line, with the serial typed on a sale line, for automatic serials.
+                cursor.execute("SELECT * FROM auto_serial_item_history(%s, %s, %s)" if auto_serials_enabled(request)
+                               else "SELECT * FROM item_transaction_history(%s,%s, %s)",[item_name_cap,from_date,to_date])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 

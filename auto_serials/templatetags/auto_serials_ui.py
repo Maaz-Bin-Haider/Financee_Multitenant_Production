@@ -98,3 +98,37 @@ def auto_serials_lines(context, screen):
     if screen == "sale":
         page_data["stock"] = _stock()
     return render_to_string("auto_serials/lines.html", {"page_data": page_data}, request=request)
+
+
+# The reports pages: names of the columns the company's reports add, and Sale-wise Profit by line.
+REPORT_PAGES = ("stock", "sales")
+REPORT_LABELS = {
+    "bill_id": gettext_noop("Bill"),
+    "bill_date": gettext_noop("Bill date"),
+    "pieces": gettext_noop("Pieces"),
+    "purchase_value": gettext_noop("Purchase value"),
+    "document_id": gettext_noop("Document"),
+    "serial_note": gettext_noop("Serial"),
+    "invoice_id": gettext_noop("Invoice"),
+    "quantity": gettext_noop("Quantity"),
+    "sale_wise_sub": gettext_noop("Per-line profit (returned pieces excluded)"),
+    "summary_sub": gettext_noop("Net totals for the selected period (returned pieces excluded)"),
+}
+
+
+@register.filter
+def auto_serials_on(request):
+    """In a template: whether the request's company has automatic serials, so a page can word its text
+    without serials; False for any other company."""
+    return bool(request) and auto_serials_enabled(request)
+
+
+@register.simple_tag(takes_context=True)
+def auto_serials_reports(context, page):
+    """On the stock and sales reports pages: what the company's reports by item and line need to show;
+    nothing at all for a company without automatic serials."""
+    request = context.get("request")
+    if request is None or page not in REPORT_PAGES or not auto_serials_enabled(request):
+        return ""
+    page_data = {"page": page, "labels": {key: _(text) for key, text in REPORT_LABELS.items()}}
+    return render_to_string("auto_serials/reports.html", {"page_data": page_data}, request=request)

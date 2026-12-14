@@ -10,6 +10,7 @@ from django.utils.crypto import salted_hmac, constant_time_compare
 from django.views.decorators.http import require_GET
 from financee.security import rate_limit_response
 from . import policy, queries
+from auto_serials.state import auto_serials_enabled
 
 
 def scope(request):
@@ -208,7 +209,8 @@ def search(request):
         for kind in kinds:
             if not allowed_kind(request, kind) or (named and kind != named) or (kind == 'serial' and len(text) < 2):
                 continue
-            rows = queries.search(kind, exact[2] if named else numeric if kind in policy.DOCUMENTS else text, offset)
+            rows = queries.search(kind, exact[2] if named else numeric if kind in policy.DOCUMENTS else text, offset,
+                                  notes=kind == 'sale' and not named and auto_serials_enabled(request))
             shown = [result for row in rows[:queries.LIMIT] if (result := decorate(request, kind, row))]
             if shown:
                 add_facts(request, kind, shown)
