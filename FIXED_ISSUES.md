@@ -1048,10 +1048,14 @@ zero, so once a month was closed its statement listed no expenses and its net
 profit rose by the month's expenses. Every other Month Close function already
 leaves that entry out by its description. `monthly_income_statement` now does
 the same; sales and purchases come from the documents and were never affected.
-The fixed definition is in `tenancy/sql/tenant_template.sql` and
-`build_multitenant_db.sql`, and appended to
-`tenancy/sql/production_hardening.sql` so every existing company gets it at the
-next container start (no new SQL file, schema version stays 6). The statement's
+The fixed definition is in `tenancy/sql/tenant_template.sql` and appended to
+`tenancy/sql/production_hardening.sql`, so every existing company, the example
+one included, gets it at the next container start (no new SQL file, schema
+version stays 6). `build_multitenant_db.sql` is left as it was: the production
+recovery and cleanup gates (`deploy/phase3_recovery_remote.py`,
+`deploy/phase3b_cleanup_remote.py`) pin its bytes as a reviewed host helper. A
+first push that also edited it failed CI in `tests.test_phase3_recovery_remote`
+and was corrected by restoring it. The statement's
 purchases basis is unchanged, as the owner decided. The same page also
 right-aligned its amounts, which in Urdu, Arabic and Persian put them at
 different places in each section; `monthly_reports.css` now uses
@@ -1068,6 +1072,6 @@ unchanged and that the closed month's expenses equal the close's: 17/17 in
 every company. Full regression on that database: 49/50 suite modules (the
 known first-run stock locations check, which passes 111/111 when run again),
 `test_system.py` 0 failures, `test_http.py` 66/0, the deep lifecycle harness
-passed; Phase 2 contracts 35/35 after re-pinning the UI, tenant SQL and
-bootstrap hashes.
+passed; Phase 2 contracts 35/35 after re-pinning the UI and tenant SQL
+hashes.
 

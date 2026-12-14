@@ -383,12 +383,9 @@ checks = {
     "draft invoice SQL is folded byte-identically into the template and the hardening file":
         read("tenancy/sql/add_draft_invoices.sql") in read("tenancy/sql/tenant_template.sql")
         and read("tenancy/sql/add_draft_invoices.sql") in read("tenancy/sql/production_hardening.sql"),
-    # Re-pinned 2026-12-15, the first change since 2026-09-16: the example
-    # tenant's monthly_income_statement leaves the Month-End Close entry out
-    # of a month's expenses, as in the template and the hardening file.
     "bootstrap tenant business schema is byte-identical to the reviewed 2026-09-16 baseline":
         hashlib.sha256(bootstrap_tenant_section.encode()).hexdigest()
-        == "3e483fa1202f2b4b7ad39941780e810b7acdf647dae2d410507e6a8ba28ad57f",
+        == "b72da12191984c2c262b8e395403ffac8fe6a5930239589f4b35a289a4d7d2e3",
     "bootstrap no longer defeats the serial-only squashed migration":
         "CREATE TABLE IF NOT EXISTS public.tenancy_company" not in bootstrap
         and "'tenancy', '0001_initial'" not in bootstrap
