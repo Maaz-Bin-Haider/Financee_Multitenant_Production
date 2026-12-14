@@ -492,6 +492,29 @@ The owner requires a full test of every function. No production deployment is re
   - `test_feature_flags.py` leaves its companies behind.
 - **Review stack:** `financee_review_regression_asreview` on port 8240, from a clean checkout of `2ed26eb`, with an empty Client Replica (company 4) for the owner's checklist. **Stopped here for the owner's review.** Nothing is pushed, deployed or switched on.
 
+### Owner review record (2026-12-15)
+
+The owner checked the review stack against the checklist and asked for three fixes, made
+on the branch and recorded in `tests/AUTO_SERIALS_REVIEW.md` → Owner review:
+
+- **A serial box for each piece on the sale.** `auto_serial_sale_notes` keeps one row per
+  sale line and box (`piece`, 1 to the line's quantity). A request line sends `notes`, the
+  boxes in order; a serial typed twice on one sale, in any case, is refused in its own
+  words. The screen shows a numbered box for each piece of the typed quantity, stacked and
+  scrolling, keeps what was typed when the quantity goes down and back up, moves to the
+  next box on Enter and fills the boxes from a pasted column. The readers join a line's
+  serials in box order (`auto_serial_line_notes`).
+- **Column headings.** On the purchase, opening stock and sale screens the headings share
+  the lines' grid, with a Remove column of fixed width.
+- **Income Statement.** For a company with the option, `auto_serial_income_statement`
+  answers the Monthly Reports Income Statement with the cost of goods sold in place of
+  purchases, as the sales and customer returns posted it, and leaves month-end close
+  entries out of cost and expenses. The page draws it through `auto_serial_reports.js`
+  (`{% auto_serials_reports "monthly" %}`). `monthly_income_statement` is unchanged, so
+  other companies' report is as before.
+- The patch now defines 47 `auto_serial` functions.
+- New text is translated for Urdu, Arabic, Hindi and Persian.
+
 ## Phase 8 · Production
 
 1. Obtain production approval for the exact tested commit. Confirm a current backup and the rollback image.

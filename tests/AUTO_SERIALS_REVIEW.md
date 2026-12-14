@@ -15,8 +15,9 @@ hand.
   opening stock screens take item, quantity and price per line. The system gives every
   piece its own serial number (`AS-` and ten digits) and never shows it.
 - **Sales take the oldest pieces first.** The sale screen takes item, quantity, price and
-  an optional serial per line. The serial is a note: printed on the invoice and found by
-  Spotlight, never matched to stock. The sale takes the item's oldest pieces in stock, so
+  an optional serial for each piece, one box per piece of the quantity. A serial is a
+  note: printed on the invoice and found by Spotlight, never matched to stock, and never
+  typed twice on one sale. The sale takes the item's oldest pieces in stock, so
   cost of goods sold is first in, first out.
 - **Returns by quantity.** A customer return names the invoice, item and quantity and
   brings back the pieces that invoice took last. A return to the vendor names the bill and
@@ -134,6 +135,24 @@ None of these was changed on this branch:
 - Closing a month with no activity leaves a journal entry without lines, for any company.
   The company module closes a month that has activity.
 
+## Owner review (2026-12-15)
+
+The owner went through the checklist and found everything as described except three
+points, fixed on the branch:
+
+| Found | Fix |
+| --- | --- |
+| A sale line had one serial box whatever its quantity. | One optional box for each piece of the typed quantity, numbered, stacked and scrolling as other companies' serial boxes do. `auto_serial_sale_notes` keeps one row per line and box (`piece`); a serial typed twice on one sale is refused (`ALC01`, translated) and marked on the screen. Enter moves to the next box and a pasted column fills the boxes. Item History, Sale-wise Profit, the Detailed Ledger, Spotlight and the PDF read every box. |
+| The purchase screen's Unit Price and Qty headings sat right of their boxes. | The headings share the lines' grid: a Remove column of fixed width and the line's inline padding. Opening stock and the sale were off in the same way and are fixed with it. |
+| The Income Statement subtracted every purchase of the period. | For a company with the option only, `auto_serial_income_statement` puts the cost of goods sold in place of purchases: the purchase price of the pieces sold, less that of the pieces customers returned, as posted to Cost of Goods Sold, with the gross profit. The report's page draws it through `auto_serial_reports.js`. Other companies keep `monthly_income_statement` unchanged. |
+
+Found along the way, not changed: the report's own Income Statement counts the month-end
+close entry, which cancels the month's expenses, so a closed month shows no expenses, for
+every company. The client's version leaves close entries out, as the close itself does.
+The report's own statement also right-aligns its amounts in every language, so in Urdu,
+Arabic or Persian they do not form one column; the client's statement keeps them to the
+line's end.
+
 ## Review stack
 
 Project `financee_review_regression_asreview`, started with `deploy/review_stack.py` from
@@ -169,8 +188,9 @@ off and work by serial as today. Keep **Trial Balance** open in a second tab.
    COVER quantity 3 at 500. The quantity box can be typed in. Save, then open the bill
    again with **Previous**: two lines and no serial anywhere. Try **Download PDF**.
 4. **Sales**: customer CLIENT CUSTOMER, 12 December 2025. Choose A10 from the item list;
-   the line shows "15 in stock". Quantity 7, price 40,000, and type
-   `IMEI 356789012345678` in the line's **Serial (optional)** box. Add COVER 1 at 900.
+   the line shows "15 in stock". Quantity 7, price 40,000: the line shows seven
+   **Serial (optional)** boxes, numbered. Type `IMEI 356789012345678` in the first. Add
+   COVER 1 at 900.
    No below-cost question appears. Save.
    Trial Balance: cost of goods sold is 5 × 30,000 + 2 × 32,000 + 500 = 214,500.
    Open the sale again: A10 7 with the typed serial, COVER 1. The invoice PDF prints the
@@ -235,6 +255,23 @@ off and work by serial as today. Keep **Trial Balance** open in a second tab.
 2. Switch to the dark theme and look at the purchase, the sale, both returns, the bill's
    cost panel and Sale-wise Profit.
 3. Narrow the window to phone width and enter a small sale.
+
+### G. The three fixes from the owner's review
+
+1. **Sales**: type quantity 5 on a line. Five numbered serial boxes appear, stacked, and
+   scroll after a few. Lower it to 2 and back to 5: what was typed in boxes 3 to 5
+   comes back. Press Enter in a box to move to the next; paste five serials copied from a
+   spreadsheet column into the first box. Type one serial in two boxes: both turn red and
+   the save is refused with that serial named. Leave every box empty: the sale saves.
+   Reopen it: each serial is in its own box. Item History, Sale-wise Profit, the Detailed
+   Ledger and the invoice PDF show the line's serials joined.
+2. **Purchases**: the Unit Price and Qty headings sit over their boxes. The same on
+   Opening Stock and on the sale, in English and Urdu.
+3. **Accounts Reports → Monthly Reports → Income Statement** for December 2025 after
+   section A: Sales, then **Cost of Goods Sold** (the purchase price of the pieces sold
+   and of those customers returned, not the bills), the gross profit, the expenses and
+   the net profit. Its PDF and Print show the same. Close December on **Month Close** and
+   run it again: the expenses stay. Review Alpha's Income Statement is unchanged.
 
 ### F. The switch from a terminal
 
