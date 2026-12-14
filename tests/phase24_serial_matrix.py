@@ -89,6 +89,8 @@ STOCK_LOCATION_TABLES = {
     "stock_location_requests",
 }
 HAS_STOCK_LOCATIONS = (ROOT / "tenancy/sql/add_stock_locations.sql").is_file()
+AUTO_SERIAL_TABLES = {"auto_serial_settings", "auto_serial_settings_history", "auto_serial_sale_notes"}
+HAS_AUTO_SERIALS = (ROOT / "tenancy/sql/add_auto_serials.sql").is_file()
 BASELINE_TABLES = (
     24 + (4 if _build_has_draft_invoices() else 0) + (3 if HAS_REPORT_EMAIL else 0)
     + int(HAS_TEAM_ACTIVITY) + int(HAS_PARTY_REPORTING_TYPES)
@@ -96,6 +98,7 @@ BASELINE_TABLES = (
     + (len(INVOICE_ALLOCATION_TABLES) if HAS_INVOICE_ALLOCATIONS else 0)
     + (len(LANDED_COST_TABLES) if HAS_LANDED_COST else 0)
     + (len(STOCK_LOCATION_TABLES) if HAS_STOCK_LOCATIONS else 0)
+    + (len(AUTO_SERIAL_TABLES) if HAS_AUTO_SERIALS else 0)
 )
 
 
@@ -253,7 +256,9 @@ def main():
                 and LANDED_COST_TABLES.intersection(schema_catalog["tables"])
                     == (LANDED_COST_TABLES if HAS_LANDED_COST else set())
                 and STOCK_LOCATION_TABLES.intersection(schema_catalog["tables"])
-                    == (STOCK_LOCATION_TABLES if HAS_STOCK_LOCATIONS else set()),
+                    == (STOCK_LOCATION_TABLES if HAS_STOCK_LOCATIONS else set())
+                and AUTO_SERIAL_TABLES.intersection(schema_catalog["tables"])
+                    == (AUTO_SERIAL_TABLES if HAS_AUTO_SERIALS else set()),
                 (len(schema_catalog["tables"]), len(schema_catalog["indexes"])))
             chk(f"{company.name} trial balance remains balanced",
                 q(company.schema_name, """
