@@ -276,6 +276,43 @@ Two safeguards apply across all of them:
 
 **Exit criteria.** The acceptance example's sale gives its cost of goods sold; selling more than is in stock is refused in quantities; two users selling the last pieces at once give one success.
 
+### Phase 4 record (2026-12-14)
+
+- **Commits:** `127a3a8` (the sale screen, translations and the re-pins) and `b037988` (tests).
+- **`auto_serials/sale.py`** holds the sale screen's side, and `sale/views.py` hands over to it only when the option is on.
+  - A line is item, quantity, price and an optional serial note. The note is trimmed, kept to 200 characters and saved in line order.
+  - Item and customer names typed in another case match the existing item and customer. A change passes the customer's stored name, because `update_sale_invoice` matches it exactly.
+  - Before saving, each line's price is compared with what the pieces it would take cost (`auto_serial_sale_preview_json`). The comparison uses final cost when linked expenses are shown and raise it. A line at or below that cost asks, by item name, before saving, as the screen already did.
+  - Bank payments on a cash sale are refused, because they belong to the walk-in payments option, which is off for such a company.
+  - A sale reopens, and Previous and Next show, as item, quantity, price and note.
+  - A sale whose pieces have been through a customer return cannot be changed or deleted, and the refusal names no serial.
+  - The serial lookup and bulk lookup refuse such a company.
+- **The screen.** The inline tag `{% auto_serials_lines "sale" %}` sends the items in stock with the labels.
+  - Each row gets an item search, which lists the items in stock with their count, and price, quantity and a "Serial (optional)" box.
+  - Under the item the row shows "15 in stock". On a reopened sale it shows "8 more in stock", and when the lines ask for more than there is, "Only 3 available" in red.
+  - The bulk serial paste is gone. The sale PDF prints the note under its item, broken into lines, where serials were.
+- **Changed from the plan:**
+  - A Phase 3 bug was found by reading and fixed: a bill changed with its vendor typed in another case failed, because `update_purchase_invoice` matches the vendor's name exactly. `purchase.py` now passes the stored name, and `test_auto_serials_http.py` checks it.
+  - What a reopened sale holds is counted per sale, not per line. A removed line typed again is still told its pieces are available, and an item the sale holds is offered even when none are left in stock. Found in the browser.
+  - A name still being typed, with no quantity, shows no stock line. Found in the browser.
+  - The stock locations Node test pins the sale template line, so it was updated for the new tag.
+- **Tests:**
+  - `tests/suite/test_auto_serials_sale_http.py` provisions a company of its own and enters the acceptance example's stock on its screens. The sale of 7 takes the 5 opening pieces and 2 from the bill, and its cost of goods sold is **214,000** in the pieces and in the journal.
+  - It also covers the below-cost questions against buying price and final cost, fourteen refusals before anything is saved, rights and the view-only group, a cash sale, reopening, raising and lowering a quantity and the pieces kept, deletion, the return guard, the lookups, two users selling the last 3 pieces at once (**one sale saved, the other refused in quantities**), an Urdu refusal, more than forty responses with no generated serial, and another company still buying, selling and reopening by serial. 45 of 45 checks pass. A copy of `sale.py` with the cost question and reopening broken fails 10 of them.
+  - `test_auto_serials_http.py` passes 50 of 50. `node tests/test_auto_serials.js` passes, and so do the ten other Node tests, the translation catalogue test and the ten repository contract scripts.
+  - `tests/phase2_serial_runtime_removal_contracts.py` is re-pinned for `sale/views.py` and the 272 serial UI files.
+- **In the browser** (the review company on `financee_review_regression_asp2`, with the acceptance example's stock):
+  - 7 × A10 at 40,000 with the note "IMEI 356712" and 5 covers were entered. The covers were refused: "Only 3 of "COVER" are in stock; this sale needs 5."
+  - At 2 covers priced 400, below their cost of 500, the screen asked by item name, then saved. Cost of goods sold is 215,000: the 5 opening pieces, 2 from the bill and the 2 covers.
+  - Reopened, the sale showed its lines and note, "8 more in stock", and no serial anywhere on the page. Raised to 3 covers, it saved.
+  - The PDF printed both items and the note, with no serial.
+  - Checked in dark and light themes, at phone width, and in Urdu, right to left, where a refusal came with its item and quantities.
+- **Against the baseline:** the Phase 1 dump was restored into the same stack and captured. Compared with the control capture there are **0 differences** across the five company schemas, including every recorded response.
+- **Suite:** on the same stack, over the restored fixture, 46 of the 47 modules pass, including the four automatic serial modules and 109 of 109 HTTP checks.
+  - `test_stock_locations.py` failed one check on company 1: "setting and correcting a bill's location changes no book, no stock and no stock report".
+  - That check also failed on the first run over this fixture in Phase 2, on the baseline build, which has no automatic serials code. Company 1 does not have the option.
+  - Run again alone, the module passes 111 of 111 on all four companies. The cause of that first-run failure is not yet known.
+
 ## Phase 5 · Returns
 
 1. Customer return: customer, invoice, item, returnable quantity. Return to vendor: vendor, bill, item, quantity in stock.
