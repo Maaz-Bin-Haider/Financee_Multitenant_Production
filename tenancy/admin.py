@@ -344,8 +344,8 @@ class _CompanyAdminFormBase(forms.ModelForm):
             changes["paid_from"] = kind
             changes["paid_from_party"] = name if kind in ("", "party") else ""
 
-        def same(key):  # as stored already, whatever the capitals
-            return str(changes[key] or "").casefold() == str(state[key] or "").casefold()
+        def same(key):  # as stored already, whatever the capitals or outer spaces
+            return str(changes[key] or "").strip().casefold() == str(state[key] or "").strip().casefold()
 
         if "paid_from" in changes and same("paid_from") and same("paid_from_party"):
             del changes["paid_from"], changes["paid_from_party"]

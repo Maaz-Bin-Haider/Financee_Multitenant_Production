@@ -241,6 +241,14 @@ def run():
             {"module__landed_cost_paid_from_party"}
         saved(module__landed_cost_paid_from="party", module__landed_cost_paid_from_party="ADMIN SWITCH AGENT")
         assert (state(fresh)["paid_from"], state(fresh)["paid_from_party"]) == ("party", "ADMIN SWITCH AGENT")
+        # A stored name the page cannot send back exactly (outer spaces) is not taken for a change.
+        counted = histories(fresh)
+        for party in ("ADMIN SWITCH SHIPPING", "ADMIN SWITCH AGENT"):
+            in_schema(fresh, "UPDATE parties SET party_name = party_name || ' ' WHERE party_name = %s", [party])
+        assert state(fresh)["shipping_account"] == "ADMIN SWITCH SHIPPING ", state(fresh)
+        assert "Shipping defaults saved." not in saved() and histories(fresh) == counted
+        for party in ("ADMIN SWITCH SHIPPING", "ADMIN SWITCH AGENT"):
+            in_schema(fresh, "UPDATE parties SET party_name = %s WHERE party_name = %s", [party, party + " "])
         # Linked expenses cannot go while shipping on bills stays; together they can, and the defaults stay.
         assert refused(NEEDS_DEFAULTS, module__landed_cost_attach=False) == {"module__landed_cost_attach"}
         assert refused(NEEDS_DEFAULTS, module__landed_cost_shipping_account="") == \
