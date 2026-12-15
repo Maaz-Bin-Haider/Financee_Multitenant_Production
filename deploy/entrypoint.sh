@@ -74,6 +74,9 @@ python manage.py apply_sql_all_tenants tenancy/sql/add_stock_locations.sql --fam
 echo "[entrypoint] applying automatic serials schema ..."
 python manage.py apply_sql_all_tenants tenancy/sql/add_auto_serials.sql --family serial
 
+echo "[entrypoint] applying entry group schema ..."
+python manage.py apply_sql_all_tenants tenancy/sql/add_entry_groups.sql --family serial
+
 echo "[entrypoint] applying required tenant indexes ..."
 python manage.py apply_sql_all_tenants tenancy/sql/tenant_indexes.sql --family serial
 
