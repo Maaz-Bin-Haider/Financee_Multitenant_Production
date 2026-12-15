@@ -444,7 +444,7 @@ The per-company switch defaults to disabled. `python manage.py walk_in_payments 
 
 ### Several amounts in one save: Receipt, Payment and Contra
 
-For every company, with no switch and no new permission, installed from `tenancy/sql/add_entry_groups.sql`. Built on the local branch `feature/multiple-amounts` from 2026-12-15; not pushed.
+For every company, with no switch and no new permission, installed from `tenancy/sql/add_entry_groups.sql`. Built and pushed to `main` on the owner's word on 2026-12-15.
 
 **What it does.** "Add another amount" turns the screen's amount and note into a list of up to 20. One save makes one ordinary entry of each line, with its own number, ledger line and note, all or nothing. An entry saved with others shows "Saved together" with Edit all and Delete all: Edit all changes the date or the party of every entry, corrects, adds and takes out amounts in one save, and keeps the entry numbers. A save of more than one amount first names the party and the total. One amount is entered and posted exactly as before.
 
