@@ -71,9 +71,17 @@ def ledger(t):
         FROM (SELECT party_id, sum(debit - credit) AS balance FROM journallines WHERE party_id IS NOT NULL GROUP BY party_id) b
         UNION ALL SELECT 'cost of goods sold', count(*), md5(COALESCE(sum(l.debit - l.credit), 0)::text)
         FROM journallines l JOIN chartofaccounts a USING (account_id) WHERE a.account_name ILIKE 'cost of goods sold'
-        UNION ALL SELECT 'dashboard', 6, md5(concat(fn_dash_stock_kpi(), fn_dash_low_stock_items(), fn_dash_stale_stock(),
-                                                    fn_dash_fast_moving_items(), fn_dash_sales_today_kpi(),
-                                                    fn_dash_smart_alerts()))
+        UNION ALL SELECT 'dashboard', 2, md5(concat(fn_dash_stock_kpi(), fn_dash_sales_today_kpi()))
+        -- These lists give equal figures in no fixed order, which changes with the query plan. They are
+        -- compared as sets: every moving item, and an alert by its balance rather than by which of two
+        -- customers owing the same it names.
+        UNION ALL SELECT 'dashboard lists', count(*), md5(COALESCE(string_agg(d.entry, ',' ORDER BY d.entry), ''))
+        FROM (SELECT 'low ' || value AS entry FROM jsonb_array_elements_text(fn_dash_low_stock_items()::jsonb)
+              UNION ALL SELECT 'stale ' || value FROM jsonb_array_elements_text(fn_dash_stale_stock()::jsonb)
+              UNION ALL SELECT 'fast ' || value
+                        FROM jsonb_array_elements_text(fn_dash_fast_moving_items(p_limit => 1000000)::jsonb)
+              UNION ALL SELECT concat_ws(' ', 'alert', value->>'icon', split_part(value->>'message', ' — ', 1))
+                        FROM jsonb_array_elements(fn_dash_smart_alerts()::jsonb)) d
     """)
 
 
