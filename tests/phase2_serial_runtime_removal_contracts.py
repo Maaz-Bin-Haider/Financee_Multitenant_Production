@@ -291,7 +291,7 @@ checks = {
     # entry is shown. One amount is still entered and posted as before.
     "278 serial UI source files match the several amounts baseline":
         len(serial_ui_paths) == 278
-        and files_hash(serial_ui_paths) == "f729774bb5b047a41d466fbb04cd1907ee10b257382be032c467895da2692477",
+        and files_hash(serial_ui_paths) == "508c2f9a06556fe6d4ac258a537dc2ece0839008d13f70671dfa2b97e960be59",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -343,7 +343,7 @@ checks = {
     # tenancy/sql/add_entry_groups.sql. No existing tenant SQL file changed.
     "28 tenant SQL files match the reviewed several amounts baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "866bad3c1513f03b21a93cfee657c022baeef4f8542eb6bcba8f5af65bc5a79a",
+        and files_hash(serial_sql_paths) == "a47238eb9a49d8b86e3f08996bd8540b5bc9374867c878ebae66e668f0c03099",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

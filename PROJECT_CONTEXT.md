@@ -442,6 +442,24 @@ Bank and split payments use the existing Cash Sale invoice, with tenant-local se
 
 The per-company switch defaults to disabled. `python manage.py walk_in_payments status --company-id <id>` checks installation and reconciliation. Disabling checkout keeps existing split invoices and refunds available. Keep a split-aware image as the production rollback target after activation. See [the rollout plan](SPLIT_PAYMENT_ROLLOUT_PLAN.md) for the staged verification, pilot criteria, and rollback procedure.
 
+### Several amounts in one save: Receipt, Payment and Contra
+
+For every company, with no switch and no new permission, installed from `tenancy/sql/add_entry_groups.sql`. Built on the local branch `feature/multiple-amounts` from 2026-12-15; not pushed.
+
+**What it does.** "Add another amount" turns the screen's amount and note into a list of up to 20. One save makes one ordinary entry of each line, with its own number, ledger line and note, all or nothing. An entry saved with others shows "Saved together" with Edit all and Delete all: Edit all changes the date or the party of every entry, corrects, adds and takes out amounts in one save, and keeps the entry numbers. A save of more than one amount first names the party and the total. One amount is entered and posted exactly as before.
+
+**Rule.** A group is only a number: `entry_group_id` on `receipts`, `payments` and `contra_entries`, from `entry_group_seq`. Entries belong together while they share the number, the date and the party (both parties for a contra), which is worked out when it is read. So an entry corrected alone to another party or date leaves the group, and a later Edit all cannot move it back. Each correction gives the entries a new number. Entries saved before the feature have none, and an upgrade never puts old entries together.
+
+**Where the logic lives.** In the patch: `entry_group_json` (the group an entry belongs to, or NULL), `create_entry_group`, `update_entry_group` and `delete_entry_group`, which call the existing make, update and delete functions for each entry, so the journal triggers, invoice allocations and linked expenses rule as they do for a single entry. Each is one statement, so a refusal leaves nothing behind. `entry_group_json` carries a version; a correction or deletion from a screen that is out of date is refused. Refusals use `ALC01`, with the line or the entry they are about in the error detail. `financee/entry_groups.py` reads the form for all three views (`handle`, and the read request `<screen>/group/?current_id=`), checks the permissions, records each entry in Team Activity and words the answers. `templates/components/entry_lines.html`, `static/js/entry_lines.js` and `static/css/entry_lines.css` are the shared part of the screens.
+
+**Permissions.** Saving several needs the screen's create permission. Edit all needs update, also create when an amount is added and delete when one is taken out. Delete all needs delete.
+
+**Good to know.** Files go on the first entry. An entry that is applied to an invoice or attached to stock refuses a change of party and is named in the message. The offer to attach a new expense to stock follows a single save only; after a save of several, open the entry and use Attach to stock.
+
+**Rollback.** An older build ignores the column: its entries open, change and delete one by one, and the groups are there again after an upgrade.
+
+**Tests.** `tests/suite/test_entry_groups.py` (the rules in every company), `tests/suite/test_entry_groups_http.py` (the screens), `node tests/test_entry_lines.js`, the upgrade check in `tests/phase30_additive_upgrade.py`, and the UI and tenant SQL pins.
+
 ### Landed cost: expenses linked to stock
 
 Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
@@ -512,7 +530,7 @@ For any tenant business database change:
 
 1. Update `tenancy/sql/tenant_template.sql` for new tenants.
 2. Add or update an idempotent patch SQL file under `tenancy/sql/` for existing tenants.
-3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (18 of the 27 are registered today).
+3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (19 of the 28 are registered today).
 4. Apply with `python manage.py apply_sql_all_tenants <sql-file>`.
 5. Fold critical changes into `tenancy/sql/production_hardening.sql` and the example-tenant section of `build_multitenant_db.sql`, and re-pin the Phase 2 byte-identity contract (`tests/phase2_serial_runtime_removal_contracts.py`) in the same commit.
 6. Leave the tenant schema version at 6 unless code depends on the change — the Phase 3B restore guard requires exactly 6.

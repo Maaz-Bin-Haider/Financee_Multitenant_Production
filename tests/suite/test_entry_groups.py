@@ -8,13 +8,15 @@ Leaves cleanly (exit 0) on a build without the patch: the Phase 3B rehearsal run
 tests/ inside an older image.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 import json
 from pathlib import Path
 import sys
+import time
 from uuid import uuid4
 
-from _harness import standalone
+from _harness import DSN, standalone
 
 ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / "tenancy/sql/add_entry_groups.sql"
@@ -188,6 +190,7 @@ def run(t):
     refused("a transfer to the same party", "SELECT create_entry_group(%s, %s::jsonb)",
             ["contra", data("contra", same, first, same)], "cannot be the same")
     check_linked_entries(t, create, group, update, data, refused, line, rows)
+    check_two_at_once(t, create, group, data, line, rows)
     t.no_empty_journals(g, "entry groups")
 
 
@@ -236,6 +239,61 @@ def check_linked_entries(t, create, group, update, data, refused, line, rows):
     moved = update("payment", entries[0], seen["version"], elsewhere, [line(e) for e in seen["entries"]])
     t.check(g, "once the link is removed the group moves", moved["updated"] == entries, moved)
     t.assert_tb(g, "linked entries")
+
+
+def check_two_at_once(t, create, group, data, line, rows):
+    """Two people with the same entries open: the second to save is refused, whatever either of them does."""
+    import psycopg2
+    g = GROUP
+    party, theirs, mine = t.add_party("Both"), t.add_party("Both"), t.add_party("Both")
+    amounts = [{"amount": "10", "note": ""}, {"amount": "20", "note": ""}]
+    update = "SELECT update_entry_group('payment', %s, %s, %s::jsonb)"
+    rename = json.dumps({"party_name": theirs})
+    for name, first, second in (
+        ("two corrections", lambda e, v, all_: (update, [e[0], v, data("payment", theirs, all_)]),
+         lambda e, v, all_: (update, [e[1], v, data("payment", mine, all_)])),
+        ("one entry corrected alone, then all", lambda e, v, all_: ("SELECT update_payment(%s, %s::jsonb)", [e[0], rename]),
+         lambda e, v, all_: (update, [e[1], v, data("payment", mine, all_)])),
+        ("a correction, then Delete all", lambda e, v, all_: (update, [e[0], v, data("payment", theirs, all_)]),
+         lambda e, v, all_: ("SELECT delete_entry_group('payment', %s, %s)", [e[1], v])),
+        ("Delete all twice", lambda e, v, all_: ("SELECT delete_entry_group('payment', %s, %s)", [e[0], v]),
+         lambda e, v, all_: ("SELECT delete_entry_group('payment', %s, %s)", [e[1], v])),
+    ):
+        entries = create("payment", party, amounts)
+        seen = group("payment", entries[0])
+        asked = (entries, seen["version"], [line(e) for e in seen["entries"]])
+        rival = psycopg2.connect(**DSN)
+        rival.autocommit = True
+
+        def late():
+            with rival.cursor() as cursor:
+                cursor.execute(f'SET search_path TO "{t.schema}", public')
+                try:
+                    cursor.execute(*second(*asked))
+                    return "saved"
+                except psycopg2.Error as exc:
+                    return f"{exc.pgcode} {exc.diag.message_primary}"
+
+        own = t.cur()
+        try:
+            own.execute("BEGIN")
+            own.execute(*first(*asked))
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                waiting = pool.submit(late)
+                time.sleep(0.4)
+                held = not waiting.done()
+                own.execute("COMMIT")
+                answer = waiting.result(timeout=30)
+        finally:
+            own.close()
+            rival.close()
+        t.check(g, f"{name}: the second waits for the first and is refused", held and answer.startswith("ALC01 These entries"),
+                (held, answer))
+        left = [r[1] for r in rows("payment", entries)]
+        moved, kept = t.party_id(theirs), t.party_id(party)
+        t.check(g, f"{name}: only the first is saved", left == {
+            "two corrections": [moved, moved], "one entry corrected alone, then all": [moved, kept],
+            "a correction, then Delete all": [moved, moved], "Delete all twice": []}[name], left)
 
 
 def detail_of(t, sql, params):
