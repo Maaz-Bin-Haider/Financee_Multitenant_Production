@@ -4677,3 +4677,6 @@ msgstr "هر %(count)s ثبت حذف شود؟"
 
 msgid "Files attached to them are deleted too. This action cannot be undone."
 msgstr "فایل‌های پیوست آن‌ها هم حذف می‌شود. این اقدام قابل بازگشت نیست."
+
+msgid "%(action)s?"
+msgstr "%(action)s؟"

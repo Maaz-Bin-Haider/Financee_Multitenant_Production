@@ -4677,3 +4677,6 @@ msgstr "تمام %(count)s اندراجات حذف کریں؟"
 
 msgid "Files attached to them are deleted too. This action cannot be undone."
 msgstr "ان سے منسلک فائلیں بھی حذف ہو جائیں گی۔ یہ کارروائی واپس نہیں پلٹ سکتی۔"
+
+msgid "%(action)s?"
+msgstr "%(action)s؟"

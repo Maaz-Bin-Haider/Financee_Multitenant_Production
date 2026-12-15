@@ -4677,3 +4677,6 @@ msgstr "सभी %(count)s प्रविष्टियाँ हटाएँ
 
 msgid "Files attached to them are deleted too. This action cannot be undone."
 msgstr "इनसे संलग्न फ़ाइलें भी हट जाएँगी। यह कार्रवाई वापस नहीं हो सकती।"
+
+msgid "%(action)s?"
+msgstr "%(action)s?"

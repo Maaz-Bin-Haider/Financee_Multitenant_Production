@@ -108,6 +108,8 @@
         <input type="number" name="line_amount" class="entry-line-amount" step="0.0001" min="0" placeholder="0.00">
         <textarea name="line_note" class="entry-line-note" rows="1" maxlength="1000"></textarea>
         <button type="button" class="entry-line-remove"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
+      // Shown on a phone, where the headings over the lines are not.
+      field(row, "line_note").placeholder = box.querySelector(".entry-lines-head").children[2].textContent;
       field(row, "line_id").value = (line && line.entry_id) || "";
       field(row, "line_amount").value = (line && line.amount) || "";
       field(row, "line_note").value = (line && line.note) || "";
@@ -330,7 +332,7 @@
       const removed = mode === "edit" ? group.entries.filter((entry) => !left.has(String(entry.entry_id))).length : 0;
       confirm({
         icon: "question",
-        title: `${saveLabel(kind, count, mode === "edit")}?`,
+        title: financeeFormat("%(action)s?", { action: saveLabel(kind, count, mode === "edit") }),
         html: `<div class="entry-confirm">${partyHtml()}<span>${escapeHtml(financeeFormat("Total: %(total)s (%(count)s entries)", { total: money(total), count }))}</span>`
           + (removed ? `<em>${escapeHtml(financeeFormat("Entries you took out, deleted with any files attached to them: %(count)s",
                                                 { count: removed }))}</em>` : "")

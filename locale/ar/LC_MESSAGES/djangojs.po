@@ -4677,3 +4677,6 @@ msgstr "حذف كل القيود (%(count)s)؟"
 
 msgid "Files attached to them are deleted too. This action cannot be undone."
 msgstr "تُحذف الملفات المرفقة بها أيضًا. لا يمكن التراجع عن هذا الإجراء."
+
+msgid "%(action)s?"
+msgstr "%(action)s؟"

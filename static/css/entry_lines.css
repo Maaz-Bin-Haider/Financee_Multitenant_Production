@@ -164,6 +164,11 @@ form .entry-line .entry-line-note {
   font-size: 0.9rem;
 }
 
+@media (min-width: 601px) {
+  .entry-line .entry-line-note::placeholder {
+    color: transparent;
+  }
+}
 @media (max-width: 600px) {
   .entry-line {
     grid-template-columns: 22px minmax(0, 1fr) 34px;

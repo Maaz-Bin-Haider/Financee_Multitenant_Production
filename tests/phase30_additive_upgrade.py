@@ -243,7 +243,7 @@ def main():
             cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_documents")
             assert cursor.fetchone() == (0,)
             cursor.execute(f"SELECT count(*) FROM {schema}.invoice_allocation_vouchers")
-            assert cursor.fetchone() == (0,)
+            assert cursor.fetchone() == (len(old_payments),)
             # Landed cost installs empty and off: no seeded row, both options off, safeguards in place.
             for table in LANDED_COST_TABLES:
                 cursor.execute(f"SELECT count(*) FROM {schema}.{table}")

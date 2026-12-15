@@ -283,8 +283,14 @@ checks = {
     # monthly_reports.css aligns the Company Position and Income Statement
     # amounts with text-align: end, the same in English and one column in
     # right-to-left languages.
-    "275 serial UI source files match the automatic serials reports baseline":
-        len(serial_ui_paths) == 275
+    # Re-pinned 2026-12-15 for several amounts in one save (275 -> 278): new
+    # templates/components/entry_lines.html, static/js/entry_lines.js and
+    # static/css/entry_lines.css. The Receipt, Payment and Contra templates
+    # include the part and mark the amount and the note it replaces while more
+    # than one amount is entered, and their scripts tell window.EntryLines which
+    # entry is shown. One amount is still entered and posted as before.
+    "278 serial UI source files match the several amounts baseline":
+        len(serial_ui_paths) == 278
         and files_hash(serial_ui_paths) == "f729774bb5b047a41d466fbb04cd1907ee10b257382be032c467895da2692477",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
@@ -333,8 +339,10 @@ checks = {
     # Re-pinned 2026-12-15 for the shared Income Statement: tenant_template.sql
     # and production_hardening.sql, where monthly_income_statement leaves the
     # Month-End Close entry out of a month's expenses. No other file changed.
-    "27 tenant SQL files match the reviewed automatic serials baseline":
-        len(serial_sql_paths) == 27
+    # Re-pinned 2026-12-15 for several amounts in one save (27 -> 28): new
+    # tenancy/sql/add_entry_groups.sql. No existing tenant SQL file changed.
+    "28 tenant SQL files match the reviewed several amounts baseline":
+        len(serial_sql_paths) == 28
         and files_hash(serial_sql_paths) == "866bad3c1513f03b21a93cfee657c022baeef4f8542eb6bcba8f5af65bc5a79a",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
@@ -377,6 +385,19 @@ checks = {
         < entrypoint.index("tenancy/sql/tenant_indexes.sql")
         and "CREATE TRIGGER" not in read("tenancy/sql/add_auto_serials.sql")
         and not re.search(r"(?i)^(ALTER|DROP) ", read("tenancy/sql/add_auto_serials.sql"), re.M),
+    # Entry groups add one empty column to the receipts, payments and contra
+    # entries and functions of their own, which call the existing ones: no
+    # trigger, and nothing that exists is replaced or dropped.
+    "entry group SQL follows automatic serials on startup and provisioning":
+        'SQL_DIR / "add_entry_groups.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_entry_groups.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_auto_serials.sql")
+        < entrypoint.index("tenancy/sql/add_entry_groups.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and "CREATE TRIGGER" not in read("tenancy/sql/add_entry_groups.sql")
+        and set(re.findall(r"(?im)^(?:ALTER|DROP) .*", read("tenancy/sql/add_entry_groups.sql")))
+        == {f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS entry_group_id bigint;"
+            for table in ("receipts", "payments", "contra_entries")},
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.
