@@ -357,10 +357,11 @@ checks = {
     # so add_entry_groups.sql no longer does it for them; and the dashboard leaves
     # the cost of goods sold out of expenses and adds revenue up per invoice.
     # Re-pinned 2026-12-15 for the date of a return: new set_return_date in
-    # tenant_template.sql and production_hardening.sql. No other change.
+    # tenant_template.sql and production_hardening.sql; the comment in the draft
+    # invoice SQL that named the problem says how it is done. No other change.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "d835dd7baba18ec8f107e5b1a0e73584b5703cf2be8a96e71878bad47da87663",
+        and files_hash(serial_sql_paths) == "036b2b666242e1a38c221fbaaca37625ab270bc03a932019b2a3a4ee6f31f7d0",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

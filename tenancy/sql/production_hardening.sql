@@ -4004,7 +4004,7 @@ END; $$;
 
 -- The document takes a REAL return date and books the return on it, validated
 -- here rather than only in the view. (The ordinary Sale Return and Purchase
--- Return still stamp CURRENT_DATE; this is the model for fixing them.)
+-- Return take theirs through set_return_date.)
 CREATE OR REPLACE FUNCTION create_draft_return(
     p_party_name  text,
     p_serials     jsonb,

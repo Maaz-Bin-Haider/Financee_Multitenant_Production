@@ -460,6 +460,10 @@ For every company, with no switch and no new permission, installed from `tenancy
 
 **Tests.** `tests/suite/test_entry_groups.py` (the rules in every company), `tests/suite/test_entry_groups_http.py` (the screens), `node tests/test_entry_lines.js`, the upgrade check in `tests/phase30_additive_upgrade.py`, and the UI and tenant SQL pins.
 
+### The date of a return
+
+The Sale Return and Purchase Return screens save the date that is typed on them, for every company. `set_return_date(kind, return id, date)` (`tenant_template.sql` and `production_hardening.sql`, fixed 2026-12-15) is called right after `create_sale_return`, `update_sale_return`, `create_purchase_return` or `update_purchase_return`, in the same transaction, by `saleReturn/views.py`, `purchaseReturn/views.py` and `auto_serials/returns.py`. It refuses a future date and a date before the sale or purchase of anything on the return, naming that document and its date (`ALC01`, worded in `auto_serials/state.py`; it never names a serial), then moves the return and writes its journal again on the new date. The four return functions are unchanged: without it a new return is dated today and a saved one keeps its date, so returns made before the fix keep theirs. Draft returns and walk-in bank refunds have dates of their own. Tests: `tests/suite/test_return_dates.py` and the dates in `tests/suite/test_auto_serials_returns_http.py`.
+
 ### Landed cost: expenses linked to stock
 
 Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
@@ -1095,10 +1099,9 @@ were not ported.
   `fix_sale_return_lifecycle_guards.sql` by hand likewise reverts those three
   functions until the next container start.
 - **Not ported / known limits:** Spotlight, Team Activity, `?party=` links.
-  The ordinary Sale Return and Purchase Return still stamp `CURRENT_DATE`;
-  the draft return is the model for fixing them. There is no period locking,
-  so a back-dated conversion or return posts into a closed month (pre-existing,
-  as for any document).
+  There is no period locking, so a back-dated conversion or return posts into
+  a closed month (pre-existing, as for any document; the walk-in bank refund is
+  the exception and refuses one).
 
 ## Tenant Schema Drift (fully healed)
 
@@ -1120,6 +1123,7 @@ Always roll out tenant SQL to **all** tenants via `apply_sql_all_tenants` to pre
 - `tenancy/sql/add_document_attachments.sql` (standalone idempotent patch, folded into template/hardening/bootstrap; tenant schema version 6) adds the generic `document_attachments` metadata table for sale, purchase, sale return, purchase return, payment, receipt, and contra files. Files are stored outside invoice JSON and served through authenticated Django endpoints so previous/next navigation remains lightweight.
 - `tenancy/sql/fix_dashboard_expense_receivables.sql` (standalone idempotent patch, folded into template/hardening/bootstrap; no version bump) stops Expense parties being reported as receivables on the dashboard. `add_party_from_json` gives an Expense party both `ar_account_id` (shared AR) and `ap_account_id` (its own Expense account), and `vw_dash_party_ar_balance` summed every party-tagged journal line regardless of account — so paying rent or salaries surfaced that expense head as a customer owing money, and raised "Stale Receivable" / "Risky Customer" alerts. The view is now constrained to `jl.account_id = p.ar_account_id`, an account test rather than a `party_type` test so it stays correct if a party type is ever added. Fixes `fn_dash_smart_alerts` and `fn_dash_receivables_aging` with no edit to either. `get_accounts_receivable_json_excluding` was never affected (it filters expense types over `vw_trial_balance`). Note: a `Both` party's receivable is no longer netted against their payable in this view. See `FIXED_ISSUES.md`.
 - `tenancy/sql/add_draft_invoices.sql` (standalone idempotent patch, appended byte-identically to the end of template and hardening; **not** folded into the bootstrap — see Draft Sale Invoices below; no version bump) adds draft sale invoices: the four draft tables, the reservation guard triggers and the draft/return/report functions.
+- Corrections of 2026-12-15, in `tenant_template.sql` and `production_hardening.sql` only (the bootstrap stays as it was and is healed at every start): `update_purchase_invoice` rewrites a bill through a temporary line of that bill's own item, not item number 1; `update_payment`, `update_receipt` and `update_contra` clear a note that is sent empty and keep one that is not sent; `vw_dash_expenses` leaves out the cost of goods sold, as the Income Statement does; `fn_dash_sales_last7days` and `fn_dash_sales_range` add revenue up per invoice, not per piece. See `FIXED_ISSUES.md`; checked by `tests/suite/test_corrections.py`.
 - Keep `tenancy/sql/tenant_template.sql`, `build_multitenant_db.sql`, and `production_hardening.sql` aligned when tenant SQL behavior changes.
 
 ## Known Documentation Caveats

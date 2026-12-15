@@ -1081,3 +1081,37 @@ known first-run stock locations check, which passes 111/111 when run again),
 passed; Phase 2 contracts 35/35 after re-pinning the UI and tenant SQL
 hashes.
 
+## 2026-12-15: Six older problems, found while several amounts in one save was built
+
+Each was confirmed in the code and, where it shows figures, on production (read-only) before the fix.
+
+1. **A purchase bill could not be edited in a company without item number 1.**
+   `update_purchase_invoice` rewrites a bill through a temporary line that held
+   its serials and pointed at `item_id = 1`. Items are never deleted, but the
+   number is lost for good when the save that makes a company's very first item
+   fails (a duplicate serial, say): the sequence moves on and the item becomes
+   number 2. From then on every edit of a bill failed on the foreign key.
+   Reproduced on a new company. The line now uses an item of the bill itself.
+2. **An emptied note came back.** `update_payment`, `update_receipt` and
+   `update_contra` read an empty description as "leave it". They now clear a
+   description that is sent empty and keep one that is not sent, which is what
+   shipping on a purchase bill relies on.
+3. **The dashboard counted the cost of goods sold as an expense.** That account
+   has the type Expense, and `vw_dash_expenses` took every such account. It is
+   left out by name, as `monthly_income_statement` already did.
+4. **The revenue chart was too high.** `fn_dash_sales_last7days` and
+   `fn_dash_sales_range` joined the invoices to their pieces for the profit and
+   summed the invoice total over the same rows, so an invoice of six pieces
+   counted six times. One company's last seven days read 6% too high. Revenue is
+   now added up per invoice; the profit was right and is unchanged.
+5. **A return was always saved on today's date.** Both return screens have a
+   date field, and the views checked the date that was typed and then dropped
+   it, on a new return and on a correction. `set_return_date` now books it; see
+   `PROJECT_CONTEXT.md`, The date of a return. Returns saved before the fix keep
+   the date they have.
+6. **Receipt and Payment were wider than a phone.** The row of keyboard hints
+   did not fit; it is hidden below 640px, also on Contra.
+
+Verification: `tests/suite/test_corrections.py` and
+`tests/suite/test_return_dates.py` in every company, the dates in
+`tests/suite/test_auto_serials_returns_http.py`, and the three pages at 375px.
