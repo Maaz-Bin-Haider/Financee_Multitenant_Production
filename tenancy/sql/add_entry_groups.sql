@@ -153,23 +153,10 @@ BEGIN
             WHEN 'payment' THEN make_payment(v_entry)->>'payment_id'
             ELSE make_contra(v_entry)->>'contra_id' END;
     END IF;
-    -- The update functions read an empty note as "leave it", so a cleared note is cleared first.
     CASE p_kind
-        WHEN 'receipt' THEN
-            IF v_note = '' THEN
-                UPDATE receipts SET description = '' WHERE receipt_id = p_entry_id AND description <> '';
-            END IF;
-            PERFORM update_receipt(p_entry_id, v_entry);
-        WHEN 'payment' THEN
-            IF v_note = '' THEN
-                UPDATE payments SET description = '' WHERE payment_id = p_entry_id AND description <> '';
-            END IF;
-            PERFORM update_payment(p_entry_id, v_entry);
-        ELSE
-            IF v_note = '' THEN
-                UPDATE contra_entries SET description = '' WHERE contra_id = p_entry_id AND description <> '';
-            END IF;
-            PERFORM update_contra(p_entry_id, v_entry);
+        WHEN 'receipt' THEN PERFORM update_receipt(p_entry_id, v_entry);
+        WHEN 'payment' THEN PERFORM update_payment(p_entry_id, v_entry);
+        ELSE PERFORM update_contra(p_entry_id, v_entry);
     END CASE;
     RETURN p_entry_id;
 END;

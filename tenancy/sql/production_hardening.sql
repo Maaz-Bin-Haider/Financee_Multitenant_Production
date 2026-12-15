@@ -752,7 +752,9 @@ BEGIN
 
     -- Temp item placeholder
     INSERT INTO PurchaseItems(purchase_invoice_id, item_id, quantity, unit_price)
-    VALUES (p_invoice_id, 1, 1, 0)
+    SELECT p_invoice_id, pi.item_id, 1, 0
+    FROM PurchaseItems pi WHERE pi.purchase_invoice_id = p_invoice_id
+    ORDER BY pi.purchase_item_id LIMIT 1
     RETURNING purchase_item_id INTO v_temp_item_id;
 
     UPDATE PurchaseUnits SET purchase_item_id = v_temp_item_id
@@ -2060,6 +2062,269 @@ CREATE OR REPLACE VIEW vw_dash_party_ar_balance AS
     AND (jl.account_id = p.ar_account_id)
   GROUP BY p.party_id, p.party_name, p.party_type, p.contact_info
  HAVING (COALESCE((sum(jl.debit) - sum(jl.credit)), (0)::numeric) > (0)::numeric);
+
+-- ── Dashboard: goods sold are not an expense, and revenue is added up per invoice ──
+-- vw_dash_expenses counted Cost of Goods Sold, so the expense figures showed the
+-- cost of every sale; the Income Statement leaves it out of expenses the same way.
+-- The revenue chart added an invoice's total once for every piece on it.
+CREATE OR REPLACE VIEW vw_dash_expenses AS
+ SELECT je.entry_date,
+    je.description AS expense_note,
+    coa.account_name AS expense_category,
+    coa.account_id,
+    COALESCE(jl.debit, (0)::numeric) AS amount,
+    p.party_name
+   FROM (((journalentries je
+     JOIN journallines jl ON ((jl.journal_id = je.journal_id)))
+     JOIN chartofaccounts coa ON ((coa.account_id = jl.account_id)))
+     LEFT JOIN parties p ON ((p.party_id = jl.party_id)))
+  WHERE (((coa.account_type)::text ~~* '%expense%'::text) AND ((coa.account_name)::text !~~* '%cost of goods%'::text) AND (jl.debit > (0)::numeric));
+
+CREATE OR REPLACE FUNCTION fn_dash_sales_last7days() RETURNS json
+    LANGUAGE plpgsql STABLE
+    AS $$
+DECLARE
+    v_result JSON;
+BEGIN
+    SELECT json_agg(
+        json_build_object(
+            'date',    TO_CHAR(d.day, 'YYYY-MM-DD'),
+            'label',   TO_CHAR(d.day, 'Mon DD'),
+            'revenue', COALESCE(r.revenue, 0),
+            'profit',  COALESCE(s.profit,  0)
+        )
+        ORDER BY d.day
+    )
+    INTO v_result
+    FROM (
+        SELECT gs::date AS day
+        FROM generate_series(
+            CURRENT_DATE - INTERVAL '6 days',
+            CURRENT_DATE,
+            '1 day'::interval
+        ) gs
+    ) d
+    -- Revenue per invoice, apart from the profit per piece: joined together, an
+    -- invoice's total would be added once for every piece on it.
+    LEFT JOIN (
+        SELECT invoice_date AS sale_date, SUM(total_amount) AS revenue
+        FROM salesinvoices
+        WHERE invoice_date >= CURRENT_DATE - INTERVAL '6 days'
+        GROUP BY invoice_date
+    ) r ON r.sale_date = d.day
+    LEFT JOIN (
+        SELECT
+            si.invoice_date                                   AS sale_date,
+            COALESCE(SUM(su.sold_price - pi2.unit_price), 0) AS profit
+        FROM salesinvoices si
+        LEFT JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
+        LEFT JOIN soldunits     su     ON su.sales_item_id        = sitem.sales_item_id
+        LEFT JOIN purchaseunits punit  ON punit.unit_id           = su.unit_id
+        LEFT JOIN purchaseitems pi2    ON pi2.purchase_item_id    = punit.purchase_item_id
+        WHERE si.invoice_date >= CURRENT_DATE - INTERVAL '6 days'
+        GROUP BY si.invoice_date
+    ) s ON s.sale_date = d.day;
+
+    RETURN COALESCE(v_result, '[]'::json);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION fn_dash_sales_range(p_from date, p_to date) RETURNS json
+    LANGUAGE plpgsql STABLE
+    AS $$
+DECLARE
+    v_result JSON;
+BEGIN
+    SELECT json_agg(
+        json_build_object(
+            'date',    TO_CHAR(agg.invoice_date, 'YYYY-MM-DD'),
+            'label',   TO_CHAR(agg.invoice_date, 'Mon DD'),
+            'revenue', agg.revenue,
+            'profit',  agg.profit
+        )
+        ORDER BY agg.invoice_date
+    )
+    INTO v_result
+    FROM (
+        -- Revenue per invoice, apart from the profit per piece (see above).
+        SELECT r.invoice_date, r.revenue, COALESCE(p.profit, 0) AS profit
+        FROM (
+            SELECT invoice_date, SUM(total_amount) AS revenue
+            FROM salesinvoices
+            WHERE invoice_date BETWEEN p_from AND p_to
+            GROUP BY invoice_date
+        ) r
+        LEFT JOIN (
+            SELECT si.invoice_date, SUM(su.sold_price - pi2.unit_price) AS profit
+            FROM salesinvoices si
+            JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
+            JOIN soldunits     su     ON su.sales_item_id        = sitem.sales_item_id
+            JOIN purchaseunits punit  ON punit.unit_id           = su.unit_id
+            JOIN purchaseitems pi2    ON pi2.purchase_item_id    = punit.purchase_item_id
+            WHERE si.invoice_date BETWEEN p_from AND p_to
+            GROUP BY si.invoice_date
+        ) p ON p.invoice_date = r.invoice_date
+    ) agg;
+
+    RETURN COALESCE(v_result, '[]'::json);
+END;
+$$;
+
+-- ── Receipts, payments and contra entries: an emptied note is cleared ──
+-- The three update functions read an empty note as "leave it". A note the caller
+-- does not send (shipping on a purchase bill) is still left alone.
+CREATE OR REPLACE FUNCTION update_payment(p_payment_id bigint, p_data jsonb) RETURNS jsonb
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_amount     NUMERIC(14,4);
+    v_method     TEXT;
+    v_reference  TEXT;
+    v_desc       TEXT;
+    v_date       DATE;
+    v_party_id   BIGINT;
+    v_created_by INTEGER;
+    v_updated    RECORD;
+BEGIN
+    v_amount     := NULLIF(p_data->>'amount','')::NUMERIC;
+    v_method     := NULLIF(p_data->>'method','');
+    v_reference  := NULLIF(p_data->>'reference_no','');
+    v_desc       := p_data->>'description';
+    v_date       := NULLIF(p_data->>'payment_date','')::DATE;
+    v_created_by := NULLIF(p_data->>'created_by_id','')::INTEGER;
+
+    IF p_data ? 'party_name' THEN
+        SELECT party_id INTO v_party_id
+        FROM Parties
+        WHERE party_name = p_data->>'party_name'
+        LIMIT 1;
+        IF v_party_id IS NULL THEN
+            RAISE EXCEPTION 'Vendor % not found', p_data->>'party_name';
+        END IF;
+    END IF;
+
+    IF v_amount IS NOT NULL AND v_amount <= 0 THEN
+        RAISE EXCEPTION 'Invalid amount';
+    END IF;
+
+    UPDATE Payments
+    SET amount       = COALESCE(v_amount,     amount),
+        method       = COALESCE(v_method,     method),
+        reference_no = COALESCE(v_reference,  reference_no),
+        party_id     = COALESCE(v_party_id,   party_id),
+        description  = CASE WHEN p_data ? 'description' THEN v_desc ELSE description END,
+        payment_date = COALESCE(v_date,       payment_date),
+        created_by   = COALESCE(v_created_by, created_by)   -- NEW
+    WHERE payment_id = p_payment_id
+    RETURNING * INTO v_updated;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Payment ID % not found', p_payment_id;
+    END IF;
+
+    RETURN jsonb_build_object(
+        'status',  'success',
+        'message', 'Payment updated successfully',
+        'payment', to_jsonb(v_updated)
+    );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION update_receipt(p_receipt_id bigint, p_data jsonb) RETURNS jsonb
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_amount     NUMERIC(14,4);
+    v_method     TEXT;
+    v_reference  TEXT;
+    v_desc       TEXT;
+    v_date       DATE;
+    v_party_id   BIGINT;
+    v_created_by INTEGER;
+    v_updated    RECORD;
+BEGIN
+    v_amount     := NULLIF(p_data->>'amount','')::NUMERIC;
+    v_method     := NULLIF(p_data->>'method','');
+    v_reference  := NULLIF(p_data->>'reference_no','');
+    v_desc       := p_data->>'description';
+    v_date       := NULLIF(p_data->>'receipt_date','')::DATE;
+    v_created_by := NULLIF(p_data->>'created_by_id','')::INTEGER;
+
+    IF p_data ? 'party_name' THEN
+        SELECT party_id INTO v_party_id
+        FROM Parties
+        WHERE party_name = p_data->>'party_name'
+        LIMIT 1;
+        IF v_party_id IS NULL THEN
+            RAISE EXCEPTION 'Customer % not found', p_data->>'party_name';
+        END IF;
+    END IF;
+
+    IF v_amount IS NOT NULL AND v_amount <= 0 THEN
+        RAISE EXCEPTION 'Invalid amount';
+    END IF;
+
+    UPDATE Receipts
+    SET amount       = COALESCE(v_amount,     amount),
+        method       = COALESCE(v_method,     method),
+        reference_no = COALESCE(v_reference,  reference_no),
+        party_id     = COALESCE(v_party_id,   party_id),
+        description  = CASE WHEN p_data ? 'description' THEN v_desc ELSE description END,
+        receipt_date = COALESCE(v_date,       receipt_date),
+        created_by   = COALESCE(v_created_by, created_by)   -- NEW
+    WHERE receipt_id = p_receipt_id
+    RETURNING * INTO v_updated;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Receipt ID % not found', p_receipt_id;
+    END IF;
+
+    RETURN jsonb_build_object(
+        'status',  'success',
+        'message', 'Receipt updated successfully',
+        'receipt', to_jsonb(v_updated)
+    );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION update_contra(p_id bigint, p_data jsonb)
+RETURNS jsonb LANGUAGE plpgsql AS $function$
+DECLARE
+    v_amount NUMERIC(14,4); v_desc TEXT; v_date DATE; v_ref TEXT;
+    v_from BIGINT; v_to BIGINT; v_created_by INTEGER; v_updated RECORD;
+BEGIN
+    v_amount     := NULLIF(p_data->>'amount','')::NUMERIC;
+    v_desc       := p_data->>'description';
+    v_date       := NULLIF(p_data->>'contra_date','')::DATE;
+    v_ref        := NULLIF(p_data->>'reference_no','');
+    v_created_by := NULLIF(p_data->>'created_by_id','')::INTEGER;
+
+    IF p_data ? 'from_party_name' THEN
+        SELECT party_id INTO v_from FROM Parties WHERE party_name = p_data->>'from_party_name' LIMIT 1;
+        IF v_from IS NULL THEN RAISE EXCEPTION 'From party % not found', p_data->>'from_party_name'; END IF;
+    END IF;
+    IF p_data ? 'to_party_name' THEN
+        SELECT party_id INTO v_to FROM Parties WHERE party_name = p_data->>'to_party_name' LIMIT 1;
+        IF v_to IS NULL THEN RAISE EXCEPTION 'To party % not found', p_data->>'to_party_name'; END IF;
+    END IF;
+    IF v_amount IS NOT NULL AND v_amount <= 0 THEN RAISE EXCEPTION 'Invalid amount'; END IF;
+
+    UPDATE contra_entries
+    SET amount        = COALESCE(v_amount, amount),
+        reference_no  = COALESCE(v_ref, reference_no),
+        from_party_id = COALESCE(v_from, from_party_id),
+        to_party_id   = COALESCE(v_to, to_party_id),
+        description   = CASE WHEN p_data ? 'description' THEN v_desc ELSE description END,
+        contra_date   = COALESCE(v_date, contra_date),
+        created_by    = COALESCE(v_created_by, created_by)
+    WHERE contra_id = p_id
+    RETURNING * INTO v_updated;
+
+    IF NOT FOUND THEN RAISE EXCEPTION 'Contra ID % not found', p_id; END IF;
+
+    RETURN jsonb_build_object('status','success','message','Contra entry updated successfully','contra', to_jsonb(v_updated));
+END;
+$function$;
 
 
 -- ============================================================================

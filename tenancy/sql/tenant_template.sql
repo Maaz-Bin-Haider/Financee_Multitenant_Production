@@ -1376,7 +1376,7 @@ BEGIN
         json_build_object(
             'date',    TO_CHAR(d.day, 'YYYY-MM-DD'),
             'label',   TO_CHAR(d.day, 'Mon DD'),
-            'revenue', COALESCE(s.revenue, 0),
+            'revenue', COALESCE(r.revenue, 0),
             'profit',  COALESCE(s.profit,  0)
         )
         ORDER BY d.day
@@ -1390,10 +1390,17 @@ BEGIN
             '1 day'::interval
         ) gs
     ) d
+    -- Revenue per invoice, apart from the profit per piece: joined together, an
+    -- invoice's total would be added once for every piece on it.
+    LEFT JOIN (
+        SELECT invoice_date AS sale_date, SUM(total_amount) AS revenue
+        FROM salesinvoices
+        WHERE invoice_date >= CURRENT_DATE - INTERVAL '6 days'
+        GROUP BY invoice_date
+    ) r ON r.sale_date = d.day
     LEFT JOIN (
         SELECT
             si.invoice_date                                   AS sale_date,
-            SUM(si.total_amount)                              AS revenue,
             COALESCE(SUM(su.sold_price - pi2.unit_price), 0) AS profit
         FROM salesinvoices si
         LEFT JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
@@ -1428,17 +1435,24 @@ BEGIN
     )
     INTO v_result
     FROM (
-        SELECT
-            si.invoice_date,
-            SUM(si.total_amount)                              AS revenue,
-            COALESCE(SUM(su.sold_price - pi2.unit_price), 0) AS profit
-        FROM salesinvoices si
-        LEFT JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
-        LEFT JOIN soldunits     su     ON su.sales_item_id        = sitem.sales_item_id
-        LEFT JOIN purchaseunits punit  ON punit.unit_id           = su.unit_id
-        LEFT JOIN purchaseitems pi2    ON pi2.purchase_item_id    = punit.purchase_item_id
-        WHERE si.invoice_date BETWEEN p_from AND p_to
-        GROUP BY si.invoice_date
+        -- Revenue per invoice, apart from the profit per piece (see above).
+        SELECT r.invoice_date, r.revenue, COALESCE(p.profit, 0) AS profit
+        FROM (
+            SELECT invoice_date, SUM(total_amount) AS revenue
+            FROM salesinvoices
+            WHERE invoice_date BETWEEN p_from AND p_to
+            GROUP BY invoice_date
+        ) r
+        LEFT JOIN (
+            SELECT si.invoice_date, SUM(su.sold_price - pi2.unit_price) AS profit
+            FROM salesinvoices si
+            JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
+            JOIN soldunits     su     ON su.sales_item_id        = sitem.sales_item_id
+            JOIN purchaseunits punit  ON punit.unit_id           = su.unit_id
+            JOIN purchaseitems pi2    ON pi2.purchase_item_id    = punit.purchase_item_id
+            WHERE si.invoice_date BETWEEN p_from AND p_to
+            GROUP BY si.invoice_date
+        ) p ON p.invoice_date = r.invoice_date
     ) agg;
 
     RETURN COALESCE(v_result, '[]'::json);
@@ -4761,7 +4775,7 @@ BEGIN
     v_amount     := NULLIF(p_data->>'amount','')::NUMERIC;
     v_method     := NULLIF(p_data->>'method','');
     v_reference  := NULLIF(p_data->>'reference_no','');
-    v_desc       := NULLIF(p_data->>'description','');
+    v_desc       := p_data->>'description';
     v_date       := NULLIF(p_data->>'payment_date','')::DATE;
     v_created_by := NULLIF(p_data->>'created_by_id','')::INTEGER;
 
@@ -4784,7 +4798,7 @@ BEGIN
         method       = COALESCE(v_method,     method),
         reference_no = COALESCE(v_reference,  reference_no),
         party_id     = COALESCE(v_party_id,   party_id),
-        description  = COALESCE(v_desc,       description),
+        description  = CASE WHEN p_data ? 'description' THEN v_desc ELSE description END,
         payment_date = COALESCE(v_date,       payment_date),
         created_by   = COALESCE(v_created_by, created_by)   -- NEW
     WHERE payment_id = p_payment_id
@@ -4896,7 +4910,9 @@ BEGIN
 
     -- TEMP ITEM
     INSERT INTO PurchaseItems(purchase_invoice_id, item_id, quantity, unit_price)
-    VALUES (p_invoice_id, 1, 1, 0)
+    SELECT p_invoice_id, pi.item_id, 1, 0
+    FROM PurchaseItems pi WHERE pi.purchase_invoice_id = p_invoice_id
+    ORDER BY pi.purchase_item_id LIMIT 1
     RETURNING purchase_item_id INTO v_temp_item_id;
 
     UPDATE PurchaseUnits
@@ -5074,7 +5090,9 @@ BEGIN
 
     -- Temp item placeholder
     INSERT INTO PurchaseItems(purchase_invoice_id, item_id, quantity, unit_price)
-    VALUES (p_invoice_id, 1, 1, 0)
+    SELECT p_invoice_id, pi.item_id, 1, 0
+    FROM PurchaseItems pi WHERE pi.purchase_invoice_id = p_invoice_id
+    ORDER BY pi.purchase_item_id LIMIT 1
     RETURNING purchase_item_id INTO v_temp_item_id;
 
     UPDATE PurchaseUnits SET purchase_item_id = v_temp_item_id
@@ -5456,7 +5474,7 @@ BEGIN
     v_amount     := NULLIF(p_data->>'amount','')::NUMERIC;
     v_method     := NULLIF(p_data->>'method','');
     v_reference  := NULLIF(p_data->>'reference_no','');
-    v_desc       := NULLIF(p_data->>'description','');
+    v_desc       := p_data->>'description';
     v_date       := NULLIF(p_data->>'receipt_date','')::DATE;
     v_created_by := NULLIF(p_data->>'created_by_id','')::INTEGER;
 
@@ -5479,7 +5497,7 @@ BEGIN
         method       = COALESCE(v_method,     method),
         reference_no = COALESCE(v_reference,  reference_no),
         party_id     = COALESCE(v_party_id,   party_id),
-        description  = COALESCE(v_desc,       description),
+        description  = CASE WHEN p_data ? 'description' THEN v_desc ELSE description END,
         receipt_date = COALESCE(v_date,       receipt_date),
         created_by   = COALESCE(v_created_by, created_by)   -- NEW
     WHERE receipt_id = p_receipt_id
@@ -7248,7 +7266,7 @@ CREATE VIEW vw_dash_expenses AS
      JOIN journallines jl ON ((jl.journal_id = je.journal_id)))
      JOIN chartofaccounts coa ON ((coa.account_id = jl.account_id)))
      LEFT JOIN parties p ON ((p.party_id = jl.party_id)))
-  WHERE (((coa.account_type)::text ~~* '%expense%'::text) AND (jl.debit > (0)::numeric));
+  WHERE (((coa.account_type)::text ~~* '%expense%'::text) AND ((coa.account_name)::text !~~* '%cost of goods%'::text) AND (jl.debit > (0)::numeric));
 --
 -- Name: vw_dash_party_ar_balance; Type: VIEW; Schema: public; Owner: -
 --
@@ -9289,7 +9307,7 @@ DECLARE
     v_from BIGINT; v_to BIGINT; v_created_by INTEGER; v_updated RECORD;
 BEGIN
     v_amount     := NULLIF(p_data->>'amount','')::NUMERIC;
-    v_desc       := NULLIF(p_data->>'description','');
+    v_desc       := p_data->>'description';
     v_date       := NULLIF(p_data->>'contra_date','')::DATE;
     v_ref        := NULLIF(p_data->>'reference_no','');
     v_created_by := NULLIF(p_data->>'created_by_id','')::INTEGER;
@@ -9309,7 +9327,7 @@ BEGIN
         reference_no  = COALESCE(v_ref, reference_no),
         from_party_id = COALESCE(v_from, from_party_id),
         to_party_id   = COALESCE(v_to, to_party_id),
-        description   = COALESCE(v_desc, description),
+        description   = CASE WHEN p_data ? 'description' THEN v_desc ELSE description END,
         contra_date   = COALESCE(v_date, contra_date),
         created_by    = COALESCE(v_created_by, created_by)
     WHERE contra_id = p_id
@@ -12889,7 +12907,9 @@ BEGIN
 
     -- Temp item placeholder
     INSERT INTO PurchaseItems(purchase_invoice_id, item_id, quantity, unit_price)
-    VALUES (p_invoice_id, 1, 1, 0)
+    SELECT p_invoice_id, pi.item_id, 1, 0
+    FROM PurchaseItems pi WHERE pi.purchase_invoice_id = p_invoice_id
+    ORDER BY pi.purchase_item_id LIMIT 1
     RETURNING purchase_item_id INTO v_temp_item_id;
 
     UPDATE PurchaseUnits SET purchase_item_id = v_temp_item_id

@@ -359,7 +359,9 @@ BEGIN
 
     -- Temp item placeholder
     INSERT INTO PurchaseItems(purchase_invoice_id, item_id, quantity, unit_price)
-    VALUES (p_invoice_id, 1, 1, 0)
+    SELECT p_invoice_id, pi.item_id, 1, 0
+    FROM PurchaseItems pi WHERE pi.purchase_invoice_id = p_invoice_id
+    ORDER BY pi.purchase_item_id LIMIT 1
     RETURNING purchase_item_id INTO v_temp_item_id;
 
     UPDATE PurchaseUnits SET purchase_item_id = v_temp_item_id

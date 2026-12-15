@@ -341,9 +341,16 @@ checks = {
     # Month-End Close entry out of a month's expenses. No other file changed.
     # Re-pinned 2026-12-15 for several amounts in one save (27 -> 28): new
     # tenancy/sql/add_entry_groups.sql. No existing tenant SQL file changed.
-    "28 tenant SQL files match the reviewed several amounts baseline":
+    # Re-pinned 2026-12-15 for three corrections, in tenant_template.sql and
+    # production_hardening.sql: update_purchase_invoice rewrites a bill through a
+    # line of that bill's own item, not item number 1 (also in
+    # fix_transaction_integrity_guards.sql, which carries the same function);
+    # update_payment, update_receipt and update_contra clear a note sent empty,
+    # so add_entry_groups.sql no longer does it for them; and the dashboard leaves
+    # the cost of goods sold out of expenses and adds revenue up per invoice.
+    "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "a47238eb9a49d8b86e3f08996bd8540b5bc9374867c878ebae66e668f0c03099",
+        and files_hash(serial_sql_paths) == "515b99372fb1aa5b4f8b4b4bcd1d5560a88950344e3ae23a0f4744a1c87b4c68",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
