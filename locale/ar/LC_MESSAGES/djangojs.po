@@ -4599,3 +4599,81 @@ msgstr "التكلفة النهائية"
 
 msgid "Running total at final cost"
 msgstr "الإجمالي التراكمي بالتكلفة النهائية"
+
+msgid "Save %(count)s Receipts"
+msgstr "حفظ المقبوضات (%(count)s)"
+
+msgid "Update %(count)s Receipts"
+msgstr "تحديث المقبوضات (%(count)s)"
+
+msgid "Saved together: %(count)s receipts, total %(total)s"
+msgstr "محفوظة معًا: المقبوضات (%(count)s)، الإجمالي %(total)s"
+
+msgid "Received from"
+msgstr "مقبوضة من"
+
+msgid "Save %(count)s Payments"
+msgstr "حفظ المدفوعات (%(count)s)"
+
+msgid "Update %(count)s Payments"
+msgstr "تحديث المدفوعات (%(count)s)"
+
+msgid "Saved together: %(count)s payments, total %(total)s"
+msgstr "محفوظة معًا: المدفوعات (%(count)s)، الإجمالي %(total)s"
+
+msgid "Paid to"
+msgstr "مدفوعة إلى"
+
+msgid "Save %(count)s Transfers"
+msgstr "حفظ التحويلات (%(count)s)"
+
+msgid "Update %(count)s Transfers"
+msgstr "تحديث التحويلات (%(count)s)"
+
+msgid "Saved together: %(count)s transfers, total %(total)s"
+msgstr "محفوظة معًا: التحويلات (%(count)s)، الإجمالي %(total)s"
+
+msgid "From Party"
+msgstr "الجهة المرسلة"
+
+msgid "To Party"
+msgstr "الجهة المستلمة"
+
+msgid "Amount %(line)s"
+msgstr "المبلغ %(line)s"
+
+msgid "Note for amount %(line)s"
+msgstr "ملاحظة المبلغ %(line)s"
+
+msgid "Remove this amount"
+msgstr "إزالة هذا المبلغ"
+
+msgid "Remove amount %(line)s"
+msgstr "إزالة المبلغ %(line)s"
+
+msgid "Total: %(total)s (%(count)s entries)"
+msgstr "الإجمالي: %(total)s (عدد القيود: %(count)s)"
+
+msgid "Editing %(count)s entries together. The date and party apply to all of them."
+msgstr "تعديل القيود معًا (%(count)s). يسري التاريخ وجهة التعامل عليها كلها."
+
+msgid "Edit all %(count)s"
+msgstr "تعديل الكل (%(count)s)"
+
+msgid "Choose the party first."
+msgstr "اختر جهة التعامل أولًا."
+
+msgid "Amount %(line)s: enter an amount greater than zero."
+msgstr "المبلغ %(line)s: أدخل مبلغًا أكبر من الصفر."
+
+msgid "Entries you took out, deleted with any files attached to them: %(count)s"
+msgstr "القيود التي أزلتها، وستُحذف مع ملفاتها المرفقة: %(count)s"
+
+msgid "Yes, save"
+msgstr "نعم، احفظ"
+
+msgid "Delete all %(count)s entries?"
+msgstr "حذف كل القيود (%(count)s)؟"
+
+msgid "Files attached to them are deleted too. This action cannot be undone."
+msgstr "تُحذف الملفات المرفقة بها أيضًا. لا يمكن التراجع عن هذا الإجراء."

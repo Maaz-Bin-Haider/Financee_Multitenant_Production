@@ -23,6 +23,8 @@ MODULES = [
     "test_split_payments.py",
     "test_split_payments_http.py",
     "test_cash_movement.py",
+    "test_entry_groups.py",
+    "test_entry_groups_http.py",
     "test_invoice_allocations.py",
     "test_invoice_allocations_http.py",
     "test_invoice_allocation_switch.py",

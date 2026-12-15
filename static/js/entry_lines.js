@@ -130,6 +130,7 @@
         remove.hidden = mode === "edit" && rows().length === 1;
       });
       addButton.hidden = mode === "single" ? Boolean(currentId.value) : rows().length >= LIMIT;
+      addButton.parentElement.hidden = mode === "single" && addButton.hidden;
       byId("entryLinesTotal").textContent = mode === "single" ? ""
         : financeeFormat("Total: %(total)s (%(count)s entries)", { total: money(total), count });
       if (mode !== "single") {
@@ -289,7 +290,8 @@
       : Promise.resolve(root.confirm(options.title)));
     const warn = (message) => (root.Alerts ? root.Alerts.warning(message) : root.alert(message));
     const partyHtml = () => (kind === "contra"
-      ? [[gettext_noop("From"), "from_search_name"], [gettext_noop("To"), "to_search_name"]] : [[TEXT[kind].to, "search_name"]])
+      ? [[gettext_noop("From Party"), "from_search_name"], [gettext_noop("To Party"), "to_search_name"]]
+      : [[TEXT[kind].to, "search_name"]])
       .map(([label, id]) => `<span>${escapeHtml(financeeGettext(label))}</span>`
         + `<strong dir="auto">${escapeHtml(byId(id).value)}</strong>`).join("");
 

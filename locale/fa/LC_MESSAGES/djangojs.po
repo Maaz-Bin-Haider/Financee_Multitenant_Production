@@ -4599,3 +4599,81 @@ msgstr "هزینهٔ نهایی"
 
 msgid "Running total at final cost"
 msgstr "جمع انباشته به هزینهٔ نهایی"
+
+msgid "Save %(count)s Receipts"
+msgstr "ذخیرهٔ %(count)s دریافت"
+
+msgid "Update %(count)s Receipts"
+msgstr "به‌روزرسانی %(count)s دریافت"
+
+msgid "Saved together: %(count)s receipts, total %(total)s"
+msgstr "با هم ذخیره شده: %(count)s دریافت، مجموع %(total)s"
+
+msgid "Received from"
+msgstr "دریافت از"
+
+msgid "Save %(count)s Payments"
+msgstr "ذخیرهٔ %(count)s پرداخت"
+
+msgid "Update %(count)s Payments"
+msgstr "به‌روزرسانی %(count)s پرداخت"
+
+msgid "Saved together: %(count)s payments, total %(total)s"
+msgstr "با هم ذخیره شده: %(count)s پرداخت، مجموع %(total)s"
+
+msgid "Paid to"
+msgstr "پرداخت به"
+
+msgid "Save %(count)s Transfers"
+msgstr "ذخیرهٔ %(count)s انتقال"
+
+msgid "Update %(count)s Transfers"
+msgstr "به‌روزرسانی %(count)s انتقال"
+
+msgid "Saved together: %(count)s transfers, total %(total)s"
+msgstr "با هم ذخیره شده: %(count)s انتقال، مجموع %(total)s"
+
+msgid "From Party"
+msgstr "طرف حساب مبدأ"
+
+msgid "To Party"
+msgstr "طرف حساب مقصد"
+
+msgid "Amount %(line)s"
+msgstr "مبلغ %(line)s"
+
+msgid "Note for amount %(line)s"
+msgstr "یادداشت مبلغ %(line)s"
+
+msgid "Remove this amount"
+msgstr "برداشتن این مبلغ"
+
+msgid "Remove amount %(line)s"
+msgstr "برداشتن مبلغ %(line)s"
+
+msgid "Total: %(total)s (%(count)s entries)"
+msgstr "مجموع: %(total)s (%(count)s ثبت)"
+
+msgid "Editing %(count)s entries together. The date and party apply to all of them."
+msgstr "ویرایش %(count)s ثبت با هم. تاریخ و طرف حساب برای همه اعمال می‌شود."
+
+msgid "Edit all %(count)s"
+msgstr "ویرایش هر %(count)s مورد"
+
+msgid "Choose the party first."
+msgstr "ابتدا طرف حساب را انتخاب کنید."
+
+msgid "Amount %(line)s: enter an amount greater than zero."
+msgstr "مبلغ %(line)s: مبلغی بزرگ‌تر از صفر وارد کنید."
+
+msgid "Entries you took out, deleted with any files attached to them: %(count)s"
+msgstr "ثبت‌هایی که برداشتید و با فایل‌های پیوستشان حذف می‌شوند: %(count)s"
+
+msgid "Yes, save"
+msgstr "بله، ذخیره شود"
+
+msgid "Delete all %(count)s entries?"
+msgstr "هر %(count)s ثبت حذف شود؟"
+
+msgid "Files attached to them are deleted too. This action cannot be undone."
+msgstr "فایل‌های پیوست آن‌ها هم حذف می‌شود. این اقدام قابل بازگشت نیست."

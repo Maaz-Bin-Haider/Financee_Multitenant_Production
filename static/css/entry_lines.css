@@ -2,6 +2,7 @@
 
 .entry-group-bar[hidden],
 .entry-lines[hidden],
+.entry-lines-foot[hidden],
 .entry-line-add[hidden],
 .entry-line-remove[hidden],
 .entry-lines-files[hidden],
@@ -153,7 +154,8 @@ form .entry-line .entry-line-note {
   gap: 6px;
 }
 .entry-confirm strong {
-  font-size: 1.35rem;
+  font-size: 1.9rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .entry-confirm em {

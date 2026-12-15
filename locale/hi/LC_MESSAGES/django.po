@@ -6808,3 +6808,78 @@ msgstr "बेचे गए माल की कुल लागत"
 
 msgid "(Sales − Cost of Goods Sold − Expenses)"
 msgstr "(बिक्री − बेचे गए माल की लागत − खर्च)"
+
+msgid "Add another amount"
+msgstr "एक और राशि जोड़ें"
+
+msgid "Attached files are saved with the first amount."
+msgstr "संलग्न फ़ाइलें पहली राशि के साथ सहेजी जाती हैं।"
+
+msgid "Delete all"
+msgstr "सभी हटाएँ"
+
+msgid "You do not have permission to view this."
+msgstr "आपको इसे देखने की अनुमति नहीं है।"
+
+msgid "Receipts saved: %(count)s, total %(total)s received from %(party)s."
+msgstr "प्राप्तियाँ सहेजी गईं: %(count)s, %(party)s से कुल %(total)s प्राप्त।"
+
+msgid "Receipts updated: %(count)s, total %(total)s received from %(party)s."
+msgstr "प्राप्तियाँ अद्यतन हुईं: %(count)s, %(party)s से कुल %(total)s प्राप्त।"
+
+msgid "Receipts deleted: %(count)s."
+msgstr "प्राप्तियाँ हटाई गईं: %(count)s।"
+
+msgid "Payments saved: %(count)s, total %(total)s paid to %(party)s."
+msgstr "भुगतान सहेजे गए: %(count)s, %(party)s को कुल %(total)s दिए गए।"
+
+msgid "Payments updated: %(count)s, total %(total)s paid to %(party)s."
+msgstr "भुगतान अद्यतन हुए: %(count)s, %(party)s को कुल %(total)s दिए गए।"
+
+msgid "Payments deleted: %(count)s."
+msgstr "भुगतान हटाए गए: %(count)s।"
+
+msgid "Transfers saved: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "अंतरण सहेजे गए: %(count)s, %(party)s से %(to_party)s को कुल %(total)s।"
+
+msgid "Transfers updated: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "अंतरण अद्यतन हुए: %(count)s, %(party)s से %(to_party)s को कुल %(total)s।"
+
+msgid "Transfers deleted: %(count)s."
+msgstr "अंतरण हटाए गए: %(count)s।"
+
+msgid "Amount %(line)s: %(message)s"
+msgstr "राशि %(line)s: %(message)s"
+
+msgid "Entry #%(entry)s, %(amount)s: %(message)s"
+msgstr "प्रविष्टि #%(entry)s, %(amount)s: %(message)s"
+
+msgid "These entries are no longer saved together. Open the entry again."
+msgstr "ये प्रविष्टियाँ अब एक साथ सहेजी हुई नहीं हैं। प्रविष्टि फिर से खोलें।"
+
+msgid "These entries changed after you opened them. Open them again and repeat the change."
+msgstr "आपके खोलने के बाद ये प्रविष्टियाँ बदल गईं। इन्हें फिर से खोलकर बदलाव दोहराएँ।"
+
+msgid "Enter the date."
+msgstr "तारीख दर्ज करें।"
+
+msgid "Choose a party from the list."
+msgstr "सूची से पक्ष चुनें।"
+
+msgid "Enter at least one amount."
+msgstr "कम से कम एक राशि दर्ज करें।"
+
+msgid "Enter 20 amounts at most in one save."
+msgstr "एक बार में अधिकतम 20 राशियाँ दर्ज करें।"
+
+msgid "Enter an amount greater than zero."
+msgstr "शून्य से अधिक राशि दर्ज करें।"
+
+msgid "These entries could not be saved. Nothing was changed. Please try again."
+msgstr "ये प्रविष्टियाँ सहेजी नहीं जा सकीं। कुछ नहीं बदला। फिर प्रयास करें।"
+
+msgid "These entries could not be deleted. Nothing was changed. Please try again."
+msgstr "ये प्रविष्टियाँ हटाई नहीं जा सकीं। कुछ नहीं बदला। फिर प्रयास करें।"
+
+msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
+msgstr "प्रविष्टियाँ सहेज ली गईं, पर फ़ाइलें संलग्न नहीं हो सकीं। उन्हें संलग्न करने के लिए पहली प्रविष्टि खोलें।"

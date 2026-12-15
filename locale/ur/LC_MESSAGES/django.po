@@ -6808,3 +6808,78 @@ msgstr "فروخت شدہ مال کی کل لاگت"
 
 msgid "(Sales − Cost of Goods Sold − Expenses)"
 msgstr "(فروخت − فروخت شدہ مال کی لاگت − اخراجات)"
+
+msgid "Add another amount"
+msgstr "ایک اور رقم شامل کریں"
+
+msgid "Attached files are saved with the first amount."
+msgstr "منسلک فائلیں پہلی رقم کے ساتھ محفوظ ہوتی ہیں۔"
+
+msgid "Delete all"
+msgstr "سب حذف کریں"
+
+msgid "You do not have permission to view this."
+msgstr "آپ کو یہ دیکھنے کی اجازت نہیں۔"
+
+msgid "Receipts saved: %(count)s, total %(total)s received from %(party)s."
+msgstr "وصولیاں محفوظ ہوئیں: %(count)s، %(party)s سے کل %(total)s وصول ہوئے۔"
+
+msgid "Receipts updated: %(count)s, total %(total)s received from %(party)s."
+msgstr "وصولیاں تازہ ہوئیں: %(count)s، %(party)s سے کل %(total)s وصول ہوئے۔"
+
+msgid "Receipts deleted: %(count)s."
+msgstr "وصولیاں حذف ہوئیں: %(count)s۔"
+
+msgid "Payments saved: %(count)s, total %(total)s paid to %(party)s."
+msgstr "ادائیگیاں محفوظ ہوئیں: %(count)s، %(party)s کو کل %(total)s ادا کیے گئے۔"
+
+msgid "Payments updated: %(count)s, total %(total)s paid to %(party)s."
+msgstr "ادائیگیاں تازہ ہوئیں: %(count)s، %(party)s کو کل %(total)s ادا کیے گئے۔"
+
+msgid "Payments deleted: %(count)s."
+msgstr "ادائیگیاں حذف ہوئیں: %(count)s۔"
+
+msgid "Transfers saved: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "منتقلیاں محفوظ ہوئیں: %(count)s، %(party)s سے %(to_party)s کو کل %(total)s۔"
+
+msgid "Transfers updated: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "منتقلیاں تازہ ہوئیں: %(count)s، %(party)s سے %(to_party)s کو کل %(total)s۔"
+
+msgid "Transfers deleted: %(count)s."
+msgstr "منتقلیاں حذف ہوئیں: %(count)s۔"
+
+msgid "Amount %(line)s: %(message)s"
+msgstr "رقم %(line)s: %(message)s"
+
+msgid "Entry #%(entry)s, %(amount)s: %(message)s"
+msgstr "اندراج #%(entry)s، %(amount)s: %(message)s"
+
+msgid "These entries are no longer saved together. Open the entry again."
+msgstr "یہ اندراجات اب ایک ساتھ محفوظ نہیں ہیں۔ اندراج دوبارہ کھولیں۔"
+
+msgid "These entries changed after you opened them. Open them again and repeat the change."
+msgstr "آپ کے کھولنے کے بعد یہ اندراجات بدل گئے۔ انہیں دوبارہ کھول کر تبدیلی دہرائیں۔"
+
+msgid "Enter the date."
+msgstr "تاریخ درج کریں۔"
+
+msgid "Choose a party from the list."
+msgstr "فہرست سے فریق منتخب کریں۔"
+
+msgid "Enter at least one amount."
+msgstr "کم از کم ایک رقم درج کریں۔"
+
+msgid "Enter 20 amounts at most in one save."
+msgstr "ایک بار میں زیادہ سے زیادہ 20 رقوم درج کریں۔"
+
+msgid "Enter an amount greater than zero."
+msgstr "صفر سے زیادہ رقم درج کریں۔"
+
+msgid "These entries could not be saved. Nothing was changed. Please try again."
+msgstr "یہ اندراجات محفوظ نہیں ہو سکے۔ کچھ نہیں بدلا۔ دوبارہ کوشش کریں۔"
+
+msgid "These entries could not be deleted. Nothing was changed. Please try again."
+msgstr "یہ اندراجات حذف نہیں ہو سکے۔ کچھ نہیں بدلا۔ دوبارہ کوشش کریں۔"
+
+msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
+msgstr "اندراجات محفوظ ہو گئے، مگر فائلیں منسلک نہیں ہو سکیں۔ انہیں منسلک کرنے کے لیے پہلا اندراج کھولیں۔"

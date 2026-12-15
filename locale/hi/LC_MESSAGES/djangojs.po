@@ -4599,3 +4599,81 @@ msgstr "अंतिम लागत"
 
 msgid "Running total at final cost"
 msgstr "अंतिम लागत पर चालू योग"
+
+msgid "Save %(count)s Receipts"
+msgstr "%(count)s प्राप्तियाँ सहेजें"
+
+msgid "Update %(count)s Receipts"
+msgstr "%(count)s प्राप्तियाँ अद्यतन करें"
+
+msgid "Saved together: %(count)s receipts, total %(total)s"
+msgstr "एक साथ सहेजी गईं: %(count)s प्राप्तियाँ, कुल %(total)s"
+
+msgid "Received from"
+msgstr "किससे प्राप्त"
+
+msgid "Save %(count)s Payments"
+msgstr "%(count)s भुगतान सहेजें"
+
+msgid "Update %(count)s Payments"
+msgstr "%(count)s भुगतान अद्यतन करें"
+
+msgid "Saved together: %(count)s payments, total %(total)s"
+msgstr "एक साथ सहेजे गए: %(count)s भुगतान, कुल %(total)s"
+
+msgid "Paid to"
+msgstr "भुगतान पाने वाला"
+
+msgid "Save %(count)s Transfers"
+msgstr "%(count)s अंतरण सहेजें"
+
+msgid "Update %(count)s Transfers"
+msgstr "%(count)s अंतरण अद्यतन करें"
+
+msgid "Saved together: %(count)s transfers, total %(total)s"
+msgstr "एक साथ सहेजे गए: %(count)s अंतरण, कुल %(total)s"
+
+msgid "From Party"
+msgstr "भेजने वाला पक्ष"
+
+msgid "To Party"
+msgstr "प्राप्तकर्ता पक्ष"
+
+msgid "Amount %(line)s"
+msgstr "राशि %(line)s"
+
+msgid "Note for amount %(line)s"
+msgstr "राशि %(line)s की टिप्पणी"
+
+msgid "Remove this amount"
+msgstr "यह राशि हटाएँ"
+
+msgid "Remove amount %(line)s"
+msgstr "राशि %(line)s हटाएँ"
+
+msgid "Total: %(total)s (%(count)s entries)"
+msgstr "कुल: %(total)s (%(count)s प्रविष्टियाँ)"
+
+msgid "Editing %(count)s entries together. The date and party apply to all of them."
+msgstr "%(count)s प्रविष्टियाँ एक साथ बदली जा रही हैं। तारीख और पक्ष सभी पर लागू होंगे।"
+
+msgid "Edit all %(count)s"
+msgstr "सभी %(count)s बदलें"
+
+msgid "Choose the party first."
+msgstr "पहले पक्ष चुनें।"
+
+msgid "Amount %(line)s: enter an amount greater than zero."
+msgstr "राशि %(line)s: शून्य से अधिक राशि दर्ज करें।"
+
+msgid "Entries you took out, deleted with any files attached to them: %(count)s"
+msgstr "आपकी निकाली गई प्रविष्टियाँ, जो अपनी संलग्न फ़ाइलों सहित हटेंगी: %(count)s"
+
+msgid "Yes, save"
+msgstr "हाँ, सहेजें"
+
+msgid "Delete all %(count)s entries?"
+msgstr "सभी %(count)s प्रविष्टियाँ हटाएँ?"
+
+msgid "Files attached to them are deleted too. This action cannot be undone."
+msgstr "इनसे संलग्न फ़ाइलें भी हट जाएँगी। यह कार्रवाई वापस नहीं हो सकती।"

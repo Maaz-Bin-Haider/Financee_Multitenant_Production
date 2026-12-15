@@ -4599,3 +4599,81 @@ msgstr "حتمی لاگت"
 
 msgid "Running total at final cost"
 msgstr "حتمی لاگت پر مجموعی کل"
+
+msgid "Save %(count)s Receipts"
+msgstr "%(count)s وصولیاں محفوظ کریں"
+
+msgid "Update %(count)s Receipts"
+msgstr "%(count)s وصولیاں تازہ کریں"
+
+msgid "Saved together: %(count)s receipts, total %(total)s"
+msgstr "ایک ساتھ محفوظ: %(count)s وصولیاں، کل %(total)s"
+
+msgid "Received from"
+msgstr "وصولی از"
+
+msgid "Save %(count)s Payments"
+msgstr "%(count)s ادائیگیاں محفوظ کریں"
+
+msgid "Update %(count)s Payments"
+msgstr "%(count)s ادائیگیاں تازہ کریں"
+
+msgid "Saved together: %(count)s payments, total %(total)s"
+msgstr "ایک ساتھ محفوظ: %(count)s ادائیگیاں، کل %(total)s"
+
+msgid "Paid to"
+msgstr "ادائیگی بنام"
+
+msgid "Save %(count)s Transfers"
+msgstr "%(count)s منتقلیاں محفوظ کریں"
+
+msgid "Update %(count)s Transfers"
+msgstr "%(count)s منتقلیاں تازہ کریں"
+
+msgid "Saved together: %(count)s transfers, total %(total)s"
+msgstr "ایک ساتھ محفوظ: %(count)s منتقلیاں، کل %(total)s"
+
+msgid "From Party"
+msgstr "دینے والا فریق"
+
+msgid "To Party"
+msgstr "وصول کرنے والا فریق"
+
+msgid "Amount %(line)s"
+msgstr "رقم %(line)s"
+
+msgid "Note for amount %(line)s"
+msgstr "رقم %(line)s کا نوٹ"
+
+msgid "Remove this amount"
+msgstr "یہ رقم ہٹائیں"
+
+msgid "Remove amount %(line)s"
+msgstr "رقم %(line)s ہٹائیں"
+
+msgid "Total: %(total)s (%(count)s entries)"
+msgstr "کل: %(total)s (%(count)s اندراجات)"
+
+msgid "Editing %(count)s entries together. The date and party apply to all of them."
+msgstr "%(count)s اندراجات ایک ساتھ بدلے جا رہے ہیں۔ تاریخ اور فریق سب پر لاگو ہوں گے۔"
+
+msgid "Edit all %(count)s"
+msgstr "تمام %(count)s بدلیں"
+
+msgid "Choose the party first."
+msgstr "پہلے فریق منتخب کریں۔"
+
+msgid "Amount %(line)s: enter an amount greater than zero."
+msgstr "رقم %(line)s: صفر سے زیادہ رقم درج کریں۔"
+
+msgid "Entries you took out, deleted with any files attached to them: %(count)s"
+msgstr "آپ کے نکالے گئے اندراجات، جو اپنی منسلک فائلوں سمیت حذف ہوں گے: %(count)s"
+
+msgid "Yes, save"
+msgstr "جی ہاں، محفوظ کریں"
+
+msgid "Delete all %(count)s entries?"
+msgstr "تمام %(count)s اندراجات حذف کریں؟"
+
+msgid "Files attached to them are deleted too. This action cannot be undone."
+msgstr "ان سے منسلک فائلیں بھی حذف ہو جائیں گی۔ یہ کارروائی واپس نہیں پلٹ سکتی۔"

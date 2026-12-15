@@ -6808,3 +6808,78 @@ msgstr "إجمالي تكلفة البضاعة المباعة"
 
 msgid "(Sales − Cost of Goods Sold − Expenses)"
 msgstr "(المبيعات − تكلفة البضاعة المباعة − المصروفات)"
+
+msgid "Add another amount"
+msgstr "إضافة مبلغ آخر"
+
+msgid "Attached files are saved with the first amount."
+msgstr "تُحفظ الملفات المرفقة مع المبلغ الأول."
+
+msgid "Delete all"
+msgstr "حذف الكل"
+
+msgid "You do not have permission to view this."
+msgstr "لا تملك صلاحية عرض هذا."
+
+msgid "Receipts saved: %(count)s, total %(total)s received from %(party)s."
+msgstr "تم حفظ المقبوضات: %(count)s، بإجمالي %(total)s من %(party)s."
+
+msgid "Receipts updated: %(count)s, total %(total)s received from %(party)s."
+msgstr "تم تحديث المقبوضات: %(count)s، بإجمالي %(total)s من %(party)s."
+
+msgid "Receipts deleted: %(count)s."
+msgstr "تم حذف المقبوضات: %(count)s."
+
+msgid "Payments saved: %(count)s, total %(total)s paid to %(party)s."
+msgstr "تم حفظ المدفوعات: %(count)s، بإجمالي %(total)s إلى %(party)s."
+
+msgid "Payments updated: %(count)s, total %(total)s paid to %(party)s."
+msgstr "تم تحديث المدفوعات: %(count)s، بإجمالي %(total)s إلى %(party)s."
+
+msgid "Payments deleted: %(count)s."
+msgstr "تم حذف المدفوعات: %(count)s."
+
+msgid "Transfers saved: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "تم حفظ التحويلات: %(count)s، بإجمالي %(total)s من %(party)s إلى %(to_party)s."
+
+msgid "Transfers updated: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "تم تحديث التحويلات: %(count)s، بإجمالي %(total)s من %(party)s إلى %(to_party)s."
+
+msgid "Transfers deleted: %(count)s."
+msgstr "تم حذف التحويلات: %(count)s."
+
+msgid "Amount %(line)s: %(message)s"
+msgstr "المبلغ %(line)s: %(message)s"
+
+msgid "Entry #%(entry)s, %(amount)s: %(message)s"
+msgstr "القيد #%(entry)s، %(amount)s: %(message)s"
+
+msgid "These entries are no longer saved together. Open the entry again."
+msgstr "لم تعد هذه القيود محفوظة معًا. افتح القيد مرة أخرى."
+
+msgid "These entries changed after you opened them. Open them again and repeat the change."
+msgstr "تغيّرت هذه القيود بعد أن فتحتها. افتحها مرة أخرى وكرر التغيير."
+
+msgid "Enter the date."
+msgstr "أدخل التاريخ."
+
+msgid "Choose a party from the list."
+msgstr "اختر جهة تعامل من القائمة."
+
+msgid "Enter at least one amount."
+msgstr "أدخل مبلغًا واحدًا على الأقل."
+
+msgid "Enter 20 amounts at most in one save."
+msgstr "أدخل 20 مبلغًا كحد أقصى في الحفظ الواحد."
+
+msgid "Enter an amount greater than zero."
+msgstr "أدخل مبلغًا أكبر من الصفر."
+
+msgid "These entries could not be saved. Nothing was changed. Please try again."
+msgstr "تعذّر حفظ هذه القيود. لم يتغير شيء. حاول مجددًا."
+
+msgid "These entries could not be deleted. Nothing was changed. Please try again."
+msgstr "تعذّر حذف هذه القيود. لم يتغير شيء. حاول مجددًا."
+
+msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
+msgstr "حُفظت القيود، لكن تعذّر إرفاق الملفات. افتح القيد الأول لإرفاقها."

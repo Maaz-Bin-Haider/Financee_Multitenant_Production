@@ -6808,3 +6808,78 @@ msgstr "مجموع بهای کالای فروش‌رفته"
 
 msgid "(Sales − Cost of Goods Sold − Expenses)"
 msgstr "(فروش − بهای کالای فروش‌رفته − هزینه‌ها)"
+
+msgid "Add another amount"
+msgstr "افزودن مبلغ دیگر"
+
+msgid "Attached files are saved with the first amount."
+msgstr "فایل‌های پیوست با مبلغ اول ذخیره می‌شوند."
+
+msgid "Delete all"
+msgstr "حذف همه"
+
+msgid "You do not have permission to view this."
+msgstr "اجازهٔ مشاهدهٔ این مورد را ندارید."
+
+msgid "Receipts saved: %(count)s, total %(total)s received from %(party)s."
+msgstr "دریافت‌ها ذخیره شد: %(count)s، در مجموع %(total)s از %(party)s."
+
+msgid "Receipts updated: %(count)s, total %(total)s received from %(party)s."
+msgstr "دریافت‌ها به‌روز شد: %(count)s، در مجموع %(total)s از %(party)s."
+
+msgid "Receipts deleted: %(count)s."
+msgstr "دریافت‌ها حذف شد: %(count)s."
+
+msgid "Payments saved: %(count)s, total %(total)s paid to %(party)s."
+msgstr "پرداخت‌ها ذخیره شد: %(count)s، در مجموع %(total)s به %(party)s."
+
+msgid "Payments updated: %(count)s, total %(total)s paid to %(party)s."
+msgstr "پرداخت‌ها به‌روز شد: %(count)s، در مجموع %(total)s به %(party)s."
+
+msgid "Payments deleted: %(count)s."
+msgstr "پرداخت‌ها حذف شد: %(count)s."
+
+msgid "Transfers saved: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "انتقال‌ها ذخیره شد: %(count)s، در مجموع %(total)s از %(party)s به %(to_party)s."
+
+msgid "Transfers updated: %(count)s, total %(total)s from %(party)s to %(to_party)s."
+msgstr "انتقال‌ها به‌روز شد: %(count)s، در مجموع %(total)s از %(party)s به %(to_party)s."
+
+msgid "Transfers deleted: %(count)s."
+msgstr "انتقال‌ها حذف شد: %(count)s."
+
+msgid "Amount %(line)s: %(message)s"
+msgstr "مبلغ %(line)s: %(message)s"
+
+msgid "Entry #%(entry)s, %(amount)s: %(message)s"
+msgstr "ثبت #%(entry)s، %(amount)s: %(message)s"
+
+msgid "These entries are no longer saved together. Open the entry again."
+msgstr "این ثبت‌ها دیگر با هم ذخیره نیستند. ثبت را دوباره باز کنید."
+
+msgid "These entries changed after you opened them. Open them again and repeat the change."
+msgstr "این ثبت‌ها پس از باز کردن شما تغییر کرده‌اند. دوباره بازشان کنید و تغییر را تکرار کنید."
+
+msgid "Enter the date."
+msgstr "تاریخ را وارد کنید."
+
+msgid "Choose a party from the list."
+msgstr "طرف حساب را از فهرست انتخاب کنید."
+
+msgid "Enter at least one amount."
+msgstr "دست‌کم یک مبلغ وارد کنید."
+
+msgid "Enter 20 amounts at most in one save."
+msgstr "در هر ذخیره حداکثر 20 مبلغ وارد کنید."
+
+msgid "Enter an amount greater than zero."
+msgstr "مبلغی بزرگ‌تر از صفر وارد کنید."
+
+msgid "These entries could not be saved. Nothing was changed. Please try again."
+msgstr "ذخیرهٔ این ثبت‌ها ممکن نشد. چیزی تغییر نکرد. دوباره تلاش کنید."
+
+msgid "These entries could not be deleted. Nothing was changed. Please try again."
+msgstr "حذف این ثبت‌ها ممکن نشد. چیزی تغییر نکرد. دوباره تلاش کنید."
+
+msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
+msgstr "ثبت‌ها ذخیره شد، اما پیوست کردن فایل‌ها ممکن نشد. برای پیوست کردن، ثبت اول را باز کنید."

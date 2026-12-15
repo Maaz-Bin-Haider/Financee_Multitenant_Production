@@ -55,6 +55,29 @@ STOCK_LOCATION_TABLES = ("stock_locations", "stock_location_settings", "stock_lo
 AUTO_SERIAL_TABLES = ("auto_serial_settings", "auto_serial_settings_history", "auto_serial_sale_notes")
 
 
+def remove_entry_groups(cursor, schema_name):
+    """Return a new schema to the shape it had before entries could be saved together."""
+    schema = connection.ops.quote_name(schema_name)
+    cursor.execute(f"DROP VIEW {schema}.entry_group_entries CASCADE")
+    cursor.execute("""
+        SELECT format('DROP FUNCTION IF EXISTS %%s', p.oid::regprocedure)
+          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+         WHERE n.nspname = %s AND p.proname LIKE '%%entry_group%%'
+    """, [schema_name])
+    for (statement,) in cursor.fetchall():
+        cursor.execute(statement)
+    for table in ("receipts", "payments", "contra_entries"):
+        cursor.execute(f"ALTER TABLE {schema}.{table} DROP COLUMN entry_group_id")
+    cursor.execute(f"DROP SEQUENCE {schema}.entry_group_seq")
+    cursor.execute("""
+        SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                 WHERE n.nspname = %(schema)s AND c.relname LIKE '%%entry_group%%')
+             + (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                 WHERE n.nspname = %(schema)s AND p.proname LIKE '%%entry_group%%')
+    """, {"schema": schema_name})
+    assert cursor.fetchone() == (0,), "The historical fixture still holds entry group objects"
+
+
 def remove_auto_serials(cursor, schema_name):
     """Return a new schema to the shape it had before automatic serials existed."""
     cursor.execute("""
@@ -162,6 +185,7 @@ def main():
             cursor.execute(f"DROP VIEW {schema}.invoice_allocation_documents, {schema}.invoice_allocation_vouchers")
             cursor.execute(f"DROP TABLE {schema}.invoice_allocation_settings")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
+            remove_entry_groups(cursor, company.schema_name)
             remove_auto_serials(cursor, company.schema_name)
             remove_stock_locations(cursor, company.schema_name)
             remove_landed_cost(cursor, company.schema_name)
@@ -174,6 +198,12 @@ def main():
                     "opening_balance": 1250,
                     "balance_type": "Debit",
                 })])
+                for amount in (40, 60):  # two old entries alike: an upgrade must not put them together
+                    cursor.execute("SELECT make_payment(%s::jsonb)", [json.dumps({
+                        "party_name": "PHASE30 UPGRADE CUSTOMER", "amount": amount, "payment_date": "2025-07-03"})])
+                cursor.execute("SELECT to_jsonb(p) FROM payments p ORDER BY payment_id")
+                old_payments = cursor.fetchall()
+                assert len(old_payments) == 2
         finally:
             reset_search_path()
 
@@ -202,7 +232,7 @@ def main():
         baseline_path.write_text(json.dumps(baseline))
         with io.StringIO() as stdout:
             for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql",
-                          "add_stock_locations.sql", "add_auto_serials.sql"):
+                          "add_stock_locations.sql", "add_auto_serials.sql", "add_entry_groups.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,
@@ -246,6 +276,11 @@ def main():
             numbered = json.loads(numbered) if isinstance(numbered, str) else numbered
             cursor.execute("SET LOCAL search_path TO public")
             assert numbered["enabled"] is False and numbered["generated_pieces"] == 0, numbered
+            # Entries saved before they could be saved together stay as they were, each on its own.
+            cursor.execute(f"SELECT to_jsonb(p) - 'entry_group_id' FROM {schema}.payments p ORDER BY payment_id")
+            assert cursor.fetchall() == old_payments
+            cursor.execute(f"SELECT count(*) FROM {schema}.payments WHERE entry_group_id IS NOT NULL")
+            assert cursor.fetchone() == (0,)
         assert verify_company_schema(company, use_cache=False).ok
         after = audit(compare=baseline_path)
         assert after["ok"] and after["comparison"]["continuity_unchanged"]

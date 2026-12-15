@@ -54,6 +54,7 @@ jobs:
       - run: node tests/test_landed_cost.js
       - run: node tests/test_stock_locations.js
       - run: node tests/test_auto_serials.js
+      - run: node tests/test_entry_lines.js
       - run: python tests/test_report_email_rendering.py
       - run: bash tests/test_report_worker_lifecycle.sh
       - run: python tests/phase0_serial_only_discovery_contracts.py
