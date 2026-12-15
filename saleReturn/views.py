@@ -706,7 +706,7 @@ from attachments.utils import (
 
 from sale import walk_in
 from auto_serials.returns import return_post, return_without_serials
-from auto_serials.state import auto_serials_enabled
+from auto_serials.state import auto_serials_enabled, database_refusal
 
 
 def _return_serials(serials):
@@ -904,19 +904,20 @@ def _serial_create_sale_return(request):
                                 save_document_attachments(request, "sale_return", new_return_id)
                             return JsonResponse({"success": True, "message": gettext("Sale Return Sucessfull"), "return_id": new_return_id})
 
-                        with connection.cursor() as cursor:
+                        with transaction.atomic(), connection.cursor() as cursor:
                             cursor.execute("SELECT create_sale_return(%s,%s,%s)",[data.get('party_name'),json_data,request.user.id])
                             new_return_id = cursor.fetchone()[0]
+                            cursor.execute("SELECT set_return_date('sale',%s,%s)", [new_return_id, sale_return_date])
                             cursor.execute(
                                 "UPDATE salesreturns SET description=%s WHERE sales_return_id=%s",
                                 [(data.get("description") or "").strip() or None, new_return_id],
                             )
-                            save_document_attachments(request, "sale_return", new_return_id)
+                        save_document_attachments(request, "sale_return", new_return_id)
                         return JsonResponse({"success": True, "message": gettext("Sale Return Sucessfull")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
-                        message = walk_in.database_message(exc)
+                        message = database_refusal(exc) or walk_in.database_message(exc)
                         if walk_in.database_code(exc) == "WIP11":
                             return JsonResponse({"success": False, "message": message, "refresh_refund": True}, status=409)
                         if not message:
@@ -943,19 +944,20 @@ def _serial_create_sale_return(request):
                             return JsonResponse({"success": True, "message": gettext("Sale return attachments saved successfully.")})
 
                         json_data = json.dumps(data.get("serials"))
-                        with connection.cursor() as cursor:
+                        with transaction.atomic(), connection.cursor() as cursor:
                             cursor.execute("SELECT update_sale_return(%s,%s,%s)",[sale_return_ID,json_data,request.user.id])
+                            cursor.execute("SELECT set_return_date('sale',%s,%s)", [sale_return_ID, sale_return_date])
                             cursor.execute(
                                 "UPDATE salesreturns SET description=%s WHERE sales_return_id=%s",
                                 [(data.get("description") or "").strip() or None, sale_return_ID],
                             )
-                            save_document_attachments(request, "sale_return", sale_return_ID)
+                        save_document_attachments(request, "sale_return", sale_return_ID)
                         return JsonResponse({"success": True, "message": gettext("Sale-Return Updated Sucessfully")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
-                        _m = None
-                        for _o in (e, getattr(e, "__cause__", None)):
+                        _m = database_refusal(e)
+                        for _o in () if _m else (e, getattr(e, "__cause__", None)):
                             _d = getattr(_o, "diag", None)
                             if _d and getattr(_d, "message_primary", None):
                                 _m = _d.message_primary; break

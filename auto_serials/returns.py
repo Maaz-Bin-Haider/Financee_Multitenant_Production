@@ -230,6 +230,7 @@ def return_submit(request, data, return_id, kind):
                 with transaction.atomic():
                     cursor.execute(f"SELECT {k['create']}(%s, %s::jsonb, %s)", [party[1], lines_json, request.user.id])
                     new_id = cursor.fetchone()[0]
+                    cursor.execute("SELECT set_return_date(%s, %s, %s)", [kind, new_id, return_date])
                     cursor.execute(f"UPDATE {k['table']} SET description=%s WHERE {k['key']}=%s",
                                    [description or None, new_id])
                 save_document_attachments(request, k["attachments"], new_id)
@@ -245,6 +246,7 @@ def return_submit(request, data, return_id, kind):
                 return JsonResponse({"success": True, "message": texts["attachments"]})
             with transaction.atomic():
                 cursor.execute(f"SELECT {k['update']}(%s, %s::jsonb, %s)", [return_id, lines_json, request.user.id])
+                cursor.execute("SELECT set_return_date(%s, %s, %s)", [kind, return_id, return_date])
                 cursor.execute(f"UPDATE {k['table']} SET description=%s WHERE {k['key']}=%s",
                                [description or None, return_id])
             save_document_attachments(request, k["attachments"], return_id)

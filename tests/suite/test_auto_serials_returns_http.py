@@ -336,6 +336,34 @@ def run(t, other_schema):
             [(line["item_name"], line["qty"]) for line in shown.get("lines", [])] == [(a10, 2), (cover, 1)],
             str(shown)[:300])
 
+    # ── The date of a return ────────────────────────────────────────────
+    one_line = [{"invoice_id": sale, "item_name": a10, "qty": 1}]
+    bill_line = [{"bill_id": bill, "item_name": a10, "qty": 1}]
+
+    def dates(table, key, return_id):
+        return t.q(f"SELECT r.return_date::text, j.entry_date::text FROM {table} r JOIN journalentries j USING (journal_id) "
+                   f"WHERE r.{key} = %s", [return_id])[0]
+
+    bill_date = t.one("SELECT invoice_date FROM purchaseinvoices WHERE purchase_invoice_id = %s", [bill])
+    day_before = (bill_date - timedelta(days=1)).isoformat()
+    early = customer_return(owner, body(buyer, one_line, return_id=first_return, day="2025-12-11"))
+    t.check(g, "a customer return dated before its sale is refused by invoice and date",
+            early.get("message") == f"The return cannot be dated before the sale. Sale invoice #{sale} is dated {SALE_DATE}."
+            and dates("salesreturns", "sales_return_id", first_return) == (today, today), str(early))
+    early = vendor_return(owner, body(vendor, bill_line, day=day_before))
+    t.check(g, "a vendor return dated before its bill is refused by bill and date",
+            early.get("message") == "The return cannot be dated before the purchase. "
+                                    f"Purchase bill #{bill} is dated {bill_date}." and in_stock(a10) == 7, str(early))
+    dated = customer_return(owner, body(buyer, one_line, return_id=first_return, day="2025-12-13"))
+    t.check(g, "a customer return is booked on the date that was typed, journal included", dated.get("success") is True
+            and dates("salesreturns", "sales_return_id", first_return) == ("2025-12-13", "2025-12-13"), str(dated))
+    dated = vendor_return(owner, body(vendor, bill_line, day=SALE_DATE))
+    dated_return = last("purchasereturns", "purchase_return_id")
+    t.check(g, "a vendor return is booked on the date that was typed, journal included", dated.get("success") is True
+            and dates("purchasereturns", "purchase_return_id", dated_return) == (SALE_DATE, SALE_DATE), str(dated))
+    undone = vendor_return(owner, body(vendor, [], return_id=dated_return, action="delete"))
+    t.check(g, "and it can be deleted again", undone.get("success") is True and in_stock(a10) == 7, str(undone))
+
     # ── A cash sale's return ────────────────────────────────────────────
     cash = sell([{"item_name": cover, "qty": 1, "unit_price": 1000}], "Cash Sale", kind="cash")
     cash_sale = cash.get("sale_id")

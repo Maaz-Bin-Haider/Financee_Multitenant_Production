@@ -2326,6 +2326,75 @@ BEGIN
 END;
 $function$;
 
+-- ── The date of a return ──
+-- Called right after create_sale_return, update_sale_return, create_purchase_return
+-- or update_purchase_return, which save a new return on today's date and leave the
+-- date of a saved one alone. Books the return on the date typed on its screen: not in
+-- the future, and not before the sale or purchase of anything on it.
+CREATE OR REPLACE FUNCTION set_return_date(p_kind text, p_return_id bigint, p_return_date date) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_saved  date;
+    v_source record;
+BEGIN
+    IF p_return_date IS NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Enter a valid return date.';
+    END IF;
+    IF p_return_date > CURRENT_DATE THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Return date cannot be in the future.';
+    END IF;
+
+    IF p_kind = 'sale' THEN
+        SELECT return_date INTO v_saved FROM SalesReturns WHERE sales_return_id = p_return_id FOR UPDATE;
+        -- A returned piece came back from the last sale it was returned on.
+        SELECT s.sales_invoice_id AS id, s.invoice_date AS dated INTO v_source
+        FROM SalesReturnItems ri
+        JOIN PurchaseUnits pu ON pu.serial_number = ri.serial_number
+        JOIN LATERAL (SELECT su.sales_item_id FROM SoldUnits su
+                      WHERE su.unit_id = pu.unit_id AND su.status = 'Returned'
+                      ORDER BY su.sold_unit_id DESC LIMIT 1) sold ON TRUE
+        JOIN SalesItems si ON si.sales_item_id = sold.sales_item_id
+        JOIN SalesInvoices s ON s.sales_invoice_id = si.sales_invoice_id
+        WHERE ri.sales_return_id = p_return_id AND s.invoice_date > p_return_date
+        ORDER BY s.invoice_date DESC, s.sales_invoice_id LIMIT 1;
+    ELSIF p_kind = 'purchase' THEN
+        SELECT return_date INTO v_saved FROM PurchaseReturns WHERE purchase_return_id = p_return_id FOR UPDATE;
+        SELECT p.purchase_invoice_id AS id, p.invoice_date AS dated INTO v_source
+        FROM PurchaseReturnItems ri
+        JOIN PurchaseUnits pu ON pu.serial_number = ri.serial_number
+        JOIN PurchaseItems pi ON pi.purchase_item_id = pu.purchase_item_id
+        JOIN PurchaseInvoices p ON p.purchase_invoice_id = pi.purchase_invoice_id
+        WHERE ri.purchase_return_id = p_return_id AND p.invoice_date > p_return_date
+        ORDER BY p.invoice_date DESC, p.purchase_invoice_id LIMIT 1;
+    ELSE
+        RAISE EXCEPTION 'Unknown kind of return: %', p_kind;
+    END IF;
+
+    IF v_saved IS NULL THEN
+        RAISE EXCEPTION 'Return % not found', p_return_id;
+    END IF;
+    IF v_source.id IS NOT NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = format(
+            CASE WHEN p_kind = 'sale'
+                 THEN 'The return cannot be dated before the sale. Sale invoice #%s is dated %s.'
+                 ELSE 'The return cannot be dated before the purchase. Purchase bill #%s is dated %s.' END,
+            v_source.id, v_source.dated);
+    END IF;
+    IF v_saved = p_return_date THEN
+        RETURN;
+    END IF;
+
+    -- The journal takes its date from the return, so it is written again.
+    IF p_kind = 'sale' THEN
+        UPDATE SalesReturns SET return_date = p_return_date WHERE sales_return_id = p_return_id;
+        PERFORM rebuild_sales_return_journal(p_return_id);
+    ELSE
+        UPDATE PurchaseReturns SET return_date = p_return_date WHERE purchase_return_id = p_return_id;
+        PERFORM rebuild_purchase_return_journal(p_return_id);
+    END IF;
+END;
+$$;
+
 
 -- ============================================================================
 -- DRAFT SALE INVOICES (PROFORMA)

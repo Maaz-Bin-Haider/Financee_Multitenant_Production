@@ -6883,3 +6883,14 @@ msgstr "یہ اندراجات حذف نہیں ہو سکے۔ کچھ نہیں بد
 
 msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
 msgstr "اندراجات محفوظ ہو گئے، مگر فائلیں منسلک نہیں ہو سکیں۔ انہیں منسلک کرنے کے لیے پہلا اندراج کھولیں۔"
+
+msgid "Enter a valid return date."
+msgstr "واپسی کی درست تاریخ درج کریں۔"
+
+#, python-format
+msgid "The return cannot be dated before the purchase. Purchase bill #%(bill)s is dated %(date)s."
+msgstr "واپسی کی تاریخ خریداری سے پہلے کی نہیں ہو سکتی۔ خریداری بل نمبر %(bill)s کی تاریخ %(date)s ہے۔"
+
+#, python-format
+msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
+msgstr "واپسی کی تاریخ فروخت سے پہلے کی نہیں ہو سکتی۔ سیل انوائس نمبر %(invoice)s کی تاریخ %(date)s ہے۔"

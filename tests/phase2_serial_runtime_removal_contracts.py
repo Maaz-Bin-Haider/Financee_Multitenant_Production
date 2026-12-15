@@ -144,11 +144,16 @@ sales_sidebar_condition = next(
 # lines of invoice (or bill), item and quantity; both serial lookups refuse.
 # For every other company auto_serials_enabled() is false and the views run the
 # statements they ran before.
+# Re-pinned 2026-12-15 for the date of a return: saleReturn/views.py and
+# purchaseReturn/views.py only. Saving or correcting a return also calls
+# set_return_date with the date from its screen, in one transaction with the
+# return itself, and shows that function's refusal. The return functions, their
+# serial guards and the walk-in refund are unchanged.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
     "sale/views.py": "257c000e81b734422e6d07cd0c491fa0ce66dd149958fd527f196691156a10d9",
-    "purchaseReturn/views.py": "27b93ed263d1e68974abc401340a5afd05f2a1624b97db3421c70209b70a5d96",
-    "saleReturn/views.py": "02a0be4188371796cd276e5fdbb78e5428635dfb8201ec6da55787136de74a97",
+    "purchaseReturn/views.py": "ba1fe005ae5cd2268c65df1233fc43b2fc88af409de5b6faecc87fa1261f12c8",
+    "saleReturn/views.py": "0c42d80e0177973f8d588a6e1f54e4bc77d4e85b71208b2f5a0cf3bea0008725",
 }
 
 
@@ -348,9 +353,11 @@ checks = {
     # update_payment, update_receipt and update_contra clear a note sent empty,
     # so add_entry_groups.sql no longer does it for them; and the dashboard leaves
     # the cost of goods sold out of expenses and adds revenue up per invoice.
+    # Re-pinned 2026-12-15 for the date of a return: new set_return_date in
+    # tenant_template.sql and production_hardening.sql. No other change.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "515b99372fb1aa5b4f8b4b4bcd1d5560a88950344e3ae23a0f4744a1c87b4c68",
+        and files_hash(serial_sql_paths) == "d835dd7baba18ec8f107e5b1a0e73584b5703cf2be8a96e71878bad47da87663",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

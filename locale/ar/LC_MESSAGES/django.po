@@ -6883,3 +6883,14 @@ msgstr "تعذّر حذف هذه القيود. لم يتغير شيء. حاول 
 
 msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
 msgstr "حُفظت القيود، لكن تعذّر إرفاق الملفات. افتح القيد الأول لإرفاقها."
+
+msgid "Enter a valid return date."
+msgstr "أدخل تاريخ مرتجع صحيحًا."
+
+#, python-format
+msgid "The return cannot be dated before the purchase. Purchase bill #%(bill)s is dated %(date)s."
+msgstr "لا يمكن أن يكون تاريخ المرتجع قبل الشراء. تاريخ فاتورة الشراء رقم %(bill)s هو %(date)s."
+
+#, python-format
+msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
+msgstr "لا يمكن أن يكون تاريخ المرتجع قبل البيع. تاريخ فاتورة البيع رقم %(invoice)s هو %(date)s."

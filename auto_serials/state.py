@@ -105,6 +105,11 @@ WORDED = tuple((re.compile(pattern), text) for pattern, text in (
     (r"Sale return #(?P<number>\d+) is not a return of this customer\.",
      gettext_noop("Sale return #%(number)s is not a return of this customer.")),
     (r"Sale return #(?P<number>\d+) was not found\.", gettext_noop("Sale return #%(number)s was not found.")),
+    # The date of a return (set_return_date), shared with every other company's return screens.
+    (r"The return cannot be dated before the purchase\. Purchase bill #(?P<bill>\d+) is dated (?P<date>\S+)\.",
+     gettext_noop("The return cannot be dated before the purchase. Purchase bill #%(bill)s is dated %(date)s.")),
+    (r"The return cannot be dated before the sale\. Sale invoice #(?P<invoice>\d+) is dated (?P<date>\S+)\.",
+     gettext_noop("The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s.")),
     (r'The serial "(?P<serial>.+)" is typed more than once on this sale\.',
      gettext_noop('The serial "%(serial)s" is typed more than once on this sale.')),
     (r'Vendor "(?P<party>.+)" was not found\.', gettext_noop('Vendor "%(party)s" was not found.')),

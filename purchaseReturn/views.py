@@ -694,7 +694,7 @@ logger = logging.getLogger(__name__)
 
 
 from django.shortcuts import render,redirect
-from django.db import connection
+from django.db import connection, transaction
 from django.http import JsonResponse
 import json
 from django.contrib import messages
@@ -708,7 +708,7 @@ from attachments.utils import (
     validate_request_attachments,
 )
 from auto_serials.returns import return_post, return_without_serials
-from auto_serials.state import auto_serials_enabled
+from auto_serials.state import auto_serials_enabled, database_refusal
 
 # Create your views here.
 
@@ -848,19 +848,20 @@ def _serial_create_purchase_return(request):
                             })
                         
                         json_data = json.dumps(data.get("serials"))
-                        with connection.cursor() as cursor:
+                        with transaction.atomic(), connection.cursor() as cursor:
                             cursor.execute("SELECT create_purchase_return(%s,%s,%s)",[data.get('party_name'),json_data,request.user.id])
                             new_return_id = cursor.fetchone()[0]
+                            cursor.execute("SELECT set_return_date('purchase',%s,%s)", [new_return_id, purchase_return_date])
                             cursor.execute(
                                 "UPDATE purchasereturns SET description=%s WHERE purchase_return_id=%s",
                                 [(data.get("description") or "").strip() or None, new_return_id],
                             )
-                            save_document_attachments(request, "purchase_return", new_return_id)
+                        save_document_attachments(request, "purchase_return", new_return_id)
                         return JsonResponse({"success": True, "message": gettext("Purchase Return Sucessfull")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
-                        return JsonResponse({"success": False, "message": f"Unable to Purchase Return, Try Again!"}) 
+                        return JsonResponse({"success": False, "message": database_refusal(e) or f"Unable to Purchase Return, Try Again!"}) 
                 else:
                     # Executing update_purchase_ return function
                     try:
@@ -882,19 +883,20 @@ def _serial_create_purchase_return(request):
                             return JsonResponse({"success": True, "message": gettext("Purchase return attachments saved successfully.")})
                         
                         json_data = json.dumps(data.get("serials"))
-                        with connection.cursor() as cursor:
+                        with transaction.atomic(), connection.cursor() as cursor:
                             cursor.execute("SELECT update_purchase_return(%s,%s,%s)",[purchase_return_ID,json_data,request.user.id])
+                            cursor.execute("SELECT set_return_date('purchase',%s,%s)", [purchase_return_ID, purchase_return_date])
                             cursor.execute(
                                 "UPDATE purchasereturns SET description=%s WHERE purchase_return_id=%s",
                                 [(data.get("description") or "").strip() or None, purchase_return_ID],
                             )
-                            save_document_attachments(request, "purchase_return", purchase_return_ID)
+                        save_document_attachments(request, "purchase_return", purchase_return_ID)
                         return JsonResponse({"success": True, "message": gettext("Purchase-Return Updated Sucessfully")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
-                        _m = None
-                        for _o in (e, getattr(e, "__cause__", None)):
+                        _m = database_refusal(e)
+                        for _o in () if _m else (e, getattr(e, "__cause__", None)):
                             _d = getattr(_o, "diag", None)
                             if _d and getattr(_d, "message_primary", None):
                                 _m = _d.message_primary; break

@@ -6883,3 +6883,14 @@ msgstr "ये प्रविष्टियाँ हटाई नहीं �
 
 msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
 msgstr "प्रविष्टियाँ सहेज ली गईं, पर फ़ाइलें संलग्न नहीं हो सकीं। उन्हें संलग्न करने के लिए पहली प्रविष्टि खोलें।"
+
+msgid "Enter a valid return date."
+msgstr "वापसी का सही दिनांक दर्ज करें।"
+
+#, python-format
+msgid "The return cannot be dated before the purchase. Purchase bill #%(bill)s is dated %(date)s."
+msgstr "वापसी का दिनांक खरीद से पहले का नहीं हो सकता। खरीद बिल #%(bill)s का दिनांक %(date)s है।"
+
+#, python-format
+msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
+msgstr "वापसी का दिनांक बिक्री से पहले का नहीं हो सकता। बिक्री इनवॉइस #%(invoice)s का दिनांक %(date)s है।"

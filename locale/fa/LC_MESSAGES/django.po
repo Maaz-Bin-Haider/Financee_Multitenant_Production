@@ -6883,3 +6883,14 @@ msgstr "حذف این ثبت‌ها ممکن نشد. چیزی تغییر نکر�
 
 msgid "The entries are saved, but the files could not be attached. Open the first entry to attach them."
 msgstr "ثبت‌ها ذخیره شد، اما پیوست کردن فایل‌ها ممکن نشد. برای پیوست کردن، ثبت اول را باز کنید."
+
+msgid "Enter a valid return date."
+msgstr "تاریخ برگشت معتبری وارد کنید."
+
+#, python-format
+msgid "The return cannot be dated before the purchase. Purchase bill #%(bill)s is dated %(date)s."
+msgstr "تاریخ برگشت نمی‌تواند قبل از خرید باشد. تاریخ فاکتور خرید #%(bill)s برابر %(date)s است."
+
+#, python-format
+msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
+msgstr "تاریخ برگشت نمی‌تواند قبل از فروش باشد. تاریخ فاکتور فروش #%(invoice)s برابر %(date)s است."
