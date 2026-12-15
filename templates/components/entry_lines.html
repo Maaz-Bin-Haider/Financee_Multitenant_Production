@@ -1,0 +1,31 @@
+{% load i18n %}
+{# Several amounts for one party. part="bar" is the strip an entry saved with others shows; otherwise the amounts. #}
+{% if part == "bar" %}
+<div class="entry-group-bar" id="entryGroupBar" hidden>
+  <span class="entry-group-text"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <span id="entryGroupText"></span></span>
+  <span class="entry-group-actions">
+    <button type="button" id="entryGroupEdit"></button>
+    <button type="button" id="entryGroupDelete" class="entry-group-delete">{% translate "Delete all" %}</button>
+    <button type="button" id="entryGroupCancel" hidden>{% translate "Cancel" %}</button>
+  </span>
+</div>
+{% else %}
+<div class="entry-lines" id="entryLines" data-kind="{{ kind }}" hidden>
+  <div class="entry-line entry-lines-head" aria-hidden="true">
+    <span></span><span>{% translate "Amount" %}</span><span>{% translate "Note (optional)" %}</span><span></span>
+  </div>
+  <div id="entryLineRows"></div>
+  <input type="hidden" name="action" id="entryGroupAction" disabled>
+  <input type="hidden" name="group_version" id="entryGroupVersion" disabled>
+</div>
+<div class="entry-lines-foot">
+  <button type="button" class="entry-line-add" id="entryLineAdd">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i> {% translate "Add another amount" %}
+  </button>
+  <span class="entry-lines-total" id="entryLinesTotal" aria-live="polite"></span>
+</div>
+{% if features.attachments.enabled %}
+<p class="entry-lines-files" id="entryLinesFiles" hidden>{% translate "Attached files are saved with the first amount." %}</p>
+{% endif %}
+{% if entry_group %}{{ entry_group|json_script:"entryGroupPosted" }}{% endif %}
+{% endif %}

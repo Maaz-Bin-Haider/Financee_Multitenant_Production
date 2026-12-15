@@ -468,6 +468,7 @@ function populateForm(data) {
   updateRecordChip(data.receipt_id);
   setFormMode(data.receipt_id ? "edit" : "new");
   if (window.DocumentAttachments) DocumentAttachments.load(data.receipt_id || "");
+  if (window.EntryLines) EntryLines.show(data.receipt_id, data.entry_group_id);
 }
 
 

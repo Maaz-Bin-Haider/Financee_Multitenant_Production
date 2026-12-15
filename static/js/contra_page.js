@@ -56,6 +56,7 @@ function populateForm(data) {
   updateRecordChip(data.contra_id);
   setFormMode(data.contra_id ? "edit" : "new");
   if (window.DocumentAttachments) DocumentAttachments.load(data.contra_id || "");
+  if (window.EntryLines) EntryLines.show(data.contra_id, data.entry_group_id);
 }
 
 

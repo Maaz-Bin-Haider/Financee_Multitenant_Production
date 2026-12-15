@@ -655,6 +655,7 @@ from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
 from financee.db_errors import allocation_database_message
+from financee import entry_groups
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
@@ -669,6 +670,8 @@ def make_receipt(request):
         return redirect("home:home")
     
     if request.method == 'POST':
+        if entry_groups.is_group_request(request):
+            return entry_groups.handle(request, "receipt")
         action = request.POST.get("action")
         receipt_id = request.POST.get("current_id")
         if action == "submit":

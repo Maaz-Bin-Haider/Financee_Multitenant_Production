@@ -471,6 +471,7 @@ function populateForm(data) {
   updateRecordChip(data.payment_id);
   setFormMode(data.payment_id ? "edit" : "new");
   if (window.DocumentAttachments) DocumentAttachments.load(data.payment_id || "");
+  if (window.EntryLines) EntryLines.show(data.payment_id, data.entry_group_id);
 }
 
 

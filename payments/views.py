@@ -655,6 +655,7 @@ from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
 from financee.db_errors import allocation_database_message
+from financee import entry_groups
 from landed_cost.views import attach_offer_url
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -669,6 +670,8 @@ def make_payment(request):
         return redirect("home:home")
     
     if request.method == 'POST':
+        if entry_groups.is_group_request(request):
+            return entry_groups.handle(request, "payment")
         action = request.POST.get("action")
         payment_id = request.POST.get("current_id")
         if action == "submit":

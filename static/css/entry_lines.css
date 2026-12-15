@@ -1,0 +1,176 @@
+/* Several amounts for one party on the Receipt, Payment and Contra screens. */
+
+.entry-group-bar[hidden],
+.entry-lines[hidden],
+.entry-line-add[hidden],
+.entry-line-remove[hidden],
+.entry-lines-files[hidden],
+.entry-group-actions button[hidden],
+.form-card [data-entry-single][hidden],
+.form-card .delete-btn[hidden],
+.attachment-widget[hidden] {
+  display: none !important;
+}
+
+.entry-group-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--brand-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--tint-blue);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+.entry-group-text i {
+  color: var(--ink-blue);
+  margin-inline-end: 4px;
+}
+.entry-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.entry-group-actions button {
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--brand-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  color: var(--ink-blue);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.entry-group-actions button:hover {
+  border-color: var(--brand-primary);
+}
+.entry-group-actions .entry-group-delete {
+  border-color: var(--brand-danger);
+  color: var(--ink-red);
+}
+
+/* One grid for the headings and the lines. */
+.entry-line {
+  display: grid;
+  grid-template-columns: 22px minmax(110px, 180px) minmax(0, 1fr) 34px;
+  gap: 8px;
+  align-items: start;
+}
+#entryLineRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.entry-lines-head {
+  margin-bottom: 5px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.entry-line-no {
+  padding-top: 0.65rem;
+  color: var(--text-tertiary);
+  font-size: 0.8rem;
+  text-align: center;
+}
+form .entry-line .entry-line-amount {
+  width: 100%;
+  font-family: var(--font-mono);
+}
+form .entry-line .entry-line-note {
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  overflow-y: auto;
+  line-height: 1.4;
+  font-family: inherit;
+}
+.entry-line.has-problem .entry-line-amount {
+  border-color: var(--brand-danger);
+}
+.entry-line-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.entry-line-remove:hover,
+.entry-line-remove:focus-visible {
+  background: var(--bg-surface-alt);
+  color: var(--ink-red);
+}
+
+.entry-lines-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.entry-line-add {
+  padding: 0.4rem 0.8rem;
+  border: 1.5px dashed var(--border-strong, var(--border-color));
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-blue);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.entry-line-add:hover,
+.entry-line-add:focus-visible {
+  border-color: var(--brand-primary);
+  background: var(--tint-blue);
+}
+.entry-lines-total {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.entry-lines-files {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* The question before several entries are saved: the party is what to check. */
+.entry-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.entry-confirm strong {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.entry-confirm em {
+  color: var(--ink-red);
+  font-style: normal;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .entry-line {
+    grid-template-columns: 22px minmax(0, 1fr) 34px;
+  }
+  .entry-line .entry-line-note {
+    grid-column: 2 / 3;
+    grid-row: 2;
+  }
+  .entry-lines-head {
+    display: none;
+  }
+}

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{% static 'css/payment.css' %}">
   <link rel="stylesheet" href="{% static 'css/smart_description.css' %}">
   <link rel="stylesheet" href="{% static 'css/document_attachments.css' %}">
+  <link rel="stylesheet" href="{% static 'css/entry_lines.css' %}">
 {% endblock SeperateCssFile %}
 
 
@@ -64,6 +65,7 @@
     </div>
 
     <div class="form-card-body">
+      {% include "components/entry_lines.html" with part="bar" %}
       <form method="post" id="paymentForm" autocomplete="off" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
 
@@ -94,7 +96,7 @@
         </div>
 
         <!-- Row 2: Amount + Method -->
-        <div class="form-row">
+        <div class="form-row" data-entry-single>
           <div class="form-group">
             <label for="amount">
               <i class="fa-solid fa-coins" style="margin-right:4px;"></i>
@@ -116,7 +118,7 @@
         </div>
 
         <!-- Row 3: Description -->
-        <div class="form-group">
+        <div class="form-group" data-entry-single>
           <label for="description">
             <i class="fa-regular fa-note-sticky" style="margin-right:4px;"></i>
             {% translate "Description" %} <span style="font-weight:400;color:var(--text-tertiary);">{% translate "(optional)" %}</span>
@@ -124,6 +126,8 @@
           <textarea id="description" name="description" data-smart-description maxlength="1000"
                     placeholder="{% translate "Add a note or reference for this payment…" %}">{{ description }}</textarea>
         </div>
+
+        {% include "components/entry_lines.html" with kind="payment" %}
 
         {% if features.attachments.enabled %}
         {% include "components/document_attachments.html" %}
@@ -181,6 +185,7 @@
 <script src="{% static 'js/smart_description.js' %}"></script>
 <script src="{% static 'js/document_attachments.js' %}"></script>
 <script src="{% static 'js/payments_page.js' %}"></script>
+<script src="{% static 'js/entry_lines.js' %}"></script>
 
 
 <!-- New Entry button -->
@@ -200,6 +205,7 @@
     document.getElementById("entryByName").textContent = "—";
     document.getElementById("entryByBadge").style.display = "none";
     if (window.DocumentAttachments) DocumentAttachments.reset();
+    if (window.EntryLines) EntryLines.reset();
     setFormMode("new");
     document.getElementById("search_name").focus();
   }

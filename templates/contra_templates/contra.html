@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{% static 'css/contra.css' %}">
   <link rel="stylesheet" href="{% static 'css/smart_description.css' %}">
   <link rel="stylesheet" href="{% static 'css/document_attachments.css' %}">
+  <link rel="stylesheet" href="{% static 'css/entry_lines.css' %}">
 {% endblock SeperateCssFile %}
 
 
@@ -57,6 +58,7 @@
     </div>
 
     <div class="form-card-body">
+      {% include "components/entry_lines.html" with part="bar" %}
       <form method="post" id="contraForm" autocomplete="off" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
 
@@ -69,7 +71,7 @@
             <input type="date" id="contra_date" name="contra_date" value="{{ contra_date }}" required>
           </div>
 
-          <div class="form-group">
+          <div class="form-group" data-entry-single>
             <label for="amount">
               <i class="fa-solid fa-coins" style="margin-right:4px;"></i> {% translate "Amount" %}
             </label>
@@ -110,7 +112,7 @@
         </div>
 
         <!-- Row 3: Description -->
-        <div class="form-group">
+        <div class="form-group" data-entry-single>
           <label for="description">
             <i class="fa-regular fa-note-sticky" style="margin-right:4px;"></i>
             {% translate "Description" %} <span style="font-weight:400;color:var(--text-tertiary);">{% translate "(optional)" %}</span>
@@ -118,6 +120,8 @@
           <textarea id="description" name="description" data-smart-description maxlength="1000"
                     placeholder="{% translate "Add a note or reference for this transfer…" %}">{{ description }}</textarea>
         </div>
+
+        {% include "components/entry_lines.html" with kind="contra" %}
 
         {% if features.attachments.enabled %}
         {% include "components/document_attachments.html" %}
@@ -157,6 +161,7 @@
 <script src="{% static 'js/smart_description.js' %}"></script>
 <script src="{% static 'js/document_attachments.js' %}"></script>
 <script src="{% static 'js/contra_page.js' %}"></script>
+<script src="{% static 'js/entry_lines.js' %}"></script>
 
 <script>
   document.getElementById("btnNewEntry").addEventListener("click", clearContraForm);
@@ -174,6 +179,7 @@
     document.getElementById("fromBalanceDisplay").style.display = "none";
     document.getElementById("toBalanceDisplay").style.display = "none";
     if (window.DocumentAttachments) DocumentAttachments.reset();
+    if (window.EntryLines) EntryLines.reset();
     setFormMode("new");
     document.getElementById("from_search_name").focus();
   }
