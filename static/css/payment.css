@@ -602,6 +602,11 @@ kbd {
 
 /* ===== RESPONSIVE TWEAKS ===== */
 @media (max-width: 640px) {
+  /* Keyboard hints: a phone has no keys, and the row was wider than its screen. */
+  .shortcut-hint {
+    display: none;
+  }
+
   .page-header {
     flex-direction: column;
     align-items: flex-start;

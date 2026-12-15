@@ -294,9 +294,12 @@ checks = {
     # include the part and mark the amount and the note it replaces while more
     # than one amount is entered, and their scripts tell window.EntryLines which
     # entry is shown. One amount is still entered and posted as before.
+    # Re-pinned 2026-12-15 for phones (still 278): payment.css hides the row of
+    # keyboard hints below 640px, which made the Receipt and Payment pages wider
+    # than a phone's screen.
     "278 serial UI source files match the several amounts baseline":
         len(serial_ui_paths) == 278
-        and files_hash(serial_ui_paths) == "508c2f9a06556fe6d4ac258a537dc2ece0839008d13f70671dfa2b97e960be59",
+        and files_hash(serial_ui_paths) == "edde842b9bf3d8082d6e09c9de7c43ba17960fabf6dd32beda9eea0cfba09779",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
