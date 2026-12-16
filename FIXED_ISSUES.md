@@ -1115,3 +1115,50 @@ Each was confirmed in the code and, where it shows figures, on production (read-
 Verification: `tests/suite/test_corrections.py` and
 `tests/suite/test_return_dates.py` in every company, the dates in
 `tests/suite/test_auto_serials_returns_http.py`, and the three pages at 375px.
+
+## 2026-12-16: Release 1 of the full system test: wrong stock, wrong entries and wrong figures
+
+The full system test of 2026-12-16 reproduced 57 problems; the owner approved fixing 51 in four
+releases. These 13 could damage books or stock, save an entry twice or wrongly, or show a wrong
+figure. A read-only check of production found no company with damaged stock, returns or books.
+
+**Undoing in the right order**
+
+1. A customer return could be changed or deleted after its piece had gone back to the vendor or been
+   returned again later, which put one piece in two places. `assert_sale_return_changeable` now asks
+   that the pieces are still in stock from that return.
+2. An opening stock load could be deleted after its pieces were sold, which took the sold pieces with
+   it. It is refused while any piece of it was ever sold.
+3. A sale could not be corrected once any piece on it had ever been returned, also from an earlier
+   sale. `sale_invoice_has_returns` looks only at returns of the sale itself.
+4. A corrected purchase price did not reach the returns of its pieces, so the Inventory account and
+   the stock drifted apart. `refresh_returns_of_purchase` writes the journals of those returns again;
+   a bill keeps its vendor while part of it is back with them.
+
+**Saving screens**
+
+5. After a refused correction, Receipt, Payment and Contra came back as a new entry, so the next save
+   made a second one. They come back on the same entry now, with what was typed.
+6. A sale or bill line with a piece but no price was left out without a word. It stops the save and
+   is marked. An empty line is still ignored.
+7. Pressing Save twice, or again after the answer was lost, saved twice. See `PROJECT_CONTEXT.md`,
+   One press of Save.
+
+**Report figures**
+
+8. Company Position for an earlier date showed the cash, other assets, liabilities and equity of
+   today: the date was a condition of the entry's outer join, which keeps the lines of later entries.
+9. Company Position counted a piece as stock when it was returned and sold again on one day. It read
+   the latest movement by kind; it now counts how often a piece left and came back.
+10. In Pakistan every period of the Sales Reports and the dashboard began a day early, because the
+    browser's midnight is the evening before in UTC. The 7 and 30 days had one day too many.
+11. The Cash Ledger lost the opening cash once it was saved a second time: the other side of the entry
+    was left empty, and nothing plus an amount is nothing. The save writes 0 now, and the ledger also
+    reads an entry that still has an empty side.
+
+No table, column or migration is added and no old entry is rewritten. Verification:
+`tests/suite/test_undo_order.py`, `test_saving_screens_http.py` and `test_report_figures.py`, each of
+which fails on the version before; `node tests/test_save_once.js` and `tests/test_report_periods.js`;
+and one invented business of 1,438 saves in seven companies put through the version before and this
+one. The books were identical after every save, 8,006 of 8,164 report answers were the same, and the
+rest were the corrected Company Position and report pages that load the new script.

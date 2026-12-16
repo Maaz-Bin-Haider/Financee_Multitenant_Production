@@ -464,6 +464,22 @@ For every company, with no switch and no new permission, installed from `tenancy
 
 The Sale Return and Purchase Return screens save the date that is typed on them, for every company. `set_return_date(kind, return id, date)` (`tenant_template.sql` and `production_hardening.sql`, fixed 2026-12-15) is called right after `create_sale_return`, `update_sale_return`, `create_purchase_return` or `update_purchase_return`, in the same transaction, by `saleReturn/views.py`, `purchaseReturn/views.py` and `auto_serials/returns.py`. It refuses a future date and a date before the sale or purchase of anything on the return, naming that document and its date (`ALC01`, worded in `auto_serials/state.py`; it never names a serial), then moves the return and writes its journal again on the new date. The four return functions are unchanged: without it a new return is dated today and a saved one keeps its date, so returns made before the fix keep theirs. Draft returns and walk-in bank refunds have dates of their own. Tests: `tests/suite/test_return_dates.py` and the dates in `tests/suite/test_auto_serials_returns_http.py`.
 
+### Undoing in order
+
+A document is changed or deleted only while nothing later stands on it (fixed 2026-12-16, `tenant_template.sql` and `production_hardening.sql`):
+
+- a customer return, while each of its pieces is still in stock from that return (`sale_return_blockers`, `assert_sale_return_changeable`); a walk-in sale's refunded return is held by `protect_walk_in_sales_return_items`;
+- an opening stock load, while none of its pieces was ever sold;
+- a sale, while none of **its own** pieces is returned (`sale_invoice_has_returns`); a piece that came back from an earlier sale does not hold a later one.
+
+Each refusal names the document to undo first and writes nothing, and the note stays free to change. A corrected purchase price reaches the returns of its pieces through `refresh_returns_of_purchase`, which keeps the Inventory account equal to the stock, and a bill keeps its vendor while part of it is back with them. The automatic serials screens word the same refusals in items and quantities. Tests: `tests/suite/test_undo_order.py`.
+
+### One press of Save
+
+Each save of money or stock carries a key made on the page (`static/js/save_once.js`: `SaveOnce.fetch` sends `X-Save-Key`, `<form data-save-once>` sends `save_key`). The view's decorator `@save_once` (`financee/save_once.py`) keeps the answer of a successful save in the cache for 24 hours, by company schema, user and key. The same key again gets that answer and saves nothing; while the first is still being saved it gets 409. A refused save frees its key. The page keeps Save off until the answer arrives and keeps the key when the answer is lost, so the next press repeats the same save. Two separate sales that look alike have different keys and are both saved, and a request without a key is answered as before. A repeated answer is not recorded again in Team Activity (`response.saved_before`).
+
+Covered: sale, purchase, both returns, opening stock, owner equity, receipt, payment and contra. Not covered, on purpose: draft screens, where the reserved serials refuse a second save, and opening cash, where saving again changes nothing. A new save screen of money or stock must use both halves. Tests: `node tests/test_save_once.js`, `tests/suite/test_saving_screens_http.py`.
+
 ### Landed cost: expenses linked to stock
 
 Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
