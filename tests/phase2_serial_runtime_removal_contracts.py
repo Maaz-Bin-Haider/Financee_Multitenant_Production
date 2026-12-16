@@ -307,9 +307,11 @@ checks = {
     # Every screen that saves money or stock sends its saves through it, a sale or
     # bill line with a piece but no price stops the save and is marked, and
     # entry_lines.js shows the entry that a refused correction stayed on.
+    # Re-pinned 2026-12-16 for the periods: sales_reports.js and home_script.js.
+    # A month, year, 7 or 30 days start on the right day in every time zone.
     "279 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 279
-        and files_hash(serial_ui_paths) == "ef0a079b4d5a5963cc42f75e9f4f9b3d22737c2ac956497e052fb0f5ceb55fd8",
+        and files_hash(serial_ui_paths) == "8d8bef233ef1ea8ce639439d02cdac91a3b00be2a208952bc5eb79d83afc75f1",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -379,9 +381,14 @@ checks = {
     # part of it is back with them. add_auto_serials.sql words the same rules in
     # quantities, and add_walk_in_sale_payments.sql lets that cost correction
     # reach a refunded return, whose refund stays untouchable.
+    # Re-pinned 2026-12-16 for the report figures: monthly_company_position and
+    # set_opening_cash_from_json in tenant_template.sql and production_hardening.sql,
+    # get_cash_ledger_with_party in add_walk_in_sale_payments.sql and the template.
+    # The position counts only entries up to its date and every piece once, and
+    # the Cash Ledger keeps an opening cash that was saved more than once.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "daa3d3cf279b1f8b10f6daddfbb32d590223a65086c222669439bbe311961ed5",
+        and files_hash(serial_sql_paths) == "f466d5e79149154c6563dbde51a7744bf49b6ef3d9ba33b037c57b59b6da11e2",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

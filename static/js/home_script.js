@@ -60,14 +60,13 @@ function rankBadge(n) {
   const cls = n===1?"rank-1":n===2?"rank-2":n===3?"rank-3":"rank-n";
   return `<span class="rank-badge ${cls}">${n}</span>`;
 }
-function rangeToParams(range) {
-  const now=new Date(), s=d=>d.toISOString().slice(0,10);
-  if(range==="today")  return {from:s(now), to:s(now)};
-  if(range==="7d")  { const d=new Date(now); d.setDate(d.getDate()-7); return {from:s(d),to:s(now)}; }
-  if(range==="30d") { const d=new Date(now); d.setDate(d.getDate()-30); return {from:s(d),to:s(now)}; }
-  if(range==="mtd") { const d=new Date(now.getFullYear(),now.getMonth(),1); return {from:s(d),to:s(now)}; }
-  if(range==="ytd") { const d=new Date(now.getFullYear(),0,1); return {from:s(d),to:s(now)}; }
-  return {};
+// Counted from the system's own date, which is UTC, so that a month begins on its first day in
+// Pakistan too. Seven days are today and the six before it, as on the charts.
+function rangeToParams(range, now=new Date()) {
+  const y=now.getUTCFullYear(), m=now.getUTCMonth(), d=now.getUTCDate();
+  const s=(...day)=>new Date(Date.UTC(...day)).toISOString().slice(0,10);
+  const from={today:[y,m,d], "7d":[y,m,d-6], "30d":[y,m,d-29], mtd:[y,m,1], ytd:[y,0,1]}[range];
+  return from ? {from:s(...from), to:s(y,m,d)} : {};
 }
 
 async function apiFetch(url, params={}, method="GET", body=null) {

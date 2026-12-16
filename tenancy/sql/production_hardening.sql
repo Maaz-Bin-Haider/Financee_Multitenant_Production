@@ -5677,3 +5677,248 @@ BEGIN
     );
 END;
 $function$;
+
+
+-----------------------------------------------------------------------
+-- COMPANY POSITION AND OPENING CASH (same text as tenant_template.sql)
+-----------------------------------------------------------------------
+-- The position counts only entries up to its date and every piece once. Saving
+-- the opening cash again writes 0, not nothing, on the other side of its entry.
+CREATE OR REPLACE FUNCTION monthly_company_position(p_as_of_date date DEFAULT CURRENT_DATE)
+RETURNS json
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    v_ar_total       NUMERIC(14,2) := 0;
+    v_ap_total       NUMERIC(14,2) := 0;
+    v_assets_json    json := '[]'::json;
+    v_liab_json      json := '[]'::json;
+    v_equity_json    json := '[]'::json;
+    v_total_assets   NUMERIC(14,2) := 0;
+    v_total_liab     NUMERIC(14,2) := 0;
+    v_total_equity   NUMERIC(14,2) := 0;
+    v_stock_worth    NUMERIC(14,2) := 0;
+BEGIN
+    -- ── Physical stock on hand AS OF the date (each unit at its purchase cost).
+    -- A unit bought by the date is in stock unless it has left more often than it
+    -- came back: every sale and vendor return takes it out, every customer return
+    -- brings it in. Counting them, rather than reading the latest one, stays right
+    -- when a piece comes back and is sold again on the same day, or when a sale is
+    -- dated before the return it followed.
+    WITH moved AS (
+          SELECT su.unit_id, -1 AS pieces
+          FROM   soldunits     su
+          JOIN   salesitems    sit  ON sit.sales_item_id     = su.sales_item_id
+          JOIN   salesinvoices sinv ON sinv.sales_invoice_id = sit.sales_invoice_id
+          WHERE  sinv.invoice_date <= p_as_of_date
+        UNION ALL
+          SELECT pu.unit_id, 1
+          FROM   salesreturnitems sri
+          JOIN   salesreturns     sr ON sr.sales_return_id = sri.sales_return_id
+          JOIN   purchaseunits    pu ON pu.serial_number   = sri.serial_number
+          WHERE  sr.return_date <= p_as_of_date
+        UNION ALL
+          SELECT pu.unit_id, -1
+          FROM   purchasereturnitems pri
+          JOIN   purchasereturns     pr ON pr.purchase_return_id = pri.purchase_return_id
+          JOIN   purchaseunits       pu ON pu.serial_number      = pri.serial_number
+          WHERE  pr.return_date <= p_as_of_date
+    ),
+    net_moved AS (
+        SELECT unit_id, SUM(pieces) AS pieces FROM moved GROUP BY unit_id
+    )
+    SELECT ROUND(COALESCE(SUM(pit.unit_price), 0), 2)
+    INTO   v_stock_worth
+    FROM   purchaseunits    pu
+    JOIN   purchaseitems    pit  ON pit.purchase_item_id     = pu.purchase_item_id
+    JOIN   purchaseinvoices pinv ON pinv.purchase_invoice_id = pit.purchase_invoice_id
+    LEFT JOIN net_moved     nm   ON nm.unit_id = pu.unit_id
+    WHERE  pinv.invoice_date <= p_as_of_date
+      AND  1 + COALESCE(nm.pieces, 0) > 0;
+
+    -- Party receivables / payables as of date (exclude expense parties).
+    -- A party with a net debit balance is a receivable (asset); net credit
+    -- is a payable (liability) — same treatment as the trial-balance view.
+    SELECT
+        COALESCE(SUM(bal) FILTER (WHERE bal > 0), 0),
+        COALESCE(SUM(-bal) FILTER (WHERE bal < 0), 0)
+    INTO v_ar_total, v_ap_total
+    FROM (
+        SELECT p.party_id,
+               COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0) AS bal
+        FROM   parties p
+        JOIN   journallines    jl ON jl.party_id   = p.party_id
+        JOIN   journalentries  je ON je.journal_id = jl.journal_id
+        WHERE  je.entry_date <= p_as_of_date
+          AND  p.party_type NOT ILIKE '%expense%'
+        GROUP  BY p.party_id
+    ) pb;
+
+    -- ASSETS  (asset-type GL accounts, party_id IS NULL) + AR control
+    SELECT
+        COALESCE(json_agg(json_build_object('name', name, 'amount', amt)
+                          ORDER BY name) FILTER (WHERE amt <> 0), '[]'::json),
+        COALESCE(SUM(amt), 0)
+    INTO v_assets_json, v_total_assets
+    FROM (
+        SELECT c.account_name AS name,
+               ROUND(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0), 2) AS amt
+        FROM   chartofaccounts c
+        LEFT JOIN (journallines jl JOIN journalentries je ON je.journal_id = jl.journal_id
+                                                         AND je.entry_date <= p_as_of_date)
+               ON jl.account_id = c.account_id AND jl.party_id IS NULL
+        WHERE  c.account_type = 'Asset'
+          AND  c.account_name <> 'Accounts Receivable'
+          AND  c.account_name <> 'Inventory'
+        GROUP  BY c.account_name
+        UNION ALL
+        SELECT 'Accounts Receivable', ROUND(v_ar_total, 2)
+        UNION ALL
+        SELECT 'Inventory', v_stock_worth          -- physical stock on hand as of date
+    ) a;
+
+    -- LIABILITIES  (liability-type GL accounts, party_id IS NULL) + AP control
+    -- Liability accounts are credit-normal, so the displayed amount is -(debit-credit).
+    SELECT
+        COALESCE(json_agg(json_build_object('name', name, 'amount', amt)
+                          ORDER BY name) FILTER (WHERE amt <> 0), '[]'::json),
+        COALESCE(SUM(amt), 0)
+    INTO v_liab_json, v_total_liab
+    FROM (
+        SELECT c.account_name AS name,
+               ROUND(-(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0)), 2) AS amt
+        FROM   chartofaccounts c
+        LEFT JOIN (journallines jl JOIN journalentries je ON je.journal_id = jl.journal_id
+                                                         AND je.entry_date <= p_as_of_date)
+               ON jl.account_id = c.account_id AND jl.party_id IS NULL
+        WHERE  c.account_type = 'Liability'
+          AND  c.account_name <> 'Accounts Payable'
+          AND  c.account_id NOT IN (
+                   SELECT ap_account_id FROM parties
+                   WHERE party_type = 'Expense' AND ap_account_id IS NOT NULL
+               )
+        GROUP  BY c.account_name
+        UNION ALL
+        SELECT 'Accounts Payable', ROUND(v_ap_total, 2)
+    ) l;
+
+    -- EQUITY accounts (reference only; credit-normal -> -(debit-credit))
+    SELECT
+        COALESCE(json_agg(json_build_object('name', name, 'amount', amt)
+                          ORDER BY name) FILTER (WHERE amt <> 0), '[]'::json),
+        COALESCE(SUM(amt), 0)
+    INTO v_equity_json, v_total_equity
+    FROM (
+        SELECT c.account_name AS name,
+               ROUND(-(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0)), 2) AS amt
+        FROM   chartofaccounts c
+        LEFT JOIN (journallines jl JOIN journalentries je ON je.journal_id = jl.journal_id
+                                                         AND je.entry_date <= p_as_of_date)
+               ON jl.account_id = c.account_id AND jl.party_id IS NULL
+        WHERE  c.account_type = 'Equity'
+        GROUP  BY c.account_name
+    ) e;
+
+    RETURN json_build_object(
+        'as_of_date',             p_as_of_date,
+        'assets',                 v_assets_json,
+        'total_assets',           ROUND(v_total_assets, 2),
+        'liabilities',            v_liab_json,
+        'total_liabilities',      ROUND(v_total_liab, 2),
+        'equity_accounts',        v_equity_json,
+        'total_equity_accounts',  ROUND(v_total_equity, 2),
+        'net_position',           ROUND(v_total_assets - v_total_liab, 2)
+    );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION set_opening_cash_from_json(data jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_amount   NUMERIC := ROUND(COALESCE((data->>'amount')::NUMERIC, 0), 2);
+    v_user     INTEGER := NULLIF(data->>'created_by_id', '')::INTEGER;
+    v_cash_acc BIGINT;
+    v_cap_acc  BIGINT;
+    v_row      opening_cash%ROWTYPE;
+    j_id       BIGINT;
+BEGIN
+    IF v_amount < 0 THEN
+        RAISE EXCEPTION 'Opening cash cannot be negative';
+    END IF;
+
+    SELECT account_id INTO v_cash_acc
+    FROM chartofaccounts
+    WHERE account_name = 'Cash' AND account_type = 'Asset'
+    LIMIT 1;
+
+    SELECT account_id INTO v_cap_acc
+    FROM chartofaccounts
+    WHERE account_name = 'Owner''s Capital'
+    LIMIT 1;
+
+    IF v_cash_acc IS NULL THEN
+        RAISE EXCEPTION 'Cash account not found in ChartOfAccounts';
+    END IF;
+    IF v_cap_acc IS NULL THEN
+        RAISE EXCEPTION 'Owner''s Capital account not found in ChartOfAccounts';
+    END IF;
+
+    SELECT * INTO v_row
+    FROM opening_cash
+    WHERE is_singleton
+    LIMIT 1;
+
+    -- Helper journal id (existing one if present)
+    j_id := v_row.journal_id;
+
+    IF v_amount > 0 THEN
+        IF j_id IS NULL THEN
+            -- create a fresh balanced entry
+            INSERT INTO journalentries (entry_date, description)
+            VALUES (CURRENT_DATE, 'Opening Cash in Hand')
+            RETURNING journal_id INTO j_id;
+
+            INSERT INTO journallines (journal_id, account_id, debit)
+            VALUES (j_id, v_cash_acc, v_amount);
+
+            INSERT INTO journallines (journal_id, account_id, credit)
+            VALUES (j_id, v_cap_acc, v_amount);
+        ELSE
+            -- keep the existing entry, just update the two amounts
+            UPDATE journallines
+               SET debit = v_amount, credit = 0
+             WHERE journal_id = j_id AND account_id = v_cash_acc;
+
+            UPDATE journallines
+               SET credit = v_amount, debit = 0
+             WHERE journal_id = j_id AND account_id = v_cap_acc;
+        END IF;
+    ELSE
+        -- amount == 0: remove any previously posted entry so nothing lingers.
+        -- Clear the FK reference first so the entry can be deleted safely.
+        IF j_id IS NOT NULL THEN
+            UPDATE opening_cash SET journal_id = NULL WHERE journal_id = j_id;
+            DELETE FROM journallines   WHERE journal_id = j_id;
+            DELETE FROM journalentries WHERE journal_id = j_id;
+            j_id := NULL;
+        END IF;
+    END IF;
+
+    IF v_row.opening_cash_id IS NULL THEN
+        INSERT INTO opening_cash (amount, entry_date, journal_id, created_by_id)
+        VALUES (v_amount, CURRENT_DATE, j_id, v_user);
+    ELSE
+        UPDATE opening_cash
+           SET amount        = v_amount,
+               journal_id    = j_id,
+               created_by_id = COALESCE(v_user, created_by_id),
+               date_updated  = CURRENT_TIMESTAMP
+         WHERE opening_cash_id = v_row.opening_cash_id;
+    END IF;
+
+    RETURN get_opening_cash_json();
+END;
+$$;

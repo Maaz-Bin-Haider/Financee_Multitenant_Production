@@ -1894,7 +1894,7 @@ BEGIN
     p_end_date   := COALESCE(p_end_date, CURRENT_DATE);
 
     -- Opening balance
-    SELECT COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)
+    SELECT COALESCE(SUM(jl.debit), 0) - COALESCE(SUM(jl.credit), 0)
     INTO v_opening_balance
     FROM JournalLines jl
     JOIN JournalEntries je ON jl.journal_id = je.journal_id
@@ -1929,9 +1929,9 @@ BEGIN
                AND jl2.party_id IS NOT NULL
              LIMIT 1)                                                   AS party_name,
             je.description,
-            jl.debit,
-            jl.credit,
-            (jl.debit - jl.credit)                                      AS net_amount
+            COALESCE(jl.debit, 0)                                       AS debit,
+            COALESCE(jl.credit, 0)                                      AS credit,
+            COALESCE(jl.debit, 0) - COALESCE(jl.credit, 0)              AS net_amount
         FROM JournalLines jl
         JOIN JournalEntries je ON jl.journal_id = je.journal_id
         WHERE jl.account_id = v_cash_account_id
@@ -8037,11 +8037,11 @@ BEGIN
         ELSE
             -- keep the existing entry, just update the two amounts
             UPDATE journallines
-               SET debit = v_amount, credit = NULL
+               SET debit = v_amount, credit = 0
              WHERE journal_id = j_id AND account_id = v_cash_acc;
 
             UPDATE journallines
-               SET credit = v_amount, debit = NULL
+               SET credit = v_amount, debit = 0
              WHERE journal_id = j_id AND account_id = v_cap_acc;
         END IF;
     ELSE
@@ -8143,49 +8143,41 @@ DECLARE
     v_stock_worth    NUMERIC(14,2) := 0;
 BEGIN
     -- ── Physical stock on hand AS OF the date (each unit at its purchase cost).
-    -- A unit counts if it was purchased on/before the date AND its latest
-    -- disposal/re-entry event on/before the date leaves it in stock:
-    --   sale or vendor-return = out;  customer sale-return = back in.
-    -- The purchase date is only a gate (not part of the in/out ordering),
-    -- because some sales are dated on/before their purchase invoice.
-    WITH purchased AS (
-        SELECT pu.unit_id, pit.unit_price
-        FROM   purchaseunits   pu
-        JOIN   purchaseitems   pit  ON pit.purchase_item_id   = pu.purchase_item_id
-        JOIN   purchaseinvoices pinv ON pinv.purchase_invoice_id = pit.purchase_invoice_id
-        WHERE  pinv.invoice_date <= p_as_of_date
-    ),
-    disp AS (
-          SELECT su.unit_id, sinv.invoice_date AS ev_date, 2 AS pri, 'out'::text AS io
-          FROM   soldunits   su
-          JOIN   salesitems  sit  ON sit.sales_item_id  = su.sales_item_id
+    -- A unit bought by the date is in stock unless it has left more often than it
+    -- came back: every sale and vendor return takes it out, every customer return
+    -- brings it in. Counting them, rather than reading the latest one, stays right
+    -- when a piece comes back and is sold again on the same day, or when a sale is
+    -- dated before the return it followed.
+    WITH moved AS (
+          SELECT su.unit_id, -1 AS pieces
+          FROM   soldunits     su
+          JOIN   salesitems    sit  ON sit.sales_item_id     = su.sales_item_id
           JOIN   salesinvoices sinv ON sinv.sales_invoice_id = sit.sales_invoice_id
           WHERE  sinv.invoice_date <= p_as_of_date
         UNION ALL
-          SELECT pu.unit_id, sr.return_date, 3, 'in'
+          SELECT pu.unit_id, 1
           FROM   salesreturnitems sri
           JOIN   salesreturns     sr ON sr.sales_return_id = sri.sales_return_id
           JOIN   purchaseunits    pu ON pu.serial_number   = sri.serial_number
           WHERE  sr.return_date <= p_as_of_date
         UNION ALL
-          SELECT pu.unit_id, pr.return_date, 4, 'out'
+          SELECT pu.unit_id, -1
           FROM   purchasereturnitems pri
           JOIN   purchasereturns     pr ON pr.purchase_return_id = pri.purchase_return_id
           JOIN   purchaseunits       pu ON pu.serial_number      = pri.serial_number
           WHERE  pr.return_date <= p_as_of_date
     ),
-    latest_disp AS (
-        SELECT unit_id, io FROM (
-            SELECT unit_id, io,
-                   ROW_NUMBER() OVER (PARTITION BY unit_id ORDER BY ev_date DESC, pri DESC) rn
-            FROM disp
-        ) z WHERE rn = 1
+    net_moved AS (
+        SELECT unit_id, SUM(pieces) AS pieces FROM moved GROUP BY unit_id
     )
-    SELECT ROUND(COALESCE(SUM(p.unit_price), 0), 2)
+    SELECT ROUND(COALESCE(SUM(pit.unit_price), 0), 2)
     INTO   v_stock_worth
-    FROM   purchased p
-    LEFT JOIN latest_disp ld ON ld.unit_id = p.unit_id
-    WHERE  COALESCE(ld.io, 'in') = 'in';
+    FROM   purchaseunits    pu
+    JOIN   purchaseitems    pit  ON pit.purchase_item_id     = pu.purchase_item_id
+    JOIN   purchaseinvoices pinv ON pinv.purchase_invoice_id = pit.purchase_invoice_id
+    LEFT JOIN net_moved     nm   ON nm.unit_id = pu.unit_id
+    WHERE  pinv.invoice_date <= p_as_of_date
+      AND  1 + COALESCE(nm.pieces, 0) > 0;
 
     -- Party receivables / payables as of date (exclude expense parties).
     -- A party with a net debit balance is a receivable (asset); net credit
@@ -8215,9 +8207,9 @@ BEGIN
         SELECT c.account_name AS name,
                ROUND(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0), 2) AS amt
         FROM   chartofaccounts c
-        LEFT JOIN journallines   jl ON jl.account_id = c.account_id AND jl.party_id IS NULL
-        LEFT JOIN journalentries je ON je.journal_id = jl.journal_id
-                                   AND je.entry_date <= p_as_of_date
+        LEFT JOIN (journallines jl JOIN journalentries je ON je.journal_id = jl.journal_id
+                                                         AND je.entry_date <= p_as_of_date)
+               ON jl.account_id = c.account_id AND jl.party_id IS NULL
         WHERE  c.account_type = 'Asset'
           AND  c.account_name <> 'Accounts Receivable'
           AND  c.account_name <> 'Inventory'
@@ -8239,9 +8231,9 @@ BEGIN
         SELECT c.account_name AS name,
                ROUND(-(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0)), 2) AS amt
         FROM   chartofaccounts c
-        LEFT JOIN journallines   jl ON jl.account_id = c.account_id AND jl.party_id IS NULL
-        LEFT JOIN journalentries je ON je.journal_id = jl.journal_id
-                                   AND je.entry_date <= p_as_of_date
+        LEFT JOIN (journallines jl JOIN journalentries je ON je.journal_id = jl.journal_id
+                                                         AND je.entry_date <= p_as_of_date)
+               ON jl.account_id = c.account_id AND jl.party_id IS NULL
         WHERE  c.account_type = 'Liability'
           AND  c.account_name <> 'Accounts Payable'
           AND  c.account_id NOT IN (
@@ -8263,9 +8255,9 @@ BEGIN
         SELECT c.account_name AS name,
                ROUND(-(COALESCE(SUM(jl.debit),0) - COALESCE(SUM(jl.credit),0)), 2) AS amt
         FROM   chartofaccounts c
-        LEFT JOIN journallines   jl ON jl.account_id = c.account_id AND jl.party_id IS NULL
-        LEFT JOIN journalentries je ON je.journal_id = jl.journal_id
-                                   AND je.entry_date <= p_as_of_date
+        LEFT JOIN (journallines jl JOIN journalentries je ON je.journal_id = jl.journal_id
+                                                         AND je.entry_date <= p_as_of_date)
+               ON jl.account_id = c.account_id AND jl.party_id IS NULL
         WHERE  c.account_type = 'Equity'
         GROUP  BY c.account_name
     ) e;

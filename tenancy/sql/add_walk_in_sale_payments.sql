@@ -602,7 +602,7 @@ BEGIN
     p_end_date   := COALESCE(p_end_date, CURRENT_DATE);
 
     -- Opening balance
-    SELECT COALESCE(SUM(jl.debit) - SUM(jl.credit), 0)
+    SELECT COALESCE(SUM(jl.debit), 0) - COALESCE(SUM(jl.credit), 0)
     INTO v_opening_balance
     FROM JournalLines jl
     JOIN JournalEntries je ON jl.journal_id = je.journal_id
@@ -651,9 +651,9 @@ BEGIN
                  LIMIT 1)
             )                                                           AS party_name,
             je.description,
-            jl.debit,
-            jl.credit,
-            (jl.debit - jl.credit)                                      AS net_amount
+            COALESCE(jl.debit, 0)                                       AS debit,
+            COALESCE(jl.credit, 0)                                      AS credit,
+            COALESCE(jl.debit, 0) - COALESCE(jl.credit, 0)              AS net_amount
         FROM JournalLines jl
         JOIN JournalEntries je ON jl.journal_id = je.journal_id
         WHERE jl.account_id = v_cash_account_id

@@ -55,6 +55,7 @@ MODULES = [
     "test_owner_equity.py",
     "test_month_close.py",
     "test_reports.py",
+    "test_report_figures.py",
     "test_attachments.py",
     "test_drafts.py",
     "test_subscription.py",

@@ -116,15 +116,18 @@ const REPORTS = {
 let SR = { key: null, rows: [], totals: {}, columns: [], chart: null, sort: { col: null, dir: 1 } };
 
 /* ---------- date helpers ---------- */
-function iso(d) { return d.toISOString().slice(0, 10); }
+// Counted from the system's own date, which is UTC. A period built from the browser's midnight began
+// a day early in Pakistan: midnight there is still the evening before in UTC.
+function periodDates(which, now = new Date()) {
+  const year = now.getUTCFullYear(), month = now.getUTCMonth();
+  const iso = (...day) => new Date(Date.UTC(...day)).toISOString().slice(0, 10);
+  if (which === "last_month") return { from: iso(year, month - 1, 1), to: iso(year, month, 0) };
+  return { from: which === "this_year" ? iso(year, 0, 1) : iso(year, month, 1), to: iso(year, month, now.getUTCDate()) };
+}
 function setRange(which) {
-  const now = new Date();
-  let from, to;
-  if (which === "this_month") { from = new Date(now.getFullYear(), now.getMonth(), 1); to = now; }
-  else if (which === "last_month") { from = new Date(now.getFullYear(), now.getMonth() - 1, 1); to = new Date(now.getFullYear(), now.getMonth(), 0); }
-  else if (which === "this_year") { from = new Date(now.getFullYear(), 0, 1); to = now; }
-  document.getElementById("sr-from").value = iso(from);
-  document.getElementById("sr-to").value = iso(to);
+  const { from, to } = periodDates(which);
+  document.getElementById("sr-from").value = from;
+  document.getElementById("sr-to").value = to;
   document.querySelectorAll("#sr-quick .sr-chip").forEach((c) => c.classList.toggle("active", c.dataset.range === which));
 }
 
