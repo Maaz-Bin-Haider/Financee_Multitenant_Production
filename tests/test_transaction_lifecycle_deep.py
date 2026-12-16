@@ -742,7 +742,8 @@ class DeepLifecycleRunner:
             section,
             "update old sale return after resale is blocked",
             "SELECT update_sale_return(%s,%s::jsonb,%s)",
-            [return_id, json.dumps([serial]), self.user_id],
+            # Other pieces: saving the same ones again changes nothing, and only its note can move.
+            [return_id, json.dumps([replacement]), self.user_id],
             expect_error=True,
         )
         self.assert_true(section, "old sale return still exists after blocked update", self.sale_return_exists(return_id))
