@@ -274,6 +274,48 @@ BEGIN
 END;
 $$;
 
+-- A corrected purchase price reaches the returns of its pieces, as it reaches
+-- their sales: what a customer return puts back into stock, and what a vendor
+-- return takes off the vendor's account.
+CREATE OR REPLACE FUNCTION refresh_returns_of_purchase(p_invoice_id bigint) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_ids bigint[];
+    v_id  bigint;
+BEGIN
+    WITH changed AS (
+        UPDATE SalesReturnItems r SET cost_price = pi.unit_price
+        FROM PurchaseUnits pu JOIN PurchaseItems pi ON pi.purchase_item_id = pu.purchase_item_id
+        WHERE pi.purchase_invoice_id = p_invoice_id AND r.serial_number = pu.serial_number
+          AND r.cost_price <> pi.unit_price
+        RETURNING r.sales_return_id)
+    SELECT array_agg(DISTINCT sales_return_id ORDER BY sales_return_id) INTO v_ids FROM changed;
+    FOREACH v_id IN ARRAY COALESCE(v_ids, '{}') LOOP
+        PERFORM rebuild_sales_return_journal(v_id);
+    END LOOP;
+
+    WITH changed AS (
+        UPDATE PurchaseReturnItems r SET unit_price = pi.unit_price
+        FROM PurchaseUnits pu JOIN PurchaseItems pi ON pi.purchase_item_id = pu.purchase_item_id
+        WHERE pi.purchase_invoice_id = p_invoice_id AND r.serial_number = pu.serial_number
+          AND r.unit_price <> pi.unit_price
+        RETURNING r.purchase_return_id)
+    SELECT array_agg(DISTINCT purchase_return_id ORDER BY purchase_return_id) INTO v_ids FROM changed;
+    IF v_ids IS NOT NULL AND to_regclass('invoice_allocation_return_sources') IS NOT NULL THEN
+        UPDATE invoice_allocation_return_sources s SET amount = r.unit_price
+        FROM PurchaseReturnItems r
+        WHERE s.document_kind = 'purchase' AND s.return_line_id = r.return_item_id
+          AND r.purchase_return_id = ANY(v_ids) AND s.amount <> r.unit_price;
+    END IF;
+    FOREACH v_id IN ARRAY COALESCE(v_ids, '{}') LOOP
+        UPDATE PurchaseReturns
+        SET total_amount = (SELECT COALESCE(SUM(unit_price), 0) FROM PurchaseReturnItems WHERE purchase_return_id = v_id)
+        WHERE purchase_return_id = v_id;
+        PERFORM rebuild_purchase_return_journal(v_id);
+    END LOOP;
+END;
+$$;
+
 -- --------------------------------------------------------------------------
 -- Fix 3: keep sale COGS in sync when a purchase price is corrected.
 -- After rebuilding the purchase journal, rebuild the journal of every sale
@@ -295,6 +337,7 @@ DECLARE
     v_validation        JSONB;
     v_temp_item_id      BIGINT := -999999;
     v_sale              RECORD;
+    v_vendor_return     BIGINT;
 BEGIN
     -- Validate
     v_validation := validate_purchase_update2(p_invoice_id, p_items);
@@ -309,6 +352,20 @@ BEGIN
 
         IF v_new_party_id IS NULL THEN
             RAISE EXCEPTION 'Vendor "%" not found.', p_party_name;
+        END IF;
+
+        -- A return to the vendor belongs to the bill's vendor, or neither could be changed any more.
+        SELECT pri.purchase_return_id INTO v_vendor_return
+        FROM PurchaseInvoices b
+        JOIN PurchaseItems pi ON pi.purchase_invoice_id = b.purchase_invoice_id
+        JOIN PurchaseUnits pu ON pu.purchase_item_id = pi.purchase_item_id
+        JOIN PurchaseReturnItems pri ON pri.serial_number = pu.serial_number
+        WHERE b.purchase_invoice_id = p_invoice_id AND b.vendor_id <> v_new_party_id
+        ORDER BY pri.purchase_return_id DESC LIMIT 1;
+        IF v_vendor_return IS NOT NULL THEN
+            RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = format(
+                'The vendor of purchase bill #%s cannot be changed: part of it went back on purchase return #%s. Undo that return first.',
+                p_invoice_id, v_vendor_return);
         END IF;
 
         UPDATE PurchaseInvoices
@@ -418,6 +475,8 @@ BEGIN
     END LOOP;
 
     DELETE FROM PurchaseItems WHERE purchase_item_id = v_temp_item_id;
+
+    PERFORM refresh_returns_of_purchase(p_invoice_id);
 
     UPDATE PurchaseInvoices SET total_amount = v_total
     WHERE purchase_invoice_id = p_invoice_id;

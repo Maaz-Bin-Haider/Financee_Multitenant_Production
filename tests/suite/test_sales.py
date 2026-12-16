@@ -74,7 +74,7 @@ def run(t: Tester):
     t.assert_stock(g, serials[0], True)
     t.err(g, "update sale invoice blocked after a return exists",
           "SELECT update_sale_invoice(%s,%s::jsonb,%s,%s,%s)",
-          [sid, json.dumps(upd), cust, "2025-07-02", t.user_id], contains="return history")
+          [sid, json.dumps(upd), cust, "2025-07-02", t.user_id], contains="sale return")
     t.err(g, "delete sale blocked after a return exists", "SELECT delete_sale(%s)", [sid], contains="return")
 
     # --- cash sale (required on every tenant since schema v5) -------------

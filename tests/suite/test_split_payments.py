@@ -302,6 +302,27 @@ def check_returns(t, bank, sale_id, item, serials, destination):
     t.check(g, "refunded sale has zero left for each payment method",
             t.q("SELECT remaining FROM walk_in_sale_payment_balances(%s)", [partial_sale]) == [(0,), (0,)])
 
+    # A corrected purchase price changes what a refunded piece cost, and nothing of the refund.
+    if t.has_function("refresh_returns_of_purchase"):
+        bill, item, vendor = t.q(
+            "SELECT b.purchase_invoice_id, i.item_name, p.party_name FROM purchaseunits u "
+            "JOIN purchaseitems pi USING (purchase_item_id) JOIN purchaseinvoices b USING (purchase_invoice_id) "
+            "JOIN items i USING (item_id) JOIN parties p ON p.party_id = b.vendor_id WHERE u.serial_number=%s",
+            [serials[0]])[0]
+        lines = [{"item_name": item, "qty": len(serials), "unit_price": 125,
+                  "serials": [{"serial": serial, "comment": ""} for serial in serials]}]
+        t.ok(g, "the bill of a refunded piece can be corrected",
+             "SELECT update_purchase_invoice(%s, %s::jsonb, %s, %s, %s)",
+             [bill, json.dumps(lines), vendor, "2025-07-01", t.user_id])
+        t.check(g, "the refund keeps its cash and bank amounts and books the piece at its corrected cost",
+                t.q(movement, [refund_id, bank]) == expected_credits
+                and t.q("SELECT l.debit FROM salesreturns r JOIN journallines l USING (journal_id) "
+                        "JOIN chartofaccounts c USING (account_id) WHERE r.sales_return_id=%s "
+                        "AND c.account_name='Inventory'", [refund_id]) == [(125,)])
+        t.err(g, "a settled refund's pieces still cannot be touched",
+              "UPDATE salesreturnitems SET sold_price = 1 WHERE sales_return_id=%s", [refund_id],
+              contains="cannot be edited or deleted")
+
 
 def post_together(t, statement, payloads):
     ready = Barrier(len(payloads))

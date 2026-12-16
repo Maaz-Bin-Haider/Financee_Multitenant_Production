@@ -48,7 +48,7 @@ def _normalized_sale_items(items):
     return sorted(normalized)
 
 
-def _sale_payload_matches_current(sale_id, data, sale_date):
+def _sale_payload_matches_current(sale_id, data, sale_date, with_note=True):
     with connection.cursor() as cursor:
         cursor.execute("SELECT get_current_sale(%s)", [sale_id])
         current = cursor.fetchone()[0]
@@ -63,7 +63,7 @@ def _sale_payload_matches_current(sale_id, data, sale_date):
     return (
         (current.get("Party") or "").strip().upper() == (data.get("party_name") or "").strip().upper()
         and str(current.get("invoice_date") or "") == str(sale_date)
-        and current_desc == payload_desc
+        and (not with_note or current_desc == payload_desc)
         and _normalized_sale_items(current.get("items")) == _normalized_sale_items(data.get("items"))
     )
 
@@ -428,6 +428,15 @@ def _serial_sales(request):
                         if request.FILES and _sale_payload_matches_current(sale_id, data, sale_date):
                             save_document_attachments(request, "sale", sale_id)
                             return JsonResponse({"success": True, "message": gettext("Sale attachments saved successfully.")})
+
+                        # An invoice with a returned piece keeps its lines, but not its note.
+                        with transaction.atomic(), connection.cursor() as cursor:
+                            cursor.execute("SELECT sale_invoice_has_returns(%s)", [sale_id])
+                            if cursor.fetchone()[0] and _sale_payload_matches_current(sale_id, data, sale_date, with_note=False):
+                                cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
+                                               [(data.get("description") or "").strip() or None, sale_id])
+                                save_document_attachments(request, "sale", sale_id)
+                                return JsonResponse({"success": True, "message": gettext("Update Successfull")})
 
                         with connection.cursor() as cursor:
                             cursor.execute("""

@@ -499,8 +499,10 @@ CREATE TRIGGER protect_walk_in_sales_return
     FOR EACH ROW EXECUTE FUNCTION protect_walk_in_return();
 
 DROP TRIGGER IF EXISTS protect_walk_in_sales_return_items ON salesreturnitems;
+-- Not the cost: a corrected purchase bill books a returned piece at its new cost,
+-- and neither the refund nor its journal line is touched by that.
 CREATE TRIGGER protect_walk_in_sales_return_items
-    BEFORE INSERT OR UPDATE OR DELETE ON salesreturnitems
+    BEFORE INSERT OR UPDATE OF sales_return_id, item_id, serial_number, sold_price OR DELETE ON salesreturnitems
     FOR EACH ROW EXECUTE FUNCTION protect_walk_in_return();
 
 -- These deferred checks survive a rollback image replacing the journal builders.

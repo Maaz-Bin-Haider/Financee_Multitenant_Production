@@ -6563,9 +6563,6 @@ msgstr "%(in_stock)s اسٹاک میں، %(sold)s فروخت شدہ"
 msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
 msgstr "اس بل پر \"%(item)s\" کے %(locked)s پیس پہلے ہی فروخت، واپس یا ڈرافٹ پر رکھے جا چکے ہیں، اس لیے اس کی تعداد %(locked)s سے کم نہیں ہو سکتی۔"
 
-msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted."
-msgstr "اس واپسی کے %(count)s پیس دوبارہ فروخت ہو چکے ہیں، اس لیے واپسی تبدیل یا حذف نہیں ہو سکتی۔"
-
 msgid "A line cannot carry \"%(field)s\"."
 msgstr "لائن میں \"%(field)s\" نہیں ہو سکتا۔"
 
@@ -6894,3 +6891,47 @@ msgstr "واپسی کی تاریخ خریداری سے پہلے کی نہیں ہ
 #, python-format
 msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
 msgstr "واپسی کی تاریخ فروخت سے پہلے کی نہیں ہو سکتی۔ سیل انوائس نمبر %(invoice)s کی تاریخ %(date)s ہے۔"
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold on sale invoice #%(value1)s. Delete that invoice or take the serial off it first."
+msgstr "اس واپسی کا سیریل \"%(value0)s\" فروخت انوائس #%(value1)s پر دوبارہ فروخت ہو چکا ہے۔ پہلے وہ انوائس حذف کریں یا سیریل کو اس سے ہٹائیں۔"
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return went back to the vendor on purchase return #%(value1)s. Delete that return or take the serial off it first."
+msgstr "اس واپسی کا سیریل \"%(value0)s\" خریداری کی واپسی #%(value1)s پر وینڈر کو واپس جا چکا ہے۔ پہلے وہ واپسی حذف کریں یا سیریل کو اس سے ہٹائیں۔"
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold and came back on sale return #%(value1)s. Undo that return first."
+msgstr "اس واپسی کا سیریل \"%(value0)s\" دوبارہ فروخت ہو کر فروخت کی واپسی #%(value1)s پر واپس آ چکا ہے۔ پہلے وہ واپسی ختم کریں۔"
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold and came back on confirmed draft return #%(value1)s. Undo that return first."
+msgstr "اس واپسی کا سیریل \"%(value0)s\" دوبارہ فروخت ہو کر تصدیق شدہ مسودے کی واپسی #%(value1)s پر واپس آ چکا ہے۔ پہلے وہ واپسی ختم کریں۔"
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return is held on draft invoice #%(value1)s. Release it there first."
+msgstr "اس واپسی کا سیریل \"%(value0)s\" مسودہ انوائس #%(value1)s پر محفوظ ہے۔ پہلے اسے وہاں سے چھوڑیں۔"
+
+#, python-format
+msgid "Sale invoice #%(value0)s cannot be changed or deleted: serial \"%(value1)s\" on it came back on sale return #%(value2)s. Undo that return first. Its note can still be changed."
+msgstr "فروخت انوائس #%(value0)s تبدیل یا حذف نہیں ہو سکتی: اس کا سیریل \"%(value1)s\" فروخت کی واپسی #%(value2)s پر واپس آ چکا ہے۔ پہلے وہ واپسی ختم کریں۔ اس کا نوٹ اب بھی بدلا جا سکتا ہے۔"
+
+#, python-format
+msgid "Sale invoice #%(value0)s cannot be changed or deleted: serial \"%(value1)s\" on it came back on confirmed draft return #%(value2)s. Undo that return first. Its note can still be changed."
+msgstr "فروخت انوائس #%(value0)s تبدیل یا حذف نہیں ہو سکتی: اس کا سیریل \"%(value1)s\" تصدیق شدہ مسودے کی واپسی #%(value2)s پر واپس آ چکا ہے۔ پہلے وہ واپسی ختم کریں۔ اس کا نوٹ اب بھی بدلا جا سکتا ہے۔"
+
+#, python-format
+msgid "The vendor of purchase bill #%(value0)s cannot be changed: part of it went back on purchase return #%(value1)s. Undo that return first."
+msgstr "خریداری بل #%(value0)s کا وینڈر تبدیل نہیں ہو سکتا: اس کا کچھ حصہ خریداری کی واپسی #%(value1)s پر واپس جا چکا ہے۔ پہلے وہ واپسی ختم کریں۔"
+
+#, python-format
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted. Undo sale invoice #%(number)s first."
+msgstr "اس واپسی کے %(count)s پیس دوبارہ فروخت ہو چکے ہیں، اس لیے واپسی تبدیل یا حذف نہیں ہو سکتی۔ پہلے فروخت انوائس #%(number)s ختم کریں۔"
+
+#, python-format
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted. Undo sale return #%(number)s first."
+msgstr "اس واپسی کے %(count)s پیس دوبارہ فروخت ہو چکے ہیں، اس لیے واپسی تبدیل یا حذف نہیں ہو سکتی۔ پہلے فروخت کی واپسی #%(number)s ختم کریں۔"
+
+#, python-format
+msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
+msgstr "اس واپسی کے %(count)s پیس وینڈر کو واپس جا چکے ہیں، اس لیے واپسی تبدیل یا حذف نہیں ہو سکتی۔ پہلے خریداری کی واپسی #%(number)s ختم کریں۔"

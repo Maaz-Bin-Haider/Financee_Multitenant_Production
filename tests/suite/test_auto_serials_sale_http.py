@@ -321,6 +321,31 @@ def run(t, other_schema):
             and t.one("SELECT count(*) FROM salesinvoices WHERE sales_invoice_id = %s", [first]) == 1,
             f"{blocked} {changed_after_return}")
 
+    if t.has_function("sale_invoice_has_returns"):
+        as_saved = [{"item_name": name, "qty": qty, "unit_price": float(price), "notes": notes or []}
+                    for name, qty, price, notes in t.q(
+                        "SELECT i.item_name, si.quantity, si.unit_price, (SELECT array_agg(n.note ORDER BY n.piece) "
+                        "FROM auto_serial_sale_notes n WHERE n.sales_item_id = si.sales_item_id) FROM salesitems si "
+                        "JOIN items i USING (item_id) WHERE si.sales_invoice_id = %s ORDER BY si.sales_item_id", [first])]
+        saved_on = t.one("SELECT invoice_date::text FROM salesinvoices WHERE sales_invoice_id = %s", [first])
+        noted = sell(owner, sale_body(buyer, as_saved, sale=first, date=saved_on, description="one came back"))
+        t.check(g, "the note of that sale can still be changed", noted.get("success") is True
+                and t.one("SELECT description FROM salesinvoices WHERE sales_invoice_id = %s", [first]) == "one came back",
+                str(noted))
+        # The returned piece leaves again on another sale, which is free to change.
+        next_sale = sell(owner, sale_body(buyer, [{"item_name": phone, "qty": in_stock(phone), "unit_price": 43000}]))
+        next_number = last_sale()
+        changed = sell(owner, sale_body(buyer, [{"item_name": phone, "qty": 1, "unit_price": 43500}], sale=next_number))
+        t.check(g, "a sale of a piece returned before it can be changed and deleted",
+                next_sale.get("success") is True and changed.get("success") is True
+                and sell(owner, sale_body(buyer, [], sale=next_number, action="delete")).get("success") is True,
+                f"{next_sale} {changed}")
+        t.exec("SELECT delete_sale_return(%s)", [returned])
+        freed = sell(owner, sale_body(buyer, as_saved, sale=first, date=saved_on))
+        t.check(g, "once the return is undone, the sale can be changed again", freed.get("success") is True, str(freed))
+        returned = t.one("SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
+                         [buyer, json.dumps([{"invoice_id": first, "item_name": phone, "qty": 1}]), t.user_id])
+
     # ── The serial lookups are not offered ─────────────────────────────
     piece = before[0]
     lookup = kept(owner.get(f"/sale/lookup/{piece}/")).json()

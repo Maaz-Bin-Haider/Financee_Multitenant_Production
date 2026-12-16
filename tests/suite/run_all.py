@@ -21,6 +21,7 @@ MODULES = [
     "test_sales.py",
     "test_returns.py",
     "test_return_dates.py",
+    "test_undo_order.py",
     "test_split_payments.py",
     "test_split_payments_http.py",
     "test_cash_movement.py",

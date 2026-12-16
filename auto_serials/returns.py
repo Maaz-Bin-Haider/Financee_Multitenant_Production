@@ -158,7 +158,8 @@ def _line_key(lines, document):
 
 
 def _unchanged(cursor, kind, return_id, return_date, description, lines):
-    """Whether a reopened return is sent back as it is, so only its attachments are saved."""
+    """Whether a reopened return is sent back as it is, so only its attachments are saved. With
+    description None, as it is except for its note."""
     k = KINDS[kind]
     cursor.execute(f"SELECT return_date, COALESCE(description, '') FROM {k['table']} WHERE {k['key']} = %s",
                    [return_id])
@@ -166,7 +167,7 @@ def _unchanged(cursor, kind, return_id, return_date, description, lines):
     if not current:
         return False
     stored = [line for line in saved_lines(cursor, kind, return_id) if line.get(k["document"]) is not None]
-    return (str(current[0]) == return_date and current[1].strip() == description
+    return (str(current[0]) == return_date and (description is None or current[1].strip() == description)
             and _line_key(stored, k["document"]) == _line_key(lines, k["document"]))
 
 
@@ -244,9 +245,16 @@ def return_submit(request, data, return_id, kind):
                 # The return itself is unchanged, so its lines and journal are not rewritten.
                 save_document_attachments(request, k["attachments"], return_id)
                 return JsonResponse({"success": True, "message": texts["attachments"]})
+            note_only = False
+            if kind == "sale":
+                # A return whose pieces have left stock again keeps its lines and date, but not its note.
+                cursor.execute("SELECT EXISTS (SELECT 1 FROM sale_return_blockers(%s))", [return_id])
+                note_only = cursor.fetchone()[0] and _unchanged(cursor, kind, return_id, return_date, None, lines)
             with transaction.atomic():
-                cursor.execute(f"SELECT {k['update']}(%s, %s::jsonb, %s)", [return_id, lines_json, request.user.id])
-                cursor.execute("SELECT set_return_date(%s, %s, %s)", [kind, return_id, return_date])
+                if not note_only:
+                    cursor.execute(f"SELECT {k['update']}(%s, %s::jsonb, %s)",
+                                   [return_id, lines_json, request.user.id])
+                    cursor.execute("SELECT set_return_date(%s, %s, %s)", [kind, return_id, return_date])
                 cursor.execute(f"UPDATE {k['table']} SET description=%s WHERE {k['key']}=%s",
                                [description or None, return_id])
             save_document_attachments(request, k["attachments"], return_id)

@@ -149,9 +149,12 @@ sales_sidebar_condition = next(
 # set_return_date with the date from its screen, in one transaction with the
 # return itself, and shows that function's refusal. The return functions, their
 # serial guards and the walk-in refund are unchanged.
+# Re-pinned 2026-12-16 for the order of undoing: sale/views.py only. _serial_sales
+# saves just the note of an invoice one of whose pieces came back, when nothing
+# else on it changed. Every other save runs the statements it ran before.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
-    "sale/views.py": "257c000e81b734422e6d07cd0c491fa0ce66dd149958fd527f196691156a10d9",
+    "sale/views.py": "79a043553ea020c273f9f32147f5e404a437aed4d01f96c9d5ea04b60cc8e9bb",
     "purchaseReturn/views.py": "ba1fe005ae5cd2268c65df1233fc43b2fc88af409de5b6faecc87fa1261f12c8",
     "saleReturn/views.py": "0c42d80e0177973f8d588a6e1f54e4bc77d4e85b71208b2f5a0cf3bea0008725",
 }
@@ -359,9 +362,19 @@ checks = {
     # Re-pinned 2026-12-15 for the date of a return: new set_return_date in
     # tenant_template.sql and production_hardening.sql; the comment in the draft
     # invoice SQL that named the problem says how it is done. No other change.
+    # Re-pinned 2026-12-16 for the order of undoing, in tenant_template.sql and
+    # production_hardening.sql, with the same text in add_draft_invoices.sql and
+    # fix_transaction_integrity_guards.sql where those carry the function: a
+    # customer return is changed or deleted only while its pieces are still in
+    # stock from it, an opening stock load only while no piece of it was ever
+    # sold, a sale only while none of its own pieces is returned; a corrected
+    # purchase bill reaches the returns of its pieces and keeps its vendor while
+    # part of it is back with them. add_auto_serials.sql words the same rules in
+    # quantities, and add_walk_in_sale_payments.sql lets that cost correction
+    # reach a refunded return, whose refund stays untouchable.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "036b2b666242e1a38c221fbaaca37625ab270bc03a932019b2a3a4ee6f31f7d0",
+        and files_hash(serial_sql_paths) == "daa3d3cf279b1f8b10f6daddfbb32d590223a65086c222669439bbe311961ed5",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

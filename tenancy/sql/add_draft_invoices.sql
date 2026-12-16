@@ -937,7 +937,9 @@ BEGIN
 
     SELECT count(*) INTO v_sold
     FROM purchaseunits u JOIN purchaseitems x ON x.purchase_item_id = u.purchase_item_id
-    WHERE x.purchase_invoice_id = p_id AND u.in_stock = false;
+    WHERE x.purchase_invoice_id = p_id
+      -- A piece a customer returned is in stock again, but its sale and its return still need it.
+      AND (u.in_stock = false OR EXISTS (SELECT 1 FROM soldunits su WHERE su.unit_id = u.unit_id));
     IF v_sold > 0 THEN
         RETURN jsonb_build_object('status','error','message',
             'Cannot delete: '||v_sold||' unit(s) from this opening stock have already been sold or used.');
@@ -1430,6 +1432,71 @@ BEGIN
 END;
 $$;
 
+-- What stands in the way of changing a customer return. Returns are undone piece
+-- by piece through each piece's latest sale, so a piece must still be in stock
+-- from this very return. One row per piece that is not, naming the document to
+-- undo first: the sale it left on again, the purchase return it went back to the
+-- vendor on, the later return it came back on, or the draft holding it.
+CREATE OR REPLACE FUNCTION sale_return_blockers(p_return_id bigint)
+RETURNS TABLE (serial text, reason text, document_id bigint)
+LANGUAGE sql STABLE AS $$
+    SELECT x.serial, x.reason, x.document_id
+    FROM (
+        SELECT r.return_item_id, r.serial_number::text AS serial,
+               CASE WHEN sold.id IS NOT NULL THEN 'sale'
+                    WHEN NOT pu.in_stock AND vendor.id IS NOT NULL THEN 'purchase_return'
+                    WHEN later.id IS NOT NULL THEN CASE WHEN later.draft_id IS NULL THEN 'sale_return'
+                                                        ELSE 'draft_return' END
+                    WHEN held.id IS NOT NULL THEN 'draft' END AS reason,
+               CASE WHEN sold.id IS NOT NULL THEN sold.id
+                    WHEN NOT pu.in_stock AND vendor.id IS NOT NULL THEN vendor.id
+                    WHEN later.id IS NOT NULL THEN COALESCE(later.draft_id, later.id)
+                    ELSE held.id END AS document_id
+        FROM SalesReturnItems r
+        JOIN PurchaseUnits pu ON pu.serial_number = r.serial_number
+        LEFT JOIN LATERAL (
+            SELECT si.sales_invoice_id AS id
+            FROM SoldUnits su JOIN SalesItems si ON si.sales_item_id = su.sales_item_id
+            WHERE su.unit_id = pu.unit_id AND su.status = 'Sold'
+            ORDER BY su.sold_unit_id DESC LIMIT 1) sold ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT pri.purchase_return_id AS id FROM PurchaseReturnItems pri
+            WHERE pri.serial_number = r.serial_number
+            ORDER BY pri.return_item_id DESC LIMIT 1) vendor ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT o.sales_return_id AS id, sr.draft_return_id AS draft_id
+            FROM SalesReturnItems o JOIN SalesReturns sr ON sr.sales_return_id = o.sales_return_id
+            WHERE o.serial_number = r.serial_number AND o.return_item_id > r.return_item_id
+              AND o.sales_return_id <> r.sales_return_id
+            ORDER BY o.return_item_id DESC LIMIT 1) later ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT di.draft_invoice_id AS id
+            FROM DraftUnits du JOIN DraftItems di ON di.draft_item_id = du.draft_item_id
+            WHERE du.unit_id = pu.unit_id AND du.status = 'Reserved' LIMIT 1) held ON TRUE
+        WHERE r.sales_return_id = p_return_id
+    ) x
+    WHERE x.reason IS NOT NULL
+    ORDER BY x.return_item_id;
+$$;
+
+CREATE OR REPLACE FUNCTION assert_sale_return_changeable(p_return_id bigint) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_block RECORD;
+BEGIN
+    SELECT * INTO v_block FROM sale_return_blockers(p_return_id) LIMIT 1;
+    IF FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = format(CASE v_block.reason
+            WHEN 'sale' THEN 'Serial "%s" on this return was re-sold on sale invoice #%s. Delete that invoice or take the serial off it first.'
+            WHEN 'purchase_return' THEN 'Serial "%s" on this return went back to the vendor on purchase return #%s. Delete that return or take the serial off it first.'
+            WHEN 'sale_return' THEN 'Serial "%s" on this return was re-sold and came back on sale return #%s. Undo that return first.'
+            WHEN 'draft_return' THEN 'Serial "%s" on this return was re-sold and came back on confirmed draft return #%s. Undo that return first.'
+            ELSE 'Serial "%s" on this return is held on draft invoice #%s. Release it there first.'
+            END, v_block.serial, v_block.document_id);
+    END IF;
+END;
+$$;
+
 -- The lifecycle-guarded update, unchanged except that the document it edits
 -- decides which serials it may take: an ordinary return refuses draft-sold
 -- serials and a confirmed draft return refuses ordinary ones (and any dated
@@ -1446,21 +1513,25 @@ DECLARE
     v_draft_return_id BIGINT;
     v_return_date     DATE;
 BEGIN
+    -- The pieces, held while we look at where they went and undo them.
+    PERFORM 1 FROM PurchaseUnits pu JOIN SalesReturnItems r ON r.serial_number = pu.serial_number
+    WHERE r.sales_return_id = p_return_id ORDER BY pu.unit_id FOR UPDATE OF pu;
+    IF EXISTS (SELECT 1 FROM sale_return_blockers(p_return_id)) THEN
+        -- The same pieces again: nothing to undo, so only its note is being changed.
+        IF (SELECT array_agg(s ORDER BY s) FROM jsonb_array_elements_text(p_serials) s)
+           IS NOT DISTINCT FROM
+           (SELECT array_agg(r.serial_number::text ORDER BY r.serial_number::text)
+            FROM SalesReturnItems r WHERE r.sales_return_id = p_return_id) THEN
+            RETURN;
+        END IF;
+        PERFORM assert_sale_return_changeable(p_return_id);
+    END IF;
+
     FOR rec IN
         SELECT serial_number, item_id
         FROM SalesReturnItems
         WHERE sales_return_id = p_return_id
     LOOP
-        IF EXISTS (
-            SELECT 1
-            FROM SoldUnits su
-            JOIN PurchaseUnits pu ON su.unit_id = pu.unit_id
-            WHERE pu.serial_number = rec.serial_number
-              AND su.status = 'Sold'
-        ) THEN
-            RAISE EXCEPTION 'Cannot update this sale return: serial % has since been re-sold. Reverse the later sale first.', rec.serial_number;
-        END IF;
-
         UPDATE SoldUnits SET status = 'Sold'
         WHERE sold_unit_id = (
             SELECT su2.sold_unit_id
@@ -1563,21 +1634,16 @@ BEGIN
         RAISE EXCEPTION 'Sale return % belongs to Confirmed Draft Return #%. Delete it from the Confirmed Draft Return screen.', p_return_id, v_draft_return_id;
     END IF;
 
+    -- The pieces, held while we look at where they went and undo them.
+    PERFORM 1 FROM PurchaseUnits pu JOIN SalesReturnItems r ON r.serial_number = pu.serial_number
+    WHERE r.sales_return_id = p_return_id ORDER BY pu.unit_id FOR UPDATE OF pu;
+    PERFORM assert_sale_return_changeable(p_return_id);
+
     FOR rec IN
         SELECT sri.serial_number, sri.item_id
         FROM SalesReturnItems sri
         WHERE sri.sales_return_id = p_return_id
     LOOP
-        IF EXISTS (
-            SELECT 1
-            FROM SoldUnits su
-            JOIN PurchaseUnits pu ON su.unit_id = pu.unit_id
-            WHERE pu.serial_number = rec.serial_number
-              AND su.status = 'Sold'
-        ) THEN
-            RAISE EXCEPTION 'Cannot delete this sale return: serial % has since been re-sold. Reverse the later sale first.', rec.serial_number;
-        END IF;
-
         UPDATE SoldUnits SET status = 'Sold'
         WHERE sold_unit_id = (
             SELECT su2.sold_unit_id
@@ -1687,11 +1753,18 @@ BEGIN
         IF p_return_date > CURRENT_DATE THEN
             RAISE EXCEPTION 'Return date cannot be in the future.';
         END IF;
+        -- A later sale or return of a piece rests on this date.
+        IF p_return_date <> (SELECT return_date FROM SalesReturns WHERE sales_return_id = v_sales_return_id) THEN
+            PERFORM assert_sale_return_changeable(v_sales_return_id);
+        END IF;
         UPDATE SalesReturns SET return_date = p_return_date
         WHERE sales_return_id = v_sales_return_id;
     END IF;
 
     PERFORM update_sale_return(v_sales_return_id, p_serials, p_created_by);
+    IF EXISTS (SELECT 1 FROM sale_return_blockers(v_sales_return_id)) THEN
+        RETURN;  -- only the note changes, and the draft it came from stays as it is
+    END IF;
 
     SELECT di.draft_invoice_id INTO v_draft_id
     FROM SalesReturnItems sri

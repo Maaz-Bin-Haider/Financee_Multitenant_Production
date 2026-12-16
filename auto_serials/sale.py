@@ -148,14 +148,15 @@ def _line_key(lines):
 
 
 def _unchanged(cursor, sale_id, party_name, sale_date, description, lines):
-    """Whether the request leaves the invoice as it is, so that only its attachments are saved."""
+    """Whether the request leaves the invoice as it is, so that only its attachments are saved. With
+    description None, as it is except for its note."""
     cursor.execute("SELECT get_current_sale(%s)", [sale_id])
     current = _json(cursor.fetchone()[0])
     if not current:
         return False
     return ((current.get("Party") or "").strip().upper() == party_name.upper()
             and str(current.get("invoice_date") or "") == sale_date
-            and (current.get("description") or "").strip() == description
+            and (description is None or (current.get("description") or "").strip() == description)
             and _line_key(shown_lines(cursor, sale_id)) == _line_key(lines))
 
 
@@ -229,9 +230,13 @@ def sale_submit(request, data, sale_id):
                 # The invoice itself is unchanged, so its lines and journal are not rewritten.
                 save_document_attachments(request, "sale", sale_id)
                 return JsonResponse({"success": True, "message": gettext("Sale attachments saved successfully.")})
+            # An invoice with a returned piece keeps its lines, but not its note.
+            cursor.execute("SELECT sale_invoice_has_returns(%s)", [sale_id])
+            note_only = cursor.fetchone()[0] and _unchanged(cursor, sale_id, sale_party, sale_date, None, lines)
             with transaction.atomic():
-                cursor.execute("SELECT auto_serial_update_sale(%s, %s::jsonb, %s, %s, %s)",
-                               [sale_id, lines_json, sale_party, sale_date, request.user.id])
+                if not note_only:
+                    cursor.execute("SELECT auto_serial_update_sale(%s, %s::jsonb, %s, %s, %s)",
+                                   [sale_id, lines_json, sale_party, sale_date, request.user.id])
                 cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                [description or None, sale_id])
             save_document_attachments(request, "sale", sale_id)

@@ -73,9 +73,21 @@ WORDED = tuple((re.compile(pattern), text) for pattern, text in (
      gettext_noop('%(locked)s of "%(item)s" on this bill are already sold, returned or held on a draft, '
                   'so its quantity cannot go below %(locked)s.')),
     (r"(?P<count>\d+) of this return's pieces (?:has|have) been sold again, so the return cannot be changed "
-     r"or deleted\.",
+     r"or deleted\. Undo sale invoice #(?P<number>\d+) first\.",
      gettext_noop("%(count)s of this return's pieces have been sold again, so the return cannot be changed "
-                  "or deleted.")),
+                  "or deleted. Undo sale invoice #%(number)s first.")),
+    (r"(?P<count>\d+) of this return's pieces (?:has|have) been sold again, so the return cannot be changed "
+     r"or deleted\. Undo sale return #(?P<number>\d+) first\.",
+     gettext_noop("%(count)s of this return's pieces have been sold again, so the return cannot be changed "
+                  "or deleted. Undo sale return #%(number)s first.")),
+    (r"(?P<count>\d+) of this return's pieces (?:has|have) gone back to the vendor, so the return cannot be "
+     r"changed or deleted\. Undo purchase return #(?P<number>\d+) first\.",
+     gettext_noop("%(count)s of this return's pieces have gone back to the vendor, so the return cannot be "
+                  "changed or deleted. Undo purchase return #%(number)s first.")),
+    (r"The vendor of purchase bill #(?P<bill>\d+) cannot be changed: part of it went back on purchase return "
+     r"#(?P<number>\d+)\. Undo that return first\.",
+     gettext_noop("The vendor of purchase bill #%(bill)s cannot be changed: part of it went back on purchase return "
+                  "#%(number)s. Undo that return first.")),
     (r'A line cannot carry "(?P<field>.+)"\.', gettext_noop('A line cannot carry "%(field)s".')),
     (r'Bill #(?P<bill>\d+) has only (?P<available>\d+) of "(?P<item>.+)" in stock to return\.',
      gettext_noop('Bill #%(bill)s has only %(available)s of "%(item)s" in stock to return.')),

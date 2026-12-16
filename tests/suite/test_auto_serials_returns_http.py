@@ -391,6 +391,54 @@ def run(t, other_schema):
             and len(sale_return_pieces(case_return)) == 1 and last("salesreturns", "sales_return_id") == returns_now
             and in_stock(case) == 0, f"{resold} {changed} {deleted}")
 
+    # The first build with these rules also names the document to undo, refuses a return whose
+    # piece went back to the vendor, and leaves the note of a locked return free.
+    if t.has_function("sale_return_blockers"):
+        case_line = [{"invoice_id": case_sale, "item_name": case, "qty": 1}]
+        t.check(g, "the refusal names the invoice to undo first",
+                refused(changed, f"Undo sale invoice #{resold.get('sale_id')} first."), str(changed))
+        noted = customer_return(owner, body(other_buyer, case_line, return_id=case_return, description="box opened"))
+        t.check(g, "the note of that return can still be changed, and its pieces stay", noted.get("success") is True
+                and t.one("SELECT description FROM salesreturns WHERE sales_return_id = %s", [case_return]) == "box opened"
+                and len(sale_return_pieces(case_return)) == 1 and in_stock(case) == 0, str(noted))
+        lamp = t.add_item(name=t.name("AUTO RETURN LAMP"))
+        post(owner, PURCHASE, {"party_name": vendor, "purchase_date": "2025-12-10", "action": "submit",
+                               "purchase_type": "credit", "description": "",
+                               "items": [{"item_name": lamp, "qty": 1, "unit_price": 500}]})
+        lamp_bill = last("purchaseinvoices", "purchase_invoice_id")
+        lamp_sale = sell([{"item_name": lamp, "qty": 1, "unit_price": 900}], other_buyer).get("sale_id")
+        lamp_line = [{"invoice_id": lamp_sale, "item_name": lamp, "qty": 1}]
+        customer_return(owner, body(other_buyer, lamp_line))
+        lamp_return = last("salesreturns", "sales_return_id")
+        vendor_return(owner, body(vendor, [{"bill_id": lamp_bill, "item_name": lamp, "qty": 1}]))
+        lamp_to_vendor = last("purchasereturns", "purchase_return_id")
+        words = ("1 of this return's pieces has gone back to the vendor, so the return cannot be changed or deleted. "
+                 f"Undo purchase return #{lamp_to_vendor} first.")
+        deleted = customer_return(owner, body(other_buyer, [], return_id=lamp_return, action="delete"))
+        moved = customer_return(owner, body(other_buyer, lamp_line, return_id=lamp_return, day="2025-12-13"))
+        noted = customer_return(owner, body(other_buyer, lamp_line, return_id=lamp_return, description="sent back"))
+        t.check(g, "a customer return whose piece went back to the vendor is locked the same way",
+                refused(deleted, words) and refused(moved, words) and noted.get("success") is True
+                and in_stock(lamp) == 0 and t.one("SELECT count(*) FROM soldunits su JOIN salesitems si "
+                "USING (sales_item_id) WHERE si.sales_invoice_id = %s AND su.status = 'Sold'", [lamp_sale]) == 0,
+                f"{deleted} {moved} {noted}")
+        swapped = post(owner, PURCHASE, {"party_name": other_vendor, "purchase_date": "2025-12-10", "action": "submit",
+                                         "purchase_type": "credit", "description": "", "purchase_id": lamp_bill,
+                                         "items": [{"item_name": lamp, "qty": 1, "unit_price": 500}]}).json()
+        t.check(g, "the vendor of a bill with a return to them cannot be changed",
+                refused(swapped, f"part of it went back on purchase return #{lamp_to_vendor}."), str(swapped))
+        dearer = post(owner, PURCHASE, {"party_name": vendor, "purchase_date": "2025-12-10", "action": "submit",
+                                        "purchase_type": "credit", "description": "", "purchase_id": lamp_bill,
+                                        "items": [{"item_name": lamp, "qty": 1, "unit_price": 600}]}).json()
+        t.check(g, "a corrected price reaches both returns of the piece", dearer.get("success") is True
+                and t.q("SELECT (SELECT cost_price FROM salesreturnitems WHERE sales_return_id = %s)::int, "
+                        "(SELECT total_amount FROM purchasereturns WHERE purchase_return_id = %s)::int",
+                        [lamp_return, lamp_to_vendor]) == [(600, 600)], str(dearer))
+        vendor_return(owner, body(vendor, [], return_id=lamp_to_vendor, action="delete"))
+        deleted = customer_return(owner, body(other_buyer, [], return_id=lamp_return, action="delete"))
+        t.check(g, "once the vendor return is undone, the customer return can be deleted",
+                deleted.get("success") is True, str(deleted))
+
     # ── Deleting ────────────────────────────────────────────────────────
     gone = vendor_return(owner, body(vendor, [], return_id=to_vendor, action="delete"))
     t.check(g, "a vendor return is deleted by its number and its pieces come back into stock",

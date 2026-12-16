@@ -6563,9 +6563,6 @@ msgstr "%(in_stock)s در انبار، %(sold)s فروخته‌شده"
 msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
 msgstr "%(locked)s قطعه از \"%(item)s\" در این فاکتور فروخته، برگشت داده یا در پیش‌نویس نگه داشته شده است، پس تعداد آن نمی‌تواند کمتر از %(locked)s شود."
 
-msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted."
-msgstr "%(count)s قطعه از این برگشتی دوباره فروخته شده است، پس برگشتی قابل تغییر یا حذف نیست."
-
 msgid "A line cannot carry \"%(field)s\"."
 msgstr "سطر نمی‌تواند \"%(field)s\" داشته باشد."
 
@@ -6894,3 +6891,47 @@ msgstr "تاریخ برگشت نمی‌تواند قبل از خرید باشد.
 #, python-format
 msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
 msgstr "تاریخ برگشت نمی‌تواند قبل از فروش باشد. تاریخ فاکتور فروش #%(invoice)s برابر %(date)s است."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold on sale invoice #%(value1)s. Delete that invoice or take the serial off it first."
+msgstr "سریال \"%(value0)s\" این برگشتی در فاکتور فروش #%(value1)s دوباره فروخته شده است. ابتدا آن فاکتور را حذف کنید یا سریال را از آن بردارید."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return went back to the vendor on purchase return #%(value1)s. Delete that return or take the serial off it first."
+msgstr "سریال \"%(value0)s\" این برگشتی در برگشت از خرید #%(value1)s به فروشنده برگشته است. ابتدا آن برگشت را حذف کنید یا سریال را از آن بردارید."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold and came back on sale return #%(value1)s. Undo that return first."
+msgstr "سریال \"%(value0)s\" این برگشتی دوباره فروخته شده و در برگشت از فروش #%(value1)s برگشته است. ابتدا آن برگشت را لغو کنید."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold and came back on confirmed draft return #%(value1)s. Undo that return first."
+msgstr "سریال \"%(value0)s\" این برگشتی دوباره فروخته شده و در برگشت پیش‌نویس تأییدشده #%(value1)s برگشته است. ابتدا آن برگشت را لغو کنید."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return is held on draft invoice #%(value1)s. Release it there first."
+msgstr "سریال \"%(value0)s\" این برگشتی در پیش‌نویس فاکتور #%(value1)s رزرو است. ابتدا آن را آنجا آزاد کنید."
+
+#, python-format
+msgid "Sale invoice #%(value0)s cannot be changed or deleted: serial \"%(value1)s\" on it came back on sale return #%(value2)s. Undo that return first. Its note can still be changed."
+msgstr "فاکتور فروش #%(value0)s قابل تغییر یا حذف نیست: سریال \"%(value1)s\" آن در برگشت از فروش #%(value2)s برگشته است. ابتدا آن برگشت را لغو کنید. یادداشت آن همچنان قابل تغییر است."
+
+#, python-format
+msgid "Sale invoice #%(value0)s cannot be changed or deleted: serial \"%(value1)s\" on it came back on confirmed draft return #%(value2)s. Undo that return first. Its note can still be changed."
+msgstr "فاکتور فروش #%(value0)s قابل تغییر یا حذف نیست: سریال \"%(value1)s\" آن در برگشت پیش‌نویس تأییدشده #%(value2)s برگشته است. ابتدا آن برگشت را لغو کنید. یادداشت آن همچنان قابل تغییر است."
+
+#, python-format
+msgid "The vendor of purchase bill #%(value0)s cannot be changed: part of it went back on purchase return #%(value1)s. Undo that return first."
+msgstr "فروشندهٔ فاکتور خرید #%(value0)s قابل تغییر نیست: بخشی از آن در برگشت از خرید #%(value1)s برگشته است. ابتدا آن برگشت را لغو کنید."
+
+#, python-format
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted. Undo sale invoice #%(number)s first."
+msgstr "%(count)s قطعه از این برگشتی دوباره فروخته شده است، پس برگشتی قابل تغییر یا حذف نیست. ابتدا فاکتور فروش #%(number)s را لغو کنید."
+
+#, python-format
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted. Undo sale return #%(number)s first."
+msgstr "%(count)s قطعه از این برگشتی دوباره فروخته شده است، پس برگشتی قابل تغییر یا حذف نیست. ابتدا برگشت از فروش #%(number)s را لغو کنید."
+
+#, python-format
+msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
+msgstr "%(count)s قطعه از این برگشتی به فروشنده برگشته است، پس برگشتی قابل تغییر یا حذف نیست. ابتدا برگشت از خرید #%(number)s را لغو کنید."

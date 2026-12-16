@@ -6563,9 +6563,6 @@ msgstr "%(in_stock)s في المخزون، %(sold)s مُباعة"
 msgid "%(locked)s of \"%(item)s\" on this bill are already sold, returned or held on a draft, so its quantity cannot go below %(locked)s."
 msgstr "بيعت %(locked)s قطعة من \"%(item)s\" في هذه الفاتورة أو أُعيدت أو حُجزت في مسودة، لذا لا يمكن أن تقل كميته عن %(locked)s."
 
-msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted."
-msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى، لذا لا يمكن تعديل المرتجع أو حذفه."
-
 msgid "A line cannot carry \"%(field)s\"."
 msgstr "لا يمكن أن يحمل السطر \"%(field)s\"."
 
@@ -6894,3 +6891,47 @@ msgstr "لا يمكن أن يكون تاريخ المرتجع قبل الشرا�
 #, python-format
 msgid "The return cannot be dated before the sale. Sale invoice #%(invoice)s is dated %(date)s."
 msgstr "لا يمكن أن يكون تاريخ المرتجع قبل البيع. تاريخ فاتورة البيع رقم %(invoice)s هو %(date)s."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold on sale invoice #%(value1)s. Delete that invoice or take the serial off it first."
+msgstr "الرقم التسلسلي \"%(value0)s\" في هذا المرتجع بيع مرة أخرى في فاتورة البيع #%(value1)s. احذف تلك الفاتورة أو أزل الرقم منها أولاً."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return went back to the vendor on purchase return #%(value1)s. Delete that return or take the serial off it first."
+msgstr "الرقم التسلسلي \"%(value0)s\" في هذا المرتجع أُعيد إلى المورد في مرتجع المشتريات #%(value1)s. احذف ذلك المرتجع أو أزل الرقم منه أولاً."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold and came back on sale return #%(value1)s. Undo that return first."
+msgstr "الرقم التسلسلي \"%(value0)s\" في هذا المرتجع بيع مرة أخرى ثم عاد في مرتجع المبيعات #%(value1)s. تراجع عن ذلك المرتجع أولاً."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return was re-sold and came back on confirmed draft return #%(value1)s. Undo that return first."
+msgstr "الرقم التسلسلي \"%(value0)s\" في هذا المرتجع بيع مرة أخرى ثم عاد في مرتجع المسودة المؤكدة #%(value1)s. تراجع عن ذلك المرتجع أولاً."
+
+#, python-format
+msgid "Serial \"%(value0)s\" on this return is held on draft invoice #%(value1)s. Release it there first."
+msgstr "الرقم التسلسلي \"%(value0)s\" في هذا المرتجع محجوز في مسودة الفاتورة #%(value1)s. حرّره هناك أولاً."
+
+#, python-format
+msgid "Sale invoice #%(value0)s cannot be changed or deleted: serial \"%(value1)s\" on it came back on sale return #%(value2)s. Undo that return first. Its note can still be changed."
+msgstr "لا يمكن تعديل فاتورة البيع #%(value0)s أو حذفها: الرقم التسلسلي \"%(value1)s\" فيها عاد في مرتجع المبيعات #%(value2)s. تراجع عن ذلك المرتجع أولاً. يمكن تعديل ملاحظتها."
+
+#, python-format
+msgid "Sale invoice #%(value0)s cannot be changed or deleted: serial \"%(value1)s\" on it came back on confirmed draft return #%(value2)s. Undo that return first. Its note can still be changed."
+msgstr "لا يمكن تعديل فاتورة البيع #%(value0)s أو حذفها: الرقم التسلسلي \"%(value1)s\" فيها عاد في مرتجع المسودة المؤكدة #%(value2)s. تراجع عن ذلك المرتجع أولاً. يمكن تعديل ملاحظتها."
+
+#, python-format
+msgid "The vendor of purchase bill #%(value0)s cannot be changed: part of it went back on purchase return #%(value1)s. Undo that return first."
+msgstr "لا يمكن تغيير مورد فاتورة الشراء #%(value0)s: أُعيد جزء منها في مرتجع المشتريات #%(value1)s. تراجع عن ذلك المرتجع أولاً."
+
+#, python-format
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted. Undo sale invoice #%(number)s first."
+msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى، لذا لا يمكن تعديل المرتجع أو حذفه. تراجع عن فاتورة البيع #%(number)s أولاً."
+
+#, python-format
+msgid "%(count)s of this return's pieces have been sold again, so the return cannot be changed or deleted. Undo sale return #%(number)s first."
+msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى، لذا لا يمكن تعديل المرتجع أو حذفه. تراجع عن مرتجع المبيعات #%(number)s أولاً."
+
+#, python-format
+msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
+msgstr "أُعيدت %(count)s قطعة من هذا المرتجع إلى المورد، لذا لا يمكن تعديل المرتجع أو حذفه. تراجع عن مرتجع المشتريات #%(number)s أولاً."

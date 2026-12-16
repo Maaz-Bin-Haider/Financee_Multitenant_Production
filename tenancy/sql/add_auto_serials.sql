@@ -505,16 +505,12 @@ BEGIN
 END;
 $$;
 
--- The existing guard refuses to change or delete a sale holding a piece with
--- sale return history, in words about serials. This says it in items first.
+-- The existing guard refuses to change or delete a sale one of whose pieces came
+-- back from it, in words about serials. This says it in items first.
 CREATE OR REPLACE FUNCTION auto_serial_assert_sale_changeable(p_invoice_id bigint) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN
-    IF EXISTS (SELECT 1 FROM salesitems si
-               JOIN soldunits su ON su.sales_item_id = si.sales_item_id
-               JOIN purchaseunits u ON u.unit_id = su.unit_id
-               JOIN salesreturnitems r ON r.serial_number = u.serial_number
-               WHERE si.sales_invoice_id = p_invoice_id) THEN
+    IF sale_invoice_has_returns(p_invoice_id) THEN
         RAISE EXCEPTION USING ERRCODE = 'ALC01',
             MESSAGE = format('Sale invoice #%s cannot be changed or deleted: a piece on it has been through a '
                              'customer return.', p_invoice_id);
@@ -689,26 +685,28 @@ $$;
 
 -- ── Returns ─────────────────────────────────────────────────────────
 
--- A customer return can be changed or deleted only while none of its pieces has
--- been sold again: the engine undoes a return through each piece's latest sale,
--- which is another sale once the piece has left again, even if it came back on a
--- later return. Counted, so the refusal names no serial.
+-- A customer return can be changed or deleted only while its pieces are still in
+-- stock from that return: not sold again, even if they came back on a later
+-- return, and not gone back to the vendor (sale_return_blockers). Counted, with
+-- the document to undo first, so the refusal names no serial.
 CREATE OR REPLACE FUNCTION auto_serial_assert_sale_return_changeable(p_return_id bigint) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE
-    v_again integer;
+    v_first record;
+    v_count integer;
 BEGIN
-    SELECT count(*) INTO v_again FROM salesreturnitems r
-    WHERE r.sales_return_id = p_return_id
-      AND (EXISTS (SELECT 1 FROM soldunits su JOIN purchaseunits u ON u.unit_id = su.unit_id
-                   WHERE u.serial_number = r.serial_number AND su.status = 'Sold')
-           OR EXISTS (SELECT 1 FROM salesreturnitems o
-                      WHERE o.serial_number = r.serial_number AND o.sales_return_id > p_return_id));
-    IF v_again > 0 THEN
-        RAISE EXCEPTION USING ERRCODE = 'ALC01',
-            MESSAGE = format('%s of this return''s pieces %s been sold again, so the return cannot be changed or deleted.',
-                             v_again, CASE WHEN v_again = 1 THEN 'has' ELSE 'have' END);
+    SELECT * INTO v_first FROM sale_return_blockers(p_return_id) LIMIT 1;
+    IF NOT FOUND THEN
+        RETURN;
     END IF;
+    SELECT count(*) INTO v_count FROM sale_return_blockers(p_return_id) b
+    WHERE (b.reason = 'purchase_return') = (v_first.reason = 'purchase_return');
+    RAISE EXCEPTION USING ERRCODE = 'ALC01',
+        MESSAGE = format(CASE v_first.reason
+            WHEN 'purchase_return' THEN '%s of this return''s pieces %s gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%s first.'
+            WHEN 'sale' THEN '%s of this return''s pieces %s been sold again, so the return cannot be changed or deleted. Undo sale invoice #%s first.'
+            ELSE '%s of this return''s pieces %s been sold again, so the return cannot be changed or deleted. Undo sale return #%s first.' END,
+            v_count, CASE WHEN v_count = 1 THEN 'has' ELSE 'have' END, v_first.document_id);
 END;
 $$;
 
