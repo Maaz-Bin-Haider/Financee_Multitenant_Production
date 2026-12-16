@@ -155,6 +155,14 @@ BEGIN
 END;
 $$;
 
+-- Whether the party has entries on this account, apart from its opening balance.
+CREATE OR REPLACE FUNCTION party_stands_on(p_id bigint, p_account_code text, p_opening_journals bigint[]) RETURNS boolean
+LANGUAGE sql STABLE AS $$
+    SELECT EXISTS (SELECT 1 FROM JournalLines l JOIN ChartOfAccounts a ON a.account_id = l.account_id
+                   WHERE l.party_id = p_id AND a.account_code = p_account_code
+                     AND l.journal_id <> ALL (p_opening_journals));
+$$;
+
 CREATE OR REPLACE FUNCTION update_party_from_json(p_id bigint, party_data jsonb) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -179,12 +187,22 @@ BEGIN
     new_type := COALESCE(party_data->>'party_type', old_party.party_type);
     new_opening := COALESCE((party_data->>'opening_balance')::numeric, old_party.opening_balance, 0);
     new_direction := COALESCE(party_data->>'balance_type', old_party.balance_type, 'Debit');
+
+    -- Cash sales and cash purchases find their party by its name, and the screen sends
+    -- every name in capitals: only a different name is a rename.
+    IF COALESCE(old_party.is_cash, false) THEN
+        IF upper(btrim(new_name)) <> upper(old_party.party_name) OR new_type IS DISTINCT FROM old_party.party_type THEN
+            RAISE EXCEPTION USING ERRCODE = 'PPA09', MESSAGE = 'A built-in cash party keeps its name and its type';
+        END IF;
+        new_name := old_party.party_name;
+    END IF;
+
     rebuild_opening := new_opening IS DISTINCT FROM old_party.opening_balance
         OR new_direction IS DISTINCT FROM old_party.balance_type
         OR new_type IS DISTINCT FROM old_party.party_type;
 
     IF rebuild_opening OR new_name IS DISTINCT FROM old_party.party_name THEN
-        SELECT COALESCE(array_agg(je.journal_id), ARRAY[]::bigint[]) INTO opening_journals
+        SELECT COALESCE(array_agg(je.journal_id ORDER BY je.journal_id), ARRAY[]::bigint[]) INTO opening_journals
         FROM JournalEntries je
         WHERE lower(je.description) = lower('Opening Balance for ' || old_party.party_name)
           AND EXISTS (
@@ -204,6 +222,16 @@ BEGIN
         )
     ) THEN
         RAISE EXCEPTION USING ERRCODE = 'PPA02', MESSAGE = 'A party with posted transactions cannot switch between trading and expense';
+    END IF;
+
+    -- A party keeps the account its entries stand on, or none of them could be corrected
+    -- any more. Both keeps the two accounts, so it is always possible.
+    IF new_type = 'Vendor' AND old_party.party_type <> 'Vendor'
+       AND party_stands_on(p_id, '1200', opening_journals) THEN
+        RAISE EXCEPTION USING ERRCODE = 'PPA07', MESSAGE = 'This party has entries as a customer, so it cannot become only a vendor; choose Both';
+    ELSIF new_type = 'Customer' AND old_party.party_type <> 'Customer'
+       AND party_stands_on(p_id, '2000', opening_journals) THEN
+        RAISE EXCEPTION USING ERRCODE = 'PPA08', MESSAGE = 'This party has entries as a vendor, so it cannot become only a customer; choose Both';
     END IF;
 
     IF rebuild_opening THEN
@@ -236,11 +264,20 @@ BEGIN
     WHERE party_id = p_id;
 
     IF rebuild_opening THEN
-        DELETE FROM JournalEntries WHERE journal_id = ANY(opening_journals);
+        -- A corrected opening entry stays the same entry on its own date: one moved to today
+        -- would change every period in between.
+        journal := opening_journals[1];
+        DELETE FROM JournalEntries WHERE journal_id = ANY(opening_journals)
+            AND (new_opening = 0 OR journal_id <> journal);
         IF new_opening <> 0 THEN
-            INSERT INTO JournalEntries(entry_date, description)
-            VALUES (CURRENT_DATE, 'Opening Balance for ' || new_name)
-            RETURNING journal_id INTO journal;
+            IF journal IS NULL THEN
+                INSERT INTO JournalEntries(entry_date, description)
+                VALUES (CURRENT_DATE, 'Opening Balance for ' || new_name)
+                RETURNING journal_id INTO journal;
+            ELSE
+                DELETE FROM JournalLines WHERE journal_id = journal;
+                UPDATE JournalEntries SET description = 'Opening Balance for ' || new_name WHERE journal_id = journal;
+            END IF;
 
             IF new_direction = 'Credit' THEN
                 INSERT INTO JournalLines(journal_id, account_id, party_id, debit, credit)

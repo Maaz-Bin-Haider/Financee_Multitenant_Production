@@ -773,11 +773,13 @@ def _serial_purchasing(request):
                         # validating item name
                         try:
                             with connection.cursor() as cursor:
-                                cursor.execute("SELECT 1 FROM Items WHERE UPPER(item_name) = %s",[item_name.upper()])
+                                cursor.execute("SELECT item_name FROM Items WHERE item_id = item_id_for_name(%s)",[item_name])
                                 exists = cursor.fetchone()
 
                                 if not exists:
                                     return JsonResponse({"success": False, "message": gettext("Item with '%(value0)s' Not exists!") % {'value0': f'{item_name.upper()}'}})
+                                # The item as it is written in the list of items, however it was typed.
+                                item_name = item["item_name"] = exists[0]
                         except Exception as e:
                             logger.exception('swallowed exception in %s', __name__)
                             return JsonResponse({"success": False, "message": gettext("Invalid Item-name")})
@@ -952,6 +954,12 @@ def _serial_purchasing(request):
                                 sold_serials = result.get("sold_serials", [])
                                 returned_serials = result.get("returned_serials", [])
                                 reserved_serials = result.get("reserved_serials", [])
+                                changed_serials = result.get("changed_serials", [])
+                                if changed_serials and not (sold_serials or returned_serials or reserved_serials):
+                                    return JsonResponse({"success": False, "message": gettext(
+                                        "The item cannot be changed for a piece that is sold, returned or reserved: %(value0)s. "
+                                        "Its sale, return or draft shows the item it has now."
+                                    ) % {"value0": ", ".join(changed_serials)}})
 
                                 # Build detailed message lines
                                 details = []
@@ -994,13 +1002,16 @@ def _serial_purchasing(request):
                         location = bill_location(request, data)
                         if (request.FILES or shipping or location) and _purchase_payload_matches_current(purchase_id, data, purchase_date):
                             # The bill itself is unchanged, so its lines and journal are not rewritten:
-                            # only its shipping, its location and its attachments are saved.
-                            shipping_note = shipping.save_alone(purchase_id, data.get("items")) if shipping else ""
-                            location_note = location.save_alone(purchase_id) if location else ""
+                            # only its shipping, its location and its attachments are saved, all of them or none.
+                            with transaction.atomic():
+                                # The location first, so that a bill edit and a stock transfer always wait in the same order.
+                                location_note = location.save_alone(purchase_id) if location else ""
+                                shipping_note = shipping.save_alone(purchase_id, data.get("items")) if shipping else ""
+                                if request.FILES:
+                                    save_document_attachments(request, "purchase", purchase_id)
                             if location_note:
                                 shipping_note = with_shipping(shipping_note, location_note) if shipping_note else location_note
                             if request.FILES:
-                                save_document_attachments(request, "purchase", purchase_id)
                                 return JsonResponse({"success": True, "message": with_shipping(gettext("Purchase attachments saved successfully."), shipping_note)})
                             if shipping_note:
                                 return JsonResponse({"success": True, "message": shipping_note})

@@ -4687,3 +4687,7 @@ msgstr "%(item)s: قیمتی بیشتر از صفر وارد کنید یا ای�
 
 msgid "A line has a serial number but no item. Complete it, or remove the line."
 msgstr "سطری شماره سریال دارد ولی کالا ندارد. آن را کامل کنید یا سطر را حذف کنید."
+
+#, python-format
+msgid "The sale made from draft #%(value0)s was deleted. The draft stays closed, and its pieces are free in stock again."
+msgstr "فروشی که از پیش‌نویس #%(value0)s ساخته شده بود حذف شده است. پیش‌نویس بسته می‌ماند و قطعه‌های آن دوباره در موجودی آزادند."

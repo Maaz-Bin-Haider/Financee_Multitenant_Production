@@ -156,8 +156,8 @@ sales_sidebar_condition = next(
 # saleReturn/views.py and purchaseReturn/views.py. Each save view has the one
 # decorator save_once; a request without a key is answered as before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
-    "sale/views.py": "79a043553ea020c273f9f32147f5e404a437aed4d01f96c9d5ea04b60cc8e9bb",
+    "purchase/views.py": "4b439e0107041fa4ca2b4bfe13319dcc969d92fd4a6b6218adf8f3cc38e298d8",
+    "sale/views.py": "ff79be097faf4603f4a0a1abfee43962c4daabd9b63bde4ce833e76ef2a558ea",
     "purchaseReturn/views.py": "ba1fe005ae5cd2268c65df1233fc43b2fc88af409de5b6faecc87fa1261f12c8",
     "saleReturn/views.py": "0c42d80e0177973f8d588a6e1f54e4bc77d4e85b71208b2f5a0cf3bea0008725",
 }
@@ -311,7 +311,7 @@ checks = {
     # A month, year, 7 or 30 days start on the right day in every time zone.
     "279 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 279
-        and files_hash(serial_ui_paths) == "8d8bef233ef1ea8ce639439d02cdac91a3b00be2a208952bc5eb79d83afc75f1",
+        and files_hash(serial_ui_paths) == "ed99d982eaf3dba77af9ac2da2d030fc60ad74974d6b9bc66ff60a281beb12a6",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -388,7 +388,7 @@ checks = {
     # the Cash Ledger keeps an opening cash that was saved more than once.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "f466d5e79149154c6563dbde51a7744bf49b6ef3d9ba33b037c57b59b6da11e2",
+        and files_hash(serial_sql_paths) == "70e94e0b16a5fb118a8349f2da5af76293dcaad45fe3a3489f1e325dcf194c99",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

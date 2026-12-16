@@ -4687,3 +4687,7 @@ msgstr "%(item)s: أدخل سعراً أكبر من صفر، أو أزل الس�
 
 msgid "A line has a serial number but no item. Complete it, or remove the line."
 msgstr "يوجد سطر فيه رقم تسلسلي بلا صنف. أكمله، أو أزل السطر."
+
+#, python-format
+msgid "The sale made from draft #%(value0)s was deleted. The draft stays closed, and its pieces are free in stock again."
+msgstr "حُذفت عملية البيع المنشأة من المسودة #%(value0)s. تبقى المسودة مغلقة، وقطعها متاحة في المخزون من جديد."

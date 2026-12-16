@@ -153,7 +153,10 @@ async function loadDraft(id, options = {}) {
 
   const draft = result.draft;
   if (draft.status !== "Open" && !options.quiet) {
-    Alerts.warning(financeeFormat("Draft #%(value0)s is %(value1)s. ", {value0: (draft.draft_invoice_id), value1: (draft.status_label || draft.status)})
+    const saleDeleted = draft.status_label === "Sale deleted";
+    Alerts.warning(saleDeleted
+      ? financeeFormat("The sale made from draft #%(value0)s was deleted. The draft stays closed, and its pieces are free in stock again.", {value0: (draft.draft_invoice_id)})
+      : financeeFormat("Draft #%(value0)s is %(value1)s. ", {value0: (draft.draft_invoice_id), value1: (draft.status_label || draft.status)})
                    + financeeGettext("Only an open draft can be converted."), { title: financeeGettext("Nothing to convert") });
   }
   loadedDraft = draft;

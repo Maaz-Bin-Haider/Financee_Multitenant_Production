@@ -130,7 +130,7 @@ def return_lines(cursor, items, kind):
             return None, texts["choose_document"]
         typed = item.get("item_name")
         typed = typed.strip() if isinstance(typed, str) else ""
-        cursor.execute("SELECT item_name FROM items WHERE UPPER(item_name) = UPPER(%s) ORDER BY item_id LIMIT 1",
+        cursor.execute("SELECT item_name FROM items WHERE item_id = item_id_for_name(%s)",
                        [typed])
         row = cursor.fetchone() if typed else None
         if not row:

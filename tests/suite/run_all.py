@@ -44,6 +44,7 @@ MODULES = [
     "test_stock_locations_transfer_http.py",
     "test_stock_locations_reports_http.py",
     "test_stock_locations_matrix.py",
+    "test_stock_party_rules.py",
     "test_auto_serials.py",
     "test_auto_serials_switch.py",
     "test_auto_serials_http.py",

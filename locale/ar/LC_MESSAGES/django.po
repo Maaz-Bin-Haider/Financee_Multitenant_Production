@@ -6941,3 +6941,20 @@ msgstr "لا يزال الحفظ جارياً. انتظر لحظة واطّلع 
 
 msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
 msgstr "سبق حفظ هذا، لذا لم يُحفظ مرة أخرى. لإضافة إدخال ثانٍ مماثل، ابدأ إدخالاً جديداً."
+
+#, python-format
+msgid "A credit sale cannot be made to \"%(value0)s\": it is not a customer. Choose a party of type Customer or Both, or change its type under Parties."
+msgstr "لا يمكن البيع الآجل إلى \"%(value0)s\": ليس عميلاً. اختر جهة تعامل من نوع العميل أو كلاهما، أو غيّر نوعها من جهات التعامل."
+
+#, python-format
+msgid "The item cannot be changed for a piece that is sold, returned or reserved: %(value0)s. Its sale, return or draft shows the item it has now."
+msgstr "لا يمكن تغيير الصنف لقطعة مباعة أو مرتجعة أو محجوزة: %(value0)s. فاتورة بيعها أو مرتجعها أو مسودتها تعرض صنفها الحالي."
+
+msgid "This party has sales, receipts or other entries as a customer, so it cannot become only a vendor. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "لدى جهة التعامل هذه مبيعات أو مقبوضات أو قيود أخرى بصفتها عميلاً، لذا لا يمكن أن تصبح مورداً فقط. اختر النوع كلاهما: عندها يمكن استخدامها بالصفتين، وتبقى قيودها القديمة تعمل."
+
+msgid "This party has purchases, payments or other entries as a vendor, so it cannot become only a customer. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "لدى جهة التعامل هذه مشتريات أو مدفوعات أو قيود أخرى بصفتها مورداً، لذا لا يمكن أن تصبح عميلاً فقط. اختر النوع كلاهما: عندها يمكن استخدامها بالصفتين، وتبقى قيودها القديمة تعمل."
+
+msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
+msgstr "هذه جهة تعامل مدمجة للبيع النقدي والشراء النقدي، لذا لا يمكن تغيير اسمها أو نوعها."

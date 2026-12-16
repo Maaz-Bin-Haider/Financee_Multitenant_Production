@@ -1,5 +1,30 @@
 -- ============================================================================
 -- fix_transaction_integrity_guards.sql
+-- An item by its name, typed in capitals or in small letters. Where two items differ
+-- only in that, the one written exactly so is meant.
+CREATE OR REPLACE FUNCTION item_id_for_name(p_name text) RETURNS bigint
+LANGUAGE sql STABLE AS $$
+    SELECT item_id FROM Items WHERE upper(item_name) IN (upper(p_name), upper(btrim(p_name)))
+    ORDER BY item_name = p_name DESC, item_id LIMIT 1;
+$$;
+
+-- A credit sale is owed by a customer. An expense party also carries a receivable account,
+-- so its type is checked too. A sale already made to such a party can still be corrected.
+CREATE OR REPLACE FUNCTION assert_credit_customer(p_party_id bigint, p_invoice_id bigint DEFAULT NULL) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_party Parties%ROWTYPE;
+BEGIN
+    SELECT * INTO v_party FROM Parties WHERE party_id = p_party_id;
+    IF v_party.ar_account_id IS NULL OR (v_party.party_type NOT IN ('Customer', 'Both') AND NOT EXISTS (
+            SELECT 1 FROM SalesInvoices WHERE sales_invoice_id = p_invoice_id AND customer_id = p_party_id)) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = format(
+            'A credit sale cannot be made to "%s": it is not a customer. Choose a party of type Customer or Both, or change its type under Parties.',
+            v_party.party_name);
+    END IF;
+END;
+$$;
+
 -- ----------------------------------------------------------------------------
 -- Idempotent patch for three data-integrity defects surfaced by the deep
 -- transaction lifecycle review (tests/test_transaction_lifecycle_deep.py):
@@ -190,6 +215,8 @@ BEGIN
             RAISE EXCEPTION 'Customer "%" not found in Parties table.', p_party_name;
         END IF;
 
+        PERFORM assert_credit_customer(v_new_party_id, p_invoice_id);
+
         UPDATE SalesInvoices SET customer_id = v_new_party_id WHERE sales_invoice_id = p_invoice_id;
     END IF;
 
@@ -220,8 +247,7 @@ BEGIN
 
     FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
     LOOP
-        SELECT item_id INTO v_item_id
-        FROM Items WHERE item_name = (v_item->>'item_name') LIMIT 1;
+        v_item_id := item_id_for_name(v_item->>'item_name');
 
         IF v_item_id IS NULL THEN
             RAISE EXCEPTION 'Item "%" not found in Items table for update_sale_invoice',
@@ -438,8 +464,7 @@ BEGIN
     -- Recreate items
     FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
     LOOP
-        SELECT item_id INTO v_item_id
-        FROM Items WHERE item_name = (v_item->>'item_name') LIMIT 1;
+        v_item_id := item_id_for_name(v_item->>'item_name');
 
         IF v_item_id IS NULL THEN
             INSERT INTO Items(item_name, sale_price)

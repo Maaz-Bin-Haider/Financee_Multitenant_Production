@@ -6941,3 +6941,20 @@ msgstr "ذخیره هنوز در حال انجام است. کمی صبر کنی�
 
 msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
 msgstr "این قبلاً ذخیره شده است، پس دوباره ذخیره نشد. برای ثبت دوم مشابه آن، ثبت تازه‌ای آغاز کنید."
+
+#, python-format
+msgid "A credit sale cannot be made to \"%(value0)s\": it is not a customer. Choose a party of type Customer or Both, or change its type under Parties."
+msgstr "فروش نسیه به «%(value0)s» ممکن نیست: مشتری نیست. طرف حسابی از نوع مشتری یا هر دو انتخاب کنید، یا نوع آن را در طرف‌های حساب تغییر دهید."
+
+#, python-format
+msgid "The item cannot be changed for a piece that is sold, returned or reserved: %(value0)s. Its sale, return or draft shows the item it has now."
+msgstr "کالای قطعه‌ای که فروخته، برگشت داده یا رزرو شده قابل تغییر نیست: %(value0)s. فروش، برگشت یا پیش‌نویس آن همین کالای فعلی را نشان می‌دهد."
+
+msgid "This party has sales, receipts or other entries as a customer, so it cannot become only a vendor. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "این طرف حساب به عنوان مشتری فروش، دریافت یا ثبت دیگری دارد، پس نمی‌تواند فقط تأمین‌کننده شود. نوع هر دو را انتخاب کنید: آن‌گاه به هر دو صورت قابل استفاده است و ثبت‌های قدیمی آن نیز کار می‌کنند."
+
+msgid "This party has purchases, payments or other entries as a vendor, so it cannot become only a customer. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "این طرف حساب به عنوان تأمین‌کننده خرید، پرداخت یا ثبت دیگری دارد، پس نمی‌تواند فقط مشتری شود. نوع هر دو را انتخاب کنید: آن‌گاه به هر دو صورت قابل استفاده است و ثبت‌های قدیمی آن نیز کار می‌کنند."
+
+msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
+msgstr "این طرف حساب از پیش برای فروش نقدی و خرید نقدی ساخته شده است، پس نام و نوع آن قابل تغییر نیست."

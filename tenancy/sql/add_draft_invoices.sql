@@ -313,6 +313,7 @@ DECLARE
     v_sold_serials TEXT[];
     v_returned_serials TEXT[];
     v_reserved_serials TEXT[];
+    v_changed_serials TEXT[];
     v_message TEXT;
 BEGIN
     -- 1️⃣ Existing serials in invoice
@@ -380,10 +381,34 @@ BEGIN
         v_reserved_serials := ARRAY[]::TEXT[];
     END IF;
 
-    -- 7️⃣ Conflict check
+    -- 7️⃣ A piece that was sold, returned or is held on a draft keeps its item: its sale,
+    -- its return and its draft show that item. A piece that only lies in stock may change.
+    SELECT ARRAY_AGG(DISTINCT pu.serial_number)
+    INTO v_changed_serials
+    FROM (SELECT item_id_for_name(l->>'item_name') AS item_id, l->'serials' AS serials
+          FROM jsonb_array_elements(p_items) l OFFSET 0) line
+    CROSS JOIN LATERAL jsonb_array_elements(line.serials) piece
+    JOIN PurchaseUnits pu ON pu.serial_number = piece->>'serial'
+    JOIN PurchaseItems pi ON pi.purchase_item_id = pu.purchase_item_id
+    WHERE pi.purchase_invoice_id = p_invoice_id
+      AND pi.item_id IS DISTINCT FROM line.item_id
+      AND (EXISTS (SELECT 1 FROM SoldUnits su JOIN SalesItems si ON si.sales_item_id = su.sales_item_id
+                   WHERE su.unit_id = pu.unit_id AND si.item_id IS DISTINCT FROM line.item_id)
+           OR EXISTS (SELECT 1 FROM PurchaseReturnItems pri
+                      WHERE pri.serial_number = pu.serial_number AND pri.item_id IS DISTINCT FROM line.item_id)
+           OR EXISTS (SELECT 1 FROM DraftUnits du JOIN DraftItems di ON di.draft_item_id = du.draft_item_id
+                      WHERE du.unit_id = pu.unit_id AND du.status = 'Reserved'
+                        AND di.item_id IS DISTINCT FROM line.item_id));
+
+    IF v_changed_serials IS NULL THEN
+        v_changed_serials := ARRAY[]::TEXT[];
+    END IF;
+
+    -- 8️⃣ Conflict check
     IF array_length(v_sold_serials, 1) IS NOT NULL
        OR array_length(v_returned_serials, 1) IS NOT NULL
-       OR array_length(v_reserved_serials, 1) IS NOT NULL THEN
+       OR array_length(v_reserved_serials, 1) IS NOT NULL
+       OR array_length(v_changed_serials, 1) IS NOT NULL THEN
 
         v_message := '❌ Cannot update Purchase Invoice ' || p_invoice_id || '.';
 
@@ -402,23 +427,30 @@ BEGIN
                         ' serial(s) reserved on an open draft invoice.';
         END IF;
 
+        IF array_length(v_changed_serials, 1) IS NOT NULL THEN
+            v_message := v_message || ' The item cannot be changed for a piece that is sold, returned or reserved: ' ||
+                        array_to_string(v_changed_serials, ', ') || '.';
+        END IF;
+
         RETURN jsonb_build_object(
             'is_valid', FALSE,
             'message', v_message,
             'sold_serials', v_sold_serials,
             'returned_serials', v_returned_serials,
             'reserved_serials', v_reserved_serials,
+            'changed_serials', v_changed_serials,
             'removed_serials', v_removed_serials
         );
     END IF;
 
-    -- 8️⃣ Safe
+    -- 9️⃣ Safe
     RETURN jsonb_build_object(
         'is_valid', TRUE,
         'message', '✅ Safe to update — no sold or returned serials will be removed.',
         'sold_serials', v_sold_serials,
         'returned_serials', v_returned_serials,
         'reserved_serials', v_reserved_serials,
+        'changed_serials', v_changed_serials,
         'removed_serials', v_removed_serials
     );
 END;
@@ -636,8 +668,7 @@ BEGIN
     FOR v_item IN SELECT * FROM jsonb_array_elements(p_items)
     LOOP
         v_item_id := NULL;
-        SELECT item_id INTO v_item_id FROM Items
-        WHERE item_name = (v_item->>'item_name') LIMIT 1;
+        v_item_id := item_id_for_name(v_item->>'item_name');
         IF v_item_id IS NULL THEN
             RAISE EXCEPTION 'Item "%" does not exist. Please create the item first.', (v_item->>'item_name');
         END IF;
@@ -977,6 +1008,25 @@ BEGIN
 END;
 $$;
 
+-- What a draft is called on its screen and in its lists. A draft stays closed when its sale is
+-- deleted, and its pieces are free in stock again, so it says that instead of "Converted".
+CREATE OR REPLACE FUNCTION draft_status_label(p_draft_id bigint) RETURNS text
+    LANGUAGE sql STABLE AS $$
+    SELECT CASE
+        WHEN d.status = 'Open' AND c.converted > 0 THEN 'Partially Converted'
+        WHEN d.status = 'Converted' AND c.converted > 0 AND c.with_sale = 0 THEN 'Sale deleted'
+        WHEN d.status = 'Converted' AND c.with_sale < c.converted THEN 'Sale partly deleted'
+        ELSE d.status END
+    FROM DraftInvoices d
+    CROSS JOIN LATERAL (
+        SELECT count(*) AS converted, count(s.sales_invoice_id) AS with_sale
+        FROM DraftItems di
+        JOIN DraftUnits du ON du.draft_item_id = di.draft_item_id AND du.status = 'Converted'
+        LEFT JOIN SalesInvoices s ON s.sales_invoice_id = du.sales_invoice_id
+        WHERE di.draft_invoice_id = d.draft_invoice_id) c
+    WHERE d.draft_invoice_id = p_draft_id;
+$$;
+
 -- Reports what REMAINS: a line's qty is the units still reserved on it, and
 -- reserved_details carries each reserved serial's own purchase cost so the
 -- conversion screen can warn before a tranche is priced below cost.
@@ -989,15 +1039,7 @@ BEGIN
         'Party',            p.party_name,
         'draft_date',       d.draft_date,
         'status',           d.status,
-        'status_label',     CASE
-                                WHEN d.status = 'Open' AND EXISTS (
-                                    SELECT 1 FROM DraftUnits du
-                                    JOIN DraftItems di2 ON di2.draft_item_id = du.draft_item_id
-                                    WHERE di2.draft_invoice_id = d.draft_invoice_id
-                                      AND du.status = 'Converted')
-                                THEN 'Partially Converted'
-                                ELSE d.status
-                            END,
+        'status_label',     draft_status_label(d.draft_invoice_id),
         'description',      d.description,
         'created_by',       COALESCE(u.username, 'N/A'),
         'reserved_units',   (SELECT count(*) FROM DraftUnits du
@@ -1114,11 +1156,7 @@ BEGIN
             d.draft_date,
             p.party_name AS customer,
             d.status,
-            CASE
-                WHEN d.status = 'Open' AND count(*) FILTER (WHERE du.status = 'Converted') > 0
-                THEN 'Partially Converted'
-                ELSE d.status
-            END AS status_label,
+            draft_status_label(d.draft_invoice_id) AS status_label,
             count(*) FILTER (WHERE du.status = 'Reserved')  AS reserved_units,
             count(*) FILTER (WHERE du.status = 'Converted') AS converted_units,
             count(*) FILTER (WHERE du.status = 'Released')  AS released_units,
@@ -1166,6 +1204,7 @@ DECLARE
     v_du_status   TEXT;
     v_du_draft    BIGINT;
     v_du_item     TEXT;
+    v_du_item_id  BIGINT;
     v_invoice_id  BIGINT;
     v_dup         TEXT;
 BEGIN
@@ -1226,8 +1265,8 @@ BEGIN
         FOR v_serial IN SELECT jsonb_array_elements_text(v_item->'serials')
         LOOP
             v_du_id := NULL;
-            SELECT du.draft_unit_id, du.status, di.draft_invoice_id, i.item_name
-            INTO v_du_id, v_du_status, v_du_draft, v_du_item
+            SELECT du.draft_unit_id, du.status, di.draft_invoice_id, i.item_name, i.item_id
+            INTO v_du_id, v_du_status, v_du_draft, v_du_item, v_du_item_id
             FROM DraftUnits du
             JOIN DraftItems di ON di.draft_item_id = du.draft_item_id
             JOIN Items i ON i.item_id = di.item_id
@@ -1248,7 +1287,7 @@ BEGIN
             IF v_du_status = 'Released' THEN
                 RAISE EXCEPTION 'Serial "%" was released from this draft and is no longer reserved for this customer.', v_serial;
             END IF;
-            IF v_du_item <> v_item_name THEN
+            IF v_du_item_id IS DISTINCT FROM item_id_for_name(v_item_name) THEN
                 RAISE EXCEPTION 'Serial "%" is reserved on this draft under item "%", not "%".', v_serial, v_du_item, v_item_name;
             END IF;
         END LOOP;

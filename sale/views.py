@@ -203,11 +203,13 @@ def _serial_sales(request):
                         # validating item name
                         try:
                             with connection.cursor() as cursor:
-                                cursor.execute("SELECT 1 FROM Items WHERE UPPER(item_name) = %s",[item_name.upper()])
+                                cursor.execute("SELECT item_name FROM Items WHERE item_id = item_id_for_name(%s)",[item_name])
                                 exists = cursor.fetchone()
 
                                 if not exists:
                                     return JsonResponse({"success": False, "message": gettext("Item with '%(value0)s' Not exists!") % {'value0': f'{item_name.upper()}'}})
+                                # The item as it is written in the list of items, however it was typed.
+                                item_name = item["item_name"] = exists[0]
                         except Exception as e:
                             logger.exception('swallowed exception in %s', __name__)
                             return JsonResponse({"success": False, "message": gettext("Invalid Item-name")})

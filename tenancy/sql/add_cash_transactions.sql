@@ -40,7 +40,10 @@ BEGIN
         RAISE EXCEPTION 'get_cash_party_id: kind must be sale|purchase, got %', p_kind;
     END IF;
 
-    SELECT party_id INTO v_id FROM Parties WHERE party_name = v_name LIMIT 1;
+    -- An edit used to save this name in capitals; that party is still the built-in one.
+    SELECT party_id INTO v_id FROM Parties
+    WHERE party_name = v_name OR (upper(party_name) = upper(v_name) AND COALESCE(is_cash, false))
+    ORDER BY party_name = v_name DESC, party_id LIMIT 1;
     IF v_id IS NULL THEN
         PERFORM add_party_from_json(jsonb_build_object(
             'party_name', v_name, 'party_type', v_type,

@@ -323,6 +323,83 @@ BEGIN
 END;
 $$;
 
+-- Which piece of an edited bill goes on which line, by the line's place. One
+-- item can be on several lines at different prices, and a piece stays with its
+-- own price. A price that is no longer on the bill was corrected: its pieces
+-- follow it to the new one, the first such price to the first new price.
+-- Pieces that cannot leave the bill are placed before the others, and then
+-- wherever the item has room, so they always fit. Pieces in stock without a
+-- place leave the bill, the newest first.
+CREATE OR REPLACE FUNCTION auto_serial_bill_places(p_invoice_id bigint, p_lines jsonb)
+RETURNS TABLE (line bigint, serial_number text, ord bigint)
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_serials text[];
+    v_ords bigint[];
+    v_items text[];
+    v_locked boolean[];
+    v_prices numeric[];
+    v_pass record;
+    v_given text[] := '{}';
+    v_line_of bigint[] := '{}';
+    v_new text[];
+    v_new_line bigint[];
+BEGIN
+    WITH pieces AS (
+        SELECT b.serial_number AS s, b.ord AS o, b.item_name AS item, b.locked AS held, pi.unit_price AS price,
+               pi.purchase_item_id AS place
+        FROM auto_serial_bill_pieces(p_invoice_id) b
+        JOIN purchaseunits u ON u.unit_id = b.unit_id
+        JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id
+    ), old_prices AS (
+        SELECT p.item, p.price, min(p.place) AS place FROM pieces p GROUP BY p.item, p.price
+    ), new_prices AS (
+        SELECT x.value->>'item_name' AS item, round((x.value->>'unit_price')::numeric, 2) AS price, min(x.n) AS place
+        FROM jsonb_array_elements(p_lines) WITH ORDINALITY x(value, n) GROUP BY 1, 2
+    ), corrected AS (
+        SELECT o.item, o.price, n.price AS now_price
+        FROM (SELECT q.item, q.price, row_number() OVER (PARTITION BY q.item ORDER BY q.place) AS k FROM old_prices q
+              WHERE NOT EXISTS (SELECT 1 FROM new_prices r WHERE r.item = q.item AND r.price = q.price)) o
+        JOIN (SELECT r.item, r.price, row_number() OVER (PARTITION BY r.item ORDER BY r.place) AS k FROM new_prices r
+              WHERE NOT EXISTS (SELECT 1 FROM old_prices q WHERE q.item = r.item AND q.price = r.price)) n
+          ON n.item = o.item AND n.k = o.k
+    )
+    SELECT array_agg(p.s ORDER BY p.o, p.s), array_agg(p.o ORDER BY p.o, p.s), array_agg(p.item ORDER BY p.o, p.s),
+           array_agg(p.held ORDER BY p.o, p.s), array_agg(COALESCE(c.now_price, p.price) ORDER BY p.o, p.s)
+      INTO v_serials, v_ords, v_items, v_locked, v_prices
+    FROM pieces p LEFT JOIN corrected c ON c.item = p.item AND c.price = p.price;
+
+    FOR v_pass IN SELECT * FROM (VALUES (1, true, true), (2, true, false), (3, false, true), (4, false, false))
+                  x(n, held, own_price) ORDER BY x.n LOOP
+        SELECT array_agg(m.s ORDER BY m.n, m.o), array_agg(m.n ORDER BY m.n, m.o) INTO v_new, v_new_line
+        FROM (
+            SELECT p.s, p.o, l.n
+            FROM (SELECT q.s, q.o, q.item, q.price,
+                         row_number() OVER (PARTITION BY q.item, CASE WHEN v_pass.own_price THEN q.price END
+                                            ORDER BY q.o) AS place
+                  FROM unnest(v_serials, v_ords, v_items, v_locked, v_prices) q(s, o, item, held, price)
+                  WHERE q.held = v_pass.held AND q.s <> ALL (v_given)) p
+            JOIN (SELECT r.n, r.item, r.price, r.room,
+                         sum(r.room) OVER (PARTITION BY r.item, CASE WHEN v_pass.own_price THEN r.price END
+                                           ORDER BY r.n) AS upto
+                  FROM (SELECT x.n, x.value->>'item_name' AS item,
+                               round((x.value->>'unit_price')::numeric, 2) AS price,
+                               (x.value->>'qty')::int - COALESCE(g.given, 0) AS room
+                        FROM jsonb_array_elements(p_lines) WITH ORDINALITY x(value, n)
+                        LEFT JOIN (SELECT o.n, count(*) AS given FROM unnest(v_line_of) o(n) GROUP BY o.n) g
+                               ON g.n = x.n) r) l
+              ON l.item = p.item AND (NOT v_pass.own_price OR l.price = p.price)
+             AND p.place > l.upto - l.room AND p.place <= l.upto) m;
+        v_given := v_given || COALESCE(v_new, '{}');
+        v_line_of := v_line_of || COALESCE(v_new_line, '{}');
+    END LOOP;
+    RETURN QUERY
+    SELECT g.n, g.s, q.o
+    FROM unnest(v_given, v_line_of) g(s, n)
+    JOIN unnest(v_serials, v_ords) q(s, o) ON q.s = g.s;
+END;
+$$;
+
 -- The lines of a bill as create_purchase and update_purchase_invoice take
 -- them: each piece of a new bill gets a new serial; an edited bill keeps its
 -- pieces first and makes serials only for the added ones.
@@ -332,7 +409,7 @@ DECLARE
     v_line record;
     v_need integer;
     v_keep text[];
-    v_given text[] := '{}';
+    v_places jsonb := '{}'::jsonb;
     v_short record;
     v_out jsonb := '[]'::jsonb;
 BEGIN
@@ -361,18 +438,15 @@ BEGIN
                                      v_short.locked, v_short.item_name, v_short.locked);
             END IF;
         END LOOP;
+        SELECT COALESCE(jsonb_object_agg(x.line, x.serials), '{}'::jsonb) INTO v_places
+        FROM (SELECT p.line, jsonb_agg(p.serial_number ORDER BY p.ord) AS serials
+              FROM auto_serial_bill_places(p_invoice_id, p_lines) p GROUP BY p.line) x;
     END IF;
 
     FOR v_line IN SELECT l.value, l.n FROM jsonb_array_elements(p_lines) WITH ORDINALITY l(value, n) ORDER BY l.n LOOP
         v_need := (v_line.value->>'qty')::int;
-        v_keep := '{}';
-        IF p_invoice_id IS NOT NULL THEN
-            SELECT COALESCE(array_agg(k.serial_number ORDER BY k.ord), '{}') INTO v_keep
-            FROM (SELECT p.serial_number, p.ord FROM auto_serial_bill_pieces(p_invoice_id) p
-                  WHERE p.item_name = v_line.value->>'item_name' AND p.serial_number <> ALL (v_given)
-                  ORDER BY p.ord LIMIT v_need) k;
-            v_given := v_given || v_keep;
-        END IF;
+        SELECT COALESCE(array_agg(k.s ORDER BY k.n), '{}') INTO v_keep
+        FROM jsonb_array_elements_text(v_places->(v_line.n::text)) WITH ORDINALITY k(s, n);
         v_out := v_out || jsonb_build_array(jsonb_build_object(
             'item_name', v_line.value->>'item_name',
             'qty', v_need,

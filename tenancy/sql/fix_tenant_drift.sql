@@ -44,7 +44,8 @@ BEGIN
 
     FOR v_serial IN SELECT jsonb_array_elements_text(p_serials)
     LOOP
-        -- Only an in-stock serial belonging to this vendor may be returned.
+        -- Only an in-stock serial belonging to this vendor may be returned. The lock makes a
+        -- second return of the same piece wait for the first, and then find it gone.
         SELECT pu.unit_id, pu.purchase_item_id, pi2.unit_price, pi2.item_id,
                pi2.purchase_invoice_id, pu.serial_number
         INTO v_rec
@@ -53,7 +54,8 @@ BEGIN
         JOIN PurchaseInvoices pinv ON pi2.purchase_invoice_id = pinv.purchase_invoice_id
         WHERE pu.serial_number = v_serial
           AND pinv.vendor_id = v_vendor_id
-          AND pu.in_stock = TRUE;
+          AND pu.in_stock = TRUE
+        FOR UPDATE OF pu;
 
         IF NOT FOUND THEN
             RAISE EXCEPTION 'Serial % is not in stock or not found for this vendor', v_serial;

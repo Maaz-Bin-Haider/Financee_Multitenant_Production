@@ -9,6 +9,7 @@ DATABASE_MESSAGES = (
     gettext_noop('"%(value0)s" is already on the recipient list.'),
     gettext_noop('"%(value0)s" is not a valid email address.'),
     gettext_noop('A blank serial number was submitted for item "%(value0)s". Please remove empty serial entries.'),
+    gettext_noop('A credit sale cannot be made to "%(value0)s": it is not a customer. Choose a party of type Customer or Both, or change its type under Parties.'),
     gettext_noop('A delivery is in progress. Refresh before re-arming.'),
     gettext_noop('A final rate is required for item "%(value0)s" before it can be invoiced. The rate on a draft is only an expectation.'),
     gettext_noop('A recipient email address is required.'),

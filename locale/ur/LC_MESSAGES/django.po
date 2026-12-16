@@ -6941,3 +6941,20 @@ msgstr "یہ ابھی محفوظ ہو رہا ہے۔ تھوڑا انتظار کر
 
 msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
 msgstr "یہ پہلے ہی محفوظ ہو چکا ہے، اس لیے دوبارہ محفوظ نہیں کیا گیا۔ ایسا ہی دوسرا اندراج کرنے کے لیے نیا اندراج شروع کریں۔"
+
+#, python-format
+msgid "A credit sale cannot be made to \"%(value0)s\": it is not a customer. Choose a party of type Customer or Both, or change its type under Parties."
+msgstr "\"%(value0)s\" کو ادھار فروخت نہیں ہو سکتی: یہ گاہک نہیں ہے۔ گاہک یا دونوں قسم کا کاروباری فریق چنیں، یا کاروباری فریق میں اس کی قسم بدلیں۔"
+
+#, python-format
+msgid "The item cannot be changed for a piece that is sold, returned or reserved: %(value0)s. Its sale, return or draft shows the item it has now."
+msgstr "جو پیس فروخت، واپس یا محفوظ ہو چکا ہے اس کا آئٹم نہیں بدلا جا سکتا: %(value0)s۔ اس کی فروخت، واپسی یا مسودے پر موجودہ آئٹم ہی درج ہے۔"
+
+msgid "This party has sales, receipts or other entries as a customer, so it cannot become only a vendor. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "اس کاروباری فریق کی بطور گاہک فروخت، وصولی یا دوسرے اندراجات موجود ہیں، اس لیے اسے صرف فراہم کنندہ نہیں بنایا جا سکتا۔ قسم دونوں چنیں: پھر یہ دونوں طرح استعمال ہو سکتا ہے، اور پرانے اندراجات بھی کام کرتے رہیں گے۔"
+
+msgid "This party has purchases, payments or other entries as a vendor, so it cannot become only a customer. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "اس کاروباری فریق کی بطور فراہم کنندہ خریداری، ادائیگی یا دوسرے اندراجات موجود ہیں، اس لیے اسے صرف گاہک نہیں بنایا جا سکتا۔ قسم دونوں چنیں: پھر یہ دونوں طرح استعمال ہو سکتا ہے، اور پرانے اندراجات بھی کام کرتے رہیں گے۔"
+
+msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
+msgstr "یہ نقد فروخت اور نقد خریداری کا پہلے سے بنا ہوا کاروباری فریق ہے، اس لیے اس کا نام اور قسم تبدیل نہیں ہو سکتے۔"

@@ -6941,3 +6941,20 @@ msgstr "यह अभी सहेजा जा रहा है। थोड़
 
 msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
 msgstr "यह पहले ही सहेजा जा चुका है, इसलिए दोबारा नहीं सहेजा गया। ऐसी ही दूसरी प्रविष्टि के लिए नई प्रविष्टि शुरू करें।"
+
+#, python-format
+msgid "A credit sale cannot be made to \"%(value0)s\": it is not a customer. Choose a party of type Customer or Both, or change its type under Parties."
+msgstr "\"%(value0)s\" को उधार बिक्री नहीं हो सकती: यह ग्राहक नहीं है। ग्राहक या दोनों प्रकार का व्यावसायिक पक्ष चुनें, या व्यावसायिक पक्ष में इसका प्रकार बदलें।"
+
+#, python-format
+msgid "The item cannot be changed for a piece that is sold, returned or reserved: %(value0)s. Its sale, return or draft shows the item it has now."
+msgstr "जो पीस बिक चुका, लौट चुका या आरक्षित है उसका आइटम बदला नहीं जा सकता: %(value0)s। उसकी बिक्री, वापसी या मसौदे पर मौजूदा आइटम ही दर्ज है।"
+
+msgid "This party has sales, receipts or other entries as a customer, so it cannot become only a vendor. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "इस व्यावसायिक पक्ष की ग्राहक के रूप में बिक्री, प्राप्ति या दूसरी प्रविष्टियाँ हैं, इसलिए इसे केवल आपूर्तिकर्ता नहीं बनाया जा सकता। प्रकार दोनों चुनें: तब यह दोनों तरह इस्तेमाल हो सकता है, और पुरानी प्रविष्टियाँ भी काम करती रहेंगी।"
+
+msgid "This party has purchases, payments or other entries as a vendor, so it cannot become only a customer. Choose the type Both: it can then be used as both, and its old entries keep working."
+msgstr "इस व्यावसायिक पक्ष की आपूर्तिकर्ता के रूप में खरीद, भुगतान या दूसरी प्रविष्टियाँ हैं, इसलिए इसे केवल ग्राहक नहीं बनाया जा सकता। प्रकार दोनों चुनें: तब यह दोनों तरह इस्तेमाल हो सकता है, और पुरानी प्रविष्टियाँ भी काम करती रहेंगी।"
+
+msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
+msgstr "यह नकद बिक्री और नकद खरीद का पहले से बना व्यावसायिक पक्ष है, इसलिए इसका नाम और प्रकार बदला नहीं जा सकता।"

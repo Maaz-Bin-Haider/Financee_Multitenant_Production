@@ -378,6 +378,64 @@ def run(t, setup_conn):
             [t.one("SELECT purchase_invoice_id FROM purchaseinvoices ORDER BY purchase_invoice_id LIMIT 1"),
              json.dumps(one_phone), t.user_id], "An opening stock load is not changed here")
 
+    # ── one item on two lines at two prices ──────────────────────────
+    if t.has_function("auto_serial_bill_places"):
+        priced = t.add_item(name="AS PRICED")
+
+        def priced_bill(number, *lines):
+            lines = json.dumps([{"item_name": priced, "qty": qty, "unit_price": price} for qty, price in lines])
+            if number is None:
+                return bill(json.loads(lines), date="2025-07-06")
+            t.exec("SELECT auto_serial_update_purchase(%s, %s::jsonb, NULL, NULL, %s)", [number, lines, t.user_id])
+            return pieces(number)
+
+        def pieces(number):
+            """The pieces of each price, oldest first."""
+            return {float(price): list(serials) for price, serials in t.q(
+                "SELECT pi.unit_price, array_agg(u.serial_number::text ORDER BY u.unit_id) FROM purchaseunits u "
+                "JOIN purchaseitems pi USING (purchase_item_id) WHERE pi.purchase_invoice_id = %s GROUP BY 1", [number])}
+
+        double = priced_bill(None, (3, 100), (3, 200))
+        bought = pieces(double)
+        # The newest piece goes back, and it was bought at 200; the oldest is sold, and it was bought at 100.
+        went_back = t.exec("SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)", [
+            t.q("SELECT party_name FROM parties WHERE party_id = %s", [vendor_id])[0][0],
+            json.dumps([{"bill_id": double, "item_name": priced, "qty": 1}]), t.user_id])
+        its_sale = sale([{"item_name": priced, "qty": 1, "unit_price": 300}], date="2025-07-07")
+
+        def credited():
+            return float(t.one("SELECT total_amount FROM purchasereturns WHERE purchase_return_id = %s", [went_back]))
+
+        t.check(g, "a vendor return is worth what its piece was bought at", credited() == 200
+                and sale_pieces(its_sale) == [bought[100][0]] and journal_cogs(its_sale) == 100, (credited(), bought))
+        for name, lines in (("saved again unchanged", ((3, 100), (3, 200))),
+                            ("with its lines the other way round", ((3, 200), (3, 100))),
+                            ("with a line split in two", ((1, 200), (3, 100), (2, 200)))):
+            t.check(g, f"a bill {name} leaves every piece at its own price", priced_bill(double, *lines) == bought
+                    and credited() == 200 and journal_cogs(its_sale) == 100, (pieces(double), credited()))
+        t.check(g, "one corrected price reaches only its own pieces",
+                priced_bill(double, (3, 100), (3, 210)) == {100: bought[100], 210: bought[200]}
+                and credited() == 210 and journal_cogs(its_sale) == 100, (pieces(double), credited()))
+        t.check(g, "a lowered line lets its newest piece in stock go, and the other line keeps its own",
+                priced_bill(double, (2, 100), (3, 210)) == {100: bought[100][:2], 210: bought[200]}, pieces(double))
+        t.check(g, "a raised line gets a new piece",
+                (lambda now: now[210][:3] == bought[200] and len(now[210]) == 4 and now[100] == bought[100][:2])(
+                    priced_bill(double, (2, 100), (4, 210))), pieces(double))
+        t.check(g, "pieces that left the bill find room on the line that stays, whatever its price",
+                priced_bill(double, (2, 150)) == {150: [bought[100][0], bought[200][2]]}
+                and credited() == 150 and journal_cogs(its_sale) == 150, (pieces(double), credited()))
+        both = priced_bill(None, (3, 400), (3, 500))
+        bought = pieces(both)
+        t.exec("SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)", [
+            t.q("SELECT party_name FROM parties WHERE party_id = %s", [vendor_id])[0][0],
+            json.dumps([{"bill_id": both, "item_name": priced, "qty": 1}]), t.user_id])
+        t.check(g, "two prices corrected together keep their pieces apart",
+                priced_bill(both, (3, 410), (3, 510)) == {410: bought[400], 510: bought[500]}, pieces(both))
+        refused("a bill with two prices cannot go below what has left it either",
+                "SELECT auto_serial_update_purchase(%s, %s::jsonb, NULL, NULL, %s)",
+                [double, json.dumps([{"item_name": priced, "qty": 1, "unit_price": 150}]), t.user_id],
+                'its quantity cannot go below 2')
+
     # ── a piece held on a draft ──────────────────────────────────────
     held = t.one("SELECT u.serial_number FROM purchaseunits u JOIN purchaseitems pi USING (purchase_item_id) "
                  "WHERE pi.item_id = %s AND u.in_stock ORDER BY u.unit_id DESC LIMIT 1", [t.item_id(phone)])
@@ -425,6 +483,36 @@ def run(t, setup_conn):
         t.check(g, "the second sale is refused in items once the first is saved",
                 answer == 'Only 0 of "AS SPARE" are in stock; this sale needs 3.', answer)
         t.check(g, "the first sale has the three pieces", len(sale_pieces(winner)) == 3 and in_stock(spare) == 0)
+
+        # ── two returns to the vendor race for the last piece ────────
+        last = bill([{"item_name": spare, "qty": 1, "unit_price": 50}], date="2025-07-09")
+        give_back = [t.q("SELECT party_name FROM parties WHERE party_id = %s", [vendor_id])[0][0],
+                     json.dumps([{"bill_id": last, "item_name": spare, "qty": 1}]), t.user_id]
+        own.execute("BEGIN")
+        own.execute(f'SET LOCAL search_path TO "{t.schema}", public')
+        own.execute("SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)", give_back)
+
+        def rival_return():
+            try:
+                rival.execute("SELECT auto_serial_create_purchase_return(%s, %s::jsonb, %s)", give_back)
+                rival_conn.commit()
+                return "returned"
+            except Exception as exc:
+                rival_conn.rollback()
+                return str(exc).splitlines()[0]
+
+        rival.execute(f'SET search_path TO "{t.schema}", public')
+        rival_conn.commit()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            waiting = pool.submit(rival_return)
+            time.sleep(1.0)
+            t.check(g, "a second vendor return waits for the first", not waiting.done())
+            own.execute("COMMIT")
+            answer = waiting.result(timeout=30)
+        refusals.append(answer)
+        t.check(g, "and is refused in items once the first is saved", '"AS SPARE"' in answer and t.one(
+            "SELECT count(*) FROM purchasereturnitems r JOIN purchaseunits u ON u.serial_number = r.serial_number "
+            "JOIN purchaseitems pi USING (purchase_item_id) WHERE pi.purchase_invoice_id = %s", [last]) == 1, answer)
         own.close()
         rival.close()
     finally:
