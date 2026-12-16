@@ -259,13 +259,14 @@ assert.ok(!/AS-\d/.test(returnScript), "the return script names a generated seri
 // ── The reports pages ──────────────────────────────────────────────────────
 const reports = require(path.join(root, "static", "js", "auto_serial_reports.js"));
 const reportLabels = { bill_id: "Bill", bill_date: "Bill date", pieces: "Pieces", purchase_value: "Purchase value",
-                       document_id: "Document", serial_note: "Serial", invoice_id: "Invoice", quantity: "Quantity" };
+                       document_id: "Document", serial_note: "Serial", invoice_id: "Invoice", quantity: "Quantity",
+                       final_cost_per_piece: "Final cost per piece" };
 // The stock reports name the new columns and leave every other column to the page.
 const named = reports.columnLabel(key => "page:" + key, reportLabels);
 assert.deepStrictEqual(["bill_id", "bill_date", "pieces", "purchase_value", "document_id", "serial_note",
-                        "purchase_price", "item_name", "serial_number"].map(named),
-                       ["Bill", "Bill date", "Pieces", "Purchase value", "Document", "Serial", "page:purchase_price",
-                        "page:item_name", "page:serial_number"]);
+                        "final_cost_per_piece", "purchase_price", "item_name", "serial_number"].map(named),
+                       ["Bill", "Bill date", "Pieces", "Purchase value", "Document", "Serial", "Final cost per piece",
+                        "page:purchase_price", "page:item_name", "page:serial_number"]);
 assert.strictEqual(reports.columnLabel(key => "page:" + key, {})("bill_id"), "page:bill_id");
 // Sale-wise Profit by line: the page's own columns where they stay, the invoice, the typed serial and the quantity.
 const saleWise = [

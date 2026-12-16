@@ -9,7 +9,8 @@
 (function (root) {
   "use strict";
 
-  const LABELLED = ["bill_id", "bill_date", "pieces", "purchase_value", "document_id", "serial_note"];
+  const LABELLED = ["bill_id", "bill_date", "pieces", "purchase_value", "final_cost_per_piece", "document_id",
+                    "serial_note"];
 
   // The stock reports' column names, with the company's new columns named in the page's language.
   function columnLabel(base, labels) {

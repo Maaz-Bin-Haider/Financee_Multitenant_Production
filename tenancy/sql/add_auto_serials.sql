@@ -1169,32 +1169,63 @@ LANGUAGE sql STABLE AS $$
     ORDER BY g.item_id, g.place;
 $$;
 
+-- What one piece costs with its expenses: what some pieces cost together, divided
+-- by how many they are. Their shares of an expense differ by a paisa at most.
+CREATE OR REPLACE FUNCTION auto_serial_piece_cost(p_total numeric, p_pieces bigint) RETURNS numeric
+LANGUAGE sql IMMUTABLE AS $$
+    SELECT round(p_total / NULLIF(p_pieces, 0), 2);
+$$;
+
+-- Stock Worth for a company that uses linked expenses: the same rows, with what
+-- one piece of the row costs in the end. A reader of its own: the image before
+-- it creates auto_serial_stock_worth() again at every start, so that function
+-- keeps its columns and the image can still be put back.
+CREATE OR REPLACE FUNCTION auto_serial_stock_worth_costs()
+RETURNS TABLE (item_id text, item_name text, quantity text, bill_id bigint, bill_date date, pieces bigint,
+               purchase_price numeric, final_cost_per_piece numeric, market_price numeric, purchase_value numeric,
+               running_total_purchase numeric, running_total_market numeric,
+               linked_expenses numeric, final_cost numeric, running_total_final numeric)
+LANGUAGE sql STABLE AS $$
+    SELECT w.item_id, w.item_name, w.quantity, w.bill_id, w.bill_date, w.pieces, w.purchase_price,
+           auto_serial_piece_cost(w.final_cost, w.pieces), w.market_price, w.purchase_value,
+           w.running_total_purchase, w.running_total_market, w.linked_expenses, w.final_cost, w.running_total_final
+    FROM auto_serial_stock_worth() w;
+$$;
+
 -- Item History: each purchase or opening stock line and each sale line of the
 -- matching items in the period, with how many pieces it holds, its price and
--- the serial typed on a sale line. The rows are Item History's own, counted.
-CREATE OR REPLACE FUNCTION auto_serial_item_history(p_item_name text, p_from_date date DEFAULT NULL,
-                                                    p_to_date date DEFAULT NULL)
+-- the serial typed on a sale line. The rows are Item History's own, counted. A
+-- purchase or opening stock line also says what one of its pieces costs with
+-- the expenses on the bill, for a company that uses linked expenses.
+CREATE OR REPLACE FUNCTION auto_serial_item_history_costs(p_item_name text, p_from_date date DEFAULT NULL,
+                                                          p_to_date date DEFAULT NULL)
 RETURNS TABLE (item_name text, transaction_date date, transaction_type text, document_id bigint,
-               counterparty text, quantity bigint, price numeric, serial_note text)
+               counterparty text, quantity bigint, price numeric, final_cost_per_piece numeric, serial_note text)
 LANGUAGE sql STABLE AS $$
+    WITH linked AS (
+        SELECT s.unit_id, sum(s.amount) AS total FROM landed_cost_shares() s GROUP BY s.unit_id
+    )
     SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
-           h.price, h.serial_note
+           h.price, h.piece_cost, h.serial_note
     FROM (
         SELECT i.item_name::text AS item_name, p.invoice_date AS transaction_date, 'PURCHASE'::text AS transaction_type,
                p.purchase_invoice_id AS document_id, v.party_name::text AS counterparty, count(*) AS quantity,
-               pi.unit_price AS price, NULL::text AS serial_note, pi.purchase_item_id AS line
+               pi.unit_price AS price,
+               auto_serial_piece_cost(count(*) * pi.unit_price + COALESCE(sum(l.total), 0), count(*)) AS piece_cost,
+               NULL::text AS serial_note, pi.purchase_item_id AS line
         FROM purchaseunits pu
         JOIN purchaseitems pi ON pu.purchase_item_id = pi.purchase_item_id
         JOIN purchaseinvoices p ON pi.purchase_invoice_id = p.purchase_invoice_id
         JOIN items i ON pi.item_id = i.item_id
         JOIN parties v ON p.vendor_id = v.party_id
+        LEFT JOIN linked l ON l.unit_id = pu.unit_id
         WHERE i.item_name ILIKE ('%' || p_item_name || '%')
           AND (p_from_date IS NULL OR p.invoice_date >= p_from_date)
           AND (p_to_date IS NULL OR p.invoice_date <= p_to_date)
         GROUP BY i.item_name, p.invoice_date, p.purchase_invoice_id, v.party_name, pi.unit_price, pi.purchase_item_id
         UNION ALL
         SELECT i.item_name::text, s.invoice_date, 'SALE'::text, s.sales_invoice_id, c.party_name::text, count(*),
-               su.sold_price, auto_serial_line_notes(si.sales_item_id), si.sales_item_id
+               su.sold_price, NULL::numeric, auto_serial_line_notes(si.sales_item_id), si.sales_item_id
         FROM soldunits su
         JOIN salesitems si ON su.sales_item_id = si.sales_item_id
         JOIN salesinvoices s ON si.sales_invoice_id = s.sales_invoice_id
@@ -1206,6 +1237,17 @@ LANGUAGE sql STABLE AS $$
         GROUP BY i.item_name, s.invoice_date, s.sales_invoice_id, c.party_name, su.sold_price, si.sales_item_id
     ) h
     ORDER BY h.transaction_date, h.transaction_type DESC, h.document_id, h.line, h.price;
+$$;
+
+-- The same rows without that cost, for a company that does not use linked expenses.
+CREATE OR REPLACE FUNCTION auto_serial_item_history(p_item_name text, p_from_date date DEFAULT NULL,
+                                                    p_to_date date DEFAULT NULL)
+RETURNS TABLE (item_name text, transaction_date date, transaction_type text, document_id bigint,
+               counterparty text, quantity bigint, price numeric, serial_note text)
+LANGUAGE sql STABLE AS $$
+    SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
+           h.price, h.serial_note
+    FROM auto_serial_item_history_costs(p_item_name, p_from_date, p_to_date) h;
 $$;
 
 -- Sale-wise Profit: one row for each sale line, counting the pieces still sold
@@ -1415,8 +1457,8 @@ RETURNS jsonb LANGUAGE sql STABLE AS $$
 $$;
 
 -- A bill's linked expenses with each line's quantity, purchase cost, linked
--- expenses and final cost, and how many of its pieces are in stock, sold or
--- returned. NULL when the bill does not exist.
+-- expenses, final cost and final cost of one piece, and how many of its pieces
+-- are in stock, sold or returned. NULL when the bill does not exist.
 CREATE OR REPLACE FUNCTION auto_serial_bill_cost_json(p_invoice_id bigint) RETURNS jsonb
 LANGUAGE sql STABLE AS $$
     -- The serial reader's answer with its pieces summed by bill line. It already
@@ -1444,6 +1486,7 @@ LANGUAGE sql STABLE AS $$
                           'item_name', l.item_name, 'qty', l.qty, 'purchase_price', l.unit_price,
                           'purchase_cost', l.qty * l.unit_price, 'expenses', l.linked,
                           'final_cost', l.qty * l.unit_price + l.linked,
+                          'final_cost_per_piece', auto_serial_piece_cost(l.qty * l.unit_price + l.linked, l.qty),
                           'in_stock', l.in_stock, 'sold', l.sold, 'returned', l.returned)
                       ORDER BY l.purchase_item_id)
                FROM lines l), '[]'::jsonb))

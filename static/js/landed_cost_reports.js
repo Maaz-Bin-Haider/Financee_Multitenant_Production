@@ -259,13 +259,17 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       panel.appendChild(expenses.wrapper);
       const each = make("details");
       if (found.lines) {
-        // A company with automatic serials: each bill line's costs, and where its pieces are now.
+        // A company with automatic serials: each bill line's costs, what one piece of it costs in the end,
+        // and where its pieces are now. Open from the start, for that is the figure the company looks for.
+        each.open = true;
         each.appendChild(make("summary", labels.line_costs));
         const lines = table([labels.item, labels.quantity, labels.purchase_price, labels.purchase_cost,
-                             labels.linked_expenses, labels.final_cost, labels.status], "landed-cost-bill-serials");
+                             labels.linked_expenses, labels.final_cost, labels.final_cost_per_piece, labels.status],
+                            "landed-cost-bill-serials landed-cost-bill-lines");
         found.lines.forEach(function (row) {
           line(lines.body, [row.item_name, String(row.qty), money(row.purchase_price), money(row.purchase_cost),
-                            money(row.expenses), money(row.final_cost), lineState(labels, row)]);
+                            money(row.expenses), money(row.final_cost), money(row.final_cost_per_piece),
+                            lineState(labels, row)]);
         });
         each.appendChild(lines.wrapper);
       } else {

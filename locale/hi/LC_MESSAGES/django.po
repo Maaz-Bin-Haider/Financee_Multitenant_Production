@@ -6958,3 +6958,6 @@ msgstr "इस व्यावसायिक पक्ष की आपूर�
 
 msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
 msgstr "यह नकद बिक्री और नकद खरीद का पहले से बना व्यावसायिक पक्ष है, इसलिए इसका नाम और प्रकार बदला नहीं जा सकता।"
+
+msgid "Final cost per piece"
+msgstr "प्रति पीस अंतिम लागत"

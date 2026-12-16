@@ -73,6 +73,7 @@ AUTO_LABELS = {
     "line_costs": gettext_noop("Final cost of each line"),
     "quantity": gettext_noop("Quantity"),
     "purchase_price": gettext_noop("Purchase price"),
+    "final_cost_per_piece": gettext_noop("Final cost per piece"),
 }
 LIST_LABELS = {
     "title": gettext_noop("Linked Expenses"),

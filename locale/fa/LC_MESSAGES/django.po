@@ -6958,3 +6958,6 @@ msgstr "این طرف حساب به عنوان تأمین‌کننده خرید�
 
 msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
 msgstr "این طرف حساب از پیش برای فروش نقدی و خرید نقدی ساخته شده است، پس نام و نوع آن قابل تغییر نیست."
+
+msgid "Final cost per piece"
+msgstr "هزینهٔ نهایی هر قطعه"

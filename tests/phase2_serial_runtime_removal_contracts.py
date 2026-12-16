@@ -311,7 +311,7 @@ checks = {
     # A month, year, 7 or 30 days start on the right day in every time zone.
     "279 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 279
-        and files_hash(serial_ui_paths) == "2cbeb82124b85f87f946caacc366ad3b8b2090ee0676a787ba99ceac8bdda5b1",
+        and files_hash(serial_ui_paths) == "47fcd397fd71b16781a890c036e2786be662216fd4adb4d127e30d1634eecc29",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -388,7 +388,7 @@ checks = {
     # the Cash Ledger keeps an opening cash that was saved more than once.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "70e94e0b16a5fb118a8349f2da5af76293dcaad45fe3a3489f1e325dcf194c99",
+        and files_hash(serial_sql_paths) == "8ced5c05e2e0ffe56ff387cfa0580fcd87c4c1a0394f403854493d39721fecab",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

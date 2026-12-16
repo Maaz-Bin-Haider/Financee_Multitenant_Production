@@ -130,11 +130,12 @@
 .landed-cost-breakdown a, .landed-cost-bill-panel a, .landed-cost-report-table a { color: var(--ink-blue); }
 .landed-cost-breakdown-table :is(th, td):nth-child(3),
 .landed-cost-bill-expenses :is(th, td):nth-child(4),
-.landed-cost-bill-serials :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) {
+.landed-cost-bill-serials :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)),
+.landed-cost-bill-lines :is(th, td):is(:nth-child(6), :nth-child(7)) {
   text-align: end;
   white-space: nowrap;
 }
-.landed-cost-total-row td { font-weight: 700; }
+.landed-cost-total-row td, .landed-cost-bill-lines td:nth-child(7) { font-weight: 700; }
 .landed-cost-breakdown .landed-cost-muted, .landed-cost-bill-panel .landed-cost-muted { margin: .6rem 0 0; }
 .landed-cost-bill-panel details { margin-top: .75rem; }
 .landed-cost-bill-panel summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }

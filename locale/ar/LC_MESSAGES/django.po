@@ -6958,3 +6958,6 @@ msgstr "لدى جهة التعامل هذه مشتريات أو مدفوعات �
 
 msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
 msgstr "هذه جهة تعامل مدمجة للبيع النقدي والشراء النقدي، لذا لا يمكن تغيير اسمها أو نوعها."
+
+msgid "Final cost per piece"
+msgstr "التكلفة النهائية لكل قطعة"

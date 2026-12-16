@@ -753,6 +753,29 @@ def run(t, setup_conn):
             and round(sum(float(l["final_cost"]) for l in cost["lines"]), 2) == float(own_cost["final_total"]), cost)
     t.check(g, "a bill line says how many of its pieces are in stock, sold and returned",
             [(l["qty"], l["in_stock"], l["sold"], l["returned"]) for l in cost["lines"]] == [(10, 7, 0, 3)], cost["lines"])
+    if t.has_function("auto_serial_piece_cost"):   # the image the cleanup gate tests first has no such figure
+        t.check(g, "one piece's final cost is the same on the bill, in Item History and in Stock Worth",
+                [float(l["final_cost_per_piece"]) for l in cost["lines"]] == [32100.0]
+                and [float(r[0]) for r in reader("SELECT final_cost_per_piece FROM auto_serial_item_history_costs(%s, NULL, "
+                                                 "NULL) WHERE document_id = %s AND transaction_type = 'PURCHASE'",
+                                                 [a10, december])] == [32100.0]
+                and [float(r[0]) for r in reader("SELECT final_cost_per_piece FROM auto_serial_stock_worth_costs() "
+                                                 "WHERE bill_id = %s", [december])] == [32100.0], cost["lines"])
+        own = ("item_name, transaction_date, transaction_type, document_id, counterparty, quantity, price, serial_note",
+               "item_id, item_name, quantity, bill_id, bill_date, pieces, purchase_price, market_price, purchase_value, "
+               "running_total_purchase, running_total_market, linked_expenses, final_cost, running_total_final")
+        t.check(g, "with that figure, Item History and Stock Worth keep every row and its order",
+                t.q(f"SELECT {own[0]} FROM auto_serial_item_history_costs('', NULL, NULL)")
+                == t.q("SELECT * FROM auto_serial_item_history('', NULL, NULL)")
+                and t.q(f"SELECT {own[1]} FROM auto_serial_stock_worth_costs()") == t.q("SELECT * FROM auto_serial_stock_worth()"))
+        t.check(g, "a sale line has no final cost of a piece, a purchase without expenses has its price",
+                all(row[2] is None if row[0] == "SALE" else row[2] >= row[1] for row in reader(
+                    "SELECT transaction_type, price, final_cost_per_piece FROM auto_serial_item_history_costs('', NULL, NULL)"))
+                and [float(r[0]) for r in reader("SELECT final_cost_per_piece FROM auto_serial_item_history_costs(%s, NULL, "
+                                                 "NULL) WHERE transaction_type = 'PURCHASE'", [guard])] == [10.0])
+        t.check(g, "an expense that does not divide evenly is rounded to the paisa; no pieces, no figure",
+                t.q("SELECT auto_serial_piece_cost(400, 3)::text, auto_serial_piece_cost(200.01, 2)::text, "
+                    "auto_serial_piece_cost(5, 0)") == [("133.33", "100.01", None)])
     t.check(g, "a bill is found by its vendor, never by a serial on it",
             december in [b["id"] for b in t.call_json("SELECT auto_serial_find_bills_json(%s)", [vendor[:6]])]
             and t.call_json("SELECT auto_serial_find_bills_json(%s)", [serial]) == []

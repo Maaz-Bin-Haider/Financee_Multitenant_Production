@@ -331,7 +331,7 @@ def stock__worth_report_view(request):
             with connection.cursor() as cursor:
                 if auto_serials_enabled(request):
                     # One row for each bill line in stock, with linked expenses for a company that uses them.
-                    cursor.execute("SELECT * FROM auto_serial_stock_worth()" if linked_costs_visible(request)
+                    cursor.execute("SELECT * FROM auto_serial_stock_worth_costs()" if linked_costs_visible(request)
                                    else "SELECT item_id, item_name, quantity, bill_id, bill_date, pieces, purchase_price,"
                                         " market_price, purchase_value, running_total_purchase, running_total_market"
                                         " FROM auto_serial_stock_worth()")
@@ -379,9 +379,13 @@ def item_history_view(request):
 
 
             with connection.cursor() as cursor:
-                # One row for each document line, with the serial typed on a sale line, for automatic serials.
-                cursor.execute("SELECT * FROM auto_serial_item_history(%s, %s, %s)" if auto_serials_enabled(request)
-                               else "SELECT * FROM item_transaction_history(%s,%s, %s)",[item_name_cap,from_date,to_date])
+                if auto_serials_enabled(request):
+                    # One row for each document line, with the serial typed on a sale line; a purchase line also has
+                    # the final cost of one piece, for a company that uses linked expenses.
+                    cursor.execute("SELECT * FROM auto_serial_item_history_costs(%s, %s, %s)" if linked_costs_visible(request)
+                                   else "SELECT * FROM auto_serial_item_history(%s, %s, %s)",[item_name_cap,from_date,to_date])
+                else:
+                    cursor.execute("SELECT * FROM item_transaction_history(%s,%s, %s)",[item_name_cap,from_date,to_date])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 

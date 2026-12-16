@@ -111,6 +111,7 @@ REPORT_LABELS = {
     "bill_date": gettext_noop("Bill date"),
     "pieces": gettext_noop("Pieces"),
     "purchase_value": gettext_noop("Purchase value"),
+    "final_cost_per_piece": gettext_noop("Final cost per piece"),
     "document_id": gettext_noop("Document"),
     "serial_note": gettext_noop("Serial"),
     "invoice_id": gettext_noop("Invoice"),

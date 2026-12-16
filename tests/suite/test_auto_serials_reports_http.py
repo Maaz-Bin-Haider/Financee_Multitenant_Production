@@ -168,6 +168,13 @@ def run(t, other_schema):
     t.check(g, "Stock Worth's running totals end at the stock's value: 225,000 bought, 225,900 final",
             float(worth[-1]["running_total_purchase"]) == 225000.0 and float(worth[-1]["running_total_final"]) == 225900.0
             and float(worth[-1]["running_total_market"]) == 7 * 41000 + 2 * 800)
+    per_piece = t.has_function("auto_serial_piece_cost")   # the image the cleanup gate tests first has no such figure
+    if per_piece:
+        t.check(g, "Stock Worth: what one piece of each line costs in the end, next to its purchase price",
+                [(r["item_name"], float(r["purchase_price"]), float(r["final_cost_per_piece"])) for r in worth]
+                == [(a10, 32000.0, 32100.0), (cover, 500.0, 600.0)]
+                and list(worth[0])[6:8] == ["purchase_price", "final_cost_per_piece"]
+                and data["labels"]["final_cost_per_piece"] == "Final cost per piece", str(worth)[:400])
 
     # ── Item History by document line ───────────────────────────────────
     history = post(owner, R + "item-history/", {"item_name": a10.lower(), **SPAN}).json()
@@ -176,6 +183,11 @@ def run(t, other_schema):
              for r in history] == [("PURCHASE", opening, 5, 30000.0, None), ("PURCHASE", bill, 10, 32000.0, None),
                                    ("SALE", sale, 7, 40000.0, NOTE)]
             and "serial_number" not in history[0], str(history)[:400])
+    if per_piece:
+        t.check(g, "Item History: what one piece of each purchase costs in the end; a sale line has no such figure",
+                [(r["transaction_type"], r["final_cost_per_piece"] and float(r["final_cost_per_piece"])) for r in history]
+                == [("PURCHASE", 30000.0), ("PURCHASE", 32100.0), ("SALE", None)]
+                and list(history[0])[6:8] == ["price", "final_cost_per_piece"], str(history)[:400])
 
     # ── Sale-wise Profit by sale line ───────────────────────────────────
     wise = get(owner, "/sales-reports/api/sale-wise/", {"from": "2025-01-01", "to": "2026-12-31"}).json()
@@ -296,6 +308,9 @@ def run(t, other_schema):
                                        for l in cost.get("lines", [])]
             == [(a10, 10, 320000.0, 1000.0, 321000.0, 7, 0, 3), (cover, 3, 1500.0, 300.0, 1800.0, 2, 1, 0)],
             str(cost)[:400])
+    if per_piece:
+        t.check(g, "the bill's panel: what one piece of each line costs in the end, as in the two reports",
+                [float(l["final_cost_per_piece"]) for l in cost["lines"]] == [32100.0, 600.0], str(cost["lines"])[:400])
     breakdown = get(owner, "/landed-cost/lookup/serial-cost/", {"report": "serial-ledger", "serial": serial})
     t.check(g, "a serial's cost breakdown is refused", breakdown.status_code == 403)
     listed = get(owner, "/landed-cost/lookup/report/", {"from": "2025-01-01", "to": "2026-12-31"}).json()
@@ -308,7 +323,8 @@ def run(t, other_schema):
             b'"no_serials": true' in page.content)
     purchase_page = get(owner, "/purchase/purchasing/")
     t.check(g, "the purchase screen's bill panel knows the line labels",
-            b'"line_costs": "Final cost of each line"' in purchase_page.content)
+            b'"line_costs": "Final cost of each line"' in purchase_page.content
+            and (not per_piece or b'"final_cost_per_piece": "Final cost per piece"' in purchase_page.content))
 
     # ── Every other read the company can make ───────────────────────────
     for url in ("stock-summary/", "item-last-purchase/", "item-last-sale/", "trial-balance/", "accounts-receivable/",

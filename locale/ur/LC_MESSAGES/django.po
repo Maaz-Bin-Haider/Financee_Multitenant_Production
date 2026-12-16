@@ -6958,3 +6958,6 @@ msgstr "اس کاروباری فریق کی بطور فراہم کنندہ خر�
 
 msgid "This is a built-in party for cash sales and cash purchases, so its name and its type cannot be changed."
 msgstr "یہ نقد فروخت اور نقد خریداری کا پہلے سے بنا ہوا کاروباری فریق ہے، اس لیے اس کا نام اور قسم تبدیل نہیں ہو سکتے۔"
+
+msgid "Final cost per piece"
+msgstr "فی پیس حتمی لاگت"
