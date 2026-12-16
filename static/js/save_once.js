@@ -7,7 +7,9 @@
    SaveOnce.fetch(url, options)  fetch() for a save
    SaveOnce.hold() / release()   keep Save off while a saved screen is on its way out
    SaveOnce.sign(form)           for a form that a script submits
-   <form data-save-once>         a form the browser submits */
+   <form data-save-once>         a form the browser submits
+
+   Enter in a box of a line goes to the next box: only the Save button saves. */
 (function (root) {
   "use strict";
 
@@ -102,6 +104,18 @@
     // The browser reads the pressed button after this, and leaves out one that is switched off.
     root.setTimeout(hold, 0);
     timer = root.setTimeout(release, FORM_SECONDS * 1000);
+  });
+
+  /* A box of a line with no use of its own for Enter, such as the price, would send the whole form.
+     On the window: after the screen's own scripts. */
+  root.addEventListener("keydown", (event) => {
+    const box = event.target;
+    if (event.key !== "Enter" || event.defaultPrevented || event.isComposing
+        || !(box instanceof Element) || !box.matches(".item-row input, .return-serial-row input")) return;
+    event.preventDefault();
+    const boxes = Array.from(document.querySelectorAll("main input, main select")).filter((other) =>
+      other === box || (!other.readOnly && !other.disabled && other.offsetParent));
+    (boxes[boxes.indexOf(box) + 1] || box).focus();
   });
 
   // A page the browser brings back from its history can be sent again.

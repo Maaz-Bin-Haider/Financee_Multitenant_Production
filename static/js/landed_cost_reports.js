@@ -287,9 +287,8 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     const wanted = root.FinanceeRecordLink
       ? root.FinanceeRecordLink.number(root.FinanceeRecordLink.take("landed_cost_bill").landed_cost_bill) : null;
     if (wanted) {
-      input.value = wanted;
       const navigate = root[panel.dataset.navigate];
-      if (typeof navigate === "function") navigate("current");
+      if (typeof navigate === "function") navigate("current", wanted);
     }
     refresh();
   }

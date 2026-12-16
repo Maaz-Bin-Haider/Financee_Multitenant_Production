@@ -529,7 +529,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     const vbox = document.getElementById("vendor_suggestions");
     if (vendor && vbox) setupAutocomplete(vendor, vbox, vendor.dataset.autocompleteUrl, null);
     const dateEl = document.getElementById("as_of_date");
-    if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+    if (dateEl && !dateEl.value) dateEl.value = financeeToday();
     if (document.getElementById("items")) addItemRow(false);
     const addBtn = document.getElementById("add-item-btn");
     if (addBtn) addBtn.addEventListener("click", () => addItemRow(true));

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* The periods of the Sales Reports and the dashboard start and end on the right day, wherever the
-   browser is: in Pakistan a month began on the last day of the month before. */
+/* Every screen goes by one date, Pakistan's, as the server does: at one in the morning there it is still
+   yesterday in UTC. The periods of the Sales Reports and the dashboard start and end on the right day by
+   that date, wherever the browser is. */
 const { execFileSync } = require("child_process");
 const assert = require("assert");
 const fs = require("fs");
@@ -24,21 +25,38 @@ const period = take(read("sales_reports.js"), "periodDates");
 const range = take(read("home_script.js"), "rangeToParams");
 const zone = process.env.PERIODS_ZONE;
 
-for (const [time, month, last, year, week, thirty] of [
-  ["2026-12-16T09:30:00Z", "2026-12-01", ["2026-11-01", "2026-11-30"], "2026-01-01", "2026-12-10", "2026-11-17"],
-  ["2027-01-01T06:00:00Z", "2027-01-01", ["2026-12-01", "2026-12-31"], "2027-01-01", "2026-12-26", "2026-12-03"],
-  ["2028-03-31T18:00:00Z", "2028-03-01", ["2028-02-01", "2028-02-29"], "2028-01-01", "2028-03-25", "2028-03-02"],
-  ["2026-07-01T00:00:00Z", "2026-07-01", ["2026-06-01", "2026-06-30"], "2026-01-01", "2026-06-25", "2026-06-02"],
+// ── Today ──────────────────────────────────────────────────────────────────
+const page = { gettext: (text) => text };
+new Function("window", "document", read("locale_ui.js"))(page, { documentElement: { dataset: { timeZone: "Asia/Karachi" } } });
+for (const [time, today] of [
+  ["2026-12-15T18:59:59Z", "2026-12-15"], ["2026-12-15T19:00:00Z", "2026-12-16"],
+  ["2026-12-16T09:30:00Z", "2026-12-16"], ["2026-12-31T20:00:00Z", "2027-01-01"],
+]) assert.strictEqual(page.financeeToday(new Date(time)), today, `${zone} ${time}`);
+assert.match(page.financeeToday(), /^\d{4}-\d{2}-\d{2}$/);
+
+const root = path.join(__dirname, "..");
+const files = (folder, end) => fs.readdirSync(path.join(root, folder), { recursive: true })
+  .filter((name) => name.endsWith(end)).map((name) => path.join(root, folder, name));
+assert.ok(fs.readFileSync(path.join(root, "templates", "base", "base.html"), "utf8").includes('data-time-zone="{{ TIME_ZONE }}"'));
+for (const file of [...files("static/js", ".js"), ...files("templates", ".html")]) {
+  const own = fs.readFileSync(file, "utf8").split("\n").filter((line) => !/^\s*\/\//.test(line)).join("\n");
+  assert.ok(!/new Date\(\)\.toISOString|valueAsDate = new Date|new Date\(\)\.getFullYear/.test(own), `${file} works out today by itself`);
+}
+
+// ── Periods ────────────────────────────────────────────────────────────────
+for (const [today, month, last, year, week, thirty] of [
+  ["2026-12-16", "2026-12-01", ["2026-11-01", "2026-11-30"], "2026-01-01", "2026-12-10", "2026-11-17"],
+  ["2027-01-01", "2027-01-01", ["2026-12-01", "2026-12-31"], "2027-01-01", "2026-12-26", "2026-12-03"],
+  ["2028-03-31", "2028-03-01", ["2028-02-01", "2028-02-29"], "2028-01-01", "2028-03-25", "2028-03-02"],
+  ["2026-07-01", "2026-07-01", ["2026-06-01", "2026-06-30"], "2026-01-01", "2026-06-25", "2026-06-02"],
 ]) {
-  const now = new Date(time);
-  const today = time.slice(0, 10);
-  assert.deepStrictEqual(period("this_month", now), { from: month, to: today }, `${zone} ${time}`);
-  assert.deepStrictEqual(period("last_month", now), { from: last[0], to: last[1] }, `${zone} ${time}`);
-  assert.deepStrictEqual(period("this_year", now), { from: year, to: today }, `${zone} ${time}`);
+  assert.deepStrictEqual(period("this_month", today), { from: month, to: today }, `${zone} ${today}`);
+  assert.deepStrictEqual(period("last_month", today), { from: last[0], to: last[1] }, `${zone} ${today}`);
+  assert.deepStrictEqual(period("this_year", today), { from: year, to: today }, `${zone} ${today}`);
   for (const [name, from] of [["today", today], ["mtd", month], ["ytd", year], ["7d", week], ["30d", thirty]]) {
-    assert.deepStrictEqual(range(name, now), { from, to: today }, `${zone} ${time} ${name}`);
+    assert.deepStrictEqual(range(name, today), { from, to: today }, `${zone} ${today} ${name}`);
   }
-  const days = (name) => (new Date(range(name, now).to) - new Date(range(name, now).from)) / 864e5 + 1;
+  const days = (name) => (new Date(range(name, today).to) - new Date(range(name, today).from)) / 864e5 + 1;
   assert.deepStrictEqual([days("7d"), days("30d")], [7, 30]);
 }
-assert.deepStrictEqual(range("all"), {});
+assert.deepStrictEqual(range("all", "2026-12-16"), {});

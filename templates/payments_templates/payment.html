@@ -195,7 +195,7 @@
   });
 
   function clearPaymentForm() {
-    document.getElementById("payment_date").valueAsDate = new Date();
+    document.getElementById("payment_date").value = financeeToday();
     document.getElementById("search_name").value = "";
     document.getElementById("amount").value = "";
     document.getElementById("method").value = "Cash";

@@ -116,13 +116,12 @@ const REPORTS = {
 let SR = { key: null, rows: [], totals: {}, columns: [], chart: null, sort: { col: null, dir: 1 } };
 
 /* ---------- date helpers ---------- */
-// Counted from the system's own date, which is UTC. A period built from the browser's midnight began
-// a day early in Pakistan: midnight there is still the evening before in UTC.
-function periodDates(which, now = new Date()) {
-  const year = now.getUTCFullYear(), month = now.getUTCMonth();
+// Counted from the system's own date, whatever the browser's clock says.
+function periodDates(which, today = financeeToday()) {
+  const year = +today.slice(0, 4), month = today.slice(5, 7) - 1;
   const iso = (...day) => new Date(Date.UTC(...day)).toISOString().slice(0, 10);
   if (which === "last_month") return { from: iso(year, month - 1, 1), to: iso(year, month, 0) };
-  return { from: which === "this_year" ? iso(year, 0, 1) : iso(year, month, 1), to: iso(year, month, now.getUTCDate()) };
+  return { from: which === "this_year" ? iso(year, 0, 1) : iso(year, month, 1), to: today };
 }
 function setRange(which) {
   const { from, to } = periodDates(which);

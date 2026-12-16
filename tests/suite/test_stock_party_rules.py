@@ -5,11 +5,12 @@ Two people cannot return the same piece to the vendor. An item is the same item 
 small letters. A piece keeps the item its sale, its return or its draft shows. A bill's shipping and
 its location are saved together or not at all. A party keeps the accounts its entries stand on, its
 opening entry keeps its date, the built-in cash parties keep their names, and a credit sale is made
-to a customer. A draft says when its sale was deleted.
+to a customer. A draft says when its sale was deleted, and a saved sale takes its own serials back.
+The server, the database and the screens go by one date, Pakistan's.
 """
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -29,6 +30,7 @@ def run(t):
     from django.conf import settings
     from django.contrib.auth import get_user_model
     from django.contrib.auth.models import Permission
+    from django.db import connection as site
     from django.test import Client
     import psycopg2
     from tenancy.models import Company, Membership
@@ -105,6 +107,33 @@ def run(t):
 
     vendor, other_vendor = t.add_party("Vendor"), t.add_party("Vendor")
     buyer, item, other_item = t.add_party("Customer"), t.add_item(), t.add_item()
+
+    # ── At one in the morning in Pakistan it is the new day everywhere ─
+    moment = datetime(2026, 12, 15, 20, 0, tzinfo=timezone.utc)
+    with site.cursor() as cursor:
+        cursor.execute("SELECT CURRENT_DATE, %s::timestamptz::date", [moment])
+        database_today, database_day = cursor.fetchone()
+    t.check(g, "the server and the database turn the day at midnight in Pakistan",
+            [datetime.fromtimestamp(moment.timestamp()).date(), database_day] == [date(2026, 12, 16)] * 2, database_day)
+    t.check(g, "and have one today", database_today == date.today() == t.one("SELECT CURRENT_DATE"), database_today)
+    t.check(g, "which the screens are told", 'data-time-zone="Asia/Karachi"' in clerk.get(SALE_PAGE).content.decode())
+
+    # ── A saved sale takes its own piece back, and no other ───────────
+    mine, theirs, free = t.serials("OWN", 3)
+    t.purchase(vendor, [mine, theirs, free], item_name=item, date=day(30))
+    mine_sale, theirs_sale = t.sale(buyer, [mine], item_name=item, date=day(20)), t.sale(buyer, [theirs], item_name=item, date=day(20))
+
+    def look(serial, sale_id=None):
+        return clerk.get(f"/sale/lookup/{serial}/", {} if sale_id is None else {"sale_id": sale_id}).json()["success"]
+
+    t.check(g, "a saved sale takes its own piece back", look(mine, mine_sale) is True)
+    t.check(g, "and a piece in stock", look(free, mine_sale) is True)
+    t.check(g, "not the piece of another sale", look(theirs, mine_sale) is False)
+    t.check(g, "a new sale takes no sold piece",
+            [look(mine), look(mine, ""), look(mine, "x"), look(free)] == [False, False, False, True])
+    pasted = post("/sale/bulk-lookup/", {"raw": f"{mine}\n{theirs}\n{free}", "sale_id": str(mine_sale)})
+    t.check(g, "the same for pasted serials", [line["serials"] for line in pasted["groups"]] == [[mine, free]]
+            and [line["serial"] for line in pasted["invalid"]] == [theirs], pasted)
 
     # ── Two people return the same piece ─────────────────────────────
     a, b = t.serials("RA", 2)

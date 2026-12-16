@@ -191,7 +191,7 @@ function oeExportPDF() {
     styles: { fontStyle: "bold" },
   });
 
-  doc.save("owner_equity_" + new Date().toISOString().slice(0, 10) + ".pdf");
+  doc.save("owner_equity_" + financeeToday() + ".pdf");
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 }
 
@@ -212,7 +212,7 @@ function oeExportCSV() {
   const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "owner_equity_" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.download = "owner_equity_" + financeeToday() + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("csv");
   URL.revokeObjectURL(a.href);
@@ -220,7 +220,7 @@ function oeExportCSV() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const dt = document.getElementById("oe-date");
-  if (dt) dt.value = new Date().toISOString().slice(0, 10);
+  if (dt) dt.value = financeeToday();
   document.getElementById("oe-save-btn")?.addEventListener("click", oeSave);
   document.getElementById("oe-download-pdf")?.addEventListener("click", oeExportPDF);
   document.getElementById("oe-download-csv")?.addEventListener("click", oeExportCSV);

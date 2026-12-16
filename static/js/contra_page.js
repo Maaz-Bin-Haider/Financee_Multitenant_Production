@@ -151,7 +151,7 @@ function setupPartyField(inputId, suggestionsId, balanceId) {
 /* ===== DOCUMENT READY ===== */
 $(document).ready(function () {
   const dateInput = document.getElementById("contra_date");
-  if (dateInput && !dateInput.value) dateInput.valueAsDate = new Date();
+  if (dateInput && !dateInput.value) dateInput.value = financeeToday();
 
   const existingId = document.getElementById("current_contra_id")?.value;
   setFormMode(existingId ? "edit" : "new");
@@ -171,8 +171,9 @@ $(document).ready(function () {
 
 
 /* ===== NAVIGATE (Previous / Next) ===== */
-function navigateContra(action) {
-  const currentId = document.getElementById("current_contra_id").value || "";
+// openId: the entry to open. Its number goes on the screen with the entry itself.
+function navigateContra(action, openId) {
+  const currentId = openId || document.getElementById("current_contra_id").value || "";
   fetch(`/contra/contra/get/?action=${action}&current_id=${encodeURIComponent(currentId)}`)
     .then(res => res.json())
     .then(data => {
@@ -302,7 +303,7 @@ function fetchContras(url) {
 $("#btnOldContras").on("click", function () { fetchContras("/contra/get-old-contras/"); });
 
 $("#btnContrasDateWise").on("click", function () {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
     title: financeeGettext("Filter by Date Range"),
     html: `

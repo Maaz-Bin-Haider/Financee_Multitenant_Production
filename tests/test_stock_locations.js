@@ -177,8 +177,6 @@ assert.strictEqual(transfers.keyed(firstSend, "/other/", { serials: ["A"] }, fre
 const uuid = transfers.newKey(Uint8Array.from({ length: 16 }, (_, index) => index * 17));
 assert.strictEqual(uuid, "00112233-4455-4677-8899-aabbccddeeff");
 assert.match(transfers.newKey(new Uint8Array(16).fill(255)), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-// The receive date starts at today where the user is, not in UTC.
-assert.strictEqual(transfers.localDay(new Date(2026, 0, 5, 23, 30)), "2026-01-05");
 
 // The slip: who ships what to where, every serial that travels, and no price.
 function paper() {

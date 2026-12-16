@@ -671,9 +671,11 @@ def _serial_get_sale(request):
 #   - purchase_price  (numeric)
 #   - sold_price, customer_name, vendor_name, ...
 # No schema change is needed.
-def get_item_by_serial_for_sale(serial):
+def get_item_by_serial_for_sale(serial, sale_id=None):
     """
     Fast, side-effect-free lookup used by the Sale workflow.
+
+    sale_id is the saved sale that is open on the screen: a piece sold on it may be typed again.
 
     Returns a dict:
         {
@@ -697,9 +699,10 @@ def get_item_by_serial_for_sale(serial):
             # Single query pulls everything we need — no N+1, no extra round-trips.
             cursor.execute(
                 "SELECT in_stock, item_name, purchase_price, "
-                "       is_reserved, reserved_for, reserved_draft_id "
+                "       is_reserved, reserved_for, reserved_draft_id, "
+                "       current_status = 'Sold' AND sales_invoice_id::text = %s "
                 "FROM get_serial_number_details(%s)",
-                [serial],
+                [str(sale_id or ""), serial],
             )
             row = cursor.fetchone()
     except Exception:
@@ -711,7 +714,7 @@ def get_item_by_serial_for_sale(serial):
     in_stock, item_name, purchase_price = row[0], row[1], row[2]
     is_reserved, reserved_for, reserved_draft_id = row[3], row[4], row[5]
 
-    if not in_stock:
+    if not in_stock and not row[6]:
         return {
             "success": False,
             "message": gettext("Serial '%(value0)s' is not in stock (already sold or never received).") % {'value0': f'{serial}'},
@@ -752,7 +755,7 @@ def get_item_by_serial_for_sale(serial):
 @login_required
 def sale_lookup_serial(request, serial: str):
     """
-    AJAX endpoint: GET /sale/lookup/<serial>/
+    AJAX endpoint: GET /sale/lookup/<serial>/?sale_id=<the open sale>
     Returns the item_name (and purchase_price) for a single serial so the
     frontend can auto-fill the item field.
     """
@@ -763,15 +766,14 @@ def sale_lookup_serial(request, serial: str):
 
     if auto_serials_enabled(request):
         return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
-    result = get_item_by_serial_for_sale(serial)
-    return JsonResponse(result)
+    return JsonResponse(get_item_by_serial_for_sale(serial, request.GET.get("sale_id")))
 
 
 @login_required
 def sale_bulk_serial_lookup(request):
     """
     AJAX endpoint: POST /sale/bulk-lookup/
-    Body: {"raw": "<pasted text>"}  OR  {"serials": ["s1","s2",...]}
+    Body: {"raw": "<pasted text>"}  OR  {"serials": ["s1","s2",...]}, and "sale_id" of the open sale
 
     Parses newline/comma/tab/semicolon-separated input, deduplicates it,
     looks each serial up via the existing DB function, and groups them by
@@ -859,7 +861,7 @@ def sale_bulk_serial_lookup(request):
     invalid = []
 
     for serial in unique_serials:
-        result = get_item_by_serial_for_sale(serial)
+        result = get_item_by_serial_for_sale(serial, payload.get("sale_id"))
         if not result.get("success"):
             invalid.append(
                 {

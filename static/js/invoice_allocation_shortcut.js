@@ -38,9 +38,8 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
         const selected = window.FinanceeRecordLink.number(window.FinanceeRecordLink.take("allocation_entry").allocation_entry);
         if (selected) {
-            input.value = selected;
             const navigate = window[link.dataset.allocationNavigate];
-            if (typeof navigate === "function") navigate("current");
+            if (typeof navigate === "function") navigate("current", selected);
         }
         refresh();
     }

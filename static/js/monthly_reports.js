@@ -55,7 +55,7 @@ function mprSelectReport(type) {
    1. COMPANY POSITION (Balance Sheet)
    ════════════════════════════════════════════════════════════════════════ */
 function mprRenderPositionForm() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = financeeToday();
   document.getElementById('mpr-form-container').innerHTML = `
     <div class="mpr-filter-card">
       <div class="filter-field">
@@ -143,7 +143,7 @@ function mprRenderPosition(data) {
    2. INCOME STATEMENT (Profit & Loss)  — auto-calculated
    ════════════════════════════════════════════════════════════════════════ */
 function mprRenderIncomeForm() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = financeeToday();
   const first = today.slice(0, 8) + '01';
   document.getElementById('mpr-form-container').innerHTML = `
     <div class="mpr-filter-card">

@@ -680,9 +680,17 @@ function recalcAmount() {
   if (amountEl) amountEl.textContent = total.toFixed(2);
 }
 
+// The pieces of the return that is open: it takes its own pieces back when they are typed again.
+const savedPieces = new Map();
+
 // ── addSerial — create a styled return-serial-row ────────────────────────────
 function addSerial(autoFocus = true) {
   if (window.AutoSerialReturns) { AutoSerialReturns.add(autoFocus); return; }
+  addSerialRow(autoFocus);
+}
+
+// saved: a piece of the return that is open.
+function addSerialRow(autoFocus, saved) {
   const container = document.getElementById("serials");
 
   const row = document.createElement("div");
@@ -723,8 +731,9 @@ function addSerial(autoFocus = true) {
     const val = serialInput.value.trim();
     if (!val) { itemInput.value = ""; itemPrice.value = ""; recalcAmount(); return; }
 
-    fetch(`/purchaseReturn/lookup/${encodeURIComponent(val)}/`)
-      .then(r => r.json())
+    const own = savedPieces.get(val);
+    (own ? Promise.resolve({ success: true, ...own })
+         : fetch(`/purchaseReturn/lookup/${encodeURIComponent(val)}/`).then(r => r.json()))
       .then(data => {
         if (data.success) {
           itemInput.value  = data.item_name || "";
@@ -745,6 +754,13 @@ function addSerial(autoFocus = true) {
       .catch(() => Alerts.error(financeeGettext("Failed to fetch serial details.")));
   });
 
+  if (saved) {
+    serialInput.value = saved.serial;
+    itemInput.value   = saved.item_name;
+    itemPrice.value   = saved.item_price;
+    serialInput.classList.add("serial-valid");
+  }
+
   row.appendChild(serialInput);
   row.appendChild(itemInput);
   row.appendChild(itemPrice);
@@ -752,7 +768,7 @@ function addSerial(autoFocus = true) {
   container.appendChild(row);
 
   if (autoFocus) serialInput.focus();
-  updateCount();
+  if (!saved) updateCount();
 }
 
 // ── handleEnterKey — move to next serial on Enter ────────────────────────────
@@ -783,7 +799,7 @@ async function submitReturn(event) {
     return;
   }
 
-  const returnDate = document.getElementById("return_date").value || new Date().toISOString().slice(0, 10);
+  const returnDate = document.getElementById("return_date").value || financeeToday();
   // A company with automatic serials sends lines of bill, item and quantity.
   const autoLines = window.AutoSerialReturns ? (action === "delete" ? { items: [] } : AutoSerialReturns.lines()) : null;
   if (autoLines && autoLines.problem) {
@@ -869,41 +885,14 @@ function renderPurchaseReturnData(data) {
   // Rebuild serial rows
   const container = document.getElementById("serials");
   container.innerHTML = "";
+  savedPieces.clear();
 
   if (window.AutoSerialReturns) AutoSerialReturns.render(data);
   else if (Array.isArray(data.items)) {
     data.items.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "return-serial-row";
-
-      const serialInput = document.createElement("input");
-      serialInput.type      = "text";
-      serialInput.value     = item.serial_number || "";
-      serialInput.className = "serial-input serial-valid";
-
-      const itemInput = document.createElement("input");
-      itemInput.type      = "text";
-      itemInput.value     = item.item_name || "";
-      itemInput.className = "item-name-input";
-      itemInput.readOnly  = true;
-
-      const itemPrice = document.createElement("input");
-      itemPrice.type      = "text";
-      itemPrice.value     = item.unit_price || "";
-      itemPrice.className = "item-price-input";
-      itemPrice.readOnly  = true;
-
-      const removeBtn = document.createElement("button");
-      removeBtn.type      = "button";
-      removeBtn.className = "return-row-remove";
-      removeBtn.innerHTML = "×";
-      removeBtn.onclick   = () => { row.remove(); updateCount(); };
-
-      row.appendChild(serialInput);
-      row.appendChild(itemInput);
-      row.appendChild(itemPrice);
-      row.appendChild(removeBtn);
-      container.appendChild(row);
+      const piece = { item_name: item.item_name || "", item_price: item.unit_price || "" };
+      savedPieces.set(item.serial_number, piece);
+      addSerialRow(false, { serial: item.serial_number || "", ...piece });
     });
   }
 
@@ -911,9 +900,11 @@ function renderPurchaseReturnData(data) {
 }
 
 // ── navigatePurchaseReturn ───────────────────────────────────────────────────
-async function navigatePurchaseReturn(action) {
+// openId: the document to open. Its number goes on the screen with the document itself, so after a failed
+// load the screen still holds the document it shows, and Save corrects that one.
+async function navigatePurchaseReturn(action, openId) {
   try {
-    const currentId = document.getElementById("current_return_id").value || "";
+    const currentId = openId || document.getElementById("current_return_id").value || "";
     const res  = await fetch(`/purchaseReturn/get-purchase-return/?action=${action}&current_id=${currentId}`, {
       headers: { "X-Requested-With": "XMLHttpRequest" }
     });
@@ -1029,7 +1020,7 @@ $(document).ready(function () {
 
   // Initialise with 3 blank rows
   for (let i = 0; i < 3; i++) addSerial(false);
-  document.getElementById("return_date").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("return_date").value = financeeToday();
 });
 
 // ── History / Date-wise modals ────────────────────────────────────────────────
@@ -1106,7 +1097,7 @@ function filterPurchaseReturnTable(q) {
 function purchaseReturnHistory()  { fetchPurchaseReturnSummary(); }
 
 function purchaseReturnDateWise() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
     title: financeeGettext("📅 Select Date Range"),
     html: `<label>${financeeHtml("From Date")}</label><br>
@@ -1124,8 +1115,7 @@ function purchaseReturnDateWise() {
 }
 
 function viewPurchaseReturnDetails(id) {
-  document.getElementById("current_return_id").value = id;
-  navigatePurchaseReturn("current");
+  navigatePurchaseReturn("current", id);
   Swal.close();
 }
 

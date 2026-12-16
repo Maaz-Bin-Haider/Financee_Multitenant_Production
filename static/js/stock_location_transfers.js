@@ -114,10 +114,6 @@
     const signature = url + "\n" + JSON.stringify(payload);
     return pending && pending.signature === signature ? pending : { signature: signature, key: make() };
   }
-  function localDay(now) {
-    const two = function (value) { return String(value).padStart(2, "0"); };
-    return now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
-  }
   // A label with its value. After right-to-left words the digits of a date would be shown in reverse order;
   // a left-to-right mark keeps the value as it is written. Left-to-right labels need none.
   function labelled(label, value) {
@@ -212,7 +208,7 @@
 
   const api = { fill: fill, phrase: phrase, parseSerials: parseSerials, grouped: grouped, problem: problem, checked: checked,
                 steps: steps, mixed: mixed, tickable: tickable, picked: picked, slipItems: slipItems, newKey: newKey,
-                keyed: keyed, localDay: localDay, labelled: labelled, drawSlip: drawSlip };
+                keyed: keyed, labelled: labelled, drawSlip: drawSlip };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const document = root.document;
@@ -490,7 +486,7 @@
 
     if (offered.receive) {
       const block = make("div", null, "stock-locations-step"), when = make("input");
-      const today = localDay(new Date());
+      const today = root.financeeToday();
       when.type = "date";
       when.min = transfer.ship_date;
       when.value = today < transfer.ship_date ? transfer.ship_date : today;
@@ -690,7 +686,7 @@
         root.Alerts.warning(labels.two_needed);
         return;
       }
-      if (!day.value) day.value = localDay(new Date());
+      if (!day.value) day.value = root.financeeToday();
       refill();
       creator.hidden = false;
       creator.scrollIntoView({ block: "nearest" });

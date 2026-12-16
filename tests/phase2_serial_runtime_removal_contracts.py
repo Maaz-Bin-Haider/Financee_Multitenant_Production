@@ -311,7 +311,7 @@ checks = {
     # A month, year, 7 or 30 days start on the right day in every time zone.
     "279 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 279
-        and files_hash(serial_ui_paths) == "ed99d982eaf3dba77af9ac2da2d030fc60ad74974d6b9bc66ff60a281beb12a6",
+        and files_hash(serial_ui_paths) == "2cbeb82124b85f87f946caacc366ad3b8b2090ee0676a787ba99ceac8bdda5b1",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

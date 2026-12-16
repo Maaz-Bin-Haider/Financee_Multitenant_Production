@@ -6,6 +6,10 @@
     var language = document.documentElement.lang || 'en';
     return (language === 'en' ? 'en-GB' : language) + '-u-ca-gregory-nu-latn';
   };
+  // Today as YYYY-MM-DD in the companies' own time zone: the date the server goes by, wherever the browser is.
+  root.financeeToday = function (now) {
+    return (now || new Date()).toLocaleDateString('sv-SE', { timeZone: document.documentElement.dataset.timeZone });
+  };
   var columns = {
     entry_date: t('Entry date'), journal_id: t('Journal ID'), description: t('Description'),
     party_name: t('Party'), account_type: t('Account type'), debit: t('Debit'), credit: t('Credit'),

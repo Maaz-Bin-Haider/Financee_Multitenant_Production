@@ -97,12 +97,6 @@ function money(value) {
     { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function todayISO() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString().slice(0, 10);
-}
-
 function currencyCode() {
   const code = String(window.FINANCEE_CURRENCY || "").trim();
   return code || "PKR";
@@ -525,7 +519,7 @@ function initDraftSearch() {
 /* ── boot ─────────────────────────────────────────────────────────────── */
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("invoice_date").value = todayISO();
+  document.getElementById("invoice_date").value = financeeToday();
   initDraftSearch();
 
   /* /draft/convert/screen/?draft=<number> opens that draft. A number that is

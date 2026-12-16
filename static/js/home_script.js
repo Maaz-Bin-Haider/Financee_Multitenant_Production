@@ -60,10 +60,9 @@ function rankBadge(n) {
   const cls = n===1?"rank-1":n===2?"rank-2":n===3?"rank-3":"rank-n";
   return `<span class="rank-badge ${cls}">${n}</span>`;
 }
-// Counted from the system's own date, which is UTC, so that a month begins on its first day in
-// Pakistan too. Seven days are today and the six before it, as on the charts.
-function rangeToParams(range, now=new Date()) {
-  const y=now.getUTCFullYear(), m=now.getUTCMonth(), d=now.getUTCDate();
+// Counted from the system's own date. Seven days are today and the six before it, as on the charts.
+function rangeToParams(range, today=financeeToday()) {
+  const y=+today.slice(0,4), m=today.slice(5,7)-1, d=+today.slice(8);
   const s=(...day)=>new Date(Date.UTC(...day)).toISOString().slice(0,10);
   const from={today:[y,m,d], "7d":[y,m,d-6], "30d":[y,m,d-29], mtd:[y,m,1], ytd:[y,0,1]}[range];
   return from ? {from:s(...from), to:s(y,m,d)} : {};
@@ -137,7 +136,7 @@ async function initDashboard() {
 // SMART ALERTS — popup, dismiss-for-today via localStorage
 // ══════════════════════════════════════════════════════════════════════════
 async function loadSmartAlerts() {
-  const today = new Date().toISOString().slice(0,10);
+  const today = financeeToday();
   const dismissed = localStorage.getItem("dash_alerts_dismissed");
   if(dismissed === today) return; // suppressed for today
 
@@ -161,7 +160,7 @@ async function loadSmartAlerts() {
 
 // Bell click → always show
 $("dash-alerts-bell")?.addEventListener("click", async () => {
-  const today = new Date().toISOString().slice(0,10);
+  const today = financeeToday();
   localStorage.removeItem("dash_alerts_dismissed"); // force reload
   await loadSmartAlerts();
   showModal("alerts-modal-overlay");
@@ -169,7 +168,7 @@ $("dash-alerts-bell")?.addEventListener("click", async () => {
 
 $("alerts-modal-ok")?.addEventListener("click", () => {
   if($("alerts-dismiss-today").checked) {
-    localStorage.setItem("dash_alerts_dismissed", new Date().toISOString().slice(0,10));
+    localStorage.setItem("dash_alerts_dismissed", financeeToday());
   }
   closeModal("alerts-modal-overlay");
 });
@@ -322,7 +321,7 @@ $("chart-pdf-btn")?.addEventListener("click", async () => {
       styles:{fontSize:8}, headStyles:{fillColor:[59,130,246]},
     });
   }
-  doc.save(`revenue_profit_${new Date().toISOString().slice(0,10)}.pdf`);
+  doc.save(`revenue_profit_${financeeToday()}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 });
 
@@ -344,10 +343,9 @@ $("cash-kpi-card")?.addEventListener("click", function () {
   // Opens the ledger only while the Cash Ledger report is on (data-ledger).
   if (this.dataset.ledger !== "1") return;
   // Pre-fill last 7 days
-  const now = new Date();
-  const from7 = new Date(now); from7.setDate(from7.getDate()-6);
-  $("cash-from").value = from7.toISOString().slice(0,10);
-  $("cash-to").value   = now.toISOString().slice(0,10);
+  const week = rangeToParams("7d");
+  $("cash-from").value = week.from;
+  $("cash-to").value   = week.to;
   showModal("cash-modal-overlay");
   loadCashLedger();
 });
@@ -1076,7 +1074,7 @@ function exportSectionPdf(section) {
   } else if(tableIds[section]) {
     doc.autoTable({html:"#"+tableIds[section],startY:26,styles:{fontSize:8},headStyles:{fillColor:[59,130,246]}});
   }
-  doc.save(`${section}_${new Date().toISOString().slice(0,10)}.pdf`);
+  doc.save(`${section}_${financeeToday()}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 }
 
@@ -1088,7 +1086,7 @@ function exportModalPdf(title, tableId) {
   doc.setFontSize(15); doc.text(title, 14, 16);
   doc.setFontSize(8); doc.setTextColor(100); doc.text(financeeGettext("Generated: ")+new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")),14,22);
   doc.autoTable({html:"#"+tableId,startY:26,styles:{fontSize:8},headStyles:{fillColor:[59,130,246]}});
-  doc.save(`${title.replace(/\s+/g,"_").toLowerCase()}_${new Date().toISOString().slice(0,10)}.pdf`);
+  doc.save(`${title.replace(/\s+/g,"_").toLowerCase()}_${financeeToday()}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 }
 

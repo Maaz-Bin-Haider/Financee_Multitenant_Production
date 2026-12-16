@@ -4622,8 +4622,8 @@ function initLedger2Autocomplete() {
 
 /* ── Form ──────────────────────────────────────────────────── */
 function renderLedger2Form() {
-  const today = new Date().toISOString().split("T")[0];
-  const yearStart = `${new Date().getFullYear()}-01-01`;
+  const today = financeeToday();
+  const yearStart = `${financeeToday().slice(0, 4)}-01-01`;
   document.getElementById("ledger2-form-area").innerHTML = `
     <div class="l2-form-row">
       <div class="l2-field autocomplete-container" style="position:relative; flex:2;">

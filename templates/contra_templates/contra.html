@@ -167,7 +167,7 @@
   document.getElementById("btnNewEntry").addEventListener("click", clearContraForm);
 
   function clearContraForm() {
-    document.getElementById("contra_date").valueAsDate = new Date();
+    document.getElementById("contra_date").value = financeeToday();
     document.getElementById("from_search_name").value = "";
     document.getElementById("to_search_name").value = "";
     document.getElementById("amount").value = "";

@@ -1088,7 +1088,8 @@ function fetchItemBySerial(serial) {
   serial = _norm(serial);
   if (!serial) return Promise.resolve({ success: false, message: financeeGettext("Empty serial.") });
   if (_serialLookupCache.has(serial)) return _serialLookupCache.get(serial);
-  const p = fetch(`/sale/lookup/${encodeURIComponent(serial)}/`, {
+  // The sale on the screen may take back its own pieces.
+  const p = fetch(`/sale/lookup/${encodeURIComponent(serial)}/?sale_id=${document.getElementById("current_sale_id").value}`, {
     method: "GET",
     headers: { "X-Requested-With": "XMLHttpRequest" },
   }).then(r => r.json()).catch(() => ({ success: false, message: financeeGettext("Network error.") }));
@@ -1430,7 +1431,7 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
   fetch("/sale/bulk-lookup/", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
-    body: JSON.stringify({ raw: rawText }),
+    body: JSON.stringify({ raw: rawText, sale_id: document.getElementById("current_sale_id").value }),
   }).then(r => r.json()).then(data => {
     Swal.close();
 
@@ -1575,7 +1576,7 @@ function buildAndSubmit(event) {
 
   const partyName   = document.getElementById("search_name").value.trim();
   let   saleDate    = document.getElementById("sale_date").value;
-  if (!saleDate) saleDate = new Date().toISOString().slice(0, 10);
+  if (!saleDate) saleDate = financeeToday();
 
   if (!partyName) {
     // Swal.fire({ icon: "warning", title: "Missing Customer",
@@ -1807,9 +1808,11 @@ $(document).ready(function () {
 
 
 // ── Navigate sale invoices ───────────────────────────────────────────────────
-async function navigateSale(action) {
+// openId: the document to open. Its number goes on the screen with the document itself, so after a failed
+// load the screen still holds the document it shows, and Save corrects that one.
+async function navigateSale(action, openId) {
   try {
-    const currentId = document.getElementById("current_sale_id").value || "";
+    const currentId = openId || document.getElementById("current_sale_id").value || "";
     const response  = await fetch(
       `/sale/get-sale/?action=${action}&current_id=${currentId}`,
       { method: "GET", headers: { "X-Requested-With": "XMLHttpRequest" } }
@@ -1835,6 +1838,7 @@ function renderSaleData(data) {
   document.getElementById("search_name").value       = data.Party || "";
   document.getElementById("sale_date").value         = data.invoice_date || "";
   document.getElementById("current_sale_id").value   = data.sales_invoice_id || "";
+  _serialLookupCache.clear(); // what may be sold depends on the sale that is open
   if (window.DocumentAttachments) DocumentAttachments.load(data.sales_invoice_id || "");
   const _descEl = document.getElementById("sale_description");
   if (_descEl) _descEl.value = data.description || "";
@@ -1937,7 +1941,7 @@ window.addEventListener("DOMContentLoaded", () => {
   // Start with 3 blank rows
   for (let i = 0; i < 3; i++) addItemRow(false);
   calculateTotal();
-  document.getElementById("sale_date").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("sale_date").value = financeeToday();
   document.getElementById("walkInPaymentMethod")?.addEventListener("change", updateWalkInAmounts);
   document.getElementById("walkInCashAmount")?.addEventListener("input", updateWalkInAmounts);
   document.getElementById("walkInBank")?.addEventListener("change", () => {
@@ -2219,7 +2223,7 @@ function filterSaleTable(query) {
 
 function saleHistory()   { fetchSaleSummary(); }
 function saleDateWise()  {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
     title: financeeGettext("📅 Select Date Range"),
     html: `
@@ -2244,8 +2248,7 @@ function saleDateWise()  {
 }
 
 function viewSaleDetails(saleID) {
-  document.getElementById("current_sale_id").value = saleID;
-  navigateSale("current");
+  navigateSale("current", saleID);
   Swal.close();
 }
 // ── Cash Sale toggle ─────────────────────────────────────────────────────────

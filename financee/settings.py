@@ -164,7 +164,10 @@ FORMAT_MODULE_PATH = ['user_settings.formats']
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 LANGUAGE_COOKIE_HTTPONLY = True
 
-TIME_ZONE = 'UTC'
+# The companies' own date: a day begins at midnight in Pakistan, for the server, the database
+# session (CURRENT_DATE in the business functions) and, through base.html, the screens.
+TIME_ZONE = 'Asia/Karachi'
+DATABASES['default']['TIME_ZONE'] = TIME_ZONE
 
 USE_I18N = True
 

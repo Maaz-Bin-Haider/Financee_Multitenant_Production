@@ -222,7 +222,7 @@ function mcExportPDF() {
     styles: { fontStyle: "bold" },
   });
 
-  doc.save("month_end_close_" + new Date().toISOString().slice(0, 10) + ".pdf");
+  doc.save("month_end_close_" + financeeToday() + ".pdf");
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 }
 
@@ -244,7 +244,7 @@ function mcExportCSV() {
   const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "month_end_close_" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.download = "month_end_close_" + financeeToday() + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("csv");
   URL.revokeObjectURL(a.href);

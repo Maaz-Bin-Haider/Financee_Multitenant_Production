@@ -78,8 +78,8 @@ function _clearTable() {
 
 // ── Cash Ledger ──────────────────────────────────────────────
 function renderCashLedgerForm() {
-  const today = new Date().toISOString().split("T")[0];
-  const yrStart = `${new Date().getFullYear()}-01-01`;
+  const today = financeeToday();
+  const yrStart = `${financeeToday().slice(0, 4)}-01-01`;
 
   $("#report-form-container").html(`
     <div class="filter-form">
@@ -102,7 +102,7 @@ function renderCashLedgerForm() {
 
 // ── Party Ledger ─────────────────────────────────────────────
 function renderLedgerForm() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
 
   $("#report-form-container").html(`
     <div class="filter-form">
@@ -492,7 +492,7 @@ $(document).on("click", "#download_pdf", function () {
     drawFooter(i, totalPg);
   }
 
-  doc.save(`${m.title.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.pdf`);
+  doc.save(`${m.title.replace(/\s+/g, "_")}_${financeeToday()}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 });
 
@@ -535,7 +535,7 @@ $(document).on("click", "#download_csv", function () {
   const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = Object.assign(document.createElement("a"), {
     href: URL.createObjectURL(blob),
-    download: `${m.title.replace(/\s+/g,"_")}_${new Date().toISOString().split("T")[0]}.csv`,
+    download: `${m.title.replace(/\s+/g,"_")}_${financeeToday()}.csv`,
     style: "display:none",
   });
   document.body.appendChild(a); a.click(); document.body.removeChild(a);

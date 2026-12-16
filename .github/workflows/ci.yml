@@ -56,6 +56,7 @@ jobs:
       - run: node tests/test_auto_serials.js
       - run: node tests/test_entry_lines.js
       - run: node tests/test_save_once.js
+      - run: node tests/test_document_screens.js
       - run: node tests/test_report_periods.js
       - run: python tests/test_report_email_rendering.py
       - run: bash tests/test_report_worker_lifecycle.sh

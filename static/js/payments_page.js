@@ -481,7 +481,7 @@ $(document).ready(function () {
   // Set today's date on page load (if field is empty)
   const dateInput = document.getElementById("payment_date");
   if (dateInput && !dateInput.value) {
-    dateInput.valueAsDate = new Date();
+    dateInput.value = financeeToday();
   }
 
   // Set initial form mode based on whether we have an ID
@@ -611,8 +611,9 @@ function fetchPartyBalance(partyName) {
 
 
 /* ===== NAVIGATE PAYMENT (Previous / Next) ===== */
-function navigatePayment(action) {
-  const currentId = document.getElementById("current_payment_id").value || "";
+// openId: the entry to open. Its number goes on the screen with the entry itself.
+function navigatePayment(action, openId) {
+  const currentId = openId || document.getElementById("current_payment_id").value || "";
 
   fetch(`/payments/payment/get/?action=${action}&current_id=${encodeURIComponent(currentId)}`)
     .then(res => res.json())
@@ -808,7 +809,7 @@ $("#btnOldPayments").on("click", function () {
 
 /* Date-wise button */
 $("#btnVendorPayments").on("click", function () {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
     title:             financeeGettext("Filter by Date Range"),
     html: `

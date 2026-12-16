@@ -197,7 +197,7 @@
   });
 
   function clearReceiptForm() {
-    document.getElementById("receipt_date").valueAsDate = new Date();
+    document.getElementById("receipt_date").value = financeeToday();
     document.getElementById("search_name").value = "";
     document.getElementById("amount").value = "";
     document.getElementById("method").value = "Cash";

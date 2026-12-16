@@ -73,7 +73,7 @@ function selectReport(type) {
 // ═══════════════════════════════════════════
 
 function renderHistoryForm() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
   $("#report-form-container").html(`
     <div class="filter-form">
       <div class="filter-field autocomplete-container">
@@ -381,7 +381,7 @@ $(document).on("click", "#download_pdf", function () {
   const totalPg = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPg; i++) { doc.setPage(i); drawHeader(i, totalPg); drawFooter(i, totalPg); }
 
-  doc.save(`${m.title.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.pdf`);
+  doc.save(`${m.title.replace(/\s+/g, "_")}_${financeeToday()}.pdf`);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 });
 
@@ -418,7 +418,7 @@ $(document).on("click", "#download_csv", function () {
 
   const a = Object.assign(document.createElement("a"), {
     href: URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" })),
-    download: `${m.title.replace(/\s+/g,"_")}_${new Date().toISOString().split("T")[0]}.csv`,
+    download: `${m.title.replace(/\s+/g,"_")}_${financeeToday()}.csv`,
     style: "display:none",
   });
   document.body.appendChild(a); a.click(); document.body.removeChild(a);

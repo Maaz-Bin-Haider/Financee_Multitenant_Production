@@ -445,6 +445,8 @@ def _print_and_exit(results):
 
 def standalone(run_fn, group):
     """Entry point for running a single domain module directly."""
+    # The same date as this process: Django's settings set TZ, so CURRENT_DATE is date.today() here too.
+    DSN["options"] = f"-c timezone={os.environ.get('TZ', 'UTC')}"
     conn = psycopg2.connect(**DSN)
     conn.autocommit = True
     tenants = discover_tenants(conn)

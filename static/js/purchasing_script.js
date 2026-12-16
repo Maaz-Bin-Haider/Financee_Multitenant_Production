@@ -3392,7 +3392,7 @@ function buildAndSubmit(event) {
 
   const partyName = document.getElementById("search_name").value.trim();
   let purchaseDate = document.getElementById("purchase_date").value;
-  if (!purchaseDate) purchaseDate = new Date().toISOString().slice(0,10);
+  if (!purchaseDate) purchaseDate = financeeToday();
 
   if (!partyName) {
     // Swal.fire({ icon:"warning", title:"Missing Vendor",
@@ -3538,7 +3538,7 @@ document.querySelectorAll('button[type="submit"]').forEach(btn => {
 window.addEventListener("DOMContentLoaded", () => {
   for (let i = 0; i < 3; i++) addItemRow(false);
   calculateTotal();
-  document.getElementById("purchase_date").value = new Date().toISOString().slice(0,10);
+  document.getElementById("purchase_date").value = financeeToday();
   if (window.DocumentAttachments) {
     DocumentAttachments.init("purchase", () => document.getElementById("current_purchase_id")?.value || "");
   }
@@ -3672,9 +3672,11 @@ $(document).on("click", e => {
 
 
 // ── Navigate purchase invoices ────────────────────────────────────────────────
-async function navigatePurchase(action) {
+// openId: the document to open. Its number goes on the screen with the document itself, so after a failed
+// load the screen still holds the document it shows, and Save corrects that one.
+async function navigatePurchase(action, openId) {
   try {
-    const currentId = document.getElementById("current_purchase_id").value || "";
+    const currentId = openId || document.getElementById("current_purchase_id").value || "";
     const res = await fetch(
       `/purchase/get-purchase/?action=${action}&current_id=${currentId}`,
       { method:"GET", headers:{"X-Requested-With":"XMLHttpRequest"} }
@@ -4039,7 +4041,7 @@ function filterPurchaseTable(query) {
 
 function purchaseHistory()  { fetchPurchaseSummary(); }
 function purchaseDateWise() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = financeeToday();
   Alerts.dialog({  /* was Swal.fire — centered input dialog, standardized animation */
     title:financeeGettext("📅 Select Date Range"),
     html:`
@@ -4063,8 +4065,7 @@ function purchaseDateWise() {
 }
 
 function viewPurchaseDetails(purchaseId) {
-  document.getElementById("current_purchase_id").value = purchaseId;
-  navigatePurchase("current");
+  navigatePurchase("current", purchaseId);
   Swal.close();
 }
 // ── Cash Purchase toggle ─────────────────────────────────────────────────────

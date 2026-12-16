@@ -102,12 +102,6 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function todayISO() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString().slice(0, 10);
-}
-
 function currencyCode() {
   const code = String(window.FINANCEE_CURRENCY || "").trim();
   return code || "PKR";
@@ -263,6 +257,9 @@ function setItemName(row, name) {
 
 /* ── serial validation ────────────────────────────────────────────────── */
 
+/* The pieces held by the draft that is open, and their items: typed again, they are still its own. */
+const savedPieces = new Map();
+
 async function commitSerial(input, row) {
   const serial = input.value.trim();
   if (!serial) { recalcTotals(); return false; }
@@ -276,7 +273,8 @@ async function commitSerial(input, row) {
     return false;
   }
 
-  const result = await postJSON(DRAFT_URLS.lookup, { serial });
+  const result = savedPieces.has(serial) ? { success: true, item_name: savedPieces.get(serial) }
+    : await postJSON(DRAFT_URLS.lookup, { serial });
   /* The box may have been edited while the lookup was out. An answer about a
      serial it no longer holds is dropped rather than written over the newer
      one (the newer value has its own lookup on the way). */
@@ -550,12 +548,13 @@ function refreshDescriptions() {
 
 function newDraft() {
   document.getElementById("items").innerHTML = "";
+  savedPieces.clear();
   document.getElementById("current_draft_id").value = "";
   document.getElementById("draftIdBadge").textContent = "#NEW";
   document.getElementById("entryByName").textContent = "—";
   document.getElementById("search_name").value = "";
   document.getElementById("draft_description").value = "";
-  document.getElementById("draft_date").value = todayISO();
+  document.getElementById("draft_date").value = financeeToday();
   setStatus("Open");
   setSaveLabel(false);
   unlock();
@@ -616,8 +615,10 @@ function renderDraft(draft) {
   setSaveLabel(true);
 
   document.getElementById("items").innerHTML = "";
+  savedPieces.clear();
   (draft.items || []).forEach((item) => {
     if (!item.serials || !item.serials.length) { return; }
+    item.serials.forEach((serial) => savedPieces.set(serial, item.item_name));
     const row = addItemRow(false);
     row.querySelector(".serials").innerHTML = "";
     setItemName(row, item.item_name);
@@ -645,7 +646,7 @@ function applyLock(draft) {
   setDisabled("addItemBtn", locked);
   setDisabled("bulkPasteBtn", locked);
 
-  document.querySelectorAll("#items input, #search_name, #draft_date, #draft_description")
+  document.querySelectorAll("#items input:not(.qty-box), #search_name, #draft_date, #draft_description")
     .forEach((el) => { el.readOnly = locked; });
   document.querySelectorAll("#items .custom-btn")
     .forEach((el) => { el.disabled = locked; });
@@ -654,7 +655,7 @@ function applyLock(draft) {
 function unlock() {
   ["saveBtn", "deleteBtn", "releaseBtn", "cancelBtn", "addItemBtn", "bulkPasteBtn"]
     .forEach((id) => setDisabled(id, false));
-  document.querySelectorAll("#items input, #search_name, #draft_date, #draft_description")
+  document.querySelectorAll("#items input:not(.qty-box), #search_name, #draft_date, #draft_description")
     .forEach((el) => { el.readOnly = false; });
 }
 
@@ -668,7 +669,7 @@ function setDisabled(id, value) {
 async function draftHistory() { await showSummary({}); }
 
 async function draftDateWise() {
-  const today = todayISO();
+  const today = financeeToday();
   /* Laid out like the Sale screen's range picker -- labelled fields and a
      verb on the button -- rather than two bare date boxes. */
   const answer = await Alerts.dialog({

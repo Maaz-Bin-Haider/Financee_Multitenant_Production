@@ -51,9 +51,8 @@ document.addEventListener("DOMContentLoaded", () => {
         new MutationObserver(refresh).observe(input, { attributes: true, attributeFilter: ["value"] });
         window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
         if (selected) {
-            input.value = selected;
             const navigate = window[link.dataset.landedCostNavigate];
-            if (typeof navigate === "function") navigate("current");
+            if (typeof navigate === "function") navigate("current", selected);
         }
         refresh();
     }

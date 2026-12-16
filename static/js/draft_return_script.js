@@ -97,12 +97,6 @@ function money(value) {
     { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function todayISO() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString().slice(0, 10);
-}
-
 function currencyCode() {
   const code = String(window.FINANCEE_CURRENCY || "").trim();
   return code || "PKR";
@@ -175,6 +169,9 @@ function nextEmptySerialInput(after) {
   return later || addSerialRow(false).querySelector(".dr-serial");
 }
 
+/* The pieces of the return that is open: typed again, they are still its own. */
+const savedPieces = new Map();
+
 async function lookupSerial(input, row) {
   const serial = input.value.trim();
   if (!serial) { clearRow(row); recalc(); return false; }
@@ -189,7 +186,7 @@ async function lookupSerial(input, row) {
     return false;
   }
 
-  const result = await postJSON(DR_URLS.lookup, { serial });
+  const result = savedPieces.get(serial) || await postJSON(DR_URLS.lookup, { serial });
   /* The box may have been edited while the lookup was out: an answer about a
      serial it no longer holds is dropped (the newer value has its own). */
   if (input.value.trim() !== serial) { return false; }
@@ -343,13 +340,14 @@ function refreshDescriptions() {
 
 function newReturn() {
   setSaveLabel(false);
+  savedPieces.clear();
   document.getElementById("serials").innerHTML = "";
   document.getElementById("current_return_id").value = "";
   document.getElementById("returnIdBadge").textContent = "#NEW";
   document.getElementById("entryByName").textContent = "—";
   document.getElementById("party_name").value = "";
   document.getElementById("return_description").value = "";
-  document.getElementById("return_date").value = todayISO();
+  document.getElementById("return_date").value = financeeToday();
   setDisabled(false);
   addSerialRow(false);
   recalc();
@@ -395,12 +393,12 @@ function renderReturn(data) {
   document.getElementById("entryByName").textContent = data.created_by || "—";
 
   document.getElementById("serials").innerHTML = "";
-  (data.items || []).forEach((item) => addSerialRow(false, {
-    serial_number: item.serial_number,
-    item_name: item.item_name,
-    sold_price: item.sold_price,
-    draft_invoice_id: data.draft_invoice_id,
-  }));
+  savedPieces.clear();
+  (data.items || []).forEach((item) => {
+    const piece = { item_name: item.item_name, sold_price: item.sold_price, draft_invoice_id: data.draft_invoice_id };
+    savedPieces.set(item.serial_number, { success: true, customer_name: data.Party, ...piece });
+    addSerialRow(false, { serial_number: item.serial_number, ...piece });
+  });
   recalc();
   /* recalc() empties the customer when no serial is on screen; a saved return
      always names its customer, so it is shown whatever its rows hold. */
@@ -422,7 +420,7 @@ function setDisabled(value) {
 async function returnHistory() { await showSummary({}); }
 
 async function returnDateWise() {
-  const today = todayISO();
+  const today = financeeToday();
   const answer = await Alerts.dialog({
     title: financeeGettext("📅 Select Date Range"),
     html: `
