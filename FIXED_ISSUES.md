@@ -1162,3 +1162,55 @@ which fails on the version before; `node tests/test_save_once.js` and `tests/tes
 and one invented business of 1,438 saves in seven companies put through the version before and this
 one. The books were identical after every save, 8,006 of 8,164 report answers were the same, and the
 rest were the corrected Company Position and report pages that load the new script.
+
+## 2026-12-16: Release 2 of the full system test: stock, parties, drafts and the date around midnight
+
+Fourteen of the 51 approved problems. A read-only check of production found nothing that needs to be
+corrected there.
+
+**Stock and documents**
+
+1. Two people who saved a vendor return of the same piece at the same moment both succeeded, so the
+   vendor was charged twice. `create_purchase_return` locks the pieces before it looks at them.
+2. An item typed in small letters was refused on a sale and made a second item on a bill.
+   `item_id_for_name` finds the exact name first, then the same name in other letters, and every
+   bill, sale, draft and automatic serials line asks it.
+3. A bill could change the item of a piece that was already sold, returned or reserved, so the bill
+   and the sale named two items. `validate_purchase_update2` refuses that line; the others can change.
+4. Automatic serials: saving a bill again could swap the prices of its pieces between two lines of one
+   item, and so change an old vendor return. `auto_serial_bill_places` gives every piece its own line back.
+5. A bill's shipping, location and files were saved one by one on an unchanged bill, so a refused one
+   left the others behind. They are one transaction now.
+
+**Screens**
+
+6. Enter in the price box saved the invoice. Enter in a box of a line goes to the next box
+   (`static/js/save_once.js`); only the Save button saves.
+7. Opening a document wrote its number on the screen before it was loaded. When the load failed, the
+   next save overwrote that document with the one on the screen. The number now comes with the document.
+8. A saved sale refused its own serial when it was removed and typed again. The look-up is told which
+   sale is open. Both return screens and both draft screens had the same fault.
+
+**Parties and drafts**
+
+9. A customer with sales could become only a vendor, after which none of its documents could be
+   corrected. `party_stands_on` refuses a type that loses an account with entries and suggests Both,
+   which also makes the old documents of a party that was already changed work again.
+10. A credit sale could be made to an expense party, which has no customer account.
+    `assert_credit_customer` refuses it; a sale that already exists can still be corrected.
+11. Editing a party dated its opening entry today. The entry keeps its number and its date.
+12. The built-in cash parties could be renamed, and the next cash sale made a second one.
+13. A draft whose sale was deleted still said "Converted". It says "Sale deleted" or "Sale partly
+    deleted". It stays closed, and its pieces are free.
+
+**Around midnight**
+
+14. The server went by the date in UTC. From midnight to five in the morning in Pakistan it was still
+    yesterday: an entry dated today was refused as a future date, and the screens offered yesterday.
+    The server, the database session and the screens go by Pakistan's date. See `PROJECT_CONTEXT.md`,
+    One date.
+
+No table, column or migration is added and no old entry is rewritten. Verification:
+`tests/suite/test_stock_party_rules.py` and the new parts of `test_auto_serials.py`, which fail on the
+version before; `node tests/test_document_screens.js` and `tests/test_report_periods.js`; the whole
+suite also ran in a time zone where the new day had already begun.

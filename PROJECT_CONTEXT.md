@@ -480,6 +480,22 @@ Each save of money or stock carries a key made on the page (`static/js/save_once
 
 Covered: sale, purchase, both returns, opening stock, owner equity, receipt, payment and contra. Not covered, on purpose: draft screens, where the reserved serials refuse a second save, and opening cash, where saving again changes nothing. A new save screen of money or stock must use both halves. Tests: `node tests/test_save_once.js`, `tests/suite/test_saving_screens_http.py`.
 
+### One date
+
+The companies' date is Pakistan's (`TIME_ZONE = 'Asia/Karachi'` in `financee/settings.py`, fixed 2026-12-16; it was UTC). Django applies it to the Python process, so `date.today()` follows it, and `DATABASES['default']['TIME_ZONE']` gives it to every database session, so `CURRENT_DATE` in the business functions does too. `base.html` hands it to the page as `data-time-zone`, and a screen asks `financeeToday()` (`static/js/locale_ui.js`) for today; `node tests/test_report_periods.js` fails when a script works it out by itself. A direct `psql` session is still in UTC. The older columns without a time zone (`date_created`, `created_at` of items, `movement_date`, `closed_at` of a closed month) hold the local time from this release on and UTC before it; they are shown, never used in a calculation. Report emails and Team Activity keep their own time zone settings.
+
+### Which item, party and piece a document may name
+
+Added 2026-12-16 (`tenant_template.sql`, `production_hardening.sql`, `add_draft_invoices.sql`, `fix_party_account_links.sql`):
+
+- `item_id_for_name(name)` is the one way to find an item by its name: the exact name, else the same name in other letters. Every new screen or function that takes an item name must use it, or a second item is made.
+- A corrected bill cannot give another item to a piece that is sold, returned or reserved (`validate_purchase_update2` returns it as `changed_serials`).
+- `assert_credit_customer(party, sale)`: a credit sale needs a party of type Customer or Both. A sale that already exists for another party can still be corrected.
+- `party_stands_on` keeps a party's type while entries stand on the account it would lose (messages `PPA07` and `PPA08` in `tenancy/party_errors.py`), and `PPA09` keeps the name and type of the built-in cash parties. The opening entry keeps its journal and its date.
+- `draft_status_label(draft)` adds "Sale deleted" and "Sale partly deleted" to a draft's status; it is worked out when read, never stored.
+
+Screens: Enter in a box of a line goes to the next box (`static/js/save_once.js`); a document's number is written on the screen with the document, never before it is loaded (`navigateSale("current", id)` and the same on the other screens); and a saved document takes its own serials back. Tests: `tests/suite/test_stock_party_rules.py`, `node tests/test_document_screens.js`.
+
 ### Landed cost: expenses linked to stock
 
 Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
