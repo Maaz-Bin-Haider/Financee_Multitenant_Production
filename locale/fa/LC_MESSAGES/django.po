@@ -6935,3 +6935,9 @@ msgstr "%(count)s قطعه از این برگشتی دوباره فروخته ش
 #, python-format
 msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
 msgstr "%(count)s قطعه از این برگشتی به فروشنده برگشته است، پس برگشتی قابل تغییر یا حذف نیست. ابتدا برگشت از خرید #%(number)s را لغو کنید."
+
+msgid "This is still being saved. Wait a moment and look at the last entry before you save again."
+msgstr "ذخیره هنوز در حال انجام است. کمی صبر کنید و پیش از ذخیرهٔ دوباره، آخرین ثبت را ببینید."
+
+msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
+msgstr "این قبلاً ذخیره شده است، پس دوباره ذخیره نشد. برای ثبت دوم مشابه آن، ثبت تازه‌ای آغاز کنید."

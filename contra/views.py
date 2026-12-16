@@ -1,7 +1,7 @@
 from django.utils.translation import gettext
 from activity.recorder import record as record_activity
 from django.shortcuts import render, redirect
-from django.db import connection, DatabaseError, IntegrityError
+from django.db import connection, DatabaseError, IntegrityError, transaction
 from django.contrib import messages
 from datetime import datetime, date
 from django.http import JsonResponse
@@ -9,13 +9,27 @@ import json
 from psycopg2.extras import Json
 from financee.db_errors import allocation_database_message
 from financee import entry_groups
+from financee.save_once import save_once
 from landed_cost.views import attach_offer_url
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
 
 
+def _again(request):
+    """The screen as it was filled in. A refused correction stays on its entry, so the next save corrects it."""
+    return render(request, "contra_templates/contra.html", {
+        "contra_id": request.POST.get("current_id") or "",
+        "from_party_name": (request.POST.get("from_search_name") or "").strip().upper(),
+        "to_party_name": (request.POST.get("to_search_name") or "").strip().upper(),
+        "amount": request.POST.get("amount") or "",
+        "description": request.POST.get("description") or "",
+        "contra_date": request.POST.get("contra_date") or "",
+    })
+
+
 @login_required
+@save_once
 def make_contra(request):
     if not request.user.has_perm("auth.view_contra_entry"):
         messages.error(request, gettext("You do not have permission to view contra entries."))
@@ -34,46 +48,38 @@ def make_contra(request):
             amount_str = request.POST.get("amount")
             description = request.POST.get("description")
 
-            ctx = {
-                "from_party_name": from_name.upper(),
-                "to_party_name": to_name.upper(),
-                "amount": amount_str,
-                "description": description or "",
-                "contra_date": contra_date_str,
-            }
-
             try:
                 validate_request_attachments(request)
             except ValidationError as e:
                 messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
-                return render(request, "contra_templates/contra.html", ctx)
+                return _again(request)
 
             if not from_name or not to_name:
                 messages.error(request, gettext("Please choose both a From and a To party."))
-                return render(request, "contra_templates/contra.html", ctx)
+                return _again(request)
 
             if from_name.upper() == to_name.upper():
                 messages.error(request, gettext("From and To party cannot be the same."))
-                return render(request, "contra_templates/contra.html", ctx)
+                return _again(request)
 
             try:
                 amount = float(amount_str)
                 if amount <= 0:
                     messages.error(request, gettext("Amount must be greater than Zero."))
-                    return render(request, "contra_templates/contra.html", ctx)
+                    return _again(request)
             except (TypeError, ValueError):
                 messages.error(request, gettext("Invalid amount. Please enter a valid number."))
-                return render(request, "contra_templates/contra.html", ctx)
+                return _again(request)
 
             try:
                 contra_date = datetime.strptime(contra_date_str, "%Y-%m-%d").date()
                 if contra_date > date.today():
                     messages.error(request, gettext("Date cannot be in the future."))
-                    return render(request, "contra_templates/contra.html", ctx)
+                    return _again(request)
                 contra_date = contra_date.strftime("%Y-%m-%d")
             except (ValueError, TypeError):
                 messages.error(request, gettext("Invalid date. Please use YYYY-MM-DD format."))
-                return render(request, "contra_templates/contra.html", ctx)
+                return _again(request)
 
             # both parties must exist
             with connection.cursor() as cursor:
@@ -84,10 +90,10 @@ def make_contra(request):
                 found = {r[0] for r in cursor.fetchall()}
                 if from_name.upper() not in found:
                     messages.error(request, gettext("No such party exists with name '%(value0)s'!") % {'value0': f'{from_name}'})
-                    return render(request, "contra_templates/contra.html", ctx)
+                    return _again(request)
                 if to_name.upper() not in found:
                     messages.error(request, gettext("No such party exists with name '%(value0)s'!") % {'value0': f'{to_name}'})
-                    return render(request, "contra_templates/contra.html", ctx)
+                    return _again(request)
 
                 payload = json.dumps({
                     "from_party_name": from_name.upper(),
@@ -107,10 +113,11 @@ def make_contra(request):
                         messages.error(request, gettext("You do not have permission to create contra entries."))
                         return redirect("contra:contra")
                     try:
-                        cursor.execute("SELECT make_contra(%s)", [payload])
-                        result = cursor.fetchone()[0]
-                        new_contra_id = result.get("contra_id") if isinstance(result, dict) else json.loads(result).get("contra_id")
-                        save_document_attachments(request, "contra", new_contra_id)
+                        with transaction.atomic():
+                            cursor.execute("SELECT make_contra(%s)", [payload])
+                            result = cursor.fetchone()[0]
+                            new_contra_id = result.get("contra_id") if isinstance(result, dict) else json.loads(result).get("contra_id")
+                            save_document_attachments(request, "contra", new_contra_id)
                         messages.success(request, gettext('Transfer recorded: %(value0)s from %(value1)s to %(value2)s.') % {'value0': f'{amount}', 'value1': f'{from_name}', 'value2': f'{to_name}'})
                         record_activity(request, 'create', 'contra', new_contra_id, f'Contra #{new_contra_id}')
                         # A new expense in a company that attaches expenses to stock reopens with that offer.
@@ -119,13 +126,15 @@ def make_contra(request):
                         messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                     except Exception as e:
                         messages.error(request, gettext('An unexpected error occurred. %(value0)s') % {'value0': f'{e}'})
+                    return _again(request)
                 else:  # update
                     if not request.user.has_perm("auth.update_contra_entry"):
                         messages.error(request, gettext("You do not have permission to update contra entries."))
                         return redirect("contra:contra")
                     try:
-                        cursor.execute("SELECT update_contra(%s, %s)", [contra_id, payload])
-                        save_document_attachments(request, "contra", contra_id)
+                        with transaction.atomic():
+                            cursor.execute("SELECT update_contra(%s, %s)", [contra_id, payload])
+                            save_document_attachments(request, "contra", contra_id)
                         messages.success(request, gettext('Transfer updated: %(value0)s from %(value1)s to %(value2)s.') % {'value0': f'{amount}', 'value1': f'{from_name}', 'value2': f'{to_name}'})
                         record_activity(request, 'update', 'contra', contra_id, f'Contra #{contra_id}')
                         return redirect("contra:contra")
@@ -133,6 +142,7 @@ def make_contra(request):
                         messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                     except Exception as e:
                         messages.error(request, allocation_database_message(e) or gettext('An unexpected error occurred. %(value0)s') % {'value0': f'{e}'})
+                    return _again(request)
 
         if action == "delete":
             if not contra_id:
@@ -159,7 +169,7 @@ def make_contra(request):
                 return redirect("contra:contra")
             except Exception as exc:
                 messages.error(request, allocation_database_message(exc) or gettext("Unable to delete this contra entry! Try again."))
-                return render(request, "contra_templates/contra.html")
+                return _again(request)
 
     return render(request, "contra_templates/contra.html")
 

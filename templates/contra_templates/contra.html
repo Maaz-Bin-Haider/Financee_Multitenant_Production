@@ -59,7 +59,7 @@
 
     <div class="form-card-body">
       {% include "components/entry_lines.html" with part="bar" %}
-      <form method="post" id="contraForm" autocomplete="off" enctype="multipart/form-data" novalidate>
+      <form method="post" id="contraForm" autocomplete="off" enctype="multipart/form-data" novalidate data-save-once>
         {% csrf_token %}
 
         <!-- Row 1: Date + Amount -->

@@ -3367,6 +3367,23 @@ function addItemRow(shouldFocus = true) {
 }
 
 
+// ── A line with a piece needs its item and its price ─────────────────────────
+// The line is marked and the save stops: it is never left out of the invoice in silence.
+function lineProblem(row, itemName, unitPrice) {
+  row.querySelectorAll(".line-problem").forEach(field => field.classList.remove("line-problem"));
+  const field = !itemName ? row.querySelector(".item_name") : unitPrice > 0 ? null : row.querySelector(".unit_price");
+  if (!field) return null;
+  field.classList.add("line-problem");
+  field.addEventListener("input", () => field.classList.remove("line-problem"), { once: true });
+  return {
+    field,
+    text: itemName
+      ? financeeFormat("%(item)s: enter a price above zero, or remove the line.", { item: itemName })
+      : financeeGettext("A line has a serial number but no item. Complete it, or remove the line."),
+  };
+}
+
+
 // ── Build & Submit ────────────────────────────────────────────────────────────
 function buildAndSubmit(event) {
   event.preventDefault();
@@ -3386,6 +3403,7 @@ function buildAndSubmit(event) {
   }
 
   const items = [];
+  let problem = null;
   // A company with automatic serials sends item, quantity and price: the database makes the serials.
   const autoLines = window.AutoSerials ? AutoSerials.lines() : null;
   if (autoLines && autoLines.problem) {
@@ -3403,12 +3421,22 @@ function buildAndSubmit(event) {
       }))
       .filter(s => s.serial);
 
-    if (item_name && serials.length && !isNaN(unit_price) && unit_price > 0) {
-      const line = { item_name, qty: serials.length, unit_price, serials };
-      if (window.BillShipping) BillShipping.line(row, line);
-      items.push(line);
+    if (!serials.length) return; // an empty line is not a line
+    const wrong = action === "delete" ? null : lineProblem(row, item_name, unit_price);
+    if (wrong) {
+      problem = problem || wrong;
+      return;
     }
+    const line = { item_name, qty: serials.length, unit_price, serials };
+    if (window.BillShipping) BillShipping.line(row, line);
+    items.push(line);
   });
+  if (problem) {
+    Alerts.warning(problem.text, { title: financeeGettext("Check your entries") });
+    problem.field.focus({ preventScroll: true });
+    problem.field.scrollIntoView({ block: "center" }); // clear of the message
+    return;
+  }
 
   if (items.length === 0) {
     // Swal.fire({ icon:"warning", title:"No Valid Items",
@@ -3437,12 +3465,13 @@ function buildAndSubmit(event) {
           headers: { "Content-Type":"application/json", "X-CSRFToken": getCSRFToken() },
           body: JSON.stringify(payload),
         };
-    fetch("/purchase/purchasing/", options)
+    SaveOnce.fetch("/purchase/purchasing/", options)
     .then(r => r.json())
     .then(data => {
       if (data.success) {
         // Swal.fire({ icon:"success", title:"Success",
         //   text: data.message || "Purchase saved!", timer:1600, showConfirmButton:false })
+        SaveOnce.hold(); // this bill is saved: Save waits for the next screen
         Alerts.success(data.message || financeeGettext("Purchase saved!"))
         .then(() => window.location.reload());
       } else {

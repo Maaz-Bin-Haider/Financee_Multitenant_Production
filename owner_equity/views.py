@@ -6,6 +6,8 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from financee.save_once import save_once
+
 PERM = "auth.can_manage_owner_equity"
 
 
@@ -47,6 +49,7 @@ def get_equity_accounts(request):
 
 
 @login_required
+@save_once
 def add_owner_equity(request):
     """Record an owner withdrawal or capital injection (posts a no-party journal entry)."""
     if request.method != "POST":

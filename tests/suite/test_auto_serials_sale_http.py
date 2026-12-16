@@ -380,6 +380,21 @@ def run(t, other_schema):
             and in_stock(cover) == 0 and not GENERATED.search(json.dumps(answers).encode()), str(answers))
     bodies.extend((SALE, json.dumps(a).encode()) for a in answers if a)
 
+    # ── One press of Save ────────────────────────────────────────────────
+    # Nothing about a line of item and quantity tells the second press from a second sale: its key does.
+    if (ROOT / "financee/save_once.py").is_file():
+        post(owner, PURCHASE, {"party_name": vendor, "purchase_date": "2025-12-10", "action": "submit",
+                               "purchase_type": "credit", "description": "",
+                               "items": [{"item_name": case, "qty": 6, "unit_price": 100}]})
+        before, body = in_stock(case), json.dumps(
+            sale_body(buyer, [{"item_name": case, "qty": 2, "unit_price": 150}], force=True))
+        twice = [kept(owner.post(SALE, body, content_type="application/json", headers={"X-Save-Key": "a" * 32})).json()
+                 for _ in range(2)]
+        t.check(g, "a sale sent twice by one press is saved once and answered twice",
+                twice[0].get("success") is True and twice[0] == twice[1] and in_stock(case) == before - 2, str(twice))
+        kept(owner.post(SALE, body, content_type="application/json", headers={"X-Save-Key": "b" * 32}))
+        t.check(g, "a second sale just like it is saved too", in_stock(case) == before - 4)
+
     # ── A refusal in the user's language ────────────────────────────────
     owner.cookies[django_settings.LANGUAGE_COOKIE_NAME] = "ur"
     urdu = sell(owner, sale_body(buyer, [{"item_name": phone, "qty": 50, "unit_price": 50000}]))

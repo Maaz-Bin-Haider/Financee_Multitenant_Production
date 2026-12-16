@@ -96,10 +96,8 @@ async function oeSave() {
     return;
   }
 
-  const btn = document.getElementById("oe-save-btn");
-  btn.disabled = true;
   try {
-    const r = await fetch(OE_API.add, {
+    const r = await SaveOnce.fetch(OE_API.add, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": oeCsrf() },
       body: JSON.stringify({
@@ -121,8 +119,6 @@ async function oeSave() {
   } catch (e) {
     // Swal.fire("Error", "Request failed. " + e.message, "error");
     Alerts.error(financeeGettext("Request failed. ") + e.message);
-  } finally {
-    btn.disabled = false;
   }
 }
 

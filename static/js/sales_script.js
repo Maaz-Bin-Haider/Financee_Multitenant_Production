@@ -1541,6 +1541,23 @@ function processBulkSerialsText(rawText, { preferRow = null } = {}) {
 }
 
 
+// ── A line with a piece needs its item and its price ─────────────────────────
+// The line is marked and the save stops: it is never left out of the invoice in silence.
+function lineProblem(row, itemName, unitPrice) {
+  row.querySelectorAll(".line-problem").forEach(field => field.classList.remove("line-problem"));
+  const field = !itemName ? row.querySelector(".serials input") : unitPrice > 0 ? null : row.querySelector(".unit_price");
+  if (!field) return null;
+  field.classList.add("line-problem");
+  field.addEventListener("input", () => field.classList.remove("line-problem"), { once: true });
+  return {
+    field,
+    text: itemName
+      ? financeeFormat("%(item)s: enter a price above zero, or remove the line.", { item: itemName })
+      : financeeGettext("A line has a serial number but no item. Complete it, or remove the line."),
+  };
+}
+
+
 // ── Build & Submit ───────────────────────────────────────────────────────────
 function buildAndSubmit(event) {
   event.preventDefault();
@@ -1569,6 +1586,7 @@ function buildAndSubmit(event) {
   }
 
   const items = [];
+  let problem = null;
   // A company with automatic serials sends item, quantity, price and an optional note per line.
   const autoLines = window.AutoSerials ? AutoSerials.lines() : null;
   if (autoLines && autoLines.problem) {
@@ -1582,10 +1600,17 @@ function buildAndSubmit(event) {
     const serials    = Array.from(row.querySelectorAll(".serials input"))
       .map(s => s.value.trim()).filter(Boolean);
     const qty = serials.length;
-    if (item_name && qty > 0 && !isNaN(unit_price) && unit_price > 0) {
-      items.push({ item_name, qty, unit_price, serials });
-    }
+    if (!qty) return; // an empty line is not a line
+    const wrong = action === "delete" ? null : lineProblem(row, item_name, unit_price);
+    if (wrong) problem = problem || wrong;
+    else items.push({ item_name, qty, unit_price, serials });
   });
+  if (problem) {
+    Alerts.warning(problem.text, { title: financeeGettext("Check your entries") });
+    problem.field.focus({ preventScroll: true });
+    problem.field.scrollIntoView({ block: "center" }); // clear of the message
+    return;
+  }
 
   if (items.length === 0) {
     // Swal.fire({ icon: "warning", title: "No Valid Items",
@@ -1627,7 +1652,7 @@ function _submitSale(payload) {
         headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
         body: JSON.stringify(payload),
       };
-  fetch("/sale/sales/", options)
+  SaveOnce.fetch("/sale/sales/", options)
   .then(async res => {
     if (!res.ok) {
       let msg = financeeGettext("Server error.");
@@ -1652,9 +1677,11 @@ function _submitSale(payload) {
       // Swal.fire({ icon: "success", title: "Success",
       //   text: data.message || "Sale saved successfully.",
       //   timer: 1600, showConfirmButton: false })
+      SaveOnce.hold(); // this sale is saved: Save waits for the next screen
       Alerts.success(data.message || financeeGettext("Sale saved successfully."))
       .then(() => {
         if (payload.walk_in_payment || payload.action === "save_payment_note") {
+          SaveOnce.release();
           if (data.sale_id) document.getElementById("current_sale_id").value = data.sale_id;
           return navigateSale("current");
         }

@@ -737,13 +737,15 @@ function postSaleReturn(payload) {
         body:    JSON.stringify(payload)
       };
 
-  return fetch("/saleReturn/create-sale-return/", options)
+  return SaveOnce.fetch("/saleReturn/create-sale-return/", options)
   .then(r => r.json())
   .then(data => {
     if (data.success) {
+      SaveOnce.hold(); // this return is saved: Save waits for the next screen
       return Alerts.success(data.message)
           .then(() => {
             if (data.return_id || payload.action === "save_payment_note") {
+              SaveOnce.release();
               if (data.return_id) document.getElementById("current_return_id").value = data.return_id;
               return navigateSaleReturn("current");
             }

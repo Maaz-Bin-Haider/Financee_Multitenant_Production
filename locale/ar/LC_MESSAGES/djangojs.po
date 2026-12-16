@@ -4680,3 +4680,10 @@ msgstr "تُحذف الملفات المرفقة بها أيضًا. لا يمك�
 
 msgid "%(action)s?"
 msgstr "%(action)s؟"
+
+#, python-format
+msgid "%(item)s: enter a price above zero, or remove the line."
+msgstr "%(item)s: أدخل سعراً أكبر من صفر، أو أزل السطر."
+
+msgid "A line has a serial number but no item. Complete it, or remove the line."
+msgstr "يوجد سطر فيه رقم تسلسلي بلا صنف. أكمله، أو أزل السطر."

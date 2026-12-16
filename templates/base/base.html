@@ -303,6 +303,8 @@
   <!-- Unified alert layer: exposes the global `Alerts` helper. Must load
        after SweetAlert2 and before any page script that raises alerts. -->
   <script src="{% static 'js/alerts.js' %}"></script>
+  <!-- One press of Save makes one entry: the global `SaveOnce` helper. -->
+  <script src="{% static 'js/save_once.js' %}"></script>
   <script>
     function filterNavLinks() {
     const query = document.getElementById("sidebarSearch").value.toLowerCase();

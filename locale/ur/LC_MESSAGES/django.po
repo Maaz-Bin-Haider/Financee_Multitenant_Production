@@ -6935,3 +6935,9 @@ msgstr "اس واپسی کے %(count)s پیس دوبارہ فروخت ہو چک�
 #, python-format
 msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
 msgstr "اس واپسی کے %(count)s پیس وینڈر کو واپس جا چکے ہیں، اس لیے واپسی تبدیل یا حذف نہیں ہو سکتی۔ پہلے خریداری کی واپسی #%(number)s ختم کریں۔"
+
+msgid "This is still being saved. Wait a moment and look at the last entry before you save again."
+msgstr "یہ ابھی محفوظ ہو رہا ہے۔ تھوڑا انتظار کریں اور دوبارہ محفوظ کرنے سے پہلے آخری اندراج دیکھ لیں۔"
+
+msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
+msgstr "یہ پہلے ہی محفوظ ہو چکا ہے، اس لیے دوبارہ محفوظ نہیں کیا گیا۔ ایسا ہی دوسرا اندراج کرنے کے لیے نیا اندراج شروع کریں۔"

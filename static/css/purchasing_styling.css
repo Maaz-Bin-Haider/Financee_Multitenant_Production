@@ -335,6 +335,15 @@ input.item_name.sale-item-name-hidden {
   box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
 }
 
+/* A line that stopped the save: its price or its item is missing */
+.item-row input.line-problem,
+.item-row input.line-problem:focus,
+.item-row.purchase-row .item_name_field input.item_name.line-problem,
+.item-row.purchase-row .item_name_field input.item_name.line-problem:focus {
+  border-color: var(--brand-danger);
+  background: var(--tint-red);
+}
+
 /* Qty box */
 .item-row .qty-box {
   padding: 9px 6px;

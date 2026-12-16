@@ -4680,3 +4680,10 @@ msgstr "इनसे संलग्न फ़ाइलें भी हट ज�
 
 msgid "%(action)s?"
 msgstr "%(action)s?"
+
+#, python-format
+msgid "%(item)s: enter a price above zero, or remove the line."
+msgstr "%(item)s: शून्य से अधिक कीमत दर्ज करें, या यह पंक्ति हटाएँ।"
+
+msgid "A line has a serial number but no item. Complete it, or remove the line."
+msgstr "एक पंक्ति में सीरियल नंबर है लेकिन आइटम नहीं। उसे पूरा करें, या यह पंक्ति हटाएँ।"

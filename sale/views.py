@@ -15,6 +15,7 @@ from attachments.utils import (
     validate_request_attachments,
 )
 
+from financee.save_once import save_once
 from . import walk_in
 from landed_cost.selling import final_cost_for_warning
 from auto_serials.sale import delete_refusal, sale_submit, sale_without_serials
@@ -69,6 +70,7 @@ def _sale_payload_matches_current(sale_id, data, sale_date, with_note=True):
 
 
 @login_required
+@save_once
 def sales(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_sales)

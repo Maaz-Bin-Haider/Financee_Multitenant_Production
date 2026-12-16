@@ -303,6 +303,7 @@
       byId("entryGroupAction").value = action;
       byId("entryGroupVersion").disabled = !group;
       byId("entryGroupVersion").value = group ? group.version : "";
+      root.SaveOnce.sign(form);
       submitButton.disabled = true;
       HTMLFormElement.prototype.submit.call(form);
     }
@@ -379,7 +380,15 @@
         enter("edit", posted.lines);
       });
     } else {
-      refresh();
+      // A refused correction: the entry stays on the screen with what was typed.
+      const entryId = currentId.value;
+      show(entryId, entryId);
+      if (entryId) {
+        fetch(`${readUrl}get/?current_id=${encodeURIComponent(entryId)}`)
+          .then((response) => response.json())
+          .then((data) => { if (currentId.value === entryId) byId("entryByName").textContent = data.created_by || "—"; })
+          .catch((error) => console.error("Entry:", error));
+      }
     }
 
     root.EntryLines = { show, reset: () => show(null, null) };

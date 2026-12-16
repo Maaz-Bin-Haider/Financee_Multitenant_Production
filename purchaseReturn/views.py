@@ -707,6 +707,7 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+from financee.save_once import save_once
 from auto_serials.returns import return_post, return_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
 
@@ -737,6 +738,7 @@ def _purchase_return_payload_matches_current(return_id, data, return_date):
 
 
 @login_required
+@save_once
 def createPurchaseReturn(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_create_purchase_return)

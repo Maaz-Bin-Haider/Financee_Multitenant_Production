@@ -152,6 +152,9 @@ sales_sidebar_condition = next(
 # Re-pinned 2026-12-16 for the order of undoing: sale/views.py only. _serial_sales
 # saves just the note of an invoice one of whose pieces came back, when nothing
 # else on it changed. Every other save runs the statements it ran before.
+# Re-pinned 2026-12-16 for one press of Save: sale/views.py, purchase/views.py,
+# saleReturn/views.py and purchaseReturn/views.py. Each save view has the one
+# decorator save_once; a request without a key is answered as before.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "59832ec76e609d7d92e35b8d97592a358a685f9ba1f319ab178a5d088404ccbf",
     "sale/views.py": "79a043553ea020c273f9f32147f5e404a437aed4d01f96c9d5ea04b60cc8e9bb",
@@ -300,9 +303,13 @@ checks = {
     # Re-pinned 2026-12-15 for phones (still 278): payment.css hides the row of
     # keyboard hints below 640px, which made the Receipt and Payment pages wider
     # than a phone's screen.
-    "278 serial UI source files match the several amounts baseline":
-        len(serial_ui_paths) == 278
-        and files_hash(serial_ui_paths) == "edde842b9bf3d8082d6e09c9de7c43ba17960fabf6dd32beda9eea0cfba09779",
+    # Re-pinned 2026-12-16 for the saving screens (278 -> 279): new save_once.js.
+    # Every screen that saves money or stock sends its saves through it, a sale or
+    # bill line with a piece but no price stops the save and is marked, and
+    # entry_lines.js shows the entry that a refused correction stayed on.
+    "279 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 279
+        and files_hash(serial_ui_paths) == "ef0a079b4d5a5963cc42f75e9f4f9b3d22737c2ac956497e052fb0f5ceb55fd8",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

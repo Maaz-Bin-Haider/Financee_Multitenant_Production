@@ -4680,3 +4680,10 @@ msgstr "فایل‌های پیوست آن‌ها هم حذف می‌شود. ای
 
 msgid "%(action)s?"
 msgstr "%(action)s؟"
+
+#, python-format
+msgid "%(item)s: enter a price above zero, or remove the line."
+msgstr "%(item)s: قیمتی بیشتر از صفر وارد کنید یا این سطر را حذف کنید."
+
+msgid "A line has a serial number but no item. Complete it, or remove the line."
+msgstr "سطری شماره سریال دارد ولی کالا ندارد. آن را کامل کنید یا سطر را حذف کنید."

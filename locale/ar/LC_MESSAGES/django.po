@@ -6935,3 +6935,9 @@ msgstr "بيعت %(count)s قطعة من هذا المرتجع مرة أخرى،
 #, python-format
 msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
 msgstr "أُعيدت %(count)s قطعة من هذا المرتجع إلى المورد، لذا لا يمكن تعديل المرتجع أو حذفه. تراجع عن مرتجع المشتريات #%(number)s أولاً."
+
+msgid "This is still being saved. Wait a moment and look at the last entry before you save again."
+msgstr "لا يزال الحفظ جارياً. انتظر لحظة واطّلع على آخر إدخال قبل أن تحفظ مرة أخرى."
+
+msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
+msgstr "سبق حفظ هذا، لذا لم يُحفظ مرة أخرى. لإضافة إدخال ثانٍ مماثل، ابدأ إدخالاً جديداً."

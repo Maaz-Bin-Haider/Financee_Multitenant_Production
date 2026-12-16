@@ -32,8 +32,8 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
-  function postJSON(url, body) {
-    return fetch(url, {
+  function postJSON(url, body, send = fetch) {
+    return send(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() },
       body: JSON.stringify(body || {}),
@@ -370,10 +370,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     };
     // The location the load is at, when the company tracks stock locations.
     if (window.BillLocation) BillLocation.attach(payload);
-    const btn = document.getElementById("save-btn");
-    btn.disabled = true;
-    postJSON(U.create, payload).then(({ ok, data }) => {
-      btn.disabled = false;
+    postJSON(U.create, payload, SaveOnce.fetch).then(({ ok, data }) => {
       if (ok && data.status === "success") {
         // Swal.fire({ icon: "success", title: "Opening stock saved", text: `${data.units} unit(s) across ${data.items} item(s) — total ${fmt(data.total_cost)}.` });
         Alerts.success(financeeFormat("%(value0)s unit(s) across %(value1)s item(s) — total %(value2)s.", {value0: (data.units), value1: (data.items), value2: (fmt(data.total_cost))}), { title: financeeGettext("Opening stock saved") });
@@ -382,7 +379,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
         // Swal.fire({ icon: "error", title: "Could not save", text: (data && data.message) || "Something went wrong." });
         Alerts.error((data && data.message) || financeeGettext("Something went wrong."), { title: financeeGettext("Could not save") });
       }
-    });
+    }).catch(() => Alerts.error(financeeGettext("Could not reach server."), { title: financeeGettext("Network Error") }));
   }
 
   function resetForm() {

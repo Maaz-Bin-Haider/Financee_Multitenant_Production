@@ -826,14 +826,15 @@ async function submitReturn(event) {
         body:    JSON.stringify(payload)
       };
 
-  fetch("/purchaseReturn/create-purchase-return/", options)
+  SaveOnce.fetch("/purchaseReturn/create-purchase-return/", options)
   .then(r => r.json())
   .then(data => {
-    if (data.success)
+    if (data.success) {
       // Swal.fire({ icon: "success", title: "✅ Success", text: data.message || "Return saved successfully!", timer: 1500, showConfirmButton: false })
+      SaveOnce.hold(); // this return is saved: Save waits for the next screen
       Alerts.success(data.message || financeeGettext("Return saved successfully!"))
           .then(() => window.location.reload());
-    else
+    } else
       // Swal.fire({ icon: "error", title: "Error", text: data.message || "Failed to save return." });
       Alerts.error(data.message || financeeGettext("Failed to save return."));
   })

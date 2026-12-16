@@ -648,7 +648,7 @@ logger = logging.getLogger(__name__)
 
 
 from django.shortcuts import render,redirect
-from django.db import connection,DatabaseError
+from django.db import connection,DatabaseError,transaction
 from django.contrib import messages
 from datetime import datetime, date
 from django.http import JsonResponse
@@ -656,6 +656,7 @@ import json
 from psycopg2.extras import Json
 from financee.db_errors import allocation_database_message
 from financee import entry_groups
+from financee.save_once import save_once
 from landed_cost.views import attach_offer_url
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -663,7 +664,19 @@ from attachments.utils import delete_document_attachments, save_document_attachm
 
 # Create your views here.
 
+def _again(request):
+    """The screen as it was filled in. A refused correction stays on its entry, so the next save corrects it."""
+    return render(request, "payments_templates/payment.html", {
+        "payment_id": request.POST.get("current_id") or "",
+        "party_name": (request.POST.get("search_name") or "").upper(),
+        "amount": request.POST.get("amount") or "",
+        "description": request.POST.get("description") or "",
+        "payment_date": request.POST.get("payment_date") or "",
+    })
+
+
 @login_required
+@save_once
 def make_payment(request):
     if not request.user.has_perm("auth.view_payment"):
         messages.error(request, gettext("You do not have permission to view payments."))
@@ -680,35 +693,27 @@ def make_payment(request):
             amount_str = request.POST.get('amount')
             description = request.POST.get('description')
 
-            data = {
-                "party_name":party_name.upper(),
-                "amount": amount_str,
-                "method": "Cash",
-                "description": description if description else '',
-                "payment_date": payment_date_str
-            }
-
             try:
                 validate_request_attachments(request)
             except ValidationError as e:
                 messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
-                return render(request,"payments_templates/payment.html",data)
+                return _again(request)
 
             # If party name is Empty
             if not party_name:
                 messages.error(request,gettext("Please Enter a party Name!"))
-                return render(request,"payments_templates/payment.html",data)
+                return _again(request)
 
             # Validating Amount
             try:
                 amount = float(amount_str)
                 if amount <= 0:
                     messages.error(request,gettext("Amount must be greater than Zero."))
-                    return render(request,"payments_templates/payment.html",data)
+                    return _again(request)
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
                 messages.error(request,gettext("Invalid amount. Please enter a valid number."))
-                return render(request,"payments_templates/payment.html",data)
+                return _again(request)
 
             # Validate payment_date (must be in correct date format)
             try:
@@ -718,14 +723,14 @@ def make_payment(request):
                 # Future Date Restriction
                 if payment_date > date.today():
                     messages.error(request, gettext("Payment date cannot be in the future."))
-                    return render(request,"payments_templates/payment.html",data)
+                    return _again(request)
 
                 # Making Date again Str
                 payment_date = payment_date.strftime("%Y-%m-%d")
 
             except (ValueError, TypeError):
                 messages.error(request,gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format."))
-                return render(request,"payments_templates/payment.html",data)
+                return _again(request)
 
             
             # validating party_name and Inserting Data
@@ -755,10 +760,11 @@ def make_payment(request):
                                 messages.error(request, gettext("You do not have permission to Create payments."))
                                 return redirect("payments:payment")
 
-                            cursor.execute("SELECT make_payment(%s)",[json_data])
-                            result = cursor.fetchone()[0]
-                            new_payment_id = result.get("payment_id") if isinstance(result, dict) else json.loads(result).get("payment_id")
-                            save_document_attachments(request, "payment", new_payment_id)
+                            with transaction.atomic():
+                                cursor.execute("SELECT make_payment(%s)",[json_data])
+                                result = cursor.fetchone()[0]
+                                new_payment_id = result.get("payment_id") if isinstance(result, dict) else json.loads(result).get("payment_id")
+                                save_document_attachments(request, "payment", new_payment_id)
                             messages.success(request, gettext('Transaction completed: %(value0)s paid to %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'create', 'payment', new_payment_id, f'Payment #{new_payment_id}')
                             # A new expense in a company that attaches expenses to stock reopens with that offer.
@@ -767,6 +773,7 @@ def make_payment(request):
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
                             messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
+                        return _again(request)
                     else:   # Means we have to update payment 
                         try:
                             # Condition Check for view_only_user group
@@ -779,8 +786,9 @@ def make_payment(request):
                                 messages.error(request, gettext("You do not have permission to Update payments."))
                                 return redirect("payments:payment")
 
-                            cursor.execute("SELECT update_payment(%s,%s)",[payment_id,json_data])
-                            save_document_attachments(request, "payment", payment_id)
+                            with transaction.atomic():
+                                cursor.execute("SELECT update_payment(%s,%s)",[payment_id,json_data])
+                                save_document_attachments(request, "payment", payment_id)
                             messages.success(request, gettext('Transaction Updated: %(value0)s paid to %(value1)s.') % {'value0': f'{amount}', 'value1': f'{party_name}'})
                             record_activity(request, 'update', 'payment', payment_id, f'Payment #{payment_id}')
                             return redirect("payments:payment")
@@ -788,9 +796,10 @@ def make_payment(request):
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
                             messages.error(request,allocation_database_message(e) or gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
+                        return _again(request)
                 else:
                     messages.error(request,gettext("No such Party exists with name '%(value0)s'!") % {'value0': f'{party_name}'})
-                    return render(request,"payments_templates/payment.html",data)
+                    return _again(request)
         if action == "delete":
 
             
@@ -823,7 +832,7 @@ def make_payment(request):
                     return redirect("payments:payment")
             except Exception as exc:
                 messages.error(request, allocation_database_message(exc) or gettext("Unable to delete this Payment! Try Again.."))
-                return render(request,"payments_templates/payment.html")
+                return _again(request)
             
     return render(request,"payments_templates/payment.html")
 

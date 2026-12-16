@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 from financee.db_errors import allocation_database_message
+from financee.save_once import save_once
 from stock_locations.purchase import bill_location
 from auto_serials.opening_stock import load_without_serials, opening_stock_create
 from auto_serials.state import auto_serials_enabled
@@ -47,6 +48,7 @@ def opening_stock_page(request):
 
 
 @login_required
+@save_once
 def create_opening_stock(request):
     """Create one opening-stock load (Debit Inventory / Credit Opening Balance)."""
     if request.method != "POST":

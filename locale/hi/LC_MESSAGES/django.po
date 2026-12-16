@@ -6935,3 +6935,9 @@ msgstr "इस वापसी के %(count)s पीस फिर से ब�
 #, python-format
 msgid "%(count)s of this return's pieces have gone back to the vendor, so the return cannot be changed or deleted. Undo purchase return #%(number)s first."
 msgstr "इस वापसी के %(count)s पीस विक्रेता को लौट चुके हैं, इसलिए वापसी बदली या हटाई नहीं जा सकती। पहले खरीद वापसी #%(number)s पूर्ववत करें।"
+
+msgid "This is still being saved. Wait a moment and look at the last entry before you save again."
+msgstr "यह अभी सहेजा जा रहा है। थोड़ा रुकें और दोबारा सहेजने से पहले अंतिम प्रविष्टि देख लें।"
+
+msgid "This was already saved, so it was not saved again. For a second one like it, start a new entry."
+msgstr "यह पहले ही सहेजा जा चुका है, इसलिए दोबारा नहीं सहेजा गया। ऐसी ही दूसरी प्रविष्टि के लिए नई प्रविष्टि शुरू करें।"

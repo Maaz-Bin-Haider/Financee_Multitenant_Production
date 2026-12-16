@@ -704,6 +704,7 @@ from attachments.utils import (
     validate_request_attachments,
 )
 
+from financee.save_once import save_once
 from sale import walk_in
 from auto_serials.returns import return_post, return_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
@@ -734,6 +735,7 @@ def _sale_return_payload_matches_current(return_id, data, return_date):
 
 @login_required
 @never_cache
+@save_once
 def createSaleReturn(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_create_sale_return)

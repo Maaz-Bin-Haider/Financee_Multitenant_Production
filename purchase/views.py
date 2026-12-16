@@ -627,6 +627,7 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+from financee.save_once import save_once
 from tenancy.party_errors import party_account_error
 from sale.walk_in import database_message
 from landed_cost.purchase import bill_shipping, with_shipping
@@ -686,6 +687,7 @@ def _purchase_payload_matches_current(purchase_id, data, purchase_date):
 
 
 @login_required
+@save_once
 def purchasing(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_purchasing)
