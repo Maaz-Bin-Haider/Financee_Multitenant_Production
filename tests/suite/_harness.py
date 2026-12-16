@@ -28,6 +28,7 @@ import os
 import sys
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 try:
@@ -44,6 +45,12 @@ DSN = {
     "host": os.environ.get("DB_HOST", "localhost"),
     "port": os.environ.get("DB_PORT", "5432"),
 }
+# One date for the tests, the database and the program: the program's own (financee/settings.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from financee.settings import TIME_ZONE
+os.environ["TZ"] = TIME_ZONE
+time.tzset()
+DSN["options"] = f"-c timezone={TIME_ZONE}"
 
 # The PID keeps names unique across modules run together by run_all.py (each
 # module is a separate process whose per-Tester sequence counter restarts at 0).
@@ -445,8 +452,6 @@ def _print_and_exit(results):
 
 def standalone(run_fn, group):
     """Entry point for running a single domain module directly."""
-    # The same date as this process: Django's settings set TZ, so CURRENT_DATE is date.today() here too.
-    DSN["options"] = f"-c timezone={os.environ.get('TZ', 'UTC')}"
     conn = psycopg2.connect(**DSN)
     conn.autocommit = True
     tenants = discover_tenants(conn)
