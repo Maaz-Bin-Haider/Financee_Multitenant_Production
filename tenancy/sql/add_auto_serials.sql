@@ -1192,9 +1192,10 @@ LANGUAGE sql STABLE AS $$
     FROM auto_serial_stock_worth() w;
 $$;
 
--- Item History: each purchase or opening stock line and each sale line of the
--- matching items in the period, with how many pieces it holds, its price and
--- the serial typed on a sale line. The rows are Item History's own, counted. A
+-- Item History: each purchase or opening stock line, each sale line and each
+-- return of the matching items in the period, with how many pieces it holds,
+-- its price and the serial typed on a sale line. The rows are Item History's
+-- own, counted, and a day reads purchases, sales, returns, vendor returns. A
 -- purchase or opening stock line also says what one of its pieces costs with
 -- the expenses on the bill, for a company that uses linked expenses.
 CREATE OR REPLACE FUNCTION auto_serial_item_history_costs(p_item_name text, p_from_date date DEFAULT NULL,
@@ -1235,8 +1236,32 @@ LANGUAGE sql STABLE AS $$
           AND (p_from_date IS NULL OR s.invoice_date >= p_from_date)
           AND (p_to_date IS NULL OR s.invoice_date <= p_to_date)
         GROUP BY i.item_name, s.invoice_date, s.sales_invoice_id, c.party_name, su.sold_price, si.sales_item_id
+        UNION ALL
+        SELECT i.item_name::text, r.return_date, 'SALE RETURN'::text, r.sales_return_id, c.party_name::text, count(*),
+               ri.sold_price, NULL::numeric, NULL::text, min(ri.return_item_id)
+        FROM salesreturnitems ri
+        JOIN salesreturns r ON ri.sales_return_id = r.sales_return_id
+        JOIN items i ON ri.item_id = i.item_id
+        JOIN parties c ON r.customer_id = c.party_id
+        WHERE i.item_name ILIKE ('%' || p_item_name || '%')
+          AND (p_from_date IS NULL OR r.return_date >= p_from_date)
+          AND (p_to_date IS NULL OR r.return_date <= p_to_date)
+        GROUP BY i.item_name, r.return_date, r.sales_return_id, c.party_name, ri.sold_price
+        UNION ALL
+        SELECT i.item_name::text, r.return_date, 'PURCHASE RETURN'::text, r.purchase_return_id, v.party_name::text,
+               count(*), ri.unit_price, NULL::numeric, NULL::text, min(ri.return_item_id)
+        FROM purchasereturnitems ri
+        JOIN purchasereturns r ON ri.purchase_return_id = r.purchase_return_id
+        JOIN items i ON ri.item_id = i.item_id
+        JOIN parties v ON r.vendor_id = v.party_id
+        WHERE i.item_name ILIKE ('%' || p_item_name || '%')
+          AND (p_from_date IS NULL OR r.return_date >= p_from_date)
+          AND (p_to_date IS NULL OR r.return_date <= p_to_date)
+        GROUP BY i.item_name, r.return_date, r.purchase_return_id, v.party_name, ri.unit_price
     ) h
-    ORDER BY h.transaction_date, h.transaction_type DESC, h.document_id, h.line, h.price;
+    ORDER BY h.transaction_date,
+             array_position(ARRAY['PURCHASE', 'SALE', 'SALE RETURN', 'PURCHASE RETURN'], h.transaction_type),
+             h.document_id, h.line, h.price;
 $$;
 
 -- The same rows without that cost, for a company that does not use linked expenses.

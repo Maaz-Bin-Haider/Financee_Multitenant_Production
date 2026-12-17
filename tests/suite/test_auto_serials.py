@@ -768,8 +768,8 @@ def run(t, setup_conn):
                 t.q(f"SELECT {own[0]} FROM auto_serial_item_history_costs('', NULL, NULL)")
                 == t.q("SELECT * FROM auto_serial_item_history('', NULL, NULL)")
                 and t.q(f"SELECT {own[1]} FROM auto_serial_stock_worth_costs()") == t.q("SELECT * FROM auto_serial_stock_worth()"))
-        t.check(g, "a sale line has no final cost of a piece, a purchase without expenses has its price",
-                all(row[2] is None if row[0] == "SALE" else row[2] >= row[1] for row in reader(
+        t.check(g, "only a purchase line has a final cost of a piece, and without expenses it is its price",
+                all(row[2] is None if row[0] != "PURCHASE" else row[2] >= row[1] for row in reader(
                     "SELECT transaction_type, price, final_cost_per_piece FROM auto_serial_item_history_costs('', NULL, NULL)"))
                 and [float(r[0]) for r in reader("SELECT final_cost_per_piece FROM auto_serial_item_history_costs(%s, NULL, "
                                                  "NULL) WHERE transaction_type = 'PURCHASE'", [guard])] == [10.0])

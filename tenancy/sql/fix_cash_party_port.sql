@@ -450,15 +450,53 @@ END; $$;
 -- ----------------------------------------------------------------------------
 -- Cash-aware party ledger (includes the invoice-description enrichment).
 -- ----------------------------------------------------------------------------
+-- What a party's ledger stood at before a date; both ledgers below start from it.
+CREATE OR REPLACE FUNCTION ledger_opening_balance(p_party_name text, p_start_date date) RETURNS numeric
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_party   parties%ROWTYPE;
+    v_balance numeric;
+BEGIN
+    SELECT * INTO v_party FROM parties p WHERE p.party_name = p_party_name;
+    IF COALESCE(v_party.is_cash, false) THEN
+        -- The built-in cash parties: the Cash lines of their own documents
+        SELECT COALESCE(SUM(jl.debit - jl.credit), 0) INTO v_balance
+        FROM journallines jl
+        JOIN journalentries je ON je.journal_id = jl.journal_id
+        JOIN chartofaccounts a ON a.account_id = jl.account_id
+        WHERE a.account_name = 'Cash' AND je.entry_date < p_start_date
+          AND je.journal_id IN (
+              SELECT d.journal_id FROM salesinvoices d WHERE d.customer_id = v_party.party_id
+              UNION ALL SELECT d.journal_id FROM salesreturns d WHERE d.customer_id = v_party.party_id
+              UNION ALL SELECT d.journal_id FROM purchaseinvoices d WHERE d.vendor_id = v_party.party_id
+              UNION ALL SELECT d.journal_id FROM purchasereturns d WHERE d.vendor_id = v_party.party_id);
+    ELSE
+        SELECT COALESCE(SUM(jl.debit - jl.credit), 0) INTO v_balance
+        FROM journallines jl
+        JOIN journalentries je ON je.journal_id = jl.journal_id
+        WHERE jl.party_id = v_party.party_id AND je.entry_date < p_start_date;
+    END IF;
+    RETURN v_balance;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION detailed_ledger(p_party_name text, p_start_date date, p_end_date date)
  RETURNS TABLE(entry_date date, journal_id bigint, description text, party_name text, account_type text, debit numeric, credit numeric, running_balance numeric, created_by text)
  LANGUAGE plpgsql
 AS $function$
 DECLARE
+    v_opening_balance numeric := ledger_opening_balance(p_party_name, p_start_date);
     v_is_cash boolean := false;
     v_cash_id bigint;
 BEGIN
     SELECT pp.party_id, COALESCE(pp.is_cash,false) INTO v_cash_id, v_is_cash FROM Parties pp WHERE pp.party_name = p_party_name;
+
+    -- The ledger starts with the balance brought forward, as the Cash Ledger does.
+    IF v_opening_balance <> 0 THEN
+        RETURN QUERY SELECT p_start_date, NULL::bigint, 'Opening Balance'::text, p_party_name, NULL::text,
+                            GREATEST(v_opening_balance, 0), GREATEST(-v_opening_balance, 0), v_opening_balance,
+                            NULL::text;
+    END IF;
 
     IF v_is_cash THEN
         RETURN QUERY
@@ -530,8 +568,9 @@ BEGIN
         pl.account_name                                                 AS account_type,
         pl.debit,
         pl.credit,
-        SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
-                             ROWS UNBOUNDED PRECEDING)                  AS running_balance,
+        v_opening_balance
+            + SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
+                                   ROWS UNBOUNDED PRECEDING)            AS running_balance,
         COALESCE(ja.username::TEXT, 'N/A')                              AS created_by
     FROM party_ledger pl
     LEFT JOIN journal_author ja ON ja.journal_id = pl.journal_id
@@ -600,8 +639,9 @@ BEGIN
         pl.account_name                                                 AS account_type,
         pl.debit,
         pl.credit,
-        SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
-                             ROWS UNBOUNDED PRECEDING)                  AS running_balance,
+        v_opening_balance
+            + SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
+                                   ROWS UNBOUNDED PRECEDING)            AS running_balance,
         COALESCE(ja.username::TEXT, 'N/A')                              AS created_by
     FROM party_ledger pl
     LEFT JOIN journal_author ja ON ja.journal_id = pl.journal_id
@@ -615,22 +655,20 @@ CREATE OR REPLACE FUNCTION detailed_ledger2(p_party_name text, p_start_date date
  LANGUAGE plpgsql
 AS $function$
 DECLARE
-    v_opening_balance NUMERIC;
+    v_opening_balance numeric := ledger_opening_balance(p_party_name, p_start_date);
     v_is_cash boolean := false;
     v_cash_id bigint;
 BEGIN
     SELECT pp.party_id, COALESCE(pp.is_cash,false) INTO v_cash_id, v_is_cash FROM parties pp WHERE pp.party_name = p_party_name;
 
-    IF v_is_cash THEN
-    SELECT COALESCE(SUM(jl.debit - jl.credit), 0) INTO v_opening_balance
-    FROM journallines jl JOIN journalentries je ON jl.journal_id = je.journal_id
-    JOIN chartofaccounts a ON jl.account_id = a.account_id
-    WHERE a.account_name = 'Cash' AND je.entry_date < p_start_date
-      AND je.journal_id IN (SELECT salesinvoices.journal_id FROM salesinvoices WHERE customer_id = v_cash_id
-          UNION ALL SELECT salesreturns.journal_id FROM salesreturns WHERE customer_id = v_cash_id
-          UNION ALL SELECT purchaseinvoices.journal_id FROM purchaseinvoices WHERE vendor_id = v_cash_id
-          UNION ALL SELECT purchasereturns.journal_id FROM purchasereturns WHERE vendor_id = v_cash_id);
+    -- The ledger starts with the balance brought forward, as the Cash Ledger does.
+    IF v_opening_balance <> 0 THEN
+        RETURN QUERY SELECT p_start_date, NULL::bigint, 'Opening Balance'::text, p_party_name, NULL::text,
+                            GREATEST(v_opening_balance, 0), GREATEST(-v_opening_balance, 0), v_opening_balance,
+                            NULL::jsonb, NULL::text;
+    END IF;
 
+    IF v_is_cash THEN
         RETURN QUERY
         WITH party_ledger AS (
         SELECT
@@ -792,16 +830,6 @@ BEGIN
     LEFT JOIN journal_author ja  ON ja.journal_id  = pl.journal_id
     ORDER BY pl.entry_date, pl.journal_id;
     ELSE
-
-    -- Opening balance: sum of (debit - credit) before p_start_date
-    SELECT COALESCE(SUM(jl.debit - jl.credit), 0)
-    INTO   v_opening_balance
-    FROM   journallines jl
-    JOIN   journalentries je ON jl.journal_id = je.journal_id
-    JOIN   parties p         ON jl.party_id   = p.party_id
-    WHERE  p.party_name = p_party_name
-      AND  je.entry_date < p_start_date;
-
         RETURN QUERY
         WITH party_ledger AS (
         SELECT

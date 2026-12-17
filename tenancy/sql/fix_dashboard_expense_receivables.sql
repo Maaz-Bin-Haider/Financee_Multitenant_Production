@@ -31,28 +31,14 @@
 --   same amounts in its aging buckets and totals.
 --
 -- FIX
---   Restrict the view to lines actually posted to the party's own accounts
---   receivable account. Verified against real tenant data:
+--   An expense party is never a debtor, so the view leaves expense parties out.
 --
---     party_type | account its party-tagged lines hit | = ar_account_id
---     -----------+-----------------------------------+----------------
---     Customer   | Accounts Receivable               | always
---     Both       | Accounts Receivable               | always
---     Expense    | its own Expense account           | never
---     Vendor     | Accounts Payable                  | n/a (ar is NULL)
---
---   So Customer and Both are untouched, Expense parties drop out, and Vendors
---   remain excluded exactly as before.
---
---   This is deliberately an account test rather than `party_type <> 'Expense'`:
---   a receivable is a balance in the receivables account, so the rule stays
---   correct if a new party type is ever introduced.
---
--- BEHAVIOUR NOTE
---   For a "Both" party the view previously netted their receivable against
---   their payable, because it summed every line. It now reports only what they
---   owe you, which is what a receivables view should show. Their payable is
---   still reported by the payables report and the trial balance.
+--   Until 2026-12-17 the view counted only the lines on a party's receivables
+--   account, so a "Both" party stood there as a debtor while we owed it more.
+--   It now counts all of a party's lines: what it owes after what we owe it, as
+--   the Accounts Receivable report does. A bank account is a "Both" party with a
+--   classification of its own and stays out, so this patch needs
+--   add_party_secondary_account_types.sql first.
 --
 -- NOT AFFECTED
 --   `get_accounts_receivable_json_excluding` already filtered expense parties
@@ -71,7 +57,10 @@ CREATE OR REPLACE VIEW vw_dash_party_ar_balance AS
      JOIN journallines jl ON ((jl.party_id = p.party_id)))
      JOIN journalentries je ON ((je.journal_id = jl.journal_id)))
   WHERE (p.ar_account_id IS NOT NULL)
-    AND (jl.account_id = p.ar_account_id)
+    AND ((p.party_type)::text <> 'Expense'::text)
+    AND (NOT (EXISTS ( SELECT 1
+           FROM party_reporting_classifications c
+          WHERE ((c.party_id = p.party_id) AND (c.secondary_account_type = 'bank'::text)))))
   GROUP BY p.party_id, p.party_name, p.party_type, p.contact_info
  HAVING (COALESCE((sum(jl.debit) - sum(jl.credit)), (0)::numeric) > (0)::numeric);
 

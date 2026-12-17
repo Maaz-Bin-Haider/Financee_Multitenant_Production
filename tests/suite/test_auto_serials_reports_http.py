@@ -178,15 +178,19 @@ def run(t, other_schema):
 
     # ── Item History by document line ───────────────────────────────────
     history = post(owner, R + "item-history/", {"item_name": a10.lower(), **SPAN}).json()
-    t.check(g, "Item History: the opening load, the bill and the sale, each as one line with its quantity",
+    # The image the cleanup gate tests first lists no returns.
+    returns = [("SALE RETURN", t.one("SELECT max(sales_return_id) FROM salesreturns"), 2, 40000.0, None),
+               ("PURCHASE RETURN", t.one("SELECT max(purchase_return_id) FROM purchasereturns"), 3, 32000.0, None)
+               ] if t.has_function("ledger_opening_balance") else []
+    t.check(g, "Item History: the opening load, the bill, the sale and the returns, each as one line with its quantity",
             [(r["transaction_type"], r["document_id"], r["quantity"], float(r["price"]), r["serial_note"])
              for r in history] == [("PURCHASE", opening, 5, 30000.0, None), ("PURCHASE", bill, 10, 32000.0, None),
-                                   ("SALE", sale, 7, 40000.0, NOTE)]
+                                   ("SALE", sale, 7, 40000.0, NOTE), *returns]
             and "serial_number" not in history[0], str(history)[:400])
     if per_piece:
-        t.check(g, "Item History: what one piece of each purchase costs in the end; a sale line has no such figure",
+        t.check(g, "Item History: what one piece of each purchase costs in the end; no other line has such a figure",
                 [(r["transaction_type"], r["final_cost_per_piece"] and float(r["final_cost_per_piece"])) for r in history]
-                == [("PURCHASE", 30000.0), ("PURCHASE", 32100.0), ("SALE", None)]
+                == [("PURCHASE", 30000.0), ("PURCHASE", 32100.0), ("SALE", None), *((row[0], None) for row in returns)]
                 and list(history[0])[6:8] == ["price", "final_cost_per_piece"], str(history)[:400])
 
     # ── Sale-wise Profit by sale line ───────────────────────────────────

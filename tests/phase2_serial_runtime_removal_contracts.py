@@ -386,9 +386,15 @@ checks = {
     # get_cash_ledger_with_party in add_walk_in_sale_payments.sql and the template.
     # The position counts only entries up to its date and every piece once, and
     # the Cash Ledger keeps an opening cash that was saved more than once.
+    # Re-pinned 2026-12-17 for what the reports count (Release 3): returned pieces,
+    # refunds from expense parties, the month close, View Items, the ledgers'
+    # opening balance and the returns in Item History, in tenant_template.sql and
+    # production_hardening.sql; the ledgers also in fix_cash_party_port.sql, the
+    # receivables view in fix_dashboard_expense_receivables.sql and Item History
+    # by document line in add_auto_serials.sql.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "8ced5c05e2e0ffe56ff387cfa0580fcd87c4c1a0394f403854493d39721fecab",
+        and files_hash(serial_sql_paths) == "b8f77f3d4154f56e1b1aec1ced006fda9ddd7e00c1d72782ccb4cf9d35ccea7e",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

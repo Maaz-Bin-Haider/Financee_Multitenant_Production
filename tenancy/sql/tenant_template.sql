@@ -1175,6 +1175,7 @@ BEGIN
         JOIN soldunits     su     ON su.sales_item_id    = sitem.sales_item_id
         JOIN salesinvoices si     ON si.sales_invoice_id = sitem.sales_invoice_id
         WHERE si.invoice_date >= CURRENT_DATE - (p_days || ' days')::INTERVAL
+          AND su.status = 'Sold'   -- a piece brought back was not sold
         GROUP BY i.item_id, i.item_name, i.category
         ORDER BY COUNT(su.sold_unit_id) DESC
         LIMIT p_limit
@@ -1375,7 +1376,7 @@ BEGIN
         json_build_object(
             'date',    TO_CHAR(d.day, 'YYYY-MM-DD'),
             'label',   TO_CHAR(d.day, 'Mon DD'),
-            'revenue', COALESCE(r.revenue, 0),
+            'revenue', COALESCE(r.revenue, 0) - COALESCE(s.returned, 0),
             'profit',  COALESCE(s.profit,  0)
         )
         ORDER BY d.day
@@ -1397,10 +1398,13 @@ BEGIN
         WHERE invoice_date >= CURRENT_DATE - INTERVAL '6 days'
         GROUP BY invoice_date
     ) r ON r.sale_date = d.day
+    -- A piece the customer brought back is taken off the day it was sold, as in
+    -- the sales reports (vw_sold_serial_profit).
     LEFT JOIN (
         SELECT
-            si.invoice_date                                   AS sale_date,
-            COALESCE(SUM(su.sold_price - pi2.unit_price), 0) AS profit
+            si.invoice_date                                                        AS sale_date,
+            SUM(su.sold_price - pi2.unit_price) FILTER (WHERE su.status = 'Sold')  AS profit,
+            SUM(su.sold_price)                  FILTER (WHERE su.status <> 'Sold') AS returned
         FROM salesinvoices si
         LEFT JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
         LEFT JOIN soldunits     su     ON su.sales_item_id        = sitem.sales_item_id
@@ -1434,8 +1438,9 @@ BEGIN
     )
     INTO v_result
     FROM (
-        -- Revenue per invoice, apart from the profit per piece (see above).
-        SELECT r.invoice_date, r.revenue, COALESCE(p.profit, 0) AS profit
+        -- Revenue per invoice, apart from the profit per piece; pieces brought
+        -- back are taken off the day they were sold (see above).
+        SELECT r.invoice_date, r.revenue - COALESCE(p.returned, 0) AS revenue, COALESCE(p.profit, 0) AS profit
         FROM (
             SELECT invoice_date, SUM(total_amount) AS revenue
             FROM salesinvoices
@@ -1443,7 +1448,9 @@ BEGIN
             GROUP BY invoice_date
         ) r
         LEFT JOIN (
-            SELECT si.invoice_date, SUM(su.sold_price - pi2.unit_price) AS profit
+            SELECT si.invoice_date,
+                   SUM(su.sold_price - pi2.unit_price) FILTER (WHERE su.status = 'Sold')  AS profit,
+                   SUM(su.sold_price)                  FILTER (WHERE su.status <> 'Sold') AS returned
             FROM salesinvoices si
             JOIN salesitems    sitem  ON sitem.sales_invoice_id  = si.sales_invoice_id
             JOIN soldunits     su     ON su.sales_item_id        = sitem.sales_item_id
@@ -1468,7 +1475,7 @@ DECLARE
     v_result JSON;
 BEGIN
     SELECT json_build_object(
-        'sales_today',   COALESCE(inv.total_sales,  0),
+        'sales_today',   COALESCE(inv.total_sales, 0) - COALESCE(unit_profit.returned, 0),
         'invoice_count', COALESCE(inv.invoice_count, 0),
         'profit_today',  COALESCE(unit_profit.total_profit, 0)
     )
@@ -1482,16 +1489,17 @@ BEGIN
         WHERE si.invoice_date = CURRENT_DATE
     ) inv,
     (
-        -- Aggregate profit at unit level — soldunits is the grain here
+        -- Aggregate at unit level — soldunits is the grain here. A piece brought
+        -- back leaves both the profit and the sales of the day, as in the chart.
         SELECT
-            SUM(su.sold_price - pi2.unit_price) AS total_profit
+            SUM(su.sold_price - pi2.unit_price) FILTER (WHERE su.status = 'Sold')  AS total_profit,
+            SUM(su.sold_price)                  FILTER (WHERE su.status <> 'Sold') AS returned
         FROM salesinvoices si
         JOIN salesitems    sitem  ON sitem.sales_invoice_id = si.sales_invoice_id
         JOIN soldunits     su     ON su.sales_item_id       = sitem.sales_item_id
         JOIN purchaseunits punit  ON punit.unit_id          = su.unit_id
         JOIN purchaseitems pi2    ON pi2.purchase_item_id   = punit.purchase_item_id
         WHERE si.invoice_date = CURRENT_DATE
-          AND su.status = 'Sold'   -- exclude Returned / Damaged units from profit
     ) unit_profit;
 
     RETURN COALESCE(v_result, '{}'::json);
@@ -1517,8 +1525,7 @@ BEGIN
     SELECT COALESCE(balance, 0)
     INTO   v_cash
     FROM   vw_trial_balance
-    WHERE  name ILIKE '%cash%'
-    LIMIT  1;
+    WHERE  code IS NOT NULL AND name = 'Cash';   -- the Cash account, not a party with "cash" in its name
 
     IF v_cash IS NOT NULL AND v_cash < 0 THEN
         v_alerts := v_alerts || ARRAY[json_build_object(
@@ -1679,13 +1686,22 @@ BEGIN
             p.party_name,
             COALESCE(p.contact_info, 'N/A')              AS contact,
             COUNT(DISTINCT si.sales_invoice_id)           AS invoice_count,
-            COALESCE(SUM(si.total_amount), 0)             AS total_purchases,
+            SUM(si.total_amount - back.amount)            AS total_purchases,
             TO_CHAR(MAX(si.invoice_date), 'YYYY-MM-DD')  AS last_purchase
         FROM parties p
         JOIN salesinvoices si ON si.customer_id = p.party_id
+        -- Pieces of this invoice the customer brought back
+        CROSS JOIN LATERAL (
+            SELECT COALESCE(SUM(su.sold_price), 0) AS amount
+            FROM salesitems sitem
+            JOIN soldunits  su ON su.sales_item_id = sitem.sales_item_id
+            WHERE sitem.sales_invoice_id = si.sales_invoice_id
+              AND su.status <> 'Sold'
+        ) back
         WHERE si.invoice_date BETWEEN v_from AND v_to
         GROUP BY p.party_id, p.party_name, p.contact_info
-        ORDER BY SUM(si.total_amount) DESC
+        HAVING SUM(si.total_amount - back.amount) > 0
+        ORDER BY SUM(si.total_amount - back.amount) DESC
         LIMIT p_limit
     ) subq;
 
@@ -1716,11 +1732,12 @@ BEGIN
     FROM (
         SELECT
             expense_category,
-            COALESCE(SUM(amount), 0) AS cat_total,
-            COUNT(*)                  AS cat_count
+            COALESCE(SUM(amount), 0)           AS cat_total,
+            COUNT(*) FILTER (WHERE amount > 0) AS cat_count
         FROM vw_dash_expenses
         WHERE entry_date BETWEEN v_from AND v_to
         GROUP BY expense_category
+        HAVING SUM(amount) > 0
         ORDER BY SUM(amount) DESC
         LIMIT p_limit
     ) cats;
@@ -1754,13 +1771,14 @@ BEGIN
         SELECT
             COALESCE(NULLIF(TRIM(expense_note), ''), 'No Description') AS description,
             expense_category,
-            COALESCE(SUM(amount), 0) AS desc_total,
-            COUNT(*)                  AS desc_count
+            COALESCE(SUM(amount), 0)           AS desc_total,
+            COUNT(*) FILTER (WHERE amount > 0) AS desc_count
         FROM vw_dash_expenses
         WHERE entry_date BETWEEN v_from AND v_to
           AND expense_note IS NOT NULL
           AND TRIM(expense_note) <> ''
         GROUP BY expense_note, expense_category
+        HAVING SUM(amount) > 0
         ORDER BY SUM(amount) DESC
         LIMIT p_limit
     ) descs;
@@ -2247,12 +2265,23 @@ DECLARE
 BEGIN
     SELECT jsonb_agg(
                jsonb_build_object(
-                   'item_name', item_name,
-                   'brand', brand
+                   'item_name', i.item_name,
+                   'brand', i.brand,
+                   'category', i.category,
+                   'sale_price', i.sale_price,
+                   'units_in_stock', COALESCE(stock.units, 0)
                )
+               ORDER BY i.item_name
            )
     INTO result
-    FROM Items;
+    FROM Items i
+    LEFT JOIN (
+        SELECT pi.item_id, COUNT(*) AS units
+        FROM PurchaseUnits pu
+        JOIN PurchaseItems pi ON pi.purchase_item_id = pu.purchase_item_id
+        WHERE pu.in_stock
+        GROUP BY pi.item_id
+    ) stock ON stock.item_id = i.item_id;
 
     RETURN COALESCE(result, '[]'::jsonb);
 END;
@@ -3585,35 +3614,37 @@ CREATE FUNCTION item_transaction_history(p_item_name text, p_from_date date DEFA
     AS $$
 BEGIN
     RETURN QUERY
-    WITH purchase_history AS (
-        SELECT 
-            i.item_id,
-            i.item_name::TEXT AS item_name,
-            pu.serial_number::TEXT AS serial_number,
-            pu.serial_comment::TEXT AS serial_comment,
-            p.invoice_date AS transaction_date,
-            'PURCHASE'::TEXT AS transaction_type,
-            v.party_name::TEXT AS counterparty,
-            pi.unit_price AS price
+    -- stage: on one day the purchases come first, then the sales and the customer
+    -- returns, then the vendor returns. step: a piece is sold and brought back in
+    -- turn, so its n-th sale comes before its n-th return.
+    WITH history AS (
+        SELECT
+            i.item_name::TEXT AS item,
+            pu.serial_number::TEXT AS serial,
+            pu.serial_comment::TEXT AS comment,
+            p.invoice_date AS happened,
+            'PURCHASE'::TEXT AS kind,
+            v.party_name::TEXT AS party,
+            pi.unit_price AS amount,
+            1 AS stage,
+            0::BIGINT AS step
         FROM PurchaseUnits pu
         JOIN PurchaseItems pi ON pu.purchase_item_id = pi.purchase_item_id
         JOIN PurchaseInvoices p ON pi.purchase_invoice_id = p.purchase_invoice_id
         JOIN Items i ON pi.item_id = i.item_id
         JOIN Parties v ON p.vendor_id = v.party_id
         WHERE i.item_name ILIKE ('%' || p_item_name || '%')
-          AND (p_from_date IS NULL OR p.invoice_date >= p_from_date)
-          AND (p_to_date IS NULL OR p.invoice_date <= p_to_date)
-    ),
-    sale_history AS (
-        SELECT 
-            i.item_id,
-            i.item_name::TEXT AS item_name,
-            pu.serial_number::TEXT AS serial_number,
-            pu.serial_comment::TEXT AS serial_comment,
-            s.invoice_date AS transaction_date,
-            'SALE'::TEXT AS transaction_type,
-            c.party_name::TEXT AS counterparty,
-            su.sold_price AS price
+        UNION ALL
+        SELECT
+            i.item_name::TEXT,
+            pu.serial_number::TEXT,
+            pu.serial_comment::TEXT,
+            s.invoice_date,
+            'SALE'::TEXT,
+            c.party_name::TEXT,
+            su.sold_price,
+            2,
+            2 * row_number() OVER (PARTITION BY su.unit_id ORDER BY s.invoice_date, su.sold_unit_id) - 1
         FROM SoldUnits su
         JOIN PurchaseUnits pu ON su.unit_id = pu.unit_id
         JOIN SalesItems si ON su.sales_item_id = si.sales_item_id
@@ -3621,25 +3652,50 @@ BEGIN
         JOIN Items i ON si.item_id = i.item_id
         JOIN Parties c ON s.customer_id = c.party_id
         WHERE i.item_name ILIKE ('%' || p_item_name || '%')
-          AND (p_from_date IS NULL OR s.invoice_date >= p_from_date)
-          AND (p_to_date IS NULL OR s.invoice_date <= p_to_date)
-    )
-    SELECT 
-        ph.item_name,
-        ph.serial_number,
-        ph.serial_comment,
-        ph.transaction_date,
-        ph.transaction_type,
-        ph.counterparty,
-        ph.price
-    FROM (
-        SELECT * FROM purchase_history
         UNION ALL
-        SELECT * FROM sale_history
-    ) AS ph
-    ORDER BY ph.transaction_date, 
-             ph.transaction_type DESC,   -- ensures PURCHASE before SALE if same date
-             ph.serial_number;
+        SELECT
+            i.item_name::TEXT,
+            ri.serial_number::TEXT,
+            pu.serial_comment::TEXT,
+            r.return_date,
+            'SALE RETURN'::TEXT,
+            c.party_name::TEXT,
+            ri.sold_price,
+            2,
+            2 * row_number() OVER (PARTITION BY ri.serial_number ORDER BY r.return_date, ri.return_item_id)
+        FROM SalesReturnItems ri
+        JOIN SalesReturns r ON ri.sales_return_id = r.sales_return_id
+        JOIN Items i ON ri.item_id = i.item_id
+        JOIN Parties c ON r.customer_id = c.party_id
+        LEFT JOIN PurchaseUnits pu ON pu.serial_number = ri.serial_number
+        WHERE i.item_name ILIKE ('%' || p_item_name || '%')
+        UNION ALL
+        SELECT
+            i.item_name::TEXT,
+            ri.serial_number::TEXT,
+            pu.serial_comment::TEXT,
+            r.return_date,
+            'PURCHASE RETURN'::TEXT,
+            v.party_name::TEXT,
+            ri.unit_price,
+            3,
+            0
+        FROM PurchaseReturnItems ri
+        JOIN PurchaseReturns r ON ri.purchase_return_id = r.purchase_return_id
+        JOIN Items i ON ri.item_id = i.item_id
+        JOIN Parties v ON r.vendor_id = v.party_id
+        LEFT JOIN PurchaseUnits pu ON pu.serial_number = ri.serial_number
+        WHERE i.item_name ILIKE ('%' || p_item_name || '%')
+    )
+    SELECT h.item, h.serial, h.comment, h.happened, h.kind, h.party, h.amount
+    FROM history h
+    WHERE (p_from_date IS NULL OR h.happened >= p_from_date)
+      AND (p_to_date IS NULL OR h.happened <= p_to_date)
+    ORDER BY h.happened,
+             h.stage,
+             row_number() OVER (PARTITION BY h.serial, h.happened, h.stage ORDER BY h.step),
+             h.kind,
+             h.serial;
 END;
 $$;
 --
@@ -4545,8 +4601,9 @@ BEGIN
 
     -- Handle INSERT or UPDATE
     IF TG_OP IN ('INSERT','UPDATE') THEN
-        -- Find AR account for customer
-        SELECT ar_account_id, p.party_name
+        -- Find AR account for customer. Money back from an expense party goes to
+        -- its expense account, so the refund makes that expense smaller.
+        SELECT CASE WHEN p.party_type = 'Expense' THEN p.ap_account_id ELSE p.ar_account_id END, p.party_name
         INTO party_acc, v_party_name
         FROM Parties AS p
         WHERE party_id = NEW.party_id;
@@ -7266,31 +7323,13 @@ CREATE VIEW vw_dash_expenses AS
     je.description AS expense_note,
     coa.account_name AS expense_category,
     coa.account_id,
-    COALESCE(jl.debit, (0)::numeric) AS amount,
+    (COALESCE(jl.debit, (0)::numeric) - COALESCE(jl.credit, (0)::numeric)) AS amount,
     p.party_name
    FROM (((journalentries je
      JOIN journallines jl ON ((jl.journal_id = je.journal_id)))
      JOIN chartofaccounts coa ON ((coa.account_id = jl.account_id)))
      LEFT JOIN parties p ON ((p.party_id = jl.party_id)))
-  WHERE (((coa.account_type)::text ~~* '%expense%'::text) AND ((coa.account_name)::text !~~* '%cost of goods%'::text) AND (jl.debit > (0)::numeric));
---
--- Name: vw_dash_party_ar_balance; Type: VIEW; Schema: public; Owner: -
---
-
-CREATE VIEW vw_dash_party_ar_balance AS
- SELECT p.party_id,
-    p.party_name,
-    p.party_type,
-    p.contact_info,
-    COALESCE((sum(jl.debit) - sum(jl.credit)), (0)::numeric) AS ar_balance,
-    max(je.entry_date) AS last_transaction_date
-   FROM ((parties p
-     JOIN journallines jl ON ((jl.party_id = p.party_id)))
-     JOIN journalentries je ON ((je.journal_id = jl.journal_id)))
-  WHERE (p.ar_account_id IS NOT NULL)
-    AND (jl.account_id = p.ar_account_id)
-  GROUP BY p.party_id, p.party_name, p.party_type, p.contact_info
- HAVING (COALESCE((sum(jl.debit) - sum(jl.credit)), (0)::numeric) > (0)::numeric);
+  WHERE (((coa.account_type)::text ~~* '%expense%'::text) AND ((coa.account_name)::text !~~* '%cost of goods%'::text) AND (COALESCE(je.description, ''::text) !~~* 'Month-End Close%'::text));
 --
 -- Name: vw_dash_stock_overview; Type: VIEW; Schema: public; Owner: -
 --
@@ -8739,20 +8778,22 @@ BEGIN
     VALUES (v_end, 'Month-End Close ' || v_year || '-' || lpad(v_month::text, 2, '0'))
     RETURNING journal_id INTO v_journal;
 
-    -- Reverse each nominal account's period activity (zeroes Revenue/Expense for the month)
-    INSERT INTO journallines (journal_id, account_id, debit, credit)
-    SELECT v_journal, t.account_id,
-           CASE WHEN t.net_dr < 0 THEN -t.net_dr ELSE NULL END,   -- debit clears net-credit (revenue)
-           CASE WHEN t.net_dr > 0 THEN  t.net_dr ELSE NULL END    -- credit clears net-debit (expense)
+    -- Reverse each nominal account's period activity (zeroes Revenue/Expense for the month).
+    -- An expense party's lines are reversed on that party, so its row in the Trial Balance
+    -- and its ledger are emptied with its account.
+    INSERT INTO journallines (journal_id, account_id, party_id, debit, credit)
+    SELECT v_journal, t.account_id, t.party_id,
+           GREATEST(-t.net_dr, 0),   -- debit clears net-credit (revenue)
+           GREATEST( t.net_dr, 0)    -- credit clears net-debit (expense)
     FROM (
-        SELECT jl.account_id, SUM(jl.debit) - SUM(jl.credit) AS net_dr
+        SELECT jl.account_id, jl.party_id, SUM(jl.debit) - SUM(jl.credit) AS net_dr
         FROM   journallines   jl
         JOIN   journalentries je ON je.journal_id = jl.journal_id
         JOIN   chartofaccounts c ON c.account_id  = jl.account_id
         WHERE  je.entry_date BETWEEN v_start AND v_end
           AND  c.account_type IN ('Revenue','Expense')
           AND  je.description NOT ILIKE 'Month-End Close%'
-        GROUP  BY jl.account_id
+        GROUP  BY jl.account_id, jl.party_id
         HAVING SUM(jl.debit) - SUM(jl.credit) <> 0
     ) t;
 
@@ -9219,8 +9260,10 @@ BEGIN
     END IF;
 
     IF TG_OP IN ('INSERT','UPDATE') THEN
-        -- From party -> credit side (AR account, like a receipt)
-        SELECT ar_account_id, party_name INTO from_acc, from_name
+        -- From party -> credit side (AR account, like a receipt; an expense party's
+        -- expense account, so money it gives back makes that expense smaller)
+        SELECT CASE WHEN party_type = 'Expense' THEN ap_account_id ELSE ar_account_id END, party_name
+        INTO from_acc, from_name
         FROM Parties WHERE party_id = NEW.from_party_id;
         -- To party -> debit side (AP account, like a payment)
         SELECT ap_account_id, party_name INTO to_acc, to_name
@@ -10189,9 +10232,18 @@ BEGIN
     WHERE  invoice_date BETWEEN p_from_date AND p_to_date
       AND  NOT COALESCE(is_opening, false);
 
-    SELECT COALESCE(SUM(total_amount), 0) INTO v_purch_returns
-    FROM   purchasereturns
-    WHERE  return_date BETWEEN p_from_date AND p_to_date;
+    -- For the same reason opening stock sent back to a vendor is not taken off them.
+    SELECT COALESCE(SUM(r.total_amount - opening.amount), 0) INTO v_purch_returns
+    FROM   purchasereturns r
+    CROSS JOIN LATERAL (
+        SELECT COALESCE(SUM(ri.unit_price), 0) AS amount
+        FROM   purchasereturnitems ri
+        JOIN   purchaseunits    pu ON pu.serial_number = ri.serial_number
+        JOIN   purchaseitems    pi ON pi.purchase_item_id = pu.purchase_item_id
+        JOIN   purchaseinvoices p  ON p.purchase_invoice_id = pi.purchase_invoice_id
+        WHERE  ri.purchase_return_id = r.purchase_return_id AND p.is_opening
+    ) opening
+    WHERE  r.return_date BETWEEN p_from_date AND p_to_date;
 
     v_total_purchases := v_purch_gross - v_purch_returns;
 
@@ -10260,14 +10312,23 @@ BEGIN
             p.party_name,
             COALESCE(p.contact_info, 'N/A')              AS contact,
             COUNT(DISTINCT pi.purchase_invoice_id)        AS invoice_count,
-            COALESCE(SUM(pi.total_amount), 0)             AS total_purchased,
+            SUM(pi.total_amount - back.amount)            AS total_purchased,
             TO_CHAR(MAX(pi.invoice_date), 'YYYY-MM-DD')  AS last_purchase
         FROM parties p
         JOIN purchaseinvoices pi ON pi.vendor_id = p.party_id
+        -- Pieces of this bill sent back to the vendor
+        CROSS JOIN LATERAL (
+            SELECT COALESCE(SUM(pit.unit_price), 0) AS amount
+            FROM purchaseitems pit
+            JOIN purchaseunits pu ON pu.purchase_item_id = pit.purchase_item_id
+            WHERE pit.purchase_invoice_id = pi.purchase_invoice_id
+              AND EXISTS (SELECT 1 FROM purchasereturnitems ri WHERE ri.serial_number = pu.serial_number)
+        ) back
         WHERE pi.invoice_date BETWEEN v_from AND v_to
           AND NOT COALESCE(pi.is_opening, false)
         GROUP BY p.party_id, p.party_name, p.contact_info
-        ORDER BY SUM(pi.total_amount) DESC
+        HAVING SUM(pi.total_amount - back.amount) > 0
+        ORDER BY SUM(pi.total_amount - back.amount) DESC
         LIMIT p_limit
     ) subq;
 
@@ -11652,15 +11713,53 @@ END; $$;
 -- balance. Non-cash parties are byte-for-byte unchanged. Idempotent.
 -- ============================================================================
 
+-- What a party's ledger stood at before a date; both ledgers below start from it.
+CREATE OR REPLACE FUNCTION ledger_opening_balance(p_party_name text, p_start_date date) RETURNS numeric
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_party   parties%ROWTYPE;
+    v_balance numeric;
+BEGIN
+    SELECT * INTO v_party FROM parties p WHERE p.party_name = p_party_name;
+    IF COALESCE(v_party.is_cash, false) THEN
+        -- The built-in cash parties: the Cash lines of their own documents
+        SELECT COALESCE(SUM(jl.debit - jl.credit), 0) INTO v_balance
+        FROM journallines jl
+        JOIN journalentries je ON je.journal_id = jl.journal_id
+        JOIN chartofaccounts a ON a.account_id = jl.account_id
+        WHERE a.account_name = 'Cash' AND je.entry_date < p_start_date
+          AND je.journal_id IN (
+              SELECT d.journal_id FROM salesinvoices d WHERE d.customer_id = v_party.party_id
+              UNION ALL SELECT d.journal_id FROM salesreturns d WHERE d.customer_id = v_party.party_id
+              UNION ALL SELECT d.journal_id FROM purchaseinvoices d WHERE d.vendor_id = v_party.party_id
+              UNION ALL SELECT d.journal_id FROM purchasereturns d WHERE d.vendor_id = v_party.party_id);
+    ELSE
+        SELECT COALESCE(SUM(jl.debit - jl.credit), 0) INTO v_balance
+        FROM journallines jl
+        JOIN journalentries je ON je.journal_id = jl.journal_id
+        WHERE jl.party_id = v_party.party_id AND je.entry_date < p_start_date;
+    END IF;
+    RETURN v_balance;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION detailed_ledger(p_party_name text, p_start_date date, p_end_date date)
  RETURNS TABLE(entry_date date, journal_id bigint, description text, party_name text, account_type text, debit numeric, credit numeric, running_balance numeric, created_by text)
  LANGUAGE plpgsql
 AS $function$
 DECLARE
+    v_opening_balance numeric := ledger_opening_balance(p_party_name, p_start_date);
     v_is_cash boolean := false;
     v_cash_id bigint;
 BEGIN
     SELECT pp.party_id, COALESCE(pp.is_cash,false) INTO v_cash_id, v_is_cash FROM Parties pp WHERE pp.party_name = p_party_name;
+
+    -- The ledger starts with the balance brought forward, as the Cash Ledger does.
+    IF v_opening_balance <> 0 THEN
+        RETURN QUERY SELECT p_start_date, NULL::bigint, 'Opening Balance'::text, p_party_name, NULL::text,
+                            GREATEST(v_opening_balance, 0), GREATEST(-v_opening_balance, 0), v_opening_balance,
+                            NULL::text;
+    END IF;
 
     IF v_is_cash THEN
         RETURN QUERY
@@ -11732,8 +11831,9 @@ BEGIN
         pl.account_name                                                 AS account_type,
         pl.debit,
         pl.credit,
-        SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
-                             ROWS UNBOUNDED PRECEDING)                  AS running_balance,
+        v_opening_balance
+            + SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
+                                   ROWS UNBOUNDED PRECEDING)            AS running_balance,
         COALESCE(ja.username::TEXT, 'N/A')                              AS created_by
     FROM party_ledger pl
     LEFT JOIN journal_author ja ON ja.journal_id = pl.journal_id
@@ -11802,8 +11902,9 @@ BEGIN
         pl.account_name                                                 AS account_type,
         pl.debit,
         pl.credit,
-        SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
-                             ROWS UNBOUNDED PRECEDING)                  AS running_balance,
+        v_opening_balance
+            + SUM(pl.amount) OVER (ORDER BY pl.entry_date, pl.journal_id
+                                   ROWS UNBOUNDED PRECEDING)            AS running_balance,
         COALESCE(ja.username::TEXT, 'N/A')                              AS created_by
     FROM party_ledger pl
     LEFT JOIN journal_author ja ON ja.journal_id = pl.journal_id
@@ -11817,22 +11918,20 @@ CREATE OR REPLACE FUNCTION detailed_ledger2(p_party_name text, p_start_date date
  LANGUAGE plpgsql
 AS $function$
 DECLARE
-    v_opening_balance NUMERIC;
+    v_opening_balance numeric := ledger_opening_balance(p_party_name, p_start_date);
     v_is_cash boolean := false;
     v_cash_id bigint;
 BEGIN
     SELECT pp.party_id, COALESCE(pp.is_cash,false) INTO v_cash_id, v_is_cash FROM parties pp WHERE pp.party_name = p_party_name;
 
-    IF v_is_cash THEN
-    SELECT COALESCE(SUM(jl.debit - jl.credit), 0) INTO v_opening_balance
-    FROM journallines jl JOIN journalentries je ON jl.journal_id = je.journal_id
-    JOIN chartofaccounts a ON jl.account_id = a.account_id
-    WHERE a.account_name = 'Cash' AND je.entry_date < p_start_date
-      AND je.journal_id IN (SELECT salesinvoices.journal_id FROM salesinvoices WHERE customer_id = v_cash_id
-          UNION ALL SELECT salesreturns.journal_id FROM salesreturns WHERE customer_id = v_cash_id
-          UNION ALL SELECT purchaseinvoices.journal_id FROM purchaseinvoices WHERE vendor_id = v_cash_id
-          UNION ALL SELECT purchasereturns.journal_id FROM purchasereturns WHERE vendor_id = v_cash_id);
+    -- The ledger starts with the balance brought forward, as the Cash Ledger does.
+    IF v_opening_balance <> 0 THEN
+        RETURN QUERY SELECT p_start_date, NULL::bigint, 'Opening Balance'::text, p_party_name, NULL::text,
+                            GREATEST(v_opening_balance, 0), GREATEST(-v_opening_balance, 0), v_opening_balance,
+                            NULL::jsonb, NULL::text;
+    END IF;
 
+    IF v_is_cash THEN
         RETURN QUERY
         WITH party_ledger AS (
         SELECT
@@ -11994,16 +12093,6 @@ BEGIN
     LEFT JOIN journal_author ja  ON ja.journal_id  = pl.journal_id
     ORDER BY pl.entry_date, pl.journal_id;
     ELSE
-
-    -- Opening balance: sum of (debit - credit) before p_start_date
-    SELECT COALESCE(SUM(jl.debit - jl.credit), 0)
-    INTO   v_opening_balance
-    FROM   journallines jl
-    JOIN   journalentries je ON jl.journal_id = je.journal_id
-    JOIN   parties p         ON jl.party_id   = p.party_id
-    WHERE  p.party_name = p_party_name
-      AND  je.entry_date < p_start_date;
-
         RETURN QUERY
         WITH party_ledger AS (
         SELECT
@@ -16308,6 +16397,29 @@ CREATE TABLE IF NOT EXISTS party_reporting_classifications (
     secondary_account_type text NOT NULL
         CHECK (secondary_account_type IN ('bank', 'customer', 'vendor'))
 );
+
+-- ── Dashboard receivables: what a party owes after what we owe it ──
+-- Only the lines on a party's receivables account were counted, so a party of
+-- type Both looked like a debtor while we owed it more. All its lines count now,
+-- as in the Accounts Receivable report; expense parties and bank accounts stay
+-- out. It stands here because it reads the classifications above.
+CREATE OR REPLACE VIEW vw_dash_party_ar_balance AS
+ SELECT p.party_id,
+    p.party_name,
+    p.party_type,
+    p.contact_info,
+    COALESCE((sum(jl.debit) - sum(jl.credit)), (0)::numeric) AS ar_balance,
+    max(je.entry_date) AS last_transaction_date
+   FROM ((parties p
+     JOIN journallines jl ON ((jl.party_id = p.party_id)))
+     JOIN journalentries je ON ((je.journal_id = jl.journal_id)))
+  WHERE (p.ar_account_id IS NOT NULL)
+    AND ((p.party_type)::text <> 'Expense'::text)
+    AND (NOT (EXISTS ( SELECT 1
+           FROM party_reporting_classifications c
+          WHERE ((c.party_id = p.party_id) AND (c.secondary_account_type = 'bank'::text)))))
+  GROUP BY p.party_id, p.party_name, p.party_type, p.contact_info
+ HAVING (COALESCE((sum(jl.debit) - sum(jl.credit)), (0)::numeric) > (0)::numeric);
 
 -- ── The date of a return ──
 -- Called right after create_sale_return, update_sale_return, create_purchase_return

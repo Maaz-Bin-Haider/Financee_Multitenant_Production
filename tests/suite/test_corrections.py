@@ -161,13 +161,15 @@ def dashboard_figures(t):
                                               + t.call_json("SELECT fn_dash_top_expense_descriptions(1000)")).lower()
             and not t.one("SELECT count(*) FROM vw_dash_expenses WHERE expense_category ILIKE '%%cost of goods%%'"))
 
+    # The image the cleanup gate tests first still counts the pieces that came back.
+    kept = "su.status = 'Sold'" if t.has_function("ledger_opening_balance") else "true"
     real = {row[0]: (row[1], row[2]) for row in t.q(
-        "SELECT s.invoice_date::text, sum(s.total_amount), sum((SELECT COALESCE(sum(su.sold_price - pi.unit_price), 0) "
-        "FROM salesitems si JOIN soldunits su USING (sales_item_id) JOIN purchaseunits u USING (unit_id) "
-        "JOIN purchaseitems pi USING (purchase_item_id) WHERE si.sales_invoice_id = s.sales_invoice_id)) "
-        "FROM salesinvoices s GROUP BY s.invoice_date")}
+        f"SELECT s.invoice_date::text, COALESCE(sum(su.sold_price) FILTER (WHERE {kept}), 0), "
+        f"COALESCE(sum(su.sold_price - pi.unit_price) FILTER (WHERE {kept}), 0) "
+        "FROM salesinvoices s JOIN salesitems si USING (sales_invoice_id) JOIN soldunits su USING (sales_item_id) "
+        "JOIN purchaseunits u USING (unit_id) JOIN purchaseitems pi USING (purchase_item_id) GROUP BY s.invoice_date")}
     week = {(today - timedelta(days=ago)).isoformat() for ago in range(7)}
-    t.check(GROUP, "the 7-day chart is the invoices' own total and profit for each day",
+    t.check(GROUP, "the 7-day chart is the total and profit of the pieces each day's invoices kept",
             chart() == {day: real.get(day, (D(0), D(0))) for day in week}, f"{chart()}")
     everything = chart("SELECT fn_dash_sales_range(DATE '2000-01-01', CURRENT_DATE)")
     t.check(GROUP, "so is the chart of any other dates", everything == {

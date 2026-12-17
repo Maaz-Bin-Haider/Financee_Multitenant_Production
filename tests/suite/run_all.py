@@ -57,6 +57,7 @@ MODULES = [
     "test_month_close.py",
     "test_reports.py",
     "test_report_figures.py",
+    "test_report_rows.py",
     "test_attachments.py",
     "test_drafts.py",
     "test_subscription.py",
