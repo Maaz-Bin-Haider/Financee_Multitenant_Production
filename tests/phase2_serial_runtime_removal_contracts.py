@@ -156,10 +156,10 @@ sales_sidebar_condition = next(
 # saleReturn/views.py and purchaseReturn/views.py. Each save view has the one
 # decorator save_once; a request without a key is answered as before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "4b439e0107041fa4ca2b4bfe13319dcc969d92fd4a6b6218adf8f3cc38e298d8",
-    "sale/views.py": "ff79be097faf4603f4a0a1abfee43962c4daabd9b63bde4ce833e76ef2a558ea",
-    "purchaseReturn/views.py": "ba1fe005ae5cd2268c65df1233fc43b2fc88af409de5b6faecc87fa1261f12c8",
-    "saleReturn/views.py": "0c42d80e0177973f8d588a6e1f54e4bc77d4e85b71208b2f5a0cf3bea0008725",
+    "purchase/views.py": "d91a40f3d20cd9ae4a170cd1941e027dd413a92f5c09746d5bb4af60ef9068b7",
+    "sale/views.py": "dcc10099bb9bd9cce4df267745c05214ee2037a16f18268935e4632eb9102fab",
+    "purchaseReturn/views.py": "d3569f67f54b53b2aab04474df01b57ca7ee5cb181fbe038d1b3f9550697c850",
+    "saleReturn/views.py": "31e74769216c6183bc9b2dc3c3a22d65da560a862e4e39c9a421172e0ae830ac",
 }
 
 
@@ -395,9 +395,15 @@ checks = {
     # production_hardening.sql; the ledgers also in fix_cash_party_port.sql, the
     # receivables view in fix_dashboard_expense_receivables.sql and Item History
     # by document line in add_auto_serials.sql.
+    # Re-pinned 2026-12-17 for Release 4: refunds to a customer and money back from a
+    # vendor, an emptied item box, the month close from the month's last day, one kind
+    # of recent transaction, a fixed order of the same day's documents, and an opening
+    # load that raises its error, in tenant_template.sql and production_hardening.sql;
+    # an opening balance in either direction in fix_party_account_links.sql; a bill
+    # dated after its own return in add_walk_in_sale_payments.sql.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "fabb748f1708f2a9fb49a32c377c7f4f2180af225abcce9077f5a684885b6ad3",
+        and files_hash(serial_sql_paths) == "b0863c4528b40556aaef2ad91d6ad5ed7a415cdd927e6228a83c3f5d8f5b9834",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

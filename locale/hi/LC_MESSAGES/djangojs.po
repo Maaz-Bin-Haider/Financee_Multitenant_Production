@@ -4691,3 +4691,19 @@ msgstr "एक पंक्ति में सीरियल नंबर ह�
 #, python-format
 msgid "The sale made from draft #%(value0)s was deleted. The draft stays closed, and its pieces are free in stock again."
 msgstr "मसौदा #%(value0)s से बनी बिक्री हटा दी गई है। मसौदा बंद रहेगा, और उसके पीस फिर से स्टॉक में उपलब्ध हैं।"
+
+#, python-format
+msgid "From %(date)s"
+msgstr "%(date)s से"
+
+msgid "The customer of a saved return cannot be changed."
+msgstr "सहेजी गई वापसी का ग्राहक बदला नहीं जा सकता।"
+
+msgid "The vendor of a saved return cannot be changed."
+msgstr "सहेजी गई वापसी का विक्रेता बदला नहीं जा सकता।"
+
+msgid "Show older"
+msgstr "पुराने दिखाएँ"
+
+msgid "Cannot fetch history. Press to try again."
+msgstr "इतिहास नहीं मिल सका। फिर कोशिश के लिए दबाएँ।"

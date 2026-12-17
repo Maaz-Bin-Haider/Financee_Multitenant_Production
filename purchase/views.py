@@ -627,13 +627,14 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+from financee.entry_dates import too_early
+from financee.history import latest_documents
 from financee.save_once import save_once
-from tenancy.party_errors import party_account_error
 from sale.walk_in import database_message
 from landed_cost.purchase import bill_shipping, with_shipping
 from stock_locations.purchase import bill_location
 from auto_serials.purchase import bill_without_serials, delete_refusal, purchase_submit
-from auto_serials.state import auto_serials_enabled
+from auto_serials.state import auto_serials_enabled, database_refusal
 
 # Create your views here.
 
@@ -754,6 +755,8 @@ def _serial_purchasing(request):
                     # Future Date Restriction
                     if purchase_date > date.today():
                         return JsonResponse({"success": False, "message": gettext("Purchase date cannot be in the future.")})
+                    if too_early(purchase_date):
+                        return JsonResponse({"success": False, "message": too_early(purchase_date)})
 
                     # Making Date again Str
                     purchase_date = purchase_date.strftime("%Y-%m-%d")
@@ -922,7 +925,7 @@ def _serial_purchasing(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
-                        message = party_account_error(exc)
+                        message = database_message(exc)
                         if message is None:
                             logger.exception("Could not create purchase invoice")
                             message = gettext("Failed to make Purchase, try again!")
@@ -983,7 +986,7 @@ def _serial_purchasing(request):
                                 })
                     except Exception as e:
                         logger.exception('swallowed exception in %s', __name__)
-                        return JsonResponse({"success": False, "message": gettext("Update Failed Try Again!")})
+                        return JsonResponse({"success": False, "message": database_message(e) or gettext("Update Failed Try Again!")})
                     try:
                         if request.user.groups.filter(name="view_only_users").exists():
                             return JsonResponse({
@@ -1062,7 +1065,7 @@ def _serial_purchasing(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
-                        message = party_account_error(exc) or database_message(exc)
+                        message = database_message(exc)
                         if message is None:
                             logger.exception("Could not update purchase invoice")
                             message = gettext("Failed to Update Purchase, try again!")
@@ -1146,7 +1149,7 @@ def _serial_purchasing(request):
             except ValidationError as e:
                 return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
             except Exception as exc:
-                return JsonResponse({"success": False, "message": database_message(exc)
+                return JsonResponse({"success": False, "message": database_refusal(exc)
                                      or gettext("Unable to delete this Purchase! Try Again..")})
     return render(request, "purchase_templates/purchasing_template.html")
 
@@ -1302,10 +1305,10 @@ def _serial_get_purchase_summary(request):
             
             try:
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT get_purchase_summary()")
+                    latest_documents(cursor, request, "get_purchase_summary")
                     result = cursor.fetchone()
                 
-                if not result or not result[0]:
+                if not result or not (result[0] or request.GET.get("skip")):
                     return JsonResponse({"success": False, "message": gettext("No Purchase Invoices found")})
             except Exception as e:
                 

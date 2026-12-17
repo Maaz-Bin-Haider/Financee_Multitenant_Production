@@ -6586,8 +6586,12 @@ BEGIN
     -- Handle INSERT or UPDATE
     IF TG_OP IN ('INSERT','UPDATE') THEN
         -- Find AR account for customer. Money back from an expense party goes to
-        -- its expense account, so the refund makes that expense smaller.
-        SELECT CASE WHEN p.party_type = 'Expense' THEN p.ap_account_id ELSE p.ar_account_id END, p.party_name
+        -- its expense account, so the refund makes that expense smaller. Money back
+        -- from a vendor, which has no receivable account, goes to its payable account.
+        SELECT CASE WHEN p.party_type = 'Expense' THEN p.ap_account_id
+                    WHEN p.party_type = 'Vendor' AND NOT COALESCE(p.is_cash, false)
+                    THEN COALESCE(p.ar_account_id, p.ap_account_id)
+                    ELSE p.ar_account_id END, p.party_name
         INTO party_acc, v_party_name
         FROM Parties AS p
         WHERE party_id = NEW.party_id;
@@ -6661,11 +6665,17 @@ BEGIN
     IF TG_OP IN ('INSERT','UPDATE') THEN
         -- From party -> credit side (AR account, like a receipt; an expense party's
         -- expense account, so money it gives back makes that expense smaller)
-        SELECT CASE WHEN party_type = 'Expense' THEN ap_account_id ELSE ar_account_id END, party_name
+        SELECT CASE WHEN party_type = 'Expense' THEN ap_account_id
+                    WHEN party_type = 'Vendor' AND NOT COALESCE(is_cash, false)
+                    THEN COALESCE(ar_account_id, ap_account_id)
+                    ELSE ar_account_id END, party_name
         INTO from_acc, from_name
         FROM Parties WHERE party_id = NEW.from_party_id;
-        -- To party -> debit side (AP account, like a payment)
-        SELECT ap_account_id, party_name INTO to_acc, to_name
+        -- To party -> debit side (AP account, like a payment; a customer, which has
+        -- no payable account, its receivable account, like a refund)
+        SELECT CASE WHEN party_type = 'Customer' AND NOT COALESCE(is_cash, false)
+                    THEN COALESCE(ap_account_id, ar_account_id)
+                    ELSE ap_account_id END, party_name INTO to_acc, to_name
         FROM Parties WHERE party_id = NEW.to_party_id;
 
         IF from_acc IS NULL THEN
@@ -6731,6 +6741,15 @@ BEGIN
 
     v_start := make_date(v_year, v_month, 1);
     v_end   := (v_start + INTERVAL '1 month' - INTERVAL '1 day')::date;
+
+    -- The profit of a month is known on its last day.
+    IF v_end > CURRENT_DATE THEN
+        RAISE EXCEPTION 'Period %-% can be closed from its last day, %.', v_year,
+                        lpad(v_month::text, 2, '0'), v_end;
+    END IF;
+    IF v_year < 2000 THEN
+        RAISE EXCEPTION 'The date cannot be before the year 2000. Check the year.';
+    END IF;
 
     SELECT
         COALESCE(SUM(CASE WHEN c.account_type = 'Revenue'
@@ -6800,3 +6819,474 @@ BEGIN
                               'expenses',v_exp,'journal_id',v_journal);
 END;
 $function$;
+
+-- ============================================================================
+-- Refusals, refunds and corrections (Release 4 of the full system test), same
+-- as the template's.
+--   * A customer is refunded with a payment, and a vendor's money is received
+--     with a receipt: the party keeps the one account it has.
+--   * An item's code, category and brand can be emptied.
+--   * A vendor return takes back only pieces bought from its vendor and still in
+--     stock, in every company.
+--   * An opening stock load that fails raises its error, for the screen to word.
+--   * Recent transactions of one kind.
+--   * The purchase and vendor return lists keep one order, so that their older
+--     pages neither repeat nor leave out a document of the same day.
+-- ============================================================================
+CREATE OR REPLACE FUNCTION trg_payment_journal() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    j_id BIGINT;
+    party_acc BIGINT;
+    v_party_name  TEXT;
+    journal_desc TEXT;
+BEGIN
+    -- Handle DELETE: remove related journal
+    IF TG_OP = 'DELETE' THEN
+        DELETE FROM JournalEntries WHERE journal_id = OLD.journal_id;
+        RETURN OLD;
+    END IF;
+
+    -- Handle UPDATE: only regenerate if relevant fields changed
+    IF TG_OP = 'UPDATE' THEN
+        IF OLD.amount = NEW.amount
+           AND OLD.account_id = NEW.account_id
+           AND OLD.party_id = NEW.party_id
+           AND OLD.description IS NOT DISTINCT FROM NEW.description
+           AND OLD.payment_date = NEW.payment_date THEN
+            RETURN NEW;
+        END IF;
+
+        DELETE FROM JournalEntries WHERE journal_id = OLD.journal_id;
+    END IF;
+
+    -- Handle INSERT or UPDATE
+    IF TG_OP IN ('INSERT','UPDATE') THEN
+        -- Find AP account for vendor. A refund to a customer, which has no payable
+        -- account, goes to its receivable account.
+        SELECT CASE WHEN p.party_type = 'Customer' AND NOT COALESCE(p.is_cash, false)
+                    THEN COALESCE(p.ap_account_id, p.ar_account_id)
+                    ELSE p.ap_account_id END, p.party_name
+        INTO party_acc, v_party_name
+        FROM Parties AS p
+        WHERE party_id = NEW.party_id;
+
+        IF party_acc IS NULL THEN
+            RAISE EXCEPTION 'No AP account found for vendor %', NEW.party_id;
+        END IF;
+
+        -- Description: custom if provided, else fallback with ref no
+        journal_desc := COALESCE(
+            NEW.description,
+            'Payment to ' || v_party_name ||
+            CASE WHEN NEW.reference_no IS NOT NULL AND NEW.reference_no <> '' 
+                 THEN ' (Ref: ' || NEW.reference_no || ')'
+                 ELSE '' END
+        );
+
+        -- Insert Journal Entry
+        INSERT INTO JournalEntries(entry_date, description)
+        VALUES (NEW.payment_date, journal_desc)
+        RETURNING journal_id INTO j_id;
+
+        -- Prevent recursion when linking back
+        PERFORM pg_catalog.set_config('session_replication_role', 'replica', true);
+        UPDATE Payments
+        SET journal_id = j_id
+        WHERE payment_id = NEW.payment_id;
+        PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
+
+        -- Debit Vendor (reduce liability)
+        INSERT INTO JournalLines(journal_id, account_id, party_id, debit)
+        VALUES (j_id, party_acc, NEW.party_id, NEW.amount);
+
+        -- Credit Cash/Bank
+        INSERT INTO JournalLines(journal_id, account_id, credit)
+        VALUES (j_id, NEW.account_id, NEW.amount);
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION update_item_from_json(item_data jsonb) RETURNS void
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    UPDATE Items
+    SET
+        item_name   = COALESCE(item_data->>'item_name', item_name),
+        storage     = COALESCE(item_data->>'storage', storage),
+        sale_price  = COALESCE(NULLIF(item_data->>'sale_price','')::NUMERIC, sale_price),
+        -- A box emptied on the screen is empty; one the request does not name stays.
+        item_code   = CASE WHEN item_data->>'item_code' IS NULL THEN item_code
+                           ELSE NULLIF(btrim(item_data->>'item_code'), '') END,
+        category    = CASE WHEN item_data->>'category' IS NULL THEN category
+                           ELSE NULLIF(btrim(item_data->>'category'), '') END,
+        brand       = CASE WHEN item_data->>'brand' IS NULL THEN brand
+                           ELSE NULLIF(btrim(item_data->>'brand'), '') END,
+        updated_at  = NOW(),
+        -- Update last modifier if provided
+        created_by  = CASE
+                        WHEN NULLIF(item_data->>'created_by_id', '') IS NOT NULL
+                        THEN (item_data->>'created_by_id')::INTEGER
+                        ELSE created_by
+                      END
+    WHERE item_id = (item_data->>'item_id')::BIGINT;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION update_purchase_return(p_return_id bigint, p_serials jsonb, p_created_by integer DEFAULT NULL::integer) RETURNS void
+    LANGUAGE plpgsql AS $$
+DECLARE
+    rec         RECORD;
+    v_serial    TEXT;
+    v_unit      RECORD;
+    v_total     NUMERIC(14,2) := 0;
+    v_vendor_id BIGINT;
+BEGIN
+    SELECT vendor_id INTO v_vendor_id FROM PurchaseReturns WHERE purchase_return_id = p_return_id;
+    IF v_vendor_id IS NULL THEN
+        RAISE EXCEPTION 'Purchase Return % not found', p_return_id;
+    END IF;
+
+    -- Reverse old items (restore stock)
+    FOR rec IN
+        SELECT serial_number, item_id
+        FROM PurchaseReturnItems
+        WHERE purchase_return_id = p_return_id
+    LOOP
+        UPDATE PurchaseUnits SET in_stock = TRUE WHERE serial_number = rec.serial_number;
+
+        INSERT INTO StockMovements(item_id, serial_number, movement_type, reference_type, reference_id, quantity)
+        VALUES (rec.item_id, rec.serial_number, 'IN', 'PurchaseReturn-Update-Reverse', p_return_id, 1);
+    END LOOP;
+
+    DELETE FROM PurchaseReturnItems WHERE purchase_return_id = p_return_id;
+
+    FOR v_serial IN SELECT jsonb_array_elements_text(p_serials)
+    LOOP
+        -- This vendor's unit for the serial, and only if still in stock.
+        SELECT pu.unit_id, pu.serial_number, pi.item_id, pi.unit_price, p.vendor_id
+        INTO v_unit
+        FROM PurchaseUnits pu
+        JOIN PurchaseItems pi     ON pu.purchase_item_id = pi.purchase_item_id
+        JOIN PurchaseInvoices p   ON pi.purchase_invoice_id = p.purchase_invoice_id
+        WHERE pu.serial_number = v_serial
+          AND p.vendor_id = v_vendor_id
+          AND pu.in_stock = TRUE
+        FOR UPDATE OF pu;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Serial % not found for this vendor or not currently in stock', v_serial;
+        END IF;
+
+        UPDATE PurchaseUnits SET in_stock = FALSE WHERE unit_id = v_unit.unit_id;
+
+        INSERT INTO StockMovements(item_id, serial_number, movement_type, reference_type, reference_id, quantity)
+        VALUES (v_unit.item_id, v_serial, 'OUT', 'PurchaseReturn-Update', p_return_id, 1);
+
+        INSERT INTO PurchaseReturnItems(purchase_return_id, item_id, unit_price, serial_number)
+        VALUES (p_return_id, v_unit.item_id, v_unit.unit_price, v_serial);
+
+        v_total := v_total + v_unit.unit_price;
+    END LOOP;
+
+    UPDATE PurchaseReturns
+    SET total_amount = v_total,
+        created_by   = COALESCE(p_created_by, created_by)
+    WHERE purchase_return_id = p_return_id;
+
+    PERFORM rebuild_purchase_return_journal(p_return_id);
+END; $$;
+
+CREATE OR REPLACE FUNCTION create_opening_stock(data jsonb)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+    v_as_of       date    := COALESCE(NULLIF(data->>'as_of_date','')::date, CURRENT_DATE);
+    v_vendor_name text    := NULLIF(TRIM(COALESCE(data->>'vendor_name','')), '');
+    v_user        int     := NULLIF(data->>'created_by_id','')::int;
+    v_vendor_id   bigint;
+    v_inv_id      bigint;
+    v_item        jsonb;
+    v_item_id     bigint;
+    v_unit_price  numeric;
+    v_serials     jsonb;
+    v_serial      text;
+    v_selem       jsonb;
+    v_scomment    text;
+    v_comment     text;
+    v_qty         int;
+    v_total       numeric := 0;
+    v_all_serials text[]  := ARRAY[]::text[];
+    v_dup         text;
+    v_inv_acc     bigint;
+    v_obe_acc     bigint;
+    v_pit_id      bigint;
+    v_j_id        bigint;
+    v_item_count  int := 0;
+    v_unit_count  int := 0;
+BEGIN
+    IF data->'items' IS NULL OR jsonb_array_length(data->'items') = 0 THEN
+        RETURN jsonb_build_object('status','error','message','No items provided.');
+    END IF;
+
+    SELECT account_id INTO v_inv_acc FROM chartofaccounts WHERE account_name = 'Inventory'       LIMIT 1;
+    SELECT account_id INTO v_obe_acc FROM chartofaccounts WHERE account_name = 'Opening Balance' LIMIT 1;
+    IF v_inv_acc IS NULL THEN RETURN jsonb_build_object('status','error','message','Inventory account not found in chart of accounts.'); END IF;
+    IF v_obe_acc IS NULL THEN RETURN jsonb_build_object('status','error','message','"Opening Balance" account not found in chart of accounts.'); END IF;
+
+    -- resolve optional reference vendor
+    IF v_vendor_name IS NOT NULL THEN
+        SELECT party_id INTO v_vendor_id FROM parties WHERE UPPER(party_name) = UPPER(v_vendor_name) LIMIT 1;
+        IF v_vendor_id IS NULL THEN
+            RETURN jsonb_build_object('status','error','message','Vendor "'||v_vendor_name||'" not found.');
+        END IF;
+    ELSE
+        v_vendor_id := get_opening_stock_vendor_id();
+    END IF;
+
+    -- gather & validate serials (must exist, be non-empty, unique in payload and system-wide)
+    -- and confirm every item resolves to a real item (by id or name) BEFORE any insert.
+    FOR v_item IN SELECT value FROM jsonb_array_elements(data->'items') LOOP
+        v_item_id := NULLIF(v_item->>'item_id','')::bigint;
+        IF v_item_id IS NULL THEN
+            SELECT item_id INTO v_item_id FROM items WHERE UPPER(item_name) = UPPER(TRIM(COALESCE(v_item->>'item_name',''))) LIMIT 1;
+        END IF;
+        IF v_item_id IS NULL THEN
+            RETURN jsonb_build_object('status','error','message','Item "'||COALESCE(v_item->>'item_name', v_item->>'item_id','?')||'" not found.');
+        END IF;
+
+        v_serials := v_item->'serials';
+        IF v_serials IS NULL OR jsonb_array_length(v_serials) = 0 THEN
+            RETURN jsonb_build_object('status','error','message','Every item must have at least one serial number.');
+        END IF;
+        FOR v_selem IN SELECT value FROM jsonb_array_elements(v_serials) LOOP
+            v_serial := CASE WHEN jsonb_typeof(v_selem) = 'object' THEN v_selem->>'serial' ELSE (v_selem #>> '{}') END;
+            IF v_serial IS NULL OR TRIM(v_serial) = '' THEN
+                RETURN jsonb_build_object('status','error','message','An empty serial number was provided.');
+            END IF;
+            v_all_serials := array_append(v_all_serials, TRIM(v_serial));
+        END LOOP;
+    END LOOP;
+
+    SELECT s INTO v_dup FROM (SELECT unnest(v_all_serials) AS s) q GROUP BY s HAVING count(*) > 1 LIMIT 1;
+    IF v_dup IS NOT NULL THEN
+        RETURN jsonb_build_object('status','error','message','Duplicate serial number in this entry: '||v_dup);
+    END IF;
+    SELECT serial_number INTO v_dup FROM purchaseunits WHERE serial_number = ANY(v_all_serials) LIMIT 1;
+    IF v_dup IS NOT NULL THEN
+        RETURN jsonb_build_object('status','error','message','Serial number already exists in the system: '||v_dup);
+    END IF;
+
+    -- total cost
+    FOR v_item IN SELECT value FROM jsonb_array_elements(data->'items') LOOP
+        v_unit_price := (v_item->>'unit_price')::numeric;
+        IF v_unit_price IS NULL OR v_unit_price < 0 THEN
+            RETURN jsonb_build_object('status','error','message','Invalid unit cost.');
+        END IF;
+        v_total := v_total + v_unit_price * jsonb_array_length(v_item->'serials');
+    END LOOP;
+
+    -- header (opening document)
+    INSERT INTO purchaseinvoices(vendor_id, invoice_date, total_amount, is_opening, created_by)
+    VALUES (v_vendor_id, v_as_of, v_total, true, v_user)
+    RETURNING purchase_invoice_id INTO v_inv_id;
+
+    -- items + serial units (these feed COGS on future sales)
+    FOR v_item IN SELECT value FROM jsonb_array_elements(data->'items') LOOP
+        v_item_id := NULLIF(v_item->>'item_id','')::bigint;
+        IF v_item_id IS NULL THEN
+            SELECT item_id INTO v_item_id FROM items WHERE UPPER(item_name) = UPPER(TRIM(COALESCE(v_item->>'item_name',''))) LIMIT 1;
+        END IF;
+        v_unit_price := (v_item->>'unit_price')::numeric;
+        v_serials    := v_item->'serials';
+        v_qty        := jsonb_array_length(v_serials);
+        v_comment    := NULLIF(TRIM(COALESCE(v_item->>'comment','')), '');
+
+        INSERT INTO purchaseitems(purchase_invoice_id, item_id, quantity, unit_price)
+        VALUES (v_inv_id, v_item_id, v_qty, v_unit_price)
+        RETURNING purchase_item_id INTO v_pit_id;
+
+        FOR v_selem IN SELECT value FROM jsonb_array_elements(v_serials) LOOP
+            IF jsonb_typeof(v_selem) = 'object' THEN
+                v_serial   := v_selem->>'serial';
+                v_scomment := NULLIF(TRIM(COALESCE(v_selem->>'comment','')), '');
+            ELSE
+                v_serial   := v_selem #>> '{}';
+                v_scomment := v_comment;
+            END IF;
+            INSERT INTO purchaseunits(purchase_item_id, serial_number, in_stock, serial_comment)
+            VALUES (v_pit_id, TRIM(v_serial), true, COALESCE(v_scomment, v_comment));
+            v_unit_count := v_unit_count + 1;
+        END LOOP;
+        v_item_count := v_item_count + 1;
+    END LOOP;
+
+    -- GL: Debit Inventory / Credit Opening Balance (OBE). No payable.
+    INSERT INTO journalentries(entry_date, description)
+    VALUES (v_as_of, 'Opening Stock' || CASE WHEN v_vendor_name IS NOT NULL THEN ' (Vendor: '||v_vendor_name||')' ELSE '' END)
+    RETURNING journal_id INTO v_j_id;
+
+    INSERT INTO journallines(journal_id, account_id, debit)  VALUES (v_j_id, v_inv_acc, v_total);
+    INSERT INTO journallines(journal_id, account_id, credit) VALUES (v_j_id, v_obe_acc, v_total);
+
+    UPDATE purchaseinvoices SET journal_id = v_j_id WHERE purchase_invoice_id = v_inv_id;
+
+    RETURN jsonb_build_object('status','success','message','Opening stock saved successfully.',
+        'opening_stock_id', v_inv_id, 'total_cost', v_total,
+        'items', v_item_count, 'units', v_unit_count);
+    -- An error is not answered here: its text would reach the screen as the database wrote it.
+END; $$;
+
+CREATE OR REPLACE FUNCTION fn_dash_recent_transactions(p_limit integer, p_type text)
+ RETURNS json LANGUAGE plpgsql STABLE
+AS $function$
+DECLARE
+    v_result JSON;
+BEGIN
+    SELECT json_agg(
+        json_build_object(
+            'type',       row_data.txn_type,
+            'icon',       row_data.txn_icon,
+            'ref_id',     row_data.ref_id,
+            'party_name', row_data.party_name,
+            'amount',     row_data.amount,
+            'txn_date',   row_data.txn_date
+        )
+        ORDER BY row_data.txn_date DESC, row_data.ref_id DESC
+    )
+    INTO v_result
+    FROM (
+        SELECT * FROM (
+        SELECT
+            'Sale'                                    AS txn_type,
+            'sale'                                    AS txn_icon,
+            si.sales_invoice_id                       AS ref_id,
+            p.party_name                              AS party_name,
+            si.total_amount                           AS amount,
+            TO_CHAR(si.invoice_date, 'YYYY-MM-DD')   AS txn_date
+        FROM salesinvoices si
+        JOIN parties p ON p.party_id = si.customer_id
+
+        UNION ALL
+
+        SELECT
+            'Purchase',
+            'purchase',
+            pi.purchase_invoice_id,
+            p.party_name,
+            pi.total_amount,
+            TO_CHAR(pi.invoice_date, 'YYYY-MM-DD')
+        FROM purchaseinvoices pi
+        JOIN parties p ON p.party_id = pi.vendor_id
+        WHERE NOT COALESCE(pi.is_opening, false)
+
+        UNION ALL
+
+        SELECT
+            'Receipt',
+            'receipt',
+            r.receipt_id,
+            p.party_name,
+            r.amount,
+            TO_CHAR(r.receipt_date, 'YYYY-MM-DD')
+        FROM receipts r
+        JOIN parties p ON p.party_id = r.party_id
+
+        UNION ALL
+
+        SELECT
+            'Payment',
+            'payment',
+            pay.payment_id,
+            p.party_name,
+            pay.amount,
+            TO_CHAR(pay.payment_date, 'YYYY-MM-DD')
+        FROM payments pay
+        JOIN parties p ON p.party_id = pay.party_id
+        ) every_kind
+        WHERE p_type IS NULL OR txn_type = p_type
+        ORDER BY txn_date DESC, ref_id DESC
+        LIMIT p_limit
+    ) row_data;
+
+    RETURN COALESCE(v_result, '[]'::json);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION fn_dash_recent_transactions(p_limit integer DEFAULT 10)
+ RETURNS json LANGUAGE sql STABLE
+AS $function$ SELECT fn_dash_recent_transactions(p_limit, NULL) $function$;
+
+CREATE OR REPLACE FUNCTION get_purchase_summary(p_start_date date DEFAULT NULL::date, p_end_date date DEFAULT NULL::date)
+ RETURNS json LANGUAGE plpgsql AS $function$
+DECLARE result JSON;
+BEGIN
+    IF p_start_date IS NOT NULL AND p_end_date IS NOT NULL THEN
+        SELECT json_agg(p ORDER BY p.invoice_date DESC, p.purchase_invoice_id DESC) INTO result
+        FROM (
+            SELECT pi.purchase_invoice_id, pi.invoice_date, pa.party_name AS vendor, pi.total_amount
+            FROM PurchaseInvoices pi
+            JOIN Parties pa ON pi.vendor_id = pa.party_id
+            WHERE pi.invoice_date BETWEEN p_start_date AND p_end_date
+              AND NOT COALESCE(pi.is_opening, false)
+            ORDER BY pi.invoice_date DESC, pi.purchase_invoice_id DESC
+        ) AS p;
+    ELSE
+        SELECT json_agg(p ORDER BY p.invoice_date DESC, p.purchase_invoice_id DESC) INTO result
+        FROM (
+            SELECT pi.purchase_invoice_id, pi.invoice_date, pa.party_name AS vendor, pi.total_amount
+            FROM PurchaseInvoices pi
+            JOIN Parties pa ON pi.vendor_id = pa.party_id
+            WHERE NOT COALESCE(pi.is_opening, false)
+            ORDER BY pi.invoice_date DESC, pi.purchase_invoice_id DESC
+            LIMIT 20
+        ) AS p;
+    END IF;
+    RETURN COALESCE(result, '[]'::json);
+END; $function$;
+
+CREATE OR REPLACE FUNCTION get_purchase_return_summary(p_start_date date DEFAULT NULL::date, p_end_date date DEFAULT NULL::date) RETURNS json
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    result JSON;
+BEGIN
+    IF p_start_date IS NOT NULL AND p_end_date IS NOT NULL THEN
+        -- 🧾 Case 1: Returns between given dates (latest first)
+        SELECT json_agg(p ORDER BY p.return_date DESC, p.purchase_return_id DESC)
+        INTO result
+        FROM (
+            SELECT
+                pr.purchase_return_id,
+                pr.return_date,
+                pa.party_name AS vendor,
+                pr.total_amount
+            FROM PurchaseReturns pr
+            JOIN Parties pa ON pr.vendor_id = pa.party_id
+            WHERE pr.return_date BETWEEN p_start_date AND p_end_date
+            ORDER BY pr.return_date DESC, pr.purchase_return_id DESC
+        ) AS p;
+
+    ELSE
+        -- 🧾 Case 2: Last 20 purchase returns (latest first)
+        SELECT json_agg(p ORDER BY p.return_date DESC, p.purchase_return_id DESC)
+        INTO result
+        FROM (
+            SELECT
+                pr.purchase_return_id,
+                pr.return_date,
+                pa.party_name AS vendor,
+                pr.total_amount
+            FROM PurchaseReturns pr
+            JOIN Parties pa ON pr.vendor_id = pa.party_id
+            ORDER BY pr.return_date DESC, pr.purchase_return_id DESC
+            LIMIT 20
+        ) AS p;
+    END IF;
+
+    RETURN COALESCE(result, '[]'::json);
+END;
+$$;

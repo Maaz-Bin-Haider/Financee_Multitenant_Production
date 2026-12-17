@@ -506,19 +506,19 @@ from activity.recorder import record as record_activity
 
 
 from decimal import Decimal
-import logging
 
 from django.shortcuts import render,redirect
 from django.core.exceptions import ValidationError
-from django.db import DatabaseError, connection, IntegrityError, transaction
+from django.db import DatabaseError, connection, transaction
 from django.contrib import messages
 from django.http import JsonResponse
 import json
 from django.contrib.auth.decorators import login_required
 
-from tenancy.party_errors import party_account_error
+from financee.db_errors import refused_save
+from financee.typed_values import too_long, typed_amount
 
-logger = logging.getLogger(__name__)
+MOST_OPENING = Decimal("999999999999.99")
 SECONDARY_ACCOUNT_TYPES = (None, "", "bank", "customer", "vendor")
 
 
@@ -535,6 +535,27 @@ def _save_secondary_account_type(cursor, party_id, secondary_account_type):
         )
     elif secondary_account_type == "":
         cursor.execute("DELETE FROM party_reporting_classifications WHERE party_id = %s", [party_id])
+
+
+def _party_form(request):
+    """``(party, refusal)`` of the party form: what was typed, as the party functions take it."""
+    party = {
+        "party_name": (request.POST.get("party_name") or "").strip().upper(),
+        "party_type": request.POST.get("party_type"),
+        "contact_info": request.POST.get("contact_info"),
+        "address": request.POST.get("address"),
+        "balance_type": request.POST.get("balance_type"),
+        "created_by_id": request.user.id,
+    }
+    if not party["party_name"]:
+        return None, gettext("Party name is required.")
+    refusal = too_long(((gettext("Party Name"), party["party_name"], 150),
+                        (gettext("Contact Info"), party["contact_info"], 50)))
+    opening, wrong = typed_amount(request.POST.get("opening_balance"), gettext("Opening Balance"), MOST_OPENING)
+    if refusal or wrong:
+        return None, refusal or wrong
+    party["opening_balance"] = str(opening)
+    return party, None
 
 
 @transaction.atomic
@@ -590,20 +611,14 @@ def create_new_party(request):
         return redirect("home:home")
     
     if request.method == 'POST':
-        party_name = request.POST.get('party_name')
-        party_type = request.POST.get('party_type')
-        contact_info = request.POST.get('contact_info')
-        address = request.POST.get('address')
-        opening_balance = request.POST.get('opening_balance')
-        balance_type = request.POST.get('balance_type')
         secondary_account_type = request.POST.get("secondary_account_type")
         if secondary_account_type not in SECONDARY_ACCOUNT_TYPES:
             return JsonResponse({"status": "error", "message": gettext("Choose a valid secondary account type.")})
 
-        # Validate required input before using it (prevents 500 on missing field).
-        if not party_name or not party_name.strip():
-            return JsonResponse({"status": "error", "message": gettext("Party name is required.")})
-        party_name = party_name.strip()
+        party_details, refusal = _party_form(request)
+        if refusal:
+            return JsonResponse({"status": "error", "message": refusal})
+        party_name = request.POST["party_name"].strip()
 
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1 FROM Parties WHERE UPPER(party_name) = %s", [party_name.upper()])
@@ -614,18 +629,6 @@ def create_new_party(request):
                     "status": "error",
                     "message": gettext("Party with the name '%(value0)s' already exists!") % {'value0': f'{party_name}'}
                 })
-
-            # Insert new party
-            party_details = {
-                "party_name": party_name.upper(),
-                "party_type": party_type,
-                "contact_info": contact_info,
-                "address": address,
-                "opening_balance": int(opening_balance or 0),
-                "balance_type": balance_type
-            }
-
-            party_details["created_by_id"] = request.user.id
 
             try:
                 if request.user.groups.filter(name="view_only_users").exists():
@@ -646,17 +649,8 @@ def create_new_party(request):
                     "status": "success",
                     "message": gettext("Party '%(value0)s' created successfully!") % {'value0': f'{party_name}'}
                 })
-            except IntegrityError:
-                return JsonResponse({
-                    "status": "error",
-                    "message": gettext("Party '%(value0)s' already exists!") % {'value0': f'{party_name}'}
-                })
             except DatabaseError as exc:
-                message = party_account_error(exc)
-                if message is None:
-                    logger.exception("Could not create party")
-                    message = gettext("Could not save the party. Please try again.")
-                return JsonResponse({"status": "error", "message": message})
+                return JsonResponse({"status": "error", "message": refused_save(exc)})
 
     return render(request, "parties_templates/add_new_party.html")
 
@@ -740,7 +734,7 @@ def update_party(request):
         # --- AJAX update: apply changes and return JSON ---
         if request.method == "POST":
             party_id = request.POST.get("party_id")
-            if not party_id:
+            if not (party_id or "").isdecimal():
                 return JsonResponse({
                     "status": "error",
                     "message": gettext("No party selected to update. Please search and select a party first.")
@@ -758,21 +752,9 @@ def update_party(request):
                     "message": gettext("You do not have permission to Update Parties!")
                 })
 
-            if not (request.POST.get("party_name") or "").strip():
-                return JsonResponse({
-                    "status": "error",
-                    "message": gettext("Party name is required.")
-                })
-
-            data = {
-                "party_name": (request.POST.get("party_name") or "").strip().upper(),
-                "party_type": request.POST.get("party_type"),
-                "contact_info": request.POST.get("contact_info"),
-                "address": request.POST.get("address"),
-                "opening_balance": float(request.POST.get("opening_balance") or 0),
-                "balance_type": str(request.POST.get("balance_type")),
-                "created_by_id": request.user.id,
-            }
+            data, refusal = _party_form(request)
+            if refusal:
+                return JsonResponse({"status": "error", "message": refusal})
             try:
                 _update_party(int(party_id), data, secondary_account_type)
                 return JsonResponse({
@@ -782,14 +764,7 @@ def update_party(request):
             except ValidationError as exc:
                 return JsonResponse({"status": "error", "message": exc.messages[0]})
             except Exception as exc:
-                message = party_account_error(exc)
-                if message is None:
-                    logger.exception("Could not update party")
-                    message = gettext("Could not save the party. Please try again.")
-                return JsonResponse({
-                    "status": "error",
-                    "message": message,
-                })
+                return JsonResponse({"status": "error", "message": refused_save(exc)})
 
     # ──────────────────────────────────────────────────────────────────
     # Original (non-AJAX) standalone-page behaviour — unchanged.
@@ -807,19 +782,11 @@ def update_party(request):
 
     if request.method == 'POST':
         party_id = request.POST.get('party_id')
-        if not (request.POST.get('party_name') or "").strip():
-            messages.error(request, gettext("Party name is required."))
+        party_id = party_id if (party_id or "").isdecimal() else None
+        data, refusal = _party_form(request)
+        if refusal:
+            messages.error(request, refusal)
             return render(request, "parties_templates/update_party.html", context)
-        data = {
-            "party_name": (request.POST.get('party_name') or "").strip().upper(),
-            "party_type": request.POST.get('party_type'),
-            "contact_info": request.POST.get('contact_info'),
-            "address": request.POST.get('address'),
-            "opening_balance": float(request.POST.get('opening_balance') or 0),
-            "balance_type": str(request.POST.get('balance_type'))
-        }
-
-        data["created_by_id"] = request.user.id
         if party_id:
             try:
                 if request.user.groups.filter(name="view_only_users").exists():
@@ -836,11 +803,7 @@ def update_party(request):
             except ValidationError as exc:
                 messages.error(request, exc.messages[0])
             except Exception as exc:
-                message = party_account_error(exc)
-                if message is None:
-                    logger.exception("Could not update party")
-                    message = gettext("Could not save the party. Please try again.")
-                messages.error(request, message)
+                messages.error(request, refused_save(exc))
         else:
             try:
                 if request.user.groups.filter(name="view_only_users").exists():
@@ -854,14 +817,8 @@ def update_party(request):
                 _add_party(data, secondary_account_type)
                 messages.success(request, gettext("Party '%(value0)s' created successfully!") % {'value0': f"{data['party_name']}"})
                 record_activity(request, 'create', 'party', party_id, 'Party · create')
-            except IntegrityError:
-                messages.error(request, gettext("Party '%(value0)s' already exists!") % {'value0': f"{data['party_name']}"})
             except DatabaseError as exc:
-                message = party_account_error(exc)
-                if message is None:
-                    logger.exception("Could not create party")
-                    message = gettext("Could not save the party. Please try again.")
-                messages.error(request, message)
+                messages.error(request, refused_save(exc))
 
 
     return render(request,"parties_templates/update_party.html",context)

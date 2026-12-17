@@ -6,9 +6,17 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from financee.db_errors import refused_save
+from financee.entry_dates import date_refusal
 from financee.save_once import save_once
+from financee.typed_values import link_number
 
 PERM = "auth.can_manage_owner_equity"
+
+
+def _may_change(request):
+    """Someone in the view-only group looks, whatever else they may do."""
+    return request.user.has_perm(PERM) and not request.user.groups.filter(name="view_only_users").exists()
 
 
 @login_required
@@ -17,16 +25,16 @@ def owner_equity_page(request):
     if not request.user.has_perm(PERM):
         messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
-    return render(request, "owner_equity_templates/owner_equity_template.html")
+    return render(request, "owner_equity_templates/owner_equity_template.html", {"may_change": _may_change(request)})
 
 
 @login_required
 def get_owner_equity(request):
-    """Return recent owner-equity transactions plus totals."""
+    """Return the latest owner-equity transactions, 100 or as many as ?limit= asks for, plus totals."""
     if not request.user.has_perm(PERM):
         return JsonResponse({"transactions": []}, status=403)
     with connection.cursor() as cursor:
-        cursor.execute("SELECT get_owner_equity_json(%s);", [100])
+        cursor.execute("SELECT get_owner_equity_json(%s);", [link_number(request, "limit", 100)])
         row = cursor.fetchone()
     data = row[0] if row and row[0] else {"transactions": []}
     if isinstance(data, str):
@@ -54,7 +62,7 @@ def add_owner_equity(request):
     """Record an owner withdrawal or capital injection (posts a no-party journal entry)."""
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(PERM):
+    if not _may_change(request):
         return JsonResponse(
             {"status": "error", "message": gettext("You do not have permission to manage owner equity.")},
             status=403,
@@ -67,14 +75,18 @@ def add_owner_equity(request):
 
     direction = (body.get("direction") or "").strip().lower()
     if direction not in ("withdrawal", "injection"):
-        return JsonResponse({"status": "error", "message": gettext("direction must be withdrawal or injection.")}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Choose a withdrawal or an injection.")}, status=400)
 
     try:
         amount = float(body.get("amount"))
     except (TypeError, ValueError):
-        return JsonResponse({"status": "error", "message": gettext("A valid 'amount' is required.")}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Enter a valid amount.")}, status=400)
     if amount <= 0:
         return JsonResponse({"status": "error", "message": gettext("Amount must be greater than 0.")}, status=400)
+    if body.get("txn_date"):
+        refusal = date_refusal(body["txn_date"], future=gettext("Date cannot be in the future."))
+        if refusal:
+            return JsonResponse({"status": "error", "message": refusal}, status=400)
 
     payload = json.dumps({
         "direction": direction,
@@ -90,7 +102,7 @@ def add_owner_equity(request):
             cursor.execute("SELECT add_owner_equity_txn(%s::jsonb);", [payload])
             row = cursor.fetchone()
     except Exception as e:
-        return JsonResponse({"status": "error", "message": str(e)}, status=400)
+        return JsonResponse({"status": "error", "message": refused_save(e)}, status=400)
 
     data = row[0] if row and row[0] else {}
     if isinstance(data, str):
@@ -103,7 +115,7 @@ def delete_owner_equity(request):
     """Delete a transaction and its journal entry."""
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(PERM):
+    if not _may_change(request):
         return JsonResponse({"status": "error", "message": gettext("Permission denied.")}, status=403)
 
     try:

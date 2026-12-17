@@ -22,7 +22,8 @@ from django.utils.translation import gettext, gettext_noop
 
 from activity.recorder import record as record_activity
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
-from financee.db_errors import allocation_database_message
+from financee.db_errors import database_error, database_reason
+from financee.entry_dates import too_early
 
 logger = logging.getLogger(__name__)
 
@@ -166,10 +167,11 @@ def _money(value):
 
 def _refusal(exc):
     """The database's own refusal in the person's language, saying which amount or entry it is about."""
-    message = allocation_database_message(exc)
+    message = database_reason(exc)
     if not message:
         return None
-    about = ((exc.__cause__ or exc).diag.message_detail or "").split(":")
+    code, diag = database_error(exc)
+    about = (diag.message_detail or "").split(":") if code == "ALC01" else [""]
     if about[0] == "line":
         return gettext("Amount %(line)s: %(message)s") % {"line": about[1], "message": message}
     if about[0] == "entry":
@@ -185,6 +187,8 @@ def _entry_date(text):
         raise Refused(gettext("Invalid date. Please use YYYY-MM-DD format."))
     if value > date.today():
         raise Refused(gettext("Date cannot be in the future."))
+    if too_early(value):
+        raise Refused(too_early(value))
     return value.isoformat()
 
 

@@ -4691,3 +4691,19 @@ msgstr "ایک لائن میں سیریل نمبر ہے لیکن آئٹم نہی
 #, python-format
 msgid "The sale made from draft #%(value0)s was deleted. The draft stays closed, and its pieces are free in stock again."
 msgstr "مسودہ #%(value0)s سے بنی فروخت حذف ہو چکی ہے۔ مسودہ بند رہے گا، اور اس کے پیس دوبارہ اسٹاک میں دستیاب ہیں۔"
+
+#, python-format
+msgid "From %(date)s"
+msgstr "%(date)s سے"
+
+msgid "The customer of a saved return cannot be changed."
+msgstr "محفوظ واپسی کا گاہک تبدیل نہیں ہو سکتا۔"
+
+msgid "The vendor of a saved return cannot be changed."
+msgstr "محفوظ واپسی کا وینڈر تبدیل نہیں ہو سکتا۔"
+
+msgid "Show older"
+msgstr "پرانے دکھائیں"
+
+msgid "Cannot fetch history. Press to try again."
+msgstr "ہسٹری نہیں مل سکی۔ دوبارہ کوشش کے لیے دبائیں۔"

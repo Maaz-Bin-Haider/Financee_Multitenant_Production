@@ -88,10 +88,7 @@ def database_code(exc):
 
 
 def database_message(exc):
-    from financee.db_errors import allocation_database_message
+    """Why the database refused a sale, purchase or return, or None when it only failed."""
+    from financee.db_errors import database_reason
 
-    code = database_code(exc)
-    if code and code.startswith("WIP"):
-        error = exc.__cause__ or exc
-        return gettext(error.diag.message_primary)
-    return allocation_database_message(exc)
+    return database_reason(exc)

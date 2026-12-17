@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from draft.feature import draft_age_warning_days, draft_sales_enabled
 from financee.db_errors import user_db_error
+from financee.entry_dates import date_refusal
 from landed_cost.selling import add_final_costs
 from sale.walk_in import database_message
 
@@ -217,6 +218,8 @@ def save_draft(request):
         return JsonResponse({"success": False, "message": gettext("Please select a customer.")})
     if not draft_date:
         return JsonResponse({"success": False, "message": gettext("Draft date is required.")})
+    if date_refusal(draft_date):
+        return JsonResponse({"success": False, "message": date_refusal(draft_date)})
     if not items or not isinstance(items, list):
         return JsonResponse({"success": False, "message": gettext("At least one item is required.")})
 
@@ -377,6 +380,9 @@ def convert_draft(request):
              "message": gettext("Select at least one serial number to convert into a sale invoice.")})
     if not invoice_date:
         return JsonResponse({"success": False, "message": gettext("Sale date is required.")})
+    refusal = date_refusal(invoice_date, future=gettext("Sale date cannot be in the future."))
+    if refusal:
+        return JsonResponse({"success": False, "message": refusal})
 
     try:
         with connection.cursor() as cursor:
@@ -581,6 +587,8 @@ def save_draft_return(request):
     # Validated here and again in the procedure: the date must reach the books.
     if not return_date:
         return JsonResponse({"success": False, "message": gettext("Return date is required.")})
+    if date_refusal(return_date):
+        return JsonResponse({"success": False, "message": date_refusal(return_date)})
     if not return_id and not party_name:
         return JsonResponse({"success": False, "message": gettext("Please select a customer.")})
 

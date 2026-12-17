@@ -654,7 +654,9 @@ from datetime import datetime, date
 from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
-from financee.db_errors import allocation_database_message
+from financee.db_errors import database_reason, refused_save
+from financee.entry_dates import too_early
+from financee.typed_values import entry_number
 from financee import entry_groups
 from financee.save_once import save_once
 from django.contrib.auth.decorators import login_required
@@ -724,6 +726,9 @@ def make_receipt(request):
                 if receipt_date > date.today():
                     messages.error(request, gettext("Receipt date cannot be in the future."))
                     return _again(request)
+                if too_early(receipt_date):
+                    messages.error(request, too_early(receipt_date))
+                    return _again(request)
 
                 # Making Date again Str
                 receipt_date = receipt_date.strftime("%Y-%m-%d")
@@ -771,7 +776,7 @@ def make_receipt(request):
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
+                            messages.error(request, refused_save(e))
                         return _again(request)
                     else:   # Means we have to update receipt 
                         try:
@@ -794,7 +799,7 @@ def make_receipt(request):
                         except ValidationError as e:
                             messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                         except Exception as e:
-                            messages.error(request,allocation_database_message(e) or gettext('An Unexpected Error occured Please Try Again! %(value0)s') % {'value0': f'{e}'})
+                            messages.error(request, refused_save(e))
                         return _again(request)
                 else:
                     messages.error(request,gettext("No such Party exists with name '%(value0)s'!") % {'value0': f'{party_name}'})
@@ -829,7 +834,7 @@ def make_receipt(request):
                     record_activity(request, 'delete', 'receipt', receipt_id, f'Receipt #{receipt_id}')
                     return redirect("receipts:receipt")
             except Exception as exc:
-                messages.error(request, allocation_database_message(exc) or gettext("Unable to delete this Receipt! Try Again.."))
+                messages.error(request, database_reason(exc) or gettext("Unable to delete this Receipt! Try Again.."))
                 return _again(request)
             
     return render(request,"receipts_templates/receipt.html")
@@ -857,7 +862,7 @@ def get_receipt(request):
                         return JsonResponse({"error":gettext("Invalid last Receipt data")},status=500)
 
                 try:
-                    current_id = int(current_id)
+                    current_id = entry_number(current_id)
                 except (ValueError, TypeError):
                     return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
                 
@@ -874,7 +879,7 @@ def get_receipt(request):
                 
             elif action == "next":
                 try:
-                    current_id = int(current_id)
+                    current_id = entry_number(current_id)
                 except (ValueError, TypeError):
                     return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
 
@@ -889,7 +894,7 @@ def get_receipt(request):
                     }, status=404)
             else: # No action is provided means we have to fetch receipt with current ID
                 try:
-                    current_id = int(current_id)
+                    current_id = entry_number(current_id)
                 except (ValueError, TypeError):
                     return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
 
@@ -970,7 +975,7 @@ def get_receipts_date_wise(request):
             to_date = to_date.strftime("%Y-%m-%d")
 
         except (ValueError, TypeError):
-            JsonResponse({"error": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")}, status=400)
+            return JsonResponse({"error": gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format.")}, status=400)
         
         dates = {
             "start_date": from_date,

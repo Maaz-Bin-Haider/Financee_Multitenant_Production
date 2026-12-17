@@ -6961,3 +6961,151 @@ msgstr "این طرف حساب از پیش برای فروش نقدی و خری�
 
 msgid "Final cost per piece"
 msgstr "هزینهٔ نهایی هر قطعه"
+
+#, python-format
+msgid "The bill cannot be dated after %(date)s: a piece on it was sold on that day."
+msgstr "تاریخ فاکتور خرید نمی‌تواند بعد از %(date)s باشد: یک قطعه از آن در آن روز فروخته شده است."
+
+#, python-format
+msgid "The bill cannot be dated after %(date)s: a piece on it went back to the vendor on that day."
+msgstr "تاریخ فاکتور خرید نمی‌تواند بعد از %(date)s باشد: یک قطعه از آن در آن روز به فروشنده برگشته است."
+
+#, python-format
+msgid "The sale cannot be dated before %(date)s: a piece on it was bought on that day."
+msgstr "تاریخ فروش نمی‌تواند پیش از %(date)s باشد: یک قطعه از آن در آن روز خریده شده است."
+
+msgid "A required accounting account is missing or incorrectly configured. Contact your administrator."
+msgstr "یک حساب لازم وجود ندارد یا درست تنظیم نشده است. با مدیر سیستم تماس بگیرید."
+
+#, python-format
+msgid "Party \"%(party)s\" was not found."
+msgstr "طرف حساب \"%(party)s\" پیدا نشد."
+
+msgid "This entry no longer exists. Open it again."
+msgstr "این ثبت دیگر وجود ندارد. دوباره آن را باز کنید."
+
+#, python-format
+msgid "Serial \"%(serial)s\" is not in stock: it was already sold, or never bought."
+msgstr "سریال \"%(serial)s\" در موجودی نیست: یا قبلاً فروخته شده یا هرگز خریده نشده است."
+
+#, python-format
+msgid "Serial \"%(serial)s\" is not in stock."
+msgstr "سریال \"%(serial)s\" در موجودی نیست."
+
+#, python-format
+msgid "Serial \"%(serial)s\" is not in stock, or was not bought from this vendor."
+msgstr "سریال \"%(serial)s\" در موجودی نیست یا از این فروشنده خریده نشده است."
+
+#, python-format
+msgid "Serial \"%(serial)s\" is not sold at the moment, so it cannot be returned."
+msgstr "سریال \"%(serial)s\" اکنون فروخته‌شده نیست، پس نمی‌توان آن را برگشت داد."
+
+#, python-format
+msgid "Serial \"%(serial)s\" was not bought from this vendor."
+msgstr "سریال \"%(serial)s\" از این فروشنده خریده نشده است."
+
+msgid "This party has no account for this kind of entry. Check its type under Parties."
+msgstr "این طرف حساب برای این نوع ثبت حسابی ندارد. نوع آن را در بخش طرف‌های حساب ببینید."
+
+msgid "Choose a month from 1 to 12."
+msgstr "ماهی از ۱ تا ۱۲ انتخاب کنید."
+
+msgid "Choose a withdrawal or an injection."
+msgstr "برداشت یا افزایش سرمایه را انتخاب کنید."
+
+msgid "One of the texts is too long. Shorten it and save again."
+msgstr "یکی از متن‌ها خیلی طولانی است. آن را کوتاه کنید و دوباره ذخیره کنید."
+
+msgid "One of the numbers is too large."
+msgstr "یکی از عددها خیلی بزرگ است."
+
+msgid "Enter a valid date."
+msgstr "تاریخ معتبری وارد کنید."
+
+msgid "One of the values is not valid. Check the numbers and the dates."
+msgstr "یکی از مقدارها معتبر نیست. عددها و تاریخ‌ها را بررسی کنید."
+
+msgid "Someone else was saving the same records at that moment, so nothing was saved. Save again."
+msgstr "در همان لحظه شخص دیگری همین رکوردها را ذخیره می‌کرد، پس چیزی ذخیره نشد. دوباره ذخیره کنید."
+
+msgid "An item with this name already exists."
+msgstr "کالایی با این نام از قبل وجود دارد."
+
+msgid "Another item already has this code."
+msgstr "این کد از قبل برای کالای دیگری است."
+
+msgid "A party with this name already exists."
+msgstr "طرف حسابی با این نام از قبل وجود دارد."
+
+msgid "This month is already closed."
+msgstr "این ماه از قبل بسته شده است."
+
+#, python-format
+msgid "Serial \"%(value)s\" is already in the system."
+msgstr "سریال \"%(value)s\" از قبل در سیستم است."
+
+msgid "This could not be saved. Nothing was changed. Please try again."
+msgstr "ذخیره نشد. چیزی تغییر نکرد. دوباره تلاش کنید."
+
+msgid "This link is not valid. Go back and open the page again."
+msgstr "این پیوند معتبر نیست. برگردید و صفحه را دوباره باز کنید."
+
+#, python-format
+msgid "The code '%(code)s' is already used by the item '%(item)s'."
+msgstr "کد '%(code)s' از قبل برای کالای '%(item)s' است."
+
+msgid "This month could not be opened. Check the year and the month."
+msgstr "این ماه باز نشد. سال و ماه را بررسی کنید."
+
+msgid "Enter a valid amount."
+msgstr "مبلغ معتبری وارد کنید."
+
+msgid "Show older"
+msgstr "نمایش قدیمی‌ترها"
+
+#, python-format
+msgid "Period %(value0)s-%(value1)s can be closed from its last day, %(value2)s."
+msgstr "دورهٔ %(value0)s-%(value1)s را از آخرین روز آن، %(value2)s، می‌توان بست."
+
+#, python-format
+msgid "Purchase date cannot be after serial \"%(value0)s\" was sold on %(value1)s."
+msgstr "تاریخ خرید نمی‌تواند بعد از %(value1)s باشد که سریال \"%(value0)s\" در آن فروخته شده است."
+
+#, python-format
+msgid "Purchase date cannot be after serial \"%(value0)s\" went back to the vendor on %(value1)s."
+msgstr "تاریخ خرید نمی‌تواند بعد از %(value1)s باشد که سریال \"%(value0)s\" در آن به فروشنده برگشته است."
+
+#, python-format
+msgid "Return date cannot be before the original sale on %(value0)s."
+msgstr "تاریخ برگشت نمی‌تواند پیش از فروش اصلی در %(value0)s باشد."
+
+#, python-format
+msgid "Sale date cannot be before serial \"%(value0)s\" was acquired on %(value1)s."
+msgstr "تاریخ فروش نمی‌تواند پیش از %(value1)s باشد که سریال \"%(value0)s\" در آن خریده شده است."
+
+#, python-format
+msgid "Serial \"%(value0)s\" is entered more than once. Remove the duplicate."
+msgstr "سریال \"%(value0)s\" بیش از یک بار وارد شده است. مورد تکراری را حذف کنید."
+
+msgid "The date cannot be before the year 2000. Check the year."
+msgstr "تاریخ نمی‌تواند پیش از سال ۲۰۰۰ باشد. سال را بررسی کنید."
+
+#, python-format
+msgid "%(field)s must be a number."
+msgstr "%(field)s باید عدد باشد."
+
+#, python-format
+msgid "%(field)s cannot be below zero."
+msgstr "%(field)s نمی‌تواند کمتر از صفر باشد."
+
+#, python-format
+msgid "%(field)s is too large. The most is %(most)s."
+msgstr "%(field)s خیلی بزرگ است. بیشترین مقدار %(most)s است."
+
+#, python-format
+msgid "%(field)s can have two decimals at most."
+msgstr "%(field)s حداکثر دو رقم اعشار می‌پذیرد."
+
+#, python-format
+msgid "%(field)s is too long. It can have %(most)s characters at most."
+msgstr "%(field)s خیلی طولانی است. حداکثر %(most)s نویسه می‌پذیرد."

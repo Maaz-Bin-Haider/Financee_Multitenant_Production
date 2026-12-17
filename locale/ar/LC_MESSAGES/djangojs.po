@@ -4691,3 +4691,19 @@ msgstr "يوجد سطر فيه رقم تسلسلي بلا صنف. أكمله، �
 #, python-format
 msgid "The sale made from draft #%(value0)s was deleted. The draft stays closed, and its pieces are free in stock again."
 msgstr "حُذفت عملية البيع المنشأة من المسودة #%(value0)s. تبقى المسودة مغلقة، وقطعها متاحة في المخزون من جديد."
+
+#, python-format
+msgid "From %(date)s"
+msgstr "من %(date)s"
+
+msgid "The customer of a saved return cannot be changed."
+msgstr "لا يمكن تغيير عميل مرتجع محفوظ."
+
+msgid "The vendor of a saved return cannot be changed."
+msgstr "لا يمكن تغيير مورد مرتجع محفوظ."
+
+msgid "Show older"
+msgstr "عرض الأقدم"
+
+msgid "Cannot fetch history. Press to try again."
+msgstr "تعذر جلب السجل. اضغط للمحاولة مرة أخرى."

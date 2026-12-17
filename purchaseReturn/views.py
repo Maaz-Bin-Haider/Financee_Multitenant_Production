@@ -707,6 +707,8 @@ from attachments.utils import (
     save_document_attachments,
     validate_request_attachments,
 )
+from financee.entry_dates import too_early
+from financee.history import latest_documents
 from financee.save_once import save_once
 from auto_serials.returns import return_post, return_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
@@ -716,6 +718,15 @@ from auto_serials.state import auto_serials_enabled, database_refusal
 
 def _return_serials(serials):
     return sorted(str(serial or "").strip().upper() for serial in serials or [])
+
+
+def _party_changed(return_id, name):
+    """A saved return keeps its party: its pieces and its money stand on that party's account."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT p.party_name FROM purchasereturns r JOIN parties p ON p.party_id = r.vendor_id "
+                       "WHERE r.purchase_return_id = %s", [return_id])
+        saved = cursor.fetchone()
+    return bool(saved) and saved[0].strip().upper() != (name or "").strip().upper()
 
 
 def _purchase_return_payload_matches_current(return_id, data, return_date):
@@ -792,6 +803,8 @@ def _serial_create_purchase_return(request):
                     # Future Date Restriction
                     if purchase_return_date > date.today():
                         return JsonResponse({"success": False, "message": gettext("Purchase Return date cannot be in the future.")})
+                    if too_early(purchase_return_date):
+                        return JsonResponse({"success": False, "message": too_early(purchase_return_date)})
 
                     # Making Date again Str
                     purchase_return_date = purchase_return_date.strftime("%Y-%m-%d")
@@ -863,6 +876,7 @@ def _serial_create_purchase_return(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
+                        logger.exception('swallowed exception in %s', __name__)
                         return JsonResponse({"success": False, "message": database_refusal(e) or f"Unable to Purchase Return, Try Again!"}) 
                 else:
                     # Executing update_purchase_ return function
@@ -879,6 +893,9 @@ def _serial_create_purchase_return(request):
                                 "status": "error",
                                 "message": gettext("You do not have permission to Update Purchase Return")
                             })
+
+                        if _party_changed(purchase_return_ID, data.get("party_name")):
+                            return JsonResponse({"success": False, "message": gettext("The vendor of a saved return cannot be changed.")})
 
                         if request.FILES and _purchase_return_payload_matches_current(purchase_return_ID, data, purchase_return_date):
                             save_document_attachments(request, "purchase_return", purchase_return_ID)
@@ -897,15 +914,11 @@ def _serial_create_purchase_return(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
-                        _m = database_refusal(e)
-                        for _o in () if _m else (e, getattr(e, "__cause__", None)):
-                            _d = getattr(_o, "diag", None)
-                            if _d and getattr(_d, "message_primary", None):
-                                _m = _d.message_primary; break
-                        return JsonResponse({"success": False, "message": _m or "Unable to Update Purchase-Return, Try Again!"})
+                        logger.exception('swallowed exception in %s', __name__)
+                        return JsonResponse({"success": False, "message": database_refusal(e) or "Unable to Update Purchase-Return, Try Again!"})
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
-                pass
+                return JsonResponse({"success": False, "message": "Invalid Purchase-Return Data!"})
 
         # Delete Purchase Return
         if action == "delete":
@@ -931,12 +944,8 @@ def _serial_create_purchase_return(request):
                     delete_document_attachments("purchase_return", purchase_return_ID)
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
             except Exception as e:
-                _m = None
-                for _o in (e, getattr(e, "__cause__", None)):
-                    _d = getattr(_o, "diag", None)
-                    if _d and getattr(_d, "message_primary", None):
-                        _m = _d.message_primary; break
-                return JsonResponse({"success": False, "message": _m or "Unable to delete this Purchase-Return! Try Again.."})
+                logger.exception('swallowed exception in %s', __name__)
+                return JsonResponse({"success": False, "message": database_refusal(e) or "Unable to delete this Purchase-Return! Try Again.."})
 
 
     return render(request,'purchase_return_templates/purchase_return_template.html')
@@ -1126,10 +1135,10 @@ def _serial_get_purchase_return_summary(request):
             
             try:
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT get_purchase_return_summary()")
+                    latest_documents(cursor, request, "get_purchase_return_summary")
                     result = cursor.fetchone()
                 
-                if not result or not result[0]:
+                if not result or not (result[0] or request.GET.get("skip")):
                     return JsonResponse({"success": False, "message": gettext("No Purchase-Return Invoices found")})
             except Exception as e:
                 

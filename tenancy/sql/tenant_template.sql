@@ -2996,7 +2996,7 @@ DECLARE
 BEGIN
     IF p_start_date IS NOT NULL AND p_end_date IS NOT NULL THEN
         -- 🧾 Case 1: Returns between given dates (latest first)
-        SELECT json_agg(p ORDER BY p.return_date DESC)
+        SELECT json_agg(p ORDER BY p.return_date DESC, p.purchase_return_id DESC)
         INTO result
         FROM (
             SELECT
@@ -3007,12 +3007,12 @@ BEGIN
             FROM PurchaseReturns pr
             JOIN Parties pa ON pr.vendor_id = pa.party_id
             WHERE pr.return_date BETWEEN p_start_date AND p_end_date
-            ORDER BY pr.return_date DESC
+            ORDER BY pr.return_date DESC, pr.purchase_return_id DESC
         ) AS p;
 
     ELSE
         -- 🧾 Case 2: Last 20 purchase returns (latest first)
-        SELECT json_agg(p ORDER BY p.return_date DESC)
+        SELECT json_agg(p ORDER BY p.return_date DESC, p.purchase_return_id DESC)
         INTO result
         FROM (
             SELECT
@@ -3022,7 +3022,7 @@ BEGIN
                 pr.total_amount
             FROM PurchaseReturns pr
             JOIN Parties pa ON pr.vendor_id = pa.party_id
-            ORDER BY pr.return_date DESC
+            ORDER BY pr.return_date DESC, pr.purchase_return_id DESC
             LIMIT 20
         ) AS p;
     END IF;
@@ -4524,8 +4524,11 @@ BEGIN
 
     -- Handle INSERT or UPDATE
     IF TG_OP IN ('INSERT','UPDATE') THEN
-        -- Find AP account for vendor
-        SELECT ap_account_id, p.party_name
+        -- Find AP account for vendor. A refund to a customer, which has no payable
+        -- account, goes to its receivable account.
+        SELECT CASE WHEN p.party_type = 'Customer' AND NOT COALESCE(p.is_cash, false)
+                    THEN COALESCE(p.ap_account_id, p.ar_account_id)
+                    ELSE p.ap_account_id END, p.party_name
         INTO party_acc, v_party_name
         FROM Parties AS p
         WHERE party_id = NEW.party_id;
@@ -4602,8 +4605,12 @@ BEGIN
     -- Handle INSERT or UPDATE
     IF TG_OP IN ('INSERT','UPDATE') THEN
         -- Find AR account for customer. Money back from an expense party goes to
-        -- its expense account, so the refund makes that expense smaller.
-        SELECT CASE WHEN p.party_type = 'Expense' THEN p.ap_account_id ELSE p.ar_account_id END, p.party_name
+        -- its expense account, so the refund makes that expense smaller. Money back
+        -- from a vendor, which has no receivable account, goes to its payable account.
+        SELECT CASE WHEN p.party_type = 'Expense' THEN p.ap_account_id
+                    WHEN p.party_type = 'Vendor' AND NOT COALESCE(p.is_cash, false)
+                    THEN COALESCE(p.ar_account_id, p.ap_account_id)
+                    ELSE p.ar_account_id END, p.party_name
         INTO party_acc, v_party_name
         FROM Parties AS p
         WHERE party_id = NEW.party_id;
@@ -4658,9 +4665,13 @@ BEGIN
         item_name   = COALESCE(item_data->>'item_name', item_name),
         storage     = COALESCE(item_data->>'storage', storage),
         sale_price  = COALESCE(NULLIF(item_data->>'sale_price','')::NUMERIC, sale_price),
-        item_code   = COALESCE(NULLIF(item_data->>'item_code',''), item_code),
-        category    = COALESCE(NULLIF(item_data->>'category',''), category),
-        brand       = COALESCE(NULLIF(item_data->>'brand',''), brand),
+        -- A box emptied on the screen is empty; one the request does not name stays.
+        item_code   = CASE WHEN item_data->>'item_code' IS NULL THEN item_code
+                           ELSE NULLIF(btrim(item_data->>'item_code'), '') END,
+        category    = CASE WHEN item_data->>'category' IS NULL THEN category
+                           ELSE NULLIF(btrim(item_data->>'category'), '') END,
+        brand       = CASE WHEN item_data->>'brand' IS NULL THEN brand
+                           ELSE NULLIF(btrim(item_data->>'brand'), '') END,
         updated_at  = NOW(),
         -- Update last modifier if provided
         created_by  = CASE
@@ -8748,6 +8759,15 @@ BEGIN
     v_start := make_date(v_year, v_month, 1);
     v_end   := (v_start + INTERVAL '1 month' - INTERVAL '1 day')::date;
 
+    -- The profit of a month is known on its last day.
+    IF v_end > CURRENT_DATE THEN
+        RAISE EXCEPTION 'Period %-% can be closed from its last day, %.', v_year,
+                        lpad(v_month::text, 2, '0'), v_end;
+    END IF;
+    IF v_year < 2000 THEN
+        RAISE EXCEPTION 'The date cannot be before the year 2000. Check the year.';
+    END IF;
+
     SELECT
         COALESCE(SUM(CASE WHEN c.account_type = 'Revenue'
                           THEN jl.credit - jl.debit END), 0),
@@ -9262,11 +9282,17 @@ BEGIN
     IF TG_OP IN ('INSERT','UPDATE') THEN
         -- From party -> credit side (AR account, like a receipt; an expense party's
         -- expense account, so money it gives back makes that expense smaller)
-        SELECT CASE WHEN party_type = 'Expense' THEN ap_account_id ELSE ar_account_id END, party_name
+        SELECT CASE WHEN party_type = 'Expense' THEN ap_account_id
+                    WHEN party_type = 'Vendor' AND NOT COALESCE(is_cash, false)
+                    THEN COALESCE(ar_account_id, ap_account_id)
+                    ELSE ar_account_id END, party_name
         INTO from_acc, from_name
         FROM Parties WHERE party_id = NEW.from_party_id;
-        -- To party -> debit side (AP account, like a payment)
-        SELECT ap_account_id, party_name INTO to_acc, to_name
+        -- To party -> debit side (AP account, like a payment; a customer, which has
+        -- no payable account, its receivable account, like a refund)
+        SELECT CASE WHEN party_type = 'Customer' AND NOT COALESCE(is_cash, false)
+                    THEN COALESCE(ap_account_id, ar_account_id)
+                    ELSE ap_account_id END, party_name INTO to_acc, to_name
         FROM Parties WHERE party_id = NEW.to_party_id;
 
         IF from_acc IS NULL THEN
@@ -9945,8 +9971,7 @@ BEGIN
     RETURN jsonb_build_object('status','success','message','Opening stock saved successfully.',
         'opening_stock_id', v_inv_id, 'total_cost', v_total,
         'items', v_item_count, 'units', v_unit_count);
-EXCEPTION WHEN OTHERS THEN
-    RETURN jsonb_build_object('status','error','message', SQLERRM);
+    -- An error is not answered here: its text would reach the screen as the database wrote it.
 END; $$;
 -- ---------------------------------------------------------------------------
 -- 4. List / details / delete
@@ -10165,23 +10190,23 @@ CREATE OR REPLACE FUNCTION get_purchase_summary(p_start_date date DEFAULT NULL::
 DECLARE result JSON;
 BEGIN
     IF p_start_date IS NOT NULL AND p_end_date IS NOT NULL THEN
-        SELECT json_agg(p ORDER BY p.invoice_date DESC) INTO result
+        SELECT json_agg(p ORDER BY p.invoice_date DESC, p.purchase_invoice_id DESC) INTO result
         FROM (
             SELECT pi.purchase_invoice_id, pi.invoice_date, pa.party_name AS vendor, pi.total_amount
             FROM PurchaseInvoices pi
             JOIN Parties pa ON pi.vendor_id = pa.party_id
             WHERE pi.invoice_date BETWEEN p_start_date AND p_end_date
               AND NOT COALESCE(pi.is_opening, false)
-            ORDER BY pi.invoice_date DESC
+            ORDER BY pi.invoice_date DESC, pi.purchase_invoice_id DESC
         ) AS p;
     ELSE
-        SELECT json_agg(p ORDER BY p.invoice_date DESC) INTO result
+        SELECT json_agg(p ORDER BY p.invoice_date DESC, p.purchase_invoice_id DESC) INTO result
         FROM (
             SELECT pi.purchase_invoice_id, pi.invoice_date, pa.party_name AS vendor, pi.total_amount
             FROM PurchaseInvoices pi
             JOIN Parties pa ON pi.vendor_id = pa.party_id
             WHERE NOT COALESCE(pi.is_opening, false)
-            ORDER BY pi.invoice_date DESC
+            ORDER BY pi.invoice_date DESC, pi.purchase_invoice_id DESC
             LIMIT 20
         ) AS p;
     END IF;
@@ -10335,8 +10360,8 @@ BEGIN
     RETURN COALESCE(v_result, '[]'::json);
 END;
 $function$;
--- 8c. Dashboard: recent transactions feed (exclude opening loads from Purchases).
-CREATE OR REPLACE FUNCTION fn_dash_recent_transactions(p_limit integer DEFAULT 10)
+-- 8c. Dashboard: recent transactions feed (exclude opening loads from Purchases), of one kind or all.
+CREATE OR REPLACE FUNCTION fn_dash_recent_transactions(p_limit integer, p_type text)
  RETURNS json LANGUAGE plpgsql STABLE
 AS $function$
 DECLARE
@@ -10355,6 +10380,7 @@ BEGIN
     )
     INTO v_result
     FROM (
+        SELECT * FROM (
         SELECT
             'Sale'                                    AS txn_type,
             'sale'                                    AS txn_icon,
@@ -10401,7 +10427,8 @@ BEGIN
             TO_CHAR(pay.payment_date, 'YYYY-MM-DD')
         FROM payments pay
         JOIN parties p ON p.party_id = pay.party_id
-
+        ) every_kind
+        WHERE p_type IS NULL OR txn_type = p_type
         ORDER BY txn_date DESC, ref_id DESC
         LIMIT p_limit
     ) row_data;
@@ -10409,6 +10436,9 @@ BEGIN
     RETURN COALESCE(v_result, '[]'::json);
 END;
 $function$;
+CREATE OR REPLACE FUNCTION fn_dash_recent_transactions(p_limit integer DEFAULT 10)
+ RETURNS json LANGUAGE sql STABLE
+AS $function$ SELECT fn_dash_recent_transactions(p_limit, NULL) $function$;
 
 -- ============================================================================
 -- tenant_indexes.sql

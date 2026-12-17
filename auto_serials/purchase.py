@@ -20,7 +20,7 @@ from django.http import JsonResponse
 from django.utils.translation import gettext
 
 from attachments.utils import save_document_attachments
-from tenancy.party_errors import party_account_error
+from financee.entry_dates import too_early
 
 from .state import auto_serials_enabled, database_refusal
 
@@ -129,6 +129,8 @@ def purchase_submit(request, data, purchase_id):
         return _refused(gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format."))
     if purchase_date > date.today():
         return _refused(gettext("Purchase date cannot be in the future."))
+    if too_early(purchase_date):
+        return _refused(too_early(purchase_date))
     purchase_date = purchase_date.strftime("%Y-%m-%d")
 
     if _view_only(request):
@@ -187,7 +189,7 @@ def purchase_submit(request, data, purchase_id):
     except ValidationError as exc:
         return _refused(exc.messages[0])
     except Exception as exc:
-        message = party_account_error(exc) or database_refusal(exc)
+        message = database_refusal(exc)
         if message is None:
             logger.exception("Could not save a purchase bill with automatic serials")
             message = (gettext("Failed to Update Purchase, try again!") if purchase_id

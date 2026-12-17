@@ -20,6 +20,7 @@ from django.http import JsonResponse
 from django.utils.translation import gettext
 
 from attachments.utils import delete_document_attachments, save_document_attachments, validate_request_attachments
+from financee.entry_dates import too_early
 
 from .purchase import MAX_LINES, SERIALS_REFUSED, _quantity, _refused, _view_only
 from .state import auto_serials_enabled, database_refusal
@@ -210,6 +211,8 @@ def return_submit(request, data, return_id, kind):
         return _refused(gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format."))
     if return_date > date.today():
         return _refused(texts["future"])
+    if too_early(return_date):
+        return _refused(too_early(return_date))
     return_date = return_date.strftime("%Y-%m-%d")
 
     if _view_only(request):

@@ -15,11 +15,13 @@ from attachments.utils import (
     validate_request_attachments,
 )
 
+from financee.entry_dates import too_early
+from financee.history import latest_documents
 from financee.save_once import save_once
 from . import walk_in
 from landed_cost.selling import final_cost_for_warning
 from auto_serials.sale import delete_refusal, sale_submit, sale_without_serials
-from auto_serials.state import auto_serials_enabled
+from auto_serials.state import auto_serials_enabled, database_refusal
 
 import logging
 logger = logging.getLogger(__name__)
@@ -156,6 +158,8 @@ def _serial_sales(request):
                     # Future Date Restriction
                     if sale_date > date.today():
                         return JsonResponse({"success": False, "message": gettext("Sale date cannot be in the future.")})
+                    if too_early(sale_date):
+                        return JsonResponse({"success": False, "message": too_early(sale_date)})
 
                     # Making Date again Str
                     sale_date = sale_date.strftime("%Y-%m-%d")
@@ -413,7 +417,8 @@ def _serial_sales(request):
                                     "message": message
                                 })
                     except Exception as e:
-                        return JsonResponse({"success": False, "message": gettext('Unable to update sale: %(value0)s') % {'value0': f'{e}'}})
+                        logger.exception('swallowed exception in %s', __name__)
+                        return JsonResponse({"success": False, "message": walk_in.database_message(e) or gettext("Failed to Update Sale, try again!")})
 
                     try:
                         if request.user.groups.filter(name="view_only_users").exists():
@@ -550,7 +555,7 @@ def _serial_sales(request):
                     delete_document_attachments("sale", sale_id)
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
             except Exception as exc:
-                return JsonResponse({"success": False, "message": walk_in.database_message(exc)
+                return JsonResponse({"success": False, "message": database_refusal(exc)
                                      or gettext("Unable to delete this Sale! Try Again..")})
     return render(request, "sale_templates/sale_template.html", walk_in.payment_context())
 
@@ -940,10 +945,10 @@ def _serial_get_sale_summary(request):
             
             try:
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT get_sales_summary()")
+                    latest_documents(cursor, request, "get_sales_summary")
                     result = cursor.fetchone()
                 
-                if not result or not result[0]:
+                if not result or not (result[0] or request.GET.get("skip")):
                     return JsonResponse({"success": False, "message": gettext("No Sale Invoices found")})
             except Exception as e:
                 

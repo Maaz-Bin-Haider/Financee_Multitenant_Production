@@ -457,8 +457,11 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.views.decorators.http import require_GET
 from datetime import date, timedelta
 
+from django.utils.translation import gettext
+
 from accountsReports.balances import bank_balances, trade_balances
 from draft.feature import draft_age_warning_days, draft_sales_enabled
+from financee.typed_values import BadLink, link_date, link_number
 
 
 # ---------------------------------------------------------------------------
@@ -523,8 +526,8 @@ def api_dash_sales_chart(request):
     if not request.user.has_perm("auth.view_dash_sales_profit"):
         return _json_denied()
 
-    date_from = request.GET.get("from")
-    date_to = request.GET.get("to")
+    date_from = link_date(request, "from")
+    date_to = link_date(request, "to")
 
     if date_from and date_to:
         data = _run_pg_function(
@@ -558,7 +561,7 @@ def api_dash_low_stock(request):
     """Low stock items. Optional: ?threshold=5"""
     if not request.user.has_perm("auth.view_dash_stock_overview"):
         return _json_denied()
-    threshold = int(request.GET.get("threshold", 5))
+    threshold = link_number(request, "threshold", 5)
     data = _run_pg_function("SELECT fn_dash_low_stock_items(%s);", [threshold])
     return _json_ok(data or [])
 
@@ -569,8 +572,8 @@ def api_dash_fast_moving(request):
     """Fast-moving items. Optional: ?days=30&limit=10"""
     if not request.user.has_perm("auth.view_dash_stock_overview"):
         return _json_denied()
-    days = int(request.GET.get("days", 30))
-    limit = int(request.GET.get("limit", 10))
+    days = link_number(request, "days", 30)
+    limit = link_number(request, "limit", 10)
     data = _run_pg_function(
         "SELECT fn_dash_fast_moving_items(%s, %s);", [days, limit]
     )
@@ -583,7 +586,7 @@ def api_dash_stale_stock(request):
     """Items not sold in X days. Optional: ?days=30"""
     if not request.user.has_perm("auth.view_dash_stock_overview"):
         return _json_denied()
-    days = int(request.GET.get("days", 30))
+    days = link_number(request, "days", 30)
     data = _run_pg_function("SELECT fn_dash_stale_stock(%s);", [days])
     return _json_ok(data or [])
 
@@ -599,9 +602,9 @@ def api_dash_top_customers(request):
     """Top N customers. Optional: ?limit=5&from=YYYY-MM-DD&to=YYYY-MM-DD"""
     if not request.user.has_perm("auth.view_dash_top_parties"):
         return _json_denied()
-    limit = int(request.GET.get("limit", 5))
-    date_from = request.GET.get("from") or None
-    date_to = request.GET.get("to") or None
+    limit = link_number(request, "limit", 5)
+    date_from = link_date(request, "from")
+    date_to = link_date(request, "to")
     data = _run_pg_function(
         "SELECT fn_dash_top_customers(%s, %s::date, %s::date);",
         [limit, date_from, date_to],
@@ -615,9 +618,9 @@ def api_dash_top_vendors(request):
     """Top N vendors. Optional: ?limit=5&from=YYYY-MM-DD&to=YYYY-MM-DD"""
     if not request.user.has_perm("auth.view_dash_top_parties"):
         return _json_denied()
-    limit = int(request.GET.get("limit", 5))
-    date_from = request.GET.get("from") or None
-    date_to = request.GET.get("to") or None
+    limit = link_number(request, "limit", 5)
+    date_from = link_date(request, "from")
+    date_to = link_date(request, "to")
     data = _run_pg_function(
         "SELECT fn_dash_top_vendors(%s, %s::date, %s::date);",
         [limit, date_from, date_to],
@@ -648,11 +651,14 @@ def api_dash_receivables_aging(request):
 @login_required
 @require_GET
 def api_dash_recent_transactions(request):
-    """Last N transactions across Sales/Purchase/Receipt/Payment."""
+    """Last N transactions across Sales/Purchase/Receipt/Payment, or of one ?type= of them."""
     if not request.user.has_perm("auth.view_dash_recent_transactions"):
         return _json_denied()
-    limit = int(request.GET.get("limit", 10))
-    data = _run_pg_function("SELECT fn_dash_recent_transactions(%s);", [limit])
+    limit = link_number(request, "limit", 10)
+    kind = request.GET.get("type") or None
+    if kind not in (None, "Sale", "Purchase", "Receipt", "Payment"):
+        raise BadLink(gettext("This link is not valid. Go back and open the page again."))
+    data = _run_pg_function("SELECT fn_dash_recent_transactions(%s, %s);", [limit, kind])
     return _json_ok(data or [])
 
 
@@ -677,9 +683,9 @@ def api_dash_expense_categories(request):
     """Top expense categories. Optional: ?limit=5&from=YYYY-MM-DD&to=YYYY-MM-DD"""
     if not request.user.has_perm("auth.view_dash_expense_tracking"):
         return _json_denied()
-    limit = int(request.GET.get("limit", 5))
-    date_from = request.GET.get("from") or None
-    date_to = request.GET.get("to") or None
+    limit = link_number(request, "limit", 5)
+    date_from = link_date(request, "from")
+    date_to = link_date(request, "to")
     data = _run_pg_function(
         "SELECT fn_dash_top_expense_categories(%s, %s::date, %s::date);",
         [limit, date_from, date_to],
@@ -693,9 +699,9 @@ def api_dash_expense_descriptions(request):
     """Top expenses by description/comment. Optional: ?limit=5&from=YYYY-MM-DD&to=YYYY-MM-DD"""
     if not request.user.has_perm("auth.view_dash_expense_tracking"):
         return _json_denied()
-    limit = int(request.GET.get("limit", 5))
-    date_from = request.GET.get("from") or None
-    date_to = request.GET.get("to") or None
+    limit = link_number(request, "limit", 5)
+    date_from = link_date(request, "from")
+    date_to = link_date(request, "to")
     data = _run_pg_function(
         "SELECT fn_dash_top_expense_descriptions(%s, %s::date, %s::date);",
         [limit, date_from, date_to],
@@ -765,8 +771,16 @@ def get_cash_balance(request):
     return JsonResponse({"cash_balance": cash_balance})
 
 
+def _may_list(request, perm):
+    """None, or the refusal of a full list to someone without the right to view it."""
+    return None if request.user.has_perm(perm) else _json_denied()
+
+
 @login_required
 def get_parties(request):
+    refusal = _may_list(request, "auth.view_party")
+    if refusal:
+        return refusal
     with connection.cursor() as cursor:
         cursor.execute("SELECT get_parties_json();")
         row = cursor.fetchone()
@@ -776,6 +790,9 @@ def get_parties(request):
 
 @login_required
 def get_parties_add_party_section(request):
+    refusal = _may_list(request, "auth.view_party")
+    if refusal:
+        return refusal
     with connection.cursor() as cursor:
         cursor.execute("SELECT get_parties_json();")
         data = json.loads(cursor.fetchone()[0])
@@ -785,6 +802,9 @@ def get_parties_add_party_section(request):
 @login_required
 def get_items(request):
     """Items of the View Items popup. The units in stock are for those who may see stock figures."""
+    refusal = _may_list(request, "auth.view_item")
+    if refusal:
+        return refusal
     user = request.user
     sees_stock = user.has_perm("auth.view_dash_stock_overview") or user.has_perms(
         ("auth.view_stock_reports_page", "auth.view_stock_summary"))

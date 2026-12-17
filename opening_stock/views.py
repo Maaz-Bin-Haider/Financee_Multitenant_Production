@@ -8,7 +8,8 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
-from financee.db_errors import allocation_database_message
+from financee.db_errors import database_reason
+from financee.entry_dates import date_refusal
 from financee.save_once import save_once
 from stock_locations.purchase import bill_location
 from auto_serials.opening_stock import load_without_serials, opening_stock_create
@@ -18,6 +19,11 @@ VIEW_PERM      = "auth.view_opening_stock"
 CREATE_PERM    = "auth.create_opening_stock"
 DELETE_PERM    = "auth.delete_opening_stock"
 RECLASS_PERM   = "auth.reclassify_opening_balance"
+
+
+def _view_only(request):
+    """Someone in the view-only group looks, whatever else they may do."""
+    return request.user.groups.filter(name="view_only_users").exists()
 
 
 def _as_dict(row):
@@ -30,6 +36,7 @@ def _as_dict(row):
 @login_required
 def opening_stock_page(request):
     """Render the Opening Stock onboarding section."""
+    may_change = not _view_only(request)
     if not request.user.has_perm(VIEW_PERM):
         messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
@@ -37,9 +44,9 @@ def opening_stock_page(request):
         request,
         "opening_stock_templates/opening_stock_template.html",
         {
-            "can_create":  request.user.has_perm(CREATE_PERM),
-            "can_delete":  request.user.has_perm(DELETE_PERM),
-            "can_reclass": request.user.has_perm(RECLASS_PERM),
+            "can_create":  may_change and request.user.has_perm(CREATE_PERM),
+            "can_delete":  may_change and request.user.has_perm(DELETE_PERM),
+            "can_reclass": may_change and request.user.has_perm(RECLASS_PERM),
             "base_currency": getattr(
                 getattr(request, "tenant_company", None), "base_currency", None
             ),
@@ -53,13 +60,17 @@ def create_opening_stock(request):
     """Create one opening-stock load (Debit Inventory / Credit Opening Balance)."""
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(CREATE_PERM):
+    if _view_only(request) or not request.user.has_perm(CREATE_PERM):
         return JsonResponse({"status": "error", "message": gettext("You do not have permission to add opening stock.")}, status=403)
 
     try:
         body = json.loads(request.body or "{}")
     except (ValueError, TypeError):
         return JsonResponse({"status": "error", "message": gettext("Invalid request data.")}, status=400)
+    as_of = body.get("as_of_date") if isinstance(body, dict) else None
+    refusal = date_refusal(as_of, future=gettext("Date cannot be in the future.")) if as_of else None
+    if refusal:
+        return JsonResponse({"status": "error", "message": refusal}, status=400)
     if auto_serials_enabled(request):
         # Item, quantity and cost only: the database makes the serial numbers.
         return opening_stock_create(request, body)
@@ -95,9 +106,9 @@ def create_opening_stock(request):
                 data = _as_dict(cursor.fetchone())
     except ValidationError as exc:
         return JsonResponse({"status": "error", "message": exc.messages[0]}, status=400)
-    except (DatabaseError, TypeError, ValueError):
+    except (DatabaseError, TypeError, ValueError) as exc:
         return JsonResponse(
-            {"status": "error", "message": gettext("Opening-stock data is invalid.")},
+            {"status": "error", "message": database_reason(exc) or gettext("Opening-stock data is invalid.")},
             status=400,
         )
 
@@ -145,7 +156,7 @@ def delete_opening_stock(request):
     """Delete an opening-stock load (blocked if any unit was already sold)."""
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(DELETE_PERM):
+    if _view_only(request) or not request.user.has_perm(DELETE_PERM):
         return JsonResponse({"status": "error", "message": gettext("You do not have permission to delete opening stock.")}, status=403)
     try:
         load_id = int(json.loads(request.body or "{}").get("id"))
@@ -160,7 +171,7 @@ def delete_opening_stock(request):
         return JsonResponse(
             {
                 "status": "error",
-                "message": allocation_database_message(exc) or (
+                "message": database_reason(exc) or (
                     gettext("Opening stock cannot be reversed after its quantity "
                     "has been consumed.")
                 ),
@@ -223,7 +234,7 @@ def reclassify_opening_balance(request):
     """Sweep the Opening Balance Equity into Owner's Capital (one journal entry)."""
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(RECLASS_PERM):
+    if _view_only(request) or not request.user.has_perm(RECLASS_PERM):
         return JsonResponse({"status": "error", "message": gettext("You do not have permission to reclassify.")}, status=403)
     payload = json.dumps({"created_by_id": request.user.id})
     with connection.cursor() as cursor:

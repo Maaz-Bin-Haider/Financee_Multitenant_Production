@@ -7,7 +7,9 @@ from datetime import datetime, date
 from django.http import JsonResponse
 import json
 from psycopg2.extras import Json
-from financee.db_errors import allocation_database_message
+from financee.db_errors import database_reason, refused_save
+from financee.entry_dates import too_early
+from financee.typed_values import entry_number
 from financee import entry_groups
 from financee.save_once import save_once
 from landed_cost.views import attach_offer_url
@@ -76,6 +78,9 @@ def make_contra(request):
                 if contra_date > date.today():
                     messages.error(request, gettext("Date cannot be in the future."))
                     return _again(request)
+                if too_early(contra_date):
+                    messages.error(request, too_early(contra_date))
+                    return _again(request)
                 contra_date = contra_date.strftime("%Y-%m-%d")
             except (ValueError, TypeError):
                 messages.error(request, gettext("Invalid date. Please use YYYY-MM-DD format."))
@@ -125,7 +130,7 @@ def make_contra(request):
                     except ValidationError as e:
                         messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                     except Exception as e:
-                        messages.error(request, gettext('An unexpected error occurred. %(value0)s') % {'value0': f'{e}'})
+                        messages.error(request, refused_save(e))
                     return _again(request)
                 else:  # update
                     if not request.user.has_perm("auth.update_contra_entry"):
@@ -141,7 +146,7 @@ def make_contra(request):
                     except ValidationError as e:
                         messages.error(request, e.messages[0] if hasattr(e, "messages") else str(e))
                     except Exception as e:
-                        messages.error(request, allocation_database_message(e) or gettext('An unexpected error occurred. %(value0)s') % {'value0': f'{e}'})
+                        messages.error(request, refused_save(e))
                     return _again(request)
 
         if action == "delete":
@@ -168,7 +173,7 @@ def make_contra(request):
                 record_activity(request, 'delete', 'contra', contra_id, f'Contra #{contra_id}')
                 return redirect("contra:contra")
             except Exception as exc:
-                messages.error(request, allocation_database_message(exc) or gettext("Unable to delete this contra entry! Try again."))
+                messages.error(request, database_reason(exc) or gettext("Unable to delete this contra entry! Try again."))
                 return _again(request)
 
     return render(request, "contra_templates/contra.html")
@@ -192,7 +197,7 @@ def get_contra(request):
                     except Exception:
                         return JsonResponse({"error": gettext("Invalid last contra data")}, status=500)
                 try:
-                    current_id = int(current_id)
+                    current_id = entry_number(current_id)
                 except (ValueError, TypeError):
                     return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
                 cursor.execute("SELECT get_previous_contra(%s)", [current_id])
@@ -201,7 +206,7 @@ def get_contra(request):
                     return JsonResponse({"error": gettext("No previous contra found."), "info": "You are at the first record."}, status=404)
             elif action == "next":
                 try:
-                    current_id = int(current_id)
+                    current_id = entry_number(current_id)
                 except (ValueError, TypeError):
                     return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
                 cursor.execute("SELECT get_next_contra(%s)", [current_id])
@@ -210,7 +215,7 @@ def get_contra(request):
                     return JsonResponse({"error": gettext("No next contra found."), "info": "You are at the latest record."}, status=404)
             else:
                 try:
-                    current_id = int(current_id)
+                    current_id = entry_number(current_id)
                 except (ValueError, TypeError):
                     return JsonResponse({"error": gettext("Invalid current_id.")}, status=400)
                 cursor.execute("SELECT get_contra_details(%s)", [current_id])

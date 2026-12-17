@@ -11,7 +11,7 @@ import re
 from django.db import connection
 from django.utils.translation import get_language, gettext, gettext_noop
 
-from financee.db_errors import allocation_database_message
+from financee.db_errors import database_error, database_reason
 
 logger = logging.getLogger(__name__)
 
@@ -139,6 +139,23 @@ def worded(message):
     return message
 
 
+# A refusal the serial engine words around one serial, said about a piece: the serial is generated and hidden.
+ABOUT_A_PIECE = tuple((re.compile(pattern), text) for pattern, text in (
+    (r'Purchase date cannot be after serial ".+" was sold on (?P<date>\S+)\.',
+     gettext_noop("The bill cannot be dated after %(date)s: a piece on it was sold on that day.")),
+    (r'Purchase date cannot be after serial ".+" went back to the vendor on (?P<date>\S+)\.',
+     gettext_noop("The bill cannot be dated after %(date)s: a piece on it went back to the vendor on that day.")),
+    (r'Sale date cannot be before serial ".+" was acquired on (?P<date>\S+)\.',
+     gettext_noop("The sale cannot be dated before %(date)s: a piece on it was bought on that day.")),
+))
+
+
 def database_refusal(exc):
-    """The database's own refusal, translated, or None for any other error."""
-    return safe_message(worded(allocation_database_message(exc)))
+    """The database's own refusal, translated and without a generated serial, or None for any other error."""
+    raised = getattr(database_error(exc)[1], "message_primary", None) or ""
+    if GENERATED_SERIAL.search(raised):
+        for pattern, text in ABOUT_A_PIECE:
+            found = pattern.fullmatch(raised)
+            if found:
+                return gettext(text) % found.groupdict()
+    return safe_message(database_reason(exc))

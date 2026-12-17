@@ -21,8 +21,8 @@ from django.http import JsonResponse
 from django.utils.translation import gettext
 
 from attachments.utils import save_document_attachments
+from financee.entry_dates import too_early
 from landed_cost.reports import linked_costs_visible
-from tenancy.party_errors import party_account_error
 
 from .purchase import MAX_LINES, SERIALS_REFUSED, _price, _quantity, _refused, _view_only
 from .state import auto_serials_enabled, database_refusal
@@ -177,6 +177,8 @@ def sale_submit(request, data, sale_id):
         return _refused(gettext("Invalid date. Please enter a valid date in YYYY-MM-DD format."))
     if sale_date > date.today():
         return _refused(gettext("Sale date cannot be in the future."))
+    if too_early(sale_date):
+        return _refused(too_early(sale_date))
     sale_date = sale_date.strftime("%Y-%m-%d")
     # A walk-in sale's bank payment names the serials it sells; this company never sees one.
     if data.get("walk_in_payment") is not None:
@@ -244,7 +246,7 @@ def sale_submit(request, data, sale_id):
     except ValidationError as exc:
         return _refused(exc.messages[0])
     except Exception as exc:
-        message = party_account_error(exc) or database_refusal(exc)
+        message = database_refusal(exc)
         if message is None:
             logger.exception("Could not save a sale invoice with automatic serials")
             message = (gettext("Failed to Update Sale, try again!") if sale_id

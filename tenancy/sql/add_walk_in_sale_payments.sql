@@ -117,6 +117,7 @@ CREATE OR REPLACE FUNCTION check_purchase_date_against_sales() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
     linked_sale record;
+    linked_return record;
 BEGIN
     -- Forward corrections must not introduce or worsen a chronology conflict.
     SELECT s.invoice_date, u.serial_number INTO linked_sale
@@ -130,6 +131,17 @@ BEGIN
         RAISE EXCEPTION USING ERRCODE = 'WIP13',
             MESSAGE = format('Purchase date cannot be after serial "%s" was sold on %s.',
                              linked_sale.serial_number, linked_sale.invoice_date);
+    END IF;
+    SELECT r.return_date, u.serial_number INTO linked_return
+    FROM purchaseitems pi JOIN purchaseunits u USING (purchase_item_id)
+    JOIN purchasereturnitems ri ON ri.serial_number = u.serial_number
+    JOIN purchasereturns r USING (purchase_return_id)
+    WHERE pi.purchase_invoice_id = NEW.purchase_invoice_id AND r.return_date < NEW.invoice_date
+    ORDER BY r.return_date, ri.return_item_id LIMIT 1;
+    IF FOUND THEN
+        RAISE EXCEPTION USING ERRCODE = 'WIP13',
+            MESSAGE = format('Purchase date cannot be after serial "%s" went back to the vendor on %s.',
+                             linked_return.serial_number, linked_return.return_date);
     END IF;
     RETURN NEW;
 END;

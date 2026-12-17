@@ -6,7 +6,14 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from financee.db_errors import database_reason, refused_save
+
 PERM = "auth.can_close_period"
+
+
+def _may_change(request):
+    """Someone in the view-only group looks, whatever else they may do."""
+    return request.user.has_perm(PERM) and not request.user.groups.filter(name="view_only_users").exists()
 
 
 def _scalar_json(sql, params=None):
@@ -24,7 +31,7 @@ def month_close_page(request):
     if not request.user.has_perm(PERM):
         messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
-    return render(request, "month_close_templates/month_close_template.html")
+    return render(request, "month_close_templates/month_close_template.html", {"may_change": _may_change(request)})
 
 
 @login_required
@@ -46,14 +53,14 @@ def preview(request):
     try:
         return JsonResponse(_scalar_json("SELECT preview_period_close(%s, %s);", [year, month]), safe=False)
     except Exception as e:
-        return JsonResponse({"error": str(e)}, status=400)
+        return JsonResponse({"error": database_reason(e) or gettext("This month could not be opened. Check the year and the month.")}, status=400)
 
 
 @login_required
 def close_month(request):
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(PERM):
+    if not _may_change(request):
         return JsonResponse({"status": "error", "message": gettext("You do not have permission to close periods.")}, status=403)
     try:
         body = json.loads(request.body or "{}")
@@ -66,7 +73,7 @@ def close_month(request):
     try:
         data = _scalar_json("SELECT close_period_from_json(%s::jsonb);", [payload])
     except Exception as e:
-        return JsonResponse({"status": "error", "message": str(e)}, status=400)
+        return JsonResponse({"status": "error", "message": refused_save(e)}, status=400)
     return JsonResponse({"status": "success", "result": data})
 
 
@@ -74,7 +81,7 @@ def close_month(request):
 def reverse_month(request):
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(PERM):
+    if not _may_change(request):
         return JsonResponse({"status": "error", "message": gettext("Permission denied.")}, status=403)
     try:
         body = json.loads(request.body or "{}")
@@ -83,6 +90,9 @@ def reverse_month(request):
     except (ValueError, TypeError):
         return JsonResponse({"status": "error", "message": gettext("Valid 'year' and 'month' are required.")}, status=400)
 
-    data = _scalar_json("SELECT reverse_period_close(%s, %s);", [year, month])
+    try:
+        data = _scalar_json("SELECT reverse_period_close(%s, %s);", [year, month])
+    except Exception as e:
+        return JsonResponse({"status": "error", "message": refused_save(e)}, status=400)
     status = 200 if data.get("status") == "success" else 404
     return JsonResponse(data, status=status)

@@ -704,6 +704,8 @@ from attachments.utils import (
     validate_request_attachments,
 )
 
+from financee.entry_dates import too_early
+from financee.history import latest_documents
 from financee.save_once import save_once
 from sale import walk_in
 from auto_serials.returns import return_post, return_without_serials
@@ -712,6 +714,15 @@ from auto_serials.state import auto_serials_enabled, database_refusal
 
 def _return_serials(serials):
     return sorted(str(serial or "").strip().upper() for serial in serials or [])
+
+
+def _party_changed(return_id, name):
+    """A saved return keeps its party: its pieces and its money stand on that party's account."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT p.party_name FROM salesreturns r JOIN parties p ON p.party_id = r.customer_id "
+                       "WHERE r.sales_return_id = %s", [return_id])
+        saved = cursor.fetchone()
+    return bool(saved) and saved[0].strip().upper() != (name or "").strip().upper()
 
 
 def _sale_return_payload_matches_current(return_id, data, return_date):
@@ -771,6 +782,8 @@ def _serial_create_sale_return(request):
                 return_date = datetime.strptime(data.get("return_date"), "%Y-%m-%d").date()
             except (ValueError, TypeError):
                 return JsonResponse({"success": False, "message": gettext("Enter a valid return date.")}, status=400)
+            if too_early(return_date):
+                return JsonResponse({"success": False, "message": too_early(return_date)}, status=400)
             try:
                 with connection.cursor() as cursor:
                     cursor.execute("SELECT walk_in_refund_preview(%s::jsonb, %s)",
@@ -833,6 +846,8 @@ def _serial_create_sale_return(request):
                     # Future Date Restriction
                     if sale_return_date > date.today():
                         return JsonResponse({"success": False, "message": gettext("Sale Return date cannot be in the future.")})
+                    if too_early(sale_return_date):
+                        return JsonResponse({"success": False, "message": too_early(sale_return_date)})
 
                     # Making Date again Str
                     sale_return_date = sale_return_date.strftime("%Y-%m-%d")
@@ -919,7 +934,7 @@ def _serial_create_sale_return(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as exc:
-                        message = database_refusal(exc) or walk_in.database_message(exc)
+                        message = database_refusal(exc)
                         if walk_in.database_code(exc) == "WIP11":
                             return JsonResponse({"success": False, "message": message, "refresh_refund": True}, status=409)
                         if not message:
@@ -941,6 +956,9 @@ def _serial_create_sale_return(request):
                                 "message": gettext("You do not have permission to Update Sale Return")
                             })
 
+                        if _party_changed(sale_return_ID, data.get("party_name")):
+                            return JsonResponse({"success": False, "message": gettext("The customer of a saved return cannot be changed.")})
+
                         if request.FILES and _sale_return_payload_matches_current(sale_return_ID, data, sale_return_date):
                             save_document_attachments(request, "sale_return", sale_return_ID)
                             return JsonResponse({"success": True, "message": gettext("Sale return attachments saved successfully.")})
@@ -958,12 +976,8 @@ def _serial_create_sale_return(request):
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
                     except Exception as e:
-                        _m = database_refusal(e)
-                        for _o in () if _m else (e, getattr(e, "__cause__", None)):
-                            _d = getattr(_o, "diag", None)
-                            if _d and getattr(_d, "message_primary", None):
-                                _m = _d.message_primary; break
-                        return JsonResponse({"success": False, "message": _m or "Unable to Update Sale-Return, Try Again!"})
+                        logger.exception('swallowed exception in %s', __name__)
+                        return JsonResponse({"success": False, "message": database_refusal(e) or "Unable to Update Sale-Return, Try Again!"})
             except Exception as e:
                 logger.exception('swallowed exception in %s', __name__)
                 return JsonResponse({"success": False, "message": f"Invalid Sale-Return Data!"})
@@ -992,12 +1006,8 @@ def _serial_create_sale_return(request):
                     delete_document_attachments("sale_return", sale_return_ID)
                     return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
             except Exception as e:
-                _m = None
-                for _o in (e, getattr(e, "__cause__", None)):
-                    _d = getattr(_o, "diag", None)
-                    if _d and getattr(_d, "message_primary", None):
-                        _m = _d.message_primary; break
-                return JsonResponse({"success": False, "message": _m or "Unable to delete this Sale-Return! Try Again.."})
+                logger.exception('swallowed exception in %s', __name__)
+                return JsonResponse({"success": False, "message": database_refusal(e) or "Unable to delete this Sale-Return! Try Again.."})
 
 
     return render(request,'sale_return_templates/sale_return_template.html')
@@ -1200,10 +1210,10 @@ def _serial_get_sale_return_summary(request):
 
             try:
                 with connection.cursor() as cursor:
-                    cursor.execute("SELECT get_sales_return_summary()")
+                    latest_documents(cursor, request, "get_sales_return_summary")
                     result = cursor.fetchone()
 
-                if not result or not result[0]:
+                if not result or not (result[0] or request.GET.get("skip")):
                     return JsonResponse({"success": False, "message": gettext("No Sale-Return Invoices found")})
             except Exception as e:
                 

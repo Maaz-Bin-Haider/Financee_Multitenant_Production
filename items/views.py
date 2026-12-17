@@ -487,12 +487,48 @@ from activity.recorder import record as record_activity
 
 
 from django.shortcuts import render,redirect
-from django.db import connection,IntegrityError
+from django.db import connection,DatabaseError
 from django.contrib import messages
 from django.http import JsonResponse
 from django.contrib import messages
 import json
+from decimal import Decimal
 from django.contrib.auth.decorators import login_required
+
+from financee.db_errors import refused_save
+from financee.typed_values import too_long, typed_amount
+
+MOST_PRICE = Decimal("9999999999.99")
+
+
+def _item_form(request):
+    """``(item, refusal)`` of the item form: what was typed, as update_item_from_json and add_item_from_json take it."""
+    item = {field: (request.POST.get(field) or "").strip()
+            for field in ("item_name", "storage", "item_code", "category", "brand")}
+    item["item_name"] = item["item_name"].upper()
+    if not item["item_name"]:
+        return None, gettext("Item name is required.")
+    refusal = too_long((
+        (gettext("Item Name"), item["item_name"], 150), (gettext("Storage"), item["storage"], 100),
+        (gettext("Item Code"), item["item_code"], 50), (gettext("Category"), item["category"], 100),
+        (gettext("Brand"), item["brand"], 100)))
+    price, wrong = typed_amount(request.POST.get("sale_price"), gettext("Sale Price"), MOST_PRICE)
+    if refusal or wrong:
+        return None, refusal or wrong
+    item.update(sale_price=str(price), created_by_id=request.user.id)
+    return item, None
+
+
+def _code_taken(cursor, item, item_id=None):
+    """The refusal of a code another item already has."""
+    if not item["item_code"]:
+        return None
+    cursor.execute("SELECT item_name FROM Items WHERE item_code = %s AND item_id IS DISTINCT FROM %s LIMIT 1",
+                   [item["item_code"], item_id])
+    other = cursor.fetchone()
+    return other and gettext("The code '%(code)s' is already used by the item '%(item)s'.") % {
+        "code": item["item_code"], "item": other[0]}
+
 
 @login_required
 def create_new_item(request):
@@ -501,17 +537,10 @@ def create_new_item(request):
         return redirect("home:home")
     
     if request.method == 'POST':
-        item_name = request.POST.get('item_name')
-        sale_price = request.POST.get('sale_price')
-        storage = request.POST.get('storage')
-        item_code = request.POST.get('item_code')
-        category = request.POST.get('category')
-        brand = request.POST.get('brand')
-
-        # Validate required input before using it (prevents 500 on missing field).
-        if not item_name or not item_name.strip():
-            return JsonResponse({"status": "error", "message": gettext("Item name is required.")})
-        item_name = item_name.strip()
+        item_data, refusal = _item_form(request)
+        if refusal:
+            return JsonResponse({"status": "error", "message": refusal})
+        item_name = request.POST["item_name"].strip()
 
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1 FROM Items WHERE UPPER(item_name) = %s", [item_name.upper()])
@@ -522,17 +551,6 @@ def create_new_item(request):
                     "status": "error",
                     "message": gettext("Item with the name '%(value0)s' already exists!") % {'value0': f'{item_name}'}
                 })
-
-            # Prepare JSON data for function
-            item_data = {
-                "item_name": item_name.upper(),
-                "storage": storage,
-                "sale_price": float(sale_price or 0),
-                "item_code": item_code,
-                "category": category,
-                "brand": brand,
-                "created_by_id": request.user.id
-            }
 
             json_data = json.dumps(item_data)
 
@@ -550,16 +568,16 @@ def create_new_item(request):
                         "message": gettext("You do not have permission to Add New Items!")
                     })
 
+                refusal = _code_taken(cursor, item_data)
+                if refusal:
+                    return JsonResponse({"status": "error", "message": refusal})
                 cursor.execute("SELECT add_item_from_json(%s)", [json_data])
                 return JsonResponse({
                     "status": "success",
                     "message": gettext("Item '%(value0)s' added successfully!") % {'value0': f'{item_name}'}
                 })
-            except IntegrityError:
-                return JsonResponse({
-                    "status": "error",
-                    "message": gettext("Item '%(value0)s' already exists!") % {'value0': f'{item_name}'}
-                })
+            except DatabaseError as exc:
+                return JsonResponse({"status": "error", "message": refused_save(exc)})
 
     return render(request, "items_templates/add_new_item.html")
 
@@ -604,7 +622,7 @@ def update_item_view(request):
         # --- AJAX update: apply changes and return JSON ---
         if request.method == "POST":
             item_id = request.POST.get("item_id")
-            if not item_id:
+            if not (item_id or "").isdecimal():
                 return JsonResponse({
                     "status": "error",
                     "message": gettext("No item selected to update. Please search and select an item first.")
@@ -622,35 +640,23 @@ def update_item_view(request):
                     "message": gettext("You do not have permission to Update Items!")
                 })
 
-            if not (request.POST.get("item_name") or "").strip():
-                return JsonResponse({
-                    "status": "error",
-                    "message": gettext("Item name is required.")
-                })
-
-            data = {
-                "item_id": int(item_id),
-                "item_name": (request.POST.get("item_name") or "").strip().upper(),
-                "sale_price": float(request.POST.get("sale_price") or 0),
-                "storage": request.POST.get("storage"),
-                "item_code": request.POST.get("item_code"),
-                "category": request.POST.get("category"),
-                "brand": request.POST.get("brand"),
-                "created_by_id": request.user.id,
-            }
+            data, refusal = _item_form(request)
+            if refusal:
+                return JsonResponse({"status": "error", "message": refusal})
+            data["item_id"] = int(item_id)
 
             try:
                 with connection.cursor() as cursor:
+                    refusal = _code_taken(cursor, data, data["item_id"])
+                    if refusal:
+                        return JsonResponse({"status": "error", "message": refusal})
                     cursor.execute("SELECT update_item_from_json(%s)", [json.dumps(data)])
                 return JsonResponse({
                     "status": "success",
                     "message": gettext("Item '%(value0)s' updated successfully!") % {'value0': f"{data['item_name']}"}
                 })
-            except Exception as e:
-                return JsonResponse({
-                    "status": "error",
-                    "message": gettext('An unexpected error occurred! %(value0)s') % {'value0': f'{e}'}
-                })
+            except DatabaseError as exc:
+                return JsonResponse({"status": "error", "message": refused_save(exc)})
 
     # ──────────────────────────────────────────────────────────────────
     # Original (non-AJAX) standalone-page behaviour — unchanged.
@@ -668,28 +674,25 @@ def update_item_view(request):
 
     if request.method == 'POST':
         item_id = request.POST.get("item_id")
-        if not (request.POST.get("item_name") or "").strip():
-            messages.error(request, gettext("Item name is required."))
+        item_id = int(item_id) if (item_id or "").isdecimal() else None
+        if not request.user.has_perm("auth.update_item" if item_id else "auth.create_item"):
+            messages.error(request, gettext("You do not have permission to Update Items!") if item_id
+                           else gettext("You do not have permission to Add New Items!"))
+            return redirect("home:home")
+        data, refusal = _item_form(request)
+        if refusal:
+            messages.error(request, refusal)
             return render(request, "items_templates/update_item.html", context)
-        data = {
-            "item_name": (request.POST.get("item_name") or "").strip().upper(),
-            "sale_price": float(request.POST.get("sale_price") or 0),
-            "storage": request.POST.get("storage"),
-            "item_code": request.POST.get("item_code"),
-            "category": request.POST.get("category"),
-            "brand": request.POST.get("brand"),
-        }
-
         if item_id:
-            data["item_id"] = int(item_id)
-
-        # Always record who last touched this record
-        data["created_by_id"] = request.user.id
+            data["item_id"] = item_id
 
         json_data = json.dumps(data)
 
         with connection.cursor() as cursor:
-            if item_id:
+            refusal = _code_taken(cursor, data, item_id)
+            if refusal:
+                messages.error(request, refusal)
+            elif item_id:
 
                 try:
                     if request.user.groups.filter(name="view_only_users").exists():
@@ -700,8 +703,8 @@ def update_item_view(request):
                     cursor.execute("SELECT update_item_from_json(%s)",[json_data])
                     messages.success(request, gettext("Item '%(value0)s' Updated successfully!") % {'value0': f"{data['item_name']}"})
                     record_activity(request, 'update', 'item', item_id, 'Item · update')
-                except Exception as e:
-                    messages.error(request, gettext('An Unexpected Error Occured! %(value0)s') % {'value0': f'{e}'})
+                except DatabaseError as exc:
+                    messages.error(request, refused_save(exc))
             else: # means adding new item
 
                 try:
@@ -713,8 +716,8 @@ def update_item_view(request):
                     cursor.execute("SELECT add_item_from_json(%s)",[json_data])
                     messages.success(request, gettext("Item '%(value0)s' Added successfully!") % {'value0': f"{data['item_name']}"})
                     record_activity(request, 'create', 'item', item_id, 'Item · create')
-                except IntegrityError:
-                    messages.error(request, gettext("Item '%(value0)s' already exists!") % {'value0': f"{data['item_name']}"})
+                except DatabaseError as exc:
+                    messages.error(request, refused_save(exc))
 
 
     return render(request, "items_templates/update_item.html",context)

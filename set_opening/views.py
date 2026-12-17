@@ -6,7 +6,14 @@ from django.http import JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
+from financee.db_errors import refused_save
+
 PERM = "auth.can_set_or_update_opening"
+
+
+def _may_change(request):
+    """Someone in the view-only group looks, whatever else they may do."""
+    return request.user.has_perm(PERM) and not request.user.groups.filter(name="view_only_users").exists()
 
 
 @login_required
@@ -15,7 +22,7 @@ def set_opening_page(request):
     if not request.user.has_perm(PERM):
         messages.error(request, gettext("Access Denied!"))
         return redirect("home:home")
-    return render(request, "set_opening_templates/set_opening_template.html")
+    return render(request, "set_opening_templates/set_opening_template.html", {"may_change": _may_change(request)})
 
 
 @login_required
@@ -41,7 +48,7 @@ def set_opening_cash(request):
     """
     if request.method != "POST":
         return JsonResponse({"status": "error", "message": gettext("POST required")}, status=405)
-    if not request.user.has_perm(PERM):
+    if not _may_change(request):
         return JsonResponse(
             {"status": "error", "message": gettext("You do not have permission to set opening values.")},
             status=403,
@@ -56,14 +63,17 @@ def set_opening_cash(request):
     try:
         amount = float(raw)
     except (TypeError, ValueError):
-        return JsonResponse({"status": "error", "message": gettext("A valid 'amount' is required.")}, status=400)
+        return JsonResponse({"status": "error", "message": gettext("Enter a valid amount.")}, status=400)
     if amount < 0:
         return JsonResponse({"status": "error", "message": gettext("Opening cash cannot be negative.")}, status=400)
 
     payload = json.dumps({"amount": amount, "created_by_id": request.user.id})
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT set_opening_cash_from_json(%s::jsonb);", [payload])
-        row = cursor.fetchone()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT set_opening_cash_from_json(%s::jsonb);", [payload])
+            row = cursor.fetchone()
+    except Exception as exc:
+        return JsonResponse({"status": "error", "message": refused_save(exc)}, status=400)
     data = row[0] if row and row[0] else {}
     if isinstance(data, str):
         data = json.loads(data)

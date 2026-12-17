@@ -111,11 +111,54 @@ LANGUAGE plpgsql IMMUTABLE AS $$
 BEGIN
     IF p_amount < 0 OR (p_amount <> 0 AND (
         p_direction IS NULL OR p_direction NOT IN ('Debit', 'Credit')
-        OR (p_type IN ('Customer', 'Expense') AND p_direction <> 'Debit')
-        OR (p_type = 'Vendor' AND p_direction <> 'Credit')
+        OR (p_type = 'Expense' AND p_direction <> 'Debit')
     )) THEN
         RAISE EXCEPTION USING ERRCODE = 'PPA03', MESSAGE = 'The opening balance direction is invalid for this party type';
     END IF;
+END;
+$$;
+
+-- The account a party's opening balance stands on. A customer who paid in advance and
+-- a vendor we paid in advance keep the one account they have.
+CREATE OR REPLACE FUNCTION party_opening_account(
+    p_type text, p_direction text, p_ar bigint, p_ap bigint
+) RETURNS bigint
+LANGUAGE sql IMMUTABLE AS $$
+    SELECT CASE WHEN p_type = 'Customer' THEN p_ar
+                WHEN p_type IN ('Vendor', 'Expense') THEN p_ap
+                WHEN p_direction = 'Debit' THEN p_ar
+                ELSE p_ap END;
+$$;
+
+-- The opening entry of a new party (trigger trg_party_insert of the template).
+CREATE OR REPLACE FUNCTION trg_party_opening_balance() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    j_id bigint;
+    cap_acc bigint;
+    party_acc bigint := party_opening_account(NEW.party_type, NEW.balance_type, NEW.ar_account_id, NEW.ap_account_id);
+    owed_to_us numeric := CASE WHEN NEW.balance_type = 'Debit' THEN NEW.opening_balance ELSE 0 END;
+    owed_by_us numeric := CASE WHEN NEW.balance_type = 'Debit' THEN 0 ELSE NEW.opening_balance END;
+BEGIN
+    IF NEW.opening_balance > 0 THEN
+        SELECT account_id INTO cap_acc
+        FROM ChartOfAccounts
+        WHERE account_name = 'Owner''s Capital';
+
+        IF cap_acc IS NULL THEN
+            RAISE EXCEPTION 'Owner''s Capital account not found in COA';
+        END IF;
+
+        INSERT INTO JournalEntries(entry_date, description)
+        VALUES (CURRENT_DATE, 'Opening Balance for ' || NEW.party_name)
+        RETURNING journal_id INTO j_id;
+
+        INSERT INTO JournalLines(journal_id, account_id, party_id, debit, credit)
+        VALUES (j_id, party_acc, NEW.party_id, owed_to_us, owed_by_us),
+               (j_id, cap_acc, NULL, owed_by_us, owed_to_us);
+    END IF;
+
+    RETURN NEW;
 END;
 $$;
 
@@ -282,10 +325,10 @@ BEGIN
             IF new_direction = 'Credit' THEN
                 INSERT INTO JournalLines(journal_id, account_id, party_id, debit, credit)
                 VALUES (journal, capital_id, NULL, new_opening, 0),
-                       (journal, new_ap, p_id, 0, new_opening);
+                       (journal, party_opening_account(new_type, new_direction, new_ar, new_ap), p_id, 0, new_opening);
             ELSE
                 INSERT INTO JournalLines(journal_id, account_id, party_id, debit, credit)
-                VALUES (journal, CASE WHEN new_type = 'Expense' THEN new_ap ELSE new_ar END, p_id, new_opening, 0),
+                VALUES (journal, party_opening_account(new_type, new_direction, new_ar, new_ap), p_id, new_opening, 0),
                        (journal, capital_id, NULL, 0, new_opening);
             END IF;
         END IF;

@@ -15,6 +15,8 @@ class ActivityMiddleware(MiddlewareMixin):
         if request.method == 'POST' and request.resolver_match.view_name in (work.DOCUMENTS | work.EXTRAS | work.CASH):
             try:
                 payload = json.loads(request.body or '{}') if request.content_type == 'application/json' else request.POST.dict()
+                # A document saved with a file is a form with the same JSON in one box.
+                if 'payload' in payload: payload = json.loads(payload['payload'])
                 request.activity_payload = payload if isinstance(payload,dict) else {}
                 work.capture_document_date(request,request.activity_payload)
             except Exception:

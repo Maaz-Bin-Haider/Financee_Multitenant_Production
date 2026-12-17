@@ -37,9 +37,10 @@ from django.utils.translation import gettext
 from user_settings.localization import localize_response_messages
 import logging
 
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 
+from financee.typed_values import BadLink
 from financee.security import (
     TENANT_GUARD_EXEMPT_PREFIXES,
     deny_response,
@@ -149,6 +150,12 @@ class TenantSchemaMiddleware(MiddlewareMixin):
     def process_exception(self, request, exception):
         # Make sure a failed request never leaves tenant context on the
         # connection. process_response also resets, but exceptions may bypass it.
+        if isinstance(exception, BadLink):
+            reset_search_path()
+            return JsonResponse({"status": "error", "message": str(exception)}, status=400)
+        if isinstance(exception, Http404):  # what the link names does not exist: the "not found" page
+            reset_search_path()
+            return None
         logger.error(
             "Tenant request failed: %s", exception,
             exc_info=(type(exception), exception, exception.__traceback__),
