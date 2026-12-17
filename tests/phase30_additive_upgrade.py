@@ -184,6 +184,13 @@ def main():
             # The historical fixture predates the allocation views that join this table.
             cursor.execute(f"DROP VIEW {schema}.invoice_allocation_documents, {schema}.invoice_allocation_vouchers")
             cursor.execute(f"DROP TABLE {schema}.invoice_allocation_settings")
+            # The view of those days did not read the classifications: it counted the receivables account only.
+            cursor.execute(f"""
+                CREATE OR REPLACE VIEW {schema}.vw_dash_party_ar_balance AS
+                SELECT p.party_id, p.party_name, p.party_type, p.contact_info,
+                       COALESCE(sum(l.debit) - sum(l.credit), 0::numeric) AS ar_balance, max(e.entry_date) AS last_transaction_date
+                FROM {schema}.parties p JOIN {schema}.journallines l USING (party_id) JOIN {schema}.journalentries e USING (journal_id)
+                WHERE l.account_id = p.ar_account_id GROUP BY p.party_id HAVING sum(l.debit) - sum(l.credit) > 0""")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
             remove_entry_groups(cursor, company.schema_name)
             remove_auto_serials(cursor, company.schema_name)

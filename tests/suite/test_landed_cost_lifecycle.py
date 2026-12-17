@@ -169,9 +169,10 @@ def exercise(t, closed):
                      [t.party_id(party)])
 
     def spent(party, start, end):
+        """What was spent on an expense party, apart from the closing entry that empties its account."""
         return t.one("SELECT COALESCE(sum(l.debit - l.credit), 0) FROM journallines l "
-                     "JOIN journalentries e USING (journal_id) WHERE l.party_id = %s AND e.entry_date BETWEEN %s AND %s",
-                     [t.party_id(party), start, end])
+                     "JOIN journalentries e USING (journal_id) WHERE l.party_id = %s AND e.entry_date BETWEEN %s AND %s "
+                     "AND e.description NOT LIKE 'Month-End Close%%'", [t.party_id(party), start, end])
 
     def profit(serials):
         """Revenue, cost of goods sold and profit of sold serials, as the profit reports read them."""
