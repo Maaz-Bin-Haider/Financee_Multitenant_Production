@@ -132,6 +132,14 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+/* An item with nothing in stock: it can be read and chosen, and stands back from those in stock. */
+.items_suggestions .auto-serial-option-empty {
+  color: var(--text-secondary);
+}
+.items_suggestions .auto-serial-option-empty .auto-serial-option-stock {
+  color: var(--ink-red);
+  font-weight: 600;
+}
 
 /* Return screens: the invoice (or bill) and item with what can come back under it, the quantity,
    the price the pieces come back at and Remove. */

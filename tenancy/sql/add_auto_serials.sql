@@ -736,7 +736,7 @@ BEGIN
 END;
 $$;
 
--- Items in stock and how many, for the sale screen. One item, or all.
+-- Every item and how many are in stock, 0 for none, for the sale screen. One item, or all.
 CREATE OR REPLACE FUNCTION auto_serial_stock_json(p_item_name text DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
@@ -745,14 +745,15 @@ BEGIN
     SELECT COALESCE(jsonb_agg(jsonb_build_object('item_name', s.item_name, 'in_stock', s.pieces)
                               ORDER BY s.item_name), '[]'::jsonb)
       INTO v_out
-    FROM (SELECT it.item_name::text AS item_name, count(*) AS pieces
-          FROM purchaseunits u
-          JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id
-          JOIN items it ON it.item_id = pi.item_id
-          WHERE u.in_stock
-            AND (p_item_name IS NULL OR it.item_name = p_item_name)
-            AND NOT EXISTS (SELECT 1 FROM draftunits d WHERE d.unit_id = u.unit_id AND d.status = 'Reserved')
-          GROUP BY it.item_name) s;
+    FROM (SELECT it.item_name::text AS item_name, COALESCE(k.pieces, 0) AS pieces
+          FROM items it
+          LEFT JOIN (SELECT pi.item_id, count(*) AS pieces
+                     FROM purchaseunits u
+                     JOIN purchaseitems pi ON pi.purchase_item_id = u.purchase_item_id
+                     WHERE u.in_stock
+                       AND NOT EXISTS (SELECT 1 FROM draftunits d WHERE d.unit_id = u.unit_id AND d.status = 'Reserved')
+                     GROUP BY pi.item_id) k ON k.item_id = it.item_id
+          WHERE p_item_name IS NULL OR it.item_name = p_item_name) s;
     RETURN v_out;
 END;
 $$;

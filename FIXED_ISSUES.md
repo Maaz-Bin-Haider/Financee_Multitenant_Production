@@ -1333,3 +1333,21 @@ release itself was not slower: a first start without emulation takes 7.4 seconds
 health checks count. An early success is healthy at once, so a usual run does not take longer. Production
 and the other gates keep their limits. Verified with an image that waits 200 seconds before it starts:
 the old script fails, the new one passes.
+
+## 2026-12-18: The sale screen suggested no items to a company without stock
+
+Cell Zone (automatic serials) reported that the sale screen suggested customers but no items on a phone,
+while it worked on a desktop. The phone was not the cause. The item search listed only items with pieces in
+stock, and the company's trial purchase and opening stock load had been deleted six minutes before the phone
+opened the screen. With nothing in stock the list stayed closed without a word, on every device, and so did
+the search for a single item that was sold out.
+
+`auto_serial_stock_json` now returns every item, 0 for one with nothing in stock. The list offers the items in
+stock first and then the others, each marked "0 in stock", and the line says the same under the item once it
+is chosen. A sale of such an item is refused as before. At most 20 items are shown, so the items in stock are
+never pushed out. The label was already translated. No table, column or saved entry changes, and only a company
+with automatic serials has this list.
+
+Every other screen that suggests names was checked at phone size (purchase, opening stock, both returns,
+payment, receipt, contra, items, parties, drafts, the reports and Search everything); all of them worked.
+Verification: `node tests/test_auto_serials.js` and `tests/suite/test_auto_serials_sale_http.py`.

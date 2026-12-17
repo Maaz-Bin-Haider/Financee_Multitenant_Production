@@ -287,8 +287,8 @@ Two safeguards apply across all of them:
   - A sale reopens, and Previous and Next show, as item, quantity, price and note.
   - A sale whose pieces have been through a customer return cannot be changed or deleted, and the refusal names no serial.
   - The serial lookup and bulk lookup refuse such a company.
-- **The screen.** The inline tag `{% auto_serials_lines "sale" %}` sends the items in stock with the labels.
-  - Each row gets an item search, which lists the items in stock with their count, and price, quantity and a "Serial (optional)" box.
+- **The screen.** The inline tag `{% auto_serials_lines "sale" %}` sends every item and its pieces in stock with the labels.
+  - Each row gets an item search, which lists the items with their count in stock (those in stock first, the others marked "0 in stock" since 2026-12-18), and price, quantity and a "Serial (optional)" box.
   - Under the item the row shows "15 in stock". On a reopened sale it shows "8 more in stock", and when the lines ask for more than there is, "Only 3 available" in red.
   - The bulk serial paste is gone. The sale PDF prints the note under its item, broken into lines, where serials were.
 - **Changed from the plan:**

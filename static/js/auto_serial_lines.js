@@ -113,11 +113,34 @@
       if (!name) return null;
       const free = stock[name] || 0;
       const mine = held[name] || 0;
-      // A name still being typed, or an item with nothing in stock, says nothing until a quantity is typed.
-      if (!free && !mine && !wanted[name]) return null;
+      // A name still being typed, or one no item has, says nothing until a quantity is typed.
+      if (!free && !mine && !wanted[name] && !(name in stock)) return null;
       if (wanted[name] > free + mine) return { key: "over_stock", count: free + mine, short: true };
-      return { key: mine ? "more_in_stock" : "in_stock", count: free, short: false };
+      return { key: mine ? "more_in_stock" : "in_stock", count: free, short: !free && !mine };
     });
+  }
+  // The items offered under a sale line whose name holds what was typed, at most 20: those in stock
+  // or held by the reopened invoice first, then those with none, each with the label that says so.
+  // `list` is every item with its pieces in stock, `held` what the invoice holds as {items, names}.
+  function stockOffers(list, typed, held) {
+    const items = (held && held.items) || {};
+    const part = String(typed == null ? "" : typed).trim().toUpperCase();
+    const seen = {};
+    const offers = list.map(function (entry) {
+      const key = String(entry.item_name).toUpperCase();
+      const count = Number(entry.in_stock) || 0;
+      seen[key] = true;
+      return { item_name: entry.item_name, key: items[key] ? "more_in_stock" : "in_stock", count: count,
+               none: !count && !items[key] };
+    });
+    Object.keys(items).forEach(function (key) {
+      if (!seen[key]) offers.push({ item_name: held.names[key], key: "more_in_stock", count: 0, none: false });
+    });
+    return offers.filter(function (offer) {
+      return !part || String(offer.item_name).toUpperCase().includes(part);
+    }).sort(function (a, b) {
+      return a.none - b.none || String(a.item_name).localeCompare(String(b.item_name));
+    }).slice(0, 20);
   }
   // A line's typed serials, joined, as lines of the sale PDF, broken between words where it can be.
   function noteLines(note, width) {
@@ -139,7 +162,7 @@
   }
 
   const api = { fill: fill, wholeQuantity: wholeQuantity, readLine: readLine, collect: collect,
-                stockHints: stockHints, noteLines: noteLines, serialKey: serialKey, twiceKeys: twiceKeys,
+                stockHints: stockHints, stockOffers: stockOffers, noteLines: noteLines, serialKey: serialKey, twiceKeys: twiceKeys,
                 pastedSerials: pastedSerials, MAX_QTY: MAX_QTY, NOTE_LINE: NOTE_LINE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
@@ -150,7 +173,7 @@
   const opening = data.screen === "opening";
   const sale = data.screen === "sale";
   const labels = data.labels || {};
-  // A sale's items in stock: name as stored and the pieces in stock, as the page was opened.
+  // A sale's items: name as stored and the pieces in stock, 0 for none, as the page was opened.
   const stockList = Array.isArray(data.stock) ? data.stock : [];
   const stock = {};
   stockList.forEach(function (entry) { stock[String(entry.item_name).toUpperCase()] = Number(entry.in_stock) || 0; });
@@ -275,7 +298,8 @@
     boxes.forEach(function (box) { box.classList.toggle("auto-serial-twice", twice.has(serialKey(box.value))); });
   }
 
-  // A sale row: the item is chosen from the items in stock, and a serial may be typed for each piece.
+  // A sale row: the item is chosen from a list that says how many are in stock, and a serial may be
+  // typed for each piece.
   function saleRow(rowEl, line, actions) {
     rowEl.classList.add("auto-serial-sale");
     Array.from(rowEl.children).forEach(function (el) {
@@ -323,35 +347,24 @@
     refreshStock();
   }
 
-  // Suggestions under an item box: the items in stock whose name holds what was typed.
+  // Suggestions under an item box: the items whose name holds what was typed, each with its stock.
   function suggest(input, box) {
     let index = -1;
     function close() { box.style.display = "none"; box.textContent = ""; index = -1; }
     function choose(name) { input.value = name; close(); refreshStock(); }
     function open() {
-      const typed = input.value.trim().toUpperCase();
-      // Items in stock, and the items a reopened sale holds even when none are left in stock.
-      const own = heldNow();
-      const offered = stockList.slice();
-      Object.keys(own.items).forEach(function (key) {
-        if (!(key in stock)) offered.push({ item_name: own.names[key], in_stock: 0 });
-      });
-      offered.sort(function (a, b) { return String(a.item_name).localeCompare(String(b.item_name)); });
-      const found = offered.filter(function (entry) {
-        return !typed || String(entry.item_name).toUpperCase().includes(typed);
-      }).slice(0, 20);
+      const found = stockOffers(stockList, input.value, heldNow());
       box.textContent = "";
       index = -1;
       if (!found.length) { close(); return; }
       found.forEach(function (entry) {
         const option = document.createElement("div");
-        option.className = "suggestion-item auto-serial-option";
+        option.className = "suggestion-item auto-serial-option" + (entry.none ? " auto-serial-option-empty" : "");
         const name = document.createElement("span");
         name.textContent = entry.item_name;
         const count = document.createElement("span");
         count.className = "auto-serial-option-stock";
-        const mine = own.items[String(entry.item_name).toUpperCase()];
-        count.textContent = text(mine ? "more_in_stock" : "in_stock", { count: entry.in_stock });
+        count.textContent = text(entry.key, { count: entry.count });
         option.appendChild(name);
         option.appendChild(count);
         // Chosen before the box loses focus and closes the list.

@@ -77,7 +77,7 @@ PURCHASE_RETURN_LABELS = {
 
 
 def _stock():
-    """The items in stock and how many pieces of each, for the sale screen's item list."""
+    """Every item and how many pieces of it are in stock, 0 for none, for the sale screen's item list."""
     with connection.cursor() as cursor:
         cursor.execute("SELECT auto_serial_stock_json()")
         stock = cursor.fetchone()[0]

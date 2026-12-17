@@ -139,10 +139,20 @@ def run(t, other_schema):
     data = tagged(page.content)
     t.check(g, "the sale screen loads the item lines with the items in stock",
             page.status_code == 200 and data and data["screen"] == "sale"
-            and {(row["item_name"], row["in_stock"]) for row in data["stock"]} == {(phone, 15), (cover, 3), (case, 2)}
+            and {(row["item_name"], row["in_stock"]) for row in data["stock"] if row["in_stock"]}
+            == {(phone, 15), (cover, 3), (case, 2)}
             and data["labels"]["note"] == "Serial (optional)" and data["labels"]["in_stock"] == "%(count)s in stock"
             and data["labels"]["serial_twice"] == 'The serial "%(serial)s" is typed more than once on this sale.',
             str(data)[:400])
+    # The image the cleanup gate tests first sends only the items in stock.
+    if t.one("SELECT position('FROM items' IN prosrc) > 0 FROM pg_proc WHERE proname = 'auto_serial_stock_json' "
+             "AND pronamespace = current_schema()::regnamespace"):
+        empty = t.add_item(name=t.name("AUTO SALE EMPTY"))
+        listed = {row["item_name"]: row["in_stock"] for row in tagged(kept(owner.get(SALE)).content)["stock"]}
+        t.check(g, "an item with nothing in stock is sent to the sale screen with 0",
+                listed == {phone: 15, cover: 3, case: 2, empty: 0}, str(listed))
+        none = sell(owner, sale_body(buyer, [{"item_name": empty, "qty": 1, "unit_price": 100}]))
+        t.check(g, "and is still refused on a sale, in quantities", refused(none, "Only 0 of"), str(none))
 
     # ── The acceptance example's sale ────────────────────────────────────
     sold = sell(owner, sale_body(buyer, [{"item_name": phone.lower(), "qty": 7, "unit_price": 40000,

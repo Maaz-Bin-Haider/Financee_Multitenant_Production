@@ -110,6 +110,36 @@ assert.deepStrictEqual(lines.stockHints([{ name: "B20", qty: "" }, { name: "b20"
                        [{ key: "more_in_stock", count: 0, short: false }, { key: "more_in_stock", count: 0, short: false }]);
 assert.deepStrictEqual(lines.stockHints([{ name: "B20", qty: "3" }], stock, { B20: 2 }),
                        [{ key: "over_stock", count: 2, short: true }]);
+// A known item with none in stock says so as soon as it is chosen, before a quantity is typed.
+assert.deepStrictEqual(lines.stockHints([{ name: "b20", qty: "" }, { name: "B2", qty: "" }], { A10: 5, B20: 0 }),
+                       [{ key: "in_stock", count: 0, short: true }, null]);
+assert.deepStrictEqual(lines.stockHints([{ name: "B20", qty: "1" }], { A10: 5, B20: 0 }),
+                       [{ key: "over_stock", count: 0, short: true }]);
+assert.deepStrictEqual(lines.stockHints([{ name: "B20", qty: "" }], { A10: 5, B20: 0 }, { B20: 2 }),
+                       [{ key: "more_in_stock", count: 0, short: false }]);
+
+// ── The items a sale line offers ──────────────────────────────────────────
+const items = [{ item_name: "A10 Case", in_stock: 0 }, { item_name: "A10", in_stock: 5 },
+               { item_name: "Cover", in_stock: 1 }, { item_name: "B20", in_stock: 0 }];
+const offered = (typed, held) => lines.stockOffers(items, typed, held)
+  .map((o) => `${o.item_name}: ${o.key} ${o.count}${o.none ? " none" : ""}`);
+// Items in stock come first, then those with none, each marked so.
+assert.deepStrictEqual(offered(""), ["A10: in_stock 5", "Cover: in_stock 1", "A10 Case: in_stock 0 none",
+                                     "B20: in_stock 0 none"]);
+assert.deepStrictEqual(offered(" a10 "), ["A10: in_stock 5", "A10 Case: in_stock 0 none"]);
+assert.deepStrictEqual(offered("b2"), ["B20: in_stock 0 none"]);
+assert.deepStrictEqual(offered("zzz"), []);
+// A company without any stock still sees its items.
+assert.deepStrictEqual(lines.stockOffers([{ item_name: "PIXEL 9", in_stock: 0 }], "pix").map((o) => [o.item_name, o.none]),
+                       [["PIXEL 9", true]]);
+// What a reopened sale holds is not out of stock for it, and is offered even if the list lacks it.
+assert.deepStrictEqual(offered("", { items: { B20: 2, OLD: 1 }, names: { B20: "B20", OLD: "Old" } }),
+                       ["A10: in_stock 5", "B20: more_in_stock 0", "Cover: in_stock 1", "Old: more_in_stock 0",
+                        "A10 Case: in_stock 0 none"]);
+// At most 20, and an item in stock is never pushed out by those without.
+const many = Array.from({ length: 30 }, (_, i) => ({ item_name: `A${100 + i}`, in_stock: 0 })).concat({ item_name: "Z", in_stock: 1 });
+assert.strictEqual(lines.stockOffers(many, "").length, 20);
+assert.strictEqual(lines.stockOffers(many, "")[0].item_name, "Z");
 
 // ── A line's typed serials on the sale PDF ────────────────────────────────
 assert.deepStrictEqual(lines.noteLines("", 10), []);

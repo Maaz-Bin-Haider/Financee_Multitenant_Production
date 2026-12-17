@@ -318,9 +318,12 @@ checks = {
     # its party, Recent Transactions asks for one kind, Month-End Close waits for the
     # month's last day, Owner Equity shows older entries, and the forms of Owner
     # Equity, Opening Cash and Month-End Close are left out for the view-only group.
+    # Re-pinned 2026-12-18 for a company with nothing in stock (still 280):
+    # auto_serial_lines.js and auto_serials.css offer its items on a sale too,
+    # marked "0 in stock". Other companies do not load either file.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "f16ed7cd3baffb9be44b0578455124fd6cc15a45704ef8c63bd2d3d7f5f059c5",
+        and files_hash(serial_ui_paths) == "55605bc1b4b3a857ebf1cc21d7e5b98c25ba3a6e12130d203c76186fad8124d2",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -409,9 +412,11 @@ checks = {
     # dated after its own return in add_walk_in_sale_payments.sql. With it, a saved
     # allocation or link is removed while its option is off (add_invoice_allocations.sql,
     # add_landed_cost.sql).
+    # Re-pinned 2026-12-18: auto_serial_stock_json in add_auto_serials.sql returns
+    # every item for the sale screen, 0 for one with nothing in stock.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "c62450e13efd7d1c5bd7a483ee98a400ce02bff068a98e7f8fdc2acf3f9349bc",
+        and files_hash(serial_sql_paths) == "1df604f0360c9d6dce961f64080abee16b07e0e11e5563e104e05eec95bf0ee9",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
