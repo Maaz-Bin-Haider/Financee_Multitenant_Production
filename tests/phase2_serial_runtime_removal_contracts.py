@@ -320,7 +320,7 @@ checks = {
     # Equity, Opening Cash and Month-End Close are left out for the view-only group.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "0577594574452ac3c15a0fed761cc1b42af2f89db261d18afc62a286460976e6",
+        and files_hash(serial_ui_paths) == "f16ed7cd3baffb9be44b0578455124fd6cc15a45704ef8c63bd2d3d7f5f059c5",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

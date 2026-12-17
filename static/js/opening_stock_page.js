@@ -455,9 +455,6 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     });
   }
   if (modal) {
-    // A load found by Search everything opens here.
-    const linked = window.FinanceeRecordLink && FinanceeRecordLink.number(FinanceeRecordLink.take("open").open);
-    if (linked) viewDetails(linked);
     document.getElementById("details-close").addEventListener("click", () => { modal.style.display = "none"; });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
   }
@@ -541,6 +538,10 @@ var financeeFormat = function (message, values) { return financeeGettext(message
 
   // ---- init -------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", function () {
+    // A load found by Search everything opens here. The page loads record_link.js after this script.
+    const links = window.FinanceeRecordLink;
+    const linked = links && links.number(links.take("open").open);
+    if (linked && modal) viewDetails(linked);
     const vendor = document.getElementById("search_name");
     const vbox = document.getElementById("vendor_suggestions");
     if (vendor && vbox) setupAutocomplete(vendor, vbox, vendor.dataset.autocompleteUrl, null);

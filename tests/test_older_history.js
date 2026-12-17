@@ -125,13 +125,13 @@ async function main() {
     const window = { OS_URLS: { list: "/opening-stock/api/list/", details: "/opening-stock/api/details/" } };
     const root = { location: { search, pathname: "/opening-stock/", hash: "" }, history: { state: null, replaceState() {} } };
     new Function("globalThis", "module", script("record_link.js"))(root, undefined);
-    window.FinanceeRecordLink = root.FinanceeRecordLink;
-    new Function("window", "document", "fetch", "financeeGettext", "Alerts", "Swal", "FinanceeRecordLink", script("opening_stock_page.js"))(
+    new Function("window", "document", "fetch", "financeeGettext", "Alerts", "Swal", script("opening_stock_page.js"))(
       window, {
         addEventListener: (type, run) => { if (type === "DOMContentLoaded") start = run; }, cookie: "",
         getElementById: (id) => ["loads-body", "details-modal", "details-close"].includes(id) ? list : null,
         querySelectorAll: () => [], querySelector: () => null,
-      }, (url) => { urls.push(url); return new Promise(() => {}); }, (text) => text, {}, {}, root.FinanceeRecordLink);
+      }, (url) => { urls.push(url); return new Promise(() => {}); }, (text) => text, {}, {});
+    window.FinanceeRecordLink = root.FinanceeRecordLink; // base.html loads it after the page's own script
     start();
     assert.deepStrictEqual(urls.filter((url) => String(url).includes("details")), asked, `a link to a load: ${search}`);
   }
