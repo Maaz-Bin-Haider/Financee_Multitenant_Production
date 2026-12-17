@@ -1248,6 +1248,49 @@ No table, column or migration is added and no old entry is rewritten. Verificati
 each of the nine fails on the version before. Every report of five companies was compared before and
 after: only the figures above changed.
 
+## 2026-12-17: Release 4 of the full system test: plain refusals, refunds, rights and small screens
+
+The last sixteen of the 51 approved problems.
+
+1. A refusal showed the database's own text, or "try again" for something that could never work. Every
+   refusal now gives its reason in plain words: `financee/db_errors.py` passes on only the sentences
+   written for people and answers the rest with one general sentence. `create_opening_stock` and the
+   month close raise their errors instead of answering with the raw text.
+2. A customer could not be refunded with a payment, nor money received from a vendor. A payment or
+   contra entry to a customer now goes to its receivable account, a receipt or contra entry from a
+   vendor to its payable account, so both stand on the one account the party has.
+3. An opening balance could only be what a customer owes us or we owe a vendor, and only a whole
+   number. Either direction is possible, with two decimals (`party_opening_account`).
+4. A name, code or price that is too long is refused with the box and its limit, and a duplicate item
+   code is named as a code, not as a name.
+5. Emptying the brand, category or code of an item left the old one. An emptied box is now empty.
+6. The party on a saved return could be typed over, but nothing changed. It is locked on the screen and
+   a changed one is refused.
+7. Entries could be dated in the year 0202. Every entry refuses a date before 2000; opening stock and
+   owner equity also refuse a future date, as the other screens did. A bill cannot be dated after its
+   own return (`WIP13`). A month can be closed from its last day, never a future month.
+8. The lines of Sale and Draft Invoice did not fit between 601 and 1,279 pixels (iPads and small
+   laptops). Item, price and quantity stand on one line there, the serials and the buttons under them.
+9. The view-only group could change owner equity, opening cash, the month close and opening stock.
+10. A plain form request skipped the permission to update an item.
+11. The whole list of parties or items answered everybody; it needs the permission to view them. The
+    search boxes are as before.
+12. Team Activity left out a document that was saved with a file.
+13. Sale, purchase and return histories ended at the latest 20 and owner equity at 100: "Show older"
+    adds the ones before. The type buttons of Recent Transactions asked the mixed list of 20, so a kind
+    could be missing; each button now gets its own latest 20.
+14. A link with a bad date or number answered with an error page. It gets a message, and a link to an
+    allocation that does not exist gets "not found".
+
+Found on the way and fixed with them: the opening stock list stayed empty for a member who may look but
+not load, because the page's script needed the form; the histories had no fixed order for documents of
+one day; and a correction of a vendor return on the oldest company did not check the vendor of a serial
+typed into it, which every other company did.
+
+No table, column or migration is added and no saved entry is rewritten. Verification:
+`tests/suite/test_plain_refusals_http.py`, the new parts of `test_auto_serials_returns_http.py` and
+`test_team_activity.py`, and `node tests/test_older_history.js`.
+
 ## 2026-12-17: The ARM64 check failed twice on slow GitHub machines
 
 `arm64-smoke` (run 49986635018, both attempts) ended with "web-1 is unhealthy": every start-up step had

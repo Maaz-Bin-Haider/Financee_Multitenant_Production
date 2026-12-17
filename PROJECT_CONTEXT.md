@@ -511,6 +511,21 @@ Settled 2026-12-17 (`tenant_template.sql`, `production_hardening.sql`):
 
 The functions keep their columns, so an earlier image can still be put back. Tests: `tests/suite/test_report_rows.py`, `node tests/test_report_screens.js`.
 
+### Refusals, dates, refunds and who may only look
+
+Settled 2026-12-17 (Release 4 of the full system test):
+
+- **Every refusal is a sentence for people.** A view never sends `str(error)`: it uses `refused_save(error)` or `database_reason(error)` of `financee/db_errors.py`. `CURATED` lists the error codes whose text was written for a person; a plain `RAISE EXCEPTION` (code `P0001`) reaches the user only when `PLAIN` knows its wording. A new rule in SQL needs its own code or a line in `PLAIN`, and its translation in `user_settings/database_messages.py` when it carries a name or a date.
+- **Dates.** `financee/entry_dates.py`: an entry is dated from 2000 on, and where a screen refuses a future date it says so with the same function. A bill is not dated after the day one of its pieces was sold or went back (`WIP13` in `add_walk_in_sale_payments.sql`). `close_period_from_json` closes a month from its last day.
+- **Refunds.** A customer has only a receivable account and a vendor only a payable one, so a payment to a customer and a receipt from a vendor stand on that account (`trg_payment_journal`, `trg_receipt_journal`, `trg_contra_journal`). `party_opening_account(type, direction, receivable, payable)` chooses the account of an opening balance, in either direction; an expense party's is always a debit.
+- **Typed values.** `financee/typed_values.py` checks amounts, lengths, entry numbers and the values of a link. `BadLink` is answered by the tenant middleware with its message and status 400; `Http404` becomes the "not found" page.
+- **Who may only look.** The `view_only_users` group is refused every change, whatever other rights a member has: also owner equity, opening cash, month close and opening stock. Their pages leave the forms out, so a page script must not expect them.
+- **Older entries.** `financee/history.py` answers `?skip=20` of the four summaries, twenty documents at a time, and `static/js/older_history.js` adds them to the popup. `fn_dash_recent_transactions(limit, type)` gives the latest of one kind.
+- **A saved return keeps its party**: locked on the screen (`lockParty`) and refused by the view.
+- **Widths.** Between 601 and 1,279 pixels a sale or draft line puts the serials under item, price and quantity (`purchasing_styling.css`, and `auto_serials.css` for automatic serials).
+
+Tests: `tests/suite/test_plain_refusals_http.py`, `node tests/test_older_history.js`.
+
 ### Landed cost: expenses linked to stock
 
 Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
