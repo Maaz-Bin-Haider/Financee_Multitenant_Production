@@ -4,7 +4,7 @@ var financeeGettext = typeof gettext === "function" ? gettext : function (messag
   'use strict';
   function safePath(path) { return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') && !/[\\\r\n]/.test(path); }
   function remember(list, row) {
-    if (!['page','party','item','serial','sale','purchase','payment','receipt','contra','sale_return','purchase_return','draft','draft_return'].includes(row.kind)) return list;
+    if (!['page','party','item','serial','sale','purchase','payment','receipt','contra','sale_return','purchase_return','draft','draft_return','opening_stock'].includes(row.kind)) return list;
     const token = row.kind + ':' + row.id;
     return [token, ...list.filter(value => value !== token)].slice(0, 10);
   }

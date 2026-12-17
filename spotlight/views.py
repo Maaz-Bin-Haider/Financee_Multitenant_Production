@@ -99,8 +99,11 @@ def serial_row(request, row):
         row['href'] = link(policy.PAGES['serial'], {'serial': row['name']})
     elif policy.DOCUMENTS['sale'].allowed(request) and detail['sales_invoice_id']:
         row['href'] = link(policy.DOCUMENTS['sale'], {'open': detail['sales_invoice_id']})
-    elif policy.DOCUMENTS['purchase'].allowed(request):
-        row['href'] = link(policy.DOCUMENTS['purchase'], {'open': detail['purchase_invoice_id']})
+    else:
+        bill = detail['purchase_invoice_id']
+        target = policy.DOCUMENTS['opening_stock' if queries.search('opening_stock', str(bill)) else 'purchase']
+        if target.allowed(request):
+            row['href'] = link(target, {'open': bill})
     return row
 
 
@@ -200,7 +203,7 @@ def search(request):
         # A typed kind + number ("sale 12", "purchase return 3") disambiguates.
         aliases = {'sale': 'sale', 'sales': 'sale', 'purchase': 'purchase', 'payment': 'payment',
                    'receipt': 'receipt', 'contra': 'contra', 'draft': 'draft', 'sale return': 'sale_return',
-                   'purchase return': 'purchase_return', 'draft return': 'draft_return'}
+                   'purchase return': 'purchase_return', 'draft return': 'draft_return', 'opening stock': 'opening_stock'}
         aliases.update({'sales':'sale','purchases':'purchase','payments':'payment','receipts':'receipt','invoice':'sale','pur':'purchase','sr':'sale_return','pr':'purchase_return','pmt':'payment','rct':'receipt','con':'contra'})
         exact = re.fullmatch(r'([a-z ]+?)\s*[#-]?\s*([1-9][0-9]{0,15})', text.lower())
         named = aliases.get(exact[1].strip()) if exact else None

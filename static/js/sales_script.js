@@ -2046,40 +2046,59 @@ function downloadInvoicePDF() {
   // Serials print four to a line; a serial note, already broken into lines, one.
   const perLine = window.AutoSerials ? 1 : 4;
   items.forEach((item, idx) => {
-    const rowH = 7 + Math.ceil(item.serials.length / perLine) * 4;
-    if (y + rowH > 270) { doc.addPage(); y = 20; }
-
-    // Alternating row bg
-    if (idx % 2 === 0) {
-      doc.setFillColor(249, 250, 251);
-      doc.rect(PL - 2, y - 2, W - (PL - 2) * 2, rowH, "F");
+    // A line wider than the page is broken.
+    const lines = [], room = PR - PL - 10;
+    doc.setFontSize(7);
+    for (let i = 0; i < item.serials.length; i += perLine) {
+      const text = item.serials.slice(i, i + perLine).join("   ");
+      if (doc.getTextWidth(text) > room) lines.push(...doc.splitTextToSize(text, room));
+      else lines.push(text);
     }
+    doc.setFontSize(8);
 
-    doc.text(String(item.no), PL, y + 3.5);
-    doc.setFont("helvetica", "bold");
-    doc.text(item.name, PL + 10, y + 3.5);
-    doc.setFont("helvetica", "normal");
-    doc.text(String(item.qty), PL + 80, y + 3.5);
-    doc.text(financeeFormat("PKR %(value0)s", {value0: (item.price.toFixed(2))}), PL + 100, y + 3.5);
-    doc.text(financeeFormat("PKR %(value0)s", {value0: (item.subtotal.toFixed(2))}), PR, y + 3.5, { align: "right" });
+    // A row that fits on one page stays together; a longer one goes on over the next pages.
+    const wholeH = 7 + lines.length * 4;
+    if (y + wholeH > 270 && (20 + wholeH <= 270 || y > 240)) { doc.addPage(); y = 20; }
 
-    // Serials in small gray text
-    if (item.serials.length) {
-      doc.setFontSize(7);
-      doc.setTextColor(107, 114, 128);
-      const chunks = [];
-      for (let i = 0; i < item.serials.length; i += perLine) chunks.push(item.serials.slice(i, i+perLine).join("   "));
-      chunks.forEach((chunk, ci) => doc.text(chunk, PL + 10, y + 7 + ci * 4));
-      doc.setFontSize(8);
-      doc.setTextColor(30, 30, 30);
-    }
+    let done = 0;
+    do {
+      if (done) { doc.addPage(); y = 20; }
+      const part = lines.slice(done, done + Math.floor((270 - y - 7) / 4));
+      const rowH = 7 + part.length * 4;
 
-    // Row separator
-    doc.setDrawColor(229, 231, 235);
-    doc.setLineWidth(0.2);
-    doc.line(PL - 2, y + rowH - 2, PR + 2, y + rowH - 2);
+      // Alternating row bg
+      if (idx % 2 === 0) {
+        doc.setFillColor(249, 250, 251);
+        doc.rect(PL - 2, y - 2, W - (PL - 2) * 2, rowH, "F");
+      }
 
-    y += rowH;
+      doc.text(String(item.no), PL, y + 3.5);
+      doc.setFont("helvetica", "bold");
+      doc.text(item.name, PL + 10, y + 3.5);
+      doc.setFont("helvetica", "normal");
+      if (!done) {
+        doc.text(String(item.qty), PL + 80, y + 3.5);
+        doc.text(financeeFormat("PKR %(value0)s", {value0: (item.price.toFixed(2))}), PL + 100, y + 3.5);
+        doc.text(financeeFormat("PKR %(value0)s", {value0: (item.subtotal.toFixed(2))}), PR, y + 3.5, { align: "right" });
+      }
+
+      // Serials in small gray text
+      if (part.length) {
+        doc.setFontSize(7);
+        doc.setTextColor(107, 114, 128);
+        part.forEach((text, i) => doc.text(text, PL + 10, y + 7 + i * 4));
+        doc.setFontSize(8);
+        doc.setTextColor(30, 30, 30);
+      }
+
+      // Row separator
+      doc.setDrawColor(229, 231, 235);
+      doc.setLineWidth(0.2);
+      doc.line(PL - 2, y + rowH - 2, PR + 2, y + rowH - 2);
+
+      y += rowH;
+      done += part.length;
+    } while (done < lines.length);
   });
 
   // ── Total band ──

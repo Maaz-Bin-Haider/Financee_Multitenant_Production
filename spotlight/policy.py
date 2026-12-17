@@ -48,6 +48,7 @@ DOCUMENTS = {
     'purchase_return': Target(gettext_noop('Purchase Return'), '/purchaseReturn/create-purchase-return/', ('view_purchase_return',)),
     'draft': Target(gettext_noop('Draft Invoice'), '/draft/', ('view_draft_invoice',)),
     'draft_return': Target(gettext_noop('Confirmed Draft Return'), '/draft/return/screen/', ('view_draft_return',)),
+    'opening_stock': Target(gettext_noop('Opening Stock'), '/opening-stock/', ('view_opening_stock',)),
 }
 MASTERS = {
     'party': Target(gettext_noop('Parties'), '/parties/parties-dash/', ('view_party',)),
@@ -61,7 +62,6 @@ PAGES = {
     'add_item': Target(gettext_noop('Add Item'), '/items/add-new-item/', ('view_item', 'create_item'), words='new product'),
     'confirm': Target(gettext_noop('Confirm Draft'), '/draft/convert/screen/', ('confirm_draft_invoice',)),
     'pending': Target(gettext_noop('Pending Drafts'), '/draft/pending/screen/', ('view_pending_drafts_report',)),
-    'opening_stock': Target(gettext_noop('Opening Stock'), '/opening-stock/', ('view_opening_stock',)),
     'opening_cash': Target(gettext_noop('Opening Cash'), '/set-opening/', ('can_set_or_update_opening',)),
     'owner_equity': Target(gettext_noop('Owner Equity'), '/owner-equity/', ('can_manage_owner_equity',)),
     'month_close': Target(gettext_noop('Month-End Close'), '/month-close/', ('can_close_period',)),

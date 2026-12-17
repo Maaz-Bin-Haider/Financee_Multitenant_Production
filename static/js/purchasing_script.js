@@ -3161,12 +3161,15 @@ function addSerialPair(row, serialValue = "", commentValue = "All Ok", autoFocus
   const tagEl   = document.createElement("span");
   tagEl.className = "serial-status-tag";
 
-  // Enter key: SN → comment → new pair
+  // A scanner ends every serial with Enter, so the next scan lands in the next serial box.
+  // The comment is reached with Tab or a click. An empty serial box stays put.
   snInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); cmtInput.focus(); }
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (snInput.value.trim()) focusNextSerial(row, pair);
   });
   cmtInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); addSerialPair(row, "", "All Ok", true); }
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); focusNextSerial(row, pair); }
   });
 
   // Paste interception on SN: if multi-line, route to bulk processor
@@ -3193,6 +3196,14 @@ function addSerialPair(row, serialValue = "", commentValue = "All Ok", autoFocus
 
   // Validation on load is intentionally skipped for performance.
   // revalidateRowSerials() is called only on user interaction (change event).
+}
+
+// The row's next empty serial box below this one, or a new one.
+function focusNextSerial(row, pair) {
+  const pairs = Array.from(row.querySelectorAll(".serial-pair"));
+  const next  = pairs.slice(pairs.indexOf(pair) + 1).find(p => !p.querySelector(".sn").value.trim());
+  if (next) next.querySelector(".sn").focus();
+  else addSerialPair(row);
 }
 
 function removeSerial(row) {
@@ -3870,45 +3881,59 @@ function downloadInvoicePDF() {
   doc.setTextColor(20,20,20);
 
   items.forEach((item, idx) => {
-    // Estimate row height: item header + serial lines (2 per line, serial + comment)
-    const snLines = Math.ceil(item.serials.length / 2);
-    const rowH = 8 + snLines * 5;
-
-    if (y + rowH > 270) { doc.addPage(); y = 20; }
-
-    if (idx % 2 === 0) {
-      doc.setFillColor(248,250,252);
-      doc.rect(PL-2, y-2, W-(PL-2)*2, rowH, "F");
+    // Serials: 2 per line  (SN | comment); a line wider than the page is broken
+    const lines = [];
+    doc.setFontSize(7);
+    for (let i=0; i<item.serials.length; i+=2) {
+      const a = item.serials[i];
+      const b = item.serials[i+1];
+      const aText = `${a.sn}${a.cmt && a.cmt !== "All Ok" ? ` (${a.cmt})` : ""}`;
+      const bText = b ? `   ${b.sn}${b.cmt && b.cmt !== "All Ok" ? ` (${b.cmt})` : ""}` : "";
+      const text = aText + bText;
+      if (doc.getTextWidth(text) > PR-PL-10) lines.push(...doc.splitTextToSize(text, PR-PL-10));
+      else lines.push(text);
     }
+    doc.setFontSize(8);
 
-    doc.text(String(item.no), PL, y+3.5);
-    doc.setFont("helvetica","bold");
-    doc.text(item.name, PL+10, y+3.5);
-    doc.setFont("helvetica","normal");
-    doc.text(String(item.qty), PL+82, y+3.5);
-    doc.text(financeeFormat("PKR %(value0)s", {value0: (item.price.toFixed(2))}), PL+100, y+3.5);
-    doc.text(financeeFormat("PKR %(value0)s", {value0: (item.subtotal.toFixed(2))}), PR, y+3.5, {align:"right"});
+    // A row that fits on one page stays together; a longer one goes on over the next pages.
+    const wholeH = 8 + lines.length * 5;
+    if (y + wholeH > 270 && (20 + wholeH <= 270 || y > 240)) { doc.addPage(); y = 20; }
 
-    // Serials: 2 per line  (SN | comment)
-    if (item.serials.length) {
-      doc.setFontSize(7);
-      doc.setTextColor(100,100,120);
-      for (let i=0; i<item.serials.length; i+=2) {
-        const a = item.serials[i];
-        const b = item.serials[i+1];
-        const lineY = y + 8 + Math.floor(i/2)*5;
-        const aText = `${a.sn}${a.cmt && a.cmt !== "All Ok" ? ` (${a.cmt})` : ""}`;
-        const bText = b ? `   ${b.sn}${b.cmt && b.cmt !== "All Ok" ? ` (${b.cmt})` : ""}` : "";
-        doc.text(aText + bText, PL+10, lineY);
+    let done = 0;
+    do {
+      if (done) { doc.addPage(); y = 20; }
+      const part = lines.slice(done, done + Math.floor((270 - y - 8) / 5));
+      const rowH = 8 + part.length * 5;
+
+      if (idx % 2 === 0) {
+        doc.setFillColor(248,250,252);
+        doc.rect(PL-2, y-2, W-(PL-2)*2, rowH, "F");
       }
-      doc.setFontSize(8);
-      doc.setTextColor(20,20,20);
-    }
 
-    doc.setDrawColor(229,231,235);
-    doc.setLineWidth(0.2);
-    doc.line(PL-2, y+rowH-2, PR+2, y+rowH-2);
-    y += rowH;
+      doc.text(String(item.no), PL, y+3.5);
+      doc.setFont("helvetica","bold");
+      doc.text(item.name, PL+10, y+3.5);
+      doc.setFont("helvetica","normal");
+      if (!done) {
+        doc.text(String(item.qty), PL+82, y+3.5);
+        doc.text(financeeFormat("PKR %(value0)s", {value0: (item.price.toFixed(2))}), PL+100, y+3.5);
+        doc.text(financeeFormat("PKR %(value0)s", {value0: (item.subtotal.toFixed(2))}), PR, y+3.5, {align:"right"});
+      }
+
+      if (part.length) {
+        doc.setFontSize(7);
+        doc.setTextColor(100,100,120);
+        part.forEach((text, i) => doc.text(text, PL+10, y + 8 + i*5));
+        doc.setFontSize(8);
+        doc.setTextColor(20,20,20);
+      }
+
+      doc.setDrawColor(229,231,235);
+      doc.setLineWidth(0.2);
+      doc.line(PL-2, y+rowH-2, PR+2, y+rowH-2);
+      y += rowH;
+      done += part.length;
+    } while (done < lines.length);
   });
 
   // Total band

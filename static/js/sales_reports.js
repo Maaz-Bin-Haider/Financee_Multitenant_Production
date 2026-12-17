@@ -133,6 +133,7 @@ function setRange(which) {
 /* ---------- report selection ---------- */
 function selectReport(key) {
   SR.key = key; SR.sort = { col: null, dir: 1 };
+  SR.turn = (SR.turn || 0) + 1; // nor the answer for the report that was open before
   SR.rows = []; SR.totals = {}; SR.columns = [];
   const cfg = REPORTS[key];
   document.querySelectorAll("#sr-report-buttons .report-btn").forEach((b) => b.classList.toggle("active", b.dataset.report === key));
@@ -167,6 +168,7 @@ async function generate() {
   if (!from || !to) { Alerts.warning(financeeGettext("Please choose a from and to date."), { title: financeeGettext("Pick dates") }); return; }
   if (from > to) { Alerts.warning(financeeGettext("‘From’ is after ‘To’."), { title: financeeGettext("Check dates") }); return; }
 
+  const turn = SR.turn = (SR.turn || 0) + 1; // the answer to an earlier question is not shown any more
   let url = SR_BASE + cfg.endpoint + `?from=${from}&to=${to}`;
   if (cfg.granularity) url += `&granularity=${document.getElementById("sr-gran").value}`;
 
@@ -176,13 +178,14 @@ async function generate() {
   try {
     const r = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
     const d = await r.json();
+    if (turn !== SR.turn) return;
     if (!r.ok) { showError(d.error || financeeGettext("Could not load the report.")); return; }
     document.getElementById("sr-placeholder").style.display = "none";
     if (cfg.kind === "summary") renderSummary(d);
     else if (cfg.kind === "trend") renderTrend(cfg, d);
     else renderTable(cfg, d);
   } catch (e) {
-    showError(financeeGettext("Request failed. ") + e.message);
+    if (turn === SR.turn) showError(financeeGettext("Request failed. ") + e.message);
   }
 }
 

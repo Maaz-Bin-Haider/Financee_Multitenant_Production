@@ -27,7 +27,7 @@ def fetch(sql, params=()):
 # Identifiers below are internal constants; request values are always parameters.
 DOC_SQL = {
     'sale': ('salesinvoices', 'sales_invoice_id', 'customer_id', 'invoice_date', 'total_amount', 'TRUE'),
-    'purchase': ('purchaseinvoices', 'purchase_invoice_id', 'vendor_id', 'invoice_date', 'total_amount', 'TRUE'),
+    'purchase': ('purchaseinvoices', 'purchase_invoice_id', 'vendor_id', 'invoice_date', 'total_amount', 'NOT coalesce(d.is_opening, false)'),
     'payment': ('payments', 'payment_id', 'party_id', 'payment_date', 'amount', 'TRUE'),
     'receipt': ('receipts', 'receipt_id', 'party_id', 'receipt_date', 'amount', 'TRUE'),
     'contra': ('contra_entries', 'contra_id', 'from_party_id', 'contra_date', 'amount', 'TRUE'),
@@ -35,6 +35,8 @@ DOC_SQL = {
     'purchase_return': ('purchasereturns', 'purchase_return_id', 'vendor_id', 'return_date', 'total_amount', 'TRUE'),
     'draft': ('draftinvoices', 'draft_invoice_id', 'customer_id', 'draft_date', 'NULL::numeric', 'TRUE'),
     'draft_return': ('draftreturns', 'draft_return_id', 'customer_id', 'return_date', 'total_amount', 'TRUE'),
+    # An opening stock load is kept with the purchases, but has a screen of its own.
+    'opening_stock': ('purchaseinvoices', 'purchase_invoice_id', 'vendor_id', 'invoice_date', 'total_amount', 'd.is_opening'),
 }
 
 

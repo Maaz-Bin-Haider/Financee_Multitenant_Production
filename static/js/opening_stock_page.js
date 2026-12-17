@@ -210,8 +210,14 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     const tagEl = document.createElement("span");
     tagEl.className = "serial-status-tag";
 
-    snInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cmtInput.focus(); } });
-    cmtInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addSerialPair(row, "", "All Ok", true); } });
+    // A scanner ends every serial with Enter, so the next scan lands in the next serial box.
+    // The comment is reached with Tab or a click. An empty serial box stays put.
+    snInput.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      if (snInput.value.trim()) focusNextSerial(row, pair);
+    });
+    cmtInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); focusNextSerial(row, pair); } });
     snInput.addEventListener("paste", (e) => {
       const text = (e.clipboardData || window.clipboardData).getData("text");
       if (text && SERIAL_SEP_RE.test(text)) { e.preventDefault(); snInput.value = ""; openBulkForRow(row, text); }
@@ -223,6 +229,13 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     serialsDiv.appendChild(pair);
     updateQty(row);
     if (autoFocus) snInput.focus();
+  }
+
+  // The row's next empty serial box below this one, or a new one.
+  function focusNextSerial(row, pair) {
+    const pairs = Array.from(row.querySelectorAll(".serial-pair"));
+    const next = pairs.slice(pairs.indexOf(pair) + 1).find((p) => !p.querySelector(".sn").value.trim());
+    if (next) next.querySelector(".sn").focus(); else addSerialPair(row);
   }
 
   function removeSerial(row) {
@@ -442,6 +455,9 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     });
   }
   if (modal) {
+    // A load found by Search everything opens here.
+    const linked = window.FinanceeRecordLink && FinanceeRecordLink.number(FinanceeRecordLink.take("open").open);
+    if (linked) viewDetails(linked);
     document.getElementById("details-close").addEventListener("click", () => { modal.style.display = "none"; });
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
   }
