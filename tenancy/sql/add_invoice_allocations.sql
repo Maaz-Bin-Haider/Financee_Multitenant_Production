@@ -215,7 +215,8 @@ DECLARE
     other_document_applications numeric;
 BEGIN
     PERFORM 1 FROM invoice_allocation_settings WHERE singleton AND enabled FOR SHARE;
-    IF NOT FOUND THEN
+    -- Switched off, a saved allocation can still be removed, so that its voucher and its document are not stuck.
+    IF NOT FOUND AND p_amount IS DISTINCT FROM 0 THEN
         RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = 'Invoice allocation is disabled for this company.';
     END IF;
     IF p_amount IS NULL OR p_amount < 0 OR p_amount <> round(p_amount, 2)

@@ -220,6 +220,8 @@ def build_metadata(request, document_type, document_id):
 
 
 def save_document_attachments(request, document_type, document_id):
+    """Store the files sent with a document. Call it inside the transaction that saves the document:
+    a file that cannot be stored raises, so the document is not saved without it."""
     check_document_type(document_type)
     if not request.FILES:
         return
@@ -238,17 +240,18 @@ def save_document_attachments(request, document_type, document_id):
     if not files:
         return
 
-    new_paths = []
-    old_paths = []
     for file_kind, uploaded_file in files.items():
         validate_upload(uploaded_file, file_kind)
-        relative_path, absolute_path = _storage_path(document_type, document_id, file_kind, uploaded_file)
-        safe_name = get_valid_filename(uploaded_file.name) or f"{file_kind}"
-        _write_upload(uploaded_file, absolute_path)
-        new_paths.append(relative_path)
 
-        with transaction.atomic():
-            with connection.cursor() as cursor:
+    new_paths = []
+    old_paths = []
+    try:
+        with transaction.atomic(), connection.cursor() as cursor:
+            for file_kind, uploaded_file in files.items():
+                relative_path, absolute_path = _storage_path(document_type, document_id, file_kind, uploaded_file)
+                safe_name = get_valid_filename(uploaded_file.name) or f"{file_kind}"
+                new_paths.append(relative_path)
+                _write_upload(uploaded_file, absolute_path)
                 cursor.execute(
                     """
                     SELECT storage_path
@@ -289,10 +292,23 @@ def save_document_attachments(request, document_type, document_id):
                         getattr(request.user, "id", None),
                     ],
                 )
-
-    for path in old_paths:
-        if path not in new_paths:
+    except Exception as exc:
+        for path in new_paths:
             _delete_file(path)
+        if isinstance(exc, OSError):
+            logger.exception("Unable to store the files of %s %s", document_type, document_id)
+            raise ValidationError(gettext(
+                "The attached file could not be stored, so nothing was saved. "
+                "Save again without the file, and tell your administrator."
+            )) from exc
+        raise
+
+    def remove_replaced():
+        for path in old_paths:
+            _delete_file(path)
+
+    # A replaced file goes only once the document is really saved.
+    transaction.on_commit(remove_replaced)
 
 
 def delete_document_attachments(document_type, document_id):

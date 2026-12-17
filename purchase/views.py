@@ -631,7 +631,7 @@ from financee.entry_dates import too_early
 from financee.history import latest_documents
 from financee.save_once import save_once
 from sale.walk_in import database_message
-from landed_cost.purchase import bill_shipping, with_shipping
+from landed_cost.purchase import bill_shipping, shipping_enabled, with_shipping
 from stock_locations.purchase import bill_location
 from auto_serials.purchase import bill_without_serials, delete_refusal, purchase_submit
 from auto_serials.state import auto_serials_enabled, database_refusal
@@ -916,11 +916,11 @@ def _serial_purchasing(request):
                                     "UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
                                     [(data.get("description") or "").strip() or None, invoice_id],
                                 )
-                                # The bill and its shipping are saved together or not at all.
+                                # The bill, its shipping and its files are saved together or not at all.
                                 shipping_note = shipping.save(cursor, invoice_id, items_json) if shipping else ""
                                 if location:
                                     location.save(cursor, invoice_id)
-                            save_document_attachments(request, "purchase", invoice_id)
+                                save_document_attachments(request, "purchase", invoice_id)
                             return JsonResponse({"success": True, "message": with_shipping(gettext("Purchase Successfull"), shipping_note)})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
@@ -1059,7 +1059,7 @@ def _serial_purchasing(request):
                                     [(data.get("description") or "").strip() or None, purchase_id],
                                 )
                                 shipping_note = shipping.save(cursor, purchase_id, items_json) if shipping else ""
-                            save_document_attachments(request, "purchase", purchase_id)
+                                save_document_attachments(request, "purchase", purchase_id)
                             return JsonResponse({"success": True, "message": with_shipping(with_shipping(gettext("Update Successfull"), shipping_note), location_note)})
 
                     except ValidationError as e:
@@ -1137,15 +1137,19 @@ def _serial_purchasing(request):
                 
                 with connection.cursor() as cursor:
                     shipping = bill_shipping(request, data)
+                    shipping_note = ""
                     if shipping:
                         # The bill's shipping voucher goes with the bill, or neither goes.
                         with transaction.atomic():
                             shipping.release(cursor, purchase_id, None)
                             cursor.execute("SELECT delete_purchase(%s)",[purchase_id])
+                        if not shipping_enabled(request):
+                            # Switched off, the screen did not say before that the bill has shipping.
+                            shipping_note = gettext("The shipping on this bill was removed.")
                     else:
                         cursor.execute("SELECT delete_purchase(%s)",[purchase_id])
                     delete_document_attachments("purchase", purchase_id)
-                    return JsonResponse({"success": True, "message": gettext("Deleted Successfully")})
+                    return JsonResponse({"success": True, "message": with_shipping(gettext("Deleted Successfully"), shipping_note)})
             except ValidationError as e:
                 return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
             except Exception as exc:

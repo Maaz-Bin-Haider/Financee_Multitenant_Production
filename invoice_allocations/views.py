@@ -173,7 +173,8 @@ def _save(request, kind, entry_id, record):
         with transaction.atomic(), connection.cursor() as cursor:
             # Read the switch before locking the voucher, the same order as SQL.
             cursor.execute("SELECT enabled FROM invoice_allocation_settings WHERE singleton AND enabled FOR SHARE")
-            if not cursor.fetchone():
+            # Switched off, a saved allocation can still be removed, and nothing else.
+            if not cursor.fetchone() and any(amount for document, initial, amount in changes):
                 messages.error(request, _("Invoice allocation is disabled for this company."))
                 return
             config = VOUCHERS[kind]
@@ -248,6 +249,7 @@ def entry(request, kind, entry_id):
         and not request.user.groups.filter(name="view_only_users").exists()
     )
     can_edit = enabled and may_edit
+    can_remove = may_edit and not enabled
     if availability:
         available = bool(allowed or history)
         response = {"available": available, "editable": can_edit}
@@ -266,7 +268,9 @@ def entry(request, kind, entry_id):
         raise Http404
     document_query = request.GET.get("document", "").strip()[:19]
     with connection.cursor() as cursor:
-        options = _options(cursor, kind, entry_id, record, document_query) if can_edit else []
+        options = _options(cursor, kind, entry_id, record, document_query if can_edit else "") if may_edit else []
+        if can_remove:
+            options = [row for row in options if row["mine"]]
         applied = _applied(cursor, kind, entry_id)
         active = _active_links(cursor, kind, entry_id)
     if record:
@@ -274,7 +278,7 @@ def entry(request, kind, entry_id):
         record["available"] = record["amount" if voucher else "net_amount"] - applied
     return render(request, "invoice_allocations/entry.html", {
         "record": record, "options": options, "document_query": document_query, "enabled": enabled,
-        "can_edit": can_edit, "voucher": voucher,
+        "can_edit": can_edit, "can_remove": can_remove and bool(options), "voucher": voucher,
         "entry_name": _(NAMES[kind]), "entry_id": entry_id, "source_url": source_url(kind, entry_id),
         "request_key": uuid4(),
         "applied_elsewhere": applied - sum(row["mine"] for row in options),

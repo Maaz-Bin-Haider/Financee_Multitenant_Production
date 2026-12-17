@@ -7109,3 +7109,9 @@ msgstr "%(field)s میں زیادہ سے زیادہ دو اعشاریے ہو س�
 #, python-format
 msgid "%(field)s is too long. It can have %(most)s characters at most."
 msgstr "%(field)s بہت لمبا ہے۔ اس میں زیادہ سے زیادہ %(most)s حروف ہو سکتے ہیں۔"
+
+msgid "The attached file could not be stored, so nothing was saved. Save again without the file, and tell your administrator."
+msgstr "منسلک فائل محفوظ نہیں ہو سکی، اس لیے کچھ بھی محفوظ نہیں ہوا۔ فائل کے بغیر دوبارہ محفوظ کریں اور اپنے ایڈمنسٹریٹر کو بتائیں۔"
+
+msgid "Attaching expenses to stock is switched off for this company. What is attached can only be removed."
+msgstr "اس کمپنی کے لیے اخراجات کو اسٹاک سے منسلک کرنا بند ہے۔ جو منسلک ہے اسے صرف ہٹایا جا سکتا ہے۔"

@@ -834,7 +834,8 @@ $$;
 -- removes a link; targets that are not named keep theirs. An entry may carry
 -- "expected", the amount its screen showed, and is refused if that has moved.
 -- The voucher row is locked first, so two requests for the same voucher run
--- one after the other.
+-- one after the other. Switched off, links can only be removed, so that the
+-- voucher, bill and serials they hold are not stuck.
 CREATE OR REPLACE FUNCTION save_landed_cost_links(
     p_voucher_kind text, p_voucher_id bigint, p_links jsonb, p_actor integer, p_reason text, p_request_key uuid
 ) RETURNS jsonb LANGUAGE plpgsql AS $$
@@ -856,7 +857,10 @@ DECLARE
     v_attached numeric;
 BEGIN
     PERFORM 1 FROM landed_cost_settings WHERE singleton AND attach_enabled FOR SHARE;
-    IF NOT FOUND THEN
+    IF NOT FOUND AND EXISTS (
+            SELECT 1 FROM jsonb_array_elements(
+                CASE WHEN jsonb_typeof(p_links) = 'array' THEN p_links ELSE '[null]'::jsonb END) link
+            WHERE COALESCE(link.value->>'amount', '') !~ '^0{1,12}(\.0{1,2})?$') THEN
         RAISE EXCEPTION USING ERRCODE = 'ALC01',
             MESSAGE = 'Attaching expenses to stock is switched off for this company.';
     END IF;
@@ -1461,7 +1465,8 @@ $$;
 -- stand in the way. With the new lines, the links of the serials that are
 -- leaving go, and the bill's shipping is saved again once the bill is
 -- rewritten; a rewrite that is not followed by that save cannot commit.
--- Without lines the bill itself is going, and its voucher goes with it.
+-- Without lines the bill itself is going, and its voucher goes with it, also
+-- while shipping on purchase bills is switched off.
 CREATE OR REPLACE FUNCTION release_landed_cost_bill_shipping(p_invoice_id bigint, p_items jsonb, p_actor integer)
 RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE
@@ -1483,9 +1488,9 @@ BEGIN
     IF NOT FOUND THEN
         RETURN jsonb_build_object('released', 0, 'touched', '[]'::jsonb);
     END IF;
-    IF NOT landed_cost_bill_shipping_enabled() THEN
+    IF p_items IS NOT NULL AND NOT landed_cost_bill_shipping_enabled() THEN
         RAISE EXCEPTION USING ERRCODE = 'ALC01',
-            MESSAGE = format('Purchase bill %s has shipping entered on it, and shipping on purchase bills is switched off for this company. Switch it on to change this bill''s serials or delete it.',
+            MESSAGE = format('Purchase bill %s has shipping entered on it, and shipping on purchase bills is switched off for this company. Switch it on to change this bill''s serials.',
                              p_invoice_id);
     END IF;
 
@@ -1636,7 +1641,7 @@ BEGIN
         END IF;
         IF EXISTS (SELECT 1 FROM landed_cost_bill_shipping WHERE purchase_invoice_id = OLD.purchase_invoice_id) THEN
             RAISE EXCEPTION USING ERRCODE = 'ALC01',
-                MESSAGE = format('Purchase bill %s has shipping entered on it. Delete it from the purchase screen, while shipping on purchase bills is switched on.',
+                MESSAGE = format('Purchase bill %s has shipping entered on it. Delete it from the purchase screen.',
                                  OLD.purchase_invoice_id);
         END IF;
     ELSIF EXISTS (SELECT 1 FROM landed_cost_links WHERE unit_id = OLD.unit_id AND source = 'manual') THEN

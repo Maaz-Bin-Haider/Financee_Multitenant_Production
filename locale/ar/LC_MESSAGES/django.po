@@ -7109,3 +7109,9 @@ msgstr "يمكن أن يحتوي %(field)s على منزلتين عشريتين 
 #, python-format
 msgid "%(field)s is too long. It can have %(most)s characters at most."
 msgstr "%(field)s طويل جداً. الحد الأقصى %(most)s حرفاً."
+
+msgid "The attached file could not be stored, so nothing was saved. Save again without the file, and tell your administrator."
+msgstr "تعذر تخزين الملف المرفق، لذلك لم يُحفظ شيء. احفظ مرة أخرى بدون الملف، وأخبر المسؤول."
+
+msgid "Attaching expenses to stock is switched off for this company. What is attached can only be removed."
+msgstr "ربط المصروفات بالمخزون متوقف لهذه الشركة. ما تم ربطه يمكن إزالته فقط."

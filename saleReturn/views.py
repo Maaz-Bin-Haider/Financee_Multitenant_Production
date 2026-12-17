@@ -929,7 +929,7 @@ def _serial_create_sale_return(request):
                                 "UPDATE salesreturns SET description=%s WHERE sales_return_id=%s",
                                 [(data.get("description") or "").strip() or None, new_return_id],
                             )
-                        save_document_attachments(request, "sale_return", new_return_id)
+                            save_document_attachments(request, "sale_return", new_return_id)
                         return JsonResponse({"success": True, "message": gettext("Sale Return Sucessfull")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
@@ -971,7 +971,7 @@ def _serial_create_sale_return(request):
                                 "UPDATE salesreturns SET description=%s WHERE sales_return_id=%s",
                                 [(data.get("description") or "").strip() or None, sale_return_ID],
                             )
-                        save_document_attachments(request, "sale_return", sale_return_ID)
+                            save_document_attachments(request, "sale_return", sale_return_ID)
                         return JsonResponse({"success": True, "message": gettext("Sale-Return Updated Sucessfully")})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})

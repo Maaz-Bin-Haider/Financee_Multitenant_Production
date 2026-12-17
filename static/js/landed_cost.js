@@ -137,6 +137,8 @@
           headers: { "Content-Type": "application/json", "X-CSRFToken": token },
           body: JSON.stringify({ request_key: data.request_key, reason: reason || "", links: links }),
         });
+        // Switched off and nothing left to show here: back to the voucher, which shows the message.
+        if (result.next) return root.location.assign(result.next);
         root.sessionStorage.setItem("landedCostSaved", result.message);
         root.location.reload();
       } catch (error) {

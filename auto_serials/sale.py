@@ -223,7 +223,7 @@ def sale_submit(request, data, sale_id):
                     invoice_id = cursor.fetchone()[0]
                     cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                    [description or None, invoice_id])
-                save_document_attachments(request, "sale", invoice_id)
+                    save_document_attachments(request, "sale", invoice_id)
                 return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
 
             # update_sale_invoice matches the customer's name exactly, so it gets the name as stored.
@@ -241,7 +241,7 @@ def sale_submit(request, data, sale_id):
                                    [sale_id, lines_json, sale_party, sale_date, request.user.id])
                 cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                [description or None, sale_id])
-            save_document_attachments(request, "sale", sale_id)
+                save_document_attachments(request, "sale", sale_id)
             return JsonResponse({"success": True, "message": gettext("Update Successfull")})
     except ValidationError as exc:
         return _refused(exc.messages[0])

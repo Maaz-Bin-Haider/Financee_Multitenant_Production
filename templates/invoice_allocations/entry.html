@@ -22,7 +22,7 @@
   </header>
 
   {% if not enabled %}
-    <p class="allocation-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Allocations are read-only while invoice allocation is disabled for this company." %}</p>
+    <p class="allocation-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% if active %}{% translate "Invoice allocation is disabled for this company. A saved allocation can only be removed, on the page of its receipt, payment or contra entry." %}{% else %}{% translate "Allocations are read-only while invoice allocation is disabled for this company." %}{% endif %}</p>
   {% endif %}
   {% if record %}
   <dl class="allocation-totals">
@@ -97,6 +97,44 @@
       </div>
     </form>
     {% else %}<p>{% translate "There are no verified outstanding documents to apply this voucher to." %}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if can_remove %}
+  <section class="allocation-card">
+    <h2>{% translate "Remove saved allocations" %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="request_key" value="{{ request_key }}">
+      <div class="allocation-table-wrapper">
+      <table>
+        <thead><tr><th>{% translate "Document" %}</th><th>{% translate "Date" %}</th><th>{% translate "Applied" %}</th><th>{% translate "Remove" %}</th></tr></thead>
+        <tbody>{% for row in options %}
+        <tr>
+          <td><a class="btn allocation-button allocation-button-record" href="{{ row.url }}"
+                 aria-label="{% blocktranslate with document=row.id %}Open document #{{ document }}{% endblocktranslate %}">
+            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>#{{ row.id }}
+          </a></td><td>{{ row.posted_on }}</td><td>{{ row.mine|floatformat:2 }}</td>
+          <td>
+            <input type="hidden" name="document_id" value="{{ row.id }}">
+            <input type="hidden" name="initial_{{ row.id }}" value="{{ row.mine|unlocalize }}">
+            <input type="hidden" name="amount_{{ row.id }}" value="{{ row.mine|unlocalize }}">
+            {# Ticked, its zero is the last value sent for the amount. #}
+            <input type="checkbox" name="amount_{{ row.id }}" value="0" aria-label="{% translate "Remove" %} #{{ row.id }}">
+          </td>
+        </tr>
+        {% endfor %}</tbody>
+      </table>
+      </div>
+      <div class="allocation-actions">
+        <label>{% translate "Reason for correction" %}
+          <input name="reason" maxlength="500" required placeholder="{% translate 'Required when changing or removing a saved allocation' %}">
+        </label>
+        <button type="submit" class="btn btn-primary allocation-button">
+          <i class="fa-solid fa-link-slash" aria-hidden="true"></i>{% translate "Remove the ticked allocations" %}
+        </button>
+      </div>
+    </form>
   </section>
   {% endif %}
 

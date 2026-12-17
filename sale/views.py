@@ -359,19 +359,21 @@ def _serial_sales(request):
                             # Convert Python list → JSON string
                             items_json = json.dumps(items_data)
 
-                            # Postgres function `create_purchase`
-                            cursor.execute("""
-                                SELECT create_sale(%s, %s, %s::jsonb, %s);
-                            """, [party_id, sale_date, items_json, request.user.id])
+                            # The sale, its note and its files are saved together or not at all.
+                            with transaction.atomic():
+                                # Postgres function `create_purchase`
+                                cursor.execute("""
+                                    SELECT create_sale(%s, %s, %s::jsonb, %s);
+                                """, [party_id, sale_date, items_json, request.user.id])
 
-                            # Fetch the returned invoice ID
-                            invoice_id = cursor.fetchone()[0]
-                            # Save the optional user description on the invoice
-                            cursor.execute(
-                                "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
-                                [(data.get("description") or "").strip() or None, invoice_id],
-                            )
-                            save_document_attachments(request, "sale", invoice_id)
+                                # Fetch the returned invoice ID
+                                invoice_id = cursor.fetchone()[0]
+                                # Save the optional user description on the invoice
+                                cursor.execute(
+                                    "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
+                                    [(data.get("description") or "").strip() or None, invoice_id],
+                                )
+                                save_document_attachments(request, "sale", invoice_id)
                             return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
                     except ValidationError as e:
                         return JsonResponse({"success": False, "message": e.messages[0] if hasattr(e, "messages") else str(e)})
@@ -471,19 +473,20 @@ def _serial_sales(request):
                             items_json = json.dumps(items_data)
                             
 
-                            # Postgres function `update_purchase_invoice`
-                            cursor.execute("""
-                                SELECT update_sale_invoice(%s, %s::jsonb, %s, %s, %s);
-                            """, [sale_id, items_json, data.get("party_name"), sale_date, request.user.id])
+                            with transaction.atomic():
+                                # Postgres function `update_purchase_invoice`
+                                cursor.execute("""
+                                    SELECT update_sale_invoice(%s, %s::jsonb, %s, %s, %s);
+                                """, [sale_id, items_json, data.get("party_name"), sale_date, request.user.id])
 
-                            # Fetch the returned invoice ID
-                            invoice_id = cursor.fetchone()[0]
-                            # Save the optional user description on the invoice
-                            cursor.execute(
-                                "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
-                                [(data.get("description") or "").strip() or None, sale_id],
-                            )
-                            save_document_attachments(request, "sale", sale_id)
+                                # Fetch the returned invoice ID
+                                invoice_id = cursor.fetchone()[0]
+                                # Save the optional user description on the invoice
+                                cursor.execute(
+                                    "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
+                                    [(data.get("description") or "").strip() or None, sale_id],
+                                )
+                                save_document_attachments(request, "sale", sale_id)
                             return JsonResponse({"success": True, "message": gettext("Update Successfull")})
 
                     except ValidationError as e:

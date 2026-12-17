@@ -237,7 +237,7 @@ def return_submit(request, data, return_id, kind):
                     cursor.execute("SELECT set_return_date(%s, %s, %s)", [kind, new_id, return_date])
                     cursor.execute(f"UPDATE {k['table']} SET description=%s WHERE {k['key']}=%s",
                                    [description or None, new_id])
-                save_document_attachments(request, k["attachments"], new_id)
+                    save_document_attachments(request, k["attachments"], new_id)
                 return JsonResponse({"success": True, "message": texts["created"]})
 
             cursor.execute(f"SELECT {k['party_column']} FROM {k['table']} WHERE {k['key']} = %s", [return_id])
@@ -260,7 +260,7 @@ def return_submit(request, data, return_id, kind):
                     cursor.execute("SELECT set_return_date(%s, %s, %s)", [kind, return_id, return_date])
                 cursor.execute(f"UPDATE {k['table']} SET description=%s WHERE {k['key']}=%s",
                                [description or None, return_id])
-            save_document_attachments(request, k["attachments"], return_id)
+                save_document_attachments(request, k["attachments"], return_id)
             return JsonResponse({"success": True, "message": texts["updated"]})
     except ValidationError as exc:
         return _refused(exc.messages[0] if hasattr(exc, "messages") else str(exc))

@@ -77,6 +77,19 @@ def shipping_enabled(request):
     return cached
 
 
+def shipping_saved(request, data):
+    """Whether the bill this request names has shipping entered on it."""
+    if not getattr(request, "tenant_is_active", False):
+        return False
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regclass('landed_cost_bill_shipping') IS NOT NULL")
+        if not cursor.fetchone()[0]:
+            return False
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM landed_cost_bill_shipping WHERE purchase_invoice_id = %s)",
+                       [data.get("purchase_id")])
+        return cursor.fetchone()[0]
+
+
 def voucher_rights(request):
     """Which kinds of voucher this user may post shipping as. A charge to a party needs no more than the bill does."""
     company = getattr(request, "tenant_company", None)
@@ -187,9 +200,9 @@ def bill_shipping(request, data):
     """The shipping step for a purchase request, or None while the company has it switched off.
 
     Switched off, a request that still carries a shipping amount (a page left open from before) is
-    refused: an amount is never dropped silently.
+    refused: an amount is never dropped silently. A bill that has shipping can still be deleted.
     """
-    if shipping_enabled(request):
+    if shipping_enabled(request) or (data.get("action") == "delete" and shipping_saved(request, data)):
         return BillShipping(request, data)
     if data.get("action") != "delete" and _asks_for_shipping(data):
         raise ValidationError(_("Shipping on purchase bills is switched off for this company."))

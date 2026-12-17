@@ -168,7 +168,7 @@ def purchase_submit(request, data, purchase_id):
                     invoice_id = cursor.fetchone()[0]
                     cursor.execute("UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
                                    [description or None, invoice_id])
-                save_document_attachments(request, "purchase", invoice_id)
+                    save_document_attachments(request, "purchase", invoice_id)
                 return JsonResponse({"success": True, "message": gettext("Purchase Successfull")})
 
             # A cash bill keeps the cash party, which the bill names. update_purchase_invoice matches
@@ -184,7 +184,7 @@ def purchase_submit(request, data, purchase_id):
                                [purchase_id, lines_json, bill_party, purchase_date, request.user.id])
                 cursor.execute("UPDATE purchaseinvoices SET description=%s WHERE purchase_invoice_id=%s",
                                [description or None, purchase_id])
-            save_document_attachments(request, "purchase", purchase_id)
+                save_document_attachments(request, "purchase", purchase_id)
             return JsonResponse({"success": True, "message": gettext("Update Successfull")})
     except ValidationError as exc:
         return _refused(exc.messages[0])

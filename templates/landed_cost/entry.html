@@ -18,7 +18,9 @@
     </div>
   </header>
 
-  {% if not enabled %}
+  {% if can_remove %}
+  <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Attaching expenses to stock is switched off for this company. What is attached can only be removed." %}</p>
+  {% elif not enabled %}
   <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "Attaching expenses to stock is switched off for this company. What is attached stays as it is." %}</p>
   {% elif voucher.from_bill %}
   <p class="landed-cost-notice"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "This voucher is the shipping on a purchase bill. Change the shipping on the bill." %}{% if bill_url %} <a href="{{ bill_url }}">{% translate "Purchase bill" %} <bdi dir="ltr">#{{ voucher.shipping_bill_id|unlocalize }}</bdi></a>{% endif %}</p>
@@ -124,7 +126,7 @@
     {% if voucher.links %}
     <div class="landed-cost-table-wrapper">
       <table>
-        <thead><tr><th>{% translate "Attached to" %}</th><th>{% translate "Shared" %}</th><th>{% translate "Amount" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+        <thead><tr><th>{% translate "Attached to" %}</th><th>{% translate "Shared" %}</th><th>{% translate "Amount" %}</th>{% if can_edit or can_remove %}<th></th>{% endif %}</tr></thead>
         <tbody>{% for link in voucher.links %}
         <tr data-landed-cost-link data-target="{{ link.target }}"
             {% if link.target == "bill" %}data-id="{{ link.bill_id|unlocalize }}"{% else %}data-serial="{{ link.serial }}"{% endif %}
@@ -153,9 +155,9 @@
             {% if can_edit and link.source == "manual" %}
             <input type="number" inputmode="decimal" min="0" step="0.01" value="{{ link.amount|landed_cost_plain }}"
                    data-landed-cost-link-amount aria-label="{% translate "Amount" %}">
-            {% else %}{{ link.amount|landed_cost_money }}{% endif %}
+            {% else %}{{ link.amount|landed_cost_money }}{% if can_remove and link.source == "manual" %}<input type="hidden" value="{{ link.amount|landed_cost_plain }}" data-landed-cost-link-amount>{% endif %}{% endif %}
           </td>
-          {% if can_edit %}<td>{% if link.source == "manual" %}
+          {% if can_edit or can_remove %}<td>{% if link.source == "manual" %}
             <button type="button" class="btn landed-cost-button landed-cost-button-small" data-landed-cost-link-remove>
               <i class="fa-solid fa-link-slash" aria-hidden="true"></i>{% translate "Remove" %}
             </button>{% endif %}</td>{% endif %}
@@ -163,7 +165,7 @@
         {% endfor %}</tbody>
       </table>
     </div>
-    {% if can_edit %}
+    {% if can_edit or can_remove %}
     <div class="landed-cost-actions">
       <label class="landed-cost-wide">{% translate "Reason for the change" %}
         <input maxlength="500" data-landed-cost-reason placeholder="{% translate "Required when changing or removing what is attached" %}">

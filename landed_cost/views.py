@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation
 import json
 from uuid import UUID, uuid4
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection, transaction
 from django.http import HttpResponseNotFound, JsonResponse
@@ -191,8 +192,13 @@ def _save(request, kind, entry_id):
     except DatabaseError as exc:
         curated = allocation_database_message(exc)
         return _refused(curated or _("Unable to save. Refresh and try again."), 409 if curated else 400)
-    return JsonResponse({"ok": True, "message": _("Saved. Nothing was posted to the books."),
-                         "status": _status(voucher), "voucher": voucher})
+    saved = _("Saved. Nothing was posted to the books.")
+    result = {"ok": True, "message": saved, "status": _status(voucher), "voucher": voucher}
+    if not voucher["links"] and not workspace_state(request)[1]:
+        # Switched off, a voucher without links has no page of its own any more.
+        messages.success(request, saved)
+        result["next"] = source_url(kind, entry_id)
+    return JsonResponse(result)
 
 
 @login_required
@@ -204,8 +210,9 @@ def entry(request, kind, entry_id):
     if request.method == "POST":
         if kind not in VOUCHERS or not can_attach(request, kind):
             return _refused(_("You do not have permission to attach this expense to stock."), 403)
-        if not enabled:
+        if not visible:
             return _refused(_(OFF_MESSAGE), 403)
+        # Switched off, the database still lets a link be removed, and nothing else.
         return _save(request, kind, entry_id)
     if not visible:
         return JsonResponse({"available": False}) if availability else _not_found()
@@ -240,12 +247,14 @@ def entry(request, kind, entry_id):
         # A reason the database wrote by itself is shown in the reader's language; a typed one as typed.
         row["reason_shown"] = _(SYSTEM_REASONS[row["reason"]]) if row["reason"] in SYSTEM_REASONS else row["reason"]
     can_edit = bool(enabled and can_attach(request, kind) and not voucher["from_bill"])
+    can_remove = bool(not enabled and can_attach(request, kind)
+                      and any(link["source"] == "manual" for link in voucher["links"]))
     left = Decimal(str(voucher.get("remaining") or 0)) > 0
     return render(request, "landed_cost/entry.html", {
         "kind": kind, "entry_id": entry_id, "entry_name": _(VOUCHERS[kind].name),
         "auto_serials": auto_serials_enabled(request),
         "voucher": voucher, "history": history, "enabled": enabled,
-        "can_edit": can_edit, "can_add": can_edit and voucher["eligible"] and left,
+        "can_edit": can_edit, "can_remove": can_remove, "can_add": can_edit and voucher["eligible"] and left,
         "fully_attached": can_edit and voucher["eligible"] and not left,
         "source_url": source_url(kind, entry_id),
         "bill_url": bill_url(voucher["shipping_bill_id"]) if voucher.get("shipping_bill_id") else None,
