@@ -1214,3 +1214,36 @@ No table, column or migration is added and no old entry is rewritten. Verificati
 `tests/suite/test_stock_party_rules.py` and the new parts of `test_auto_serials.py`, which fail on the
 version before; `node tests/test_document_screens.js` and `tests/test_report_periods.js`; the whole
 suite also ran in a time zone where the new day had already begun.
+
+## 2026-12-17: Release 3 of the full system test: what the reports and the dashboard count
+
+Nine of the 51 approved problems. Apart from number 2, only what the reports show changes. A read-only
+check of production found no closed month, no returned opening stock and nothing that needs to be corrected.
+
+1. Opening stock sent back to a vendor counted as a purchase return of the month, so the Income
+   Statement showed a profit nobody made. Opening stock was never a purchase of it, so its return is
+   not one either.
+2. Money an expense party gave back was booked on Accounts Receivable, so the expense stayed as it was,
+   and after the party was edited the receipt was refused ("No AR account found"). A receipt or a
+   contra entry from an expense party now makes its expense smaller. Entries already saved stay as they
+   are until they are corrected.
+3. After a month close the Trial Balance rows no longer added up to the totals: the closing entry
+   emptied the expense accounts without naming the expense parties. `close_period_from_json` names them.
+4. The dashboard showed a party of type Both as a debtor while we owed it more, left returned pieces in
+   the sales chart, today's sales, the top customers and the fast-moving items, and pieces sent back in
+   the top vendors. A returned piece is taken off the day it was sold, as in the sales reports.
+5. The negative cash warning read the first account or party with "cash" in its name.
+6. View Items showed 0 units, 0.00 and N/A for every item, because `get_items_json` sent only the name
+   and the brand. Who may not see stock figures gets a dash for the units.
+7. The PDF and CSV of the Cash Ledger and the Party Ledger said "From: 2,026.00 To: 2,026.00": a money
+   format in `detailed_ledger2.js` replaced the date format of the same name in `accounts_reports.js`.
+8. A ledger of a quiet period said only that there are no transactions, and the Party Ledger never
+   showed the balance before its first day. Both ledgers start with the row "Opening Balance", on the
+   screen and in the PDF and CSV.
+9. Item History left the returns out and put a same-day sale before its purchase.
+
+No table, column or migration is added and no old entry is rewritten. Verification:
+`tests/suite/test_report_rows.py` and the new parts of `test_http.py`, `test_corrections.py`,
+`test_auto_serials.py` and `test_auto_serials_reports_http.py`, and `node tests/test_report_screens.js`;
+each of the nine fails on the version before. Every report of five companies was compared before and
+after: only the figures above changed.
