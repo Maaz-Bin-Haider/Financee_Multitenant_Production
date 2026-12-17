@@ -244,6 +244,8 @@ def run(t):
         quiet = rows("2025-02-01", "2025-02-28")
         t.check(g, f"{function}: a quiet period shows it too",
                 quiet == [("2025-02-01", None, "Opening Balance", D(200), D(0), D(200))], quiet)
+        t.check(g, f"{function}: its amounts are written with two decimals, as the others",
+                [str(value) for value in ledger(steady, "2025-02-01", "2025-02-28", function)[0][5:8]] == ["200.00", "0.00", "200.00"])
         t.check(g, f"{function}: nothing is brought forward before the first entry", rows("2024-01-01", "2024-12-31") == [])
         t.check(g, f"{function}: a credit balance is brought forward on the credit side",
                 rows("2025-01-11", "2025-01-11") == [("2025-01-11", None, "Opening Balance", D(0), D(40), D(-40))])

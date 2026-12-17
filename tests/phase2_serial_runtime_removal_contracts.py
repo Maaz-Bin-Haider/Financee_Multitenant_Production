@@ -397,7 +397,7 @@ checks = {
     # by document line in add_auto_serials.sql.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "b8f77f3d4154f56e1b1aec1ced006fda9ddd7e00c1d72782ccb4cf9d35ccea7e",
+        and files_hash(serial_sql_paths) == "fabb748f1708f2a9fb49a32c377c7f4f2180af225abcce9077f5a684885b6ad3",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

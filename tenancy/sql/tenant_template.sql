@@ -11757,7 +11757,7 @@ BEGIN
     -- The ledger starts with the balance brought forward, as the Cash Ledger does.
     IF v_opening_balance <> 0 THEN
         RETURN QUERY SELECT p_start_date, NULL::bigint, 'Opening Balance'::text, p_party_name, NULL::text,
-                            GREATEST(v_opening_balance, 0), GREATEST(-v_opening_balance, 0), v_opening_balance,
+                            GREATEST(v_opening_balance, 0.00), GREATEST(-v_opening_balance, 0.00), v_opening_balance,
                             NULL::text;
     END IF;
 
@@ -11927,7 +11927,7 @@ BEGIN
     -- The ledger starts with the balance brought forward, as the Cash Ledger does.
     IF v_opening_balance <> 0 THEN
         RETURN QUERY SELECT p_start_date, NULL::bigint, 'Opening Balance'::text, p_party_name, NULL::text,
-                            GREATEST(v_opening_balance, 0), GREATEST(-v_opening_balance, 0), v_opening_balance,
+                            GREATEST(v_opening_balance, 0.00), GREATEST(-v_opening_balance, 0.00), v_opening_balance,
                             NULL::jsonb, NULL::text;
     END IF;
 
