@@ -1291,6 +1291,35 @@ No table, column or migration is added and no saved entry is rewritten. Verifica
 `tests/suite/test_plain_refusals_http.py`, the new parts of `test_auto_serials_returns_http.py` and
 `test_team_activity.py`, and `node tests/test_older_history.js`.
 
+## 2026-12-17: Six suspected problems that proved real, fixed with Release 4
+
+The full system test had left eight suspicions. All eight proved real; the owner left out the two about
+the report email (it shows generated serials for a company with automatic serials, and a day on which the
+mail server cannot be reached is not sent later).
+
+1. With no room on the disk, a sale, purchase or return sent with a file was saved and the screen said it
+   had failed, so it was entered twice. The document and its files are now saved together or not at all,
+   the person is told to save without the file, and a replaced file goes only once the document is saved.
+   Payments, receipts and contra entries already did this.
+2. On Purchase and Opening Stock a barcode scanner, which ends every serial with Enter, put every second
+   serial into the comment box. Enter goes to the next serial box; the comment is reached with Tab.
+3. With invoice allocation, linked expenses or shipping on bills switched off, an entry that used it could
+   not be deleted until the option was on again. A saved allocation or link can now be removed while its
+   option is off, with a reason as before, and a bill is deleted with its shipping. Adding and changing
+   stay refused.
+4. A slow sales report could take the place of the one opened after it. Only the newest question's answer
+   is shown.
+5. The serials of one line ran off the page of the invoice PDF from 97 pieces on a purchase and about 245
+   on a sale. They go on over the next pages, and a line that is too wide is broken. An invoice that fitted
+   prints as before (1,200 invented invoices compared drawing by drawing).
+6. Search everything listed an opening stock load as a purchase that did not open. It is a result of its
+   own, opens on the Opening Stock screen and follows that screen's permission.
+
+No table, column or migration is added and no saved entry is rewritten. Verification:
+`tests/suite/test_document_files_http.py`, the new parts of the invoice allocation, landed cost and
+Spotlight modules and of `test_auto_serials_reports_http.py`, and `node tests/test_document_screens.js`,
+`test_report_screens.js`, `test_split_payment_pdf.js` and `test_older_history.js`.
+
 ## 2026-12-17: The ARM64 check failed twice on slow GitHub machines
 
 `arm64-smoke` (run 49986635018, both attempts) ended with "web-1 is unhealthy": every start-up step had

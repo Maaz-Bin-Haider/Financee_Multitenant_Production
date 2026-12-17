@@ -117,7 +117,7 @@ Both options are off for every existing and new company. Two tenant-local settin
 | Both off, no links | Every screen, report, request and response is identical to today. |
 | Attach on | Authorized users can attach, change and remove links. Cost reports show the three figures. |
 | Attach and bill shipping on | The purchase screen also shows the shipping field and posts shipping with the bill. |
-| Switched off, links exist | Links and breakdowns stay readable. Attaching and changing shipping are paused, and the safeguards stay in force. A bill that has shipping can still be opened, and edited where its shipping voucher would not be left behind: a price change saves, while removing a serial, deleting the bill, or changing its date (or its vendor, where the vendor is charged) is refused with a message that says to switch the option on. |
+| Switched off, links exist | Links and breakdowns stay readable. Attaching and changing shipping are paused, and the safeguards stay in force. A bill that has shipping can still be opened, and edited where its shipping voucher would not be left behind: a price change saves, while removing a serial, or changing its date (or its vendor, where the vendor is charged) is refused with a message that says to switch the option on. Since 2026-12-17 the bill can be deleted with its shipping, and an attached expense can be removed with a reason, while the option is off. |
 
 ### Storage
 

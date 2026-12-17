@@ -524,7 +524,12 @@ Settled 2026-12-17 (Release 4 of the full system test):
 - **A saved return keeps its party**: locked on the screen (`lockParty`) and refused by the view.
 - **Widths.** Between 601 and 1,279 pixels a sale or draft line puts the serials under item, price and quantity (`purchasing_styling.css`, and `auto_serials.css` for automatic serials).
 
-Tests: `tests/suite/test_plain_refusals_http.py`, `node tests/test_older_history.js`.
+- **Files.** `save_document_attachments` is called inside the transaction that saves the document. A file that cannot be stored raises a `ValidationError` in plain words, so the document is not saved without it; a replaced file is deleted only after the commit.
+- **A switched-off option never holds an entry.** Invoice allocation and linked expenses: while the option is off, the SQL functions accept only amount 0, with a reason, so a saved allocation or link can be removed and its entries deleted. A bill with shipping can be deleted with its voucher while shipping on bills is off. Everything else stays refused.
+- **Serial boxes.** A barcode scanner ends a serial with Enter: on Sale, Draft Invoice, Purchase and Opening Stock it goes to the next empty serial box or makes one, never to the comment.
+- **Invoice PDFs.** A line whose serials are longer than a page goes on over the next pages (`downloadInvoicePDF` in `sales_script.js` and `purchasing_script.js`).
+
+Tests: `tests/suite/test_plain_refusals_http.py`, `tests/suite/test_document_files_http.py`, `node tests/test_older_history.js`, `node tests/test_document_screens.js`.
 
 ### Landed cost: expenses linked to stock
 
