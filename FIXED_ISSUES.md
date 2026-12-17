@@ -1247,3 +1247,17 @@ No table, column or migration is added and no old entry is rewritten. Verificati
 `test_auto_serials.py` and `test_auto_serials_reports_http.py`, and `node tests/test_report_screens.js`;
 each of the nine fails on the version before. Every report of five companies was compared before and
 after: only the figures above changed.
+
+## 2026-12-17: The ARM64 check failed twice on slow GitHub machines
+
+`arm64-smoke` (run 49986635018, both attempts) ended with "web-1 is unhealthy": every start-up step had
+finished and Gunicorn was just starting when the time limit ended, after 185 and 211 seconds. The check
+runs the ARM image in emulation; a first start used to be healthy after about 156 seconds, so there was
+little room. Both machines were 1.4 to 1.6 times slower than the day before, already in the build steps
+that come before the project is copied in (apt and pip, with the same packages and the same tools). The
+release itself was not slower: a first start without emulation takes 7.4 seconds before and after it.
+
+`tests/ci_phase27_stack.sh` now gives only this emulated start 300 seconds instead of 120 before failed
+health checks count. An early success is healthy at once, so a usual run does not take longer. Production
+and the other gates keep their limits. Verified with an image that waits 200 seconds before it starts:
+the old script fails, the new one passes.

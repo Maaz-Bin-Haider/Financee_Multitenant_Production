@@ -39,11 +39,14 @@ EOF
 
 if [[ "$gate" == "arm64" ]]; then
   # QEMU can spend the normal retry window applying migrations and loading Django.
+  # A first start takes about 156 s on a usual runner and more than 210 s on a
+  # slow one. A start that succeeds earlier is healthy at once, so waiting longer
+  # costs nothing; a start that really fails is still refused.
   cat > "$work_dir/arm64-health.yml" <<'EOF'
 services:
   web:
     healthcheck:
-      start_period: 120s
+      start_period: 300s
 EOF
   compose+=(-f "$work_dir/arm64-health.yml")
 else
