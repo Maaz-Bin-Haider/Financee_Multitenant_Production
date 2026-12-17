@@ -84,3 +84,21 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ---- the button under a History list that adds the 20 before ------------- */
+.older-history {
+  display: block;
+  margin: 10px auto 4px;
+  padding: 7px 18px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-blue, #2563eb);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.older-history:hover { background: var(--tint-blue, #eff6ff); }
+.older-history:disabled { opacity: .6; cursor: default; }
+.older-history[hidden] { display: none; }

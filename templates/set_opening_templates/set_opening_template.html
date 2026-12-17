@@ -45,6 +45,7 @@
           <span class="amount" id="opening-cash-current">—</span>
         </div>
 
+        {% if may_change %}
         <div class="filter-form">
           <div class="filter-field">
             <label for="opening-cash-input">{% translate "Opening Cash in Hand" %}</label>
@@ -55,6 +56,7 @@
           </button>
           <span class="opening-status" id="opening-cash-status"></span>
         </div>
+        {% endif %}
 
         <p class="opening-hint">
           {% translate "This records the company's starting cash position. It posts a balanced opening entry and updates the cash balance everywhere. Re-saving updates the same entry (it does not add up)." %}

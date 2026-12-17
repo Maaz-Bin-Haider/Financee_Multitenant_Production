@@ -312,9 +312,15 @@ checks = {
     # Re-pinned 2026-12-17 for the report screens: accounts_reports.js keeps its
     # dates apart from the money format of detailed_ledger2.js, which shows and
     # prints the balance brought forward, and home_script.js fills View Items.
-    "279 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 279
-        and files_hash(serial_ui_paths) == "70244f1ed6bcbc399d661045e075d441d226e531efa09fbfde2d11c93147bb0b",
+    # Re-pinned 2026-12-17 for Release 4 (279 -> 280): new older_history.js, which
+    # adds the documents before the latest 20 to the four History popups. The Sale
+    # and Draft lines and the attachment cards fit a tablet, a saved return keeps
+    # its party, Recent Transactions asks for one kind, Month-End Close waits for the
+    # month's last day, Owner Equity shows older entries, and the forms of Owner
+    # Equity, Opening Cash and Month-End Close are left out for the view-only group.
+    "280 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 280
+        and files_hash(serial_ui_paths) == "506d91c4665988ed354e41dd65b0d10ed2a98c2a5e78fff795120f6a5ef271a3",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

@@ -3953,24 +3953,19 @@ async function fetchPurchaseSummary(from = null, to = null) {
       return;
     }
 
-    let rows = "";
-    if (Array.isArray(data) && data.length) {
-      data.forEach((p, idx) => {
-        rows += `
-          <tr class="purchase-row" data-vendor="${escapeHtml(p.vendor.toLowerCase())}"
-            onclick="viewPurchaseDetails(${p.purchase_invoice_id})" style="cursor:pointer;">
-            <td>${idx+1}</td>
-            <td><b>#${p.purchase_invoice_id}</b></td>
-            <td>${p.invoice_date}</td>
-            <td>${escapeHtml(p.vendor)}</td>
-            <td style="text-align:right;font-family:'DM Mono',monospace;">
-              PKR ${parseFloat(p.total_amount).toFixed(2)}
-            </td>
-          </tr>`;
-      });
-    } else {
-      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
-    }
+    const row = (p, idx) => `
+      <tr class="purchase-row" data-vendor="${escapeHtml(p.vendor.toLowerCase())}"
+        onclick="viewPurchaseDetails(${p.purchase_invoice_id})" style="cursor:pointer;">
+        <td>${idx+1}</td>
+        <td><b>#${p.purchase_invoice_id}</b></td>
+        <td>${p.invoice_date}</td>
+        <td>${escapeHtml(p.vendor)}</td>
+        <td style="text-align:right;font-family:'DM Mono',monospace;">
+          PKR ${parseFloat(p.total_amount).toFixed(2)}
+        </td>
+      </tr>`;
+    const rows = Array.isArray(data) && data.length ? data.map(row).join("")
+      : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
 
     const html = `
       <style>
@@ -3994,6 +3989,7 @@ async function fetchPurchaseSummary(from = null, to = null) {
           </thead>
           <tbody id="purchaseSummaryBody">${rows}</tbody>
         </table>
+        ${OlderHistory.button(data, from && to)}
       </div>
     `;
 
@@ -4021,6 +4017,7 @@ async function fetchPurchaseSummary(from = null, to = null) {
         popup.addEventListener("keydown",  e => e.stopPropagation());
         setTimeout(() => {
           const inp = popup.querySelector(".ph-search");
+          OlderHistory.attach(popup, url, "#purchaseSummaryBody", row, inp);
           if (inp) { inp.focus(); inp.select(); }
         }, 80);
       },

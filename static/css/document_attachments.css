@@ -454,6 +454,11 @@
   }
 }
 
+/* Beside the menu on a tablet there is no room for two cards in a row. */
+@media (max-width: 950px) {
+  .attachment-card-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 700px) {
   .attachment-widget-header {
     align-items: flex-start;

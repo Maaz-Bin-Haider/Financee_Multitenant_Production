@@ -175,6 +175,21 @@
   }
 }
 
+/* A sale line on a small laptop, where the menu takes part of the width: the optional serials go under it. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .item-row.auto-serial-row.auto-serial-sale,
+  .items-col-headers.auto-serial-headers.auto-serial-sale-headers {
+    grid-template-columns: minmax(0, 1fr) 130px 90px 96px;
+  }
+  .items-col-headers.auto-serial-headers.auto-serial-sale-headers > :nth-child(4) {
+    display: none;
+  }
+  .item-row.auto-serial-sale .auto-serial-notes {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 900px) {
   /* The lines wrap, so the headings go, as they do on the other screens. */
   .os-form-card .items-col-headers.auto-serial-headers {

@@ -27,8 +27,12 @@ dashboard's "Party & item lists" widget, so they come only with show_lists.
   <a href="{% url 'items:itemsDash' %}" class="qa-btn"><i class="fa-solid fa-box-open"></i><span>{% translate "Add Item" %}</span></a>
   {% endif %}
   {% if show_lists %}
+  {% if perms.auth.view_item %}
   <button class="qa-btn" id="open-items-btn"><i class="fa-solid fa-boxes-stacked"></i><span>{% translate "View Items" %}</span></button>
+  {% endif %}
+  {% if perms.auth.view_party %}
   <button class="qa-btn" id="open-parties-qa"><i class="fa-solid fa-users"></i><span>{% translate "View Parties" %}</span></button>
+  {% endif %}
   {% endif %}
 </div>
 {% endif %}

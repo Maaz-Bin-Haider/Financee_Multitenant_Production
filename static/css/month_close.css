@@ -547,3 +547,6 @@
   font-size: 0.85rem;
 }
 .mc-reverse:hover { color: var(--ink-red); background: var(--tint-red); }
+
+/* A month that has not ended: the first day it can be closed */
+.mc-wait { color: var(--text-tertiary); font-size: 0.78rem; }

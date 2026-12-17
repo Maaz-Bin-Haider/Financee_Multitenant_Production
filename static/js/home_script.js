@@ -597,14 +597,21 @@ document.addEventListener("click", e => {
 // ══════════════════════════════════════════════════════════════════════════
 // 10. RECENT TRANSACTIONS
 // ══════════════════════════════════════════════════════════════════════════
-let allTxns = [];
+let allTxns = [], txnType = "all";
+// The latest 20 of every kind together, or of the one kind whose button is pressed.
 async function loadRecentTransactions() {
   const feed = $("txn-feed");
   if(!feed) return;
+  const asked = txnType;
   feed.innerHTML = `<div class="skeleton" style="height:50px;margin-bottom:6px"></div>`.repeat(4);
-  const data = await apiFetch(API.recentTransactions, {limit:20});
+  const data = await apiFetch(API.recentTransactions, asked==="all" ? {limit:20} : {limit:20, type:asked});
+  if(asked !== txnType) return;  // another button was pressed meanwhile
   allTxns = data||[];
-  renderTxns(allTxns);
+  searchTxns();
+}
+function searchTxns() {
+  const q=($("txn-search")?.value||"").toLowerCase();
+  renderTxns(allTxns.filter(t=>t.party_name.toLowerCase().includes(q)||t.type.toLowerCase().includes(q)));
 }
 function renderTxns(list) {
   const feed = $("txn-feed");
@@ -623,16 +630,13 @@ function renderTxns(list) {
       <div class="txn-amount">${fmt(r.amount)}</div>
     </div>`).join("")}</div>`;
 }
-$("txn-search")?.addEventListener("input", function() {
-  const q=this.value.toLowerCase();
-  renderTxns(allTxns.filter(t=>t.party_name.toLowerCase().includes(q)||t.type.toLowerCase().includes(q)));
-});
+$("txn-search")?.addEventListener("input", searchTxns);
 document.addEventListener("click", e => {
   if(e.target.matches("[data-txn-type]")) {
     document.querySelectorAll("[data-txn-type]").forEach(b=>b.classList.remove("active"));
     e.target.classList.add("active");
-    const type = e.target.dataset.txnType;
-    renderTxns(type==="all"?allTxns:allTxns.filter(t=>t.type===type));
+    txnType = e.target.dataset.txnType;
+    loadRecentTransactions();
   }
 });
 
@@ -950,6 +954,7 @@ async function loadAndShowParties() {
   renderParties(partiesAllData);
 }
 async function loadPartiesSummary() {
+  if(!$("parties-total-count")) return;  // for those who may view parties
   const data = await apiFetch(API.parties);
   partiesAllData = Array.isArray(data)?data:(data?Object.values(data):[]);
   setEl("parties-total-count", partiesAllData.length);

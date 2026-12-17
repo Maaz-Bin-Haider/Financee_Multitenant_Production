@@ -530,14 +530,16 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     if (vendor && vbox) setupAutocomplete(vendor, vbox, vendor.dataset.autocompleteUrl, null);
     const dateEl = document.getElementById("as_of_date");
     if (dateEl && !dateEl.value) dateEl.value = financeeToday();
-    if (document.getElementById("items")) addItemRow(false);
+    if (document.getElementById("items")) {  // the form is only there for those who may load stock
+      addItemRow(false);
+      calculateTotal();
+    }
     const addBtn = document.getElementById("add-item-btn");
     if (addBtn) addBtn.addEventListener("click", () => addItemRow(true));
     const saveBtn = document.getElementById("save-btn");
     if (saveBtn) saveBtn.addEventListener("click", save);
     const refresh = document.getElementById("refresh-btn");
     if (refresh) refresh.addEventListener("click", loadList);
-    calculateTotal();
     loadList();
     loadOBE();
   });

@@ -816,11 +816,26 @@ function renderSaleReturnData(data) {
 
   updateCount();
   const locked = postedWalkInRefunds.length > 0;
-  document.querySelectorAll("#serials input, #serials button, #return_date, #search_name, input[name='return_type']")
+  document.querySelectorAll("#serials input, #serials button, #return_date, #search_name")
     .forEach(field => { field.disabled = locked; });
+  lockParty(Boolean(data.sales_return_id));
   if (locked && saveBtn) saveBtn.textContent = financeeGettext("Save Note");
   const deleteButton = document.querySelector(".delete-btn");
   if (deleteButton) deleteButton.style.display = locked ? "none" : "";
+}
+
+// A saved return keeps its party: its pieces and its money stand on that party's account.
+function lockParty(saved) {
+  const nameEl = document.getElementById("search_name");
+  nameEl.readOnly = saved;
+  nameEl.style.opacity = "1";
+  nameEl.style.cursor = saved ? "not-allowed" : "";
+  nameEl.title = saved ? financeeGettext("The customer of a saved return cannot be changed.") : "";
+  const type = document.querySelector(`input[name="return_type"][value="${nameEl.value === "Cash Sale" ? "cash" : "credit"}"]`);
+  if (saved && type) type.checked = true;
+  const badge = document.getElementById("cashReturnBadge");
+  if (badge) badge.style.display = saved && type && type.value === "cash" ? "inline" : "none";
+  document.querySelectorAll("input[name='return_type']").forEach(radio => { radio.disabled = saved; });
 }
 
 // ── navigateSaleReturn ───────────────────────────────────────────────────────
@@ -956,24 +971,19 @@ async function fetchSaleReturnSummary(from = null, to = null) {
       // return Swal.fire({ icon: "error", title: "Error", text: data.message || "Failed to fetch summary." });
       return Alerts.error(data.message || financeeGettext("Failed to fetch summary."));
 
-    let rows = "";
-    if (Array.isArray(data) && data.length > 0) {
-      data.forEach((sr, idx) => {
-        rows += `
-          <tr onclick="viewSaleReturnDetails(${sr.sales_return_id})"
-              style="cursor:pointer;"
-              onmouseover="this.style.background='var(--bg-surface-alt)';"
-              onmouseout="this.style.background='';">
-            <td>${idx + 1}</td>
-            <td>${sr.sales_return_id}</td>
-            <td>${sr.return_date}</td>
-            <td>${sr.customer}</td>
-            <td style="text-align:right;">${parseFloat(sr.total_amount).toFixed(2)}</td>
-          </tr>`;
-      });
-    } else {
-      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
-    }
+    const row = (sr, idx) => `
+      <tr onclick="viewSaleReturnDetails(${sr.sales_return_id})"
+          style="cursor:pointer;"
+          onmouseover="this.style.background='var(--bg-surface-alt)';"
+          onmouseout="this.style.background='';">
+        <td>${idx + 1}</td>
+        <td>${sr.sales_return_id}</td>
+        <td>${sr.return_date}</td>
+        <td>${sr.customer}</td>
+        <td style="text-align:right;">${parseFloat(sr.total_amount).toFixed(2)}</td>
+      </tr>`;
+    const rows = Array.isArray(data) && data.length ? data.map(row).join("")
+      : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
 
     const html = `
       <style>
@@ -991,6 +1001,7 @@ async function fetchSaleReturnSummary(from = null, to = null) {
           <thead><tr><th>#</th><th>${financeeHtml("Return ID")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Customer")}</th><th style="text-align:right;">${financeeHtml("Amount")}</th></tr></thead>
           <tbody id="saleReturnSummaryBody">${rows}</tbody>
         </table>
+        ${OlderHistory.button(data, from && to)}
       </div>`;
 
     Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
@@ -999,6 +1010,7 @@ async function fetchSaleReturnSummary(from = null, to = null) {
       allowEscapeKey: true, allowOutsideClick: false,
       didOpen: popup => {
         const input = popup.querySelector(".sr-search");
+        OlderHistory.attach(popup, url, "#saleReturnSummaryBody", row, input);
         setTimeout(() => { if (input) { input.focus(); } }, 100);
       }
     });

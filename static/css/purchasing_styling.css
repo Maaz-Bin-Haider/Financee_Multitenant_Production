@@ -552,7 +552,7 @@ input.item_name.sale-item-name-hidden {
 }
 
 /* ── Action buttons (save / delete) ── */
-.sale-actions { display: flex; gap: 10px; align-items: center; }
+.sale-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 .save-and-update-btn {
   background: linear-gradient(135deg, #16a34a, #22c55e);
@@ -704,6 +704,18 @@ input.item_name.sale-item-name-hidden {
   .item-row .item_name_field { grid-column: 1 / -1; }
   .item-row .serials { grid-column: 1 / -1; }
   .row-actions { flex-direction: row; grid-column: 1 / -1; }
+}
+
+/* Sale and draft lines on a tablet or a small laptop, where the menu takes part of the width: item, price and
+   quantity on one line, with the serials and the buttons under them. */
+@media (min-width: 601px) and (max-width: 1279px) {
+  .sale-card:not(.os-form-card) .items-col-headers:not(.purchase-col-headers, .auto-serial-headers) { display: none; }
+  .item-row:not(.purchase-row, .auto-serial-row) { grid-template-columns: minmax(0, 1fr) 150px 80px; }
+  .item-row:not(.purchase-row, .auto-serial-row) > div:not([class]) { display: none; }
+  .item-row:not(.purchase-row, .auto-serial-row) .item_name_field { grid-column: auto; }
+  .item-row:not(.purchase-row, .auto-serial-row) .serials,
+  .item-row:not(.purchase-row, .auto-serial-row) .row-actions { grid-column: 1 / -1; }
+  .item-row:not(.purchase-row, .auto-serial-row) .row-actions { flex-direction: row; }
 }
 
 @media (max-width: 600px) {

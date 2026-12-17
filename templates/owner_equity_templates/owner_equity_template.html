@@ -43,6 +43,7 @@
     </div>
 
     <div class="form-section">
+      {% if may_change %}
       <div class="oe-form">
         <div class="filter-field">
           <label for="oe-direction">{% translate "Type" %}</label>
@@ -71,6 +72,7 @@
           <i class="fa-solid fa-floppy-disk"></i> {% translate "Record" %}
         </button>
       </div>
+      {% endif %}
 
       <p class="oe-hint">
         {% translate "A withdrawal posts" %} <strong>{% translate "Debit Owner's Capital / Credit Cash" %}</strong>{% translate "; a capital injection posts" %} <strong>{% translate "Debit Cash / Credit Owner's Capital" %}</strong>{% translate ". No cash is invented and no party is involved, so the Company Position's Net Position moves by exactly this amount." %}
@@ -96,10 +98,11 @@
           <thead>
             <tr><th>{% translate "Date" %}</th><th>{% translate "Type" %}</th><th>{% translate "Account" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Note" %}</th><th></th></tr>
           </thead>
-          <tbody id="oe-tbody">
+          <tbody id="oe-tbody"{% if may_change %} data-may-change{% endif %}>
             <tr><td colspan="6" class="oe-empty">{% translate "No entries yet" %}</td></tr>
           </tbody>
         </table>
+        <button type="button" class="oe-older" id="oe-older" hidden>{% translate "Show older" %}</button>
       </div>
     </div>
 

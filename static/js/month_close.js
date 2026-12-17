@@ -48,6 +48,20 @@ function mcProfitCell(value) {
   return `<span class="mc-amt ${cls}">${sign}${mcFmt(Math.abs(v))}</span>`;
 }
 
+// A month is closed from its last day, when its profit is known.
+function mcLastDay(year, month) {
+  const days = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${days}`;
+}
+
+function mcCloseCell(m) {
+  const last = mcLastDay(m.year, m.month);
+  if (last > financeeToday()) return `<span class="mc-wait">${financeeFormat("From %(date)s", { date: last })}</span>`;
+  return `<button class="mc-close-btn" onclick="mcClose(${m.year}, ${m.month})">
+              <i class="fa-solid fa-lock"></i> ${financeeHtml("Close")}
+            </button>`;
+}
+
 async function mcLoadOverview() {
   try {
     const r = await fetch(MC_API.overview, { headers: { "X-Requested-With": "XMLHttpRequest" } });
@@ -65,6 +79,7 @@ async function mcLoadOverview() {
 
     // ----- open months -----
     const openTb = document.getElementById("mc-open-tbody");
+    const mayChange = "mayChange" in openTb.dataset;
     const open = d.open || [];
     if (!open.length) {
       openTb.innerHTML = `<tr><td colspan="3" class="mc-empty">${financeeHtml("Nothing to close — all months with activity are closed")}</td></tr>`;
@@ -74,9 +89,7 @@ async function mcLoadOverview() {
           <td>${mcMonthName(m.year, m.month)}</td>
           <td class="mc-num">${mcProfitCell(m.profit)}</td>
           <td style="text-align:right;">
-            <button class="mc-close-btn" onclick="mcClose(${m.year}, ${m.month})">
-              <i class="fa-solid fa-lock"></i> ${financeeHtml("Close")}
-            </button>
+            ${mayChange ? mcCloseCell(m) : ""}
           </td>
         </tr>`).join("");
     }
@@ -95,9 +108,9 @@ async function mcLoadOverview() {
           <td class="mc-num">${mcProfitCell(m.profit)}</td>
           <td>${mcDate(m.closed_at)}</td>
           <td style="text-align:right;">
-            <button class="mc-reverse" title="${financeeHtml("Reverse this close")}" onclick="mcReverse(${m.year}, ${m.month})">
+            ${mayChange ? `<button class="mc-reverse" title="${financeeHtml("Reverse this close")}" onclick="mcReverse(${m.year}, ${m.month})">
               <i class="fa-solid fa-rotate-left"></i>
-            </button>
+            </button>` : ""}
           </td>
         </tr>`).join("");
     }

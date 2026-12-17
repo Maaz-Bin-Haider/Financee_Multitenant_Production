@@ -2134,25 +2134,20 @@ async function fetchSaleSummary(from = null, to = null) {
       return;
     }
 
-    let rows = "";
-    if (Array.isArray(data) && data.length) {
-      data.forEach((sale, idx) => {
-        rows += `
-          <tr class="sale-row" data-vendor="${escapeHtml(sale.customer.toLowerCase())}"
-            onclick="viewSaleDetails(${sale.sales_invoice_id})"
-            style="cursor:pointer;">
-            <td>${idx + 1}</td>
-            <td><b>#${sale.sales_invoice_id}</b></td>
-            <td>${sale.invoice_date}</td>
-            <td>${escapeHtml(sale.customer)}</td>
-            <td style="text-align:right;font-family:'DM Mono',monospace;">
-              PKR ${parseFloat(sale.total_amount).toFixed(2)}
-            </td>
-          </tr>`;
-      });
-    } else {
-      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
-    }
+    const row = (sale, idx) => `
+      <tr class="sale-row" data-vendor="${escapeHtml(sale.customer.toLowerCase())}"
+        onclick="viewSaleDetails(${sale.sales_invoice_id})"
+        style="cursor:pointer;">
+        <td>${idx + 1}</td>
+        <td><b>#${sale.sales_invoice_id}</b></td>
+        <td>${sale.invoice_date}</td>
+        <td>${escapeHtml(sale.customer)}</td>
+        <td style="text-align:right;font-family:'DM Mono',monospace;">
+          PKR ${parseFloat(sale.total_amount).toFixed(2)}
+        </td>
+      </tr>`;
+    const rows = Array.isArray(data) && data.length ? data.map(row).join("")
+      : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
 
     const html = `
       <style>
@@ -2172,6 +2167,7 @@ async function fetchSaleSummary(from = null, to = null) {
           <thead><tr><th>#</th><th>${financeeHtml("Invoice")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Customer")}</th><th>${financeeHtml("Amount")}</th></tr></thead>
           <tbody id="saleSummaryBody">${rows}</tbody>
         </table>
+        ${OlderHistory.button(data, from && to)}
       </div>
     `;
 
@@ -2203,6 +2199,7 @@ async function fetchSaleSummary(from = null, to = null) {
         popup.addEventListener("keydown",  e => e.stopPropagation());
         setTimeout(() => {
           const inp = popup.querySelector(".sh-search");
+          OlderHistory.attach(popup, url, "#saleSummaryBody", row, inp);
           if (inp) { inp.focus(); inp.select(); }
         }, 80);
       },

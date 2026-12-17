@@ -897,6 +897,21 @@ function renderPurchaseReturnData(data) {
   }
 
   updateCount();
+  lockParty(Boolean(data.purchase_return_id));
+}
+
+// A saved return keeps its party: its pieces and its money stand on that party's account.
+function lockParty(saved) {
+  const nameEl = document.getElementById("search_name");
+  nameEl.readOnly = saved;
+  nameEl.style.opacity = "1";
+  nameEl.style.cursor = saved ? "not-allowed" : "";
+  nameEl.title = saved ? financeeGettext("The vendor of a saved return cannot be changed.") : "";
+  const type = document.querySelector(`input[name="return_type"][value="${nameEl.value === "Cash Purchase" ? "cash" : "credit"}"]`);
+  if (saved && type) type.checked = true;
+  const badge = document.getElementById("cashReturnBadge");
+  if (badge) badge.style.display = saved && type && type.value === "cash" ? "inline" : "none";
+  document.querySelectorAll("input[name='return_type']").forEach(radio => { radio.disabled = saved; });
 }
 
 // ── navigatePurchaseReturn ───────────────────────────────────────────────────
@@ -1035,24 +1050,19 @@ async function fetchPurchaseReturnSummary(from = null, to = null) {
       // return Swal.fire({ icon: "error", title: "Error", text: data.message || "Failed to fetch summary." });
       return Alerts.error(data.message || financeeGettext("Failed to fetch summary."));
 
-    let rows = "";
-    if (Array.isArray(data) && data.length > 0) {
-      data.forEach((pr, idx) => {
-        rows += `
-          <tr onclick="viewPurchaseReturnDetails(${pr.purchase_return_id})"
-              style="cursor:pointer;"
-              onmouseover="this.style.background='var(--bg-surface-alt)';"
-              onmouseout="this.style.background='';">
-            <td>${idx + 1}</td>
-            <td>${pr.purchase_return_id}</td>
-            <td>${pr.return_date}</td>
-            <td>${pr.vendor}</td>
-            <td style="text-align:right;">${parseFloat(pr.total_amount).toFixed(2)}</td>
-          </tr>`;
-      });
-    } else {
-      rows = `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
-    }
+    const row = (pr, idx) => `
+      <tr onclick="viewPurchaseReturnDetails(${pr.purchase_return_id})"
+          style="cursor:pointer;"
+          onmouseover="this.style.background='var(--bg-surface-alt)';"
+          onmouseout="this.style.background='';">
+        <td>${idx + 1}</td>
+        <td>${pr.purchase_return_id}</td>
+        <td>${pr.return_date}</td>
+        <td>${pr.vendor}</td>
+        <td style="text-align:right;">${parseFloat(pr.total_amount).toFixed(2)}</td>
+      </tr>`;
+    const rows = Array.isArray(data) && data.length ? data.map(row).join("")
+      : `<tr><td colspan="5" style="text-align:center;color:#9ca3af;">${financeeHtml("No records found")}</td></tr>`;
 
     const html = `
       <style>
@@ -1070,6 +1080,7 @@ async function fetchPurchaseReturnSummary(from = null, to = null) {
           <thead><tr><th>#</th><th>${financeeHtml("Return ID")}</th><th>${financeeHtml("Date")}</th><th>${financeeHtml("Vendor")}</th><th style="text-align:right;">${financeeHtml("Amount")}</th></tr></thead>
           <tbody id="purchaseReturnSummaryBody">${rows}</tbody>
         </table>
+        ${OlderHistory.button(data, from && to)}
       </div>`;
 
     Alerts.dialog({  /* was Swal.fire — centered detail view, standardized animation */
@@ -1078,6 +1089,7 @@ async function fetchPurchaseReturnSummary(from = null, to = null) {
       allowEscapeKey: true, allowOutsideClick: false,
       didOpen: popup => {
         const input = popup.querySelector(".pr-search");
+        OlderHistory.attach(popup, url, "#purchaseReturnSummaryBody", row, input);
         setTimeout(() => { if (input) input.focus(); }, 100);
       }
     });

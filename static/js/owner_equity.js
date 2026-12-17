@@ -17,6 +17,8 @@ function oeCsrf() {
   return document.cookie.match(/csrftoken=([^;]+)/)?.[1] || "";
 }
 
+const OE_PAGE = 100;
+let _oeLimit = OE_PAGE;      // how many of the latest entries the list shows
 let _oeRows = [];
 let _oeSummary = { total_injections: 0, total_withdrawals: 0, net_contributed: 0 };
 
@@ -45,7 +47,7 @@ async function oeLoadAccounts() {
 
 async function oeLoadList() {
   try {
-    const r = await fetch(OE_API.list, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+    const r = await fetch(OE_API.list + "?limit=" + _oeLimit, { headers: { "X-Requested-With": "XMLHttpRequest" } });
     if (!r.ok) return;
     const d = await r.json();
 
@@ -62,6 +64,8 @@ async function oeLoadList() {
 
     const tb = document.getElementById("oe-tbody");
     const rows = d.transactions || [];
+    const mayChange = "mayChange" in tb.dataset;
+    document.getElementById("oe-older").hidden = rows.length < _oeLimit;
     if (!rows.length) {
       tb.innerHTML = `<tr><td colspan="6" class="oe-empty">${financeeHtml("No entries yet")}</td></tr>`;
       return;
@@ -77,7 +81,7 @@ async function oeLoadList() {
         <td>${t.account || ""}</td>
         <td class="oe-amt ${isWd ? "oe-amt-out" : "oe-amt-in"}">${isWd ? "−" : "+"}${oeFmt(t.amount)}</td>
         <td>${t.description ? t.description : "—"}</td>
-        <td><button class="oe-del" title="${financeeHtml("Delete")}" onclick="oeDelete(${t.txn_id})"><i class="fa-solid fa-trash"></i></button></td>
+        <td>${mayChange ? `<button class="oe-del" title="${financeeHtml("Delete")}" onclick="oeDelete(${t.txn_id})"><i class="fa-solid fa-trash"></i></button>` : ""}</td>
       </tr>`;
     }).join("");
   } catch (e) { /* ignore */ }
@@ -156,7 +160,15 @@ async function oeDelete(txnId) {
 }
 
 /* ─────────────────────────── Export: PDF / CSV ─────────────────────────── */
-function oeExportPDF() {
+// The totals are of every entry, so the exported list is too.
+async function oeAllRows() {
+  if (_oeRows.length < _oeLimit) return;
+  _oeLimit = 100000;
+  await oeLoadList();
+}
+
+async function oeExportPDF() {
+  await oeAllRows();
   // if (!_oeRows.length) { Swal.fire("Nothing to export", "There are no entries yet.", "info"); return; }
   if (!_oeRows.length) { Alerts.notify(financeeGettext("There are no entries yet."), { title: financeeGettext("Nothing to export") }); return; }
   const { jsPDF } = window.jspdf;
@@ -195,7 +207,8 @@ function oeExportPDF() {
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 }
 
-function oeExportCSV() {
+async function oeExportCSV() {
+  await oeAllRows();
   // if (!_oeRows.length) { Swal.fire("Nothing to export", "There are no entries yet.", "info"); return; }
   if (!_oeRows.length) { Alerts.notify(financeeGettext("There are no entries yet."), { title: financeeGettext("Nothing to export") }); return; }
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -222,6 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const dt = document.getElementById("oe-date");
   if (dt) dt.value = financeeToday();
   document.getElementById("oe-save-btn")?.addEventListener("click", oeSave);
+  document.getElementById("oe-older")?.addEventListener("click", () => { _oeLimit += OE_PAGE; oeLoadList(); });
   document.getElementById("oe-download-pdf")?.addEventListener("click", oeExportPDF);
   document.getElementById("oe-download-csv")?.addEventListener("click", oeExportCSV);
   oeLoadAccounts();

@@ -42,7 +42,7 @@
       <div class="mc-table-wrap">
         <table class="mc-table">
           <thead><tr><th>{% translate "Month" %}</th><th>{% translate "Earned profit (preview)" %}</th><th></th></tr></thead>
-          <tbody id="mc-open-tbody">
+          <tbody id="mc-open-tbody"{% if may_change %} data-may-change{% endif %}>
             <tr><td colspan="3" class="mc-empty">{% translate "Nothing to close" %}</td></tr>
           </tbody>
         </table>

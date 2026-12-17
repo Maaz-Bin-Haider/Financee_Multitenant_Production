@@ -422,6 +422,7 @@ never blocked, because every denial redirects here.
       </div>
       <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
     </div>
+    {% if perms.auth.view_party %}
     <div class="summary-click-card" id="open-parties">
       <div class="scc-icon icon-purple"><i class="fa-solid fa-address-book"></i></div>
       <div class="scc-body">
@@ -431,6 +432,7 @@ never blocked, because every denial redirects here.
       </div>
       <div class="scc-action"><i class="fa-solid fa-chevron-right"></i></div>
     </div>
+    {% endif %}
   </div>
   {% endif %}
 

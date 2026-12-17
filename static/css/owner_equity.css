@@ -555,3 +555,8 @@
 
 .oe-list-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:6px 0 10px; flex-wrap:wrap; }
 .oe-list-header .oe-list-title { margin:0; }
+
+.oe-older { display:block; margin:10px auto; padding:7px 16px; border:1px solid var(--border-color, #d1d5db); border-radius:var(--radius-md, 8px);
+  background:transparent; color:var(--ink-blue); font-size:0.8rem; font-weight:600; cursor:pointer; }
+.oe-older[hidden] { display:none; }
+.oe-older:hover { background:var(--tint-blue); }
