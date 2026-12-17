@@ -351,15 +351,19 @@ def run(t):
         # ── switched off again, with links ───────────────────────────────────
         switch(False)
         read_only = manager.get(url("payment", cash_expense))
-        t.check(g, "switched off with links, the screen stays readable and nothing can be changed",
-                read_only.status_code == 200 and b"data-landed-cost-links-save" not in read_only.content
+        removable = t.has_function("party_opening_account")  # an older build only shows what is attached
+        t.check(g, "switched off with links, the screen stays readable and nothing can be added or changed",
+                read_only.status_code == 200
+                and (b"data-landed-cost-links-save" in read_only.content) is removable
+                and (b"can only be removed" in read_only.content) is removable
                 and b"data-landed-cost-bill>" not in read_only.content
                 and b"data-landed-cost-serials>" not in read_only.content
+                and b"data-landed-cost-link-method" not in read_only.content
                 and availability(manager, "payment", cash_expense)
                 == {"available": True, "status": "attached", "editable": False}
                 and post(manager, "payment", cash_expense,
-                         [{"target": "bill", "id": bill, "amount": "0.00", "expected": "5000.00"}],
-                         "off").status_code == 403
+                         [{"target": "bill", "id": bill, "amount": "4000.00", "expected": "5000.00"}],
+                         "off").status_code == (409 if removable else 403)
                 and links("payment", cash_expense) == [(str(bill), D("5000.00"), "value")])
         t.check(g, "switched off with links, the button stays on the voucher screens",
                 b"data-landed-cost-lookup" in manager.get(payment_page).content)
@@ -369,6 +373,33 @@ def run(t):
                 manager.post(payment_page, {
                     "action": "submit", "current_id": "", "payment_date": "2025-07-04", "search_name": shipping,
                     "amount": "65", "description": "off again"})["Location"] == payment_page)
+        if removable:
+            gone = [{"target": "bill", "id": bill, "amount": "0.00", "expected": "5000.00"}]
+
+            def delete(session):
+                session.post(payment_page, {"action": "delete", "current_id": cash_expense})
+                return t.one("SELECT count(*) FROM payments WHERE payment_id = %s", [cash_expense]) == 0
+
+            t.check(g, "switched off, who may not change the voucher gets no Remove and removes nothing",
+                    all(b"data-landed-cost-links-save" not in session.get(url("payment", cash_expense)).content
+                        and post(session, "payment", cash_expense, gone, "off").status_code == 403
+                        for session in (viewer, view_only))
+                    and links("payment", cash_expense) == [(str(bill), D("5000.00"), "value")])
+            t.check(g, "switched off, an expense with something attached cannot be deleted", not delete(manager))
+            manager.get(payment_page)  # shows and clears the refusal
+            removed = post(manager, "payment", cash_expense, gone, "switched off")
+            t.check(g, "switched off, what is attached can be removed, and the screen goes back to the voucher",
+                    removed.status_code == 200 and links("payment", cash_expense) == []
+                    and removed.json()["next"] == f"{payment_page}?landed_cost_entry={cash_expense}"
+                    and b"Nothing was posted" in manager.get(removed.json()["next"]).content, removed.content)
+            t.check(g, "and the expense can be deleted without switching the option on", delete(manager))
+            first = links("contra", bank_expense)
+            last = post(manager, "contra", bank_expense,
+                        [{"target": "serial", "serial": serial, "amount": "0"} for serial, _, _ in first], "switched off")
+            t.check(g, "with the last link of the company gone, the Payment and Contra pages are the ones without the option",
+                    bool(first) and last.status_code == 200 and "next" in last.json()
+                    and not t.q("SELECT 1 FROM landed_cost_links")
+                    and b"landed-cost" not in manager.get(contra_page).content, last.content)
     finally:
         for row in earlier_links:
             t.exec(f"INSERT INTO landed_cost_links ({link_columns}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", list(row))

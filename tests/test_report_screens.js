@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The report screens: the two ledger scripts run together as on their page, so the dates of the Cash
-   Ledger's PDF and CSV stay dates; a Detailed Ledger starts with the balance brought forward, on the
+   Ledger's PDF and CSV stay dates; a slow sales report never takes the place of a newer one; a Detailed Ledger starts with the balance brought forward, on the
    screen and in its PDF and CSV, also when the period has no entry; and the dashboard's View Items
    shows the units, or a dash for who may not see stock, and finds the items without a category. */
 const assert = require("assert");
@@ -118,6 +118,52 @@ async function main() {
   pdf.texts.length = 0;
   reports.run("downloadLedger2PDF(true)");
   assert.ok(pdf.texts.some((line) => line.includes("OB (bf)")) && pdf.texts.some((line) => line.includes("Receipt from ALI")), pdf.texts.join("|"));
+
+  // ── A slow sales report and the one opened after it ──────────────────────
+  const sales = page();
+  sales.context.SR_BASE = "/sales-reports/";
+  sales.run(script("sales_reports.js"));
+  const answers = [];
+  sales.context.fetch = (url) => new Promise((resolve, reject) => answers.push({ url, reject,
+    give: (data, ok = true) => resolve({ ok, json: async () => data }) }));
+  sales.context.drawn = [];
+  sales.run(`destroyChart = () => {}; renderSummary = (d) => drawn.push(["summary", d.n]);
+    renderTable = (cfg, d) => drawn.push(["table", d.n]); renderTrend = (cfg, d) => drawn.push(["trend", d.n]);
+    showError = (message) => drawn.push(["error", message]);`);
+  const wait = () => new Promise(setImmediate);
+  const drawnNow = () => JSON.parse(JSON.stringify(sales.context.drawn.splice(0)));
+  Object.assign(sales.box("sr-from"), { value: "2026-01-01" });
+  Object.assign(sales.box("sr-to"), { value: "2026-12-31" });
+  const [first, second] = JSON.parse(sales.run(`JSON.stringify([Object.keys(REPORTS).find((k) => REPORTS[k].kind === "summary"),
+    Object.keys(REPORTS).find((k) => !["summary", "trend"].includes(REPORTS[k].kind))])`));
+  sales.run(`selectReport("${first}")`);
+  sales.run(`selectReport("${second}")`);
+  answers[1].give({ n: 2 });
+  await wait();
+  answers[0].give({ n: 1 });
+  await wait();
+  assert.deepStrictEqual(drawnNow(), [["table", 2]], "the older answer came last and is not shown");
+  for (const late of [(answer) => answer.give({ error: "too slow" }, false), (answer) => answer.reject(new Error("no connection"))]) {
+    sales.run("generate()");
+    sales.run("generate()");
+    const [older, newer] = answers.slice(-2);
+    newer.give({ n: 4 });
+    await wait();
+    late(older);
+    await wait();
+    assert.deepStrictEqual(drawnNow(), [["table", 4]], "nor is its failure");
+  }
+  sales.run("generate()");
+  answers.at(-1).give({ error: "No." }, false);
+  await wait();
+  assert.deepStrictEqual(drawnNow(), [["error", "No."]], "the newest report's own failure is shown");
+  sales.run("generate()");
+  Object.assign(sales.box("sr-from"), { value: "" });
+  sales.context.Alerts.warning = () => {};
+  sales.run("generate()");
+  answers.at(-1).give({ n: 6 });
+  await wait();
+  assert.deepStrictEqual(drawnNow(), [["table", 6]], "an unfinished date asks nothing, so the report that was asked is shown");
 
   // ── View Items on the dashboard ──────────────────────────────────────────
   const code = script("home_script.js");

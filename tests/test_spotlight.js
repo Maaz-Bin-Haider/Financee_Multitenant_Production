@@ -23,6 +23,7 @@ check('recents persist identifiers only and deduplicate', () => {
 check('recents are bounded and unsupported kinds cannot be saved', () => {
   assert.equal(S.remember(Array.from({length:15},(_,i)=>'party:'+i),{kind:'sale',id:'3'}).length,10);
   assert.deepEqual(S.remember([],{kind:'action',id:'sale:3'}),[]);
+  assert.deepEqual(S.remember([],{kind:'opening_stock',id:'3'}),['opening_stock:3']);
 });
 check('highlight keeps malicious content as plain text segments', () => {
   const text='<img src=x onerror=alert(1)>';

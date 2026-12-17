@@ -208,6 +208,36 @@ class Spotlight(unittest.TestCase):
         finally:
             t.exec('DELETE FROM items WHERE item_id BETWEEN 100001 AND 110000')
 
+    def test_11b_opening_stock_is_not_a_purchase(self):
+        t = self.testers[0]
+        if not t.has_function('party_opening_account'):
+            self.skipTest('an older build lists opening stock with the purchases')
+        load = t.call_json('SELECT create_opening_stock(%s::jsonb)', [json.dumps({
+            'as_of_date':'2025-06-30', 'vendor_name':'SP SAME VENDOR', 'created_by_id':self.users[0].pk,
+            'items':[{'item_name':'SP SAME PHONE', 'qty':1, 'unit_price':70, 'serials':[{'serial':'SP-SHELF-1','comment':''}]}]})])
+        number = str(load['opening_stock_id'])
+        try:
+            for text in (number, 'SP SAME VENDOR 2025-06-30'):
+                found = [(row['kind'], row['href']) for row in self.rows(q=text) if row['id']==number and row['kind'] in ('purchase','opening_stock')]
+                self.assertEqual(found, [('opening_stock', f'/opening-stock/?open={number}')], text)
+            self.assertEqual([row['kind'] for row in self.rows(q='opening stock '+number) if row['id']==number], ['opening_stock'])
+            self.assertEqual(self.rows(q='purchase '+number), [])
+            self.assertEqual([row['kind'] for row in self.rows(recent=f'purchase:{number},opening_stock:{number}') if row['kind']!='page'], ['opening_stock'])
+            self.assertEqual(sum(row['id']=='opening_stock' for row in self.rows(q='opening stock')), 1, 'the screen is listed once')
+            # Who may not see opening stock finds neither, and a serial of it opens its own screen.
+            user = self.users[0]
+            user.user_permissions.set(Permission.objects.filter(codename__in=('view_purchase', 'view_opening_stock')))
+            self.assertEqual(next(row for row in self.rows(q='SP-SHELF-1') if row['kind']=='serial')['href'], f'/opening-stock/?open={number}')
+            self.assertEqual(next(row for row in self.rows(q='SP-SAME-2') if row['kind']=='serial')['href'], '/purchase/purchasing/?open=1')
+            user.user_permissions.set(Permission.objects.filter(codename='view_purchase'))
+            rows = self.rows(q='SP SAME VENDOR 2025-06-30') + self.rows(q=number)
+            self.assertFalse(any(row['id']==number and row['kind'] in ('purchase','opening_stock') for row in rows))
+            self.assertEqual(next(row for row in self.rows(q='SP-SHELF-1') if row['kind']=='serial')['href'], '')
+            details = self.client.get('/opening-stock/')
+            self.assertEqual(details.status_code, 302)
+        finally:
+            t.call_json('SELECT delete_opening_stock(%s)', [int(number)])
+
     def test_12_revoked_recents_and_no_membership(self):
         self.users[0].user_permissions.clear()
         groups = self.get(recent='sale:1,party:1,serial:1').json()['groups']

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* The screens of sales, purchases, returns, drafts and money entries:
    Enter in a box of a line goes to the next box, a document that fails to load leaves the screen on
-   the document it shows, and a saved document takes its own pieces back when they are typed again. */
+   the document it shows, a saved document takes its own pieces back when they are typed again, and a
+   barcode scanner, which ends every serial with Enter, goes from one serial box to the next. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -106,7 +107,64 @@ async function main() {
   assert.ok(body(draftReturn, "async function lookupSerial(").includes("savedPieces.get(serial) ||"));
   assert.ok(body(draftReturn, "function newReturn(").includes("savedPieces.clear()"));
 
-  console.log("PASS document screens: Enter, a failed load, a piece typed again");
+  // ── A barcode scanner on Purchase and Opening Stock ──────────────────────
+  for (const name of ["purchasing_script.js", "opening_stock_page.js"]) {
+    const code = script(name);
+    const indent = name.startsWith("opening") ? "  " : "";
+    const part = (head) => {
+      const start = code.lastIndexOf(`\n${indent}function ${head}(`);
+      assert.ok(start >= 0, `${name}: ${head}`);
+      return code.slice(start, code.indexOf(`\n${indent}}\n`, start) + indent.length + 3);
+    };
+    let at = null;
+    class Box {
+      constructor() { Object.assign(this, { className: "", value: "", children: [], listeners: {}, style: {}, parent: null }); }
+      addEventListener(type, run) { (this.listeners[type] ??= []).push(run); }
+      appendChild(child) { child.parent = this; this.children.push(child); }
+      focus() { at = this; }
+      querySelectorAll(selector) {
+        const wanted = selector.split(" ").pop().slice(1);
+        return this.children.flatMap((child) => [...(child.className === wanted ? [child] : []), ...child.querySelectorAll(selector)]);
+      }
+      querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+    }
+    const row = new Box(), serials = new Box();
+    serials.className = "serials";
+    row.appendChild(serials);
+    const add = new Function("document", "window", "_norm", "financeeGettext", "updateQty", "revalidateRowSerials", "openBulkForRow", "SERIAL_SEP_RE",
+      `${part("addSerialPair")}${part("focusNextSerial")}; return addSerialPair;`)(
+      { createElement: () => new Box() }, {}, (text) => String(text || "").trim(), (text) => text, () => {}, () => {}, () => {}, /[\n,]/);
+    const key = (extra) => {
+      const event = { key: "Enter", stopped: false, preventDefault() { this.stopped = true; }, ...extra };
+      at.listeners.keydown.forEach((run) => run(event));
+      return event.stopped;
+    };
+    const typed = () => row.querySelectorAll(".sn").map((box) => box.value);
+    add(row);
+    for (const serial of ["A1", "A2", "A3", "A4"]) {
+      assert.strictEqual(at.className, "sn", `${name}: ${serial} is scanned into a serial box`);
+      at.value = serial;
+      assert.ok(key(), `${name}: Enter does not save the form`);
+    }
+    assert.deepStrictEqual(typed(), ["A1", "A2", "A3", "A4", ""], `${name}: four scans, four serials`);
+    assert.ok(row.querySelectorAll(".cmt").every((box) => box.value === "All Ok"), `${name}: no serial in a comment`);
+    key();
+    assert.strictEqual(typed().length, 5, `${name}: Enter in an empty box makes no more boxes`);
+    const boxes = row.querySelectorAll(".sn");
+    Object.assign(boxes[1], { value: "" });
+    boxes[0].focus();
+    key();
+    assert.strictEqual(at, boxes[1], `${name}: an empty box in between is filled first`);
+    at.value = "A2";
+    row.querySelectorAll(".cmt")[1].focus();
+    key();
+    assert.strictEqual(at, boxes[4], `${name}: from a comment, Enter goes to the next empty serial box`);
+    boxes[0].focus();
+    assert.ok(!key({ isComposing: true }) && at === boxes[0], `${name}: Enter that ends a typed character stays`);
+    assert.ok(!key({ key: "Tab" }), `${name}: Tab reaches the comment as before`);
+  }
+
+  console.log("PASS document screens: Enter, a failed load, a piece typed again, a barcode scanner");
 }
 
 main().catch((error) => { console.error(error); process.exit(1); });

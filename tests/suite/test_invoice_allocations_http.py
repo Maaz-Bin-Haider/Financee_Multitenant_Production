@@ -232,9 +232,13 @@ def run(t):
         Company.objects.filter(pk=company.pk).update(disabled_features=[])
         switch(False)
         read_only = client.post(url, submission("65", "65", "70", "60", "disabled form"), follow=True)
+        removable = t.has_function("party_opening_account")  # an older build only shows what is saved
+        saved = t.q("SELECT document_id, amount FROM invoice_allocations WHERE voucher_kind='receipt' AND voucher_id=%s ORDER BY 1", [receipt])
         t.check(GROUP, "disabled voucher still renders past allocations and rejects a stale update",
-                b"disabled for this company" in read_only.content and b"read-only" in read_only.content
-                and b'name="document_id"' not in read_only.content)
+                b"disabled for this company" in read_only.content and saved == [(a, 70), (b, 60)]
+                and (b"can only be removed" in read_only.content if removable else b"read-only" in read_only.content)
+                and b'type="number"' not in read_only.content
+                and read_only.content.count(b'name="document_id"') == (2 if removable else 0), saved)
         t.check(GROUP, "the sidebar and report remain available for saved allocations after disabling",
                 sidebar_icon in read_only.content and client.get(report_url).status_code == 200)
         if (ROOT / "invoice_allocations/returning.py").exists():
@@ -250,6 +254,34 @@ def run(t):
                           [receipt, a]) == 70)
             t.check(GROUP, "only authorized return users can preview an allocation release",
                     restricted.post(preview_url, return_payload, content_type="application/json").status_code == 403)
+        if removable:
+            def ticked(document, amount, reason="switched off"):
+                """The form of the page: every row sends its amount, a ticked one its zero after it."""
+                return {"request_key": str(uuid4()), "document_id": [str(a), str(b)], "reason": reason,
+                        **{f"initial_{row}": str(value) for row, value in saved},
+                        **{f"amount_{row}": [str(value), *(["0"] if row == document else [])] for row, value in saved}}
+
+            def left():
+                return t.q("SELECT document_id, amount FROM invoice_allocations WHERE voucher_kind='receipt' "
+                           "AND voucher_id=%s ORDER BY 1", [receipt])
+
+            def delete():
+                client.post("/receipts/receipt/", {"action": "delete", "current_id": receipt})
+                return t.one("SELECT count(*) FROM receipts WHERE receipt_id=%s", [receipt]) == 0
+
+            t.check(GROUP, "a person who may not change receipts gets no form and removes nothing",
+                    b"Remove the ticked" not in restricted.get(url).content
+                    and restricted.post(url, ticked(a, 70)).status_code == 403 and left() == saved)
+            t.check(GROUP, "an allocated receipt cannot be deleted", not delete() and left() == saved)
+            refused = client.post(url, ticked(a, 70, ""), follow=True)
+            t.check(GROUP, "removing while disabled asks for a reason", b"reason" in refused.content and left() == saved)
+            client.post(url, ticked(a, 70))
+            t.check(GROUP, "the ticked allocation is removed while disabled, the other stays", left() == [(b, 60)], left())
+            saved = left()
+            last = client.post(url, {**ticked(b, 60), "document_id": [str(b)]}, follow=True)
+            t.check(GROUP, "with the last one gone the page stays readable and has nothing to remove",
+                    last.status_code == 200 and left() == [] and b"Remove the ticked" not in last.content, left())
+            t.check(GROUP, "and the receipt can be deleted without switching the option on", delete())
     finally:
         switch(enabled)
         t.exec("UPDATE invoice_allocation_settings SET sale_cutover_id=%s, purchase_cutover_id=%s", cutover)

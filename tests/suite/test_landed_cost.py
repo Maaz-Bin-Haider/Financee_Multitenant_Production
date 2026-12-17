@@ -653,16 +653,29 @@ def exercise(t):
             and t.call_json("SELECT landed_cost_voucher_json('payment', %s)", [repair_payment])["attached"] == 3000)
     t.err(g, "with attaching off, a link cannot be added", SAVE,
           link("payment", part, [serial_entry(phones[8], 10)]), contains="switched off")
-    t.err(g, "with attaching off, a link cannot be removed", SAVE,
-          link("payment", repair_payment, [serial_entry(phones[0], 0)], "remove"), contains="switched off")
+    removable = t.has_function("party_opening_account")  # an older build stops the removal too
+    if removable:
+        for label, entries in (("made smaller", [serial_entry(phones[0], 1)]),
+                               ("removed together with a new one", [serial_entry(phones[0], 0), serial_entry(phones[8], 10)]),
+                               ("given an amount that is no number", [serial_entry(phones[0], "x")]),
+                               ("given no amount", [{"target": "serial", "serial": phones[0]}])):
+            t.err(g, f"with attaching off, a link cannot be {label}", SAVE,
+                  link("payment", repair_payment, entries, "remove"), contains="switched off")
+        t.err(g, "with attaching off, removing needs a reason as well", SAVE,
+              link("payment", repair_payment, [serial_entry(phones[0], 0)]), contains="reason")
+    else:
+        t.err(g, "with attaching off, a link cannot be removed", SAVE,
+              link("payment", repair_payment, [serial_entry(phones[0], 0)], "remove"), contains="switched off")
     t.err(g, "with attaching off, the safeguards stay in force", "SELECT delete_payment(%s)", [repair_payment],
           contains="attached to stock")
-    settings(attach_enabled=True)
+    if not removable:
+        settings(attach_enabled=True)
 
-    # ── removing links frees the records again ────────────────────────────
+    # ── removing links frees the records again, also with attaching off ───
     save("payment", carriage, [bill_entry(load_id, 0)], "undo")
     t.check(g, "an opening stock load deletes once its expense is removed",
             t.call_json("SELECT delete_opening_stock(%s)", [load_id])["status"] == "success")
+    settings(attach_enabled=True)
     save("payment", last, [{"target": "serial", "serial": row[0], "amount": 0} for row in t.q(
         "SELECT u.serial_number FROM landed_cost_links l JOIN purchaseunits u USING (unit_id) WHERE l.payment_id=%s",
         [last])], "undo")

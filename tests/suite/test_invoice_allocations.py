@@ -92,12 +92,24 @@ def run(t):
               args("contra", incoming, "purchase", bill, 1), contains="same party")
         t.err(GROUP, "correction needs a reason", APPLY, args("receipt", receipt, "sale", invoice, 0), contains="reason")
         set_enabled(False)
-        t.err(GROUP, "disable also blocks manual unapplication", APPLY,
-              args("receipt", receipt, "sale", invoice, 0, "correction"), contains="disabled")
+        # An older build stops the removal too; its voucher stays stuck until the option is on again.
+        removable = t.has_function("party_opening_account")
+        t.err(GROUP, "disable blocks a smaller amount", APPLY,
+              args("receipt", receipt, "sale", invoice, 44, "correction"), contains="disabled")
+        t.err(GROUP, "disable blocks an amount that is no amount", APPLY,
+              args("receipt", receipt, "sale", invoice, None, "correction"), contains="disabled")
+        if removable:
+            t.err(GROUP, "removing while disabled needs a reason as well", APPLY,
+                  args("receipt", receipt, "sale", invoice, 0), contains="reason")
+        else:
+            t.err(GROUP, "disable also blocks manual unapplication", APPLY,
+                  args("receipt", receipt, "sale", invoice, 0, "correction"), contains="disabled")
         t.check(GROUP, "disable preserves existing allocation", amount("receipt", receipt, invoice) == 45)
-        set_enabled(True)
-        t.ok(GROUP, "successful reopening preserves data and permits unapplication", APPLY,
+        if not removable:
+            set_enabled(True)
+        t.ok(GROUP, "a saved allocation can be removed while the option is off", APPLY,
              args("receipt", receipt, "sale", invoice, 0, "use for another invoice"))
+        set_enabled(True)
         t.check(GROUP, "unapplication retains the earlier audit history", t.q(
             "SELECT old_amount, new_amount FROM invoice_allocation_history WHERE voucher_kind='receipt'"
             " AND voucher_id=%s AND document_id=%s ORDER BY id", [receipt, invoice]) == [(0, 45), (45, 0)])

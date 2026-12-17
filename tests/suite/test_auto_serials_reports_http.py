@@ -305,6 +305,26 @@ def run(t, other_schema):
     owner.cookies[django_settings.LANGUAGE_COOKIE_NAME] = "en"
     t.check(g, "that refusal reaches an Urdu user in Urdu",
             in_urdu.get("message") and in_urdu["message"] != bills_only, str(in_urdu))
+    if t.has_function("party_opening_account"):  # an older build removes nothing while the option is off
+        def attach(amount, reason=""):
+            return post(owner, f"/landed-cost/payment/{second}/", {"request_key": str(uuid4()), "reason": reason,
+                                                                   "links": [{"target": "bill", "id": bill, "amount": amount}]})
+
+        def option(enabled):
+            t.call_json("SELECT set_landed_cost_settings(%s::jsonb, 'reports test', 'disposable company')",
+                        [json.dumps({"attach_enabled": enabled})])
+
+        attach("130.00")
+        option(False)
+        held = t.one("SELECT sum(amount) FROM landed_cost_links WHERE payment_id = %s", [second])
+        smaller = attach("100.00", "less").status_code
+        shown = get(owner, f"/landed-cost/payment/{second}/")
+        gone = attach("0", "switched off").json()
+        option(True)
+        t.check(g, "with linked expenses switched off, what is attached can only be removed",
+                held == 130 and smaller == 409 and b"can only be removed" in shown.content
+                and gone.get("ok") is True and "next" in gone
+                and not t.q("SELECT 1 FROM landed_cost_links WHERE payment_id = %s", [second]), str((held, smaller, gone)))
     cost = get(owner, f"/landed-cost/lookup/bill-cost/{bill}/").json()
     t.check(g, "the bill's linked expenses by line: quantity, cost, expenses, final cost and where the pieces are",
             "serials" not in cost and [(l["item_name"], l["qty"], float(l["purchase_cost"]), float(l["expenses"]),

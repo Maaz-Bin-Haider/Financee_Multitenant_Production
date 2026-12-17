@@ -156,10 +156,10 @@ sales_sidebar_condition = next(
 # saleReturn/views.py and purchaseReturn/views.py. Each save view has the one
 # decorator save_once; a request without a key is answered as before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "d91a40f3d20cd9ae4a170cd1941e027dd413a92f5c09746d5bb4af60ef9068b7",
-    "sale/views.py": "dcc10099bb9bd9cce4df267745c05214ee2037a16f18268935e4632eb9102fab",
-    "purchaseReturn/views.py": "d3569f67f54b53b2aab04474df01b57ca7ee5cb181fbe038d1b3f9550697c850",
-    "saleReturn/views.py": "31e74769216c6183bc9b2dc3c3a22d65da560a862e4e39c9a421172e0ae830ac",
+    "purchase/views.py": "a3c2fa3d33539013df1c083be8719988d19e400fbc1b4289f0050b99df24eb10",
+    "sale/views.py": "01453bf8dfaa2a86fe581b47d5214bd79e7fd42f0b6d07c1d7df72627130915b",
+    "purchaseReturn/views.py": "7b0d4ae0ff909c3c1f765ba03dbce4f5bf1270620566533fb82750e1dbe9a331",
+    "saleReturn/views.py": "dbfd755645760913c66e36e10b1344d6c9860f1e66a17e6e7cde5312ebb8342b",
 }
 
 
@@ -320,7 +320,7 @@ checks = {
     # Equity, Opening Cash and Month-End Close are left out for the view-only group.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "506d91c4665988ed354e41dd65b0d10ed2a98c2a5e78fff795120f6a5ef271a3",
+        and files_hash(serial_ui_paths) == "0577594574452ac3c15a0fed761cc1b42af2f89db261d18afc62a286460976e6",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -406,10 +406,12 @@ checks = {
     # of recent transaction, a fixed order of the same day's documents, and an opening
     # load that raises its error, in tenant_template.sql and production_hardening.sql;
     # an opening balance in either direction in fix_party_account_links.sql; a bill
-    # dated after its own return in add_walk_in_sale_payments.sql.
+    # dated after its own return in add_walk_in_sale_payments.sql. With it, a saved
+    # allocation or link is removed while its option is off (add_invoice_allocations.sql,
+    # add_landed_cost.sql).
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "b0863c4528b40556aaef2ad91d6ad5ed7a415cdd927e6228a83c3f5d8f5b9834",
+        and files_hash(serial_sql_paths) == "c62450e13efd7d1c5bd7a483ee98a400ce02bff068a98e7f8fdc2acf3f9349bc",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

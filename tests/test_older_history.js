@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Older entries and the locked party: a History popup adds the 20 documents before the ones it shows,
    Recent Transactions asks for the latest of the pressed kind, a saved return keeps its party, and who
-   may only look at opening stock still gets its list. */
+   may only look at opening stock still gets its list. A link to a load opens it. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -119,7 +119,24 @@ async function main() {
   start();
   assert.ok(loaded.length >= 1, "who may not load stock still gets the list");
 
-  console.log("PASS older entries: history pages, recent transactions by kind, a saved return's party, opening stock's list");
+  // ── An opening stock load found by Search everything ─────────────────────
+  for (const [search, asked] of [["?open=12", ["/opening-stock/api/details/?id=12"]], ["?open=12x", []], ["", []]]) {
+    const urls = [];
+    const window = { OS_URLS: { list: "/opening-stock/api/list/", details: "/opening-stock/api/details/" } };
+    const root = { location: { search, pathname: "/opening-stock/", hash: "" }, history: { state: null, replaceState() {} } };
+    new Function("globalThis", "module", script("record_link.js"))(root, undefined);
+    window.FinanceeRecordLink = root.FinanceeRecordLink;
+    new Function("window", "document", "fetch", "financeeGettext", "Alerts", "Swal", "FinanceeRecordLink", script("opening_stock_page.js"))(
+      window, {
+        addEventListener: (type, run) => { if (type === "DOMContentLoaded") start = run; }, cookie: "",
+        getElementById: (id) => ["loads-body", "details-modal", "details-close"].includes(id) ? list : null,
+        querySelectorAll: () => [], querySelector: () => null,
+      }, (url) => { urls.push(url); return new Promise(() => {}); }, (text) => text, {}, {}, root.FinanceeRecordLink);
+    start();
+    assert.deepStrictEqual(urls.filter((url) => String(url).includes("details")), asked, `a link to a load: ${search}`);
+  }
+
+  console.log("PASS older entries: history pages, recent transactions by kind, a saved return's party, opening stock's list and links to a load");
 }
 
 main().catch((error) => { console.error(error); process.exit(1); });

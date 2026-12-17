@@ -485,11 +485,16 @@ def exercise(t, bills):
                 "SELECT COALESCE(sum(amount), 0) FROM landed_cost_links WHERE source = 'bill'")
             and status["vouchers_no_longer_expenses"] == 0 and status["vouchers_over_attached"] == 0, status)
     settings(bill_shipping_enabled=False)
+    removable = t.has_function("party_opening_account")  # an older build keeps the whole bill until it is on again
     for name, sql, params, message in (
             ("changing a bill's shipping", SAVE,
              [bill, items_of([(item, 1000, "1", phones[:3] + [typo]), (other_item, 2000, "", added)]), None, t.user_id],
              "switched off"),
-            ("releasing a bill's shipping", RELEASE, [bill, None, t.user_id], "switched off"),
+            ("releasing the shipping of a bill's leaving serials", RELEASE,
+             [bill, items_of([(item, 1000, None, phones[:3]), (other_item, 2000, None, added)]), t.user_id], "switched off"),
+            *([] if removable else [("releasing a bill's shipping", RELEASE, [bill, None, t.user_id], "switched off")]),
+            ("deleting a bill without releasing its shipping", "SELECT delete_purchase(%s)", [bill],
+             "carries shipping entered on its purchase bill"),
             ("removing a serial that carries shipping", UPDATE,
              [bill, items_of([(item, 1000, None, phones[:3]), (other_item, 2000, None, added)]), vendor, "2025-07-09",
               t.user_id], "carries shipping entered on its purchase bill")):
@@ -784,11 +789,28 @@ def requests(t):
                 price_only == {"success": True, "message": "Update Successfull"}
                 and state(bill)[3:] == (D("440.00"), D("440.00"), True), price_only)
         removing = send(manager, body(vendor, lines((item, 1050, None, phones[:3])), bill=bill))
-        deleting = send(manager, body(vendor, lines((item, 1050, None, phones[:4])), bill=bill, action="delete"))
-        t.check(g, "switched off, removing a serial that carries shipping or deleting the bill is refused with the reason",
+        t.check(g, "switched off, removing a serial that carries shipping is refused with the reason",
                 removing.get("success") is False and "carries shipping entered on its purchase bill" in removing.get("message", "")
-                and deleting.get("success") is False and "while shipping on purchase bills is switched on" in deleting.get("message", "")
-                and pieces(bill) == 4 and state(bill)[3:] == (D("440.00"), D("440.00"), True), (removing, deleting))
+                and pieces(bill) == 4 and state(bill)[3:] == (D("440.00"), D("440.00"), True), removing)
+        vouchers = t.one("SELECT (SELECT count(*) FROM landed_cost_charges) + (SELECT count(*) FROM payments) "
+                         "+ (SELECT count(*) FROM contra_entries)")
+        deleting = send(manager, body(vendor, lines((item, 1050, None, phones[:4])), bill=bill, action="delete"))
+        if t.has_function("party_opening_account"):
+            t.check(g, "switched off, the whole bill can be deleted, its shipping voucher with it, and the person is told",
+                    deleting.get("success") is True and "The shipping on this bill was removed." in deleting["message"]
+                    and pieces(bill) == 0 and state(bill) is None
+                    and t.one("SELECT (SELECT count(*) FROM landed_cost_charges) + (SELECT count(*) FROM payments) "
+                              "+ (SELECT count(*) FROM contra_entries)") == vouchers - 1, deleting)
+            plain = t.serials("SHO", 1)
+            send(manager, body(vendor, lines((item, 1000, None, plain))))
+            t.check(g, "switched off, a bill without shipping is deleted as before",
+                    send(manager, body(vendor, lines((item, 1000, None, plain)), bill=bill_of(plain[0]), action="delete"))
+                    == {"success": True, "message": "Deleted Successfully"})
+        else:  # an older build keeps the bill until the option is on again
+            t.check(g, "switched off, deleting the bill is refused with the reason",
+                    deleting.get("success") is False
+                    and "while shipping on purchase bills is switched on" in deleting.get("message", "")
+                    and pieces(bill) == 4, deleting)
         settings(bill_shipping_enabled=True)
     finally:
         Company.objects.filter(pk=company.pk).update(disabled_features=disabled_features, is_suspended=suspended)
