@@ -434,6 +434,38 @@ def run(t, other_schema):
                 and t.q("SELECT (SELECT cost_price FROM salesreturnitems WHERE sales_return_id = %s)::int, "
                         "(SELECT total_amount FROM purchasereturns WHERE purchase_return_id = %s)::int",
                         [lamp_return, lamp_to_vendor]) == [(600, 600)], str(dearer))
+        # The build with these words also refuses a bill dated after its own return.
+        if t.has_function("party_opening_account"):
+            def dated(purchase_id, name, qty, price, day):
+                return post(owner, PURCHASE, {"party_name": vendor, "purchase_date": day, "action": "submit",
+                                              "purchase_type": "credit", "description": "", "purchase_id": purchase_id,
+                                              "items": [{"item_name": name, "qty": qty, "unit_price": price}]}).json()
+            t.exec("SELECT set_return_date('purchase', %s, '2025-12-20')", [lamp_to_vendor])
+            t.exec("UPDATE salesinvoices SET invoice_date = '2025-12-25' WHERE sales_invoice_id = %s", [lamp_sale])
+            went_back = dated(lamp_bill, lamp, 1, 600, "2025-12-21")
+            t.check(g, "a bill dated after its own return is refused by the day, without a serial",
+                    went_back.get("message") == "The bill cannot be dated after 2025-12-20: a piece on it went back to the vendor "
+                                                "on that day.", str(went_back))
+            t.exec("UPDATE salesinvoices SET invoice_date = '2025-12-12' WHERE sales_invoice_id = %s", [lamp_sale])
+            was_sold = dated(lamp_bill, lamp, 1, 600, "2025-12-13")
+            t.check(g, "and a bill dated after its sale the same way",
+                    was_sold.get("message") == "The bill cannot be dated after 2025-12-12: a piece on it was sold on that day.",
+                    str(was_sold))
+            for name, answer in (
+                    ("purchase bill", dated("", lamp, 1, 600, "1999-12-31")),
+                    ("customer return", customer_return(owner, body(other_buyer, lamp_line, return_id=lamp_return, day="0202-12-13"))),
+                    ("vendor return", vendor_return(owner, body(vendor, [{"bill_id": lamp_bill, "item_name": lamp, "qty": 1}],
+                                                                return_id=lamp_to_vendor, day="1999-12-31"))),
+                    ("sale", post(owner, SALE, {"party_name": other_buyer, "sale_date": "1999-12-31", "action": "submit",
+                                                "description": "", "sale_type": "credit",
+                                                "items": [{"item_name": a10, "qty": 1, "unit_price": 900}]}).json()),
+                    ("opening stock", post(owner, OPENING + "api/create/", {
+                        "as_of_date": "1999-12-31", "items": [{"item_name": a10, "qty": 1, "unit_price": 900}]}).json())):
+                t.check(g, f"{name}: a year before 2000 is refused", "before the year 2000" in (answer.get("message") or ""), str(answer))
+            onlooker = member("view_opening_stock", "create_opening_stock", "delete_opening_stock", view_only=True)
+            looked = post(onlooker, OPENING + "api/create/", {
+                "as_of_date": "2025-12-01", "items": [{"item_name": a10, "qty": 1, "unit_price": 900}]})
+            t.check(g, "the view-only group loads no opening stock", looked.status_code == 403, looked.content[:200])
         vendor_return(owner, body(vendor, [], return_id=lamp_to_vendor, action="delete"))
         deleted = customer_return(owner, body(other_buyer, [], return_id=lamp_return, action="delete"))
         t.check(g, "once the vendor return is undone, the customer return can be deleted",

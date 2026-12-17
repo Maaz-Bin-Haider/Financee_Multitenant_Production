@@ -209,7 +209,7 @@ def requests(t):
         t.check(g, "on opening stock the box also knows where a saved load's location is corrected",
                 opening_data["screen"] == "opening" and opening_data["lookup_url"] == "/stock-locations/lookup/bill/opening/0/"
                 and opening_data["change_url"] == "/stock-locations/opening-stock/0/location/"
-                and box(onlooker.get(OPENING).content)["change_url"] is None, opening_data)
+                and (box(onlooker.get(OPENING).content) or {}).get("change_url") is None, opening_data)
 
         # ── the Stock Locations screen and its list ──────────────────────
         page, shown = screen_data(keeper)

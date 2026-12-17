@@ -101,6 +101,19 @@ class Activity(unittest.TestCase):
         row=self.rows()[-1];self.assertEqual(row[:3],('create','sale',r.json()['sale_id']));self.assertEqual(row[3],self.users[0].pk)
         self.assertFalse(any(row[1]=='sale' for row in self.rows(1)))
 
+    def test_03b_document_saved_with_a_file_is_recorded(self):
+        if not (Path('/app')/'financee/typed_values.py').is_file():self.skipTest('the older build leaves these out')
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        c=self.client();n=len(self.rows())
+        form=lambda party,**more:{'payload':json.dumps({'action':'submit','party_name':party,**more}),
+            'attachment_pdf':SimpleUploadedFile('a.pdf',b'%PDF-1.4\n%%EOF',content_type='application/pdf')}
+        r=c.post('/sale/sales/',form('ACT SAME CUSTOMER',sale_date=str(date.today()),force=True,
+            items=[{'item_name':'ACT SAME PHONE','qty':1,'unit_price':180,'serials':['ACT-SAME-3']}]))
+        self.assertTrue(r.json().get('success'),r.content)
+        rows=self.rows();self.assertEqual(len(rows),n+1);self.assertEqual(rows[-1][:3],('create','sale',r.json()['sale_id']))
+        r=c.post('/sale/sales/',form('ACT SAME CUSTOMER',sale_date=str(date.today()),items=[]))
+        self.assertFalse(r.json().get('success'));self.assertEqual(len(self.rows()),n+1)
+
     def test_04_cash_redirect_counts_only_success(self):
         c=self.client();n=len(self.rows());r=c.post('/payments/payment/',{'action':'submit','search_name':'ACT SAME VENDOR','amount':'10','payment_date':str(date.today())})
         self.assertEqual(r.status_code,302);self.assertEqual(len(self.rows()),n+1);self.assertEqual(self.rows()[-1][:2],('create','payment'))

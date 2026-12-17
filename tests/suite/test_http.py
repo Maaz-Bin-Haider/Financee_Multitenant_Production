@@ -291,7 +291,8 @@ def check_report_rows(client, company):
             other = Client(SERVER_NAME=client.defaults["SERVER_NAME"])
             for codes, sees in (((), False), (("view_stock_summary",), False), (("view_stock_reports_page", "view_stock_summary"), True),
                                 (("view_dash_stock_overview",), True)):
-                member.user_permissions.set(Permission.objects.filter(content_type__app_label="auth", codename__in=codes))
+                member.user_permissions.set(Permission.objects.filter(
+                    content_type__app_label="auth", codename__in=(*codes, "view_item")))
                 other.force_login(member)
                 row = popup(other)
                 chk(f"View Items: the units of stock for a member with {', '.join(codes) or 'no permission'}",
