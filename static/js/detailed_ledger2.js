@@ -4044,20 +4044,20 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
     return;
   }
 
+  // The balance brought forward comes first, as the one row without a journal.
+  const openingRecord = rows[0].journal_id === null ? rows[0] : null;
+  const entries = openingRecord ? rows.slice(1) : rows;
+
   const showAllocation = rows.some(row => row.allocation);
   const columnCount = showAllocation ? 10 : 9;
   let totalDebit = 0, totalCredit = 0;
-  rows.forEach(r => {
+  entries.forEach(r => {
     totalDebit  += parseFloat(r.debit  || 0);
     totalCredit += parseFloat(r.credit || 0);
   });
   const closingBal = parseFloat(rows[rows.length - 1].running_balance || 0);
 
-  // Opening balance = running_balance of first row MINUS its own debit/credit contribution
-  const firstRow      = rows[0];
-  const firstBal      = parseFloat(firstRow.running_balance || 0);
-  const firstAmount   = parseFloat(firstRow.debit || 0) - parseFloat(firstRow.credit || 0);
-  const openingBal    = firstBal - firstAmount;
+  const openingBal    = openingRecord ? parseFloat(openingRecord.running_balance) : 0;
   const hasOpeningBal = openingBal !== 0;
 
   const obClass = openingBal > 0 ? "bal-dr" : openingBal < 0 ? "bal-cr" : "bal-zero";
@@ -4085,7 +4085,9 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
   // real row still gets its month separator.
   // (leave lastMonth = null so month-sep fires on row 0 as normal)
 
-  const rowsHtml = rows.map((r, idx) => {
+  const quietRow = `<tr><td colspan="${columnCount}" class="ledger2-empty">${financeeHtml("No transactions found for")} <strong>${escHtml(partyName)}</strong> ${financeeHtml("in this period.")}</td></tr>`;
+
+  const rowsHtml = entries.map((r, idx) => {
     const d    = parseInvoiceDetails(r.invoice_details);
     const type = d ? (d.type || "") : "";
     const meta = getTxnMeta(type);
@@ -4196,7 +4198,7 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
             <th class="col-toggle"></th>
           </tr>
         </thead>
-        <tbody>${openingRow}${rowsHtml}</tbody>
+        <tbody>${openingRow}${rowsHtml || quietRow}</tbody>
         <tfoot>
           <tr class="ledger2-foot">
             <td colspan="4" class="foot-label">${financeeHtml("Totals")}</td>
@@ -4222,7 +4224,11 @@ function renderDetailedLedger2(rows, partyName, fromDate, toDate) {
       <button class="l2-btn l2-btn-collapse"onclick="collapseAllDetails()">${financeeHtml("⊟ Collapse All")}</button>
     </div>`;
 
-  window._ledger2Data = { rows, partyName, fromDate, toDate, totalDebit, totalCredit, closingBal };
+  // The PDF and CSV start with the same first row as the table.
+  const exported = openingRecord
+    ? [{ ...openingRecord, type: financeeGettext("Opening Balance"), description: financeeGettext("Opening Balance (brought forward)") }, ...entries]
+    : entries;
+  window._ledger2Data = { rows: exported, partyName, fromDate, toDate, totalDebit, totalCredit, closingBal };
 }
 
 /* ── Toggle expand ─────────────────────────────────────────── */
@@ -4333,7 +4339,7 @@ function downloadLedger2PDF(withDetails) {
 
     const tableRows = d.rows.map(r => {
       const inv  = parseInvoiceDetails(r.invoice_details);
-      const type = inv ? (inv.type || "") : "";
+      const type = inv ? (inv.type || "") : (r.type || "");
       const bal  = parseFloat(r.running_balance || 0);
       return [
         r.entry_date  || "",
@@ -4403,7 +4409,7 @@ function downloadLedger2PDF(withDetails) {
 
   d.rows.forEach(r => {
     const inv   = parseInvoiceDetails(r.invoice_details);
-    const type  = inv ? (inv.type || "") : "";
+    const type  = inv ? (inv.type || "") : (r.type || "");
     const meta  = getTxnMeta(type);
     const bal   = parseFloat(r.running_balance || 0);
     const tint  = TYPE_TINT[type]   || [245, 245, 245];
@@ -4564,7 +4570,7 @@ function downloadLedger2CSV() {
   ];
   d.rows.forEach(r => {
     const inv  = parseInvoiceDetails(r.invoice_details);
-    const type = inv ? (inv.type || "") : "";
+    const type = inv ? (inv.type || "") : (r.type || "");
     const bal  = parseFloat(r.running_balance || 0);
     lines.push([
       r.entry_date  || "", r.journal_id  || "", type, r.description || "",

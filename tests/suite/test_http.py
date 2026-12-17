@@ -245,6 +245,61 @@ def check_secondary_account_types(client, schema_name):
             transaction.set_rollback(True)
 
 
+def check_report_rows(client, company):
+    """The balance brought forward, the cash figure and the View Items popup, as the screens ask for them."""
+    def tenant_one(sql, params=()):
+        set_search_path(company.schema_name)
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(sql, params)
+                return cursor.fetchone()[0]
+        finally:
+            reset_search_path()
+
+    if not tenant_one("SELECT to_regprocedure('ledger_opening_balance(text,date)')::text"):
+        return   # an older image, which counts these the old way
+
+    name, item = f"HTTP BROUGHT FORWARD {TAG}", f"HTTP VIEW ITEM {TAG}"
+    with transaction.atomic():
+        try:
+            for party in (name, "Cash"):
+                client.post("/parties/add-new-party/", data={"party_name": party, "party_type": "Customer", "contact_info": "",
+                                                             "address": "", "opening_balance": "750", "balance_type": "Debit"})
+            tomorrow = tenant_one("SELECT (max(entry_date) + 1)::text FROM journalentries JOIN journallines USING (journal_id)"
+                                  " JOIN parties USING (party_id) WHERE party_name = upper(%s)", [name])
+            for path in ("detailed-ledger", "detailed-ledger2"):
+                rows = client.post(f"/accountsReports/{path}/", content_type="application/json",
+                                   data={"party_name": name, "from_date": tomorrow, "to_date": tomorrow}).json()
+                chk(f"{path}: a quiet period answers with the balance brought forward",
+                    [(r["journal_id"], r["description"], Decimal(str(r["debit"])), Decimal(str(r["running_balance"]))) for r in rows]
+                    == [(None, "Opening Balance", 750, 750)], rows)
+            cash = tenant_one("SELECT balance FROM vw_trial_balance WHERE code IS NOT NULL AND name = 'Cash'")
+            shown = client.get("/home/api/cash/").json()
+            chk("dashboard cash is the Cash account, also with a party called Cash", Decimal(str(shown["cash_balance"])) == cash,
+                (shown, cash))
+
+            tenant_one("SELECT add_item_from_json(%s::jsonb)", [json.dumps({"item_name": item, "sale_price": 321, "category": "HTTP"})])
+
+            def popup(who):
+                rows = who.get("/home/api/items/").json()
+                return next(r for r in (json.loads(rows) if isinstance(rows, str) else rows) if r["item_name"] == item.upper())
+
+            chk("View Items: units, price and category", [popup(client).get(k) for k in ("units_in_stock", "sale_price", "category")]
+                == [0, 321, "HTTP"], popup(client))
+            member = get_user_model().objects.create_user(f"http_items_{TAG}")
+            Membership.objects.create(user=member, company=company)
+            other = Client(SERVER_NAME=client.defaults["SERVER_NAME"])
+            for codes, sees in (((), False), (("view_stock_summary",), False), (("view_stock_reports_page", "view_stock_summary"), True),
+                                (("view_dash_stock_overview",), True)):
+                member.user_permissions.set(Permission.objects.filter(content_type__app_label="auth", codename__in=codes))
+                other.force_login(member)
+                row = popup(other)
+                chk(f"View Items: the units of stock for a member with {', '.join(codes) or 'no permission'}",
+                    ("units_in_stock" in row) is sees and row["sale_price"] == 321, row)
+        finally:
+            transaction.set_rollback(True)
+
+
 THEME_SCRIPT = "localStorage.getItem('theme') !== 'light'"
 
 
@@ -362,6 +417,7 @@ def main():
         ok = r.status_code == 200 and (r.json().get("status") == "success")
         chk("create party via HTTP succeeds", ok, r.content[:160])
         check_secondary_account_types(c, Membership.objects.get(user=user).company.schema_name)
+        check_report_rows(c, Membership.objects.get(user=user).company)
 
         # logout
         r = c.get("/authentication/logout/")

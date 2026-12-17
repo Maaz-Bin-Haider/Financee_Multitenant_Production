@@ -757,7 +757,7 @@ def get_cash_balance(request):
         cursor.execute("""
             SELECT balance
             FROM vw_trial_balance
-            WHERE name = 'Cash'
+            WHERE code IS NOT NULL AND name = 'Cash'
             LIMIT 1;
         """)
         row = cursor.fetchone()
@@ -784,8 +784,14 @@ def get_parties_add_party_section(request):
 
 @login_required
 def get_items(request):
+    """Items of the View Items popup. The units in stock are for those who may see stock figures."""
+    user = request.user
+    sees_stock = user.has_perm("auth.view_dash_stock_overview") or user.has_perms(
+        ("auth.view_stock_reports_page", "auth.view_stock_summary"))
     with connection.cursor() as cursor:
-        cursor.execute("SELECT get_items_json();")
+        cursor.execute(
+            "SELECT get_items_json();" if sees_stock
+            else "SELECT COALESCE(jsonb_agg(item - 'units_in_stock'), '[]') FROM jsonb_array_elements(get_items_json()) item;")
         row = cursor.fetchone()
     data = row[0] if row else {}
     return JsonResponse(data, safe=False)

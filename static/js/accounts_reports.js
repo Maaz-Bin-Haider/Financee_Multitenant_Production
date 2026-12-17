@@ -28,10 +28,11 @@ function showLoader(msg = "Loading…") {
   Alerts.loading(msg);
 }
 
-function fmt(date) {
+// Not "fmt": detailed_ledger2.js, loaded after this file, has a money format by that name.
+function reportDate(date) {
   // "2024-01-31" → "31 Jan 2024"
   if (!date) return "—";
-  const d = new Date(date);
+  const d = new Date(`${date}T00:00:00`);
   return d.toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"), { day: "2-digit", month: "short", year: "numeric" });
 }
 
@@ -141,7 +142,7 @@ function fetchCashLedger() {
   if (!from || !to) { Alerts.warning(financeeGettext("Please select both dates."), { title: financeeGettext("Missing Fields") }); return; }
 
   _rMeta = { title: financeeGettext("Cash Ledger"), subtitle: financeeGettext("Cash account transactions"),
-             filters: { From: fmt(from), To: fmt(to) } };
+             filters: { From: reportDate(from), To: reportDate(to) } };
   showLoader(financeeGettext("Fetching Cash Ledger…"));
 
   fetch("/accountsReports/cash-ledger/", {
@@ -164,7 +165,7 @@ function fetchLedgerReport() {
   if (!party || !from || !to) { Alerts.warning(financeeGettext("Please fill all fields."), { title: financeeGettext("Missing Fields") }); return; }
 
   _rMeta = { title: financeeGettext("Party Ledger"), subtitle: financeeFormat("Account statement for %(value0)s", {value0: (party)}),
-             filters: { Party: party, From: fmt(from), To: fmt(to) } };
+             filters: { Party: party, From: reportDate(from), To: reportDate(to) } };
   showLoader(financeeGettext("Fetching Ledger…"));
 
   fetch("/accountsReports/detailed-ledger/", {
@@ -301,7 +302,8 @@ function renderTable(data, totalColumns = [], {amountFormatter, journalTotals} =
   }).join("")}</tr>`);
 
   $body.html(data.map(row => `<tr>${cols.map(c => {
-    const val = row[c] ?? "";
+    // A ledger's first row, the balance brought forward, is the one row without a journal.
+    const val = c === "description" && row.journal_id === null ? financeeGettext(row[c]) : row[c] ?? "";
     if (DISPLAY_ONLY_COLS.includes(c)) {
       const pill = (val && val !== "N/A")
         ? `<span class="entry-by-pill"><i class="fa-solid fa-user-pen"></i> ${val}</span>`

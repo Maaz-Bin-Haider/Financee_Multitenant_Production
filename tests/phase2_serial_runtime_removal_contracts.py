@@ -309,9 +309,12 @@ checks = {
     # entry_lines.js shows the entry that a refused correction stayed on.
     # Re-pinned 2026-12-16 for the periods: sales_reports.js and home_script.js.
     # A month, year, 7 or 30 days start on the right day in every time zone.
+    # Re-pinned 2026-12-17 for the report screens: accounts_reports.js keeps its
+    # dates apart from the money format of detailed_ledger2.js, which shows and
+    # prints the balance brought forward, and home_script.js fills View Items.
     "279 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 279
-        and files_hash(serial_ui_paths) == "47fcd397fd71b16781a890c036e2786be662216fd4adb4d127e30d1634eecc29",
+        and files_hash(serial_ui_paths) == "70244f1ed6bcbc399d661045e075d441d226e531efa09fbfde2d11c93147bb0b",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

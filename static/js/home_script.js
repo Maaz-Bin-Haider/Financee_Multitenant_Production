@@ -922,25 +922,18 @@ function renderItems(list) {
       <td class="td-muted">${esc(r.category||financeeGettext("N/A"))}</td>
       <td class="td-muted">${esc(r.brand||"—")}</td>
       <td class="td-amount">${fmt(r.sale_price||0)}</td>
-      <td>${fmtN(r.units_in_stock||r.stock||0)}</td>
+      <td>${r.units_in_stock==null?"—":fmtN(r.units_in_stock)}</td>
     </tr>`).join("");
 }
-$("items-search")?.addEventListener("input", function() {
-  const q=this.value.toLowerCase(); const cat=$("items-cat-filter").value;
+function filterItems() {
+  const q=$("items-search").value.toLowerCase(), cat=$("items-cat-filter").value;
   renderItems(itemsAllData.filter(r=>{
-    const n=(r.item_name||r.name||"").toLowerCase();
-    const c=(r.category||"");
-    return n.includes(q)&&(!cat||c===cat);
+    const c=r.category||"N/A";   // as the category list names an item without one
+    return `${r.item_name||r.name||""} ${c}`.toLowerCase().includes(q)&&(!cat||c===cat);
   }));
-});
-$("items-cat-filter")?.addEventListener("change", function() {
-  const cat=this.value; const q=$("items-search").value.toLowerCase();
-  renderItems(itemsAllData.filter(r=>{
-    const n=(r.item_name||r.name||"").toLowerCase();
-    const c=(r.category||"");
-    return n.includes(q)&&(!cat||c===cat);
-  }));
-});
+}
+$("items-search")?.addEventListener("input", filterItems);
+$("items-cat-filter")?.addEventListener("change", filterItems);
 
 // ══════════════════════════════════════════════════════════════════════════
 // 17. PARTIES MODAL
