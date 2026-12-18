@@ -167,7 +167,7 @@
 }
 .landed-cost-auto-lines td:nth-child(4) { color: var(--ink-blue); }
 .landed-cost-auto-lines td:nth-child(5) { font-weight: 700; }
-.landed-cost-auto-line-sum { display: block; margin-top: .15rem; font-size: .8rem; }
+.landed-cost-auto-line-sum { display: block; margin-top: .15rem; font-size: .8rem; font-weight: 400; white-space: nowrap; }
 @media (max-width: 640px) {
   .landed-cost-auto-summary { flex-direction: column; align-items: stretch; gap: .3rem; }
   .landed-cost-auto-figure { flex-direction: row; justify-content: space-between; gap: 1rem; }
@@ -187,6 +187,7 @@
     white-space: normal;
   }
   .landed-cost-auto-table td:first-child { font-weight: 700; }
+  .landed-cost-auto-line-sum { white-space: normal; }
   .landed-cost-auto-table td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
   .landed-cost-auto-table td[data-label]::before {
     content: attr(data-label);

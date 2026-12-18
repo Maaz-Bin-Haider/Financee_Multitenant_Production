@@ -301,8 +301,10 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
                    labels.final_cost_per_piece, labels.status];
     const lines = table(heads, "landed-cost-auto-table landed-cost-auto-lines");
     bill.lines.forEach(function (row) {
-      const shown = labelled(line(lines.body, [row.item, row.qty, row.price, row.per_piece, row.final, row.state]),
-                             heads);
+      // "+ 5,500.00" keeps its sign in front on a right-to-left page too.
+      const extra = make("span", row.per_piece);
+      extra.dir = "ltr";
+      const shown = labelled(line(lines.body, [row.item, row.qty, row.price, extra, row.final, row.state]), heads);
       if (row.sum) {
         const own = make("span", row.sum, "landed-cost-muted landed-cost-auto-line-sum");
         own.dir = "ltr";

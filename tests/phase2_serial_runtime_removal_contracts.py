@@ -328,7 +328,7 @@ checks = {
     # expenses and lines anew; the panel of a serial company draws as before.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "9c9b34ab52b0bf65c82722bb6dbe7ab5dc4a695848f93ef2e0970ff2c6563d62",
+        and files_hash(serial_ui_paths) == "0b600b3b42399e6756f7e87e9bffe8f2dc5f6b084135fcbe0f1e62a6deb5ca36",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

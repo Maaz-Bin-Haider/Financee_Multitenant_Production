@@ -236,6 +236,7 @@ assert.ok(reportsScript.includes("const serial = list.no_serials ? null : entry(
           && reportsScript.includes("].filter(Boolean).forEach(function (part) { form.appendChild(part); });")
           && reportsScript.includes("if (input && input.value)") && reportsScript.includes("if (found.lines) {")
           && reportsScript.includes("autoPanel(panel, autoBill(labels, found));")
+          && reportsScript.includes('const extra = make("span", row.per_piece);\n      extra.dir = "ltr";')
           && !reportsScript.includes("labels.line_costs"));
 // The attach preview reads a bill's lines as well as its serials.
 assert.ok(fs.readFileSync(path.join(__dirname, "..", "static", "js", "landed_cost.js"), "utf8")
