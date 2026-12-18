@@ -321,9 +321,11 @@ checks = {
     # Re-pinned 2026-12-18 for a company with nothing in stock (still 280):
     # auto_serial_lines.js and auto_serials.css offer its items on a sale too,
     # marked "0 in stock". Other companies do not load either file.
+    # Re-pinned 2026-12-18 for Stock Worth's totals row (still 280): only
+    # auto_serial_reports.js changed, which other companies do not load.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "55605bc1b4b3a857ebf1cc21d7e5b98c25ba3a6e12130d203c76186fad8124d2",
+        and files_hash(serial_ui_paths) == "6f6d0933345ae0de73fff8cf34fa8c176a8987638e93fc2f596ba4e044adc782",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -414,9 +416,12 @@ checks = {
     # add_landed_cost.sql).
     # Re-pinned 2026-12-18: auto_serial_stock_json in add_auto_serials.sql returns
     # every item for the sale screen, 0 for one with nothing in stock.
+    # Re-pinned 2026-12-18 again: Item History's rows come from the new
+    # auto_serial_item_history_lines, and auto_serial_item_history_expenses names
+    # each linked expense of a purchase line (add_auto_serials.sql only).
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "1df604f0360c9d6dce961f64080abee16b07e0e11e5563e104e05eec95bf0ee9",
+        and files_hash(serial_sql_paths) == "927e01d083004ca77a753571ac96b181ea99ffdc5b90d50ec8e5083916b33d35",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

@@ -1,10 +1,10 @@
 /* Automatic serials on the reports pages: what a company that never sees a serial needs.
  *
  * Loaded only for such a company (templates/auto_serials/reports.html). Its reports come by
- * item and line from the server; this names their new columns on the stock reports page,
- * gives Sale-wise Profit its columns by line on the sales reports page, and shows the
- * Income Statement on the monthly reports page with the cost of the goods sold in place of
- * purchases.
+ * item and line from the server; this names their new columns on the stock reports page and
+ * adds Stock Worth's totals under its last row, gives Sale-wise Profit its columns by line on
+ * the sales reports page, and shows the Income Statement on the monthly reports page with the
+ * cost of the goods sold in place of purchases.
  */
 (function (root) {
   "use strict";
@@ -35,6 +35,25 @@
       own.sale_price, own.purchase_price, own.profit_loss, own.profit_loss_percent,
       text("vendor_name"),
     ].filter(Boolean);
+  }
+
+  // Stock Worth's totals: the pieces and the amounts of every bill line added up, in the
+  // table's own columns, with `label` in the first. Prices of one piece are not added. Amounts
+  // are added in paisa so no fraction is lost. Null for any other report's rows.
+  const COUNTED = ["quantity", "pieces"];
+  const ADDED = ["purchase_value", "linked_expenses", "final_cost"];
+  function worthTotals(rows, label) {
+    if (!rows || !rows.length || !("bill_id" in rows[0]) || !("purchase_value" in rows[0])) return null;
+    return Object.keys(rows[0]).map(function (key, index) {
+      if (COUNTED.indexOf(key) >= 0) {
+        return String(rows.reduce(function (sum, row) { return sum + (parseInt(row[key], 10) || 0); }, 0));
+      }
+      if (ADDED.indexOf(key) >= 0) {
+        const paisa = rows.reduce(function (sum, row) { return sum + Math.round((Number(row[key]) || 0) * 100); }, 0);
+        return (paisa / 100).toFixed(2);
+      }
+      return index === 0 ? label : "";
+    });
   }
 
   function escaped(value) {
@@ -144,7 +163,7 @@
   }
 
   const api = { LABELLED: LABELLED, columnLabel: columnLabel, saleWiseColumns: saleWiseColumns, escaped: escaped,
-                textCell: textCell, incomeSections: incomeSections, incomeHtml: incomeHtml };
+                textCell: textCell, incomeSections: incomeSections, incomeHtml: incomeHtml, worthTotals: worthTotals };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.AutoSerialReports = api;
 
@@ -154,6 +173,39 @@
   const labels = data.labels || {};
   if (data.page === "stock" && typeof root.financeeColumnLabel === "function") {
     root.financeeColumnLabel = columnLabel(root.financeeColumnLabel, labels);
+  }
+  // renderTable and selectReport are the stock reports page's own (static/js/stock_reports.js).
+  // Stock Worth gets its totals in the table's footer, which the page's PDF and CSV take while
+  // every row shows; the footer hides while the filter leaves rows out, since it adds them all.
+  if (data.page === "stock" && typeof root.renderTable === "function") {
+    const drop = function () {
+      const foot = document.querySelector("#reportTable tfoot.auto-serial-totals");
+      if (foot) foot.remove();
+    };
+    const ownRender = root.renderTable;
+    root.renderTable = function (rows) {
+      drop();
+      const drawn = ownRender.apply(this, arguments);
+      const totals = worthTotals(rows, root.financeeGettext ? root.financeeGettext("Total") : "Total");
+      const sheet = document.getElementById("reportTable");
+      if (totals && sheet) {
+        const foot = sheet.createTFoot();
+        foot.className = "auto-serial-totals";
+        const line = foot.insertRow();
+        totals.forEach(function (text) { line.insertCell().textContent = text; });
+      }
+      return drawn;
+    };
+    if (typeof root.selectReport === "function") {
+      const ownSelect = root.selectReport;
+      root.selectReport = function () { drop(); return ownSelect.apply(this, arguments); };
+    }
+    document.addEventListener("input", function (event) {
+      const foot = document.querySelector("#reportTable tfoot.auto-serial-totals");
+      if (foot && event.target && event.target.id === "tableSearch") {
+        foot.hidden = Boolean(document.querySelector("#reportBody tr.filtered-out"));
+      }
+    });
   }
   // REPORTS and fmtCell are the sales reports page's own (static/js/sales_reports.js).
   if (data.page === "sales" && typeof REPORTS !== "undefined" && REPORTS.sale_wise) {

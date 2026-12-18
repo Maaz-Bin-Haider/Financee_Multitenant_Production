@@ -300,7 +300,10 @@ def stock_summary(request):
     elif request.method == "POST":
         try:
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM stock_summary();")
+                # A company with automatic serials has no use for the item's number or for drafts, which
+                # it cannot keep; every other company gets the whole summary.
+                cursor.execute("SELECT item_name, category, brand, quantity_in_stock FROM stock_summary()"
+                               if auto_serials_enabled(request) else "SELECT * FROM stock_summary();")
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
                 
@@ -330,11 +333,13 @@ def stock__worth_report_view(request):
         try:
             with connection.cursor() as cursor:
                 if auto_serials_enabled(request):
-                    # One row for each bill line in stock, with linked expenses for a company that uses them.
-                    cursor.execute("SELECT * FROM auto_serial_stock_worth_costs()" if linked_costs_visible(request)
-                                   else "SELECT item_id, item_name, quantity, bill_id, bill_date, pieces, purchase_price,"
-                                        " market_price, purchase_value, running_total_purchase, running_total_market"
-                                        " FROM auto_serial_stock_worth()")
+                    # One row for each bill line in stock, with linked expenses for a company that uses them. No
+                    # item number, market price or running totals: the page adds the totals under the last row.
+                    cursor.execute("SELECT item_name, quantity, bill_id, bill_date, pieces, purchase_price,"
+                                   " final_cost_per_piece, purchase_value, linked_expenses, final_cost"
+                                   " FROM auto_serial_stock_worth_costs()" if linked_costs_visible(request)
+                                   else "SELECT item_name, quantity, bill_id, bill_date, pieces, purchase_price,"
+                                        " purchase_value FROM auto_serial_stock_worth()")
                 # The same rows with linked expenses and final cost for a company that uses them.
                 else:
                     cursor.execute("SELECT * FROM landed_cost_stock_worth()" if linked_costs_visible(request)
@@ -380,9 +385,9 @@ def item_history_view(request):
 
             with connection.cursor() as cursor:
                 if auto_serials_enabled(request):
-                    # One row for each document line, with the serial typed on a sale line; a purchase line also has
-                    # the final cost of one piece, for a company that uses linked expenses.
-                    cursor.execute("SELECT * FROM auto_serial_item_history_costs(%s, %s, %s)" if linked_costs_visible(request)
+                    # One row for each document line, with the serial typed on a sale line; a purchase line also names
+                    # each linked expense with its amount and has the final cost of one piece, for a company that uses them.
+                    cursor.execute("SELECT * FROM auto_serial_item_history_expenses(%s, %s, %s)" if linked_costs_visible(request)
                                    else "SELECT * FROM auto_serial_item_history(%s, %s, %s)",[item_name_cap,from_date,to_date])
                 else:
                     cursor.execute("SELECT * FROM item_transaction_history(%s,%s, %s)",[item_name_cap,from_date,to_date])

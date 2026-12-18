@@ -404,6 +404,7 @@ Two safeguards apply across all of them:
   - An expense attaches to a bill or an opening stock load only. `auto_serial_save_landed_cost_links` refuses a piece with "With automatic serials, an expense is attached to a purchase bill or an opening stock load.", and the serial lookup refuses too.
   - Bills are found by number, vendor or date, never by a serial on them (`auto_serial_find_bills_json`).
   - Added 2026-12-16 on the company's request: the final cost of one piece on the bill panel, Stock Worth and Item History (`auto_serial_piece_cost`, `auto_serial_stock_worth_costs`, `auto_serial_item_history_costs`).
+  - Added 2026-12-18 on the owner's request: Item History names each linked expense of a purchase line with its voucher and the amount the line carries (`auto_serial_item_history_expenses`, from `auto_serial_item_history_lines`). Stock Worth leaves out the item number, market price and running totals and gets a totals row at the end; Stock Summary leaves out the item number and the drafts column.
   - The attach preview and a bill's costs come by line: `auto_serial_preview_json` and `auto_serial_bill_cost_json`. The bill panel shows each line's quantity, purchase price and cost, linked expenses, final cost, and where its pieces are now ("7 In stock · 3 Returned to vendor").
   - The Linked Expenses report has no serial filter, and the cost of one piece is refused.
 - **On the pages.**

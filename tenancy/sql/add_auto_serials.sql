@@ -1196,19 +1196,21 @@ $$;
 -- Item History: each purchase or opening stock line, each sale line and each
 -- return of the matching items in the period, with how many pieces it holds,
 -- its price and the serial typed on a sale line. The rows are Item History's
--- own, counted, and a day reads purchases, sales, returns, vendor returns. A
--- purchase or opening stock line also says what one of its pieces costs with
--- the expenses on the bill, for a company that uses linked expenses.
-CREATE OR REPLACE FUNCTION auto_serial_item_history_costs(p_item_name text, p_from_date date DEFAULT NULL,
+-- own, counted. A purchase or opening stock line also says what one of its
+-- pieces costs with the expenses on the bill, and `line` is the line it is:
+-- the bill line of a purchase, the invoice line of a sale. Not in order; the
+-- readers below put a day's purchases, sales, returns and vendor returns in turn.
+CREATE OR REPLACE FUNCTION auto_serial_item_history_lines(p_item_name text, p_from_date date DEFAULT NULL,
                                                           p_to_date date DEFAULT NULL)
 RETURNS TABLE (item_name text, transaction_date date, transaction_type text, document_id bigint,
-               counterparty text, quantity bigint, price numeric, final_cost_per_piece numeric, serial_note text)
+               counterparty text, quantity bigint, price numeric, final_cost_per_piece numeric, serial_note text,
+               line bigint)
 LANGUAGE sql STABLE AS $$
     WITH linked AS (
         SELECT s.unit_id, sum(s.amount) AS total FROM landed_cost_shares() s GROUP BY s.unit_id
     )
     SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
-           h.price, h.piece_cost, h.serial_note
+           h.price, h.piece_cost, h.serial_note, h.line
     FROM (
         SELECT i.item_name::text AS item_name, p.invoice_date AS transaction_date, 'PURCHASE'::text AS transaction_type,
                p.purchase_invoice_id AS document_id, v.party_name::text AS counterparty, count(*) AS quantity,
@@ -1259,7 +1261,19 @@ LANGUAGE sql STABLE AS $$
           AND (p_from_date IS NULL OR r.return_date >= p_from_date)
           AND (p_to_date IS NULL OR r.return_date <= p_to_date)
         GROUP BY i.item_name, r.return_date, r.purchase_return_id, v.party_name, ri.unit_price
-    ) h
+    ) h;
+$$;
+
+-- The lines above in order, for a company that uses linked expenses: a day
+-- reads purchases, sales, returns, vendor returns.
+CREATE OR REPLACE FUNCTION auto_serial_item_history_costs(p_item_name text, p_from_date date DEFAULT NULL,
+                                                          p_to_date date DEFAULT NULL)
+RETURNS TABLE (item_name text, transaction_date date, transaction_type text, document_id bigint,
+               counterparty text, quantity bigint, price numeric, final_cost_per_piece numeric, serial_note text)
+LANGUAGE sql STABLE AS $$
+    SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
+           h.price, h.final_cost_per_piece, h.serial_note
+    FROM auto_serial_item_history_lines(p_item_name, p_from_date, p_to_date) h
     ORDER BY h.transaction_date,
              array_position(ARRAY['PURCHASE', 'SALE', 'SALE RETURN', 'PURCHASE RETURN'], h.transaction_type),
              h.document_id, h.line, h.price;
@@ -1274,6 +1288,35 @@ LANGUAGE sql STABLE AS $$
     SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
            h.price, h.serial_note
     FROM auto_serial_item_history_costs(p_item_name, p_from_date, p_to_date) h;
+$$;
+
+-- Item History for a company that uses linked expenses, as the screen shows it:
+-- a purchase or opening stock line also names each expense linked to it, with
+-- its voucher and the amount this line carries ("CARRY (CON-2) 148500.00", the
+-- next after "; "), so its price plus those amounts shared over its pieces is
+-- its final cost per piece. A reader of its own, so the image before it, which
+-- creates the readers above again at every start, can still be put back.
+CREATE OR REPLACE FUNCTION auto_serial_item_history_expenses(p_item_name text, p_from_date date DEFAULT NULL,
+                                                             p_to_date date DEFAULT NULL)
+RETURNS TABLE (item_name text, transaction_date date, transaction_type text, document_id bigint,
+               counterparty text, quantity bigint, price numeric, linked_expenses text,
+               final_cost_per_piece numeric, serial_note text)
+LANGUAGE sql STABLE AS $$
+    SELECT h.item_name, h.transaction_date, h.transaction_type, h.document_id, h.counterparty, h.quantity,
+           h.price, x.listed, h.final_cost_per_piece, h.serial_note
+    FROM auto_serial_item_history_lines(p_item_name, p_from_date, p_to_date) h
+    LEFT JOIN LATERAL (
+        SELECT string_agg(e.expense_party || COALESCE(' (' || e.reference_no || ')', '') || ' ' || e.amount::text,
+                          '; ' ORDER BY e.posted_on, e.link_id) AS listed
+        FROM (SELECT c.link_id, c.expense_party, c.reference_no, c.posted_on, sum(c.amount) AS amount
+              FROM landed_cost_expenses(h.document_id) c
+              JOIN purchaseunits u ON u.unit_id = c.unit_id
+              WHERE u.purchase_item_id = h.line
+              GROUP BY c.link_id, c.expense_party, c.reference_no, c.posted_on) e
+    ) x ON h.transaction_type = 'PURCHASE'
+    ORDER BY h.transaction_date,
+             array_position(ARRAY['PURCHASE', 'SALE', 'SALE RETURN', 'PURCHASE RETURN'], h.transaction_type),
+             h.document_id, h.line, h.price;
 $$;
 
 -- Sale-wise Profit: one row for each sale line, counting the pieces still sold

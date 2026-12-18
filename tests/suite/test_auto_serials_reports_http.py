@@ -20,6 +20,7 @@ A company without the option keeps every one of these as it was.
 """
 
 from datetime import date
+from decimal import Decimal
 from io import StringIO
 import json
 import os
@@ -165,15 +166,31 @@ def run(t, other_schema):
             == [(a10, "7", bill, 7, 32000.0, 224000.0, 700.0, 224700.0),
                 (cover, "2", bill, 2, 500.0, 1000.0, 200.0, 1200.0)]
             and "serial_number" not in worth[0], str(worth)[:400])
-    t.check(g, "Stock Worth's running totals end at the stock's value: 225,000 bought, 225,900 final",
-            float(worth[-1]["running_total_purchase"]) == 225000.0 and float(worth[-1]["running_total_final"]) == 225900.0
-            and float(worth[-1]["running_total_market"]) == 7 * 41000 + 2 * 800)
     per_piece = t.has_function("auto_serial_piece_cost")   # the image the cleanup gate tests first has no such figure
+    # A build before 2026-12-18 still sends the item number, market price and running totals.
+    trimmed = t.has_function("auto_serial_item_history_expenses")
+    if trimmed:
+        t.check(g, "Stock Worth: no item number, market price or running total; the page adds the totals",
+                [list(r) for r in worth] == [["item_name", "quantity", "bill_id", "bill_date", "pieces", "purchase_price",
+                                              "final_cost_per_piece", "purchase_value", "linked_expenses",
+                                              "final_cost"]] * 2
+                and sum(r["pieces"] for r in worth) == 9
+                and sum(Decimal(r["purchase_value"]) for r in worth) == Decimal("225000")
+                and sum(Decimal(r["final_cost"]) for r in worth) == Decimal("225900"), str(worth)[:400])
+        summary = post(owner, R + "stock-summary/", {}).json()
+        t.check(g, "Stock Summary: no item number and no drafts, which the company cannot keep",
+                summary and all(list(r) == ["item_name", "category", "brand", "quantity_in_stock"] for r in summary)
+                and {r["item_name"]: r["quantity_in_stock"] for r in summary}.get(a10) == 7, str(summary)[:300])
+    else:
+        t.check(g, "Stock Worth's running totals end at the stock's value: 225,000 bought, 225,900 final",
+                float(worth[-1]["running_total_purchase"]) == 225000.0
+                and float(worth[-1]["running_total_final"]) == 225900.0
+                and float(worth[-1]["running_total_market"]) == 7 * 41000 + 2 * 800)
     if per_piece:
         t.check(g, "Stock Worth: what one piece of each line costs in the end, next to its purchase price",
                 [(r["item_name"], float(r["purchase_price"]), float(r["final_cost_per_piece"])) for r in worth]
                 == [(a10, 32000.0, 32100.0), (cover, 500.0, 600.0)]
-                and list(worth[0])[6:8] == ["purchase_price", "final_cost_per_piece"]
+                and (list(worth[0])[5:7] if trimmed else list(worth[0])[6:8]) == ["purchase_price", "final_cost_per_piece"]
                 and data["labels"]["final_cost_per_piece"] == "Final cost per piece", str(worth)[:400])
 
     # ── Item History by document line ───────────────────────────────────
@@ -191,7 +208,15 @@ def run(t, other_schema):
         t.check(g, "Item History: what one piece of each purchase costs in the end; no other line has such a figure",
                 [(r["transaction_type"], r["final_cost_per_piece"] and float(r["final_cost_per_piece"])) for r in history]
                 == [("PURCHASE", 30000.0), ("PURCHASE", 32100.0), ("SALE", None), *((row[0], None) for row in returns)]
-                and list(history[0])[6:8] == ["price", "final_cost_per_piece"], str(history)[:400])
+                and [k for k in history[0] if k in ("price", "final_cost_per_piece")] == ["price", "final_cost_per_piece"],
+                str(history)[:400])
+    if trimmed:
+        t.check(g, "Item History: a purchase names each linked expense with its voucher and the amount the line "
+                   "carries (1,000 of the 1,300 freight for 10 of the bill's 13 pieces); no other line names one",
+                [(r["transaction_type"], r["linked_expenses"]) for r in history]
+                == [("PURCHASE", None), ("PURCHASE", f"{freight} (FRT-1) 1000.00"), ("SALE", None),
+                    *((row[0], None) for row in returns)]
+                and list(history[0])[6:9] == ["price", "linked_expenses", "final_cost_per_piece"], str(history)[:400])
 
     # ── Sale-wise Profit by sale line ───────────────────────────────────
     wise = get(owner, "/sales-reports/api/sale-wise/", {"from": "2025-01-01", "to": "2026-12-31"}).json()
@@ -396,6 +421,11 @@ def run(t, other_schema):
         piece = t.one(f'SELECT serial_number FROM "{other_schema}".purchaseunits ORDER BY unit_id LIMIT 1')
         theirs = elsewhere.post(R + "serial-ledger/", json.dumps({"serial": piece}), content_type="application/json")
         worth = elsewhere.post(R + "stock-worth-report/", "{}", content_type="application/json").json()
+        their_summary = elsewhere.post(R + "stock-summary/", "{}", content_type="application/json").json()
+        t.check(g, "a company without the option keeps the whole Stock Summary and Stock Worth",
+                (not their_summary or {"item_id", "reserved_on_drafts"} <= set(their_summary[0]))
+                and (not worth or {"item_id", "market_price", "running_total_purchase"} <= set(worth[0])),
+                f"{str(their_summary)[:150]} {str(worth)[:150]}")
         wise = elsewhere.get("/sales-reports/api/sale-wise/", {"from": "2000-01-01", "to": "2100-12-31"}).json()
         t.check(g, "a company without the option still reads its serial reports by serial",
                 theirs.status_code == 200 and (not worth or "serial_number" in worth[0])

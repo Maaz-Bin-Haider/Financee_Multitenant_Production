@@ -320,12 +320,32 @@ assert.strictEqual(cell({ k: "serial_note", t: "text" }, `<img src=x onerror="a(
 assert.strictEqual(cell({ k: "serial_note", t: "text" }, null), "<td>—</td>");
 assert.strictEqual(cell({ k: "serial_note", t: "text" }, ""), "<td>—</td>");
 assert.strictEqual(cell({ k: "quantity", t: "int" }, 5), "page:quantity:5");
+// Stock Worth's totals: counts and amounts of every line added up in the table's own columns, the
+// prices of one piece left blank, exact to the paisa; nothing for any other report.
+const worthRows = [
+  { item_name: "A10", quantity: "7", bill_id: 3, bill_date: "2025-12-10", pieces: 5, purchase_price: "32000.00",
+    final_cost_per_piece: "32100.00", purchase_value: "160000.00", linked_expenses: "500.10", final_cost: "160500.10" },
+  { item_name: "", quantity: "", bill_id: 4, bill_date: "2025-12-11", pieces: 2, purchase_price: "0.10",
+    final_cost_per_piece: "0.30", purchase_value: "0.20", linked_expenses: "0.20", final_cost: "0.40" },
+  { item_name: "COVER", quantity: "2", bill_id: 3, bill_date: "2025-12-10", pieces: 2, purchase_price: "500.00",
+    final_cost_per_piece: "600.00", purchase_value: "1000.00", linked_expenses: "0", final_cost: "1000.00" }];
+assert.deepStrictEqual(reports.worthTotals(worthRows, "Total"),
+                       ["Total", "9", "", "", "9", "", "", "161000.20", "500.30", "161500.50"]);
+assert.deepStrictEqual(reports.worthTotals(worthRows.map(r => ({ item_name: r.item_name, quantity: r.quantity,
+  bill_id: r.bill_id, bill_date: r.bill_date, pieces: r.pieces, purchase_price: r.purchase_price,
+  purchase_value: r.purchase_value })), "کل"), ["کل", "9", "", "", "9", "", "161000.20"]);
+assert.strictEqual(reports.worthTotals([{ item_name: "A10", quantity_in_stock: 7 }], "Total"), null);
+assert.strictEqual(reports.worthTotals([], "Total"), null);
 // The tag sends every label the script uses, and the two pages load it once, after their own scripts.
 const reportsScript = read("static", "js", "auto_serial_reports.js");
 for (const key of new Set((reportsScript.match(/labels\.(\w+)/g) || []).map(found => found.slice(7)))) {
   assert.ok(tags.includes(`"${key}": gettext_noop(`), `the server sends no report label ${key}`);
 }
 assert.ok(read("templates", "auto_serials", "reports.html").includes("js/auto_serial_reports.js"));
+assert.ok(reportsScript.includes("root.renderTable = function (rows)")
+          && reportsScript.includes("root.selectReport = function () { drop();")
+          && reportsScript.includes('foot.className = "auto-serial-totals"')
+          && reportsScript.includes('foot.hidden = Boolean(document.querySelector("#reportBody tr.filtered-out"))'));
 const stockPage = read("templates", "display_report_templates", "stock_reports_template.html");
 assert.strictEqual((stockPage.match(/{% auto_serials_reports /g) || []).length, 1);
 assert.ok(stockPage.includes(`<script src="{% static 'js/stock_reports.js' %}"></script>{% auto_serials_reports "stock" %}\n`));
