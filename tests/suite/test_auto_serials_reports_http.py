@@ -370,6 +370,30 @@ def run(t, other_schema):
             str(filtered)[:300])
     t.check(g, "the stock reports page sends the Linked Expenses report without its serial filter",
             b'"no_serials": true' in page.content)
+    if t.has_function("auto_serial_linked_expense_bills_json"):
+        # Since 2026-12-18 the report opens each voucher's bills, with their vendor and the items it reached,
+        # and a voucher with something left to attach opens its attach screen, for a user who may attach.
+        opens = f"/purchase/purchasing/?landed_cost_bill={bill}"
+        paid = next((row for row in listed["rows"] if row["kind"] == "payment" and row["id"] == payment), {})
+        left = next((row for row in listed["rows"] if row["kind"] == "payment" and row["id"] == second), {})
+        t.check(g, "Linked Expenses: the freight opens its bill, with the vendor and each line's pieces and costs",
+                [(each["bill_id"], each["vendor"], each["url"],
+                  [(line["item_name"], line["pieces"], float(line["amount"]), float(line["per_piece"]),
+                    float(line["final_cost_per_piece"])) for line in each["lines"]])
+                 for each in paid.get("bills", [])]
+                == [(bill, vendor, opens, [(a10, 10, 1000.0, 100.0, 32100.0), (cover, 3, 300.0, 100.0, 600.0)])]
+                and [target.get("bill_url") for target in paid.get("shown", [])] == [opens]
+                and paid.get("attach_url") is None, str(paid)[:600])
+        t.check(g, "Linked Expenses: an expense not attached yet opens its attach screen",
+                left.get("bills") == [] and left.get("attach_url") == f"/landed-cost/payment/{second}/", str(left)[:300])
+        looker = member("view_stock_reports_page", "view_payment", "view_purchase")
+        seen = get(looker, "/landed-cost/lookup/report/", {"from": "2025-01-01", "to": "2026-12-31"}).json()
+        theirs = {(row["kind"], row["id"]): row for row in seen.get("rows", [])}
+        t.check(g, "Linked Expenses: a user who may not attach is offered no attach screen",
+                (("payment", payment) in theirs and theirs[("payment", payment)]["bills"]
+                 and all(row["attach_url"] is None for row in theirs.values())), str(seen)[:300])
+        t.check(g, "the stock reports page sends the seven columns' labels",
+                b'"where_now": "Where it is now"' in page.content and b'"attach_rest": "Attach the rest"' in page.content)
     purchase_page = get(owner, "/purchase/purchasing/")
     from landed_cost.reports import AUTO_LABELS
     if "expense_per_piece" in AUTO_LABELS:
@@ -445,6 +469,8 @@ def run(t, other_schema):
                 f"{theirs.status_code} {str(worth)[:100]}")
         t.check(g, "a company without the option keeps its bill panel's labels",
                 b'"expense_per_piece"' not in elsewhere.get("/purchase/purchasing/").content)
+        t.check(g, "a company without the option keeps its Linked Expenses columns",
+                b'"where_now"' not in elsewhere.get(R + "stock-summary/").content)
         found = elsewhere.get("/spotlight/search/", {"q": piece}).json()
         t.check(g, "a company without the option still finds a serial in Spotlight",
                 "serial" in {group["key"] for group in found["groups"]}, str(found)[:300])

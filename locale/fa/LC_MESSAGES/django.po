@@ -7127,3 +7127,9 @@ msgstr "جمع هزینه‌ها"
 
 msgid "Final cost is for your information. The books keep the purchase cost."
 msgstr "هزینهٔ نهایی فقط برای اطلاع شماست. دفاتر همان هزینهٔ خرید را نگه می‌دارند."
+
+msgid "Where it is now"
+msgstr "اکنون کجاست"
+
+msgid "Attach the rest"
+msgstr "باقی‌مانده را پیوند دهید"

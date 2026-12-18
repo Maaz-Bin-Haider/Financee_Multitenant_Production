@@ -7127,3 +7127,9 @@ msgstr "إجمالي المصروفات"
 
 msgid "Final cost is for your information. The books keep the purchase cost."
 msgstr "التكلفة النهائية للاطلاع فقط. تبقى الدفاتر بتكلفة الشراء."
+
+msgid "Where it is now"
+msgstr "أين هو الآن"
+
+msgid "Attach the rest"
+msgstr "اربط الباقي"

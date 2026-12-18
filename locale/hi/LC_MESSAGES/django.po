@@ -7127,3 +7127,9 @@ msgstr "कुल खर्च"
 
 msgid "Final cost is for your information. The books keep the purchase cost."
 msgstr "अंतिम लागत केवल आपकी जानकारी के लिए है। खातों में खरीद लागत ही रहती है।"
+
+msgid "Where it is now"
+msgstr "अभी कहाँ है"
+
+msgid "Attach the rest"
+msgstr "बाकी जोड़ें"

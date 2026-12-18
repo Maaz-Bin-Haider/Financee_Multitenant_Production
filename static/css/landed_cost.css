@@ -242,6 +242,100 @@
 /* The totals add up every row, so they step aside while the search box hides some. */
 #reportTable.landed-cost-report-table:has(tbody tr.filtered-out) tfoot { display: none; }
 #landedCostReportNote { margin: 0; flex-shrink: 0; }
+/* Linked Expenses for a company with automatic serials: seven columns that fit without scrolling
+   sideways, a coloured status, links to each voucher and bill, a row of a voucher's bill items
+   opened under it, and on a phone each row as a small card of "column: value" lines. */
+#reportTable.landed-cost-auto-report.landed-cost-report-table :is(th, td):nth-child(n) {
+  text-align: start;
+  white-space: normal;
+  vertical-align: top;
+}
+#reportTable.landed-cost-auto-report.landed-cost-report-table :is(th, td):nth-child(4) { text-align: end; white-space: nowrap; }
+#reportTable.landed-cost-auto-report.landed-cost-report-table td:nth-child(1) { white-space: nowrap; }
+#reportTable.landed-cost-auto-report td:nth-child(2) a { white-space: nowrap; }
+#reportTable.landed-cost-auto-report.landed-cost-report-table td:nth-child(10) { min-width: 0; }
+.landed-cost-auto-line, .landed-cost-auto-value { display: block; }
+.landed-cost-auto-report .landed-cost-muted { font-size: .8rem; }
+.landed-cost-status {
+  display: inline-block;
+  padding: .1rem .55rem;
+  border-radius: var(--radius-lg);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.landed-cost-status-attached { background: var(--tint-green); color: var(--ink-green); }
+.landed-cost-status-partial { background: var(--tint-amber); color: var(--ink-amber); }
+.landed-cost-status-unattached { background: var(--tint-red); color: var(--ink-red); }
+.landed-cost-auto-attach { font-size: .8rem; }
+#reportTable.landed-cost-auto-report td:nth-child(5) a { white-space: nowrap; }
+.landed-cost-auto-toggle {
+  margin-top: .3rem;
+  padding: .1rem .5rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--ink-blue);
+  font-size: .78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.landed-cost-auto-toggle::after { content: " \25BE"; }
+.landed-cost-auto-toggle[aria-expanded="true"]::after { content: " \25B4"; }
+#reportTable tbody tr.landed-cost-auto-detail,
+#reportTable tbody tr.landed-cost-auto-detail:hover { background: var(--bg-surface-alt) !important; }
+#reportTable tbody tr.landed-cost-auto-detail > td { padding: .6rem .9rem .8rem; }
+.landed-cost-auto-bill { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; font-size: .85rem; }
+.landed-cost-auto-open { margin-inline-start: auto; }
+.landed-cost-auto-items { margin: .35rem 0 .6rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.landed-cost-auto-items > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  padding: .3rem .5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.landed-cost-auto-items-head { font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: .72rem; }
+.landed-cost-auto-items > div > span:nth-child(n+2) { text-align: end; white-space: nowrap; }
+.landed-cost-auto-items > .landed-cost-auto-items-head > span:nth-child(n) { white-space: normal; }
+.landed-cost-auto-items-row > span:nth-child(3) { color: var(--ink-blue); }
+.landed-cost-auto-items-row > span:nth-child(5) { font-weight: 700; }
+@media (max-width: 640px) {
+  #reportTable.landed-cost-auto-report, #reportTable.landed-cost-auto-report :is(tbody, tfoot, tr, td) {
+    display: block;
+    width: 100%;
+  }
+  #reportTable.landed-cost-auto-report thead, .landed-cost-auto-items-head { display: none !important; }
+  #reportTable.landed-cost-auto-report tr.filtered-out,
+  #reportTable.landed-cost-auto-report tr[hidden],
+  #reportTable.landed-cost-auto-report:has(tbody tr.filtered-out) tfoot { display: none; }
+  #reportTable.landed-cost-auto-report :is(tbody, tfoot) tr {
+    margin-bottom: .5rem;
+    padding: .5rem .7rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+  }
+  #reportTable.landed-cost-auto-report tbody tr.landed-cost-auto-detail { margin-top: -.5rem; border-top: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  #reportTable.landed-cost-auto-report.landed-cost-report-table :is(td, td:nth-child(n)) {
+    padding: .2rem 0;
+    border: 0;
+    text-align: start;
+    white-space: normal;
+  }
+  #reportTable.landed-cost-auto-report td[data-label], .landed-cost-auto-items [data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  #reportTable.landed-cost-auto-report td[data-label] > * { min-width: 0; text-align: end; overflow-wrap: anywhere; }
+  :is(#reportTable.landed-cost-auto-report td, .landed-cost-auto-items span)[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--text-secondary);
+  }
+  #reportTable.landed-cost-auto-report td[data-label]:empty { display: none; }
+  .landed-cost-auto-items > div.landed-cost-auto-items-row { display: block; padding: .3rem 0; }
+  .landed-cost-auto-items-row > span:first-child { display: block; font-weight: 700; }
+}
 @media (max-width: 900px) {
   #report-form-container .filter-form.landed-cost-filter,
   .landed-cost-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

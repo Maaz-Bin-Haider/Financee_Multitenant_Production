@@ -294,7 +294,8 @@ function injectToolbar(total) {
   $("#tableSearch").on("input", function () {
     const q = this.value.toLowerCase().trim();
     let vis = 0;
-    $("#reportBody tr").each(function () {
+    // A row opened under another (data-detail-row) is not one of the report's rows.
+    $("#reportBody tr:not([data-detail-row])").each(function () {
       const show = !q || $(this).text().toLowerCase().includes(q);
       $(this).toggleClass("filtered-out", !show);
       if (show) vis++;
@@ -319,8 +320,9 @@ $(document).on("click", "#download_pdf", function () {
 
   const colHeaders = [...document.querySelectorAll("#reportTable thead th")].map(th => th.textContent.trim());
   const rowData    = [];
-  document.querySelectorAll("#reportBody tr:not(.filtered-out):not([data-zero-stock])").forEach(tr => {
-    const cells = [...tr.querySelectorAll("td")].map(td => td.textContent.trim());
+  document.querySelectorAll("#reportBody tr:not(.filtered-out):not([data-zero-stock]):not([data-detail-row])").forEach(tr => {
+    // A cell may carry the text a file shows in place of what it draws (data-pdf).
+    const cells = [...tr.querySelectorAll("td")].map(td => td.dataset.pdf != null ? td.dataset.pdf : td.textContent.trim());
     if (cells.length && !cells[0].includes(financeeGettext("No records"))) rowData.push(cells);
   });
 
@@ -403,7 +405,7 @@ $(document).on("click", "#download_csv", function () {
   rows.push([]);
   rows.push([...tbl.querySelectorAll("thead th")].map(th => th.textContent.trim()));
 
-  tbl.querySelectorAll("tbody tr:not(.filtered-out)").forEach(tr => {
+  tbl.querySelectorAll("tbody tr:not(.filtered-out):not([data-detail-row])").forEach(tr => {
     const row = [...tr.querySelectorAll("td")].map(td => {
       // A cell may carry the plain number a spreadsheet reads beside the grouped one on screen.
       let v = td.dataset.csv != null ? td.dataset.csv : td.textContent.trim();

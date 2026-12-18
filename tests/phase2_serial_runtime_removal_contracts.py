@@ -326,9 +326,13 @@ checks = {
     # Re-pinned 2026-12-18 for the bill panel of a company with automatic serials
     # (still 280): landed_cost_reports.js and landed_cost.css draw its bill's sum,
     # expenses and lines anew; the panel of a serial company draws as before.
+    # Re-pinned 2026-12-18 for Linked Expenses of a company with automatic serials
+    # (still 280): landed_cost_reports.js, landed_cost.css and auto_serial_reports.js
+    # draw its seven columns; stock_reports.js leaves an opened row out of its
+    # search and files and reads a cell's data-pdf. Other reports draw as before.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "0b600b3b42399e6756f7e87e9bffe8f2dc5f6b084135fcbe0f1e62a6deb5ca36",
+        and files_hash(serial_ui_paths) == "3da4937f78cdb63a7ea3e00e76a196acfd9864b05e835b0c1d84166c6de397a1",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -422,9 +426,11 @@ checks = {
     # Re-pinned 2026-12-18 again: Item History's rows come from the new
     # auto_serial_item_history_lines, and auto_serial_item_history_expenses names
     # each linked expense of a purchase line (add_auto_serials.sql only).
+    # Re-pinned 2026-12-18 for Linked Expenses: auto_serial_linked_expense_bills_json
+    # reads each voucher's bills and items (add_auto_serials.sql only).
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "927e01d083004ca77a753571ac96b181ea99ffdc5b90d50ec8e5083916b33d35",
+        and files_hash(serial_sql_paths) == "408f12dec355314c7b1155a553ba0ce7f30c3335e448778e915c0916e8786a4b",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

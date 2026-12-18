@@ -174,6 +174,12 @@
   if (data.page === "stock" && typeof root.financeeColumnLabel === "function") {
     root.financeeColumnLabel = columnLabel(root.financeeColumnLabel, labels);
   }
+  // The page draws PDF and CSV buttons above its table, and each report adds its own beside the
+  // search box (injectToolbar): the company sees one set.
+  if (data.page === "stock") {
+    const extra = document.querySelector(".right-panel > .table-actions");
+    if (extra) extra.style.display = "none";
+  }
   // renderTable and selectReport are the stock reports page's own (static/js/stock_reports.js).
   // Stock Worth gets its totals in the table's footer, which the page's PDF and CSV take while
   // every row shows; the footer hides while the filter leaves rows out, since it adds them all.

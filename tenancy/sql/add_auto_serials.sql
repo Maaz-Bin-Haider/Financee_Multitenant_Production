@@ -1563,6 +1563,69 @@ LANGUAGE sql STABLE AS $$
     WHERE c.cost IS NOT NULL;
 $$;
 
+-- The Linked Expenses report of such a company: for each expense voucher asked
+-- for ([{"kind": "contra", "id": 2}, ...]), the bills it is attached to, with their
+-- date and vendor, and on each bill the lines it reached: their pieces, what this
+-- voucher put on them, that amount per piece, and what one piece of the line costs
+-- in the end, the bill panel's figure (auto_serial_bill_cost_json). Keyed by
+-- "kind:id"; it only reads.
+CREATE OR REPLACE FUNCTION auto_serial_linked_expense_bills_json(p_vouchers jsonb) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH asked AS (
+        SELECT DISTINCT v.value->>'kind' AS kind, (v.value->>'id')::bigint AS id
+        FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_vouchers) = 'array' THEN p_vouchers
+                                       ELSE '[]'::jsonb END) v(value)
+        WHERE v.value->>'kind' IN ('payment', 'contra') AND v.value->>'id' ~ '^[1-9][0-9]{0,17}$'
+    ), bills AS (
+        SELECT DISTINCT COALESCE(l.purchase_invoice_id, i.purchase_invoice_id) AS bill_id
+        FROM asked a
+        JOIN landed_cost_links l ON (a.kind = 'payment' AND l.payment_id = a.id)
+                                 OR (a.kind = 'contra' AND l.contra_id = a.id)
+        LEFT JOIN purchaseunits u ON u.unit_id = l.unit_id
+        LEFT JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id
+    ), expenses AS MATERIALIZED (
+        SELECT e.unit_id, e.amount, e.voucher_kind, e.voucher_id
+        FROM bills b
+        CROSS JOIN LATERAL landed_cost_expenses(b.bill_id) e
+    ), lines AS (
+        SELECT i.purchase_invoice_id AS bill_id, i.purchase_item_id, item.item_name, i.unit_price,
+               count(*) AS pieces, COALESCE(sum(x.linked), 0) AS linked
+        FROM bills b
+        JOIN purchaseitems i ON i.purchase_invoice_id = b.bill_id
+        JOIN items item ON item.item_id = i.item_id
+        JOIN purchaseunits u ON u.purchase_item_id = i.purchase_item_id
+        LEFT JOIN LATERAL (SELECT sum(e.amount) AS linked FROM expenses e WHERE e.unit_id = u.unit_id) x ON true
+        GROUP BY i.purchase_invoice_id, i.purchase_item_id, item.item_name, i.unit_price
+    ), mine AS (
+        SELECT e.voucher_kind, e.voucher_id, u.purchase_item_id, sum(e.amount) AS amount
+        FROM expenses e
+        JOIN asked a ON a.kind = e.voucher_kind AND a.id = e.voucher_id
+        JOIN purchaseunits u ON u.unit_id = e.unit_id
+        GROUP BY e.voucher_kind, e.voucher_id, u.purchase_item_id
+    ), per_bill AS (
+        SELECT m.voucher_kind, m.voucher_id, l.bill_id, sum(m.amount) AS amount,
+               jsonb_agg(jsonb_build_object(
+                   'item_name', l.item_name, 'pieces', l.pieces, 'amount', m.amount,
+                   'per_piece', auto_serial_piece_cost(m.amount, l.pieces),
+                   'final_cost_per_piece', auto_serial_piece_cost(l.pieces * l.unit_price + l.linked, l.pieces))
+                   ORDER BY l.purchase_item_id) AS lines
+        FROM mine m
+        JOIN lines l ON l.purchase_item_id = m.purchase_item_id
+        GROUP BY m.voucher_kind, m.voucher_id, l.bill_id
+    )
+    SELECT COALESCE(jsonb_object_agg(k.key, k.bills), '{}'::jsonb)
+    FROM (
+        SELECT p.voucher_kind || ':' || p.voucher_id AS key,
+               jsonb_agg(jsonb_build_object(
+                   'bill_id', p.bill_id, 'opening', COALESCE(b.is_opening, false), 'bill_date', b.invoice_date,
+                   'vendor', v.party_name, 'amount', p.amount, 'lines', p.lines) ORDER BY p.bill_id) AS bills
+        FROM per_bill p
+        JOIN purchaseinvoices b ON b.purchase_invoice_id = p.bill_id
+        LEFT JOIN parties v ON v.party_id = b.vendor_id
+        GROUP BY p.voucher_kind, p.voucher_id
+    ) k;
+$$;
+
 -- Attaching an expense: to a purchase bill or an opening stock load only. The
 -- rest is save_landed_cost_links, unchanged.
 CREATE OR REPLACE FUNCTION auto_serial_save_landed_cost_links(

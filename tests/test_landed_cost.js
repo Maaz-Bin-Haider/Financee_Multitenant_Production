@@ -272,6 +272,52 @@ assert.deepStrictEqual(rp.reportTotals(labels, totals, true),
 assert.strictEqual(rp.reportTotals(labels, totals).length, rp.REPORT_COLUMNS.length);
 assert.strictEqual(rp.reportCells(labels, voucher).length, rp.REPORT_COLUMNS.length);
 
+// The same report for a company with automatic serials: seven columns. The voucher says its kind,
+// the expense who paid it, each bill its vendor (and its share when there are several), "where it
+// is now" only its parts that are not zero, and the status what is left to attach.
+const autoVoucher = Object.assign({}, voucher, {
+  targets: 2, shown: [{ target: "bill", bill_id: 11, opening: false, amount: 600 },
+                      { target: "bill", bill_id: 12, opening: true, amount: 400 }],
+  bills: [{ bill_id: 11, vendor: "TALHA DUBAI", lines: [] }, { bill_id: 12, vendor: null, lines: [] }],
+});
+assert.deepStrictEqual(rp.autoCells(labels, autoVoucher, true), [
+  "2026-01-20", "<contra> CON-17", "Repair, Lahore (<paid_from>: Bank)", "3000.00",
+  "<bill> #11 · TALHA DUBAI (600.00); <opening> #12 (400.00)", "<sold> 1000.00",
+  "<status_partial> · <remaining>: 2000.00"]);
+const oneBill = Object.assign({}, autoVoucher, {
+  kind: "payment", reference_no: null, paid_from: null, targets: 1, status: "attached", remaining: 0,
+  in_hand: 148500, on_sold: 0, shown: [autoVoucher.shown[0]] });
+assert.deepStrictEqual(rp.autoCells(labels, oneBill), [
+  "2026-01-20", "<payment> #17", "Repair, Lahore", "3,000.00", "<bill> ⁦#11⁩ · TALHA DUBAI",
+  "<in_stock> 148,500.00", "<status_attached>"]);
+assert.strictEqual(rp.autoCells(labels, Object.assign({}, oneBill, { kind: "charge" }))[1], "<bill_shipping> #17");
+assert.deepStrictEqual(rp.autoCells(labels, Object.assign({}, voucher, { bills: undefined, targets: 7 }), true)[4],
+  "<bill> #11 (1000.00); <opening> #12 (0.50); +5 <more>");
+assert.deepStrictEqual(rp.autoCells(labels, Object.assign({}, oneBill, { status: "unattached", targets: 0, shown: [],
+  in_hand: 0, remaining: 3000 })).slice(4), ["", "", "<status_unattached>"]);
+assert.deepStrictEqual(rp.autoTotals(labels, totals, true),
+  ["<total>", "2", "", "7000.00", "", "<in_stock> 3000.00 · <sold> 2000.00", "<remaining>: 2000.00"]);
+assert.deepStrictEqual(rp.autoTotals(labels, Object.assign({}, totals, { remaining: 0, in_hand: 0, on_sold: 0 })),
+  ["<total>", "2", "", "7,000.00", "", "", ""]);
+// Drawn on the page: links to the voucher, each bill and the attach screen; a row of the bills' items
+// opened under its row, which the page's search, row count, PDF and CSV leave aside.
+for (const used of ["autoRow(body, row, columns)", "linked(row.reference_no || \"#\" + row.id, row.url)", "link.href = target.bill_url;",
+                    "attach.href = row.attach_url;", "open.href = bill.url;", 'detail.dataset.detailRow = "";',
+                    'toggle.setAttribute("aria-expanded", "false");', "cell.dataset.pdf = shown[index].replace(",
+                    "cell.dataset.csv = bare[index];", 'shown[index].replace(/[\\u2066-\\u2069]/g, "")', 'sheet.classList.add("landed-cost-auto-report");',
+                    "const auto = Boolean(list.no_serials);", 'items.setAttribute("role", "table");']) {
+  assert.ok(reportsScript.includes(used), `the Linked Expenses report of automatic serials no longer uses ${used}`);
+}
+// The opened items are no table: the page's PDF and CSV read every table row inside the report.
+assert.ok(!reportsScript.slice(reportsScript.indexOf("function billsRow(")).split("function linkedExpenses(")[0].includes("table("));
+const ownStock = fs.readFileSync(path.join(__dirname, "..", "static", "js", "stock_reports.js"), "utf8");
+assert.ok(ownStock.includes('$("#reportBody tr:not([data-detail-row])").each(')
+          && ownStock.includes('"#reportBody tr:not(.filtered-out):not([data-zero-stock]):not([data-detail-row])"')
+          && ownStock.includes("td.dataset.pdf != null ? td.dataset.pdf : td.textContent.trim()")
+          && ownStock.includes('tbl.querySelectorAll("tbody tr:not(.filtered-out):not([data-detail-row])")'));
+// Its labels go to that company only; the report of a serial company keeps its own.
+assert.ok(reports.includes('labels.update({key: _(text) for key, text in AUTO_LIST_LABELS.items()})'));
+assert.ok(reports.includes("if auto_serials_enabled(request):\n        _auto_rows(request, found[\"rows\"])"));
 // A CSV cell with a comma, a quote or a line break is quoted; direction marks never reach a file.
 assert.strictEqual(rp.csvCell("Repair, Lahore"), '"Repair, Lahore"');
 assert.strictEqual(rp.csvCell('say "hi"'), '"say ""hi"""');

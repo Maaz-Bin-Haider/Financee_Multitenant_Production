@@ -84,6 +84,51 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
             sourceText(labels, row), targetsText(labels, row, bare),
             amount(row.in_hand), amount(row.on_sold), amount(row.on_returned)];
   }
+  // The same report for a company with automatic serials, in seven columns: date, voucher (its kind
+  // and number), expense (and who paid it), amount, what it is attached to (each bill with its vendor),
+  // where that is now, and its status (with what is left to attach). As text, for the PDF and the CSV.
+  function voucherKind(labels, row) {
+    return row.kind === "charge" ? labels.bill_shipping : labels[row.kind] || row.kind;
+  }
+  function voucherName(labels, row) {
+    return voucherKind(labels, row) + " " + (row.reference_no || "#" + row.id);
+  }
+  function vendorOf(row, target) {
+    const bill = (row.bills || []).filter(function (each) { return each.bill_id === target.bill_id; })[0];
+    return bill && bill.vendor ? bill.vendor : "";
+  }
+  function autoTarget(labels, row, target, bare) {
+    const amount = bare ? plain : money;
+    return billName(labels, target.bill_id, target.opening, bare)
+      + (vendorOf(row, target) ? " · " + vendorOf(row, target) : "")
+      + (number(row.targets) > 1 ? " (" + amount(target.amount) + ")" : "");
+  }
+  function nowParts(labels, row, bare) {
+    const amount = bare ? plain : money;
+    return [["in_stock", row.in_hand], ["sold", row.on_sold], ["returned", row.on_returned]]
+      .filter(function (part) { return number(part[1]) !== 0; })
+      .map(function (part) { return labels[part[0]] + " " + amount(part[1]); });
+  }
+  function leftText(labels, row, bare) {
+    return row.status === "partial" ? labels.remaining + ": " + (bare ? plain : money)(row.remaining) : "";
+  }
+  function autoCells(labels, row, bare) {
+    const amount = bare ? plain : money;
+    const shown = (row.shown || []).map(function (target) { return autoTarget(labels, row, target, bare); });
+    const hidden = number(row.targets) - shown.length;
+    if (hidden > 0) shown.push("+" + hidden + " " + labels.more);
+    return [row.posted_on || "", voucherName(labels, row),
+            (row.expense_party || "") + (row.paid_from ? " (" + labels.paid_from + ": " + row.paid_from + ")" : ""),
+            amount(row.amount), shown.join("; "), nowParts(labels, row, bare).join(" · "),
+            [statusText(labels, row), leftText(labels, row, bare)].filter(Boolean).join(" · ")];
+  }
+  function autoTotals(labels, totals, bare) {
+    const amount = bare ? plain : money;
+    return [labels.total, String(totals.vouchers), "", amount(totals.amount), "",
+            nowParts(labels, { in_hand: totals.in_hand, on_sold: totals.on_sold, on_returned: totals.on_returned },
+                     bare).join(" · "),
+            number(totals.remaining) > 0 ? labels.remaining + ": " + amount(totals.remaining) : ""];
+  }
   function reportTotals(labels, totals, bare) {
     const amount = bare ? plain : money;
     return [labels.total, String(totals.vouchers), "", "", amount(totals.amount), amount(totals.attached),
@@ -145,7 +190,8 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
   const api = { money: money, plain: plain, billName: billName, expenseDetail: expenseDetail, serialRows: serialRows,
                 targetsText: targetsText, statusText: statusText, sourceText: sourceText,
                 REPORT_COLUMNS: REPORT_COLUMNS, reportCells: reportCells, reportTotals: reportTotals,
-                csvCell: csvCell, serialReport: serialReport, lineState: lineState, autoBill: autoBill };
+                csvCell: csvCell, serialReport: serialReport, lineState: lineState, autoBill: autoBill,
+                autoCells: autoCells, autoTotals: autoTotals };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const document = root.document;
@@ -213,7 +259,7 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
         if (old) old.remove();
       });
       const sheet = document.getElementById("reportTable");
-      if (sheet) { sheet.classList.remove("landed-cost-report-table"); sheet.deleteTFoot(); }
+      if (sheet) { sheet.classList.remove("landed-cost-report-table", "landed-cost-auto-report"); sheet.deleteTFoot(); }
     },
     report: linkedExpenses,
     serial: async function (url, serial) {
@@ -410,13 +456,140 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     holder.appendChild(input);
     return holder;
   }
+  // One row of the report for a company with automatic serials. Every cell carries its text for the
+  // CSV (data-csv, plain amounts) and the PDF (data-pdf), and names its column for a phone's card.
+  // A voucher with bills to show gets a button that opens a row of their items under it; that row
+  // is not one of the report's rows (data-detail-row): the search, the count and the files skip it.
+  function block(text, className) {
+    return make("span", text, "landed-cost-auto-line" + (className ? " " + className : ""));
+  }
+  function autoRow(body, row, columns) {
+    const row_ = body.insertRow();
+    const shown = autoCells(labels, row), bare = autoCells(labels, row, true);
+    const cells = columns.map(function () { return row_.insertCell(); });
+    cells[0].textContent = shown[0];
+    cells[1].appendChild(linked(row.reference_no || "#" + row.id, row.url));
+    cells[1].appendChild(block(voucherKind(labels, row), "landed-cost-muted"));
+    cells[2].appendChild(document.createTextNode(row.expense_party || ""));
+    if (row.paid_from) cells[2].appendChild(block(labels.paid_from + ": " + row.paid_from, "landed-cost-muted"));
+    cells[3].textContent = shown[3];
+    (row.shown || []).forEach(function (target) {
+      const place = block();
+      const name = isolated(billName(labels, target.bill_id, target.opening));
+      if (target.bill_url) {
+        const link = make("a");
+        link.href = target.bill_url;
+        link.appendChild(name);
+        place.appendChild(link);
+      } else {
+        place.appendChild(name);
+      }
+      const more = [vendorOf(row, target), number(row.targets) > 1 ? money(target.amount) : ""].filter(Boolean);
+      if (more.length) place.appendChild(block(more.join(" · "), "landed-cost-muted"));
+      cells[4].appendChild(place);
+    });
+    const hidden = number(row.targets) - (row.shown || []).length;
+    if (hidden > 0) cells[4].appendChild(block("+" + hidden + " " + labels.more, "landed-cost-muted"));
+    nowParts(labels, row).forEach(function (part) { cells[5].appendChild(block(part)); });
+    const chip = make("span", statusText(labels, row), "landed-cost-status landed-cost-status-" + row.status);
+    cells[6].appendChild(chip);
+    if (leftText(labels, row)) cells[6].appendChild(block(leftText(labels, row), "landed-cost-muted"));
+    if (row.attach_url) {
+      const attach = make("a", row.status === "partial" ? labels.attach_rest : labels.attach_now, "landed-cost-auto-attach");
+      attach.href = row.attach_url;
+      cells[6].appendChild(block()).appendChild(attach);
+    }
+    // What a file reads from each cell, whatever the cell draws; a bill number's direction marks
+    // stay on the screen.
+    cells.forEach(function (cell, index) {
+      cell.dataset.pdf = shown[index].replace(/[\u2066-\u2069]/g, "");
+      cell.dataset.csv = bare[index];
+    });
+    // On a phone a cell is its column's name beside one block of lines.
+    cells.forEach(function (cell, index) {
+      if (!index || !cell.firstChild) return;
+      const value = make("span", null, "landed-cost-auto-value");
+      while (cell.firstChild) value.appendChild(cell.firstChild);
+      cell.appendChild(value);
+    });
+    labelled(row_, columns);
+    if (!(row.bills || []).length) return row_;
+
+    const toggle = make("button", labels.items, "landed-cost-auto-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    cells[4].firstChild.appendChild(block()).appendChild(toggle);
+    let detail = null;
+    toggle.addEventListener("click", function () {
+      if (!detail) detail = billsRow(row_, row.bills, columns.length);
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      detail.hidden = !open || row_.classList.contains("filtered-out");
+    });
+    return row_;
+  }
+  // Under a row: each bill it is attached to, with its date, vendor and a link to it, and the
+  // items this expense reached there, as the bill panel shows them. The items are a grid, not a
+  // table: the page's PDF and CSV read every table row inside the report.
+  function grid(cells, className, role) {
+    const row = make("div", null, className);
+    row.setAttribute("role", "row");
+    cells.forEach(function (content) {
+      const cell = make("span");
+      cell.setAttribute("role", role);
+      if (content instanceof root.Node) cell.appendChild(content);
+      else cell.textContent = content;
+      row.appendChild(cell);
+    });
+    return row;
+  }
+  function billsRow(after, bills, span) {
+    const detail = document.createElement("tr");
+    detail.className = "landed-cost-auto-detail";
+    detail.dataset.detailRow = "";
+    after.insertAdjacentElement("afterend", detail);
+    const cell = detail.insertCell();
+    cell.colSpan = span;
+    bills.forEach(function (bill) {
+      const title = make("div", null, "landed-cost-auto-bill");
+      const name = make("strong");
+      name.appendChild(isolated(billName(labels, bill.bill_id, bill.opening)));
+      title.appendChild(name);
+      title.appendChild(make("span", [bill.bill_date, bill.vendor].filter(Boolean).join(" · ")));
+      const open = make("a", labels.open, "landed-cost-auto-open");
+      open.href = bill.url;
+      title.appendChild(open);
+      cell.appendChild(title);
+      const heads = [labels.item, labels.pieces, labels.expense_per_piece, labels.amount, labels.final_cost_per_piece];
+      const items = make("div", null, "landed-cost-auto-items");
+      items.setAttribute("role", "table");
+      items.appendChild(grid(heads, "landed-cost-auto-items-head", "columnheader"));
+      bill.lines.forEach(function (row) {
+        const extra = make("span", "+ " + money(row.per_piece));
+        extra.dir = "ltr";
+        const shown = grid([row.item_name, String(row.pieces), extra, money(row.amount),
+                            money(row.final_cost_per_piece)], "landed-cost-auto-items-row", "cell");
+        Array.prototype.forEach.call(shown.children, function (part, index) {
+          if (index > 0) part.dataset.label = heads[index];
+        });
+        items.appendChild(shown);
+      });
+      cell.appendChild(items);
+    });
+    return detail;
+  }
+
   function linkedExpenses(setMeta) {
     const list = config.report;
     const holder = document.getElementById("report-form-container");
     const sheet = document.getElementById("reportTable");
     if (!list || !holder || !sheet) return;
     const head = sheet.tHead, body = sheet.tBodies[0];
-    const columns = REPORT_COLUMNS.map(function (key) { return labels[key]; });
+    // A company with automatic serials (the same flag that leaves out the serial filter): seven columns.
+    const auto = Boolean(list.no_serials);
+    const columns = auto ? [labels.date, labels.voucher, labels.expense, labels.amount, labels.attached_to,
+                            labels.where_now, labels.status]
+      : REPORT_COLUMNS.map(function (key) { return labels[key]; });
     const all = [["", labels.all]];
 
     const form = make("form", null, "filter-form landed-cost-filter");
@@ -494,6 +667,17 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       const titles = head.insertRow();
       columns.forEach(function (name) { titles.appendChild(make("th", name)); });
       body.replaceChildren();
+      if (auto) {
+        sheet.classList.add("landed-cost-auto-report");
+        found.rows.forEach(function (row) { autoRow(body, row, columns); });
+        const foot = fill(sheet.createTFoot(), autoTotals(labels, totals), autoTotals(labels, totals, true));
+        labelled(foot, columns);
+        root.injectToolbar(found.rows.length);
+        const said = make("p", labels.auto_note, "landed-cost-muted");
+        said.id = "landedCostReportNote";
+        sheet.closest(".table-container").insertAdjacentElement("afterend", said);
+        return;
+      }
       found.rows.forEach(function (row) {
         const shown = reportCells(labels, row);
         shown[1] = linked(shown[1], row.url);
@@ -531,5 +715,15 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-landed-cost-bill-panel]").forEach(billPanel);
+  });
+  // The page's search box hides the report's rows; a row of bills follows the row it belongs to.
+  document.addEventListener("input", function (event) {
+    if (!event.target || event.target.id !== "tableSearch") return;
+    document.querySelectorAll("#reportBody tr[data-detail-row]").forEach(function (detail) {
+      const owner = detail.previousElementSibling;
+      const toggle = owner && owner.querySelector(".landed-cost-auto-toggle");
+      detail.hidden = !toggle || toggle.getAttribute("aria-expanded") !== "true"
+        || owner.classList.contains("filtered-out");
+    });
   });
 })(typeof window !== "undefined" ? window : globalThis);

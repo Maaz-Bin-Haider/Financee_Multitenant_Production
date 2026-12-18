@@ -7127,3 +7127,9 @@ msgstr "کل اخراجات"
 
 msgid "Final cost is for your information. The books keep the purchase cost."
 msgstr "حتمی لاگت صرف آپ کی معلومات کے لیے ہے۔ کھاتوں میں خرید لاگت ہی رہتی ہے۔"
+
+msgid "Where it is now"
+msgstr "اب کہاں ہے"
+
+msgid "Attach the rest"
+msgstr "باقی منسلک کریں"

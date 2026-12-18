@@ -8,6 +8,7 @@ on the screen it sits beside.
 """
 
 from datetime import date
+import json
 
 from django.contrib.auth.decorators import login_required
 from django.db import connection
@@ -19,7 +20,7 @@ from django.views.decorators.http import require_GET
 
 from auto_serials.state import auto_serials_enabled, feature_hidden
 from .views import (
-    MAX_ID, VOUCHERS, _loaded, _not_found, _refused, bill_url, can_view, source_url, workspace_state)
+    MAX_ID, VOUCHERS, _loaded, _not_found, _refused, bill_url, can_attach, can_view, source_url, workspace_state)
 
 # The Serial Ledger variants that show purchase cost today:
 # the report's own address -> (its permission, its company switch, whether it shows sale figures).
@@ -101,6 +102,18 @@ LIST_LABELS = {
     "vouchers": gettext_noop("Vouchers"),
     "bad_dates": gettext_noop("Choose a start date that is not after the end date."),
 }
+# The same report for a company with automatic serials: seven columns, each voucher and bill opening
+# its own screen, the bill's items under a row, and a way to attach what is left.
+AUTO_LIST_LABELS = {
+    "payment": gettext_noop("Payment"),
+    "contra": gettext_noop("Contra entry"),
+    "where_now": gettext_noop("Where it is now"),
+    "attach_rest": gettext_noop("Attach the rest"),
+    "attach_now": gettext_noop("Attach to stock"),
+    "open": gettext_noop("Open"),
+    "items": gettext_noop("Items"),
+    "pieces": gettext_noop("Pieces"),
+}
 
 
 def _active_company(request):
@@ -129,6 +142,13 @@ def can_see_bill_cost(request):
     return bool(company and company.feature_enabled("purchases") and request.user.has_perm("auth.view_purchase"))
 
 
+def can_see_opening_stock(request):
+    """Who may open an opening stock load: the Opening Stock screen's switch and permission."""
+    company = _active_company(request)
+    return bool(company and company.feature_enabled("opening_stock")
+                and request.user.has_perm("auth.view_opening_stock"))
+
+
 def report_kinds(request):
     """The voucher types whose expenses this user may list.
 
@@ -155,12 +175,14 @@ def report_page_data(request):
         parties = [row[0] for row in cursor.fetchall()]
     report = {"data_url": reverse("landed_cost:report_data"), "parties": parties, "statuses": list(STATUSES),
               "start": today.replace(day=1).isoformat(), "end": today.isoformat()}
+    labels = {key: _(text) for key, text in LIST_LABELS.items()}
     if auto_serials_enabled(request):
-        # No serial filter: the company never sees a serial.
+        # No serial filter: the company never sees a serial. The flag also draws its seven columns.
         report["no_serials"] = True
+        labels.update({key: _(text) for key, text in AUTO_LIST_LABELS.items()})
     return {
         "report": report,
-        "labels": {key: _(text) for key, text in LIST_LABELS.items()},
+        "labels": labels,
     }
 
 
@@ -252,8 +274,45 @@ def report_data(request):
              "" if auto_serials_enabled(request) else request.GET.get("serial", "")[:100], kinds])
         found = _loaded(cursor.fetchone()[0])
     _with_links(request, found["rows"])
-    if can_see_bill_cost(request):
+    if auto_serials_enabled(request):
+        _auto_rows(request, found["rows"])
+    elif can_see_bill_cost(request):
         for row in found["rows"]:
             for target in row["shown"]:
                 target["bill_url"] = bill_url(target["bill_id"])
     return JsonResponse({"ok": True, "from": start.isoformat(), "to": end.isoformat(), **found})
+
+
+def _auto_rows(request, rows):
+    """The report's rows for a company with automatic serials, for this user.
+
+    Each bill or opening stock load opens its own screen, and only with that screen's permission:
+    its vendor and items come with it, or not at all. A voucher with something left to attach opens
+    its attach screen, for a user who may attach while attaching is switched on.
+    """
+    bills, openings = can_see_bill_cost(request), can_see_opening_stock(request)
+
+    def opened(bill_id, opening):
+        if opening:
+            return f"{reverse('opening_stock:opening_stock')}?open={bill_id}" if openings else None
+        return bill_url(bill_id) if bills else None
+
+    asked = [{"kind": row["kind"], "id": row["id"]} for row in rows if row["kind"] in VOUCHERS and row["targets"]]
+    found = {}
+    if asked and (bills or openings):
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT auto_serial_linked_expense_bills_json(%s::jsonb)", [json.dumps(asked)])
+            found = _loaded(cursor.fetchone()[0]) or {}
+    attaching = workspace_state(request)[1]
+    for row in rows:
+        for target in row["shown"]:
+            target["bill_url"] = opened(target["bill_id"], target["opening"])
+        row["bills"] = []
+        for bill in found.get(f"{row['kind']}:{row['id']}", []):
+            bill["url"] = opened(bill["bill_id"], bill["opening"])
+            if bill["url"]:
+                row["bills"].append(bill)
+        row["attach_url"] = (
+            reverse("landed_cost:entry", args=[row["kind"], row["id"]])
+            if attaching and row["kind"] in VOUCHERS and row["eligible"] and row["source"] != "bill"
+            and float(row["remaining"]) > 0 and can_attach(request, row["kind"]) else None)
