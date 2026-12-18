@@ -371,9 +371,21 @@ def run(t, other_schema):
     t.check(g, "the stock reports page sends the Linked Expenses report without its serial filter",
             b'"no_serials": true' in page.content)
     purchase_page = get(owner, "/purchase/purchasing/")
-    t.check(g, "the purchase screen's bill panel knows the line labels",
-            b'"line_costs": "Final cost of each line"' in purchase_page.content
-            and (not per_piece or b'"final_cost_per_piece": "Final cost per piece"' in purchase_page.content))
+    from landed_cost.reports import AUTO_LABELS
+    if "expense_per_piece" in AUTO_LABELS:
+        # Since 2026-12-18 the panel reads as a sum: the bill's figures first, the expenses with their total,
+        # then each line's purchase price + expense per piece = final cost per piece, and a short note.
+        wanted = {"each_line": "Each line", "expense_per_piece": "Expense per piece", "shared": "Shared",
+                  "total_expenses": "Total expenses", "final_cost_per_piece": "Final cost per piece",
+                  "auto_note": "Final cost is for your information. The books keep the purchase cost."}
+        t.check(g, "the purchase screen's bill panel knows the labels of its sums",
+                all(f'"{key}": "{text}"'.encode() in purchase_page.content for key, text in wanted.items())
+                and b'"line_costs"' not in purchase_page.content, str(sorted(AUTO_LABELS)))
+    else:
+        print("  (this build's bill panel has no sums yet: checking its line labels)")
+        t.check(g, "the purchase screen's bill panel knows the line labels",
+                b'"line_costs": "Final cost of each line"' in purchase_page.content
+                and (not per_piece or b'"final_cost_per_piece": "Final cost per piece"' in purchase_page.content))
 
     # ── Every other read the company can make ───────────────────────────
     for url in ("stock-summary/", "item-last-purchase/", "item-last-sale/", "trial-balance/", "accounts-receivable/",
@@ -431,6 +443,8 @@ def run(t, other_schema):
                 theirs.status_code == 200 and (not worth or "serial_number" in worth[0])
                 and (not wise["rows"] or "serial_number" in wise["rows"][0]) and "by_line" not in wise,
                 f"{theirs.status_code} {str(worth)[:100]}")
+        t.check(g, "a company without the option keeps its bill panel's labels",
+                b'"expense_per_piece"' not in elsewhere.get("/purchase/purchasing/").content)
         found = elsewhere.get("/spotlight/search/", {"q": piece}).json()
         t.check(g, "a company without the option still finds a serial in Spotlight",
                 "serial" in {group["key"] for group in found["groups"]}, str(found)[:300])

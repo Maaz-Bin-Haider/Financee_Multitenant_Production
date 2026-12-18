@@ -7115,3 +7115,15 @@ msgstr "منسلک فائل محفوظ نہیں ہو سکی، اس لیے کچھ
 
 msgid "Attaching expenses to stock is switched off for this company. What is attached can only be removed."
 msgstr "اس کمپنی کے لیے اخراجات کو اسٹاک سے منسلک کرنا بند ہے۔ جو منسلک ہے اسے صرف ہٹایا جا سکتا ہے۔"
+
+msgid "Each line"
+msgstr "ہر لائن"
+
+msgid "Expense per piece"
+msgstr "فی پیس خرچ"
+
+msgid "Total expenses"
+msgstr "کل اخراجات"
+
+msgid "Final cost is for your information. The books keep the purchase cost."
+msgstr "حتمی لاگت صرف آپ کی معلومات کے لیے ہے۔ کھاتوں میں خرید لاگت ہی رہتی ہے۔"

@@ -323,9 +323,12 @@ checks = {
     # marked "0 in stock". Other companies do not load either file.
     # Re-pinned 2026-12-18 for Stock Worth's totals row (still 280): only
     # auto_serial_reports.js changed, which other companies do not load.
+    # Re-pinned 2026-12-18 for the bill panel of a company with automatic serials
+    # (still 280): landed_cost_reports.js and landed_cost.css draw its bill's sum,
+    # expenses and lines anew; the panel of a serial company draws as before.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "6f6d0933345ae0de73fff8cf34fa8c176a8987638e93fc2f596ba4e044adc782",
+        and files_hash(serial_ui_paths) == "9c9b34ab52b0bf65c82722bb6dbe7ab5dc4a695848f93ef2e0970ff2c6563d62",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

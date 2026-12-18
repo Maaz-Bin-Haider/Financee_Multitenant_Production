@@ -99,6 +99,43 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     return ["in_stock", "sold", "returned"].filter(function (state) { return Number(row[state]) > 0; })
       .map(function (state) { return row[state] + " " + labels[state]; }).join(" · ");
   }
+  // A bill of a company with automatic serials, as its panel shows it: what the bill comes to
+  // first, then its expenses alone with their total, then each line read as a sum, purchase
+  // price + expense per piece = final cost per piece. The expense per piece is the difference
+  // of the two figures shown, so the sum on screen always adds up. A bill with several lines
+  // also gives each line's own sum; the first line of the panel is the bill's.
+  function autoBill(labels, found) {
+    const paisa = function (value) { return Math.round(number(value) * 100); };
+    const bought = paisa(found.purchase_total);
+    const several = (found.lines || []).length > 1;
+    return {
+      summary: [
+        [labels.purchase_cost, money(found.purchase_total), ""],
+        [labels.linked_expenses, money(found.expense_total),
+         bought > 0 ? "(" + (paisa(found.expense_total) * 100 / bought).toFixed(2) + "%)" : ""],
+        [labels.final_cost, money(found.final_total), ""],
+      ],
+      expenses: (found.expenses || []).map(function (expense) {
+        return {
+          name: expense.expense_party, voucher: expense.reference_no || "#" + expense.voucher_id, url: expense.url,
+          date: expense.posted_on || "", amount: money(expense.amount),
+          // A bill's own shipping is entered per piece on each line; only a hand-attached share has a method.
+          shared: expense.target === "bill" && expense.source !== "bill" && labels[expense.share_method]
+            ? labels[expense.share_method] : how(labels, expense),
+        };
+      }),
+      total: money(found.expense_total),
+      lines: (found.lines || []).map(function (row) {
+        const extra = paisa(row.final_cost_per_piece) - paisa(row.purchase_price);
+        return {
+          item: row.item_name, qty: String(row.qty), price: money(row.purchase_price),
+          per_piece: (extra > 0 ? "+ " : "") + money(extra / 100), final: money(row.final_cost_per_piece),
+          state: lineState(labels, row),
+          sum: several ? money(row.purchase_cost) + " + " + money(row.expenses) + " = " + money(row.final_cost) : "",
+        };
+      }),
+    };
+  }
   // Which Serial Ledger a report address belongs to; undefined for reports that show no purchase cost.
   function serialReport(url) {
     const match = /\/(serial-ledger(?:-sold-flag|-purchase-only)?)\/$/.exec(String(url || ""));
@@ -108,7 +145,7 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
   const api = { money: money, plain: plain, billName: billName, expenseDetail: expenseDetail, serialRows: serialRows,
                 targetsText: targetsText, statusText: statusText, sourceText: sourceText,
                 REPORT_COLUMNS: REPORT_COLUMNS, reportCells: reportCells, reportTotals: reportTotals,
-                csvCell: csvCell, serialReport: serialReport, lineState: lineState };
+                csvCell: csvCell, serialReport: serialReport, lineState: lineState, autoBill: autoBill };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const document = root.document;
@@ -226,6 +263,56 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
   };
 
   /* ── On a purchase bill ──────────────────────────────────────────────── */
+  // Each cell of a row names its column, so a phone can show the row as a small card of
+  // "column: value" lines (static/css/landed_cost.css). The first cell is the card's title.
+  function labelled(row, head) {
+    Array.prototype.forEach.call(row.cells, function (cell, index) {
+      if (index > 0 && head[index]) cell.dataset.label = head[index];
+    });
+    return row;
+  }
+  // A company with automatic serials: the bill's sum, its expenses and their total, each line
+  // read as a sum and where its pieces are now, always shown, and a short note.
+  function autoPanel(panel, bill) {
+    const sum = make("div", null, "landed-cost-auto-summary");
+    bill.summary.forEach(function (part, index) {
+      if (index) sum.appendChild(make("span", index === 1 ? "+" : "=", "landed-cost-auto-sign")).setAttribute("aria-hidden", "true");
+      const block = make("div", null, "landed-cost-auto-figure");
+      block.appendChild(make("span", part[0], "landed-cost-auto-label"));
+      const value = make("strong", part[1]);
+      if (part[2]) value.appendChild(make("span", " " + part[2], "landed-cost-auto-share"));
+      block.appendChild(value);
+      sum.appendChild(block);
+    });
+    panel.appendChild(sum);
+
+    const costs = [labels.expense, labels.voucher, labels.date, labels.shared, labels.amount];
+    const expenses = table(costs, "landed-cost-auto-table landed-cost-auto-expenses");
+    bill.expenses.forEach(function (expense) {
+      labelled(line(expenses.body, [expense.name, linked(expense.voucher, expense.url), expense.date, expense.shared,
+                                    expense.amount]), costs);
+    });
+    const total = line(expenses.body, [labels.total_expenses, bill.total], true);
+    total.cells[0].colSpan = 4;
+    panel.appendChild(expenses.wrapper);
+
+    panel.appendChild(make("h4", labels.each_line, "landed-cost-auto-heading"));
+    const heads = [labels.item, labels.quantity, labels.purchase_price, labels.expense_per_piece,
+                   labels.final_cost_per_piece, labels.status];
+    const lines = table(heads, "landed-cost-auto-table landed-cost-auto-lines");
+    bill.lines.forEach(function (row) {
+      const shown = labelled(line(lines.body, [row.item, row.qty, row.price, row.per_piece, row.final, row.state]),
+                             heads);
+      if (row.sum) {
+        const own = make("span", row.sum, "landed-cost-muted landed-cost-auto-line-sum");
+        own.dir = "ltr";
+        shown.cells[0].appendChild(own);
+      }
+    });
+    panel.appendChild(lines.wrapper);
+    panel.appendChild(make("p", labels.auto_note, "landed-cost-muted"));
+  }
+
   function billPanel(panel) {
     const input = document.getElementById(panel.dataset.input);
     if (!input) return;
@@ -244,6 +331,11 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       } catch (error) { return; }
       if (input.value !== id || !found || !found.ok || !found.expenses.length) return;
       panel.appendChild(make("h3", labels.bill_title));
+      if (found.lines) {
+        autoPanel(panel, autoBill(labels, found));
+        panel.hidden = false;
+        return;
+      }
       const expenses = table([labels.expense, labels.voucher, labels.detail, labels.amount], "landed-cost-bill-expenses");
       found.expenses.forEach(function (expense) {
         const detail = [expense.posted_on, expense.serial ? labels.serial + " " + expense.serial : how(labels, expense),
@@ -258,30 +350,14 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
       line(expenses.body, [labels.final_cost, "", "", money(found.final_total)], true);
       panel.appendChild(expenses.wrapper);
       const each = make("details");
-      if (found.lines) {
-        // A company with automatic serials: each bill line's costs, what one piece of it costs in the end,
-        // and where its pieces are now. Open from the start, for that is the figure the company looks for.
-        each.open = true;
-        each.appendChild(make("summary", labels.line_costs));
-        const lines = table([labels.item, labels.quantity, labels.purchase_price, labels.purchase_cost,
-                             labels.linked_expenses, labels.final_cost, labels.final_cost_per_piece, labels.status],
-                            "landed-cost-bill-serials landed-cost-bill-lines");
-        found.lines.forEach(function (row) {
-          line(lines.body, [row.item_name, String(row.qty), money(row.purchase_price), money(row.purchase_cost),
-                            money(row.expenses), money(row.final_cost), money(row.final_cost_per_piece),
-                            lineState(labels, row)]);
-        });
-        each.appendChild(lines.wrapper);
-      } else {
-        each.appendChild(make("summary", labels.serial_costs));
-        const serials = table([labels.serial, labels.item, labels.purchase_cost, labels.linked_expenses,
-                               labels.final_cost, labels.status], "landed-cost-bill-serials");
-        found.serials.forEach(function (serial) {
-          line(serials.body, [serial.serial, serial.item_name, money(serial.purchase_cost), money(serial.expenses),
-                              money(serial.final_cost), labels[serial.state] || serial.state]);
-        });
-        each.appendChild(serials.wrapper);
-      }
+      each.appendChild(make("summary", labels.serial_costs));
+      const serials = table([labels.serial, labels.item, labels.purchase_cost, labels.linked_expenses,
+                             labels.final_cost, labels.status], "landed-cost-bill-serials");
+      found.serials.forEach(function (serial) {
+        line(serials.body, [serial.serial, serial.item_name, money(serial.purchase_cost), money(serial.expenses),
+                            money(serial.final_cost), labels[serial.state] || serial.state]);
+      });
+      each.appendChild(serials.wrapper);
       panel.appendChild(each);
       panel.appendChild(make("p", labels.management, "landed-cost-muted"));
       panel.hidden = false;

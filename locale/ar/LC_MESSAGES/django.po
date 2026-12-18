@@ -7115,3 +7115,15 @@ msgstr "تعذر تخزين الملف المرفق، لذلك لم يُحفظ �
 
 msgid "Attaching expenses to stock is switched off for this company. What is attached can only be removed."
 msgstr "ربط المصروفات بالمخزون متوقف لهذه الشركة. ما تم ربطه يمكن إزالته فقط."
+
+msgid "Each line"
+msgstr "كل سطر"
+
+msgid "Expense per piece"
+msgstr "المصروف لكل قطعة"
+
+msgid "Total expenses"
+msgstr "إجمالي المصروفات"
+
+msgid "Final cost is for your information. The books keep the purchase cost."
+msgstr "التكلفة النهائية للاطلاع فقط. تبقى الدفاتر بتكلفة الشراء."

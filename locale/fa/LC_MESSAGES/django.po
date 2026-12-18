@@ -7115,3 +7115,15 @@ msgstr "فایل پیوست ذخیره نشد، بنابراین چیزی ذخی
 
 msgid "Attaching expenses to stock is switched off for this company. What is attached can only be removed."
 msgstr "پیوند هزینه‌ها به موجودی برای این شرکت خاموش است. آنچه پیوند شده فقط قابل حذف است."
+
+msgid "Each line"
+msgstr "هر ردیف"
+
+msgid "Expense per piece"
+msgstr "هزینهٔ هر قطعه"
+
+msgid "Total expenses"
+msgstr "جمع هزینه‌ها"
+
+msgid "Final cost is for your information. The books keep the purchase cost."
+msgstr "هزینهٔ نهایی فقط برای اطلاع شماست. دفاتر همان هزینهٔ خرید را نگه می‌دارند."

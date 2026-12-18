@@ -7115,3 +7115,15 @@ msgstr "संलग्न फ़ाइल सहेजी नहीं जा �
 
 msgid "Attaching expenses to stock is switched off for this company. What is attached can only be removed."
 msgstr "इस कंपनी के लिए खर्चों को स्टॉक से जोड़ना बंद है। जो जुड़ा है उसे केवल हटाया जा सकता है।"
+
+msgid "Each line"
+msgstr "हर लाइन"
+
+msgid "Expense per piece"
+msgstr "प्रति पीस खर्च"
+
+msgid "Total expenses"
+msgstr "कुल खर्च"
+
+msgid "Final cost is for your information. The books keep the purchase cost."
+msgstr "अंतिम लागत केवल आपकी जानकारी के लिए है। खातों में खरीद लागत ही रहती है।"

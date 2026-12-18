@@ -198,10 +198,45 @@ const states = { in_stock: "In stock", sold: "Sold", returned: "Returned to vend
 assert.strictEqual(rp.lineState(states, { in_stock: 7, sold: 0, returned: 3 }), "7 In stock · 3 Returned to vendor");
 assert.strictEqual(rp.lineState(states, { in_stock: "0", sold: "2", returned: 0 }), "2 Sold");
 assert.strictEqual(rp.lineState(states, { in_stock: 0, sold: 0, returned: 0 }), "");
+// Its bill panel: the bill's sum first, the expenses with their total, each line read as a sum.
+const autoLabels = Object.assign({}, states, { purchase_cost: "Purchase cost", linked_expenses: "Linked expenses",
+  final_cost: "Final cost", equal: "Equally per piece", value: "By purchase value", share_of_bill: "share of the bill",
+  bill_shipping: "Shipping on the bill", this_serial: "this serial" });
+const oneLine = rp.autoBill(autoLabels, {
+  purchase_total: "2047950.00", expense_total: "148500.00", final_total: "2196450.00",
+  expenses: [{ expense_party: "CARRY", reference_no: "CON-2", voucher_id: 2, url: "/contra/?id=2", posted_on: "2026-12-16",
+               amount: "148500.00", share_method: "equal", target: "bill", source: "manual" }],
+  lines: [{ item_name: "IPHONE 13 PRO SIMLOCK MIX GB", qty: 27, purchase_price: "75850.00", purchase_cost: "2047950.00",
+            expenses: "148500.00", final_cost: "2196450.00", final_cost_per_piece: "81350.00", in_stock: 27, sold: 0,
+            returned: 0 }] });
+assert.deepStrictEqual(oneLine.summary, [["Purchase cost", "2,047,950.00", ""], ["Linked expenses", "148,500.00", "(7.25%)"],
+                                         ["Final cost", "2,196,450.00", ""]]);
+assert.deepStrictEqual(oneLine.expenses, [{ name: "CARRY", voucher: "CON-2", url: "/contra/?id=2", date: "2026-12-16",
+                                            amount: "148,500.00", shared: "Equally per piece" }]);
+assert.strictEqual(oneLine.total, "148,500.00");
+assert.deepStrictEqual(oneLine.lines, [{ item: "IPHONE 13 PRO SIMLOCK MIX GB", qty: "27", price: "75,850.00",
+                                         per_piece: "+ 5,500.00", final: "81,350.00", state: "27 In stock", sum: "" }]);
+// Several lines: each gives its own sum; a line without expenses adds nothing; a voucher with no
+// reference goes by its number; an expense shared by value says so; no purchase cost, no share.
+const twoLines = rp.autoBill(autoLabels, {
+  purchase_total: "0", expense_total: "1300.00", final_total: "1300.00",
+  expenses: [{ expense_party: "FREIGHT", reference_no: null, voucher_id: 9, posted_on: "2025-12-11", amount: "1300.00",
+               share_method: "value", target: "bill", source: "manual" }],
+  lines: [{ item_name: "A10", qty: 10, purchase_price: "32000.00", purchase_cost: "320000.00", expenses: "1000.00",
+            final_cost: "321000.00", final_cost_per_piece: "32100.00", in_stock: 7, sold: 0, returned: 3 },
+          { item_name: "COVER", qty: 3, purchase_price: "0.10", purchase_cost: "0.30", expenses: "0",
+            final_cost: "0.30", final_cost_per_piece: "0.10", in_stock: 0, sold: 3, returned: 0 }] });
+assert.deepStrictEqual(twoLines.summary[1], ["Linked expenses", "1,300.00", ""]);
+assert.deepStrictEqual([twoLines.expenses[0].voucher, twoLines.expenses[0].shared], ["#9", "By purchase value"]);
+assert.deepStrictEqual(twoLines.lines.map(row => [row.per_piece, row.final, row.state, row.sum]), [
+  ["+ 100.00", "32,100.00", "7 In stock · 3 Returned to vendor", "320,000.00 + 1,000.00 = 321,000.00"],
+  ["0.00", "0.10", "3 Sold", "0.30 + 0.00 = 0.30"]]);
 // Its Linked Expenses report has no serial filter, and its bill panel shows lines.
 assert.ok(reportsScript.includes("const serial = list.no_serials ? null : entry(\"text\", \"serial\");")
           && reportsScript.includes("].filter(Boolean).forEach(function (part) { form.appendChild(part); });")
-          && reportsScript.includes("if (input && input.value)") && reportsScript.includes("if (found.lines) {"));
+          && reportsScript.includes("if (input && input.value)") && reportsScript.includes("if (found.lines) {")
+          && reportsScript.includes("autoPanel(panel, autoBill(labels, found));")
+          && !reportsScript.includes("labels.line_costs"));
 // The attach preview reads a bill's lines as well as its serials.
 assert.ok(fs.readFileSync(path.join(__dirname, "..", "static", "js", "landed_cost.js"), "utf8")
           .includes("result.lines || result.shares"));

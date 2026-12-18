@@ -70,7 +70,11 @@ REPORT_LABELS = {
 }
 # What a company with automatic serials sees instead of a serial's cost: each bill line's.
 AUTO_LABELS = {
-    "line_costs": gettext_noop("Final cost of each line"),
+    "each_line": gettext_noop("Each line"),
+    "expense_per_piece": gettext_noop("Expense per piece"),
+    "shared": gettext_noop("Shared"),
+    "total_expenses": gettext_noop("Total expenses"),
+    "auto_note": gettext_noop("Final cost is for your information. The books keep the purchase cost."),
     "quantity": gettext_noop("Quantity"),
     "purchase_price": gettext_noop("Purchase price"),
     "final_cost_per_piece": gettext_noop("Final cost per piece"),

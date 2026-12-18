@@ -140,6 +140,63 @@
 .landed-cost-bill-panel details { margin-top: .75rem; }
 .landed-cost-bill-panel summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
 
+/* A company with automatic serials: what the bill comes to first, its expenses with their total,
+   each line read as a sum (purchase price + expense per piece = final cost per piece), and on a
+   phone each row as a small card of "column: value" lines, so nothing is cut off. */
+.landed-cost-auto-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1rem;
+  margin: 0 0 .8rem;
+  padding: .6rem .8rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-alt);
+}
+.landed-cost-auto-figure { display: flex; flex-direction: column; }
+.landed-cost-auto-label { font-size: .8rem; color: var(--text-secondary); }
+.landed-cost-auto-figure strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.landed-cost-auto-share { font-size: .8rem; font-weight: 400; color: var(--text-secondary); }
+.landed-cost-auto-sign { font-size: 1.1rem; color: var(--text-secondary); }
+.landed-cost-auto-heading { font-size: .95rem; font-weight: 700; margin: 1rem 0 .5rem; }
+.landed-cost-auto-expenses :is(th, td):nth-child(5),
+.landed-cost-auto-expenses .landed-cost-total-row td:last-child,
+.landed-cost-auto-lines :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(5)) {
+  text-align: end;
+  white-space: nowrap;
+}
+.landed-cost-auto-lines td:nth-child(4) { color: var(--ink-blue); }
+.landed-cost-auto-lines td:nth-child(5) { font-weight: 700; }
+.landed-cost-auto-line-sum { display: block; margin-top: .15rem; font-size: .8rem; }
+@media (max-width: 640px) {
+  .landed-cost-auto-summary { flex-direction: column; align-items: stretch; gap: .3rem; }
+  .landed-cost-auto-figure { flex-direction: row; justify-content: space-between; gap: 1rem; }
+  .landed-cost-auto-sign, .landed-cost-auto-table thead { display: none; }
+  .landed-cost-auto-table, .landed-cost-auto-table tbody, .landed-cost-auto-table tr,
+  .landed-cost-auto-table td { display: block; width: 100%; }
+  .landed-cost-auto-table tr {
+    margin-bottom: .5rem;
+    padding: .5rem .7rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+  }
+  .landed-cost-bill-panel .landed-cost-auto-table td {
+    padding: .15rem 0;
+    border: 0;
+    text-align: start;
+    white-space: normal;
+  }
+  .landed-cost-auto-table td:first-child { font-weight: 700; }
+  .landed-cost-auto-table td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
+  .landed-cost-auto-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+  .landed-cost-auto-table tr.landed-cost-total-row { display: flex; justify-content: space-between; gap: 1rem; }
+  .landed-cost-auto-table tr.landed-cost-total-row td { width: auto; }
+}
+
 /* The Linked Expenses report, one of the stock reports: it fills that page's form card and table.
    It has more filters than the other reports, so they sit on a grid with the button at its end. */
 #report-form-container .filter-form.landed-cost-filter {
