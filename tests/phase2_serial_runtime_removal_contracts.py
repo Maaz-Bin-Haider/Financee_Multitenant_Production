@@ -428,9 +428,11 @@ checks = {
     # each linked expense of a purchase line (add_auto_serials.sql only).
     # Re-pinned 2026-12-18 for Linked Expenses: auto_serial_linked_expense_bills_json
     # reads each voucher's bills and items (add_auto_serials.sql only).
+    # Re-pinned 2026-12-19 for the Dashboard's stock worth: new read-only
+    # fn_dash_stock_worth in tenant_template.sql and production_hardening.sql.
     "28 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "408f12dec355314c7b1155a553ba0ce7f30c3335e448778e915c0916e8786a4b",
+        and files_hash(serial_sql_paths) == "3dc25fcc6f4391bfb1321e90c5a184852fae44ac2b709dbe6f54e8e1215cccb2",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

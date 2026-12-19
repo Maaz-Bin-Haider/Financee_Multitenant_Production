@@ -7290,3 +7290,26 @@ BEGIN
     RETURN COALESCE(result, '[]'::json);
 END;
 $$;
+
+
+-- ---------------------------------------------------------------------------
+-- Dashboard Overview: what the stock on the shelf cost, as one total.
+-- The same pieces as the Stock Worth report counts (in stock, not sold, not
+-- returned to the supplier), at the price on their purchase bill. Read only.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_dash_stock_worth() RETURNS json
+    LANGUAGE sql STABLE
+    AS $$
+    SELECT json_build_object(
+        'pieces',         COUNT(*),
+        'purchase_value', COALESCE(SUM(pit.unit_price), 0)
+    )
+    FROM purchaseunits pu
+    JOIN purchaseitems pit ON pu.purchase_item_id = pit.purchase_item_id
+    JOIN items i ON pit.item_id = i.item_id
+    WHERE pu.in_stock = true
+      AND NOT EXISTS (SELECT 1 FROM soldunits su
+                      WHERE su.unit_id = pu.unit_id AND su.status::text = 'Sold')
+      AND NOT EXISTS (SELECT 1 FROM purchasereturnitems pri
+                      WHERE pri.serial_number::text = pu.serial_number::text);
+$$;

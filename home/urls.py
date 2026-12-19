@@ -33,6 +33,7 @@ urlpatterns = [
 
     # ── 2. Stock Overview ────────────────────────────────────────────────
     path("api/dash/stock/kpi/",     views.api_dash_stock_kpi,     name="dash_stock_kpi"),
+    path("api/dash/stock/worth/",   views.api_dash_stock_worth,   name="dash_stock_worth"),
     path("api/dash/stock/low/",     views.api_dash_low_stock,     name="dash_low_stock"),
     path("api/dash/stock/fast/",    views.api_dash_fast_moving,   name="dash_fast_moving"),
     path("api/dash/stock/stale/",   views.api_dash_stale_stock,   name="dash_stale_stock"),

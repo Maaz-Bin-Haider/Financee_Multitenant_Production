@@ -557,6 +557,28 @@ def api_dash_stock_kpi(request):
 
 @login_required
 @require_GET
+def api_dash_stock_worth(request):
+    """What the stock on the shelf cost, as one total, for the Overview.
+
+    It is the Stock Worth report's total, so it follows that report's
+    permissions and the company's switch for it.
+    """
+    company = getattr(request, "tenant_company", None)
+    if not (
+        request.user.has_perms((
+            "auth.view_dash_stock_overview",
+            "auth.view_stock_reports_page",
+            "auth.view_stock_worth_report",
+        ))
+        and (company is None or company.feature_enabled("stock_reports.stock_worth"))
+    ):
+        return _json_denied()
+    data = _run_pg_function("SELECT fn_dash_stock_worth();")
+    return _json_ok(data)
+
+
+@login_required
+@require_GET
 def api_dash_low_stock(request):
     """Low stock items. Optional: ?threshold=5"""
     if not request.user.has_perm("auth.view_dash_stock_overview"):
