@@ -4761,3 +4761,588 @@ msgstr "%(n)s اکاؤنٹس"
 
 msgid "Money back"
 msgstr "واپس ملی رقم"
+
+msgid "%(n)s more. Search to find an item."
+msgstr "%(n)s مزید۔ آئٹم ڈھونڈنے کے لیے تلاش کریں۔"
+
+msgid "%(n)s pieces · worth %(amt)s at cost"
+msgstr "%(n)s پیس · لاگت پر مالیت %(amt)s"
+
+msgid "A customer or supplier shows here when money is owed either way."
+msgstr "جب کسی گاہک یا سپلائر سے لینا یا دینا باقی ہو تو وہ یہاں نظر آتا ہے۔"
+
+msgid "Add Customer or Supplier"
+msgstr "گاہک یا سپلائر شامل کریں"
+
+msgid "Add Item"
+msgstr "شے شامل کریں"
+
+msgid "Add an expense"
+msgstr "خرچ درج کریں"
+
+msgid "All"
+msgstr "سب"
+
+msgid "All clear"
+msgstr "سب ٹھیک ہے"
+
+msgid "All your bank accounts"
+msgstr "آپ کے تمام بینک اکاؤنٹس"
+
+msgid "All your money (cash + bank)"
+msgstr "آپ کی کل رقم (نقد + بینک)"
+
+msgid "An entry in the last 30 days"
+msgstr "پچھلے 30 دن میں اندراج ہوا"
+
+msgid "Available stock"
+msgstr "دستیاب اسٹاک"
+
+msgid "Average per day"
+msgstr "روزانہ اوسط"
+
+msgid "Bank account"
+msgstr "بینک اکاؤنٹ"
+
+msgid "Below zero"
+msgstr "صفر سے کم"
+
+msgid "Best day"
+msgstr "بہترین دن"
+
+msgid "Bills"
+msgstr "بل"
+
+msgid "Buy"
+msgstr "خریدیں"
+
+msgid "Buy more before customers ask."
+msgstr "گاہک کے مانگنے سے پہلے مزید خرید لیں۔"
+
+msgid "Cash and bank"
+msgstr "نقد اور بینک"
+
+msgid "Cash in hand"
+msgstr "دستیاب نقد"
+
+msgid "Cash in hand is below zero"
+msgstr "ہاتھ میں نقد صفر سے کم ہے"
+
+msgid "Category"
+msgstr "زمرہ"
+
+msgid "Confirm or cancel them so the pieces can be sold."
+msgstr "انہیں پکا کریں یا منسوخ کریں تاکہ پیس بیچے جا سکیں۔"
+
+msgid "Customers"
+msgstr "گاہک"
+
+msgid "Days open"
+msgstr "کتنے دن سے کھلا"
+
+msgid "Days since the last entry"
+msgstr "آخری اندراج سے دن"
+
+msgid "Draft bills"
+msgstr "ڈرافٹ بل"
+
+msgid "Drafts still open"
+msgstr "کھلے ڈرافٹ"
+
+msgid "Every balance"
+msgstr "ہر ایک کا حساب"
+
+msgid "Every report of the company, in four groups."
+msgstr "کمپنی کی ہر رپورٹ، چار حصوں میں۔"
+
+msgid "Everything else"
+msgstr "باقی سب"
+
+msgid "Expense balances"
+msgstr "اخراجات کے کھاتے"
+
+msgid "Expenses of the month"
+msgstr "اس مہینے کے اخراجات"
+
+msgid "For your information: %(n)s"
+msgstr "آپ کی معلومات کے لیے: %(n)s"
+
+msgid "In the shop"
+msgstr "دکان میں"
+
+msgid "Insights"
+msgstr "تفصیل"
+
+msgid "It shows %(amt)s. Check the cash entries."
+msgstr "یہ %(amt)s دکھا رہا ہے۔ نقد کے اندراجات دیکھیں۔"
+
+msgid "Last"
+msgstr "آخری"
+
+msgid "Last entry %(n)s days ago"
+msgstr "آخری اندراج %(n)s دن پہلے"
+
+msgid "Last entry today"
+msgstr "آخری اندراج آج"
+
+msgid "Last entry yesterday"
+msgstr "آخری اندراج گزشتہ کل"
+
+msgid "Last sold"
+msgstr "آخری فروخت"
+
+msgid "Ledgers & Balances"
+msgstr "کھاتے اور بیلنس"
+
+msgid "Ledgers, cash, money to collect and to pay, bank accounts"
+msgstr "کھاتے، نقد، لینا اور دینا، بینک اکاؤنٹس"
+
+msgid "Longest wait first. Press a box above to see only those customers."
+msgstr "سب سے پرانا پہلے۔ صرف وہی گاہک دیکھنے کے لیے اوپر کوئی خانہ دبائیں۔"
+
+msgid "Money in"
+msgstr "آمد"
+
+msgid "Money out"
+msgstr "ادائیگیاں"
+
+msgid "Money paid"
+msgstr "ادا کی گئی رقم"
+
+msgid "Money received"
+msgstr "وصول شدہ رقم"
+
+msgid "Money to collect"
+msgstr "لینا ہے"
+
+msgid "Money to collect, by age"
+msgstr "لینا ہے، کتنے دن سے"
+
+msgid "Money to pay"
+msgstr "دینا ہے"
+
+msgid "Monthly Reports"
+msgstr "ماہانہ رپورٹس"
+
+msgid "More"
+msgstr "مزید"
+
+msgid "Needs you now: %(n)s"
+msgstr "ابھی آپ کی ضرورت ہے: %(n)s"
+
+msgid "Needs your attention"
+msgstr "آپ کی توجہ چاہیے"
+
+msgid "New Purchase"
+msgstr "نیا خریداری"
+
+msgid "New Sale"
+msgstr "نیا فروخت"
+
+msgid "Newest first."
+msgstr "نیا سب سے اوپر۔"
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "نیا سب سے اوپر۔ کسی بھی سطر کو کھول کر اس کا بل دیکھیں۔"
+
+msgid "No entries yet."
+msgstr "ابھی کوئی اندراج نہیں۔"
+
+msgid "No entry for %(n)s days"
+msgstr "%(n)s دن سے کوئی اندراج نہیں"
+
+msgid "No entry for 30 to 60 days"
+msgstr "30 سے 60 دن سے کوئی اندراج نہیں"
+
+msgid "No entry for over 60 days"
+msgstr "60 دن سے زیادہ سے کوئی اندراج نہیں"
+
+msgid "No expense account has a balance."
+msgstr "کسی اخراجات کے کھاتے میں بیلنس نہیں۔"
+
+msgid "No expense in this time."
+msgstr "اس مدت میں کوئی خرچ نہیں۔"
+
+msgid "No item matches \"%(q)s\""
+msgstr "\"%(q)s\" سے کوئی آئٹم نہیں ملا"
+
+msgid "No items yet."
+msgstr "ابھی کوئی آئٹم نہیں۔"
+
+msgid "No name matches \"%(q)s\""
+msgstr "\"%(q)s\" سے کوئی نام نہیں ملا"
+
+msgid "No purchase in this time."
+msgstr "اس مدت میں کوئی خریداری نہیں۔"
+
+msgid "No sale in this time."
+msgstr "اس مدت میں کوئی سیل نہیں۔"
+
+msgid "No sale to a named customer in this time."
+msgstr "اس مدت میں کسی نام والے گاہک کو سیل نہیں ہوئی۔"
+
+msgid "Nobody has a balance."
+msgstr "کسی کا حساب باقی نہیں۔"
+
+msgid "Nobody in this box."
+msgstr "اس خانے میں کوئی نہیں۔"
+
+msgid "Nobody owes you money."
+msgstr "کسی نے آپ کو رقم نہیں دینی۔"
+
+msgid "Not selling"
+msgstr "نہیں بک رہا"
+
+msgid "Not sold for %(n)s days"
+msgstr "%(n)s دن سے نہیں بکا"
+
+msgid "Nothing has waited this long."
+msgstr "اتنے دن سے کوئی مال رکا نہیں۔"
+
+msgid "Nothing is out of stock."
+msgstr "کسی آئٹم کا اسٹاک ختم نہیں۔"
+
+msgid "Nothing is running out."
+msgstr "کچھ ختم نہیں ہو رہا۔"
+
+msgid "Nothing is this low."
+msgstr "کوئی آئٹم اتنا کم نہیں۔"
+
+msgid "Nothing sold in this time."
+msgstr "اس مدت میں کچھ نہیں بکا۔"
+
+msgid "Oldest draft"
+msgstr "سب سے پرانا ڈرافٹ"
+
+msgid "Only %(n)s left"
+msgstr "صرف %(n)s باقی"
+
+msgid "Open"
+msgstr "کھولیں"
+
+msgid "Open Stock Reports"
+msgstr "اسٹاک رپورٹس کھولیں"
+
+msgid "Open the cash ledger"
+msgstr "نقد کا کھاتہ کھولیں"
+
+msgid "Open the full ledger"
+msgstr "پورا کھاتہ کھولیں"
+
+msgid "Open the full report"
+msgstr "پوری رپورٹ کھولیں"
+
+msgid "Out of stock"
+msgstr "اسٹاک میں نہیں"
+
+msgid "Owes you"
+msgstr "آپ کا دینا ہے"
+
+msgid "Owes you %(amt)s."
+msgstr "آپ کو %(amt)s دینا ہے۔"
+
+msgid "Pay"
+msgstr "ادا کریں"
+
+msgid "Pay Money"
+msgstr "رقم ادا کریں"
+
+msgid "Pieces"
+msgstr "پیس"
+
+msgid "Pieces held"
+msgstr "روکے ہوئے پیس"
+
+msgid "Profit on goods"
+msgstr "مال پر منافع"
+
+msgid "Profit on goods each day"
+msgstr "روزانہ مال پر منافع"
+
+msgid "Profit on goods each month"
+msgstr "ماہانہ مال پر منافع"
+
+msgid "Receive"
+msgstr "وصول کریں"
+
+msgid "Receive Money"
+msgstr "رقم وصول کریں"
+
+msgid "Recent activity"
+msgstr "حالیہ سرگرمی"
+
+msgid "Recent entries"
+msgstr "حالیہ اندراجات"
+
+msgid "Rent, bills, salaries, tea and transport show here on the day you pay them."
+msgstr "کرایہ، بل، تنخواہیں، چائے اور ٹرانسپورٹ جس دن ادا کریں، یہاں نظر آتے ہیں۔"
+
+msgid "Reports"
+msgstr "رپورٹ"
+
+msgid "Running out"
+msgstr "ختم ہو رہا ہے"
+
+msgid "Sale and profit"
+msgstr "سیل اور منافع"
+
+msgid "Sale and profit by item, customer and bill"
+msgstr "آئٹم، گاہک اور بل کے حساب سے سیل اور منافع"
+
+msgid "Sale each day"
+msgstr "روزانہ سیل"
+
+msgid "Sale each month"
+msgstr "ماہانہ سیل"
+
+msgid "Sales & Profit Reports"
+msgstr "سیل اور منافع کی رپورٹس"
+
+msgid "Sales, purchases and money entries show here as you save them."
+msgstr "سیل، خریداری اور رقم کے اندراجات محفوظ ہوتے ہی یہاں نظر آئیں گے۔"
+
+msgid "Search a name"
+msgstr "نام تلاش کریں"
+
+msgid "Search an item"
+msgstr "آئٹم تلاش کریں"
+
+msgid "See all %(n)s customers"
+msgstr "تمام %(n)s گاہک دیکھیں"
+
+msgid "Sell"
+msgstr "بیچیں"
+
+msgid "Selling fast"
+msgstr "تیزی سے بک رہا ہے"
+
+msgid "Settings"
+msgstr "ترتیبات"
+
+msgid "Showing one box. Press it again to see everyone."
+msgstr "ایک خانہ دکھایا جا رہا ہے۔ سب کو دیکھنے کے لیے اسے دوبارہ دبائیں۔"
+
+msgid "Stock Reports"
+msgstr "اسٹاک کی رپورٹس"
+
+msgid "Stock shows here after your first purchase."
+msgstr "پہلی خریداری کے بعد اسٹاک یہاں نظر آئے گا۔"
+
+msgid "Supplier"
+msgstr "سپلائر"
+
+msgid "Suppliers"
+msgstr "سپلائرز"
+
+msgid "The bars fill in as you save sales."
+msgstr "جیسے جیسے سیل درج ہوگی، یہ خانے بھرتے جائیں گے۔"
+
+msgid "The first bill of the day shows here."
+msgstr "دن کا پہلا بل یہاں نظر آئے گا۔"
+
+msgid "The month's position and income statement"
+msgstr "مہینے کی مالی حالت اور آمدنی کا گوشوارہ"
+
+msgid "They owe you"
+msgstr "جنہوں نے آپ کو دینا ہے"
+
+msgid "Today"
+msgstr "آج"
+
+msgid "Today's expenses"
+msgstr "آج کے اخراجات"
+
+msgid "Top customers"
+msgstr "بڑے گاہک"
+
+msgid "Top suppliers"
+msgstr "بڑے سپلائرز"
+
+msgid "Total expenses today"
+msgstr "آج کے کل اخراجات"
+
+msgid "Total sale"
+msgstr "کل سیل"
+
+msgid "Transfer Money"
+msgstr "رقم منتقل کریں"
+
+msgid "View Reports"
+msgstr "رپورٹس دیکھیں"
+
+msgid "View Stock"
+msgstr "اسٹاک دیکھیں"
+
+msgid "View stock"
+msgstr "اسٹاک دیکھیں"
+
+msgid "What do you want to do?"
+msgstr "آپ کیا کرنا چاہتے ہیں؟"
+
+msgid "What is in stock, by item and by serial"
+msgstr "اسٹاک میں کیا ہے، آئٹم اور سیریل کے حساب سے"
+
+msgid "What you have right now"
+msgstr "اس وقت آپ کے پاس کیا ہے"
+
+msgid "When you buy on credit, the supplier shows here."
+msgstr "جب آپ ادھار خریدیں گے تو سپلائر یہاں نظر آئے گا۔"
+
+msgid "When you sell on credit, the customer shows here."
+msgstr "جب آپ ادھار بیچیں گے تو گاہک یہاں نظر آئے گا۔"
+
+msgid "With a balance"
+msgstr "جن کا حساب باقی ہے"
+
+msgid "Yesterday"
+msgstr "گزشتہ کل"
+
+msgid "You do not owe anybody."
+msgstr "آپ نے کسی کو رقم نہیں دینی۔"
+
+msgid "You owe"
+msgstr "آپ نے دینا ہے"
+
+msgid "You owe %(n)s suppliers"
+msgstr "آپ نے %(n)s سپلائرز کو دینا ہے"
+
+msgid "You owe 1 supplier"
+msgstr "آپ نے 1 سپلائر کو دینا ہے"
+
+msgid "You owe them"
+msgstr "جنہیں آپ نے دینا ہے"
+
+msgid "%(n)s bank accounts"
+msgstr "%(n)s بینک اکاؤنٹس"
+
+msgid "%(n)s customers"
+msgstr "%(n)s گاہک"
+
+msgid "%(n)s customers owe you"
+msgstr "%(n)s گاہکوں نے آپ کو دینا ہے"
+
+msgid "%(n)s draft bills are holding %(m)s pieces"
+msgstr "%(n)s ڈرافٹ بلوں میں %(m)s پیس رکے ہوئے ہیں"
+
+msgid "%(n)s draft bills waiting"
+msgstr "%(n)s ڈرافٹ بل انتظار میں"
+
+msgid "%(n)s expense accounts"
+msgstr "%(n)s اخراجات کے کھاتے"
+
+msgid "%(n)s expenses"
+msgstr "%(n)s اخراجات"
+
+msgid "%(n)s items are out of stock"
+msgstr "%(n)s آئٹمز کا اسٹاک ختم ہے"
+
+msgid "%(n)s items are running out"
+msgstr "%(n)s آئٹمز ختم ہو رہے ہیں"
+
+msgid "%(n)s names with money owed either way"
+msgstr "%(n)s نام جن سے لینا یا دینا باقی ہے"
+
+msgid "%(n)s pieces"
+msgstr "%(n)s پیس"
+
+msgid "%(n)s suppliers"
+msgstr "%(n)s سپلائرز"
+
+msgid "%(n)s things need your attention"
+msgstr "%(n)s چیزوں پر آپ کی توجہ چاہیے"
+
+msgid "%(name)s has not paid for over 45 days"
+msgstr "%(name)s نے 45 دن سے زیادہ سے ادائیگی نہیں کی"
+
+msgid "%(name)s: no entry for %(n)s days"
+msgstr "%(name)s: %(n)s دن سے کوئی اندراج نہیں"
+
+msgid "1 bank account"
+msgstr "1 بینک اکاؤنٹ"
+
+msgid "1 customer"
+msgstr "1 گاہک"
+
+msgid "1 customer owes you"
+msgstr "1 گاہک نے آپ کو دینا ہے"
+
+msgid "1 draft bill is holding %(m)s pieces"
+msgstr "1 ڈرافٹ بل میں %(m)s پیس رکے ہوئے ہیں"
+
+msgid "1 draft bill waiting"
+msgstr "1 ڈرافٹ بل انتظار میں"
+
+msgid "1 expense"
+msgstr "1 خرچ"
+
+msgid "1 expense account"
+msgstr "1 اخراجات کا کھاتہ"
+
+msgid "1 item is out of stock"
+msgstr "1 آئٹم کا اسٹاک ختم ہے"
+
+msgid "1 item is running out"
+msgstr "1 آئٹم ختم ہو رہا ہے"
+
+msgid "1 name with money owed either way"
+msgstr "1 نام جس سے لینا یا دینا باقی ہے"
+
+msgid "1 piece"
+msgstr "1 پیس"
+
+msgid "1 supplier"
+msgstr "1 سپلائر"
+
+msgid "1 thing needs your attention"
+msgstr "1 چیز پر آپ کی توجہ چاہیے"
+
+msgid "and %(n)s more"
+msgstr "اور %(n)s مزید"
+
+msgid "cannot be sold meanwhile"
+msgstr "تب تک بیچے نہیں جا سکتے"
+
+msgid "from %(n)s customers"
+msgstr "%(n)s گاہکوں سے"
+
+msgid "from 1 customer"
+msgstr "1 گاہک سے"
+
+msgid "last on %(date)s"
+msgstr "آخری بار %(date)s"
+
+msgid "money owed either way"
+msgstr "لینا یا دینا باقی ہے"
+
+msgid "open for %(n)s days"
+msgstr "%(n)s دن سے کھلا ہے"
+
+msgid "open for 1 day"
+msgstr "1 دن سے کھلا ہے"
+
+msgid "opened today"
+msgstr "آج کھولا گیا"
+
+msgid "over %(n)s days"
+msgstr "%(n)s دنوں میں"
+
+msgid "over 1 day"
+msgstr "1 دن میں"
+
+msgid "pieces"
+msgstr "پیس"
+
+msgid "pieces held"
+msgstr "پیس روکے ہوئے"
+
+msgid "to %(n)s suppliers"
+msgstr "%(n)s سپلائرز کو"
+
+msgid "to 1 supplier"
+msgstr "1 سپلائر کو"
+
+msgid "piece"
+msgstr "پیس"
+
+msgid "piece held"
+msgstr "پیس روکا ہوا"

@@ -7319,3 +7319,105 @@ msgstr "المسودات"
 
 msgid "Invoice Allocations"
 msgstr "تخصيص الفواتير"
+
+msgid "All time"
+msgstr "كل الفترات"
+
+msgid "Bills not confirmed yet, and the stock they hold"
+msgstr "فواتير لم تُؤكَّد بعد، والبضاعة التي تحجزها"
+
+msgid "Customers & Suppliers"
+msgstr "العملاء والموردون"
+
+msgid "Customers and suppliers"
+msgstr "العملاء والموردون"
+
+msgid "Draft Bills"
+msgstr "فواتير مسودة"
+
+msgid "Draft bills"
+msgstr "فواتير مسودة"
+
+msgid "Fewer than 10"
+msgstr "أقل من 10"
+
+msgid "Fewer than 3"
+msgstr "أقل من 3"
+
+msgid "Fewer than 5"
+msgstr "أقل من 5"
+
+msgid "Finished"
+msgstr "نفدت"
+
+msgid "How long since each customer's last entry"
+msgstr "كم مضى على آخر قيد لكل عميل"
+
+msgid "Kind of entry"
+msgstr "نوع القيد"
+
+msgid "Ledgers & Balances"
+msgstr "الدفاتر والأرصدة"
+
+msgid "Money in"
+msgstr "وارد"
+
+msgid "Money out"
+msgstr "صادر"
+
+msgid "Newest first."
+msgstr "الأحدث أولًا."
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "الأحدث أولًا. افتح أي سطر لرؤية فاتورته."
+
+msgid "Open Customers & Suppliers"
+msgstr "فتح العملاء والموردين"
+
+msgid "Open Pending Drafts"
+msgstr "فتح المسودات المعلقة"
+
+msgid "Open Sales & Profit Reports"
+msgstr "فتح تقارير المبيعات والأرباح"
+
+msgid "Open Stock Reports"
+msgstr "فتح تقارير المخزون"
+
+msgid "Open expense balances"
+msgstr "فتح أرصدة المصروفات"
+
+msgid "Open the full ledger"
+msgstr "فتح الدفتر كاملًا"
+
+msgid "Open the full report"
+msgstr "فتح التقرير كاملًا"
+
+msgid "Pieces left"
+msgstr "القطع المتبقية"
+
+msgid "Recent entries"
+msgstr "القيود الأخيرة"
+
+msgid "Sales & Profit Reports"
+msgstr "تقارير المبيعات والأرباح"
+
+msgid "Search a customer, item or IMEI"
+msgstr "ابحث عن عميل أو صنف أو IMEI"
+
+msgid "See every balance"
+msgstr "عرض كل الأرصدة"
+
+msgid "See more entries"
+msgstr "عرض قيود أكثر"
+
+msgid "Time"
+msgstr "الفترة"
+
+msgid "Top customers"
+msgstr "أهم العملاء"
+
+msgid "Top suppliers"
+msgstr "أهم الموردين"
+
+msgid "Transfer Money"
+msgstr "تحويل مبلغ"

@@ -7319,3 +7319,105 @@ msgstr "मसौदे"
 
 msgid "Invoice Allocations"
 msgstr "चालान आवंटन"
+
+msgid "All time"
+msgstr "शुरू से"
+
+msgid "Bills not confirmed yet, and the stock they hold"
+msgstr "जो बिल अभी पक्के नहीं हुए, और उनमें रुका माल"
+
+msgid "Customers & Suppliers"
+msgstr "ग्राहक और आपूर्तिकर्ता"
+
+msgid "Customers and suppliers"
+msgstr "ग्राहक और आपूर्तिकर्ता"
+
+msgid "Draft Bills"
+msgstr "ड्राफ्ट बिल"
+
+msgid "Draft bills"
+msgstr "ड्राफ्ट बिल"
+
+msgid "Fewer than 10"
+msgstr "10 से कम"
+
+msgid "Fewer than 3"
+msgstr "3 से कम"
+
+msgid "Fewer than 5"
+msgstr "5 से कम"
+
+msgid "Finished"
+msgstr "खत्म"
+
+msgid "How long since each customer's last entry"
+msgstr "हर ग्राहक की आखिरी प्रविष्टि को कितने दिन हुए"
+
+msgid "Kind of entry"
+msgstr "प्रविष्टि का प्रकार"
+
+msgid "Ledgers & Balances"
+msgstr "खाते और शेष"
+
+msgid "Money in"
+msgstr "आमद"
+
+msgid "Money out"
+msgstr "भुगतान"
+
+msgid "Newest first."
+msgstr "नया सबसे ऊपर।"
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "नया सबसे ऊपर। किसी भी पंक्ति को खोलकर उसका बिल देखें।"
+
+msgid "Open Customers & Suppliers"
+msgstr "ग्राहक और आपूर्तिकर्ता खोलें"
+
+msgid "Open Pending Drafts"
+msgstr "लंबित ड्राफ्ट खोलें"
+
+msgid "Open Sales & Profit Reports"
+msgstr "बिक्री और लाभ रिपोर्ट खोलें"
+
+msgid "Open Stock Reports"
+msgstr "स्टॉक रिपोर्ट खोलें"
+
+msgid "Open expense balances"
+msgstr "खर्च खातों का शेष खोलें"
+
+msgid "Open the full ledger"
+msgstr "पूरा खाता खोलें"
+
+msgid "Open the full report"
+msgstr "पूरी रिपोर्ट खोलें"
+
+msgid "Pieces left"
+msgstr "बचे हुए पीस"
+
+msgid "Recent entries"
+msgstr "हाल की प्रविष्टियाँ"
+
+msgid "Sales & Profit Reports"
+msgstr "बिक्री और लाभ रिपोर्ट"
+
+msgid "Search a customer, item or IMEI"
+msgstr "ग्राहक, वस्तु या IMEI खोजें"
+
+msgid "See every balance"
+msgstr "हर एक का हिसाब देखें"
+
+msgid "See more entries"
+msgstr "और प्रविष्टियाँ देखें"
+
+msgid "Time"
+msgstr "अवधि"
+
+msgid "Top customers"
+msgstr "बड़े ग्राहक"
+
+msgid "Top suppliers"
+msgstr "बड़े आपूर्तिकर्ता"
+
+msgid "Transfer Money"
+msgstr "रकम स्थानांतरित करें"

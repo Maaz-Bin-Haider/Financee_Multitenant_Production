@@ -7319,3 +7319,105 @@ msgstr "مسودے"
 
 msgid "Invoice Allocations"
 msgstr "انوائس ایلوکیشنز"
+
+msgid "All time"
+msgstr "شروع سے"
+
+msgid "Bills not confirmed yet, and the stock they hold"
+msgstr "جو بل ابھی پکے نہیں ہوئے، اور ان میں رکا ہوا مال"
+
+msgid "Customers & Suppliers"
+msgstr "گاہک اور سپلائر"
+
+msgid "Customers and suppliers"
+msgstr "گاہک اور سپلائرز"
+
+msgid "Draft Bills"
+msgstr "ڈرافٹ بل"
+
+msgid "Draft bills"
+msgstr "ڈرافٹ بل"
+
+msgid "Fewer than 10"
+msgstr "10 سے کم"
+
+msgid "Fewer than 3"
+msgstr "3 سے کم"
+
+msgid "Fewer than 5"
+msgstr "5 سے کم"
+
+msgid "Finished"
+msgstr "ختم"
+
+msgid "How long since each customer's last entry"
+msgstr "ہر گاہک کے آخری اندراج کو کتنے دن ہوئے"
+
+msgid "Kind of entry"
+msgstr "اندراج کی قسم"
+
+msgid "Ledgers & Balances"
+msgstr "کھاتے اور بیلنس"
+
+msgid "Money in"
+msgstr "آمد"
+
+msgid "Money out"
+msgstr "ادائیگیاں"
+
+msgid "Newest first."
+msgstr "نیا سب سے اوپر۔"
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "نیا سب سے اوپر۔ کسی بھی سطر کو کھول کر اس کا بل دیکھیں۔"
+
+msgid "Open Customers & Suppliers"
+msgstr "گاہک اور سپلائر کھولیں"
+
+msgid "Open Pending Drafts"
+msgstr "باقی ڈرافٹ کھولیں"
+
+msgid "Open Sales & Profit Reports"
+msgstr "سیل اور منافع کی رپورٹس کھولیں"
+
+msgid "Open Stock Reports"
+msgstr "اسٹاک رپورٹس کھولیں"
+
+msgid "Open expense balances"
+msgstr "اخراجات کے کھاتے کھولیں"
+
+msgid "Open the full ledger"
+msgstr "پورا کھاتہ کھولیں"
+
+msgid "Open the full report"
+msgstr "پوری رپورٹ کھولیں"
+
+msgid "Pieces left"
+msgstr "باقی پیس"
+
+msgid "Recent entries"
+msgstr "حالیہ اندراجات"
+
+msgid "Sales & Profit Reports"
+msgstr "سیل اور منافع کی رپورٹس"
+
+msgid "Search a customer, item or IMEI"
+msgstr "گاہک، آئٹم یا IMEI تلاش کریں"
+
+msgid "See every balance"
+msgstr "ہر ایک کا حساب دیکھیں"
+
+msgid "See more entries"
+msgstr "مزید اندراجات دیکھیں"
+
+msgid "Time"
+msgstr "وقت"
+
+msgid "Top customers"
+msgstr "بڑے گاہک"
+
+msgid "Top suppliers"
+msgstr "بڑے سپلائرز"
+
+msgid "Transfer Money"
+msgstr "رقم منتقل کریں"

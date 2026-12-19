@@ -4761,3 +4761,588 @@ msgstr "%(n)s حساب"
 
 msgid "Money back"
 msgstr "پول برگشتی"
+
+msgid "%(n)s more. Search to find an item."
+msgstr "%(n)s مورد دیگر. برای یافتن کالا جست‌وجو کنید."
+
+msgid "%(n)s pieces · worth %(amt)s at cost"
+msgstr "%(n)s عدد · به ارزش %(amt)s به بهای خرید"
+
+msgid "A customer or supplier shows here when money is owed either way."
+msgstr "هر مشتری یا تأمین‌کننده‌ای که طلب یا بدهی داشته باشد اینجا دیده می‌شود."
+
+msgid "Add Customer or Supplier"
+msgstr "افزودن مشتری یا تأمین‌کننده"
+
+msgid "Add Item"
+msgstr "افزودن کالا"
+
+msgid "Add an expense"
+msgstr "ثبت هزینه"
+
+msgid "All"
+msgstr "همه"
+
+msgid "All clear"
+msgstr "همه چیز مرتب است"
+
+msgid "All your bank accounts"
+msgstr "همهٔ حساب‌های بانکی شما"
+
+msgid "All your money (cash + bank)"
+msgstr "همهٔ پول شما (نقد + بانک)"
+
+msgid "An entry in the last 30 days"
+msgstr "ثبتی در 30 روز گذشته"
+
+msgid "Available stock"
+msgstr "موجودی در دسترس"
+
+msgid "Average per day"
+msgstr "میانگین روزانه"
+
+msgid "Bank account"
+msgstr "حساب بانکی"
+
+msgid "Below zero"
+msgstr "زیر صفر"
+
+msgid "Best day"
+msgstr "بهترین روز"
+
+msgid "Bills"
+msgstr "فاکتورها"
+
+msgid "Buy"
+msgstr "خرید"
+
+msgid "Buy more before customers ask."
+msgstr "پیش از آنکه مشتری بخواهد، بیشتر بخرید."
+
+msgid "Cash and bank"
+msgstr "نقد و بانک"
+
+msgid "Cash in hand"
+msgstr "وجه نقد موجود"
+
+msgid "Cash in hand is below zero"
+msgstr "نقد موجود زیر صفر است"
+
+msgid "Category"
+msgstr "دسته"
+
+msgid "Confirm or cancel them so the pieces can be sold."
+msgstr "آن‌ها را تأیید یا لغو کنید تا بتوان کالاها را فروخت."
+
+msgid "Customers"
+msgstr "مشتریان"
+
+msgid "Days open"
+msgstr "روزهای باز"
+
+msgid "Days since the last entry"
+msgstr "روز از آخرین ثبت"
+
+msgid "Draft bills"
+msgstr "پیش‌نویس فاکتورها"
+
+msgid "Drafts still open"
+msgstr "پیش‌نویس‌های باز"
+
+msgid "Every balance"
+msgstr "همهٔ مانده‌ها"
+
+msgid "Every report of the company, in four groups."
+msgstr "همهٔ گزارش‌های شرکت، در چهار گروه."
+
+msgid "Everything else"
+msgstr "بقیهٔ موارد"
+
+msgid "Expense balances"
+msgstr "ماندهٔ حساب‌های هزینه"
+
+msgid "Expenses of the month"
+msgstr "هزینه‌های ماه"
+
+msgid "For your information: %(n)s"
+msgstr "برای اطلاع شما: %(n)s"
+
+msgid "In the shop"
+msgstr "در مغازه"
+
+msgid "Insights"
+msgstr "جزئیات"
+
+msgid "It shows %(amt)s. Check the cash entries."
+msgstr "%(amt)s را نشان می‌دهد. ثبت‌های نقدی را بررسی کنید."
+
+msgid "Last"
+msgstr "آخرین"
+
+msgid "Last entry %(n)s days ago"
+msgstr "آخرین ثبت %(n)s روز پیش"
+
+msgid "Last entry today"
+msgstr "آخرین ثبت امروز"
+
+msgid "Last entry yesterday"
+msgstr "آخرین ثبت دیروز"
+
+msgid "Last sold"
+msgstr "آخرین فروش"
+
+msgid "Ledgers & Balances"
+msgstr "دفترها و مانده‌ها"
+
+msgid "Ledgers, cash, money to collect and to pay, bank accounts"
+msgstr "دفترها، نقد، طلب‌ها و بدهی‌ها، حساب‌های بانکی"
+
+msgid "Longest wait first. Press a box above to see only those customers."
+msgstr "قدیمی‌ترین در ابتدا. برای دیدن فقط همان مشتریان، یکی از خانه‌های بالا را بزنید."
+
+msgid "Money in"
+msgstr "دریافتی"
+
+msgid "Money out"
+msgstr "پرداختی"
+
+msgid "Money paid"
+msgstr "پول پرداخت‌شده"
+
+msgid "Money received"
+msgstr "پول دریافت‌شده"
+
+msgid "Money to collect"
+msgstr "طلب‌ها"
+
+msgid "Money to collect, by age"
+msgstr "طلب‌ها، بر حسب مدت"
+
+msgid "Money to pay"
+msgstr "بدهی‌ها"
+
+msgid "Monthly Reports"
+msgstr "گزارش‌های ماهانه"
+
+msgid "More"
+msgstr "بیشتر"
+
+msgid "Needs you now: %(n)s"
+msgstr "هم‌اکنون به شما نیاز دارد: %(n)s"
+
+msgid "Needs your attention"
+msgstr "نیاز به توجه شما دارد"
+
+msgid "New Purchase"
+msgstr "خرید جدید"
+
+msgid "New Sale"
+msgstr "فروش جدید"
+
+msgid "Newest first."
+msgstr "جدیدترین در ابتدا."
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "جدیدترین در ابتدا. هر سطر را باز کنید تا فاکتورش را ببینید."
+
+msgid "No entries yet."
+msgstr "هنوز ثبتی نیست."
+
+msgid "No entry for %(n)s days"
+msgstr "%(n)s روز بدون ثبت"
+
+msgid "No entry for 30 to 60 days"
+msgstr "30 تا 60 روز بدون ثبت"
+
+msgid "No entry for over 60 days"
+msgstr "بیش از 60 روز بدون ثبت"
+
+msgid "No expense account has a balance."
+msgstr "هیچ حساب هزینه‌ای مانده ندارد."
+
+msgid "No expense in this time."
+msgstr "در این مدت هزینه‌ای نبوده است."
+
+msgid "No item matches \"%(q)s\""
+msgstr "کالایی با \"%(q)s\" پیدا نشد"
+
+msgid "No items yet."
+msgstr "هنوز کالایی نیست."
+
+msgid "No name matches \"%(q)s\""
+msgstr "نامی با \"%(q)s\" پیدا نشد"
+
+msgid "No purchase in this time."
+msgstr "در این مدت خریدی نبوده است."
+
+msgid "No sale in this time."
+msgstr "در این مدت فروشی نبوده است."
+
+msgid "No sale to a named customer in this time."
+msgstr "در این مدت به مشتری نام‌داری فروشی نبوده است."
+
+msgid "Nobody has a balance."
+msgstr "هیچ‌کس مانده‌ای ندارد."
+
+msgid "Nobody in this box."
+msgstr "کسی در این خانه نیست."
+
+msgid "Nobody owes you money."
+msgstr "کسی به شما بدهکار نیست."
+
+msgid "Not selling"
+msgstr "بدون فروش"
+
+msgid "Not sold for %(n)s days"
+msgstr "%(n)s روز است فروش نرفته"
+
+msgid "Nothing has waited this long."
+msgstr "هیچ کالایی این‌قدر نمانده است."
+
+msgid "Nothing is out of stock."
+msgstr "موجودی هیچ کالایی تمام نشده است."
+
+msgid "Nothing is running out."
+msgstr "هیچ کالایی رو به اتمام نیست."
+
+msgid "Nothing is this low."
+msgstr "هیچ کالایی این‌قدر کم نیست."
+
+msgid "Nothing sold in this time."
+msgstr "در این مدت چیزی فروش نرفته است."
+
+msgid "Oldest draft"
+msgstr "قدیمی‌ترین پیش‌نویس"
+
+msgid "Only %(n)s left"
+msgstr "فقط %(n)s مانده"
+
+msgid "Open"
+msgstr "باز کردن"
+
+msgid "Open Stock Reports"
+msgstr "باز کردن گزارش‌های موجودی"
+
+msgid "Open the cash ledger"
+msgstr "باز کردن دفتر نقدی"
+
+msgid "Open the full ledger"
+msgstr "باز کردن دفتر کامل"
+
+msgid "Open the full report"
+msgstr "باز کردن گزارش کامل"
+
+msgid "Out of stock"
+msgstr "ناموجود"
+
+msgid "Owes you"
+msgstr "به شما بدهکار است"
+
+msgid "Owes you %(amt)s."
+msgstr "%(amt)s به شما بدهکار است."
+
+msgid "Pay"
+msgstr "پرداخت"
+
+msgid "Pay Money"
+msgstr "پرداخت پول"
+
+msgid "Pieces"
+msgstr "تعداد"
+
+msgid "Pieces held"
+msgstr "تعداد نگه‌داشته"
+
+msgid "Profit on goods"
+msgstr "سود کالا"
+
+msgid "Profit on goods each day"
+msgstr "سود کالا در هر روز"
+
+msgid "Profit on goods each month"
+msgstr "سود کالا در هر ماه"
+
+msgid "Receive"
+msgstr "دریافت"
+
+msgid "Receive Money"
+msgstr "دریافت پول"
+
+msgid "Recent activity"
+msgstr "فعالیت‌های اخیر"
+
+msgid "Recent entries"
+msgstr "ثبت‌های اخیر"
+
+msgid "Rent, bills, salaries, tea and transport show here on the day you pay them."
+msgstr "اجاره، قبض‌ها، حقوق، چای و حمل‌ونقل در روز پرداخت اینجا دیده می‌شوند."
+
+msgid "Reports"
+msgstr "گزارش"
+
+msgid "Running out"
+msgstr "رو به اتمام"
+
+msgid "Sale and profit"
+msgstr "فروش و سود"
+
+msgid "Sale and profit by item, customer and bill"
+msgstr "فروش و سود به تفکیک کالا، مشتری و فاکتور"
+
+msgid "Sale each day"
+msgstr "فروش هر روز"
+
+msgid "Sale each month"
+msgstr "فروش هر ماه"
+
+msgid "Sales & Profit Reports"
+msgstr "گزارش‌های فروش و سود"
+
+msgid "Sales, purchases and money entries show here as you save them."
+msgstr "فروش‌ها، خریدها و ثبت‌های پولی به‌محض ذخیره اینجا دیده می‌شوند."
+
+msgid "Search a name"
+msgstr "جست‌وجوی نام"
+
+msgid "Search an item"
+msgstr "جست‌وجوی کالا"
+
+msgid "See all %(n)s customers"
+msgstr "دیدن همهٔ %(n)s مشتری"
+
+msgid "Sell"
+msgstr "فروش"
+
+msgid "Selling fast"
+msgstr "پرفروش"
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Showing one box. Press it again to see everyone."
+msgstr "یک خانه نشان داده می‌شود. برای دیدن همه، دوباره آن را بزنید."
+
+msgid "Stock Reports"
+msgstr "گزارش‌های موجودی"
+
+msgid "Stock shows here after your first purchase."
+msgstr "موجودی پس از نخستین خرید اینجا دیده می‌شود."
+
+msgid "Supplier"
+msgstr "تأمین‌کننده"
+
+msgid "Suppliers"
+msgstr "تأمین‌کنندگان"
+
+msgid "The bars fill in as you save sales."
+msgstr "با ثبت فروش‌ها، ستون‌ها پر می‌شوند."
+
+msgid "The first bill of the day shows here."
+msgstr "نخستین فاکتور روز اینجا دیده می‌شود."
+
+msgid "The month's position and income statement"
+msgstr "وضعیت مالی و صورت سود و زیان ماه"
+
+msgid "They owe you"
+msgstr "به شما بدهکارند"
+
+msgid "Today"
+msgstr "امروز"
+
+msgid "Today's expenses"
+msgstr "هزینه‌های امروز"
+
+msgid "Top customers"
+msgstr "مشتریان برتر"
+
+msgid "Top suppliers"
+msgstr "تأمین‌کنندگان برتر"
+
+msgid "Total expenses today"
+msgstr "جمع هزینه‌های امروز"
+
+msgid "Total sale"
+msgstr "کل فروش"
+
+msgid "Transfer Money"
+msgstr "انتقال پول"
+
+msgid "View Reports"
+msgstr "دیدن گزارش‌ها"
+
+msgid "View Stock"
+msgstr "دیدن موجودی"
+
+msgid "View stock"
+msgstr "دیدن موجودی"
+
+msgid "What do you want to do?"
+msgstr "چه کاری می‌خواهید انجام دهید؟"
+
+msgid "What is in stock, by item and by serial"
+msgstr "آنچه در موجودی است، به تفکیک کالا و سریال"
+
+msgid "What you have right now"
+msgstr "آنچه همین حالا دارید"
+
+msgid "When you buy on credit, the supplier shows here."
+msgstr "وقتی نسیه بخرید، تأمین‌کننده اینجا دیده می‌شود."
+
+msgid "When you sell on credit, the customer shows here."
+msgstr "وقتی نسیه بفروشید، مشتری اینجا دیده می‌شود."
+
+msgid "With a balance"
+msgstr "دارای مانده"
+
+msgid "Yesterday"
+msgstr "دیروز"
+
+msgid "You do not owe anybody."
+msgstr "شما به کسی بدهکار نیستید."
+
+msgid "You owe"
+msgstr "شما بدهکارید"
+
+msgid "You owe %(n)s suppliers"
+msgstr "شما به %(n)s تأمین‌کننده بدهکارید"
+
+msgid "You owe 1 supplier"
+msgstr "شما به 1 تأمین‌کننده بدهکارید"
+
+msgid "You owe them"
+msgstr "شما به آن‌ها بدهکارید"
+
+msgid "%(n)s bank accounts"
+msgstr "%(n)s حساب بانکی"
+
+msgid "%(n)s customers"
+msgstr "%(n)s مشتری"
+
+msgid "%(n)s customers owe you"
+msgstr "%(n)s مشتری به شما بدهکارند"
+
+msgid "%(n)s draft bills are holding %(m)s pieces"
+msgstr "%(n)s پیش‌نویس فاکتور %(m)s عدد را نگه داشته‌اند"
+
+msgid "%(n)s draft bills waiting"
+msgstr "%(n)s پیش‌نویس فاکتور در انتظار"
+
+msgid "%(n)s expense accounts"
+msgstr "%(n)s حساب هزینه"
+
+msgid "%(n)s expenses"
+msgstr "%(n)s هزینه"
+
+msgid "%(n)s items are out of stock"
+msgstr "موجودی %(n)s کالا تمام شده است"
+
+msgid "%(n)s items are running out"
+msgstr "%(n)s کالا رو به اتمام است"
+
+msgid "%(n)s names with money owed either way"
+msgstr "%(n)s نام با طلب یا بدهی"
+
+msgid "%(n)s pieces"
+msgstr "%(n)s عدد"
+
+msgid "%(n)s suppliers"
+msgstr "%(n)s تأمین‌کننده"
+
+msgid "%(n)s things need your attention"
+msgstr "%(n)s مورد نیاز به توجه شما دارد"
+
+msgid "%(name)s has not paid for over 45 days"
+msgstr "%(name)s بیش از 45 روز است پرداختی نکرده"
+
+msgid "%(name)s: no entry for %(n)s days"
+msgstr "%(name)s: %(n)s روز است ثبتی ندارد"
+
+msgid "1 bank account"
+msgstr "1 حساب بانکی"
+
+msgid "1 customer"
+msgstr "1 مشتری"
+
+msgid "1 customer owes you"
+msgstr "1 مشتری به شما بدهکار است"
+
+msgid "1 draft bill is holding %(m)s pieces"
+msgstr "1 پیش‌نویس فاکتور %(m)s عدد را نگه داشته است"
+
+msgid "1 draft bill waiting"
+msgstr "1 پیش‌نویس فاکتور در انتظار"
+
+msgid "1 expense"
+msgstr "1 هزینه"
+
+msgid "1 expense account"
+msgstr "1 حساب هزینه"
+
+msgid "1 item is out of stock"
+msgstr "موجودی 1 کالا تمام شده است"
+
+msgid "1 item is running out"
+msgstr "1 کالا رو به اتمام است"
+
+msgid "1 name with money owed either way"
+msgstr "1 نام با طلب یا بدهی"
+
+msgid "1 piece"
+msgstr "1 عدد"
+
+msgid "1 supplier"
+msgstr "1 تأمین‌کننده"
+
+msgid "1 thing needs your attention"
+msgstr "1 مورد نیاز به توجه شما دارد"
+
+msgid "and %(n)s more"
+msgstr "و %(n)s مورد دیگر"
+
+msgid "cannot be sold meanwhile"
+msgstr "تا آن زمان قابل فروش نیستند"
+
+msgid "from %(n)s customers"
+msgstr "از %(n)s مشتری"
+
+msgid "from 1 customer"
+msgstr "از 1 مشتری"
+
+msgid "last on %(date)s"
+msgstr "آخرین بار %(date)s"
+
+msgid "money owed either way"
+msgstr "طلب یا بدهی دارند"
+
+msgid "open for %(n)s days"
+msgstr "%(n)s روز است باز است"
+
+msgid "open for 1 day"
+msgstr "1 روز است باز است"
+
+msgid "opened today"
+msgstr "امروز باز شده"
+
+msgid "over %(n)s days"
+msgstr "در %(n)s روز"
+
+msgid "over 1 day"
+msgstr "در 1 روز"
+
+msgid "pieces"
+msgstr "عدد"
+
+msgid "pieces held"
+msgstr "عدد نگه‌داشته"
+
+msgid "to %(n)s suppliers"
+msgstr "به %(n)s تأمین‌کننده"
+
+msgid "to 1 supplier"
+msgstr "به 1 تأمین‌کننده"
+
+msgid "piece"
+msgstr "عدد"
+
+msgid "piece held"
+msgstr "عدد نگه‌داشته"

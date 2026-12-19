@@ -7319,3 +7319,105 @@ msgstr "پیش‌نویس‌ها"
 
 msgid "Invoice Allocations"
 msgstr "تخصیص فاکتورها"
+
+msgid "All time"
+msgstr "از ابتدا"
+
+msgid "Bills not confirmed yet, and the stock they hold"
+msgstr "فاکتورهایی که هنوز تأیید نشده‌اند و کالایی که نگه داشته‌اند"
+
+msgid "Customers & Suppliers"
+msgstr "مشتریان و تأمین‌کنندگان"
+
+msgid "Customers and suppliers"
+msgstr "مشتریان و تأمین‌کنندگان"
+
+msgid "Draft Bills"
+msgstr "پیش‌نویس فاکتورها"
+
+msgid "Draft bills"
+msgstr "پیش‌نویس فاکتورها"
+
+msgid "Fewer than 10"
+msgstr "کمتر از 10"
+
+msgid "Fewer than 3"
+msgstr "کمتر از 3"
+
+msgid "Fewer than 5"
+msgstr "کمتر از 5"
+
+msgid "Finished"
+msgstr "تمام‌شده"
+
+msgid "How long since each customer's last entry"
+msgstr "از آخرین ثبت هر مشتری چقدر گذشته است"
+
+msgid "Kind of entry"
+msgstr "نوع ثبت"
+
+msgid "Ledgers & Balances"
+msgstr "دفترها و مانده‌ها"
+
+msgid "Money in"
+msgstr "دریافتی"
+
+msgid "Money out"
+msgstr "پرداختی"
+
+msgid "Newest first."
+msgstr "جدیدترین در ابتدا."
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "جدیدترین در ابتدا. هر سطر را باز کنید تا فاکتورش را ببینید."
+
+msgid "Open Customers & Suppliers"
+msgstr "باز کردن مشتریان و تأمین‌کنندگان"
+
+msgid "Open Pending Drafts"
+msgstr "باز کردن پیش‌نویس‌های در انتظار"
+
+msgid "Open Sales & Profit Reports"
+msgstr "باز کردن گزارش‌های فروش و سود"
+
+msgid "Open Stock Reports"
+msgstr "باز کردن گزارش‌های موجودی"
+
+msgid "Open expense balances"
+msgstr "باز کردن ماندهٔ حساب‌های هزینه"
+
+msgid "Open the full ledger"
+msgstr "باز کردن دفتر کامل"
+
+msgid "Open the full report"
+msgstr "باز کردن گزارش کامل"
+
+msgid "Pieces left"
+msgstr "تعداد باقی‌مانده"
+
+msgid "Recent entries"
+msgstr "ثبت‌های اخیر"
+
+msgid "Sales & Profit Reports"
+msgstr "گزارش‌های فروش و سود"
+
+msgid "Search a customer, item or IMEI"
+msgstr "جست‌وجوی مشتری، کالا یا IMEI"
+
+msgid "See every balance"
+msgstr "دیدن همهٔ مانده‌ها"
+
+msgid "See more entries"
+msgstr "دیدن ثبت‌های بیشتر"
+
+msgid "Time"
+msgstr "مدت"
+
+msgid "Top customers"
+msgstr "مشتریان برتر"
+
+msgid "Top suppliers"
+msgstr "تأمین‌کنندگان برتر"
+
+msgid "Transfer Money"
+msgstr "انتقال پول"

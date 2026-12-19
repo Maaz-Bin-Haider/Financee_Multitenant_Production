@@ -4761,3 +4761,588 @@ msgstr "%(n)s حسابات"
 
 msgid "Money back"
 msgstr "مبالغ مستردة"
+
+msgid "%(n)s more. Search to find an item."
+msgstr "%(n)s أخرى. ابحث للعثور على صنف."
+
+msgid "%(n)s pieces · worth %(amt)s at cost"
+msgstr "%(n)s قطع · بقيمة %(amt)s بسعر التكلفة"
+
+msgid "A customer or supplier shows here when money is owed either way."
+msgstr "يظهر العميل أو المورد هنا عندما يكون له أو عليه مبلغ."
+
+msgid "Add Customer or Supplier"
+msgstr "إضافة عميل أو مورد"
+
+msgid "Add Item"
+msgstr "إضافة صنف"
+
+msgid "Add an expense"
+msgstr "إضافة مصروف"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "All clear"
+msgstr "كل شيء على ما يرام"
+
+msgid "All your bank accounts"
+msgstr "جميع حساباتك البنكية"
+
+msgid "All your money (cash + bank)"
+msgstr "كل أموالك (نقد + بنك)"
+
+msgid "An entry in the last 30 days"
+msgstr "قيد خلال آخر 30 يومًا"
+
+msgid "Available stock"
+msgstr "المخزون المتاح"
+
+msgid "Average per day"
+msgstr "المتوسط اليومي"
+
+msgid "Bank account"
+msgstr "حساب بنكي"
+
+msgid "Below zero"
+msgstr "تحت الصفر"
+
+msgid "Best day"
+msgstr "أفضل يوم"
+
+msgid "Bills"
+msgstr "الفواتير"
+
+msgid "Buy"
+msgstr "شراء"
+
+msgid "Buy more before customers ask."
+msgstr "اشترِ المزيد قبل أن يطلبها العملاء."
+
+msgid "Cash and bank"
+msgstr "النقد والبنك"
+
+msgid "Cash in hand"
+msgstr "النقد في الصندوق"
+
+msgid "Cash in hand is below zero"
+msgstr "النقد في الصندوق تحت الصفر"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Confirm or cancel them so the pieces can be sold."
+msgstr "أكِّدها أو ألغِها حتى يمكن بيع القطع."
+
+msgid "Customers"
+msgstr "العملاء"
+
+msgid "Days open"
+msgstr "أيام مفتوحة"
+
+msgid "Days since the last entry"
+msgstr "الأيام منذ آخر قيد"
+
+msgid "Draft bills"
+msgstr "فواتير مسودة"
+
+msgid "Drafts still open"
+msgstr "مسودات ما زالت مفتوحة"
+
+msgid "Every balance"
+msgstr "كل الأرصدة"
+
+msgid "Every report of the company, in four groups."
+msgstr "كل تقارير الشركة، في أربع مجموعات."
+
+msgid "Everything else"
+msgstr "كل ما عدا ذلك"
+
+msgid "Expense balances"
+msgstr "أرصدة المصروفات"
+
+msgid "Expenses of the month"
+msgstr "مصروفات الشهر"
+
+msgid "For your information: %(n)s"
+msgstr "للعلم: %(n)s"
+
+msgid "In the shop"
+msgstr "في المحل"
+
+msgid "Insights"
+msgstr "التفاصيل"
+
+msgid "It shows %(amt)s. Check the cash entries."
+msgstr "يظهر %(amt)s. راجع قيود النقد."
+
+msgid "Last"
+msgstr "الأخير"
+
+msgid "Last entry %(n)s days ago"
+msgstr "آخر قيد قبل %(n)s يومًا"
+
+msgid "Last entry today"
+msgstr "آخر قيد اليوم"
+
+msgid "Last entry yesterday"
+msgstr "آخر قيد أمس"
+
+msgid "Last sold"
+msgstr "آخر بيع"
+
+msgid "Ledgers & Balances"
+msgstr "الدفاتر والأرصدة"
+
+msgid "Ledgers, cash, money to collect and to pay, bank accounts"
+msgstr "الدفاتر، النقد، المبالغ للتحصيل وللدفع، الحسابات البنكية"
+
+msgid "Longest wait first. Press a box above to see only those customers."
+msgstr "الأطول انتظارًا أولًا. اضغط مربعًا في الأعلى لرؤية أولئك العملاء فقط."
+
+msgid "Money in"
+msgstr "وارد"
+
+msgid "Money out"
+msgstr "صادر"
+
+msgid "Money paid"
+msgstr "مبلغ مدفوع"
+
+msgid "Money received"
+msgstr "مبلغ مستلم"
+
+msgid "Money to collect"
+msgstr "مبالغ للتحصيل"
+
+msgid "Money to collect, by age"
+msgstr "مبالغ للتحصيل، حسب المدة"
+
+msgid "Money to pay"
+msgstr "مبالغ للدفع"
+
+msgid "Monthly Reports"
+msgstr "التقارير الشهرية"
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "Needs you now: %(n)s"
+msgstr "يحتاجك الآن: %(n)s"
+
+msgid "Needs your attention"
+msgstr "يحتاج إلى انتباهك"
+
+msgid "New Purchase"
+msgstr "شراء جديد"
+
+msgid "New Sale"
+msgstr "بيع جديد"
+
+msgid "Newest first."
+msgstr "الأحدث أولًا."
+
+msgid "Newest first. Open any row to see its bill."
+msgstr "الأحدث أولًا. افتح أي سطر لرؤية فاتورته."
+
+msgid "No entries yet."
+msgstr "لا قيود بعد."
+
+msgid "No entry for %(n)s days"
+msgstr "لا قيد منذ %(n)s يومًا"
+
+msgid "No entry for 30 to 60 days"
+msgstr "لا قيد منذ 30 إلى 60 يومًا"
+
+msgid "No entry for over 60 days"
+msgstr "لا قيد منذ أكثر من 60 يومًا"
+
+msgid "No expense account has a balance."
+msgstr "لا يوجد حساب مصروفات له رصيد."
+
+msgid "No expense in this time."
+msgstr "لا مصروفات في هذه الفترة."
+
+msgid "No item matches \"%(q)s\""
+msgstr "لا صنف يطابق \"%(q)s\""
+
+msgid "No items yet."
+msgstr "لا أصناف بعد."
+
+msgid "No name matches \"%(q)s\""
+msgstr "لا اسم يطابق \"%(q)s\""
+
+msgid "No purchase in this time."
+msgstr "لا مشتريات في هذه الفترة."
+
+msgid "No sale in this time."
+msgstr "لا مبيعات في هذه المدة."
+
+msgid "No sale to a named customer in this time."
+msgstr "لا مبيعات لعميل مسمّى في هذه الفترة."
+
+msgid "Nobody has a balance."
+msgstr "لا أحد له رصيد."
+
+msgid "Nobody in this box."
+msgstr "لا أحد في هذا المربع."
+
+msgid "Nobody owes you money."
+msgstr "لا أحد مدين لك."
+
+msgid "Not selling"
+msgstr "لا يُباع"
+
+msgid "Not sold for %(n)s days"
+msgstr "لم يُبَع منذ %(n)s يومًا"
+
+msgid "Nothing has waited this long."
+msgstr "لا شيء انتظر كل هذه المدة."
+
+msgid "Nothing is out of stock."
+msgstr "لا شيء نفد من المخزون."
+
+msgid "Nothing is running out."
+msgstr "لا شيء على وشك النفاد."
+
+msgid "Nothing is this low."
+msgstr "لا شيء بهذه القلة."
+
+msgid "Nothing sold in this time."
+msgstr "لم يُبَع شيء في هذه الفترة."
+
+msgid "Oldest draft"
+msgstr "أقدم مسودة"
+
+msgid "Only %(n)s left"
+msgstr "بقي %(n)s فقط"
+
+msgid "Open"
+msgstr "فتح"
+
+msgid "Open Stock Reports"
+msgstr "فتح تقارير المخزون"
+
+msgid "Open the cash ledger"
+msgstr "فتح دفتر النقدية"
+
+msgid "Open the full ledger"
+msgstr "فتح الدفتر كاملًا"
+
+msgid "Open the full report"
+msgstr "فتح التقرير كاملًا"
+
+msgid "Out of stock"
+msgstr "غير متوفر بالمخزون"
+
+msgid "Owes you"
+msgstr "مدين لك"
+
+msgid "Owes you %(amt)s."
+msgstr "مدين لك بمبلغ %(amt)s."
+
+msgid "Pay"
+msgstr "ادفع"
+
+msgid "Pay Money"
+msgstr "دفع مبلغ"
+
+msgid "Pieces"
+msgstr "القطع"
+
+msgid "Pieces held"
+msgstr "قطع محجوزة"
+
+msgid "Profit on goods"
+msgstr "ربح البضاعة"
+
+msgid "Profit on goods each day"
+msgstr "ربح البضاعة كل يوم"
+
+msgid "Profit on goods each month"
+msgstr "ربح البضاعة كل شهر"
+
+msgid "Receive"
+msgstr "استلم"
+
+msgid "Receive Money"
+msgstr "استلام مبلغ"
+
+msgid "Recent activity"
+msgstr "النشاط الأخير"
+
+msgid "Recent entries"
+msgstr "القيود الأخيرة"
+
+msgid "Rent, bills, salaries, tea and transport show here on the day you pay them."
+msgstr "الإيجار والفواتير والرواتب والشاي والنقل تظهر هنا في يوم دفعها."
+
+msgid "Reports"
+msgstr "تقرير"
+
+msgid "Running out"
+msgstr "على وشك النفاد"
+
+msgid "Sale and profit"
+msgstr "المبيعات والربح"
+
+msgid "Sale and profit by item, customer and bill"
+msgstr "المبيعات والربح حسب الصنف والعميل والفاتورة"
+
+msgid "Sale each day"
+msgstr "مبيعات كل يوم"
+
+msgid "Sale each month"
+msgstr "مبيعات كل شهر"
+
+msgid "Sales & Profit Reports"
+msgstr "تقارير المبيعات والأرباح"
+
+msgid "Sales, purchases and money entries show here as you save them."
+msgstr "المبيعات والمشتريات وقيود المبالغ تظهر هنا فور حفظها."
+
+msgid "Search a name"
+msgstr "ابحث عن اسم"
+
+msgid "Search an item"
+msgstr "ابحث عن صنف"
+
+msgid "See all %(n)s customers"
+msgstr "عرض جميع العملاء (%(n)s)"
+
+msgid "Sell"
+msgstr "بيع"
+
+msgid "Selling fast"
+msgstr "سريع البيع"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Showing one box. Press it again to see everyone."
+msgstr "يُعرض مربع واحد. اضغطه مرة أخرى لرؤية الجميع."
+
+msgid "Stock Reports"
+msgstr "تقارير المخزون"
+
+msgid "Stock shows here after your first purchase."
+msgstr "يظهر المخزون هنا بعد أول عملية شراء."
+
+msgid "Supplier"
+msgstr "المورد"
+
+msgid "Suppliers"
+msgstr "الموردون"
+
+msgid "The bars fill in as you save sales."
+msgstr "تمتلئ الأعمدة كلما حفظت مبيعات."
+
+msgid "The first bill of the day shows here."
+msgstr "أول فاتورة في اليوم تظهر هنا."
+
+msgid "The month's position and income statement"
+msgstr "المركز المالي وقائمة الدخل للشهر"
+
+msgid "They owe you"
+msgstr "مدينون لك"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Today's expenses"
+msgstr "مصروفات اليوم"
+
+msgid "Top customers"
+msgstr "أهم العملاء"
+
+msgid "Top suppliers"
+msgstr "أهم الموردين"
+
+msgid "Total expenses today"
+msgstr "إجمالي مصروفات اليوم"
+
+msgid "Total sale"
+msgstr "إجمالي المبيعات"
+
+msgid "Transfer Money"
+msgstr "تحويل مبلغ"
+
+msgid "View Reports"
+msgstr "عرض التقارير"
+
+msgid "View Stock"
+msgstr "عرض المخزون"
+
+msgid "View stock"
+msgstr "عرض المخزون"
+
+msgid "What do you want to do?"
+msgstr "ماذا تريد أن تفعل؟"
+
+msgid "What is in stock, by item and by serial"
+msgstr "ما في المخزون، حسب الصنف وحسب الرقم التسلسلي"
+
+msgid "What you have right now"
+msgstr "ما لديك الآن"
+
+msgid "When you buy on credit, the supplier shows here."
+msgstr "عندما تشتري بالآجل يظهر المورد هنا."
+
+msgid "When you sell on credit, the customer shows here."
+msgstr "عندما تبيع بالآجل يظهر العميل هنا."
+
+msgid "With a balance"
+msgstr "لهم رصيد"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgid "You do not owe anybody."
+msgstr "لست مدينًا لأحد."
+
+msgid "You owe"
+msgstr "عليك"
+
+msgid "You owe %(n)s suppliers"
+msgstr "أنت مدين لـ %(n)s موردين"
+
+msgid "You owe 1 supplier"
+msgstr "أنت مدين لمورد واحد"
+
+msgid "You owe them"
+msgstr "أنت مدين لهم"
+
+msgid "%(n)s bank accounts"
+msgstr "%(n)s حسابات بنكية"
+
+msgid "%(n)s customers"
+msgstr "%(n)s عملاء"
+
+msgid "%(n)s customers owe you"
+msgstr "%(n)s عملاء مدينون لك"
+
+msgid "%(n)s draft bills are holding %(m)s pieces"
+msgstr "%(n)s فواتير مسودة تحجز %(m)s قطع"
+
+msgid "%(n)s draft bills waiting"
+msgstr "%(n)s فواتير مسودة بالانتظار"
+
+msgid "%(n)s expense accounts"
+msgstr "%(n)s حسابات مصروفات"
+
+msgid "%(n)s expenses"
+msgstr "%(n)s مصروفات"
+
+msgid "%(n)s items are out of stock"
+msgstr "%(n)s أصناف نفدت من المخزون"
+
+msgid "%(n)s items are running out"
+msgstr "%(n)s أصناف على وشك النفاد"
+
+msgid "%(n)s names with money owed either way"
+msgstr "%(n)s أسماء لها أو عليها مبالغ"
+
+msgid "%(n)s pieces"
+msgstr "%(n)s قطع"
+
+msgid "%(n)s suppliers"
+msgstr "%(n)s موردين"
+
+msgid "%(n)s things need your attention"
+msgstr "%(n)s أمور تحتاج إلى انتباهك"
+
+msgid "%(name)s has not paid for over 45 days"
+msgstr "%(name)s لم يدفع منذ أكثر من 45 يومًا"
+
+msgid "%(name)s: no entry for %(n)s days"
+msgstr "%(name)s: لا قيد منذ %(n)s يومًا"
+
+msgid "1 bank account"
+msgstr "حساب بنكي واحد"
+
+msgid "1 customer"
+msgstr "عميل واحد"
+
+msgid "1 customer owes you"
+msgstr "عميل واحد مدين لك"
+
+msgid "1 draft bill is holding %(m)s pieces"
+msgstr "فاتورة مسودة واحدة تحجز %(m)s قطع"
+
+msgid "1 draft bill waiting"
+msgstr "فاتورة مسودة واحدة بالانتظار"
+
+msgid "1 expense"
+msgstr "مصروف واحد"
+
+msgid "1 expense account"
+msgstr "حساب مصروفات واحد"
+
+msgid "1 item is out of stock"
+msgstr "صنف واحد نفد من المخزون"
+
+msgid "1 item is running out"
+msgstr "صنف واحد على وشك النفاد"
+
+msgid "1 name with money owed either way"
+msgstr "اسم واحد له أو عليه مبلغ"
+
+msgid "1 piece"
+msgstr "قطعة واحدة"
+
+msgid "1 supplier"
+msgstr "مورد واحد"
+
+msgid "1 thing needs your attention"
+msgstr "أمر واحد يحتاج إلى انتباهك"
+
+msgid "and %(n)s more"
+msgstr "و%(n)s أخرى"
+
+msgid "cannot be sold meanwhile"
+msgstr "لا يمكن بيعها في هذه الأثناء"
+
+msgid "from %(n)s customers"
+msgstr "من %(n)s عملاء"
+
+msgid "from 1 customer"
+msgstr "من عميل واحد"
+
+msgid "last on %(date)s"
+msgstr "آخر مرة في %(date)s"
+
+msgid "money owed either way"
+msgstr "لهم أو عليهم مبالغ"
+
+msgid "open for %(n)s days"
+msgstr "مفتوحة منذ %(n)s أيام"
+
+msgid "open for 1 day"
+msgstr "مفتوحة منذ يوم واحد"
+
+msgid "opened today"
+msgstr "فُتحت اليوم"
+
+msgid "over %(n)s days"
+msgstr "على مدى %(n)s أيام"
+
+msgid "over 1 day"
+msgstr "على مدى يوم واحد"
+
+msgid "pieces"
+msgstr "قطع"
+
+msgid "pieces held"
+msgstr "قطع محجوزة"
+
+msgid "to %(n)s suppliers"
+msgstr "إلى %(n)s موردين"
+
+msgid "to 1 supplier"
+msgstr "إلى مورد واحد"
+
+msgid "piece"
+msgstr "قطعة"
+
+msgid "piece held"
+msgstr "قطعة محجوزة"
