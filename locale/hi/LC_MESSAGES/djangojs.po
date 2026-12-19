@@ -4707,3 +4707,57 @@ msgstr "पुराने दिखाएँ"
 
 msgid "Cannot fetch history. Press to try again."
 msgstr "इतिहास नहीं मिल सका। फिर कोशिश के लिए दबाएँ।"
+
+msgid "crore"
+msgstr "करोड़"
+
+msgid "lakh"
+msgstr "लाख"
+
+msgid "Nothing needs your attention right now."
+msgstr "इस समय किसी चीज़ को आपके ध्यान की ज़रूरत नहीं।"
+
+msgid "No sale yet today"
+msgstr "आज अभी कोई बिक्री नहीं"
+
+msgid "Expenses are ahead of profit so far"
+msgstr "अब तक खर्चे लाभ से आगे हैं"
+
+msgid "Profit %(profit)s − expenses %(expenses)s"
+msgstr "लाभ %(profit)s − खर्चे %(expenses)s"
+
+msgid "20+ entries today"
+msgstr "आज 20+ प्रविष्टियाँ"
+
+msgid "Other entries"
+msgstr "अन्य प्रविष्टियाँ"
+
+msgid "No expense today."
+msgstr "आज कोई खर्चा नहीं।"
+
+msgid "1 bill"
+msgstr "1 बिल"
+
+msgid "%(n)s bills"
+msgstr "%(n)s बिल"
+
+msgid "1 item running out"
+msgstr "1 वस्तु खत्म हो रही है"
+
+msgid "%(n)s items running out"
+msgstr "%(n)s वस्तुएँ खत्म हो रही हैं"
+
+msgid "1 entry today"
+msgstr "आज 1 प्रविष्टि"
+
+msgid "%(n)s entries today"
+msgstr "आज %(n)s प्रविष्टियाँ"
+
+msgid "1 account"
+msgstr "1 खाता"
+
+msgid "%(n)s accounts"
+msgstr "%(n)s खाते"
+
+msgid "Money back"
+msgstr "वापस मिली रकम"

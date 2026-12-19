@@ -7133,3 +7133,189 @@ msgstr "أين هو الآن"
 
 msgid "Attach the rest"
 msgstr "اربط الباقي"
+
+msgid "Today's expenses"
+msgstr "مصروفات اليوم"
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Dashboard pages"
+msgstr "صفحات لوحة المعلومات"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Insights"
+msgstr "التفاصيل"
+
+msgid "Needs your attention"
+msgstr "يحتاج إلى انتباهك"
+
+msgid "Make a bill for a customer"
+msgstr "أنشئ فاتورة لعميل"
+
+msgid "Receive Money"
+msgstr "استلام مبلغ"
+
+msgid "A customer pays you"
+msgstr "عميل يدفع لك"
+
+msgid "Pay Money"
+msgstr "دفع مبلغ"
+
+msgid "Pay a supplier or an expense"
+msgstr "ادفع لمورد أو مصروفًا"
+
+msgid "Stock comes in from a supplier"
+msgstr "بضاعة واردة من مورد"
+
+msgid "Sale and profit so far"
+msgstr "المبيعات والربح حتى الآن"
+
+msgid "Sale today"
+msgstr "مبيعات اليوم"
+
+msgid "Yesterday"
+msgstr "أمس"
+
+msgid "Profit on goods"
+msgstr "ربح البضاعة"
+
+msgid "sale price minus cost"
+msgstr "سعر البيع ناقص التكلفة"
+
+msgid "See today's expenses"
+msgstr "عرض مصروفات اليوم"
+
+msgid "See the list"
+msgstr "عرض القائمة"
+
+msgid "Net profit this month"
+msgstr "صافي ربح هذا الشهر"
+
+msgid "Profit on goods minus expenses, so far"
+msgstr "ربح البضاعة ناقص المصروفات، حتى الآن"
+
+msgid "What is on the shelf"
+msgstr "ما الموجود على الرف"
+
+msgid "Available stock"
+msgstr "المخزون المتاح"
+
+msgid "View stock"
+msgstr "عرض المخزون"
+
+msgid "pieces"
+msgstr "قطع"
+
+msgid "worth"
+msgstr "بقيمة"
+
+msgid "Right now"
+msgstr "الآن"
+
+msgid "in the shop"
+msgstr "في المحل"
+
+msgid "In bank"
+msgstr "في البنك"
+
+msgid "owed to the bank"
+msgstr "مستحق للبنك"
+
+msgid "Money to collect"
+msgstr "مبالغ للتحصيل"
+
+msgid "Money to pay"
+msgstr "مبالغ للدفع"
+
+msgid "The rest of your figures, over a longer time"
+msgstr "بقية أرقامك، على مدى أطول"
+
+msgid "Jump to"
+msgstr "انتقل إلى"
+
+msgid "Sale and profit"
+msgstr "المبيعات والربح"
+
+msgid "How the shop is selling"
+msgstr "كيف تسير مبيعات المحل"
+
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+msgid "Last 30 days"
+msgstr "آخر 30 يومًا"
+
+msgid "Total sale"
+msgstr "إجمالي المبيعات"
+
+msgid "Average per day"
+msgstr "المتوسط اليومي"
+
+msgid "Best day"
+msgstr "أفضل يوم"
+
+msgid "No sale in this time."
+msgstr "لا مبيعات في هذه المدة."
+
+msgid "Money to collect, by age"
+msgstr "مبالغ للتحصيل، حسب المدة"
+
+msgid "How long since each party's last entry"
+msgstr "كم مضى على آخر قيد لكل جهة"
+
+msgid "What the shop spent"
+msgstr "ما أنفقه المحل"
+
+msgid "Where the money went"
+msgstr "أين ذهب المال"
+
+msgid "Who buys the most from you"
+msgstr "من يشتري منك أكثر"
+
+msgid "Whom you buy the most from"
+msgstr "ممن تشتري أكثر"
+
+msgid "For the same time as Top Customers."
+msgstr "لنفس مدة أفضل العملاء."
+
+msgid "Running out"
+msgstr "على وشك النفاد"
+
+msgid "Few pieces left"
+msgstr "بقيت قطع قليلة"
+
+msgid "Selling fast"
+msgstr "سريع البيع"
+
+msgid "Sold the most pieces"
+msgstr "الأكثر بيعًا بالقطع"
+
+msgid "Not selling"
+msgstr "لا يُباع"
+
+msgid "No sale for a long time"
+msgstr "لا مبيعات منذ مدة طويلة"
+
+msgid "60 days"
+msgstr "60 يومًا"
+
+msgid "The biggest expenses by their note"
+msgstr "أكبر المصروفات حسب بيانها"
+
+msgid "Everyone you deal with, and what is owed"
+msgstr "كل من تتعامل معهم، وما المستحق"
+
+msgid "The latest 20, newest first"
+msgstr "آخر 20، الأحدث أولًا"
+
+msgid "Returns"
+msgstr "المرتجعات"
+
+msgid "Drafts"
+msgstr "المسودات"
+
+msgid "Invoice Allocations"
+msgstr "تخصيص الفواتير"

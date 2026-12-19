@@ -7133,3 +7133,189 @@ msgstr "अभी कहाँ है"
 
 msgid "Attach the rest"
 msgstr "बाकी जोड़ें"
+
+msgid "Today's expenses"
+msgstr "आज के खर्चे"
+
+msgid "Menu"
+msgstr "मेनू"
+
+msgid "Dashboard pages"
+msgstr "डैशबोर्ड के पृष्ठ"
+
+msgid "Overview"
+msgstr "सारांश"
+
+msgid "Insights"
+msgstr "विवरण"
+
+msgid "Needs your attention"
+msgstr "आपका ध्यान चाहिए"
+
+msgid "Make a bill for a customer"
+msgstr "ग्राहक का बिल बनाएँ"
+
+msgid "Receive Money"
+msgstr "रकम प्राप्त करें"
+
+msgid "A customer pays you"
+msgstr "ग्राहक आपको भुगतान करता है"
+
+msgid "Pay Money"
+msgstr "रकम अदा करें"
+
+msgid "Pay a supplier or an expense"
+msgstr "आपूर्तिकर्ता को भुगतान या खर्चा"
+
+msgid "Stock comes in from a supplier"
+msgstr "आपूर्तिकर्ता से माल आया"
+
+msgid "Sale and profit so far"
+msgstr "अब तक की बिक्री और लाभ"
+
+msgid "Sale today"
+msgstr "आज की बिक्री"
+
+msgid "Yesterday"
+msgstr "बीता कल"
+
+msgid "Profit on goods"
+msgstr "माल पर लाभ"
+
+msgid "sale price minus cost"
+msgstr "बिक्री मूल्य घटा लागत"
+
+msgid "See today's expenses"
+msgstr "आज के खर्चे देखें"
+
+msgid "See the list"
+msgstr "सूची देखें"
+
+msgid "Net profit this month"
+msgstr "इस महीने का शुद्ध लाभ"
+
+msgid "Profit on goods minus expenses, so far"
+msgstr "माल पर लाभ घटा खर्चे, अब तक"
+
+msgid "What is on the shelf"
+msgstr "दुकान में क्या माल है"
+
+msgid "Available stock"
+msgstr "उपलब्ध स्टॉक"
+
+msgid "View stock"
+msgstr "स्टॉक देखें"
+
+msgid "pieces"
+msgstr "पीस"
+
+msgid "worth"
+msgstr "मूल्य"
+
+msgid "Right now"
+msgstr "इस समय"
+
+msgid "in the shop"
+msgstr "दुकान में"
+
+msgid "In bank"
+msgstr "बैंक में"
+
+msgid "owed to the bank"
+msgstr "बैंक को देना है"
+
+msgid "Money to collect"
+msgstr "लेना है"
+
+msgid "Money to pay"
+msgstr "देना है"
+
+msgid "The rest of your figures, over a longer time"
+msgstr "आपके बाकी आँकड़े, लंबी अवधि के"
+
+msgid "Jump to"
+msgstr "यहाँ जाएँ"
+
+msgid "Sale and profit"
+msgstr "बिक्री और लाभ"
+
+msgid "How the shop is selling"
+msgstr "दुकान की बिक्री कैसी चल रही है"
+
+msgid "Last 7 days"
+msgstr "पिछले 7 दिन"
+
+msgid "Last 30 days"
+msgstr "पिछले 30 दिन"
+
+msgid "Total sale"
+msgstr "कुल बिक्री"
+
+msgid "Average per day"
+msgstr "प्रतिदिन औसत"
+
+msgid "Best day"
+msgstr "सबसे अच्छा दिन"
+
+msgid "No sale in this time."
+msgstr "इस अवधि में कोई बिक्री नहीं।"
+
+msgid "Money to collect, by age"
+msgstr "लेना है, कितने दिन से"
+
+msgid "How long since each party's last entry"
+msgstr "हर पक्ष की आखिरी प्रविष्टि को कितने दिन हुए"
+
+msgid "What the shop spent"
+msgstr "दुकान ने क्या खर्च किया"
+
+msgid "Where the money went"
+msgstr "पैसा कहाँ खर्च हुआ"
+
+msgid "Who buys the most from you"
+msgstr "जो आपसे सबसे ज़्यादा खरीदते हैं"
+
+msgid "Whom you buy the most from"
+msgstr "जिनसे आप सबसे ज़्यादा खरीदते हैं"
+
+msgid "For the same time as Top Customers."
+msgstr "उसी अवधि के लिए जो प्रमुख ग्राहक में है।"
+
+msgid "Running out"
+msgstr "खत्म हो रहा है"
+
+msgid "Few pieces left"
+msgstr "थोड़े पीस बचे हैं"
+
+msgid "Selling fast"
+msgstr "तेज़ी से बिक रहा है"
+
+msgid "Sold the most pieces"
+msgstr "सबसे ज़्यादा पीस बिके"
+
+msgid "Not selling"
+msgstr "नहीं बिक रहा"
+
+msgid "No sale for a long time"
+msgstr "लंबे समय से नहीं बिका"
+
+msgid "60 days"
+msgstr "60 दिन"
+
+msgid "The biggest expenses by their note"
+msgstr "सबसे बड़े खर्चे, उनके विवरण के अनुसार"
+
+msgid "Everyone you deal with, and what is owed"
+msgstr "जिनसे आपका लेनदेन है, और किसका कितना बाकी है"
+
+msgid "The latest 20, newest first"
+msgstr "नवीनतम 20, नए पहले"
+
+msgid "Returns"
+msgstr "वापसियाँ"
+
+msgid "Drafts"
+msgstr "मसौदे"
+
+msgid "Invoice Allocations"
+msgstr "चालान आवंटन"

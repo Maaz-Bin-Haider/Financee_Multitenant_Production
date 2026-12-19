@@ -4707,3 +4707,57 @@ msgstr "نمایش قدیمی‌ترها"
 
 msgid "Cannot fetch history. Press to try again."
 msgstr "تاریخچه دریافت نشد. برای تلاش دوباره فشار دهید."
+
+msgid "crore"
+msgstr "کرور"
+
+msgid "lakh"
+msgstr "لک"
+
+msgid "Nothing needs your attention right now."
+msgstr "در حال حاضر چیزی نیاز به توجه شما ندارد."
+
+msgid "No sale yet today"
+msgstr "امروز هنوز فروشی نبوده"
+
+msgid "Expenses are ahead of profit so far"
+msgstr "تا این لحظه هزینه‌ها از سود جلوترند"
+
+msgid "Profit %(profit)s − expenses %(expenses)s"
+msgstr "سود %(profit)s − هزینه‌ها %(expenses)s"
+
+msgid "20+ entries today"
+msgstr "امروز بیش از 20 ثبت"
+
+msgid "Other entries"
+msgstr "ثبت‌های دیگر"
+
+msgid "No expense today."
+msgstr "امروز هزینه‌ای ثبت نشده است."
+
+msgid "1 bill"
+msgstr "1 فاکتور"
+
+msgid "%(n)s bills"
+msgstr "%(n)s فاکتور"
+
+msgid "1 item running out"
+msgstr "1 کالا رو به اتمام است"
+
+msgid "%(n)s items running out"
+msgstr "%(n)s کالا رو به اتمام است"
+
+msgid "1 entry today"
+msgstr "امروز 1 ثبت"
+
+msgid "%(n)s entries today"
+msgstr "امروز %(n)s ثبت"
+
+msgid "1 account"
+msgstr "1 حساب"
+
+msgid "%(n)s accounts"
+msgstr "%(n)s حساب"
+
+msgid "Money back"
+msgstr "پول برگشتی"

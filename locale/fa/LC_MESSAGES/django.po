@@ -7133,3 +7133,189 @@ msgstr "اکنون کجاست"
 
 msgid "Attach the rest"
 msgstr "باقی‌مانده را پیوند دهید"
+
+msgid "Today's expenses"
+msgstr "هزینه‌های امروز"
+
+msgid "Menu"
+msgstr "منو"
+
+msgid "Dashboard pages"
+msgstr "صفحه‌های داشبورد"
+
+msgid "Overview"
+msgstr "نمای کلی"
+
+msgid "Insights"
+msgstr "جزئیات"
+
+msgid "Needs your attention"
+msgstr "نیاز به توجه شما دارد"
+
+msgid "Make a bill for a customer"
+msgstr "برای مشتری فاکتور بنویسید"
+
+msgid "Receive Money"
+msgstr "دریافت پول"
+
+msgid "A customer pays you"
+msgstr "مشتری به شما پرداخت می‌کند"
+
+msgid "Pay Money"
+msgstr "پرداخت پول"
+
+msgid "Pay a supplier or an expense"
+msgstr "پرداخت به تأمین‌کننده یا هزینه"
+
+msgid "Stock comes in from a supplier"
+msgstr "کالا از تأمین‌کننده می‌رسد"
+
+msgid "Sale and profit so far"
+msgstr "فروش و سود تا این لحظه"
+
+msgid "Sale today"
+msgstr "فروش امروز"
+
+msgid "Yesterday"
+msgstr "دیروز"
+
+msgid "Profit on goods"
+msgstr "سود کالا"
+
+msgid "sale price minus cost"
+msgstr "قیمت فروش منهای بهای خرید"
+
+msgid "See today's expenses"
+msgstr "دیدن هزینه‌های امروز"
+
+msgid "See the list"
+msgstr "دیدن فهرست"
+
+msgid "Net profit this month"
+msgstr "سود خالص این ماه"
+
+msgid "Profit on goods minus expenses, so far"
+msgstr "سود کالا منهای هزینه‌ها، تا این لحظه"
+
+msgid "What is on the shelf"
+msgstr "آنچه در مغازه موجود است"
+
+msgid "Available stock"
+msgstr "موجودی در دسترس"
+
+msgid "View stock"
+msgstr "دیدن موجودی"
+
+msgid "pieces"
+msgstr "عدد"
+
+msgid "worth"
+msgstr "به ارزش"
+
+msgid "Right now"
+msgstr "همین حالا"
+
+msgid "in the shop"
+msgstr "در مغازه"
+
+msgid "In bank"
+msgstr "در بانک"
+
+msgid "owed to the bank"
+msgstr "بدهی به بانک"
+
+msgid "Money to collect"
+msgstr "طلب‌ها"
+
+msgid "Money to pay"
+msgstr "بدهی‌ها"
+
+msgid "The rest of your figures, over a longer time"
+msgstr "بقیهٔ ارقام شما، در مدت طولانی‌تر"
+
+msgid "Jump to"
+msgstr "برو به"
+
+msgid "Sale and profit"
+msgstr "فروش و سود"
+
+msgid "How the shop is selling"
+msgstr "وضعیت فروش مغازه"
+
+msgid "Last 7 days"
+msgstr "7 روز گذشته"
+
+msgid "Last 30 days"
+msgstr "30 روز گذشته"
+
+msgid "Total sale"
+msgstr "کل فروش"
+
+msgid "Average per day"
+msgstr "میانگین روزانه"
+
+msgid "Best day"
+msgstr "بهترین روز"
+
+msgid "No sale in this time."
+msgstr "در این مدت فروشی نبوده است."
+
+msgid "Money to collect, by age"
+msgstr "طلب‌ها، بر حسب مدت"
+
+msgid "How long since each party's last entry"
+msgstr "چند روز از آخرین ثبت هر طرف حساب گذشته است"
+
+msgid "What the shop spent"
+msgstr "آنچه مغازه خرج کرده است"
+
+msgid "Where the money went"
+msgstr "پول کجا خرج شد"
+
+msgid "Who buys the most from you"
+msgstr "کسانی که بیشترین خرید را از شما دارند"
+
+msgid "Whom you buy the most from"
+msgstr "کسانی که بیشترین خرید را از آن‌ها دارید"
+
+msgid "For the same time as Top Customers."
+msgstr "برای همان مدتِ مشتریان برتر."
+
+msgid "Running out"
+msgstr "رو به اتمام"
+
+msgid "Few pieces left"
+msgstr "تعداد کمی مانده است"
+
+msgid "Selling fast"
+msgstr "پرفروش"
+
+msgid "Sold the most pieces"
+msgstr "بیشترین تعداد فروش"
+
+msgid "Not selling"
+msgstr "بدون فروش"
+
+msgid "No sale for a long time"
+msgstr "مدت زیادی است فروش نرفته"
+
+msgid "60 days"
+msgstr "60 روز"
+
+msgid "The biggest expenses by their note"
+msgstr "بزرگ‌ترین هزینه‌ها بر اساس شرح"
+
+msgid "Everyone you deal with, and what is owed"
+msgstr "همهٔ کسانی که با آن‌ها معامله دارید، و مانده‌ها"
+
+msgid "The latest 20, newest first"
+msgstr "20 مورد آخر، جدیدترین در ابتدا"
+
+msgid "Returns"
+msgstr "برگشتی‌ها"
+
+msgid "Drafts"
+msgstr "پیش‌نویس‌ها"
+
+msgid "Invoice Allocations"
+msgstr "تخصیص فاکتورها"
