@@ -12,6 +12,7 @@ Run inside the web container:
 """
 import json
 import os
+import re
 import sys
 import time
 from decimal import Decimal
@@ -323,7 +324,33 @@ def check_dashboard_pages(client, company):
         all(f'id="{marker}"' in html for marker in (
             "kpi-sales-today", "kpi-profit-today", "open-today-expenses", "fd-net-month", "kpi-total-units",
             "cash-kpi-card", "open-bank-accounts", "open-receivable", "open-payable")))
-    chk("dashboard: the day's expenses open in a popup", 'id="today-expenses-body"' in html)
+    # The lists that open from Overview are one frame, filled for the list that was asked.
+    chk("dashboard: the lists of Overview open in the design's own pop-up",
+        'id="fd-pop"' in html and all(f'data-fd-dlg="{kind}"' in html for kind in (
+            "expenses", "stock", "bank", "collect", "pay", "alerts", "activity", "actions")), html.count("data-fd-dlg="))
+    chk("dashboard: the pieces in stock, View stock and the items running out open the stock list",
+        all(re.search(rf'id="{marker}"[^>]*data-fd-dlg="stock"', html) or re.search(rf'data-fd-dlg="stock"[^>]*id="{marker}"', html)
+            for marker in ("fd-stock-open", "fd-stock-view", "fd-stock-low")))
+    board = html[html.index('id="fd-root"'):html.index('id="fd-pop"')]
+    chk("dashboard: the bars of sale and profit are drawn by the page, with Financee's own icons",
+        "<canvas" not in board and "chart.js" not in html.lower() and "chart.umd" not in html.lower()
+        and 'class="fi fi-' in board and "fa-solid" not in board and "fa-regular" not in board)
+    chk("dashboard: the old windows are gone",
+        not any(f'id="{marker}"' in html for marker in (
+            "today-expenses-body", "alerts-modal-body", "items-body", "ledger-modal-overlay", "low-stock-table")))
+    listed = client.get("/home/api/dash/stock/low/", {"threshold": 100000})
+    rows = listed.json()["data"] if listed.status_code == 200 else []
+    kpi = client.get("/home/api/dash/stock/kpi/")
+    counted = kpi.json()["data"] if kpi.status_code == 200 else {}
+    items, pieces = tenant_row("SELECT count(*), COALESCE(sum(units_in_stock), 0) FROM vw_dash_stock_overview")
+    chk("dashboard: the stock list holds every item, and its pieces are the Stock card's",
+        listed.status_code == 200 and len(rows) == items
+        and sum(int(row["units_in_stock"]) for row in rows) == pieces == int(counted.get("total_units", -1)),
+        (listed.status_code, len(rows), items, pieces, counted.get("total_units")))
+    chk("dashboard: the stock list counts running out and finished as the Stock card does",
+        sum(1 for row in rows if 0 < int(row["units_in_stock"]) < 5) == int(counted.get("low_stock_count", -1))
+        and sum(1 for row in rows if int(row["units_in_stock"]) == 0) == int(counted.get("out_of_stock", -1)),
+        counted)
     chk("dashboard: a day is never called a loss", "Loss" not in html and "Net profit this month" in html)
     chk("side panel: Settings stays in More, and the Dashboard has its own Settings button",
         'data-nav-group="more"' in html and html.count('href="/settings/"') >= 2)
@@ -350,7 +377,9 @@ def check_dashboard_pages(client, company):
             page = other.get("/home/").content.decode("utf-8", "ignore")
             chk("dashboard: a member sees only the boxes they may open",
                 'id="kpi-total-units"' in page and 'id="fd-stock-worth"' in page
-                and not any(f'id="{marker}"' in page for marker in ("open-today-expenses", "cash-kpi-card", "sales-chart")))
+                and not any(f'id="{marker}"' in page for marker in ("open-today-expenses", "cash-kpi-card", "sales-chart"))
+                and 'data-fd-dlg="stock"' in page
+                and not any(f'data-fd-dlg="{kind}"' in page for kind in ("expenses", "bank", "collect", "pay", "alerts")))
 
             disabled = list(company.disabled_features or [])
             Company.objects.filter(pk=company.pk).update(disabled_features=[*disabled, "stock_reports.stock_worth"])

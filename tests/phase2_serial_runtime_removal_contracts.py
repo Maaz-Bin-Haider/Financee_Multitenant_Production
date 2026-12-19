@@ -339,9 +339,13 @@ checks = {
     # Re-pinned 2026-12-19 for the design's own icons (281 -> 282): new
     # financee_icons.css, drawn by the side panel; base_styling.css sizes them and
     # dark_mode.js swaps the moon for the sun. Other screens keep Font Awesome.
+    # Re-pinned 2026-12-19 for the Dashboard as the design draws it (still 282):
+    # home_template.html, home_dashboard.css and home_script.js hold its pop-up,
+    # its list of stock, its bars of sale and profit and its cards. No other
+    # screen loads them.
     "282 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 282
-        and files_hash(serial_ui_paths) == "5a53476c57d9e05da526f7eb2d43964cf2fbaac1fc07210e83a8eb84b5cdf6a1",
+        and files_hash(serial_ui_paths) == "4f8e6532f92c713bb9d55535c5fad0c2e18c00f997597068965cbce080638d8d",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

@@ -1019,21 +1019,27 @@ owner-controlled local review gate.
 ## Dashboard pages and the side panel
 
 Rebuilt 2026-12-19 from the owner's approved design (concept A, kept outside
-the repository in `Financee-Dashboard-Concepts`). Only the Dashboard and the
-side panel changed; every other screen keeps its look.
+the repository in `Financee-Dashboard-Concepts`), and made to match that
+prototype part for part the same day: its pop-ups, its list of stock, its bars
+of sale and profit and its own icons. Only the Dashboard and the side panel
+changed; every other screen keeps its look.
 
 **One address, two pages.** `/home/` holds Overview and Insights as two panes
 of `templates/home_templtes/home_template.html` (`#fd-overview`,
 `#fd-insights`); `home_script.js` shows one of them and keeps `#insights` in
 the address. There is no new route, permission or company switch for a page:
-each box still follows its `dashboard.*` switch, and is now also left out for
-a user without the permission its request checks, so nobody sees an empty box.
+each box still follows its `dashboard.*` switch, and is also left out for a
+user without the permission its request checks, so nobody sees an empty box.
 Overview loads at once; the Insights requests go out when that page is first
 opened, and again on Refresh. `static/css/home_dashboard.css` styles both
-pages and restyles the Dashboard's popups; every rule starts at `.fd` or
-`body.fd-page` (set through `{% block body_class %}` in `base.html`), so it
-reaches no other screen. `home_styling.css` still serves the popups, the
-tables and the plain welcome page of a company whose dashboard is off.
+pages and the pop-up; every rule starts at `.fd` or `body.fd-page` (set
+through `{% block body_class %}` in `base.html`), so it reaches no other
+screen. `home_styling.css` still gives the grey bars shown while a figure
+loads and the plain welcome page of a company whose dashboard is off.
+
+**Nothing is worked out in the browser.** Every figure comes from the
+`/home/api/` requests that were there before; the script only lays them out.
+No tenant SQL, view, route or permission was added for the rebuild.
 
 **Overview** is made to fit a laptop screen without scrolling: the four daily
 jobs (New Sale, Receive Money, Pay Money, New Purchase), Today (sale, profit on
@@ -1041,8 +1047,8 @@ goods, expenses, net profit of the month), Stock, and Right now (cash in hand,
 in bank, money to collect, money to pay). The rules behind the figures:
 
 - Summary figures are whole rupees with a small "Rs" (`fmtRs`, `rsHtml`,
-  `setMoney`), with lakh and crore in words beside the large ones. Ledgers in
-  the popups keep the exact amount (`fmt`).
+  `setMoney`), with lakh and crore in words beside the large ones. A list
+  keeps the paisas where an amount has any (`rsExactHtml`).
 - **Net profit is the month so far**, never one day: profit on goods of the
   month (`fn_dash_sales_range` from the first of the month) less
   `fn_dash_expense_kpi().this_month`. A day without a sale therefore never
@@ -1055,39 +1061,98 @@ in bank, money to collect, money to pay). The rules behind the figures:
   needs `view_dash_stock_overview`, `view_stock_reports_page` and
   `view_stock_worth_report`, and the `stock_reports.stock_worth` switch.
 - "N items running out" counts items with one to four pieces
-  (`low_stock_count`). "N entries today" is counted from the latest 20 of
-  Recent Transactions, so it reads "20+" when all of them are today's.
-- The bell carries the count of `fn_dash_smart_alerts` and opens the list; the
-  list no longer opens by itself. "Don't show again today" takes the count off
-  the bell until the next day.
-- Pressing Expenses opens the day's expenses: one row for each description
-  (`fn_dash_top_expense_descriptions` for today) and, when entries carry no
-  note, a last row "Other entries" that makes the rows add up to the day.
+  (`low_stock_count`); an item with none is out of stock, not running out.
+  "N entries today" is counted from the latest 20 of Recent Transactions, so
+  it reads "20+" when all of them are today's.
 
-**Insights** holds every other box of the old dashboard under the same ids, so
-the loaders, popups and PDFs are the ones that were there. Quick Actions is no
-longer on the Dashboard (the side panel and the four daily jobs replace it; the
-welcome page of a company without the dashboard still shows it), and View
-Items moved to the Parties card.
+**One pop-up for every list.** `#fd-pop` is one frame that the script fills
+for the list that was asked (`DLG`, `VIEW`, `openDlg`); a button opens one
+with `data-fd-dlg="<kind>"` and may pre-set its button row with
+`data-fd-filter`. It closes on Escape, on the dark area and on its cross, keeps
+the keyboard inside, and is a sheet from the bottom on a phone. Each list is
+asked again every time it opens. The kinds:
+
+- `stock` — Available stock, behind the pieces on the Stock card, View stock
+  and "N items running out". It is `/home/api/dash/stock/low/` asked with the
+  largest threshold, so it holds every item of `vw_dash_stock_overview` under
+  the Stock card's own switch and permission, and its three buttons count as
+  the card does. The second line of a row is the item's category; the data
+  has no brand.
+- `collect`, `pay` — the names behind Money to collect and Money to pay, with
+  the total and a search box. Where the user may see the ages, a customer also
+  carries how long since their last entry.
+- `bank` — cash in hand and each bank account, with the two added up.
+- `expenses` — the day's expenses: one row for each description
+  (`fn_dash_top_expense_descriptions` for today) and a last row, "Other
+  entries" or "Money back", that makes the rows add up to the day's figure.
+- `activity` — the latest entries by day, with a button for each kind.
+- `alerts` — the bell's list. The bell carries a count and never opens by
+  itself. `fn_dash_smart_alerts` words its four alerts in English; the script
+  says each in plain, translatable words, shows a customer who is both long
+  unpaid and long quiet once, and shows an alert worded any other way as it
+  came. It adds what the page already knows: items running out (counted),
+  items out of stock and draft bills holding pieces (listed, not counted).
+- `balances`, `expbal`, `reports`, and `actions` (the phone's More sheet).
+
+**Where a button of a list leads.** The addresses reach the script as
+`data-u-…` on `#fd-root`, each written only when the company has the page on,
+so a button for a switched-off page is not drawn. Receive, Pay, Sell and Buy
+open the plain screen. A customer is carried over (`?party=<id>&sp_action=…`)
+and an entry opens its document (`?open=<id>`) only where Search everything is
+on (`data-spot`), because those links are its own, and only where the request
+gave an id. The balance lists give names without ids.
+
+**Insights** shows the rest as cards the script draws from the same requests:
+Sale and profit, Money to collect by age, Expenses, Top customers, Top
+suppliers, Running out, Selling fast, Not selling, Draft bills, Customers and
+suppliers, and Recent entries. Each card's row of buttons is its time or its
+kind (`data-fd-k`, `data-fd-v`).
+
+- Sale and profit is two rows of bars the page draws itself (`salesSeries`,
+  `salesBars`): one bar for each day, a nought for a day without a sale, a bar
+  for each month of the year, the figure above each bar. Chart.js is no longer
+  loaded.
+- **The ages are since the last entry of any kind**, as
+  `fn_dash_receivables_aging` counts them, so the page says "No entry for N
+  days", not "No payment". Days since the last payment would need a change to
+  that function.
+- The card's PDF button writes a table of what the card shows (`PDF`,
+  `exportCardPdf`) and follows the `pdf_export.reports` switch; jsPDF is loaded
+  only then.
 
 **Side panel.** One flat navy panel in both themes: the coins logo, one search
 box (Search everything where the company has it, the menu's own filter
 otherwise), the daily links, then four groups that open and shut (Returns,
-Reports, Drafts, More) and a foot with the user's initials, name, dark mode and
-sign out. A script right after the menu removes a group with nothing in it and
-shows the single link of a group with one; the group of the open page opens by
-itself, and only what the user opens or shuts is remembered
+Reports, Draft Bills, More) and a foot with the user's initials, name, dark
+mode and sign out. Its words are the design's: Receive Money, Pay Money,
+Transfer Money, Customers & Suppliers, Ledgers & Balances, Sales & Profit
+Reports, Opening Cash. The pages, their addresses and their permissions are
+the ones they were. A script right after the menu removes a group with nothing
+in it and shows the single link of a group with one; the group of the open
+page opens by itself, and only what the user opens or shuts is remembered
 (`localStorage["financee_nav_open"]`). Settings is a link in More and a round
 button on the Dashboard. Every link keeps the `<i></i> Label</a>` shape the
-feature-flag suite reads. On a phone the Dashboard has its own menu button and
-a bar at the bottom (Menu, New Sale, Insights), and hides the floating menu
-and search buttons that other pages keep.
+feature-flag suite reads. The number beside Draft Bills is written by the
+Dashboard's script, so it shows on the Dashboard only. On a phone the
+Dashboard has its own menu button and a bar at the bottom (Menu, New Sale,
+More), and hides the floating menu and search buttons that other pages keep.
 
-Tests: `node tests/test_dashboard_pages.js` (figures, month so far, bell,
-day's expenses, entries today) and `check_dashboard_pages` in
-`tests/suite/test_http.py` (both pages, who sees what, stock worth against the
-report). Checked by eye in light and dark, English and Urdu, at 1366x768 and
-on a phone.
+**Icons.** The Dashboard and the side panel draw Financee's own line icons:
+`<i class="fi fi-name" aria-hidden="true"></i>` from
+`static/css/financee_icons.css`, loaded in `base.html`. Each is a mask filled
+with the text colour, so it follows both themes; `fi-flip` mirrors an arrow in
+a right-to-left language. Other screens keep Font Awesome.
+
+Tests: `node tests/test_dashboard_pages.js` runs the whole script on a page of
+named boxes (figures, month so far, the bell's words and count, the stock
+list, money to collect, the day's expenses, the bars, entries today), and
+`check_dashboard_pages` in `tests/suite/test_http.py` reads the page (both
+pages, the pop-up and what opens it, who sees what, stock worth against the
+report, the stock list against the Stock card). The side panel checks in
+`tests/suite/test_feature_flags.py` and `tests/phase24_serial_matrix.py` accept
+the words before and after, because CI also runs them against the image
+published before. Checked by eye in light and dark, English and Urdu, on a
+laptop (1366x768), a tablet and a phone.
 
 ## Frontend Alert Layer (SweetAlert2)
 

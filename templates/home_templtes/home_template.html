@@ -8,12 +8,8 @@
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/home_styling.css' %}">
 {% if features.dashboard.enabled %}
-{# The Dashboard's two pages, Overview and Insights. #}
+{# The Dashboard's two pages, Overview and Insights, and the lists they open. #}
 <link rel="stylesheet" href="{% static 'css/home_dashboard.css' %}">
-{% endif %}
-{% if draft_sales_enabled and features.draft_invoices.subs.dashboard_card and perms.auth.view_dash_draft_reservations %}
-{# The Stock Reserved on Drafts card's chips are styled in draft_styling.css. #}
-<link rel="stylesheet" href="{% static 'css/draft_styling.css' %}">
 {% endif %}
 {% endblock SeperateCssFile %}
 
@@ -25,339 +21,66 @@ and fits a laptop screen, and Insights, which holds every other figure.
 Every block sits behind its own dashboard switch (tenancy/features.py,
 admin → company → Features) and behind the permission its figures need, so
 nobody is shown an empty box. home_script.js skips loading a block that is
-not on the page, and its data endpoint refuses anyway. With the whole
+not on the page, and its data endpoint refuses anyway. The lists a figure
+opens (money to collect, the stock, the day's expenses and the others) are
+drawn by home_script.js into the one frame at the foot of the page, #fd-pop.
+Where a button of a list leads is written on the root as data-u-…, each only
+when the company has that screen on and the user may open it. With the whole
 dashboard off the page is a plain welcome page (the else branch at the
 bottom): /home/ itself is never blocked, because every denial redirects here.
 {% endcomment %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% if features.pdf_export.subs.reports %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-
-{% if features.dashboard.subs.smart_alerts %}
-<!-- ══════════════════════════════════════════════ SMART ALERTS POPUP -->
-<div id="alerts-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:520px;">
-    <div class="modal-head modal-head-alerts">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-bell"></i></div>
-        <span>{% translate "Needs your attention" %}</span>
-        <span class="alerts-pulse"></span>
-      </div>
-      <button id="alerts-modal-close" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="alerts-modal-body" class="modal-body" style="display:flex;flex-direction:column;gap:10px;max-height:360px;"></div>
-    <div class="modal-foot">
-      <label class="alerts-dismiss-label">
-        <input type="checkbox" id="alerts-dismiss-today"> {% translate "Don't show again today" %}
-      </label>
-      <button id="alerts-modal-ok" class="btn-primary-sm"><i class="fa-solid fa-check"></i> {% translate "Got it" %}</button>
-    </div>
-  </div>
-</div>
 {% endif %}
-
-{% if features.dashboard.subs.cash_balance and features.accounts_reports.subs.cash_ledger %}
-<!-- ══════════════════════════════════════════════ CASH LEDGER POPUP -->
-<div id="cash-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:960px;">
-    <div class="modal-head modal-head-cash">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-coins"></i></div>
-        <span>{% translate "Cash Ledger" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input type="date" id="cash-from" class="filter-date-input">
-        <span class="modal-head-sep">{% translate "to" %}</span>
-        <input type="date" id="cash-to" class="filter-date-input">
-        <button id="cash-load-btn" class="btn-primary-sm"><i class="fa-solid fa-rotate"></i> {% translate "Load" %}</button>
-        {% if features.pdf_export.subs.reports %}
-        <button id="cash-pdf-btn" class="btn-icon" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button id="cash-modal-close" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-kpi-strip cols-3" id="cash-kpi-row"></div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:400px;">
-        <table class="dash-table" id="cash-ledger-table">
-          <thead>
-            <tr><th>{% translate "Date" %}</th><th>{% translate "Journal #" %}</th><th>{% translate "Party" %}</th><th>{% translate "Description" %}</th><th>{% translate "Debit" %}</th><th>{% translate "Credit" %}</th><th>{% translate "Balance" %}</th></tr>
-          </thead>
-          <tbody id="cash-ledger-body">
-            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-tertiary);">{% translate "Select a date range and click Load" %}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-{% endif %}
-
-
-
-{% if features.dashboard.subs.balances %}
-<!-- ══════════════════════════════════════════════ PARTY BALANCES POPUP -->
-<div id="party-balance-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:720px;">
-    <div class="modal-head modal-head-party-bal">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-scale-balanced"></i></div>
-        <span>{% translate "Party Balances" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="pb-search" placeholder="{% translate "Search party…" %}" style="width:160px;">
-        <select class="filter-select" id="pb-type-filter">
-          <option value="">{% translate "All Types" %}</option>
-          <option value="customer">{% translate "Customer" %}</option>
-          <option value="vendor">{% translate "Vendor" %}</option>
-          <option value="both">{% translate "Both" %}</option>
-        </select>
-        <select class="filter-select" id="pb-balance-filter">
-          <option value="">{% translate "All" %}</option>
-          <option value="debit">{% translate "Debit (Dr)" %}</option>
-          <option value="credit">{% translate "Credit (Cr)" %}</option>
-        </select>
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="pb-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="party-balance-modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="party-balance-table">
-          <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Type" %}</th><th>{% translate "Debit" %}</th><th>{% translate "Credit" %}</th><th>{% translate "Net Balance" %}</th></tr></thead>
-          <tbody id="party-balance-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════ RECEIVABLE POPUP -->
-<div id="receivable-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:620px;">
-    <div class="modal-head modal-head-receivable">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-arrow-down"></i></div>
-        <span>{% translate "Accounts Receivable" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="rec-search" placeholder="{% translate "Search party…" %}" style="width:160px;">
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="rec-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="receivable-modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="receivable-table">
-          <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Reporting Category" %}</th><th>{% translate "Balance" %}</th></tr></thead>
-          <tbody id="receivable-body"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-{% if features.dashboard.subs.balances and perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
-<div id="bank-accounts-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:620px;" role="dialog" aria-modal="true" aria-labelledby="bank-accounts-modal-title">
-    <div class="modal-head modal-head-party-bal">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-building-columns"></i></div>
-        <span id="bank-accounts-modal-title">{% translate "Bank Accounts" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="bank-account-search" placeholder="{% translate "Search party…" %}" aria-label="{% translate "Search party…" %}">
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="bank-accounts-pdf-btn" type="button" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="bank-accounts-modal-close" type="button" aria-label="{% translate "Close" %}"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="bank-accounts-table">
-          <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Debit Balance" %}</th><th>{% translate "Credit Balance" %}</th></tr></thead>
-          <tbody id="bank-accounts-body"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
-          <tfoot><tr><td>{% translate "Total" %}</td><td id="bank-report-debit-total">—</td><td id="bank-report-credit-total">—</td></tr></tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-{% endif %}
-
-<!-- ══════════════════════════════════════════════ PAYABLE POPUP -->
-<div id="payable-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:620px;">
-    <div class="modal-head modal-head-payable">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-arrow-up-from-bracket"></i></div>
-        <span>{% translate "Accounts Payable" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="pay-search" placeholder="{% translate "Search party…" %}" style="width:160px;">
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="pay-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="payable-modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="payable-table">
-          <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Balance" %}</th></tr></thead>
-          <tbody id="payable-body"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════ ITEMS POPUP -->
-<div id="items-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:860px;">
-    <div class="modal-head modal-head-items">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-        <span>{% translate "All Items" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="items-search" placeholder="{% translate "Search item or category…" %}" style="width:190px;">
-        <select class="filter-select" id="items-cat-filter"><option value="">{% translate "All Categories" %}</option></select>
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="items-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="items-modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="items-table">
-          <thead><tr><th>{% translate "Item" %}</th><th>{% translate "Category" %}</th><th>{% translate "Brand" %}</th><th>{% translate "Sale Price" %}</th><th>{% translate "Units" %}</th></tr></thead>
-          <tbody id="items-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════ PARTIES POPUP -->
-<div id="parties-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:760px;">
-    <div class="modal-head modal-head-parties">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-users"></i></div>
-        <span>{% translate "All Parties" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="parties-search" placeholder="{% translate "Search name or contact…" %}" style="width:190px;">
-        <select class="filter-select" id="parties-type-filter">
-          <option value="">{% translate "All Types" %}</option>
-          <option value="customer">{% translate "Customer" %}</option>
-          <option value="vendor">{% translate "Vendor" %}</option>
-          <option value="both">{% translate "Both" %}</option>
-        </select>
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="parties-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="parties-modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="parties-table">
-          <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Type" %}</th><th>{% translate "Contact" %}</th></tr></thead>
-          <tbody id="parties-body"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════ EXPENSE PARTIES POPUP -->
-<div id="exp-party-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:620px;">
-    <div class="modal-head modal-head-exp-party">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-        <span>{% translate "Expense Party Balances" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <input class="filter-search" id="ep-search" placeholder="{% translate "Search party…" %}" style="width:160px;">
-        {% if features.pdf_export.subs.reports %}
-        <button class="btn-icon" id="ep-pdf-btn" data-tooltip="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf"></i></button>
-        {% endif %}
-        <button class="modal-close-btn" id="exp-party-modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:460px;">
-        <table class="dash-table" id="exp-party-table">
-          <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Balance" %}</th></tr></thead>
-          <tbody id="exp-party-body"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-{% endif %}
-
-{% if features.dashboard.subs.expenses and perms.auth.view_dash_expense_tracking %}
-<!-- ══════════════════════════════════════════════ TODAY'S EXPENSES POPUP -->
-<div id="today-expenses-modal-overlay" class="modal-overlay" style="display:none;">
-  <div class="modal-shell" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="today-expenses-title">
-    <div class="modal-head modal-head-exp-party">
-      <div class="modal-head-title">
-        <div class="modal-head-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
-        <span id="today-expenses-title">{% translate "Today's expenses" %}</span>
-      </div>
-      <div class="modal-head-controls">
-        <button class="modal-close-btn" type="button" aria-label="{% translate "Close" %}"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <div class="dash-table-scroll" style="max-height:420px;">
-        <table class="dash-table" id="today-expenses-table">
-          <thead><tr><th>{% translate "Description" %}</th><th>{% translate "Category" %}</th><th>{% translate "Amount" %}</th></tr></thead>
-          <tbody id="today-expenses-body"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
-          <tfoot><tr><td colspan="2">{% translate "Total" %}</td><td id="today-expenses-total">—</td></tr></tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-{% endif %}
-
 
 <!-- ════════════════════════════════════════════════════════ DASHBOARD ROOT -->
-<div class="fd" id="fd-root">
+<div class="fd" id="fd-root"
+     data-spot="{% if spotlight_config %}1{% endif %}"
+     data-u-sale="{% if features.sales.enabled %}{% url 'sale:sales' %}{% endif %}"
+     data-u-purchase="{% if features.purchases.enabled %}{% url 'purchase:purchasing' %}{% endif %}"
+     data-u-receipt="{% if features.receipts.enabled %}{% url 'receipts:receipt' %}{% endif %}"
+     data-u-payment="{% if features.payments.enabled %}{% url 'payments:payment' %}{% endif %}"
+     data-u-contra="{% if perms.auth.view_contra_entry and features.contra.enabled %}{% url 'contra:contra' %}{% endif %}"
+     data-u-sale-return="{% if features.sale_returns.enabled %}{% url 'saleReturn:create_sale_return' %}{% endif %}"
+     data-u-purchase-return="{% if features.purchase_returns.enabled %}{% url 'purchaseReturn:create_purchase_return' %}{% endif %}"
+     data-u-add-party="{% if features.parties.enabled and perms.auth.view_party and perms.auth.create_party %}{% url 'parties:add_new_party' %}{% endif %}"
+     data-u-add-item="{% if features.items.enabled and perms.auth.view_item and perms.auth.create_item %}{% url 'items:add_new_item' %}{% endif %}"
+     data-u-settings="{% url 'user_settings:settings' %}"
+     data-u-accounts-reports="{% if features.accounts_reports.enabled %}{{ features.accounts_reports.landing }}{% endif %}"
+     data-u-stock-reports="{% if features.stock_reports.enabled %}{{ features.stock_reports.landing }}{% endif %}"
+     data-u-monthly-reports="{% if features.monthly_reports.enabled %}{{ features.monthly_reports.landing }}{% endif %}"
+     data-u-sales-reports="{% if features.sales_reports.enabled %}{% if perms.auth.can_view_sales_summary or perms.auth.can_view_product_profitability or perms.auth.can_view_customer_profitability or perms.auth.can_view_sales_by_product or perms.auth.can_view_sales_by_customer or perms.auth.can_view_sale_wise_profit or perms.auth.can_view_sales_trend or perms.auth.can_view_invoice_register %}{% url 'sales_reports:sales_reports' %}{% endif %}{% endif %}"
+     data-u-receivable-report="{% if features.accounts_reports.subs.accounts_receivable and perms.auth.view_accounts_reports_page and perms.auth.view_receivable %}{% url 'accountsReports:accounts_receivable' %}?report=receivable{% endif %}"
+     data-u-payable-report="{% if features.accounts_reports.subs.accounts_payable and perms.auth.view_accounts_reports_page and perms.auth.view_payable %}{% url 'accountsReports:accounts_payable' %}?report=payable{% endif %}"
+     data-u-cash-ledger="{% if features.accounts_reports.subs.cash_ledger and perms.auth.view_accounts_reports_page and perms.auth.view_cash_ledger %}{% url 'accountsReports:cash_ledger' %}?report=cash-ledger{% endif %}"
+     data-u-bank-report="{% if features.accounts_reports.subs.bank_accounts and perms.auth.view_accounts_reports_page and perms.auth.view_receivable and perms.auth.view_payable %}{% url 'accountsReports:bank_accounts' %}?report=bank-accounts{% endif %}"
+     data-u-ledger="{% if perms.auth.view_accounts_reports_page and perms.auth.view_detailed_ledger %}{% if features.accounts_reports.subs.detailed_ledger2 %}{% url 'accountsReports:detailed_ledger2' %}?report=ledger2{% elif features.accounts_reports.subs.detailed_ledger %}{% url 'accountsReports:detailed_ledger' %}?report=ledger{% endif %}{% endif %}"
+     data-u-draft="{% if draft_sales_enabled and features.draft_invoices.subs.drafts and perms.auth.view_draft_invoice %}{% url 'draft:draft_page' %}{% endif %}"
+     data-u-pending-drafts="{% if draft_sales_enabled and features.draft_invoices.subs.pending_report and perms.auth.view_pending_drafts_report %}{% url 'draft:pending_report_page' %}{% endif %}">
 
   <!-- The head both pages share: the company, the two pages, search, the bell, Settings -->
   <header class="fd-top">
-    <button type="button" class="fd-round fd-menu" id="fd-menu" aria-label="{% translate "Menu" %}"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+    <button type="button" class="fd-round fd-menu" id="fd-menu" aria-label="{% translate "Menu" %}"><i class="fi fi-menu" aria-hidden="true"></i></button>
     <div class="fd-co">
       <h1 title="{{ request.tenant_company.name }}">{{ request.tenant_company.name }}</h1>
       <p id="dash-date"></p>
     </div>
     <nav class="fd-tabs" aria-label="{% translate "Dashboard pages" %}">
-      <a class="fd-tab is-on" href="#overview" data-fd-tab="overview" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>{% translate "Overview" %}</span></a>
-      <a class="fd-tab" href="#insights" data-fd-tab="insights"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>{% translate "Insights" %}</span></a>
+      <a class="fd-tab is-on" href="#overview" data-fd-tab="overview" aria-current="page"><i class="fi fi-home" aria-hidden="true"></i><span>{% translate "Overview" %}</span></a>
+      <a class="fd-tab" href="#insights" data-fd-tab="insights"><i class="fi fi-insights" aria-hidden="true"></i><span>{% translate "Insights" %}</span></a>
     </nav>
     <span class="fd-top-sp"></span>
     {% if spotlight_config %}
-    <button type="button" class="fd-search" data-open-spotlight aria-haspopup="dialog"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>{% translate "Search everything" %}</span></button>
-    <button type="button" class="fd-round fd-search-round" data-open-spotlight aria-haspopup="dialog" aria-label="{% translate "Search everything" %}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+    <button type="button" class="fd-search" data-open-spotlight aria-haspopup="dialog"><i class="fi fi-search" aria-hidden="true"></i><span>{% translate "Search a customer, item or IMEI" %}</span></button>
+    <button type="button" class="fd-round fd-search-round" data-open-spotlight aria-haspopup="dialog" aria-label="{% translate "Search everything" %}"><i class="fi fi-search" aria-hidden="true"></i></button>
     {% endif %}
     {% if features.dashboard.subs.smart_alerts and perms.auth.view_dash_smart_alerts %}
-    <button type="button" class="fd-round" id="dash-alerts-bell" title="{% translate "Needs your attention" %}" aria-label="{% translate "Needs your attention" %}" aria-haspopup="dialog">
-      <i class="fa-solid fa-bell" aria-hidden="true"></i><b id="bell-badge" hidden>0</b>
+    <button type="button" class="fd-round" id="dash-alerts-bell" data-fd-dlg="alerts" title="{% translate "Needs your attention" %}" aria-label="{% translate "Needs your attention" %}" aria-haspopup="dialog">
+      <i class="fi fi-bell" aria-hidden="true"></i><b id="bell-badge" hidden>0</b>
     </button>
     {% endif %}
-    <a class="fd-round" href="{% url 'user_settings:settings' %}" title="{% translate "Settings" %}" aria-label="{% translate "Settings" %}"><i class="fa-solid fa-gear" aria-hidden="true"></i></a>
+    <a class="fd-round" href="{% url 'user_settings:settings' %}" title="{% translate "Settings" %}" aria-label="{% translate "Settings" %}"><i class="fi fi-gear" aria-hidden="true"></i></a>
   </header>
 
   <!-- ═══════════════════════════════════════════════ PAGE 1: OVERVIEW -->
@@ -366,16 +89,16 @@ bottom): /home/ itself is never blocked, because every denial redirects here.
     {% if features.sales.enabled or features.receipts.enabled or features.payments.enabled or features.purchases.enabled %}
     <section class="fd-acts" aria-label="{% translate "Quick Actions" %}">
       {% if features.sales.enabled %}
-      <a class="fd-act fd-act--main" href="{% url 'sale:sales' %}"><span class="fd-act-ic"><i class="fa-solid fa-cart-arrow-down" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "New Sale" %}</strong><span>{% translate "Make a bill for a customer" %}</span></span></a>
+      <a class="fd-act fd-act--main" href="{% url 'sale:sales' %}"><span class="fd-act-ic"><i class="fi fi-sale" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "New Sale" %}</strong><span>{% translate "Make a bill for a customer" %}</span></span></a>
       {% endif %}
       {% if features.receipts.enabled %}
-      <a class="fd-act fd-act--in" href="{% url 'receipts:receipt' %}"><span class="fd-act-ic"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "Receive Money" %}</strong><span>{% translate "A customer pays you" %}</span></span></a>
+      <a class="fd-act fd-act--in" href="{% url 'receipts:receipt' %}"><span class="fd-act-ic"><i class="fi fi-receive" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "Receive Money" %}</strong><span>{% translate "A customer pays you" %}</span></span></a>
       {% endif %}
       {% if features.payments.enabled %}
-      <a class="fd-act fd-act--out" href="{% url 'payments:payment' %}"><span class="fd-act-ic"><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "Pay Money" %}</strong><span>{% translate "Pay a supplier or an expense" %}</span></span></a>
+      <a class="fd-act fd-act--out" href="{% url 'payments:payment' %}"><span class="fd-act-ic"><i class="fi fi-pay" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "Pay Money" %}</strong><span>{% translate "Pay a supplier or an expense" %}</span></span></a>
       {% endif %}
       {% if features.purchases.enabled %}
-      <a class="fd-act" href="{% url 'purchase:purchasing' %}"><span class="fd-act-ic"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "New Purchase" %}</strong><span>{% translate "Stock comes in from a supplier" %}</span></span></a>
+      <a class="fd-act" href="{% url 'purchase:purchasing' %}"><span class="fd-act-ic"><i class="fi fi-purchase" aria-hidden="true"></i></span><span class="fd-act-t"><strong>{% translate "New Purchase" %}</strong><span>{% translate "Stock comes in from a supplier" %}</span></span></a>
       {% endif %}
     </section>
     {% endif %}
@@ -385,19 +108,24 @@ bottom): /home/ itself is never blocked, because every denial redirects here.
       <!-- Today: the day's sale, its profit and its expenses, then the month so far -->
       <section class="fd-card fd-today" aria-labelledby="fd-today-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span>
+          <span class="fd-card-ic"><i class="fi fi-calendar" aria-hidden="true"></i></span>
           <div class="fd-card-t"><h2 id="fd-today-h">{% translate "Today" %}</h2><span>{% translate "Sale and profit so far" %}</span></div>
           {% if features.dashboard.subs.recent_transactions and perms.auth.view_dash_recent_transactions %}
-          <a class="fd-link fd-card-go" id="fd-entries-today" href="#insights" data-fd-jump="ins-tx" hidden><span id="fd-entries-count"></span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></a>
+          <button type="button" class="fd-link fd-card-go" id="fd-entries-today" data-fd-dlg="activity" aria-haspopup="dialog" hidden><span id="fd-entries-count"></span><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
           {% endif %}
         </header>
         <div class="fd-today-in">
           {% if features.dashboard.subs.sales_overview and perms.auth.view_dash_sales_profit %}
-          <a class="fd-sale" id="fd-sale" href="#insights" data-fd-jump="ins-sales">
+          {# The day's sale opens the day's bills; without that list it leads to the sale card of Insights. #}
+          {% if features.dashboard.subs.recent_transactions and perms.auth.view_dash_recent_transactions %}
+          <button type="button" class="fd-sale" id="fd-sale" data-fd-dlg="activity" data-fd-filter="Sale" aria-haspopup="dialog">
+          {% else %}
+          <button type="button" class="fd-sale" id="fd-sale" data-fd-jump="ins-sales">
+          {% endif %}
             <span class="fd-l">{% translate "Sale today" %}</span>
             <strong class="fd-amt" id="kpi-sales-today"><span class="skeleton fd-skel"></span></strong>
             <span class="fd-s"><span id="kpi-invoice-count">—</span><span class="fd-sale-y" id="fd-sale-yesterday" hidden> · {% translate "Yesterday" %} <span class="fd-amt-s" id="fd-sale-yesterday-amt"></span></span></span>
-          </a>
+          </button>
           {% endif %}
           <div class="fd-sum">
             {% if features.dashboard.subs.sales_overview and perms.auth.view_dash_sales_profit %}
@@ -407,8 +135,8 @@ bottom): /home/ itself is never blocked, because every denial redirects here.
             </div>
             {% endif %}
             {% if features.dashboard.subs.expenses and perms.auth.view_dash_expense_tracking %}
-            <button type="button" class="fd-sum-r fd-sum-r--exp" id="open-today-expenses" aria-haspopup="dialog">
-              <span class="fd-sum-l"><b>{% translate "Expenses" %}</b><small class="fd-sum-see"><span class="fd-on-wide">{% translate "See today's expenses" %}</span><span class="fd-on-phone">{% translate "See the list" %}</span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></small></span>
+            <button type="button" class="fd-sum-r fd-sum-r--exp" id="open-today-expenses" data-fd-dlg="expenses" aria-haspopup="dialog">
+              <span class="fd-sum-l"><b>{% translate "Expenses" %}</b><small class="fd-sum-see"><span class="fd-on-wide">{% translate "See today's expenses" %}</span><span class="fd-on-phone">{% translate "See the list" %}</span><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></small></span>
               <strong class="fd-amt fd-out" id="fd-expense-today"><span class="skeleton fd-skel"></span></strong>
             </button>
             {% endif %}
@@ -425,22 +153,20 @@ bottom): /home/ itself is never blocked, because every denial redirects here.
       {% endif %}
 
       {% if features.dashboard.subs.stock_overview and perms.auth.view_dash_stock_overview %}
-      <!-- Stock: the pieces on the shelf and what they cost -->
+      <!-- Stock: the pieces on the shelf and what they cost; the number opens the list of items -->
       <section class="fd-card fd-stock" aria-labelledby="fd-stock-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+          <span class="fd-card-ic"><i class="fi fi-stock" aria-hidden="true"></i></span>
           <div class="fd-card-t"><h2 id="fd-stock-h">{% translate "Stock" %}</h2><span>{% translate "What is on the shelf" %}</span></div>
         </header>
         <div class="fd-stock-in">
           <div class="fd-stock-top">
             <span class="fd-l">{% translate "Available stock" %}</span>
-            {% if features.stock_reports.enabled %}
-            <a class="fd-link" href="{{ features.stock_reports.landing }}">{% translate "View stock" %}<i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></a>
-            {% endif %}
+            <button type="button" class="fd-link" id="fd-stock-view" data-fd-dlg="stock" aria-haspopup="dialog">{% translate "View stock" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
           </div>
-          <div class="fd-stock-n"><strong class="fd-num" dir="ltr" id="kpi-total-units"><span class="skeleton fd-skel"></span></strong><span>{% translate "pieces" %}</span></div>
+          <button type="button" class="fd-stock-n" id="fd-stock-open" data-fd-dlg="stock" aria-haspopup="dialog" title="{% translate "View stock" %}"><strong class="fd-num" dir="ltr" id="kpi-total-units"><span class="skeleton fd-skel"></span></strong><span>{% translate "pieces" %}</span></button>
           <p class="fd-s fd-stock-w">{% if features.stock_reports.enabled and features.stock_reports.subs.stock_worth and perms.auth.view_stock_reports_page and perms.auth.view_stock_worth_report %}<span id="fd-stock-worth" hidden>{% translate "worth" %} <span class="fd-amt-s" id="fd-stock-worth-amt"></span><b id="fd-stock-worth-words"></b></span>{% endif %}<span id="kpi-total-items">—</span></p>
-          <a class="fd-stock-low" id="fd-stock-low" href="#insights" data-fd-jump="ins-low" hidden><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span id="fd-stock-low-text"></span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></a>
+          <button type="button" class="fd-stock-low" id="fd-stock-low" data-fd-dlg="stock" data-fd-filter="low" aria-haspopup="dialog" hidden><i class="fi fi-alert" aria-hidden="true"></i><span id="fd-stock-low-text"></span><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
         </div>
       </section>
       {% endif %}
@@ -452,32 +178,27 @@ bottom): /home/ itself is never blocked, because every denial redirects here.
       <h2 class="fd-h" id="fd-now-h">{% translate "Right now" %}</h2>
       <div class="fd-now-grid">
         {% if features.dashboard.subs.cash_balance and perms.auth.view_accounts_reports_page %}
-        {# The tile opens the cash ledger only while the Cash Ledger report is on. #}
-        {% if features.accounts_reports.subs.cash_ledger %}
-        <button type="button" class="fd-now-t fd-now-t--cash" id="cash-kpi-card" data-ledger="1" title="{% translate "Click to view cash ledger" %}" aria-haspopup="dialog">
-        {% else %}
-        <button type="button" class="fd-now-t fd-now-t--cash fd-now-t--still" id="cash-kpi-card">
-        {% endif %}
-          <span class="fd-now-h"><span class="fd-now-ic fd-tone-teal"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "Cash in hand" %}</span>{% if features.accounts_reports.subs.cash_ledger %}<i class="fa-solid fa-chevron-right fd-now-go fd-flip" aria-hidden="true"></i>{% endif %}</span>
+        <button type="button" class="fd-now-t fd-now-t--cash" id="cash-kpi-card" data-fd-dlg="bank" aria-haspopup="dialog">
+          <span class="fd-now-h"><span class="fd-now-ic fd-tone-teal"><i class="fi fi-cash" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "Cash in hand" %}</span><i class="fi fi-chev-r fd-now-go fi-flip" aria-hidden="true"></i></span>
           <strong class="fd-amt" id="kpi-cash-balance"><span class="skeleton fd-skel"></span></strong>
           <span class="fd-now-s"><b id="fd-cash-words"></b><span>{% translate "in the shop" %}</span></span>
         </button>
         {% endif %}
         {% if features.dashboard.subs.balances and perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
-        <button type="button" class="fd-now-t fd-now-t--bank" id="open-bank-accounts" aria-haspopup="dialog">
-          <span class="fd-now-h"><span class="fd-now-ic fd-tone-blue"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "In bank" %}</span><i class="fa-solid fa-chevron-right fd-now-go fd-flip" aria-hidden="true"></i></span>
+        <button type="button" class="fd-now-t fd-now-t--bank" id="open-bank-accounts" data-fd-dlg="bank" aria-haspopup="dialog">
+          <span class="fd-now-h"><span class="fd-now-ic fd-tone-blue"><i class="fi fi-bank" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "In bank" %}</span><i class="fi fi-chev-r fd-now-go fi-flip" aria-hidden="true"></i></span>
           <strong class="fd-amt" id="bank-debit-total"><span class="skeleton fd-skel"></span></strong>
-          <span class="fd-now-s"><b id="fd-bank-words"></b><span id="fd-bank-count">{% translate "Bank Accounts" %}</span><span id="fd-bank-owed" hidden>{% translate "owed to the bank" %} <span class="fd-amt-s" id="bank-credit-total">—</span></span></span>
+          <span class="fd-now-s"><b id="fd-bank-words"></b><span id="fd-bank-counts"><span class="fd-now-long" id="fd-bank-count">{% translate "Bank Accounts" %}</span><span class="fd-now-brief" id="fd-bank-count-brief"></span></span><span id="fd-bank-owed" hidden>{% translate "owed to the bank" %} <span class="fd-amt-s" id="bank-credit-total">—</span></span></span>
         </button>
-        <button type="button" class="fd-now-t fd-now-t--collect" id="open-receivable" aria-haspopup="dialog">
-          <span class="fd-now-h"><span class="fd-now-ic fd-tone-green"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "Money to collect" %}</span><i class="fa-solid fa-chevron-right fd-now-go fd-flip" aria-hidden="true"></i></span>
+        <button type="button" class="fd-now-t fd-now-t--collect" id="open-receivable" data-fd-dlg="collect" aria-haspopup="dialog">
+          <span class="fd-now-h"><span class="fd-now-ic fd-tone-green"><i class="fi fi-receive" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "Money to collect" %}</span><i class="fi fi-chev-r fd-now-go fi-flip" aria-hidden="true"></i></span>
           <strong class="fd-amt fd-in" id="rec-total"><span class="skeleton fd-skel"></span></strong>
-          <span class="fd-now-s"><b id="fd-rec-words"></b><span id="rec-count">—</span></span>
+          <span class="fd-now-s"><b id="fd-rec-words"></b><span class="fd-now-long" id="rec-count">—</span><span class="fd-now-brief" id="rec-count-brief"></span></span>
         </button>
-        <button type="button" class="fd-now-t fd-now-t--pay" id="open-payable" aria-haspopup="dialog">
-          <span class="fd-now-h"><span class="fd-now-ic fd-tone-orange"><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "Money to pay" %}</span><i class="fa-solid fa-chevron-right fd-now-go fd-flip" aria-hidden="true"></i></span>
+        <button type="button" class="fd-now-t fd-now-t--pay" id="open-payable" data-fd-dlg="pay" aria-haspopup="dialog">
+          <span class="fd-now-h"><span class="fd-now-ic fd-tone-orange"><i class="fi fi-pay" aria-hidden="true"></i></span><span class="fd-now-l">{% translate "Money to pay" %}</span><i class="fi fi-chev-r fd-now-go fi-flip" aria-hidden="true"></i></span>
           <strong class="fd-amt fd-out" id="pay-total"><span class="skeleton fd-skel"></span></strong>
-          <span class="fd-now-s"><b id="fd-pay-words"></b><span id="pay-count">—</span></span>
+          <span class="fd-now-s"><b id="fd-pay-words"></b><span class="fd-now-long" id="pay-count">—</span><span class="fd-now-brief" id="pay-count-brief"></span></span>
         </button>
         {% endif %}
       </div>
@@ -487,341 +208,252 @@ bottom): /home/ itself is never blocked, because every denial redirects here.
 
   <!-- ═══════════════════════════════════════════════ PAGE 2: INSIGHTS -->
   <div class="fd-pane fd-insights" id="fd-insights" data-fd-pane="insights" hidden>
-    <div class="fd-ihead">
-      <div class="fd-ihead-t"><h2>{% translate "Insights" %}</h2><p>{% translate "The rest of your figures, over a longer time" %}</p></div>
-      <button type="button" class="fd-btn" id="dash-refresh-all"><i class="fa-solid fa-rotate" aria-hidden="true"></i> {% translate "Refresh" %}</button>
-      <nav class="fd-jump" id="fd-jump" aria-label="{% translate "Jump to" %}"></nav>
+    <div class="fd-i-head">
+      <div class="fd-i-head-t"><h2>{% translate "Insights" %}</h2><p>{% translate "The rest of your figures, over a longer time" %}</p></div>
+      <button type="button" class="fd-btn fd-btn--ghost fd-btn--sm" id="dash-refresh-all" data-fd-refresh><i class="fi fi-refresh" aria-hidden="true"></i>{% translate "Refresh" %}</button>
+      <nav class="fd-i-jump" id="fd-jump" aria-label="{% translate "Jump to" %}">
+        {% if features.dashboard.subs.sales_overview and perms.auth.view_dash_sales_profit %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-sales">{% translate "Sale and profit" %}</button>{% endif %}
+        {% if features.dashboard.subs.receivables_aging and perms.auth.view_dash_receivables_aging %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-age">{% translate "Money to collect" %}</button>{% endif %}
+        {% if features.dashboard.subs.expenses and perms.auth.view_dash_expense_tracking %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-exp">{% translate "Expenses" %}</button>{% endif %}
+        {% if features.dashboard.subs.top_parties and perms.auth.view_dash_top_parties %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-topc">{% translate "Customers and suppliers" %}</button>{% elif features.dashboard.subs.balances %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-parties">{% translate "Customers and suppliers" %}</button>{% endif %}
+        {% if features.dashboard.subs.stock_overview and perms.auth.view_dash_stock_overview %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-low">{% translate "Stock" %}</button>{% endif %}
+        {% if draft_sales_enabled and features.draft_invoices.subs.dashboard_card and perms.auth.view_dash_draft_reservations %}<button type="button" class="fd-chipbtn" data-fd-jump="draft-reservations-card" hidden>{% translate "Draft bills" %}</button>{% endif %}
+        {% if features.dashboard.subs.recent_transactions and perms.auth.view_dash_recent_transactions %}<button type="button" class="fd-chipbtn" data-fd-jump="ins-tx">{% translate "Recent entries" %}</button>{% endif %}
+      </nav>
     </div>
 
-    <div class="fd-grid">
+    <div class="fd-i-grid">
 
       {% if features.dashboard.subs.sales_overview and perms.auth.view_dash_sales_profit %}
-      <!-- Sale and profit over time -->
-      <section class="fd-card fd-icard fd-icard--12" id="ins-sales" aria-labelledby="ins-sales-h">
+      <!-- 1. Sale and profit: one bar for each day -->
+      <section class="fd-card fd-i-card fd-i-card--12" id="ins-sales" aria-labelledby="ins-sales-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+          <span class="fd-card-ic"><i class="fi fi-trend" aria-hidden="true"></i></span>
           <div class="fd-card-t"><h2 id="ins-sales-h">{% translate "Sale and profit" %}</h2><span>{% translate "How the shop is selling" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" id="chart-pdf-btn" type="button" title="{% translate "Download Report PDF" %}" aria-label="{% translate "Download Report PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="sales" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Sale and profit" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn active" type="button" data-sales-range="7d">{% translate "Last 7 days" %}</button>
-            <button class="filter-btn" type="button" data-sales-range="30d">{% translate "Last 30 days" %}</button>
-            <button class="filter-btn" type="button" data-sales-range="mtd">{% translate "This month" %}</button>
-            <button class="filter-btn" type="button" data-sales-range="ytd">{% translate "This year" %}</button>
-          </div>
-          <div class="fd-dates">
-            <input type="date" class="filter-date-input" id="sales-from" title="{% translate "From date" %}" aria-label="{% translate "From date" %}">
-            <span>{% translate "to" %}</span>
-            <input type="date" class="filter-date-input" id="sales-to" title="{% translate "To date" %}" aria-label="{% translate "To date" %}">
-            <button id="sales-custom-apply" class="btn-primary-sm" type="button"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Apply" %}</button>
-          </div>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Time" %}">
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="sales" data-fd-v="7d">{% translate "Last 7 days" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="sales" data-fd-v="30d">{% translate "Last 30 days" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="sales" data-fd-v="mtd">{% translate "This month" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="sales" data-fd-v="ytd">{% translate "This year" %}</button>
         </div>
-        <div class="fd-figs fd-figs--4">
-          <div class="fd-fig"><span class="fd-l">{% translate "Total sale" %}</span><strong class="fd-amt" id="chart-total-revenue">—</strong></div>
-          <div class="fd-fig"><span class="fd-l">{% translate "Profit on goods" %}</span><strong class="fd-amt fd-in" id="chart-total-profit">—</strong></div>
-          <div class="fd-fig"><span class="fd-l">{% translate "Average per day" %}</span><strong class="fd-amt" id="chart-avg-revenue">—</strong></div>
-          <div class="fd-fig"><span class="fd-l">{% translate "Best day" %}</span><strong class="fd-amt" id="chart-peak-day">—</strong></div>
-        </div>
-        <div class="chart-wrapper fd-chart"><canvas id="sales-chart"></canvas><p class="fd-chart-none" id="sales-chart-none" hidden>{% translate "No sale in this time." %}</p></div>
+        <div class="fd-i-body" id="sales-chart"></div>
+        {% if features.sales_reports.enabled %}{% if perms.auth.can_view_sales_summary or perms.auth.can_view_product_profitability or perms.auth.can_view_customer_profitability or perms.auth.can_view_sales_by_product or perms.auth.can_view_sales_by_customer or perms.auth.can_view_sale_wise_profit or perms.auth.can_view_sales_trend or perms.auth.can_view_invoice_register %}
+        <footer class="fd-i-foot"><a class="fd-link" href="{% url 'sales_reports:sales_reports' %}">{% translate "Open Sales & Profit Reports" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a></footer>
+        {% endif %}{% endif %}
       </section>
       {% endif %}
 
       {% if features.dashboard.subs.receivables_aging and perms.auth.view_dash_receivables_aging %}
-      <!-- Money to collect, by age -->
-      <section class="fd-card fd-icard fd-icard--6" id="ins-age" aria-labelledby="ins-age-h">
+      <!-- 2. Money to collect, by how long each customer has gone without an entry -->
+      <section class="fd-card fd-i-card fd-i-card--6" id="ins-age" aria-labelledby="ins-age-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-age-h">{% translate "Money to collect, by age" %}</h2><span>{% translate "How long since each party's last entry" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="aging" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
+          <span class="fd-card-ic"><i class="fi fi-clock" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-age-h">{% translate "Money to collect, by age" %}</h2><span>{% translate "How long since each customer's last entry" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="age" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Money to collect, by age" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <div class="aging-buckets">
-          <button type="button" class="aging-bucket aging-overdue active" data-aging="overdue"><span class="ag-label">{% translate "Overdue (60+ days)" %}</span><strong class="ag-amount fd-amt" id="aging-overdue-amount">—</strong><span class="ag-count" id="aging-overdue-count">—</span></button>
-          <button type="button" class="aging-bucket aging-medium" data-aging="medium"><span class="ag-label">{% translate "Medium Risk (30-60 d)" %}</span><strong class="ag-amount fd-amt" id="aging-medium-amount">—</strong><span class="ag-count" id="aging-medium-count">—</span></button>
-          <button type="button" class="aging-bucket aging-fresh" data-aging="fresh"><span class="ag-label">{% translate "Fresh (" %}&lt; {% translate "30 days)" %}</span><strong class="ag-amount fd-amt" id="aging-fresh-amount">—</strong><span class="ag-count" id="aging-fresh-count">—</span></button>
-        </div>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="aging-table">
-            <thead><tr><th>{% translate "Party" %}</th><th>{% translate "Balance" %}</th><th>{% translate "Last Activity" %}</th><th>{% translate "Age" %}</th></tr></thead>
-            <tbody id="aging-table-body"><tr><td colspan="4"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
+        <div class="fd-i-body" id="aging-list"></div>
+        <footer class="fd-i-foot">
+          {% if features.dashboard.subs.balances and perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
+          <button type="button" class="fd-link" id="aging-more" data-fd-dlg="collect" aria-haspopup="dialog" hidden><span></span><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
+          {% else %}
+          <button type="button" class="fd-link" id="aging-more" data-fd-all hidden><span></span><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
+          {% endif %}
+          {% if features.accounts_reports.subs.accounts_receivable and perms.auth.view_accounts_reports_page and perms.auth.view_receivable %}
+          <a class="fd-link" href="{% url 'accountsReports:accounts_receivable' %}?report=receivable">{% translate "Open the full report" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a>
+          {% endif %}
+        </footer>
       </section>
       {% endif %}
 
       {% if features.dashboard.subs.expenses and perms.auth.view_dash_expense_tracking %}
-      <!-- Expenses -->
-      <section class="fd-card fd-icard fd-icard--6" id="ins-exp" aria-labelledby="ins-exp-h">
+      <!-- 3. Expenses: today, the month, the year, and where the money went -->
+      <section class="fd-card fd-i-card fd-i-card--6" id="ins-exp" aria-labelledby="ins-exp-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i></span>
+          <span class="fd-card-ic"><i class="fi fi-expense" aria-hidden="true"></i></span>
           <div class="fd-card-t"><h2 id="ins-exp-h">{% translate "Expenses" %}</h2><span>{% translate "What the shop spent" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="exp" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Expenses" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <div class="fd-figs fd-figs--3 fd-figs--money">
-          <button type="button" class="fd-fig fd-fig--btn" id="open-today-expenses-2" aria-haspopup="dialog"><span class="fd-l">{% translate "Today" %}</span><strong class="fd-amt fd-out" id="kpi-expense-today">—</strong><span class="fd-s">{% translate "See the list" %}<i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></span></button>
-          <div class="fd-fig"><span class="fd-l">{% translate "This month" %}</span><strong class="fd-amt fd-out" id="kpi-expense-month">—</strong></div>
-          <div class="fd-fig"><span class="fd-l">{% translate "This year" %}</span><strong class="fd-amt fd-out" id="kpi-expense-year">—</strong></div>
+        <div class="fd-i-figs fd-i-figs--3 fd-i-figs--money">
+          <button type="button" class="fd-i-fig fd-i-fig--btn" data-fd-dlg="expenses" aria-haspopup="dialog"><span class="fd-l">{% translate "Today" %}</span><strong class="fd-amt fd-out" id="kpi-expense-today"><span class="skeleton fd-skel"></span></strong><span class="fd-s">{% translate "See the list" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></span></button>
+          <div class="fd-i-fig"><span class="fd-l">{% translate "This month" %}</span><strong class="fd-amt fd-out" id="kpi-expense-month"><span class="skeleton fd-skel"></span></strong><span class="fd-s">&nbsp;</span></div>
+          <div class="fd-i-fig"><span class="fd-l">{% translate "This year" %}</span><strong class="fd-amt fd-out" id="kpi-expense-year"><span class="skeleton fd-skel"></span></strong><span class="fd-s">&nbsp;</span></div>
         </div>
-        <h3 class="fd-h3">{% translate "Where the money went" %}</h3>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn active" type="button" data-expense-range="mtd">{% translate "This month" %}</button>
-            <button class="filter-btn" type="button" data-expense-range="30d">{% translate "Last 30 days" %}</button>
-            <button class="filter-btn" type="button" data-expense-range="ytd">{% translate "This year" %}</button>
-          </div>
+        <h3 class="fd-i-h3">{% translate "Where the money went" %}</h3>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Time" %}">
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="exp" data-fd-v="mtd">{% translate "This month" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="exp" data-fd-v="30d">{% translate "Last 30 days" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="exp" data-fd-v="ytd">{% translate "This year" %}</button>
         </div>
-        <div id="expense-cat-list"><div class="skeleton" style="height:22px;margin-bottom:8px"></div><div class="skeleton" style="height:22px;margin-bottom:8px"></div><div class="skeleton" style="height:22px"></div></div>
+        <div class="fd-i-body" id="expense-cat-list"></div>
         {% if features.dashboard.subs.balances and perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
-        <footer class="fd-foot">
-          <button type="button" class="fd-rowbtn" id="open-exp-party" aria-haspopup="dialog"><span class="fd-rowbtn-t"><strong>{% translate "Expense Parties" %}</strong><span>{% translate "Click to view balances" %}</span></span><span class="fd-amt" id="ep-total">—</span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></button>
-        </footer>
+        <footer class="fd-i-foot"><button type="button" class="fd-link" data-fd-dlg="expbal" aria-haspopup="dialog">{% translate "Open expense balances" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button></footer>
         {% endif %}
       </section>
       {% endif %}
 
       {% if features.dashboard.subs.top_parties and perms.auth.view_dash_top_parties %}
-      <!-- Top customers and top vendors -->
-      <section class="fd-card fd-icard fd-icard--6" id="ins-topc" aria-labelledby="ins-topc-h">
+      <!-- 4, 5. Who buys the most, and whom the shop buys the most from -->
+      <section class="fd-card fd-i-card fd-i-card--6" id="ins-topc" aria-labelledby="ins-topc-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-topc-h">{% translate "Top Customers" %}</h2><span>{% translate "Who buys the most from you" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="top-customers" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
+          <span class="fd-card-ic"><i class="fi fi-star" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-topc-h">{% translate "Top customers" %}</h2><span>{% translate "Who buys the most from you" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="topc" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Top customers" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn active" type="button" data-party-range="all">{% translate "All Time" %}</button>
-            <button class="filter-btn" type="button" data-party-range="mtd">{% translate "This month" %}</button>
-            <button class="filter-btn" type="button" data-party-range="ytd">{% translate "This year" %}</button>
-          </div>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Time" %}">
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="topc" data-fd-v="all">{% translate "All time" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="topc" data-fd-v="ytd">{% translate "This year" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="topc" data-fd-v="mtd">{% translate "This month" %}</button>
         </div>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="top-customers-table">
-            <thead><tr><th>#</th><th>{% translate "Customer" %}</th><th>{% translate "Invoices" %}</th><th>{% translate "Last" %}</th><th>{% translate "Total" %}</th></tr></thead>
-            <tbody id="top-customers-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
+        <div class="fd-i-body" id="top-customers-list"></div>
+        {% if features.sales_reports.enabled %}{% if perms.auth.can_view_sales_summary or perms.auth.can_view_product_profitability or perms.auth.can_view_customer_profitability or perms.auth.can_view_sales_by_product or perms.auth.can_view_sales_by_customer or perms.auth.can_view_sale_wise_profit or perms.auth.can_view_sales_trend or perms.auth.can_view_invoice_register %}
+        <footer class="fd-i-foot"><a class="fd-link" href="{% url 'sales_reports:sales_reports' %}">{% translate "Open Sales & Profit Reports" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a></footer>
+        {% endif %}{% endif %}
       </section>
-      <section class="fd-card fd-icard fd-icard--6" id="ins-tops" aria-labelledby="ins-tops-h">
+      <section class="fd-card fd-i-card fd-i-card--6" id="ins-tops" aria-labelledby="ins-tops-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-store" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-tops-h">{% translate "Top Vendors" %}</h2><span>{% translate "Whom you buy the most from" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="top-vendors" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
+          <span class="fd-card-ic"><i class="fi fi-store" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-tops-h">{% translate "Top suppliers" %}</h2><span>{% translate "Whom you buy the most from" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="tops" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Top suppliers" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <p class="fd-note">{% translate "For the same time as Top Customers." %}</p>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="top-vendors-table">
-            <thead><tr><th>#</th><th>{% translate "Vendor" %}</th><th>{% translate "Invoices" %}</th><th>{% translate "Last" %}</th><th>{% translate "Total" %}</th></tr></thead>
-            <tbody id="top-vendors-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-          </table>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Time" %}">
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="tops" data-fd-v="all">{% translate "All time" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="tops" data-fd-v="ytd">{% translate "This year" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="tops" data-fd-v="mtd">{% translate "This month" %}</button>
         </div>
+        <div class="fd-i-body" id="top-vendors-list"></div>
+        {% if features.accounts_reports.enabled %}
+        <footer class="fd-i-foot"><a class="fd-link" href="{{ features.accounts_reports.landing }}">{% translate "Open the full report" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a></footer>
+        {% endif %}
       </section>
       {% endif %}
 
       {% if features.dashboard.subs.stock_overview and perms.auth.view_dash_stock_overview %}
-      <!-- Stock: running out, selling fast, not selling -->
-      <section class="fd-card fd-icard fd-icard--4" id="ins-low" aria-labelledby="ins-low-h">
+      <!-- 6, 7, 8. Stock: running out, selling fast, not selling -->
+      <section class="fd-card fd-i-card fd-i-card--4" id="ins-low" aria-labelledby="ins-low-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
+          <span class="fd-card-ic"><i class="fi fi-alert" aria-hidden="true"></i></span>
           <div class="fd-card-t"><h2 id="ins-low-h">{% translate "Running out" %}</h2><span>{% translate "Few pieces left" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="low-stock" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="low" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Running out" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <div class="fd-tools">
-          <select class="filter-select" id="low-stock-threshold" aria-label="{% translate "Low Stock Items" %}">
-            <option value="5">{% translate "Under 5" %}</option><option value="10">{% translate "Under 10" %}</option>
-            <option value="3">{% translate "Under 3" %}</option><option value="1">{% translate "Out of Stock" %}</option>
-          </select>
-          <input class="filter-search" placeholder="{% translate "Search…" %}" aria-label="{% translate "Search…" %}" data-search-for="low-stock-table">
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Pieces left" %}">
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="low" data-fd-v="3">{% translate "Fewer than 3" %}</button>
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="low" data-fd-v="5">{% translate "Fewer than 5" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="low" data-fd-v="10">{% translate "Fewer than 10" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="low" data-fd-v="1">{% translate "Finished" %}</button>
         </div>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="low-stock-table">
-            <thead><tr><th>{% translate "Item" %}</th><th>{% translate "Category" %}</th><th>{% translate "Units" %}</th><th>{% translate "Price" %}</th></tr></thead>
-            <tbody id="low-stock-body"><tr><td colspan="4"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <section class="fd-card fd-icard fd-icard--4" id="ins-fast" aria-labelledby="ins-fast-h">
-        <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-fast-h">{% translate "Selling fast" %}</h2><span>{% translate "Sold the most pieces" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="fast-moving" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
-        </header>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn" type="button" data-fast-days="7">{% translate "7 days" %}</button>
-            <button class="filter-btn active" type="button" data-fast-days="30">{% translate "30 days" %}</button>
-            <button class="filter-btn" type="button" data-fast-days="90">{% translate "90 days" %}</button>
-          </div>
-        </div>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="fast-moving-table">
-            <thead><tr><th>#</th><th>{% translate "Item" %}</th><th>{% translate "Category" %}</th><th>{% translate "Units" %}</th><th>{% translate "Revenue" %}</th></tr></thead>
-            <tbody id="fast-moving-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <section class="fd-card fd-icard fd-icard--4" id="ins-stale" aria-labelledby="ins-stale-h">
-        <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-clock" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-stale-h">{% translate "Not selling" %}</h2><span>{% translate "No sale for a long time" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="stale-stock" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
-        </header>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn active" type="button" data-stale-days="30">{% translate "30 days" %}</button>
-            <button class="filter-btn" type="button" data-stale-days="60">{% translate "60 days" %}</button>
-            <button class="filter-btn" type="button" data-stale-days="90">{% translate "90 days" %}</button>
-          </div>
-        </div>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="stale-stock-table">
-            <thead><tr><th>{% translate "Item" %}</th><th>{% translate "Category" %}</th><th>{% translate "Last Sold" %}</th><th>{% translate "Age" %}</th><th>{% translate "Units" %}</th></tr></thead>
-            <tbody id="stale-stock-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      {% endif %}
-
-      {% if features.dashboard.subs.expenses and perms.auth.view_dash_expense_tracking %}
-      <!-- Expenses by description -->
-      <section class="fd-card fd-icard fd-icard--6" id="ins-expd" aria-labelledby="ins-expd-h">
-        <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-tags" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-expd-h">{% translate "Top Expense Descriptions" %}</h2><span>{% translate "The biggest expenses by their note" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="expenses" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
-        </header>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn active" type="button" data-expense-range2="mtd">{% translate "This month" %}</button>
-            <button class="filter-btn" type="button" data-expense-range2="30d">{% translate "Last 30 days" %}</button>
-            <button class="filter-btn" type="button" data-expense-range2="ytd">{% translate "This year" %}</button>
-          </div>
-        </div>
-        <div class="dash-table-scroll">
-          <table class="dash-table" id="expense-desc-table">
-            <thead><tr><th>#</th><th>{% translate "Description" %}</th><th>{% translate "Category" %}</th><th>{% translate "Total" %}</th><th>×</th></tr></thead>
-            <tbody id="expense-desc-body"><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      {% endif %}
-
-      {% if features.dashboard.subs.balances %}
-      <!-- Parties and their balances, and the item list -->
-      <section class="fd-card fd-icard fd-icard--6" id="ins-parties" aria-labelledby="ins-parties-h">
-        <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-parties-h">{% translate "Parties" %}</h2><span>{% translate "Everyone you deal with, and what is owed" %}</span></div>
-        </header>
-        <div class="fd-figs fd-figs--2">
-          {% if perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
-          <button type="button" class="fd-fig fd-fig--btn" id="open-party-balance" aria-haspopup="dialog"><span class="fd-l">{% translate "Party Balances" %}</span><strong class="fd-num" dir="ltr" id="pb-total-count">—</strong><span class="fd-s"><span id="pb-total-meta">{% translate "Total parties with balance" %}</span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></span></button>
-          {% endif %}
-          {% if perms.auth.view_party %}
-          <button type="button" class="fd-fig fd-fig--btn" id="open-parties" aria-haspopup="dialog"><span class="fd-l">{% translate "All Parties" %}</span><strong class="fd-num" dir="ltr" id="parties-total-count">—</strong><span class="fd-s"><span>{% translate "Customers, vendors" %} &amp; {% translate "both" %}</span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></span></button>
-          {% endif %}
-        </div>
-        {% if perms.auth.view_item %}
-        <footer class="fd-foot">
-          <button type="button" class="fd-rowbtn" id="open-items-btn" aria-haspopup="dialog"><span class="fd-rowbtn-t"><strong>{% translate "All Items" %}</strong><span>{% translate "View Items" %}</span></span><i class="fa-solid fa-chevron-right fd-flip" aria-hidden="true"></i></button>
+        <div class="fd-i-body" id="low-stock-list"></div>
+        <footer class="fd-i-foot">
+          <button type="button" class="fd-link" id="low-stock-more" data-fd-dlg="stock" data-fd-filter="low" aria-haspopup="dialog" hidden><span></span><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
+          {% if features.stock_reports.enabled %}<a class="fd-link" href="{{ features.stock_reports.landing }}">{% translate "Open Stock Reports" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a>{% endif %}
         </footer>
+      </section>
+      <section class="fd-card fd-i-card fd-i-card--4" id="ins-fast" aria-labelledby="ins-fast-h">
+        <header class="fd-card-h">
+          <span class="fd-card-ic"><i class="fi fi-trend" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-fast-h">{% translate "Selling fast" %}</h2><span>{% translate "Sold the most pieces" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="fast" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Selling fast" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
+        </header>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Time" %}">
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="fast" data-fd-v="7">{% translate "7 days" %}</button>
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="fast" data-fd-v="30">{% translate "30 days" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="fast" data-fd-v="90">{% translate "90 days" %}</button>
+        </div>
+        <div class="fd-i-body" id="fast-moving-list"></div>
+        {% if features.stock_reports.enabled %}
+        <footer class="fd-i-foot"><a class="fd-link" href="{{ features.stock_reports.landing }}">{% translate "Open Stock Reports" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a></footer>
+        {% endif %}
+      </section>
+      <section class="fd-card fd-i-card fd-i-card--4" id="ins-stale" aria-labelledby="ins-stale-h">
+        <header class="fd-card-h">
+          <span class="fd-card-ic"><i class="fi fi-clock" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-stale-h">{% translate "Not selling" %}</h2><span>{% translate "No sale for a long time" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="stale" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Not selling" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
+        </header>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Time" %}">
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="stale" data-fd-v="30">{% translate "30 days" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="stale" data-fd-v="60">{% translate "60 days" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="stale" data-fd-v="90">{% translate "90 days" %}</button>
+        </div>
+        <div class="fd-i-body" id="stale-stock-list"></div>
+        {% if features.stock_reports.enabled %}
+        <footer class="fd-i-foot"><a class="fd-link" href="{{ features.stock_reports.landing }}">{% translate "Open Stock Reports" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a></footer>
         {% endif %}
       </section>
       {% endif %}
 
       {% if draft_sales_enabled and features.draft_invoices.subs.dashboard_card and perms.auth.view_dash_draft_reservations %}
-      {% comment %}
-      Gated on the deployment switch, the company's dashboard-card draft switch and the
-      permission, so a user without the right gets no card at all rather than a
-      permanently empty one -- and loadDraftCard() returns early when the element is
-      absent, so nothing is fetched either.
-      {% endcomment %}
       <!-- Stock Reserved on Drafts -->
-      <section class="fd-card fd-icard fd-icard--12" id="draft-reservations-card" aria-labelledby="ins-drafts-h">
+      {# 9. Draft bills not confirmed yet, and the pieces they hold. The card steps aside when no draft is open. #}
+      <section class="fd-card fd-i-card fd-i-card--6" id="draft-reservations-card" aria-labelledby="ins-drafts-h" hidden>
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-file-pen" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-drafts-h">{% translate "Draft Invoices" %}</h2><span>{% translate "Stock Reserved on Drafts" %}</span></div>
+          <span class="fd-card-ic"><i class="fi fi-file" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-drafts-h">{% translate "Draft bills" %}</h2><span>{% translate "Bills not confirmed yet, and the stock they hold" %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="drafts" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Draft bills" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
         </header>
-        <div class="draft-summary-chips">
-          <span class="draft-chip">
-            <span class="draft-chip-label">{% translate "Open Drafts" %}</span>
-            <span class="draft-chip-value" id="draft-open-count">0</span>
-          </span>
-          <span class="draft-chip">
-            <span class="draft-chip-label">{% translate "Units Reserved" %}</span>
-            <span class="draft-chip-value" id="draft-reserved-units">0</span>
-          </span>
-          <span class="draft-chip" id="draft-aged-chip" hidden>
-            <span class="draft-chip-label">{% translate "Ageing" %}</span>
-            <span class="draft-chip-value" id="draft-aged-count">0</span>
-          </span>
-          <span class="draft-chip">
-            <span class="draft-chip-label">{% translate "Oldest (days)" %}</span>
-            <span class="draft-chip-value" id="draft-oldest-days">0</span>
-          </span>
-        </div>
-        <div class="dash-table-scroll" style="max-height:280px;">
-          <table class="dash-table" id="draft-reservations-table">
-            <thead><tr>
-              <th>{% translate "Draft #" %}</th><th>{% translate "Customer" %}</th><th>{% translate "Date" %}</th>
-              <th>{% translate "Reserved" %}</th><th>{% translate "Days Open" %}</th>
-            </tr></thead>
-            <tbody><tr><td colspan="5"><div class="skeleton"></div></td></tr></tbody>
-          </table>
-        </div>
+        <div class="fd-i-body" id="draft-reservations-list"></div>
+        {% if perms.auth.view_pending_drafts_report and features.draft_invoices.subs.pending_report %}
+        <footer class="fd-i-foot"><a class="fd-link" href="{% url 'draft:pending_report_page' %}">{% translate "Open Pending Drafts" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a></footer>
+        {% endif %}
       </section>
       {% endif %}
 
-      {% if features.dashboard.subs.recent_transactions and perms.auth.view_dash_recent_transactions %}
-      <!-- Recent transactions -->
-      <section class="fd-card fd-icard fd-icard--12" id="ins-tx" aria-labelledby="ins-tx-h">
+      {% if features.dashboard.subs.balances %}{% if perms.auth.view_party or perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
+      <!-- 10. Customers and suppliers, and what is owed either way -->
+      <section class="fd-card fd-i-card fd-i-card--12" id="ins-parties" aria-labelledby="ins-parties-h">
         <header class="fd-card-h">
-          <span class="fd-card-ic"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-          <div class="fd-card-t"><h2 id="ins-tx-h">{% translate "Recent Transactions" %}</h2><span>{% translate "The latest 20, newest first" %}</span></div>
-          {% if features.pdf_export.subs.reports %}
-          <button class="btn-icon" type="button" data-pdf="transactions" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span></button>
-          {% endif %}
+          <span class="fd-card-ic"><i class="fi fi-users" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-parties-h">{% translate "Customers and suppliers" %}</h2><span>{% translate "Everyone you deal with, and what is owed" %}</span></div>
+          {% if features.pdf_export.subs.reports %}{% if perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}<button type="button" class="fd-i-pdf" data-fd-pdf="parties" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Customers and suppliers" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}{% endif %}
         </header>
-        <div class="fd-tools">
-          <div class="filter-btn-group">
-            <button class="filter-btn active" type="button" data-txn-type="all">{% translate "All" %}</button>
-            <button class="filter-btn" type="button" data-txn-type="Sale">{% translate "Sales" %}</button>
-            <button class="filter-btn" type="button" data-txn-type="Purchase">{% translate "Purchase" %}</button>
-            <button class="filter-btn" type="button" data-txn-type="Receipt">{% translate "Receipt" %}</button>
-            <button class="filter-btn" type="button" data-txn-type="Payment">{% translate "Payment" %}</button>
-          </div>
-          <input class="filter-search" id="txn-search" placeholder="{% translate "Search party or type…" %}" aria-label="{% translate "Search party or type…" %}">
+        <div class="fd-i-body" id="parties-body" data-names="{% if perms.auth.view_party %}1{% endif %}" data-owed="{% if perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}1{% endif %}"></div>
+        <footer class="fd-i-foot">
+          {% if perms.auth.view_accounts_reports_page and perms.auth.view_company_valuation %}
+          <button type="button" class="fd-link" data-fd-dlg="balances" aria-haspopup="dialog">{% translate "See every balance" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
+          {% endif %}
+          {% if features.parties.enabled %}<a class="fd-link" href="{% url 'parties:partiesDash' %}">{% translate "Open Customers & Suppliers" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a>{% endif %}
+        </footer>
+      </section>
+      {% endif %}{% endif %}
+
+      {% if features.dashboard.subs.recent_transactions and perms.auth.view_dash_recent_transactions %}
+      <!-- 11. Recent entries, newest first -->
+      <section class="fd-card fd-i-card fd-i-card--12" id="ins-tx" aria-labelledby="ins-tx-h">
+        <header class="fd-card-h">
+          <span class="fd-card-ic"><i class="fi fi-list" aria-hidden="true"></i></span>
+          <div class="fd-card-t"><h2 id="ins-tx-h">{% translate "Recent entries" %}</h2><span>{% if spotlight_config %}{% translate "Newest first. Open any row to see its bill." %}{% else %}{% translate "Newest first." %}{% endif %}</span></div>
+          {% if features.pdf_export.subs.reports %}<button type="button" class="fd-i-pdf" data-fd-pdf="tx" title="{% translate "Download PDF" %}" aria-label="{% translate "Download PDF" %}: {% translate "Recent entries" %}"><i class="fi fi-download" aria-hidden="true"></i><span>PDF</span></button>{% endif %}
+        </header>
+        <div class="fd-chips fd-i-chips" role="group" aria-label="{% translate "Kind of entry" %}">
+          <button type="button" class="fd-chipbtn is-on" aria-pressed="true" data-fd-k="tx" data-fd-v="all">{% translate "All" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="tx" data-fd-v="Sale">{% translate "Sales" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="tx" data-fd-v="Purchase">{% translate "Purchases" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="tx" data-fd-v="Receipt">{% translate "Money in" %}</button>
+          <button type="button" class="fd-chipbtn" aria-pressed="false" data-fd-k="tx" data-fd-v="Payment">{% translate "Money out" %}</button>
         </div>
-        <div id="txn-feed"></div>
+        <div class="fd-i-body" id="txn-feed"></div>
+        <footer class="fd-i-foot">
+          <button type="button" class="fd-link" data-fd-dlg="activity" aria-haspopup="dialog">{% translate "See more entries" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></button>
+          {% if perms.auth.view_accounts_reports_page and perms.auth.view_detailed_ledger %}{% if features.accounts_reports.subs.detailed_ledger2 %}<a class="fd-link" href="{% url 'accountsReports:detailed_ledger2' %}?report=ledger2">{% translate "Open the full ledger" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a>{% elif features.accounts_reports.subs.detailed_ledger %}<a class="fd-link" href="{% url 'accountsReports:detailed_ledger' %}?report=ledger">{% translate "Open the full ledger" %}<i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></a>{% endif %}{% endif %}
+        </footer>
       </section>
       {% endif %}
 
     </div>
   </div>
 
-  <!-- Phone: the job done most often stays under the thumb -->
+  <!-- Phones: the three things a thumb reaches for -->
   <nav class="fd-mbar" aria-label="{% translate "Quick Actions" %}">
-    <button type="button" class="fd-mbar-b" id="fd-mbar-menu"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>{% translate "Menu" %}</span></button>
+    <button type="button" class="fd-mbar-b" id="fd-mbar-menu"><i class="fi fi-menu" aria-hidden="true"></i><span>{% translate "Menu" %}</span></button>
     {% if features.sales.enabled %}
-    <a class="fd-mbar-b fd-mbar-b--main" href="{% url 'sale:sales' %}"><i class="fa-solid fa-cart-arrow-down" aria-hidden="true"></i><span>{% translate "New Sale" %}</span></a>
+    <a class="fd-mbar-b fd-mbar-b--main" href="{% url 'sale:sales' %}"><i class="fi fi-sale" aria-hidden="true"></i><span>{% translate "New Sale" %}</span></a>
     {% endif %}
-    <a class="fd-mbar-b" id="fd-mbar-insights" href="#insights" data-fd-tab="insights"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>{% translate "Insights" %}</span></a>
-    <a class="fd-mbar-b" id="fd-mbar-overview" href="#overview" data-fd-tab="overview" hidden><i class="fa-solid fa-house" aria-hidden="true"></i><span>{% translate "Overview" %}</span></a>
+    <button type="button" class="fd-mbar-b" id="fd-mbar-more" data-fd-dlg="actions" aria-haspopup="dialog"><i class="fi fi-grid" aria-hidden="true"></i><span>{% translate "More" %}</span></button>
   </nav>
+
+  <!-- The one frame every list of the Dashboard opens in (home_script.js draws it) -->
+  <div class="fd-pop" id="fd-pop" hidden></div>
 
 </div><!-- /fd -->
 <script src="{% static 'js/home_script.js' %}"></script>
