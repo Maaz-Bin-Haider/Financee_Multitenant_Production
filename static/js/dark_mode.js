@@ -43,8 +43,8 @@
     var text = document.getElementById("themeText");
     button.setAttribute("aria-pressed", isDark ? "true" : "false");
     if (icon) {
-      icon.classList.toggle("fa-moon", !isDark);
-      icon.classList.toggle("fa-sun", isDark);
+      icon.classList.toggle("fi-moon", !isDark);
+      icon.classList.toggle("fi-sun", isDark);
     }
     if (text) {
       text.textContent = typeof window.gettext === "function"

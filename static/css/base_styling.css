@@ -316,6 +316,11 @@ textarea {
   flex: none;
 }
 
+.sidebar .sidebar-logo .fi {
+  width: 100%;
+  height: 100%;
+}
+
 /* Phone only: closes the drawer. */
 .sidebar .sidebar-close {
   display: none;
@@ -365,7 +370,9 @@ textarea {
 
 .sidebar .sidebar-header button.spotlight-open::after { content: none; }
 .sidebar .sidebar-header button.spotlight-open i { color: var(--sidebar-link); font-size: 0.9rem; }
-.sidebar .sidebar-header button.spotlight-open .spotlight-open-label { display: block; flex: 1; color: inherit; }
+.sidebar .sidebar-header button.spotlight-open .spotlight-open-label { display: block; flex: 1; min-width: 0; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* one line, as designed; the shortcut itself still works */
+.sidebar .sidebar-header button.spotlight-open .spotlight-open-kbd { display: none; }
 
 .sidebar .sidebar-header button.spotlight-open:hover,
 .sidebar .sidebar-header button.spotlight-open:focus-visible {
@@ -452,6 +459,7 @@ textarea {
 .nav-links summary i {
   font-size: 1rem;
   width: 1.3rem;
+  height: 1.3rem;
   text-align: center;
   flex-shrink: 0;
   color: var(--sidebar-icon);
@@ -503,9 +511,27 @@ textarea {
 
 .nav-links summary .nav-chev {
   width: 1rem;
-  font-size: 0.72rem;
+  height: 1rem;
   transition: transform var(--transition);
 }
+
+/* A count beside a group's name: the draft bills still open (the Dashboard fills it). */
+.nav-links summary .nav-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #f5c04f;
+  color: #231800;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.nav-links summary .nav-badge[hidden] { display: none; }
 
 .nav-links .nav-group[open] > summary .nav-chev {
   transform: rotate(180deg);
@@ -592,7 +618,7 @@ textarea {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50%;
   background: none;
   color: var(--sidebar-link) !important;
   font-size: 0.95rem;
@@ -603,6 +629,8 @@ textarea {
 
 .sidebar .theme-toggle i,
 .sidebar .logout-link i {
+  width: 1.25rem;
+  height: 1.25rem;
   color: inherit;
   font-size: inherit;
 }

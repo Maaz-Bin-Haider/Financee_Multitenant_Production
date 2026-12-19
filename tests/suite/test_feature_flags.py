@@ -301,7 +301,7 @@ def check_http(company):
     chk("all-on: no template-comment text leaks into the page", "#}" not in html)
     for label in ("Accounts Reports", "Stock Reports", "Monthly Reports",
                   "Sales Reports", "Opening Stock", "Set Opening"):
-        chk(f"all-on: sidebar shows {label}", label in html, label)
+        chk(f"all-on: sidebar shows {label}", page_names(html, label), label)
     for path in ("/accountsReports/cash-ledger/", "/accountsReports/stock-summary/",
                  "/accountsReports/monthly-position/", "/sales-reports/",
                  "/opening-stock/", "/set-opening/"):
@@ -322,7 +322,7 @@ def check_http(company):
     chk("groups-off: /home/ still 200", resp.status_code == 200, resp.status_code)
     for label in ("Accounts Reports", "Stock Reports", "Monthly Reports",
                   "Sales Reports", "Opening Stock", "Set Opening"):
-        chk(f"groups-off: sidebar hides {label}", label not in html, label)
+        chk(f"groups-off: sidebar hides {label}", not page_names(html, label), label)
     chk("groups-off: sidebar keeps Sales entry", ">Sales" in html.replace("</i> ", ">"))
     for path in ("/accountsReports/cash-ledger/", "/accountsReports/stock-summary/",
                  "/accountsReports/monthly-position/"):
@@ -372,7 +372,7 @@ def check_http(company):
     chk("sub-off: other report buttons still present", 'id="btn-ledger"' in html)
     resp = client.get("/home/")
     chk("sub-off: group sidebar entry survives",
-        "Accounts Reports" in resp.content.decode("utf-8", "ignore"))
+        page_names(resp.content.decode("utf-8", "ignore"), "Accounts Reports"))
 
     # CSV/Excel export disabled: buttons disappear (PDF/Print stay).
     set_features(company.pk, ["excel_export"])
@@ -433,9 +433,32 @@ def check_upload_guard(company):
 
 # ── Default plan + per-module switches (builds with defaults only) ──────────
 
+# The side panel's words before and after the Dashboard redesign. Both are accepted, because
+# these checks also run against the image published before it.
+SIDEBAR_WORDS = {
+    "Payments": ("Payments", "Pay Money"),
+    "Receipts": ("Receipts", "Receive Money"),
+    "Contra Entry": ("Contra Entry", "Transfer Money"),
+    "Parties": ("Parties", "Customers & Suppliers", "Customers &amp; Suppliers"),
+    "Accounts Reports": ("Accounts Reports", "Ledgers & Balances", "Ledgers &amp; Balances"),
+    "Sales Reports": ("Sales Reports", "Sales & Profit Reports", "Sales &amp; Profit Reports"),
+    "Set Opening": ("Set Opening", "Opening Cash"),
+}
+
+
+def words_for(label):
+    return SIDEBAR_WORDS.get(label, (label,))
+
+
+def page_names(html, label):
+    """The page says ``label`` somewhere, in the old words or the new."""
+    return any(words in html for words in words_for(label))
+
+
 def sidebar_has(html, label):
-    """A sidebar link labelled exactly ``label`` (``</i> Label </a>``)."""
-    return re.search(r"</i>\s*" + re.escape(label) + r"\s*</a>", html) is not None
+    """A sidebar link labelled exactly ``label`` (``</i> Label </a>``), in the old words or the new."""
+    return any(re.search(r"</i>\s*" + re.escape(words) + r"\s*</a>", html) is not None
+               for words in words_for(label))
 
 
 def check_default_registry():
@@ -667,7 +690,8 @@ def check_http_defaults(company):
     set_features(company.pk, ["dashboard.stock_overview"])
     resp, html = page("/home/")
     chk("widget-off: stock overview is not rendered",
-        'id="low-stock-table"' not in html and 'id="kpi-total-units"' not in html)
+        'id="low-stock-table"' not in html and 'id="low-stock-list"' not in html
+        and 'id="kpi-total-units"' not in html and 'data-fd-dlg="stock"' not in html)
     chk("widget-off: the other widgets stay", 'id="sales-chart"' in html)
     resp = client.get("/home/api/dash/stock/kpi/")
     chk("widget-off: its data endpoint gets 403 JSON", json_denied(resp), resp.status_code)
@@ -689,7 +713,8 @@ def check_http_defaults(company):
     chk("pdf-off: report PDF button gone", 'id="download_pdf"' not in html)
     chk("pdf-off: feature JSON says PDF is off", '"pdf_export": {"enabled": false' in html)
     resp, html = page("/home/")
-    chk("pdf-off: dashboard PDF buttons gone", "data-pdf=" not in html and "fa-file-pdf" not in html)
+    chk("pdf-off: dashboard PDF buttons gone",
+        "data-pdf=" not in html and "data-fd-pdf=" not in html and "fa-file-pdf" not in html)
 
     # Draft sub-features: each screen has its own switch.
     set_features(company.pk, ["draft_invoices.confirm"])

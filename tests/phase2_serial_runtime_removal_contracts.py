@@ -336,9 +336,12 @@ checks = {
     # Re-pinned 2026-12-19 for the Dashboard's two pages (280 -> 281): new
     # home_dashboard.css; home_template.html and home_script.js hold Overview and
     # Insights. No other screen loads the new file.
-    "281 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 281
-        and files_hash(serial_ui_paths) == "083cd025b484e664c932823129150b1269f782334eddd8f0084b88a957babfc8",
+    # Re-pinned 2026-12-19 for the design's own icons (281 -> 282): new
+    # financee_icons.css, drawn by the side panel; base_styling.css sizes them and
+    # dark_mode.js swaps the moon for the sun. Other screens keep Font Awesome.
+    "282 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 282
+        and files_hash(serial_ui_paths) == "5a53476c57d9e05da526f7eb2d43964cf2fbaac1fc07210e83a8eb84b5cdf6a1",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

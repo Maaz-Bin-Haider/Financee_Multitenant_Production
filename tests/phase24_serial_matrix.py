@@ -280,9 +280,11 @@ def main():
         sidebar = client.get("/home/")
         chk("serial UI keeps legacy reports and hides quantity controls",
             sidebar.status_code == 200
-            and b"Accounts Reports" in sidebar.content
+            and (b"Accounts Reports" in sidebar.content or b"Ledgers & Balances" in sidebar.content
+                 or b"Ledgers &amp; Balances" in sidebar.content)
             and b"Stock Reports" in sidebar.content
-            and b"Sales Reports" in sidebar.content
+            and (b"Sales Reports" in sidebar.content or b"Sales & Profit Reports" in sidebar.content
+                 or b"Sales &amp; Profit Reports" in sidebar.content)
             and b"Quantity Reports" not in sidebar.content
             and b"Physical Counts" not in sidebar.content)
         quantity_paths = (
