@@ -301,6 +301,67 @@ def check_report_rows(client, company):
             transaction.set_rollback(True)
 
 
+def check_dashboard_pages(client, company):
+    """The Dashboard's two pages, and the stock worth shown on the first of them."""
+    def tenant_row(sql):
+        set_search_path(company.schema_name)
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(sql)
+                return cursor.fetchone()
+        finally:
+            reset_search_path()
+
+    html = client.get("/home/").content.decode("utf-8", "ignore")
+    if 'id="fd-root"' not in html or not tenant_row("SELECT to_regprocedure('fn_dash_stock_worth()')::text")[0]:
+        return   # an older image, with the one-page Dashboard
+
+    chk("dashboard: Overview and Insights are two pages on one address",
+        all(marker in html for marker in ('id="fd-overview"', 'id="fd-insights"', 'data-fd-tab="overview"',
+                                          'data-fd-tab="insights"', 'js/home_script')))
+    chk("dashboard: Overview carries today, the month so far, the stock and the four balances",
+        all(f'id="{marker}"' in html for marker in (
+            "kpi-sales-today", "kpi-profit-today", "open-today-expenses", "fd-net-month", "kpi-total-units",
+            "cash-kpi-card", "open-bank-accounts", "open-receivable", "open-payable")))
+    chk("dashboard: the day's expenses open in a popup", 'id="today-expenses-body"' in html)
+    chk("dashboard: a day is never called a loss", "Loss" not in html and "Net profit this month" in html)
+    chk("side panel: Settings stays in More, and the Dashboard has its own Settings button",
+        'data-nav-group="more"' in html and html.count('href="/settings/"') >= 2)
+
+    worth = client.get("/home/api/dash/stock/worth/")
+    pieces, value = tenant_row("SELECT count(*), COALESCE(sum(purchase_price), 0) FROM stock_worth_report")
+    data = worth.json()["data"] if worth.status_code == 200 else {}
+    chk("dashboard: stock worth is the Stock Worth report's total",
+        worth.status_code == 200 and data.get("pieces") == pieces and Decimal(str(data.get("purchase_value"))) == value,
+        (worth.status_code, data, pieces, value))
+
+    with transaction.atomic():
+        try:
+            member = get_user_model().objects.create_user(f"http_dash_{TAG}")
+            Membership.objects.create(user=member, company=company)
+            other = Client(SERVER_NAME=client.defaults["SERVER_NAME"])
+            report = ("view_stock_reports_page", "view_stock_worth_report")
+            for codes, sees in ((("view_dash_stock_overview",), False), (report, False),
+                                (("view_dash_stock_overview", *report), True)):
+                member.user_permissions.set(Permission.objects.filter(content_type__app_label="auth", codename__in=codes))
+                other.force_login(member)
+                chk(f"dashboard: stock worth for a member with {', '.join(codes)}",
+                    (other.get("/home/api/dash/stock/worth/").status_code == 200) is sees)
+            page = other.get("/home/").content.decode("utf-8", "ignore")
+            chk("dashboard: a member sees only the boxes they may open",
+                'id="kpi-total-units"' in page and 'id="fd-stock-worth"' in page
+                and not any(f'id="{marker}"' in page for marker in ("open-today-expenses", "cash-kpi-card", "sales-chart")))
+
+            disabled = list(company.disabled_features or [])
+            Company.objects.filter(pk=company.pk).update(disabled_features=[*disabled, "stock_reports.stock_worth"])
+            off = client.get("/home/")
+            chk("dashboard: stock worth follows the company's Stock Worth switch",
+                client.get("/home/api/dash/stock/worth/").status_code == 403
+                and 'id="fd-stock-worth"' not in off.content.decode("utf-8", "ignore"))
+        finally:
+            transaction.set_rollback(True)
+
+
 THEME_SCRIPT = "localStorage.getItem('theme') !== 'light'"
 
 
@@ -419,6 +480,7 @@ def main():
         chk("create party via HTTP succeeds", ok, r.content[:160])
         check_secondary_account_types(c, Membership.objects.get(user=user).company.schema_name)
         check_report_rows(c, Membership.objects.get(user=user).company)
+        check_dashboard_pages(c, Membership.objects.get(user=user).company)
 
         # logout
         r = c.get("/authentication/logout/")

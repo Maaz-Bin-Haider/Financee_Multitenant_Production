@@ -14,6 +14,7 @@ const API = {
   salesToday:          "/home/api/dash/sales/today/",
   salesChart:          "/home/api/dash/sales/chart/",
   stockKpi:            "/home/api/dash/stock/kpi/",
+  stockWorth:          "/home/api/dash/stock/worth/",
   lowStock:            "/home/api/dash/stock/low/",
   fastMoving:          "/home/api/dash/stock/fast/",
   staleStock:          "/home/api/dash/stock/stale/",
@@ -43,6 +44,34 @@ const fmtN = n => (parseFloat(n) || 0).toLocaleString("en-AE");
 const esc  = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const $    = id => document.getElementById(id);
 const setEl = (id, v) => { const e=$(id); if(e) e.textContent=v; };
+
+// The Dashboard's own figures are whole rupees with a small "Rs", as they are
+// said in the shop. The ledgers in the popups keep the exact amount (fmt).
+const WHOLE  = new Intl.NumberFormat("en-US", { maximumFractionDigits:0 });
+const whole  = n => WHOLE.format(Math.abs(Math.round(parseFloat(n) || 0)));
+const minus  = n => (Math.round(parseFloat(n) || 0) < 0 ? "−" : "");
+const fmtRs  = n => `${minus(n)}Rs ${whole(n)}`;
+const rsHtml = n => `${minus(n)}<span class="fd-rs">Rs</span> ${whole(n)}`;
+// A figure and, for a long one, a class that sets it a size smaller.
+function setMoney(id, n) {
+  const e = $(id);
+  if(!e) return;
+  const digits = whole(n).replace(/\D/g, "").length;
+  e.innerHTML = rsHtml(n);
+  e.classList.toggle("fd-fig--l", digits >= 8 && digits < 10);
+  e.classList.toggle("fd-fig--xl", digits >= 10);
+  e.classList.toggle("fd-neg", Math.round(parseFloat(n) || 0) < 0);
+}
+// 535600 -> "5.36 lakh", 12500000 -> "1.25 crore"; nothing below one lakh.
+function lakhWords(n) {
+  const v = Math.abs(parseFloat(n) || 0), two = x => String(Math.round(x * 100) / 100);
+  if(v >= 1e7) return two(v / 1e7) + " " + financeeGettext("crore");
+  if(v >= 1e5) return two(v / 1e5) + " " + financeeGettext("lakh");
+  return "";
+}
+function setWords(id, n) { const words = lakhWords(n); setEl(id, words ? words + " · " : ""); }
+const countOf = (n, one, many) => financeeFormat(n === 1 ? one : many, {n: fmtN(n)});
+const shown = id => { const e = $(id); return !!e; };
 
 // Per-company switches (tenancy/features.py, via base.html). A switched-off
 // widget is not rendered and its endpoint refuses, so it is not loaded either.
@@ -104,71 +133,158 @@ function getCsrf() {
 // INIT
 // ══════════════════════════════════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", () => {
-  $("dash-date").textContent = new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"),{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  // The system's own date, not the computer's.
+  const [y, m, d] = financeeToday().split("-").map(Number);
+  setEl("dash-date", new Date(y, m - 1, d).toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"),{weekday:"long",year:"numeric",month:"long",day:"numeric"}));
+  bindPages();
   initDashboard();
   bindEvents();
 });
 
-async function initDashboard() {
-  // Dashboard sub-feature -> its loaders.
-  const widgets = {
-    smart_alerts:        [() => loadSmartAlerts()],
-    sales_overview:      [() => loadSalesToday(), () => loadSalesChart("7d")],
-    stock_overview:      [() => loadStockKpi(), () => loadLowStock(), () => loadFastMoving(30), () => loadStaleStock(30)],
-    top_parties:         [() => loadTopCustomers(), () => loadTopVendors()],
-    receivables_aging:   [() => loadReceivablesAging()],
-    recent_transactions: [() => loadRecentTransactions()],
-    expenses:            [() => loadExpenseKpi(), () => loadExpenseCategories(), () => loadExpenseDescriptions()],
-    cash_balance:        [() => loadCashBalance()],
-    balances:            [() => loadPartyBalanceSummary(), () => loadReceivableSummary(), () => loadPayableSummary(), () => loadBankAccounts(),
-                          () => loadExpensePartySummary(), () => loadPartiesSummary()],
-  };
+// Dashboard sub-feature -> [the box it fills, its loader]. A box that is not on
+// the page (switched off, or not for this user) is not loaded.
+const OVERVIEW_WIDGETS = {
+  smart_alerts:        [["dash-alerts-bell", () => loadSmartAlerts()]],
+  sales_overview:      [["kpi-sales-today", () => loadSalesToday()], ["kpi-sales-today", () => loadMonthSoFar()]],
+  stock_overview:      [["kpi-total-units", () => loadStockKpi()], ["kpi-total-units", () => loadStockWorth()]],
+  expenses:            [["kpi-expense-today", () => loadExpenseKpi()]],
+  cash_balance:        [["cash-kpi-card", () => loadCashBalance()]],
+  balances:            [["open-receivable", () => loadReceivableSummary()], ["open-payable", () => loadPayableSummary()],
+                        ["open-bank-accounts", () => loadBankAccounts()]],
+  recent_transactions: [["txn-feed", () => loadRecentTransactions().then(showEntriesToday)]],
+};
+const INSIGHTS_WIDGETS = {
+  sales_overview:      [["sales-chart", () => loadSalesChart(salesRange.preset, salesRange.from, salesRange.to)]],
+  stock_overview:      [["low-stock-body", () => loadLowStock(parseInt($("low-stock-threshold")?.value) || 5)],
+                        ["fast-moving-body", () => loadFastMoving(pressed("fastDays", 30))],
+                        ["stale-stock-body", () => loadStaleStock(pressed("staleDays", 30))]],
+  top_parties:         [["top-customers-body", () => loadTopCustomers(rangeToParams(pressed("partyRange", "all")))],
+                        ["top-vendors-body", () => loadTopVendors(rangeToParams(pressed("partyRange", "all")))]],
+  receivables_aging:   [["aging-table-body", () => loadReceivablesAging()]],
+  expenses:            [["expense-cat-list", () => loadExpenseCategories(rangeToParams(pressed("expenseRange", "mtd")))],
+                        ["expense-desc-body", () => loadExpenseDescriptions(rangeToParams(pressed("expenseRange2", "mtd")))]],
+  balances:            [["open-party-balance", () => loadPartyBalanceSummary()], ["open-exp-party", () => loadExpensePartySummary()],
+                        ["open-parties", () => loadPartiesSummary()]],
+};
+// The value of the pressed button of a group, e.g. pressed("fastDays", 30) reads [data-fast-days].active.
+function pressed(key, fallback) {
+  const attr = "data-" + key.replace(/[A-Z]/g, m => "-" + m.toLowerCase());
+  const value = document.querySelector(`[${attr}].active`)?.getAttribute(attr);
+  return value == null ? fallback : (typeof fallback === "number" ? parseInt(value) || fallback : value);
+}
+function loadWidgets(widgets) {
   const jobs = [];
   Object.entries(widgets).forEach(([sub, loaders]) => {
-    if (dashOn(sub)) loaders.forEach(load => jobs.push(load()));
+    if (dashOn(sub)) loaders.forEach(([box, load]) => { if (shown(box)) jobs.push(load()); });
   });
-  // The draft card has its own switch and only renders when allowed.
-  jobs.push(loadDraftCard());
+  return jobs;
+}
+
+// Overview loads at once. Insights loads when it is first opened, and again on Refresh.
+let insightsLoaded = false;
+async function initDashboard() {
+  const jobs = loadWidgets(OVERVIEW_WIDGETS);
+  insightsLoaded = false;
+  if (currentPage() === "insights") jobs.push(loadInsights());
   await Promise.allSettled(jobs);
+}
+async function loadInsights() {
+  if (insightsLoaded) return;
+  insightsLoaded = true;
+  // The draft card has its own switch and only renders when allowed.
+  await Promise.allSettled([...loadWidgets(INSIGHTS_WIDGETS), loadDraftCard()]);
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// THE TWO PAGES — Overview and Insights, on one address (#insights)
+// ══════════════════════════════════════════════════════════════════════════
+let pagesReady = false;   // until the page has started, initDashboard does the loading
+function currentPage() { return $("fd-insights") && !$("fd-insights").hidden ? "insights" : "overview"; }
+function showPage(page, jumpTo) {
+  const insights = page === "insights";
+  if($("fd-overview")) $("fd-overview").hidden = insights;
+  if($("fd-insights")) $("fd-insights").hidden = !insights;
+  document.querySelectorAll(".fd-tab").forEach(tab => {
+    const on = tab.dataset.fdTab === page;
+    tab.classList.toggle("is-on", on);
+    if(on) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+  });
+  if($("fd-mbar-insights")) $("fd-mbar-insights").hidden = insights;
+  if($("fd-mbar-overview")) $("fd-mbar-overview").hidden = !insights;
+  document.body.classList.toggle("fd-on-insights", insights);
+  if(location.hash !== (insights ? "#insights" : "") && !(location.hash === "#overview" && !insights)) {
+    history.replaceState(null, "", insights ? "#insights" : location.pathname + location.search);
+  }
+  if(insights && pagesReady) loadInsights();
+  const target = jumpTo && $(jumpTo);
+  if(target) target.scrollIntoView({block:"start", behavior:"smooth"});
+  else window.scrollTo(0, 0);
+}
+function bindPages() {
+  // The jump buttons of Insights: one for each card that is on the page.
+  const jump = $("fd-jump");
+  if(jump) {
+    document.querySelectorAll("#fd-insights .fd-icard").forEach(card => {
+      const title = card.querySelector(".fd-card-t h2");
+      if(!title || !card.id) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "fd-chip";
+      button.dataset.fdJump = card.id;
+      button.textContent = title.textContent;
+      jump.appendChild(button);
+    });
+  }
+  document.addEventListener("click", e => {
+    const jumper = e.target.closest("[data-fd-jump]");
+    if(jumper) { e.preventDefault(); showPage("insights", jumper.dataset.fdJump); return; }
+    const tab = e.target.closest("[data-fd-tab]");
+    if(tab) { e.preventDefault(); showPage(tab.dataset.fdTab); }
+  });
+  window.addEventListener("hashchange", () => showPage(location.hash === "#insights" ? "insights" : "overview"));
+  $("fd-menu")?.addEventListener("click", () => window.financeeMenu && window.financeeMenu(true));
+  $("fd-mbar-menu")?.addEventListener("click", () => window.financeeMenu && window.financeeMenu(true));
+  if(location.hash === "#insights") showPage("insights");
+  pagesReady = true;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
 // SMART ALERTS — popup, dismiss-for-today via localStorage
 // ══════════════════════════════════════════════════════════════════════════
+// The bell carries the count and opens the list; nothing opens by itself.
+// "Don't show again today" takes the count off the bell until tomorrow.
 async function loadSmartAlerts() {
-  const today = financeeToday();
-  const dismissed = localStorage.getItem("dash_alerts_dismissed");
-  if(dismissed === today) return; // suppressed for today
-
   const data = await apiFetch(API.smartAlerts);
-  if(!data || !data.length) return;
+  const alerts = Array.isArray(data) ? data : [];
+  const quiet = localStorage.getItem("dash_alerts_dismissed") === financeeToday();
 
   const badge = $("bell-badge");
-  badge.textContent = data.length;
-  badge.style.display = "flex";
-
+  if(badge) {
+    badge.textContent = alerts.length;
+    badge.hidden = quiet || !alerts.length;
+    $("dash-alerts-bell")?.classList.toggle("has-n", !badge.hidden);
+  }
   const body = $("alerts-modal-body");
-  body.innerHTML = data.map(a => `
+  if(!body) return;
+  body.innerHTML = alerts.length ? alerts.map(a => `
     <div class="alert-item ${a.type}">
       <i class="fa-solid ${a.icon}"></i>
       <div><strong>${esc(a.title)}</strong>${esc(a.message)}</div>
-    </div>`).join("");
-
-  // Auto-open only if not dismissed
-  showModal("alerts-modal-overlay");
+    </div>`).join("") : emptyState(financeeGettext("Nothing needs your attention right now."));
 }
 
-// Bell click → always show
 $("dash-alerts-bell")?.addEventListener("click", async () => {
-  const today = financeeToday();
-  localStorage.removeItem("dash_alerts_dismissed"); // force reload
-  await loadSmartAlerts();
   showModal("alerts-modal-overlay");
+  await loadSmartAlerts();
 });
 
 $("alerts-modal-ok")?.addEventListener("click", () => {
   if($("alerts-dismiss-today").checked) {
     localStorage.setItem("dash_alerts_dismissed", financeeToday());
+    if($("bell-badge")) $("bell-badge").hidden = true;
+    $("dash-alerts-bell")?.classList.remove("has-n");
+  } else {
+    localStorage.removeItem("dash_alerts_dismissed");
   }
   closeModal("alerts-modal-overlay");
 });
@@ -180,9 +296,40 @@ $("alerts-modal-close")?.addEventListener("click", () => closeModal("alerts-moda
 async function loadSalesToday() {
   const data = await apiFetch(API.salesToday);
   if(!data) return;
-  setEl("kpi-sales-today", fmt(data.sales_today));
-  setEl("kpi-invoice-count", fmtN(data.invoice_count)+financeeGettext(" invoices today"));
-  setEl("kpi-profit-today", fmt(data.profit_today));
+  const bills = parseInt(data.invoice_count) || 0;
+  setMoney("kpi-sales-today", data.sales_today);
+  setEl("kpi-invoice-count", bills ? countOf(bills, "1 bill", "%(n)s bills") : financeeGettext("No sale yet today"));
+  setMoney("kpi-profit-today", data.profit_today);
+}
+
+// The month so far: profit on goods less expenses. A day is never judged alone,
+// so a day without a sale does not read as a loss. The same request gives
+// yesterday's sale. A month in which expenses are ahead is said calmly.
+const monthSoFar = { profit: null, expenses: null };
+async function loadMonthSoFar() {
+  const today = financeeToday();
+  const month = rangeToParams("mtd", today).from;
+  const [y, m, d] = today.split("-").map(Number);
+  const yesterday = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+  const days = await apiFetch(API.salesChart, {from: yesterday < month ? yesterday : month, to: today});
+  if(!Array.isArray(days)) return;
+  monthSoFar.profit = days.filter(day => day.date >= month).reduce((sum, day) => sum + (parseFloat(day.profit) || 0), 0);
+  const before = days.find(day => day.date === yesterday);
+  if($("fd-sale-yesterday")) {
+    $("fd-sale-yesterday-amt").innerHTML = rsHtml(before ? before.revenue : 0);
+    $("fd-sale-yesterday").hidden = false;
+  }
+  showMonthSoFar();
+}
+function showMonthSoFar() {
+  if(!$("fd-net-row") || monthSoFar.profit === null || monthSoFar.expenses === null) return;
+  const net = monthSoFar.profit - monthSoFar.expenses, behind = Math.round(net) < 0;
+  setMoney("fd-net-month", net);
+  $("fd-net-month").classList.remove("fd-neg");
+  $("fd-net-row").classList.toggle("is-behind", behind);
+  setEl("fd-net-note", behind
+    ? financeeGettext("Expenses are ahead of profit so far")
+    : financeeFormat("Profit %(profit)s − expenses %(expenses)s", {profit: fmtRs(monthSoFar.profit), expenses: fmtRs(monthSoFar.expenses)}));
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -190,14 +337,25 @@ async function loadSalesToday() {
 // ══════════════════════════════════════════════════════════════════════════
 let salesChart = null;
 let lastChartData = [];
+const salesRange = { preset: "7d", from: "", to: "" };   // what the chart shows, for Refresh
 
 async function loadSalesChart(preset, customFrom, customTo) {
   let params = {};
   if(preset && preset !== "custom") params = rangeToParams(preset);
   else if(customFrom && customTo)   params = {from:customFrom, to:customTo};
+  Object.assign(salesRange, {preset, from: customFrom || "", to: customTo || ""});
 
   const data = await apiFetch(API.salesChart, params);
-  if(!data || !data.length) return;
+  const none = !data || !data.length;
+  if($("sales-chart-none")) $("sales-chart-none").hidden = !none;
+  if($("sales-chart")) $("sales-chart").hidden = none;
+  if(none) {
+    // A time without a sale shows that, not the bars of the time before it.
+    lastChartData = [];
+    if(salesChart) { salesChart.destroy(); salesChart = null; }
+    ["chart-total-revenue", "chart-total-profit", "chart-avg-revenue", "chart-peak-day"].forEach(id => setEl(id, "—"));
+    return;
+  }
   lastChartData = data;
 
   const labels   = data.map(d=>d.label);
@@ -209,9 +367,9 @@ async function loadSalesChart(preset, customFrom, customTo) {
   const totalPro = profits.reduce((a,b)=>a+b,0);
   const avgRev   = revenues.length ? totalRev/revenues.length : 0;
   const peakIdx  = revenues.indexOf(Math.max(...revenues));
-  setEl("chart-total-revenue", fmt(totalRev));
-  setEl("chart-total-profit",  fmt(totalPro));
-  setEl("chart-avg-revenue",   fmt(avgRev));
+  setMoney("chart-total-revenue", totalRev);
+  setMoney("chart-total-profit",  totalPro);
+  setMoney("chart-avg-revenue",   avgRev);
   setEl("chart-peak-day", labels[peakIdx] || "—");
 
   const ctx = $("sales-chart")?.getContext("2d");
@@ -225,13 +383,13 @@ async function loadSalesChart(preset, customFrom, customTo) {
       datasets:[
         {
           label:financeeGettext("Revenue"), data:revenues, type:"bar",
-          backgroundColor:"rgba(59,130,246,.15)", borderColor:"#3b82f6",
+          backgroundColor:"rgba(47,102,230,.22)", borderColor:"#2f66e6",
           borderWidth:2, borderRadius:6, order:2,
         },
         {
           label:financeeGettext("Profit"), data:profits, type:"line",
-          borderColor:"#10b981", backgroundColor:"rgba(16,185,129,.07)",
-          borderWidth:2.5, pointRadius:5, pointBackgroundColor:"#10b981",
+          borderColor:"#12a36b", backgroundColor:"rgba(18,163,107,.08)",
+          borderWidth:2.5, pointRadius:4, pointBackgroundColor:"#12a36b",
           tension:0.4, fill:true, order:1,
         },
       ],
@@ -240,16 +398,21 @@ async function loadSalesChart(preset, customFrom, customTo) {
       responsive:true, maintainAspectRatio:false,
       interaction:{mode:"index",intersect:false},
       plugins:{
-        legend:{position:"top",labels:{boxWidth:12,font:{size:11}}},
-        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${PKR.format(c.parsed.y)}`}},
+        legend:{position:"top",labels:{boxWidth:12,color:chartInk(),font:{size:13}}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtRs(c.parsed.y)}`}},
       },
       scales:{
-        x:{grid:{display:false},ticks:{font:{size:11}}},
-        y:{grid:{color:"#f1f5f9"},ticks:{callback:v=>"PKR "+(v>=1000?(v/1000).toFixed(0)+"k":v),font:{size:10}}},
+        x:{grid:{display:false},ticks:{color:chartInk(),font:{size:12}}},
+        y:{grid:{color:chartLine()},ticks:{color:chartInk(),callback:v=>"Rs "+(Math.abs(v)>=1000?(v/1000).toFixed(0)+"k":v),font:{size:12}}},
       },
     },
   });
 }
+
+// The chart's ink and grid lines follow the theme of the page.
+function chartInk()  { return getComputedStyle($("fd-root") || document.body).getPropertyValue("--fd-ink-2").trim() || "#3f4e64"; }
+function chartLine() { return getComputedStyle($("fd-root") || document.body).getPropertyValue("--fd-line").trim() || "#e1e6ed"; }
+window.addEventListener("financee:theme-change", () => { if(salesChart) loadSalesChart(salesRange.preset, salesRange.from, salesRange.to); });
 
 // Apply custom date range button
 $("sales-custom-apply")?.addEventListener("click", () => {
@@ -332,11 +495,8 @@ async function loadCashBalance() {
   const data = await apiFetch(API.cashBalance);
   if(data === null) return;
   const bal = parseFloat(data.cash_balance)||0;
-  setEl("kpi-cash-balance", fmt(bal));
-  const card = $("cash-kpi-card");
-  if(card) {
-    card.querySelector(".kpi-accent").className = "kpi-accent " + (bal < 0 ? "accent-red" : "accent-cyan");
-  }
+  setMoney("kpi-cash-balance", bal);
+  setWords("fd-cash-words", bal);
 }
 
 $("cash-kpi-card")?.addEventListener("click", function () {
@@ -437,6 +597,23 @@ async function loadStockKpi() {
   if(!data) return;
   setEl("kpi-total-units", fmtN(data.total_units));
   setEl("kpi-total-items", fmtN(data.total_items)+financeeGettext(" total items"));
+  // Items with one to four pieces left; the list is on Insights.
+  const low = parseInt(data.low_stock_count) || 0;
+  if($("fd-stock-low")) {
+    $("fd-stock-low").hidden = !low;
+    setEl("fd-stock-low-text", countOf(low, "1 item running out", "%(n)s items running out"));
+  }
+}
+// What the stock cost, for those who may open the Stock Worth report.
+async function loadStockWorth() {
+  if(!$("fd-stock-worth")) return;
+  const data = await apiFetch(API.stockWorth);
+  if(!data) return;
+  $("fd-stock-worth-amt").innerHTML = rsHtml(data.purchase_value);
+  const words = lakhWords(data.purchase_value);
+  setEl("fd-stock-worth-words", words ? " · " + words : "");
+  $("fd-stock-worth").hidden = false;
+  if($("kpi-total-items")) $("kpi-total-items").hidden = true;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -458,7 +635,7 @@ async function loadLowStock(threshold=5) {
         <strong style="color:${r.units_in_stock===0?"var(--ink-red)":r.units_in_stock<3?"var(--ink-amber)":"var(--ink-green)"}">${r.units_in_stock}</strong>
         <div class="stock-bar-track"><div class="stock-bar-fill ${cls(r.units_in_stock)}" style="width:${pct(r.units_in_stock)}%"></div></div>
       </td>
-      <td class="td-amount">${fmt(r.sale_price)}</td>
+      <td class="td-amount">${fmtRs(r.sale_price)}</td>
     </tr>`).join("");
 }
 $("low-stock-threshold")?.addEventListener("change", function(){ loadLowStock(parseInt(this.value)||5); });
@@ -478,7 +655,7 @@ async function loadFastMoving(days=30) {
       <td class="td-name">${esc(r.item_name)}</td>
       <td class="td-muted">${esc(r.category)}</td>
       <td><strong>${fmtN(r.units_sold)}</strong></td>
-      <td class="td-amount">${fmt(r.revenue)}</td>
+      <td class="td-amount">${fmtRs(r.revenue)}</td>
     </tr>`).join("");
 }
 document.addEventListener("click", async e => {
@@ -530,7 +707,7 @@ async function loadTopCustomers(p={}) {
       <td class="td-name">${esc(r.party_name)}</td>
       <td class="td-muted">${r.invoice_count}</td>
       <td class="td-muted">${r.last_purchase}</td>
-      <td class="td-amount">${fmt(r.total_purchases)}</td>
+      <td class="td-amount">${fmtRs(r.total_purchases)}</td>
     </tr>`).join("");
 }
 async function loadTopVendors(p={}) {
@@ -545,7 +722,7 @@ async function loadTopVendors(p={}) {
       <td class="td-name">${esc(r.party_name)}</td>
       <td class="td-muted">${r.invoice_count}</td>
       <td class="td-muted">${r.last_purchase}</td>
-      <td class="td-amount">${fmt(r.total_purchased)}</td>
+      <td class="td-amount">${fmtRs(r.total_purchased)}</td>
     </tr>`).join("");
 }
 document.addEventListener("click", async e => {
@@ -565,12 +742,13 @@ async function loadReceivablesAging() {
   const data = await apiFetch(API.receivablesAging);
   agingData = data;
   if(!data) return;
-  setEl("aging-overdue-amount", fmt(data.total_overdue_amount));
-  setEl("aging-medium-amount",  fmt(data.total_medium_amount));
-  setEl("aging-fresh-amount",   fmt(data.total_fresh_amount));
-  setEl("aging-overdue-count", (data.overdue||[]).length+" parties");
-  setEl("aging-medium-count",  (data.medium_risk||[]).length+" parties");
-  setEl("aging-fresh-count",   (data.fresh||[]).length+" parties");
+  setMoney("aging-overdue-amount", data.total_overdue_amount);
+  setMoney("aging-medium-amount",  data.total_medium_amount);
+  setMoney("aging-fresh-amount",   data.total_fresh_amount);
+  const parties = list => fmtN((list||[]).length) + " " + ((list||[]).length === 1 ? financeeGettext("party") : financeeGettext("parties"));
+  setEl("aging-overdue-count", parties(data.overdue));
+  setEl("aging-medium-count",  parties(data.medium_risk));
+  setEl("aging-fresh-count",   parties(data.fresh));
   renderAgingTable("overdue");
 }
 function renderAgingTable(bucket) {
@@ -584,7 +762,7 @@ function renderAgingTable(bucket) {
   tbody.innerHTML = rows.map(r=>`
     <tr>
       <td class="td-name">${esc(r.party_name)}</td>
-      <td class="td-amount">${fmt(r.balance)}</td>
+      <td class="td-amount">${fmtRs(r.balance)}</td>
       <td class="td-muted">${r.last_txn}</td>
       <td><span class="days-badge ${cls}">${r.days_overdue} ${financeeHtml("days")}</span></td>
     </tr>`).join("");
@@ -617,7 +795,7 @@ function renderTxns(list) {
   const feed = $("txn-feed");
   if(!feed) return;
   if(!list.length) { feed.innerHTML = emptyState(financeeGettext("No recent transactions")); return; }
-  const iconMap  = {Sale:"fa-arrow-trend-up",Purchase:"fa-cart-shopping",Receipt:"fa-arrow-down-to-bracket",Payment:"fa-arrow-up-from-bracket"};
+  const iconMap  = {Sale:"fa-arrow-trend-up",Purchase:"fa-cart-shopping",Receipt:"fa-hand-holding-dollar",Payment:"fa-money-bill-transfer"};
   const clsMap   = {Sale:"txn-sale",Purchase:"txn-purchase",Receipt:"txn-receipt",Payment:"txn-payment"};
   const badgeMap = {Sale:"badge-sale",Purchase:"badge-purchase",Receipt:"badge-receipt",Payment:"badge-payment"};
   feed.innerHTML = `<div class="txn-list">${list.map(r=>`
@@ -627,8 +805,17 @@ function renderTxns(list) {
         <div class="txn-title">${esc(r.party_name)}</div>
         <div class="txn-meta">${r.txn_date} &nbsp;·&nbsp;<span class="txn-type-badge ${badgeMap[r.type]}">${r.type}</span></div>
       </div>
-      <div class="txn-amount">${fmt(r.amount)}</div>
+      <div class="txn-amount">${fmtRs(r.amount)}</div>
     </div>`).join("")}</div>`;
+}
+// "5 entries today" on the Overview, counted from the latest 20 of every kind.
+function showEntriesToday() {
+  const link = $("fd-entries-today");
+  if(!link || txnType !== "all") return;
+  const today = financeeToday();
+  const count = allTxns.filter(t => t.txn_date === today).length;
+  link.hidden = !count;
+  setEl("fd-entries-count", count >= 20 ? financeeGettext("20+ entries today") : countOf(count, "1 entry today", "%(n)s entries today"));
 }
 $("txn-search")?.addEventListener("input", searchTxns);
 document.addEventListener("click", e => {
@@ -646,10 +833,47 @@ document.addEventListener("click", e => {
 async function loadExpenseKpi() {
   const data = await apiFetch(API.expenseKpi);
   if(!data) return;
-  setEl("kpi-expense-today", fmt(data.today));
-  setEl("kpi-expense-month", fmt(data.this_month));
-  setEl("kpi-expense-year",  fmt(data.this_year));
+  setMoney("kpi-expense-today", data.today);
+  setMoney("kpi-expense-month", data.this_month);
+  setMoney("kpi-expense-year",  data.this_year);
+  setMoney("fd-expense-today",  data.today);
+  expensesToday = parseFloat(data.today) || 0;
+  monthSoFar.expenses = parseFloat(data.this_month) || 0;
+  showMonthSoFar();
 }
+
+// Today's expenses, one row for each description. What the descriptions leave
+// out comes as one last row, so the rows add up to the day's figure: entries
+// without a note, or money an expense party gave back.
+// An amount of that list is in whole rupees, with its paisas when it has any.
+function rsExactHtml(n) {
+  const paisas = Math.round((parseFloat(n) || 0) * 100), part = paisas % 100 !== 0 ? 2 : 0;
+  const figure = (Math.abs(paisas) / 100).toLocaleString("en-US", {minimumFractionDigits: part, maximumFractionDigits: part});
+  return `<span class="fd-money">${paisas < 0 ? "−" : ""}<span class="fd-rs">Rs</span> ${figure}</span>`;
+}
+let expensesToday = null;
+async function openTodayExpenses() {
+  const tbody = $("today-expenses-body");
+  if(!tbody) return;
+  showModal("today-expenses-modal-overlay");
+  tbody.innerHTML = skeletonRows(3,3);
+  const today = financeeToday();
+  const [rows, kpi] = await Promise.all([apiFetch(API.expenseDescriptions, {limit:100, from:today, to:today}), apiFetch(API.expenseKpi)]);
+  const list = Array.isArray(rows) ? rows : [];
+  const total = kpi ? parseFloat(kpi.today) || 0 : (expensesToday || 0);
+  const named = list.reduce((sum, row) => sum + (parseFloat(row.total) || 0), 0);
+  const rest = Math.round((total - named) * 100) / 100;
+  if(rest) list.push({description: financeeGettext(rest > 0 ? "Other entries" : "Money back"), category: "", total: rest});
+  if($("today-expenses-total")) $("today-expenses-total").innerHTML = rsExactHtml(total);
+  tbody.innerHTML = list.length ? list.map(row => `
+    <tr>
+      <td class="td-name">${esc(row.description)}</td>
+      <td class="td-muted">${esc(row.category)}</td>
+      <td class="td-amount">${rsExactHtml(row.total)}</td>
+    </tr>`).join("") : `<tr><td colspan="3">${emptyState(financeeGettext("No expense today."))}</td></tr>`;
+}
+$("open-today-expenses")?.addEventListener("click", openTodayExpenses);
+$("open-today-expenses-2")?.addEventListener("click", openTodayExpenses);
 async function loadExpenseCategories(p={}) {
   const cont = $("expense-cat-list");
   if(!cont) return;
@@ -659,7 +883,7 @@ async function loadExpenseCategories(p={}) {
   const max = Math.max(...data.map(d=>parseFloat(d.total)));
   cont.innerHTML = `<div class="expense-cat-list">${data.map(d=>`
     <div class="expense-cat-item">
-      <div class="expense-cat-label"><strong>${esc(d.category)}</strong><span>${fmt(d.total)}</span></div>
+      <div class="expense-cat-label"><strong>${esc(d.category)}</strong><span>${fmtRs(d.total)}</span></div>
       <div class="expense-bar-track"><div class="expense-bar-fill" style="width:${((parseFloat(d.total)/max)*100).toFixed(1)}%"></div></div>
     </div>`).join("")}</div>`;
 }
@@ -674,7 +898,7 @@ async function loadExpenseDescriptions(p={}) {
       <td>${rankBadge(i+1)}</td>
       <td class="td-name">${esc(r.description)}</td>
       <td class="td-muted">${esc(r.category)}</td>
-      <td class="td-amount">${fmt(r.total)}</td>
+      <td class="td-amount">${fmtRs(r.total)}</td>
       <td class="td-muted">${r.count}×</td>
     </tr>`).join("");
 }
@@ -766,7 +990,8 @@ async function loadReceivableSummary() {
   receivableRows = Array.isArray(data) ? data : [];
   const total = receivableRows.reduce((sum, row) => sum + Math.abs(parseFloat(row.balance ?? 0)), 0);
   const parties = receivableRows.length === 1 ? financeeGettext("party") : financeeGettext("parties");
-  setEl("rec-total", fmt(total));
+  setMoney("rec-total", total);
+  setWords("fd-rec-words", total);
   setEl("rec-count", fmtN(receivableRows.length) + " " + parties);
   filterReceivables();
 }
@@ -806,10 +1031,16 @@ async function loadBankAccounts() {
   const report = await apiFetch(API.bankAccounts);
   bankAccountRows = report?.accounts || [];
   for (const side of ["debit", "credit"]) {
-    const amount = report ? fmt(report[side + "_total"]) : "—";
-    setEl("bank-" + side + "-total", amount);
-    setEl("bank-report-" + side + "-total", amount);
+    if (report) setMoney("bank-" + side + "-total", report[side + "_total"]); else setEl("bank-" + side + "-total", "—");
+    setEl("bank-report-" + side + "-total", report ? fmt(report[side + "_total"]) : "—");
   }
+  // The tile shows the money in the bank. What is owed to a bank (an overdrawn
+  // account) takes the place of the line under it, which has room for one fact.
+  const owed = !!(report && Math.round(parseFloat(report.credit_total) || 0) > 0);
+  setWords("fd-bank-words", report && !owed ? report.debit_total : 0);
+  setEl("fd-bank-count", countOf(bankAccountRows.length, "1 account", "%(n)s accounts"));
+  if ($("fd-bank-count")) $("fd-bank-count").hidden = owed;
+  if ($("fd-bank-owed")) $("fd-bank-owed").hidden = !owed;
   renderBankAccounts();
 }
 
@@ -843,8 +1074,9 @@ async function loadPayableSummary() {
   const arr  = Array.isArray(data)?data:(data?Object.values(data):[]);
   payAllData = arr;
   const total = arr.reduce((s,r)=>s+Math.abs(parseFloat(r.balance??r.payable??0)),0);
-  setEl("pay-total", fmt(total));
-  setEl("pay-count", arr.length+" parties");
+  setMoney("pay-total", total);
+  setWords("fd-pay-words", total);
+  setEl("pay-count", fmtN(arr.length) + " " + (arr.length === 1 ? financeeGettext("party") : financeeGettext("parties")));
 }
 async function openPayable() {
   showModal("payable-modal-overlay");
@@ -875,7 +1107,7 @@ async function loadExpensePartySummary() {
   const arr  = Array.isArray(data)?data:(data?Object.values(data):[]);
   epAllData  = arr;
   const total= arr.reduce((s,r)=>s+Math.abs(parseFloat(r.balance??0)),0);
-  setEl("ep-total", fmt(total));
+  setMoney("ep-total", total);
 }
 async function openExpenseParty() {
   showModal("exp-party-modal-overlay");

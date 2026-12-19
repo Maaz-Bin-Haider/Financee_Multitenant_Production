@@ -1008,12 +1008,86 @@ cross-fade; clearing preferences returns to dark. Node behavior tests run in CI.
 Colours come from semantic tokens in `base_styling.css`; soft `--tint-*`
 backgrounds pair with `--ink-*` text. Do not redefine base tokens in page CSS.
 The custom admin and PDF/print output retain their own fixed light treatment.
-The sidebar still identifies both company and user. Screen-specific colour
-parity covers transactions, master data, cash flow, reports, dashboard, opening
+The sidebar names the user; the company's name is the Dashboard's heading and
+the tooltip of the user's name (see Dashboard pages and the side panel).
+Screen-specific colour parity covers transactions, master data, cash flow, reports, dashboard, opening
 stock/cash, equity, month close, attachments and subscription surfaces. The
 dashboard chart and monthly report print window keep fixed light export
 colours. See the rollout plan for automated/browser verification and the
 owner-controlled local review gate.
+
+## Dashboard pages and the side panel
+
+Rebuilt 2026-12-19 from the owner's approved design (concept A, kept outside
+the repository in `Financee-Dashboard-Concepts`). Only the Dashboard and the
+side panel changed; every other screen keeps its look.
+
+**One address, two pages.** `/home/` holds Overview and Insights as two panes
+of `templates/home_templtes/home_template.html` (`#fd-overview`,
+`#fd-insights`); `home_script.js` shows one of them and keeps `#insights` in
+the address. There is no new route, permission or company switch for a page:
+each box still follows its `dashboard.*` switch, and is now also left out for
+a user without the permission its request checks, so nobody sees an empty box.
+Overview loads at once; the Insights requests go out when that page is first
+opened, and again on Refresh. `static/css/home_dashboard.css` styles both
+pages and restyles the Dashboard's popups; every rule starts at `.fd` or
+`body.fd-page` (set through `{% block body_class %}` in `base.html`), so it
+reaches no other screen. `home_styling.css` still serves the popups, the
+tables and the plain welcome page of a company whose dashboard is off.
+
+**Overview** is made to fit a laptop screen without scrolling: the four daily
+jobs (New Sale, Receive Money, Pay Money, New Purchase), Today (sale, profit on
+goods, expenses, net profit of the month), Stock, and Right now (cash in hand,
+in bank, money to collect, money to pay). The rules behind the figures:
+
+- Summary figures are whole rupees with a small "Rs" (`fmtRs`, `rsHtml`,
+  `setMoney`), with lakh and crore in words beside the large ones. Ledgers in
+  the popups keep the exact amount (`fmt`).
+- **Net profit is the month so far**, never one day: profit on goods of the
+  month (`fn_dash_sales_range` from the first of the month) less
+  `fn_dash_expense_kpi().this_month`. A day without a sale therefore never
+  reads as a loss. A month in which expenses are ahead is shown in amber with
+  "Expenses are ahead of profit so far"; the word loss is not used. It is not
+  the Income Statement's figure, which subtracts purchases, not cost of goods.
+- **Stock worth** is `fn_dash_stock_worth()` (template and hardening; read
+  only, the same pieces as `stock_worth_report`) through
+  `/home/api/dash/stock/worth/`. It is the Stock Worth report's total, so it
+  needs `view_dash_stock_overview`, `view_stock_reports_page` and
+  `view_stock_worth_report`, and the `stock_reports.stock_worth` switch.
+- "N items running out" counts items with one to four pieces
+  (`low_stock_count`). "N entries today" is counted from the latest 20 of
+  Recent Transactions, so it reads "20+" when all of them are today's.
+- The bell carries the count of `fn_dash_smart_alerts` and opens the list; the
+  list no longer opens by itself. "Don't show again today" takes the count off
+  the bell until the next day.
+- Pressing Expenses opens the day's expenses: one row for each description
+  (`fn_dash_top_expense_descriptions` for today) and, when entries carry no
+  note, a last row "Other entries" that makes the rows add up to the day.
+
+**Insights** holds every other box of the old dashboard under the same ids, so
+the loaders, popups and PDFs are the ones that were there. Quick Actions is no
+longer on the Dashboard (the side panel and the four daily jobs replace it; the
+welcome page of a company without the dashboard still shows it), and View
+Items moved to the Parties card.
+
+**Side panel.** One flat navy panel in both themes: the coins logo, one search
+box (Search everything where the company has it, the menu's own filter
+otherwise), the daily links, then four groups that open and shut (Returns,
+Reports, Drafts, More) and a foot with the user's initials, name, dark mode and
+sign out. A script right after the menu removes a group with nothing in it and
+shows the single link of a group with one; the group of the open page opens by
+itself, and only what the user opens or shuts is remembered
+(`localStorage["financee_nav_open"]`). Settings is a link in More and a round
+button on the Dashboard. Every link keeps the `<i></i> Label</a>` shape the
+feature-flag suite reads. On a phone the Dashboard has its own menu button and
+a bar at the bottom (Menu, New Sale, Insights), and hides the floating menu
+and search buttons that other pages keep.
+
+Tests: `node tests/test_dashboard_pages.js` (figures, month so far, bell,
+day's expenses, entries today) and `check_dashboard_pages` in
+`tests/suite/test_http.py` (both pages, who sees what, stock worth against the
+report). Checked by eye in light and dark, English and Urdu, at 1366x768 and
+on a phone.
 
 ## Frontend Alert Layer (SweetAlert2)
 
@@ -1051,6 +1125,7 @@ Conventions:
 - `tests/suite/test_drafts.py` covers draft sale invoices on every tenant (the reservation guard against sale, purchase return, purchase delete and sale return; the lifecycle; a books snapshot proving no draft operation moves the journal, stock, invoices or balances; conversion; the Confirmed Draft Return incl. its date and segregation; reports; a two-connection proof that a reservation and a sale of one serial serialise on the row lock) plus the HTTP layer as a non-superuser (permission per endpoint, the deployment switch, the company flag, the read-only group, and the Sale / Sale Return / Purchase Return lookups). It prints SKIP and exits 0 on a build without the feature (the Phase 3B rehearsal runs it inside the 3A image).
 - `tests/suite/test_feature_flags.py` covers the per-company switches; on builds with the new-company default plan it also checks the plan itself, the admin add view and its two actions, `provision_tenant`, and the module, dashboard-widget, PDF and draft-screen switches (older images in the Phase 3B rehearsal skip those). Because companies created by `provision_tenant` or the admin now start on the default plan, HTTP harnesses switch on the features they exercise and restore the company's own switches afterwards (`test_attachments.py`, `test_http.py`, `test_drafts.py`); companies created directly in code keep everything on.
 - `tests/suite/test_attachments.py` adds dedicated document-attachment coverage for sale, purchase, sale return, purchase return, payment, receipt, and contra documents: upload/update/replacement, preservation of the unselected file kind, metadata/preview/download endpoints, invalid file validation, cleanup, failed-delete preservation, attachment-only bypass for sale/purchase/returns, and no bypass for payments/receipts/contra.
+- `node tests/test_dashboard_pages.js` covers the Dashboard's Overview without a browser: whole-rupee figures with lakh and crore, the net profit of the month so far (never a loss for one day), the bell, the popup of the day's expenses and the count of today's entries. `tests/suite/test_http.py` checks the two pages, the boxes a member may see and the stock worth against the Stock Worth report.
 - `tests/run_tests.sh` runs `test_system.py` and `test_http.py` in Docker and can reset tenant schemas with `--reset`. `test_system.py` always exits 0, so read its `TOTAL FAILURES` line.
 - **Serial-only enforcement tests.** `tests/phase1_serial_only_creation.py`
   proves no supported path can express a non-serial company (the retired

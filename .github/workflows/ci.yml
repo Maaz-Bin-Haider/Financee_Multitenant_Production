@@ -60,6 +60,7 @@ jobs:
       - run: node tests/test_older_history.js
       - run: node tests/test_report_periods.js
       - run: node tests/test_report_screens.js
+      - run: node tests/test_dashboard_pages.js
       - run: python tests/test_report_email_rendering.py
       - run: bash tests/test_report_worker_lifecycle.sh
       - run: python tests/phase0_serial_only_discovery_contracts.py
