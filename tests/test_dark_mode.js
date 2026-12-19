@@ -47,6 +47,18 @@ check('toggle persists both directions and updates the label', () => {
   assert.equal(e.elements.themeText.textContent, 'Dark Mode');
   e.elements.themeToggle.events.click(); assert(e.dark()); assert.equal(e.storage.value, 'dark');
 });
+check("the theme icon is Font Awesome's in the earlier look and Financee's own in the new one", () => {
+  const earlier = environment('dark'); vm.runInNewContext(source, earlier.context);
+  const fa = earlier.elements.themeIcon.classList;
+  assert(fa.contains('fa-sun') && !fa.contains('fa-moon') && !fa.contains('fi-sun'));
+  earlier.elements.themeToggle.events.click();
+  assert(fa.contains('fa-moon') && !fa.contains('fa-sun') && !fa.contains('fi-moon'));
+  const later = environment('dark'); const fi = later.elements.themeIcon.classList;
+  fi.add('fi'); fi.add('fi-moon'); vm.runInNewContext(source, later.context);
+  assert(fi.contains('fi-sun') && !fi.contains('fi-moon') && !fi.contains('fa-sun'));
+  later.elements.themeToggle.events.click();
+  assert(fi.contains('fi-moon') && !fi.contains('fi-sun') && !fi.contains('fa-moon'));
+});
 check('blocked storage stays usable and defaults dark', () => {
   const e = environment(null, true); vm.runInNewContext(source, e.context);
   assert(e.dark()); e.elements.themeToggle.events.click(); assert(!e.dark());

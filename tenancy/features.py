@@ -27,6 +27,9 @@ changing it would need a migration, which the migration-history gates refuse.
 The example "Company One" created on a fresh install keeps every feature.
 
 No tenant SQL is involved: like subscription control, this is registry data.
+
+The look of the Dashboard and the side panel is kept in the same list but is
+not a feature: see ``CLASSIC_LOOK`` below.
 """
 
 # ── Feature registry ────────────────────────────────────────────────────────
@@ -182,6 +185,39 @@ DEFAULT_DISABLED_FEATURES = frozenset({
     "spotlight",
     "team_activity",
 })
+
+
+# ── The look of the Dashboard and the side panel ────────────────────────────
+# A company has either the earlier Dashboard and side panel or the new ones
+# (Overview and Insights). The earlier look is kept like a switch, in the same
+# list: a company whose ``disabled_features`` holds CLASSIC_LOOK has the NEW
+# look. So a company that was there before the new look keeps the earlier one
+# without its row being touched, and a new company (admin add form,
+# ``provision_tenant``) is created with the key and starts in the new look.
+# Companies created in code and the example "Company One" have no key and so
+# the earlier look, like every existing company.
+#
+# It is not in FEATURE_GROUPS on purpose. It hides and blocks nothing, the
+# lists of switches do not count it, and the admin's two bulk actions leave it
+# as each company has it. The company page of the admin shows it the other way
+# round, as the tick "New Dashboard and side panel".
+CLASSIC_LOOK = "classic_look"
+
+
+def has_new_look(disabled):
+    """Whether a company with this ``disabled_features`` has the new look."""
+    return CLASSIC_LOOK in (disabled or ())
+
+
+def with_look(disabled, new_look):
+    """The same switches with the look set. The key goes last, once."""
+    kept = [key for key in (disabled or ()) if key != CLASSIC_LOOK]
+    return kept + [CLASSIC_LOOK] if new_look else kept
+
+
+def switched_off_count(disabled):
+    """How many features are off: the look is not one of them."""
+    return sum(1 for key in (disabled or ()) if key != CLASSIC_LOOK)
 
 
 def all_feature_keys():

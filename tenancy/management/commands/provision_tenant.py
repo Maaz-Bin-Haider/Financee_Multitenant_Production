@@ -16,13 +16,15 @@ Membership (enforcing one-company-per-user).
 Like a company added in the admin, the new company starts with the default
 feature plan (``tenancy.features.default_disabled_features``). ``--enable`` and
 ``--disable`` adjust it key by key (enabling a sub-feature also enables its
-main switch); ``--all-features`` starts from everything on instead.
+main switch); ``--all-features`` starts from everything on instead. Either way
+the new company has the new Dashboard and side panel
+(``tenancy.features.CLASSIC_LOOK``).
 """
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from tenancy.features import all_feature_keys, default_disabled_features
+from tenancy.features import all_feature_keys, default_disabled_features, switched_off_count, with_look
 from tenancy.models import (
     TAX_ENVIRONMENT_CHOICES,
     Company,
@@ -105,7 +107,8 @@ class Command(BaseCommand):
         owner_username = options["owner"]
         base_currency_code = options["base_currency"].strip().upper()
         tax_environment = options["tax_environment"]
-        disabled_features = self._disabled_features(options)
+        # A new company starts in the new look, whatever its feature plan.
+        disabled_features = with_look(self._disabled_features(options), True)
 
         if Company.objects.filter(name=name).exists():
             raise CommandError(f"A company named {name!r} already exists.")
@@ -159,7 +162,8 @@ class Command(BaseCommand):
                 f"tax_environment={company.tax_environment}, "
                 f"state={company.provisioning_state}, "
                 f"provisioned={provisioned}, "
-                f"features_off={len(company.disabled_features)})."
+                f"features_off={switched_off_count(company.disabled_features)}, "
+                f"new_look={company.new_look})."
             )
         )
         if owner is not None:

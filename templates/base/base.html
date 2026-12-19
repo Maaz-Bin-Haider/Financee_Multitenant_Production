@@ -64,9 +64,14 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <!-- Your global CSS -->
-  <link rel="stylesheet" href="{% static 'css/base_styling.css' %}">
+  {# A company has either the earlier look or the new one (tenancy/features.py, CLASSIC_LOOK). #}
+  {% if new_look %}
+  <link rel="stylesheet" href="{% static 'css/base_new_look.css' %}">
   {# Financee's own line icons, for the side panel and the Dashboard. #}
   <link rel="stylesheet" href="{% static 'css/financee_icons.css' %}">
+  {% else %}
+  <link rel="stylesheet" href="{% static 'css/base_styling.css' %}">
+  {% endif %}
 
   <!-- Dark Mode Css -->
   <link rel="stylesheet" href="{% static 'css/dark_mode.css' %}">
@@ -86,7 +91,7 @@
     
   </style>
 </head>
-<body class="{% block body_class %}{% endblock body_class %}">
+<body{% if new_look %} class="new-look {% block body_class %}{% endblock body_class %}"{% endif %}>
   <script>
     /* dark_mode.css also keys rules off body.dark-mode, and the <head>
        script cannot reach <body> before it exists. */
@@ -95,220 +100,178 @@
   </script>
   <div class="layout">
     <!-- Sidebar -->
+    {% if new_look %}
+{% include "base/new_look_side_panel.html" %}
+    {% else %}
     <aside class="sidebar">
         <!-- Fixed Header -->
         <div class="sidebar-header">
-            <h2><a class="sidebar-brand" href="{% url 'home:home' %}"><span class="sidebar-logo"><i class="fi fi-coins" aria-hidden="true"></i></span> Financee</a></h2>
-            <button type="button" class="sidebar-close" id="sidebarClose" aria-label="{% translate "Close" %}"><i class="fi fi-close" aria-hidden="true"></i></button>
-            {# One search box. Search everything where the company has it; the menu's own filter otherwise. #}
-            {% if spotlight_config %}
-            <button class="spotlight-open" type="button" data-open-spotlight aria-haspopup="dialog">
-              <i class="fi fi-search" aria-hidden="true"></i>
-              <span class="spotlight-open-label">{% translate "Search everything" %}</span><kbd class="spotlight-open-kbd">{% translate "⌘ / Ctrl K" %}</kbd>
-            </button>
-            {% else %}
+            <h2><i class="fa-solid fa-coins"></i> Financee</h2>
             <div class="sidebar-search">
             <input type="text" id="sidebarSearch" placeholder="{% translate "Search..." %}" onkeyup="filterNavLinks()" />
-            <i class="fi fi-search" aria-hidden="true"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
             </div>
-            {% endif %}
         </div>
+
+        {% if spotlight_config %}
+        <button class="spotlight-open" type="button" data-open-spotlight aria-haspopup="dialog">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span class="spotlight-open-label">{% translate "Search everything" %}</span><kbd class="spotlight-open-kbd">{% translate "⌘ / Ctrl K" %}</kbd>
+        </button>
+        {% endif %}
         <!-- Scrollable Nav -->
         <div class="sidebar-scroll">
-            {# Daily work first, then the lists, then four groups that open on a press. Each link keeps its own switch and permission. #}
             <nav class="nav-links">
             <a href="{% url 'home:home' %}" class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'home_redirect' %}active{% endif %}">
-                <i class="fi fi-home" aria-hidden="true"></i> {% if features.dashboard.enabled %}{% translate "Dashboard" %}{% else %}{% translate "Home" %}{% endif %}
+                <i class="fa-solid fa-house"></i> {% if features.dashboard.enabled %}{% translate "Dashboard" %}{% else %}{% translate "Home" %}{% endif %}
             </a>
             {% if features.sales.enabled %}
             <a href="{% url 'sale:sales' %}" class="{% if request.resolver_match.url_name == 'sales' %}active{% endif %}">
-                <i class="fi fi-sale" aria-hidden="true"></i> {% translate "Sales" %}
+                <i class="fa-solid fa-cart-arrow-down"></i> {% translate "Sales" %}
             </a>
+            {% endif %}
+            {% if draft_sales_enabled and features.draft_invoices.enabled %}
+            {% if perms.auth.view_draft_invoice and features.draft_invoices.subs.drafts %}
+            <a href="{% url 'draft:draft_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'draft_page' %}active{% endif %}">
+                <i class="fa-solid fa-file-pen"></i> {% translate "Draft Invoices" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.confirm_draft_invoice and features.draft_invoices.subs.confirm %}
+            <a href="{% url 'draft:convert_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'convert_page' %}active{% endif %}">
+                <i class="fa-solid fa-file-circle-check"></i> {% translate "Confirm Draft" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.view_draft_return and features.draft_invoices.subs.returns %}
+            <a href="{% url 'draft:draft_return_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'draft_return_page' %}active{% endif %}">
+                <i class="fa-solid fa-file-arrow-up"></i> {% translate "Confirmed Draft Return" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.view_pending_drafts_report and features.draft_invoices.subs.pending_report %}
+            <a href="{% url 'draft:pending_report_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'pending_report_page' %}active{% endif %}">
+                <i class="fa-solid fa-hourglass-half"></i> {% translate "Pending Drafts" %}
+            </a>
+            {% endif %}
             {% endif %}
             {% if features.purchases.enabled %}
             <a href="{% url 'purchase:purchasing' %}" class="{% if request.resolver_match.url_name == 'purchasing' %}active{% endif %}">
-                <i class="fi fi-purchase" aria-hidden="true"></i> {% translate "Purchases" %}
-            </a>
-            {% endif %}
-            {% if features.receipts.enabled %}
-            <a href="{% url 'receipts:receipt' %}" class="{% if request.resolver_match.url_name == 'receipt' %}active{% endif %}">
-                <i class="fi fi-receive" aria-hidden="true"></i> {% translate "Receive Money" %}
+                <i class="fa-solid fa-bag-shopping"></i> {% translate "Purchases" %}
             </a>
             {% endif %}
             {% if features.payments.enabled %}
             <a href="{% url 'payments:payment' %}" class="{% if request.resolver_match.url_name == 'payment' %}active{% endif %}">
-                <i class="fi fi-pay" aria-hidden="true"></i> {% translate "Pay Money" %}
+                <i class="fa-solid fa-credit-card"></i> {% translate "Payments" %}
+            </a>
+            {% endif %}
+            {% if features.receipts.enabled %}
+            <a href="{% url 'receipts:receipt' %}" class="{% if request.resolver_match.url_name == 'receipt' %}active{% endif %}">
+                <i class="fa-solid fa-receipt"></i> {% translate "Receipts" %}
             </a>
             {% endif %}
             {% if perms.auth.view_contra_entry and features.contra.enabled %}
             <a href="{% url 'contra:contra' %}" class="{% if request.resolver_match.url_name == 'contra' %}active{% endif %}">
-                <i class="fi fi-transfer" aria-hidden="true"></i> {% translate "Transfer Money" %}
+                <i class="fa-solid fa-right-left"></i> {% translate "Contra Entry" %}
             </a>
             {% endif %}
-            <span class="nav-sep" role="separator"></span>
-            {% if features.parties.enabled %}
-            <a href="{% url 'parties:partiesDash' %}" class="{% if request.resolver_match.namespace == 'parties' %}active{% endif %}">
-                <i class="fi fi-users" aria-hidden="true"></i> {% translate "Customers & Suppliers" %}
+            {% can_open_allocation_workspace as show_invoice_allocations %}
+            {% if show_invoice_allocations %}
+            <a href="{% url 'invoice_allocations:outstanding' %}"{% if request.resolver_match.app_name == 'invoice_allocations' %} class="active"{% endif %}{% if request.resolver_match.url_name == 'outstanding' %} aria-current="page"{% endif %}>
+                <i class="fa-solid fa-link" aria-hidden="true"></i> {% translate "Invoice Allocations" %}
             </a>
             {% endif %}
-            {% if features.items.enabled %}
-            <a href="{% url 'items:itemsDash' %}" class="{% if request.resolver_match.namespace == 'items' %}active{% endif %}">
-                <i class="fi fi-phone" aria-hidden="true"></i> {% translate "Items" %}
-            </a>
-            {% endif %}
-            <span class="nav-sep" role="separator"></span>
-            {% if features.sale_returns.enabled or features.purchase_returns.enabled %}
-            <details class="nav-group" data-nav-group="returns">
-              <summary><i class="fi fi-return-in" aria-hidden="true"></i><span>{% translate "Returns" %}</span><i class="fi fi-chev-d nav-chev" aria-hidden="true"></i></summary>
             {% if features.sale_returns.enabled %}
             <a href="{% url 'saleReturn:create_sale_return' %}" class="{% if request.resolver_match.url_name == 'create_sale_return' %}active{% endif %}">
-                <i class="fi fi-return-in" aria-hidden="true"></i> {% translate "Sale Return" %}
+                <i class="fa-solid fa-rotate-left"></i> {% translate "Sale Return" %}
             </a>
             {% endif %}
             {% if features.purchase_returns.enabled %}
             <a href="{% url 'purchaseReturn:create_purchase_return' %}" class="{% if request.resolver_match.url_name == 'create_purchase_return' %}active{% endif %}">
-                <i class="fi fi-return-out" aria-hidden="true"></i> {% translate "Purchase Return" %}
+                <i class="fa-solid fa-rotate-right"></i> {% translate "Purchase Return" %}
             </a>
             {% endif %}
-            </details>
+            {% if features.items.enabled %}
+            <a href="{% url 'items:itemsDash' %}" class="{% if request.resolver_match.namespace == 'items' %}active{% endif %}">
+                <i class="fa-solid fa-box"></i> {% translate "Items" %}
+            </a>
             {% endif %}
-            {% if features.accounts_reports.enabled or features.stock_reports.enabled or features.monthly_reports.enabled or features.sales_reports.enabled %}
-            <details class="nav-group" data-nav-group="reports">
-              <summary><i class="fi fi-reports" aria-hidden="true"></i><span>{% translate "Reports" %}</span><i class="fi fi-chev-d nav-chev" aria-hidden="true"></i></summary>
+            {% if features.parties.enabled %}
+            <a href="{% url 'parties:partiesDash' %}" class="{% if request.resolver_match.namespace == 'parties' %}active{% endif %}">
+                <i class="fa-solid fa-users"></i> {% translate "Parties" %}
+            </a>
+            {% endif %}
             {% if features.accounts_reports.enabled %}
             <a href="{{ features.accounts_reports.landing }}" class="{% if request.resolver_match.url_name == 'cash_ledger' %}active{% endif %}">
-                <i class="fi fi-book" aria-hidden="true"></i> {% translate "Ledgers & Balances" %}
+                <i class="fa-solid fa-book-open"></i> {% translate "Accounts Reports" %}
             </a>
             {% endif %}
             {% if features.stock_reports.enabled %}
             <a href="{{ features.stock_reports.landing }}" class="{% if request.resolver_match.url_name == 'stock_summary' %}active{% endif %}">
-                <i class="fi fi-stock" aria-hidden="true"></i> {% translate "Stock Reports" %}
+                <i class="fa-solid fa-warehouse"></i> {% translate "Stock Reports" %}
+            </a>
+            {% endif %}
+            {% if features.monthly_reports.enabled %}
+            <a href="{{ features.monthly_reports.landing }}" class="{% if request.resolver_match.url_name == 'monthly_position_report' or request.resolver_match.url_name == 'monthly_income_report' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie"></i> {% translate "Monthly Reports" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled %}
+            <a href="{% url 'set_opening:set_opening' %}" class="{% if request.resolver_match.url_name == 'set_opening' %}active{% endif %}">
+                <i class="fa-solid fa-sliders"></i> {% translate "Set Opening" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
+            <a href="{% url 'owner_equity:owner_equity' %}" class="{% if request.resolver_match.url_name == 'owner_equity' %}active{% endif %}">
+                <i class="fa-solid fa-user-tie"></i> {% translate "Owner Equity" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.can_close_period and features.month_close.enabled %}
+            <a href="{% url 'month_close:month_close' %}" class="{% if request.resolver_match.url_name == 'month_close' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i> {% translate "Month-End Close" %}
             </a>
             {% endif %}
             {% if features.sales_reports.enabled %}
             {# Any one of SALES_REPORT_PERMS (financee/security.py) opens the page; keep this list in sync. #}
             {% if perms.auth.can_view_sales_summary or perms.auth.can_view_product_profitability or perms.auth.can_view_customer_profitability or perms.auth.can_view_sales_by_product or perms.auth.can_view_sales_by_customer or perms.auth.can_view_sale_wise_profit or perms.auth.can_view_sales_trend or perms.auth.can_view_invoice_register %}
             <a href="{% url 'sales_reports:sales_reports' %}" class="{% if request.resolver_match.url_name == 'sales_reports' %}active{% endif %}">
-                <i class="fi fi-trend" aria-hidden="true"></i> {% translate "Sales & Profit Reports" %}
+                <i class="fa-solid fa-chart-line"></i> {% translate "Sales Reports" %}
             </a>
             {% endif %}
-            {% endif %}
-            {% if features.monthly_reports.enabled %}
-            <a href="{{ features.monthly_reports.landing }}" class="{% if request.resolver_match.url_name == 'monthly_position_report' or request.resolver_match.url_name == 'monthly_income_report' %}active{% endif %}">
-                <i class="fi fi-calendar" aria-hidden="true"></i> {% translate "Monthly Reports" %}
-            </a>
-            {% endif %}
-            </details>
-            {% endif %}
-            {% if draft_sales_enabled and features.draft_invoices.enabled %}
-            <details class="nav-group" data-nav-group="drafts">
-              <summary><i class="fi fi-file" aria-hidden="true"></i><span>{% translate "Draft Bills" %}</span><b class="nav-badge" id="nav-drafts-badge" hidden></b><i class="fi fi-chev-d nav-chev" aria-hidden="true"></i></summary>
-            {% if perms.auth.view_draft_invoice and features.draft_invoices.subs.drafts %}
-            <a href="{% url 'draft:draft_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'draft_page' %}active{% endif %}">
-                <i class="fi fi-file" aria-hidden="true"></i> {% translate "Draft Invoices" %}
-            </a>
-            {% endif %}
-            {% if perms.auth.confirm_draft_invoice and features.draft_invoices.subs.confirm %}
-            <a href="{% url 'draft:convert_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'convert_page' %}active{% endif %}">
-                <i class="fi fi-check" aria-hidden="true"></i> {% translate "Confirm Draft" %}
-            </a>
-            {% endif %}
-            {% if perms.auth.view_draft_return and features.draft_invoices.subs.returns %}
-            <a href="{% url 'draft:draft_return_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'draft_return_page' %}active{% endif %}">
-                <i class="fi fi-return-in" aria-hidden="true"></i> {% translate "Confirmed Draft Return" %}
-            </a>
-            {% endif %}
-            {% if perms.auth.view_pending_drafts_report and features.draft_invoices.subs.pending_report %}
-            <a href="{% url 'draft:pending_report_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'pending_report_page' %}active{% endif %}">
-                <i class="fi fi-clock" aria-hidden="true"></i> {% translate "Pending Drafts" %}
-            </a>
-            {% endif %}
-            </details>
-            {% endif %}
-            <details class="nav-group" data-nav-group="more">
-              <summary><i class="fi fi-grid" aria-hidden="true"></i><span>{% translate "More" %}</span><i class="fi fi-chev-d nav-chev" aria-hidden="true"></i></summary>
-            {% can_open_allocation_workspace as show_invoice_allocations %}
-            {% if show_invoice_allocations %}
-            <a href="{% url 'invoice_allocations:outstanding' %}"{% if request.resolver_match.app_name == 'invoice_allocations' %} class="active"{% endif %}{% if request.resolver_match.url_name == 'outstanding' %} aria-current="page"{% endif %}>
-                <i class="fi fi-layers" aria-hidden="true"></i> {% translate "Invoice Allocations" %}
-            </a>
             {% endif %}
             {% if perms.auth.view_opening_stock and features.opening_stock.enabled %}
             <a href="{% url 'opening_stock:opening_stock' %}" class="{% if request.resolver_match.url_name == 'opening_stock' %}active{% endif %}">
-                <i class="fi fi-box" aria-hidden="true"></i> {% translate "Opening Stock" %}
+                <i class="fa-solid fa-boxes-stacked"></i> {% translate "Opening Stock" %}
             </a>
             {% endif %}{% stock_location_menu as show_stock_locations %}{% if show_stock_locations %}
             <a href="{% url 'stock_locations:page' %}" class="{% if request.resolver_match.app_name == 'stock_locations' %}active{% endif %}">
-                <i class="fi fi-store" aria-hidden="true"></i> {% translate "Stock Locations" %}
+                <i class="fa-solid fa-location-dot"></i> {% translate "Stock Locations" %}
             </a>{% endif %}
-            {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled %}
-            <a href="{% url 'set_opening:set_opening' %}" class="{% if request.resolver_match.url_name == 'set_opening' %}active{% endif %}">
-                <i class="fi fi-wallet" aria-hidden="true"></i> {% translate "Opening Cash" %}
-            </a>
-            {% endif %}
-            {% if perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
-            <a href="{% url 'owner_equity:owner_equity' %}" class="{% if request.resolver_match.url_name == 'owner_equity' %}active{% endif %}">
-                <i class="fi fi-user" aria-hidden="true"></i> {% translate "Owner Equity" %}
-            </a>
-            {% endif %}
-            {% if perms.auth.can_close_period and features.month_close.enabled %}
-            <a href="{% url 'month_close:month_close' %}" class="{% if request.resolver_match.url_name == 'month_close' %}active{% endif %}">
-                <i class="fi fi-lock" aria-hidden="true"></i> {% translate "Month-End Close" %}
-            </a>
-            {% endif %}
             {% if team_activity_available %}
-            <a href="{% url 'activity:page' %}" class="{% if request.resolver_match.app_name == 'activity' %}active{% endif %}"><i class="fi fi-insights" aria-hidden="true"></i> {% translate "Team Activity" %}</a>
+            <a href="{% url 'activity:page' %}" class="{% if request.resolver_match.app_name == 'activity' %}active{% endif %}"><i class="fa-solid fa-chart-simple"></i> {% translate "Team Activity" %}</a>
             {% endif %}
             {% if features.report_email.enabled and features.sales_reports.enabled and features.sales_reports.subs.sale_wise and perms.auth.send_reports and perms.auth.can_view_sale_wise_profit and report_email_enabled %}
-            <a href="{% url 'reportmailer:report_email' %}" class="{% if request.resolver_match.app_name == 'reportmailer' %}active{% endif %}"><i class="fi fi-message" aria-hidden="true"></i> {% translate "Report Email" %}</a>
+            <a href="{% url 'reportmailer:report_email' %}" class="{% if request.resolver_match.app_name == 'reportmailer' %}active{% endif %}"><i class="fa-solid fa-paper-plane"></i> {% translate "Report Email" %}</a>
             {% endif %}
-            <a href="{% url 'user_settings:settings' %}" class="{% if request.resolver_match.app_name == 'user_settings' %}active{% endif %}">
-                <i class="fi fi-settings" aria-hidden="true"></i> {% translate "Settings" %}
-            </a>
-            </details>
             </nav>
-            <script>
-              /* Before the menu is painted: a group with nothing in it goes, a group with one
-                 link shows that link itself, and the group of the open page is open. */
-              (function () {
-                var open = [];
-                try { open = JSON.parse(localStorage.getItem("financee_nav_open") || "[]"); } catch (e) {}
-                document.querySelectorAll(".nav-links .nav-group").forEach(function (group) {
-                  var links = group.querySelectorAll("a");
-                  if (!links.length) { group.remove(); return; }
-                  if (links.length === 1) { group.replaceWith(links[0]); return; }
-                  group.open = !!group.querySelector("a.active") || open.indexOf(group.dataset.navGroup) >= 0;
-                  /* Only what the user opens or shuts is remembered. The group of the open
-                     page opens by itself, and that is not a choice to carry to other pages. */
-                  group.querySelector("summary").addEventListener("click", function () {
-                    setTimeout(function () {
-                      var kept = [];
-                      document.querySelectorAll(".nav-links .nav-group[open]").forEach(function (g) {
-                        if (g === group || !g.querySelector("a.active") || open.indexOf(g.dataset.navGroup) >= 0) kept.push(g.dataset.navGroup);
-                      });
-                      open = kept;
-                      try { localStorage.setItem("financee_nav_open", JSON.stringify(kept)); } catch (e) {}
-                    }, 0);
-                  });
-                });
-              })();
-            </script>
         </div>
 
         <!-- Footer -->
         <div class="sidebar-footer">
-            <span class="sidebar-avatar" id="userInitials" aria-hidden="true"></span>
-            <div class="user_name"{% if request.tenant_company %} title="{{ request.tenant_company.name }}"{% endif %}><span id="username">-</span></div>
-            <button type="button" class="theme-toggle" id="themeToggle" data-theme-toggle aria-pressed="false" title="{% translate "Dark Mode" %}">
-                <i class="fi fi-moon" id="themeIcon" aria-hidden="true"></i>
-                <span id="themeText" class="visually-hidden">{% translate "Dark Mode" %}</span>
+            <a href="{% url 'user_settings:settings' %}" class="settings-link {% if request.resolver_match.app_name == 'user_settings' %}active{% endif %}"><i class="fa-solid fa-gear" aria-hidden="true"></i> {% translate "Settings" %}</a>
+            <div class="user_name"><i class="fa-solid fa-user"></i>  <span id="username">-</span></div>
+            {% if request.tenant_company %}
+            <div class="user_name company_name"><i class="fa-solid fa-building"></i>  <span id="companyname">{{ request.tenant_company.name }}</span></div>
+            {% endif %}
+            <hr>
+
+            <button type="button" class="theme-toggle" id="themeToggle" data-theme-toggle aria-pressed="false">
+                <i class="fa-solid fa-moon" id="themeIcon" aria-hidden="true"></i>
+                <span id="themeText">{% translate "Dark Mode" %}</span>
             </button>
-            <a href="{% url 'authentication:logout' %}" class="logout-link" title="{% translate "Logout" %}">
-            <i class="fi fi-logout fi-flip" aria-hidden="true"></i> <span class="visually-hidden">{% translate "Logout" %}</span>
+            <a href="{% url 'authentication:logout' %}" class="logout-link">
+            <i class="fa-solid fa-right-from-bracket"></i> {% translate "Logout" %}
             </a>
         </div>
     </aside>
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    {% endif %}
 
 
     <!-- Main Content -->
@@ -361,17 +324,20 @@
         const text = link.textContent.toLowerCase();
         link.classList.toggle("hidden-link", !text.includes(query));
     });
+    {% if new_look %}
     document.querySelectorAll(".nav-links .nav-group").forEach(group => {
         const found = group.querySelector("a:not(.hidden-link)");
         group.classList.toggle("hidden-link", !found);
         if (query) group.open = !!found;
     });
+    {% endif %}
     }
    </script>
   <!-- JS for menu toggle -->
   <script>
     const toggle = document.getElementById("menuToggle");
     const sidebar = document.querySelector(".sidebar");
+    {% if new_look %}
     const sidebarOverlay = document.getElementById("sidebarOverlay");
     function financeeMenu(open) {
       sidebar.classList.toggle("open", open);
@@ -380,6 +346,11 @@
     toggle.addEventListener("click", () => financeeMenu());
     sidebarOverlay.addEventListener("click", () => financeeMenu(false));
     document.getElementById("sidebarClose").addEventListener("click", () => financeeMenu(false));
+    {% else %}
+    toggle.addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+    });
+    {% endif %}
   </script>
   {% if messages %}
     <script>var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
@@ -417,7 +388,9 @@
 
                 // Update HTML dynamically
                 document.getElementById("username").textContent = data.username;
+                {% if new_look %}
                 document.getElementById("userInitials").textContent = String(data.username || "").replace(/[^A-Za-z0-9\u0600-\u06FF]+/g, " ").trim().split(" ").slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "?";
+                {% endif %}
             } catch (error) {
                 console.error(financeeGettext("Fetch error:"), error);
             }

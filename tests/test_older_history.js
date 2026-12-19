@@ -61,29 +61,31 @@ async function main() {
   }
 
   // ── Recent Transactions ──────────────────────────────────────────────────
-  const home = script("home_script.js");
-  const calls = [];
-  const drawn = [];
-  const boxes = { "txn-search": { value: "" }, "txn-feed": { innerHTML: "" } };
-  const waiting = [];
-  const dash = new Function("$", "apiFetch", "API", "renderTxns",
-    `let allTxns = [], txnType = "all"; ${body(home, "async function loadRecentTransactions(")} ${body(home, "function searchTxns(")};
-     return { load: loadRecentTransactions, kind: (type) => { txnType = type; } };`)(
-    (id) => boxes[id] ??= { innerHTML: "", value: "", classList: { add() {}, remove() {} } },
-    (_, params) => { calls.push(params); return new Promise((done) => waiting.push(done)); },
-    { recentTransactions: "/recent/" }, (rows) => drawn.push(rows.map((row) => row.type).join()));
-  const mixed = [{ type: "Sale", party_name: "ALI" }, { type: "Payment", party_name: "BILAL" }];
-  dash.load(); waiting.shift()(mixed); await settled();
-  assert.deepStrictEqual([calls[0], drawn.pop()], [{ limit: 20 }, "Sale,Payment"]);
-  dash.kind("Payment"); dash.load();
-  dash.kind("Receipt"); dash.load();
-  waiting.pop()([{ type: "Receipt", party_name: "ALI" }]); await settled();
-  waiting.pop()([{ type: "Payment", party_name: "BILAL" }]); await settled();
-  assert.deepStrictEqual(calls.slice(1), [{ limit: 20, type: "Payment" }, { limit: 20, type: "Receipt" }]);
-  assert.strictEqual(drawn.pop(), "Receipt", "a late answer of another button changes nothing");
-  boxes["txn-search"].value = "nobody";
-  dash.load(); waiting.pop()([{ type: "Receipt", party_name: "ALI" }]); await settled();
-  assert.strictEqual(drawn.pop(), "", "the search box still filters");
+  // The earlier Dashboard and the new one each load the list the same way.
+  for (const home of [script("home_script.js"), script("home_dashboard.js")]) {
+    const calls = [];
+    const drawn = [];
+    const boxes = { "txn-search": { value: "" }, "txn-feed": { innerHTML: "" } };
+    const waiting = [];
+    const dash = new Function("$", "apiFetch", "API", "renderTxns",
+      `let allTxns = [], txnType = "all"; ${body(home, "async function loadRecentTransactions(")} ${body(home, "function searchTxns(")};
+       return { load: loadRecentTransactions, kind: (type) => { txnType = type; } };`)(
+      (id) => boxes[id] ??= { innerHTML: "", value: "", classList: { add() {}, remove() {} } },
+      (_, params) => { calls.push(params); return new Promise((done) => waiting.push(done)); },
+      { recentTransactions: "/recent/" }, (rows) => drawn.push(rows.map((row) => row.type).join()));
+    const mixed = [{ type: "Sale", party_name: "ALI" }, { type: "Payment", party_name: "BILAL" }];
+    dash.load(); waiting.shift()(mixed); await settled();
+    assert.deepStrictEqual([calls[0], drawn.pop()], [{ limit: 20 }, "Sale,Payment"]);
+    dash.kind("Payment"); dash.load();
+    dash.kind("Receipt"); dash.load();
+    waiting.pop()([{ type: "Receipt", party_name: "ALI" }]); await settled();
+    waiting.pop()([{ type: "Payment", party_name: "BILAL" }]); await settled();
+    assert.deepStrictEqual(calls.slice(1), [{ limit: 20, type: "Payment" }, { limit: 20, type: "Receipt" }]);
+    assert.strictEqual(drawn.pop(), "Receipt", "a late answer of another button changes nothing");
+    boxes["txn-search"].value = "nobody";
+    dash.load(); waiting.pop()([{ type: "Receipt", party_name: "ALI" }]); await settled();
+    assert.strictEqual(drawn.pop(), "", "the search box still filters");
+  }
 
   // ── A saved return keeps its party ───────────────────────────────────────
   for (const [name, cash, render] of [["sale_return_script.js", "Cash Sale", "function renderSaleReturnData("],

@@ -8,7 +8,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const code = fs.readFileSync(path.join(__dirname, "..", "static", "js", "home_script.js"), "utf8").replace(/\r\n/g, "\n");
+const code = fs.readFileSync(path.join(__dirname, "..", "static", "js", "home_dashboard.js"), "utf8").replace(/\r\n/g, "\n");
 
 /* One box of the page. What is written into it is kept as text, as a test reads it. */
 function box(id) {

@@ -496,7 +496,15 @@ def _json_denied():
 
 @login_required
 def home_view(request):
-    """Main dashboard page — permission guard at widget level via JS/API."""
+    """Main dashboard page — permission guard at widget level via JS/API.
+
+    A company has the earlier Dashboard or the new one, Overview and Insights
+    (``tenancy.features.CLASSIC_LOOK``, set on the admin's company page). Both
+    read the same /home/api/ requests.
+    """
+    company = getattr(request, "tenant_company", None)
+    if company is not None and company.new_look:
+        return render(request, "home_templtes/home_dashboard.html")
     return render(request, "home_templtes/home_template.html")
 
 

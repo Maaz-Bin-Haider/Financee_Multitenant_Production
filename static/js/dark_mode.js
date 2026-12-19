@@ -43,8 +43,10 @@
     var text = document.getElementById("themeText");
     button.setAttribute("aria-pressed", isDark ? "true" : "false");
     if (icon) {
-      icon.classList.toggle("fi-moon", !isDark);
-      icon.classList.toggle("fi-sun", isDark);
+      // The new look draws Financee's own icons, the earlier one Font Awesome's.
+      var set = icon.classList.contains("fi") ? "fi" : "fa";
+      icon.classList.toggle(set + "-moon", !isDark);
+      icon.classList.toggle(set + "-sun", isDark);
     }
     if (text) {
       text.textContent = typeof window.gettext === "function"

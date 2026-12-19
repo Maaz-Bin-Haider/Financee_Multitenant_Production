@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* The report screens: the two ledger scripts run together as on their page, so the dates of the Cash
-   Ledger's PDF and CSV stay dates; a slow sales report never takes the place of a newer one; and a Detailed Ledger starts with the balance brought forward, on the
-   screen and in its PDF and CSV, also when the period has no entry. The Dashboard's list of stock is
-   checked in test_dashboard_pages.js. */
+   Ledger's PDF and CSV stay dates; a slow sales report never takes the place of a newer one; a Detailed Ledger starts with the balance brought forward, on the
+   screen and in its PDF and CSV, also when the period has no entry; and the dashboard's View Items
+   shows the units, or a dash for who may not see stock, and finds the items without a category. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -164,6 +164,32 @@ async function main() {
   answers.at(-1).give({ n: 6 });
   await wait();
   assert.deepStrictEqual(drawnNow(), [["table", 6]], "an unfinished date asks nothing, so the report that was asked is shown");
+
+  // ── View Items on the dashboard ──────────────────────────────────────────
+  const code = script("home_script.js");
+  const part = code.slice(code.indexOf("let itemsAllData"), code.indexOf("// 17. PARTIES MODAL"));
+  const home = page();
+  home.context.list = [{ item_name: "A10", category: "PHONES", brand: null, sale_price: 900, units_in_stock: 7 },
+    { item_name: "B20", category: null, brand: "X", sale_price: 250, units_in_stock: 0 }, { item_name: "C30", category: "PHONES", sale_price: 1 }];
+  home.run(`const pick = document.getElementById, $$ = pick; let showModal = () => {}, skeletonRows = () => "", API = {}, emptyState = (t) => t,
+    apiFetch = async () => list, fmt = (n) => Number(n).toFixed(2), fmtN = String, esc = String, financeeGettext = gettext;
+    (($) => {${part.replace("async function", "globalThis.open = loadAndShowItems; async function")}})(pick)`);
+  await home.run("open()");
+  const rows = () => home.box("items-body").innerHTML.split("</tr>").map(text).filter(Boolean);
+  assert.deepStrictEqual(rows(), ["A10 PHONES — 900.00 7", "B20 N/A X 250.00 0", "C30 PHONES — 1.00 —"]);
+  const filter = (words, category) => {
+    home.box("items-search").value = words;
+    home.box("items-cat-filter").value = category;
+    home.box("items-search").listeners.input();
+    const typed = rows();
+    home.box("items-cat-filter").listeners.change();
+    assert.deepStrictEqual(rows(), typed);
+    return typed.map((row) => row.split(" ")[0]);
+  };
+  assert.deepStrictEqual(filter("", "N/A"), ["B20"], "the items without a category can be picked");
+  assert.deepStrictEqual(filter("", "PHONES"), ["A10", "C30"]);
+  assert.deepStrictEqual(filter("phones", ""), ["A10", "C30"], "the box finds a category, as it says");
+  assert.deepStrictEqual(filter("c30", "PHONES"), ["C30"]);
   console.log("Report screens: all checks passed.");
 }
 

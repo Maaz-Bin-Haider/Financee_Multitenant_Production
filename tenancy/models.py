@@ -331,6 +331,17 @@ class Company(models.Model):
         group = key.split(".", 1)[0]
         return group not in disabled
 
+    @property
+    def new_look(self):
+        """
+        Whether this company has the new Dashboard and side panel. Kept in
+        ``disabled_features`` as ``tenancy.features.CLASSIC_LOOK``; a company
+        without that key has the earlier look.
+        """
+        from .features import has_new_look
+
+        return has_new_look(self.disabled_features)
+
 
 class Membership(models.Model):
     """Links a user to exactly one company (business rule #1)."""

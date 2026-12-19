@@ -41,6 +41,8 @@ from .features import (
     all_feature_keys,
     default_disabled_features,
     feature_on_by_default,
+    switched_off_count,
+    with_look,
 )
 from .models import (
     SUBSCRIPTION_ACTIVE,
@@ -157,6 +159,35 @@ def _feature_form_fields():
                 widget=forms.CheckboxInput(attrs={"data-feature-parent": group}),
             )
     return fields
+
+
+LOOK_FIELD = "look__new"
+LOOK_FIELDSET = "Dashboard and side panel"
+
+
+def _look_form_fields():
+    """The one tick for the company's look (``tenancy.features.CLASSIC_LOOK``).
+
+    Not a feature switch: it hides nothing. It is kept in ``disabled_features``
+    the other way round, so an existing company needs no change to keep the
+    earlier look. On the add form it starts ticked: a new company has the new
+    look.
+    """
+    return {
+        LOOK_FIELD: forms.BooleanField(
+            required=False,
+            initial=True,
+            label="New Dashboard and side panel",
+            help_text=(
+                "Ticked = this company has the new Dashboard (Overview and Insights) and "
+                "the new side panel. A new company starts with it. A company that was "
+                "here before keeps the earlier Dashboard and side panel until this is "
+                "ticked, and goes back to them when it is unticked. Only the look "
+                "changes: every figure, screen, permission and record stays as it is."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-single": "look_new"}),
+        ),
+    }
 
 
 MODULES_FIELDSET = "Features — Invoice allocation, linked expenses, stock locations, automatic serials"
@@ -316,6 +347,7 @@ class _CompanyAdminFormBase(forms.ModelForm):
             disabled = set(self.instance.disabled_features or [])
             for key in all_feature_keys():
                 self.fields[_feature_field_name(key)].initial = key not in disabled
+            self.fields[LOOK_FIELD].initial = self.instance.new_look
         self._load_modules()
 
     def _load_modules(self):
@@ -431,18 +463,22 @@ class _CompanyAdminFormBase(forms.ModelForm):
 
     def save(self, commit=True):
         obj = super().save(commit=False)
-        obj.disabled_features = [
-            key
-            for key in all_feature_keys()
-            if not self.cleaned_data.get(_feature_field_name(key), False)
-        ]
+        obj.disabled_features = with_look(
+            [
+                key
+                for key in all_feature_keys()
+                if not self.cleaned_data.get(_feature_field_name(key), False)
+            ],
+            bool(self.cleaned_data.get(LOOK_FIELD, False)),
+        )
         if commit:
             obj.save()
         return obj
 
 
 CompanyAdminForm = type(
-    "CompanyAdminForm", (_CompanyAdminFormBase,), {**_feature_form_fields(), **_module_form_fields()}
+    "CompanyAdminForm", (_CompanyAdminFormBase,),
+    {**_feature_form_fields(), **_module_form_fields(), **_look_form_fields()}
 )
 
 
@@ -476,6 +512,20 @@ def _feature_fieldsets():
     return tuple(sets)
 
 
+def _look_fieldset():
+    return (
+        LOOK_FIELDSET,
+        {
+            "fields": (LOOK_FIELD,),
+            "classes": ("feature-switches",),
+            "description": (
+                "Which Dashboard and side panel this company's users see. Every other "
+                "screen is the same in both."
+            ),
+        },
+    )
+
+
 def _module_fieldset():
     return (
         MODULES_FIELDSET,
@@ -505,6 +555,7 @@ class CompanyAdmin(admin.ModelAdmin):
         "subscription_badge",
         "paid_until",
         "features_off",
+        "new_look",
         "member_count",
         "created_at",
     )
@@ -555,7 +606,7 @@ class CompanyAdmin(admin.ModelAdmin):
                 ),
             },
         ),
-    ) + (_module_fieldset(),) + _feature_fieldsets()
+    ) + (_look_fieldset(), _module_fieldset()) + _feature_fieldsets()
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
@@ -578,8 +629,23 @@ class CompanyAdmin(admin.ModelAdmin):
 
     @admin.display(description="Features off")
     def features_off(self, obj):
-        count = len(obj.disabled_features or [])
+        count = switched_off_count(obj.disabled_features)
         return str(count) if count else "—"
+
+    @admin.display(boolean=True, description="New look")
+    def new_look(self, obj):
+        return obj.new_look
+
+    @staticmethod
+    def _set_features(queryset, disabled):
+        """Give each selected company these switches. Each keeps the look it has."""
+        updated = 0
+        for company in queryset:
+            # An update, not a save: nothing else about the company is rewritten.
+            updated += Company.objects.filter(pk=company.pk).update(
+                disabled_features=with_look(disabled, company.new_look)
+            )
+        return updated
 
     @admin.display(description="Members")
     def member_count(self, obj):
@@ -605,16 +671,17 @@ class CompanyAdmin(admin.ModelAdmin):
 
     @admin.action(description="Apply the default feature set to selected companies")
     def apply_default_features(self, request, queryset):
-        updated = queryset.update(disabled_features=default_disabled_features())
+        updated = self._set_features(queryset, default_disabled_features())
         self.message_user(
             request,
             f"Default feature set applied to {updated} company(ies). Everything "
-            "outside the default plan is now off until you switch it on.",
+            "outside the default plan is now off until you switch it on. Each "
+            "company keeps the Dashboard and side panel it has.",
         )
 
     @admin.action(description="Enable every feature for selected companies")
     def enable_all_features(self, request, queryset):
-        updated = queryset.update(disabled_features=[])
+        updated = self._set_features(queryset, [])
         self.message_user(request, f"Every feature is now on for {updated} company(ies).")
 
     def save_model(self, request, obj, form, change):

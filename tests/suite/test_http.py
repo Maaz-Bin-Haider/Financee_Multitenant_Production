@@ -303,7 +303,26 @@ def check_report_rows(client, company):
 
 
 def check_dashboard_pages(client, company):
-    """The Dashboard's two pages, and the stock worth shown on the first of them."""
+    """A company has the earlier Dashboard or the new one; the new one's two pages and stock worth."""
+    from tenancy import features as registry
+    if not hasattr(registry, "CLASSIC_LOOK"):
+        return   # an older image, with the one-page Dashboard only
+    before = list(Company.objects.get(pk=company.pk).disabled_features or [])
+    try:
+        Company.objects.filter(pk=company.pk).update(disabled_features=registry.with_look(before, False))
+        html = client.get("/home/").content.decode("utf-8", "ignore")
+        chk("dashboard: a company with the earlier look keeps the one-page Dashboard and the earlier side panel",
+            "js/home_script" in html and "css/base_styling" in html and 'class="settings-link' in html
+            and not any(marker in html for marker in ('id="fd-root"', "js/home_dashboard", "css/base_new_look",
+                                                      "css/financee_icons", "data-nav-group", 'class="new-look')))
+        Company.objects.filter(pk=company.pk).update(disabled_features=registry.with_look(before, True))
+        _check_new_dashboard(client, company)
+    finally:
+        Company.objects.filter(pk=company.pk).update(disabled_features=before)
+
+
+def _check_new_dashboard(client, company):
+    """The new look: Overview and Insights, and the stock worth shown on the first of them."""
     def tenant_row(sql):
         set_search_path(company.schema_name)
         try:
@@ -314,12 +333,17 @@ def check_dashboard_pages(client, company):
             reset_search_path()
 
     html = client.get("/home/").content.decode("utf-8", "ignore")
-    if 'id="fd-root"' not in html or not tenant_row("SELECT to_regprocedure('fn_dash_stock_worth()')::text")[0]:
-        return   # an older image, with the one-page Dashboard
+    is_new = bool(all(marker in html for marker in ('id="fd-root"', "css/base_new_look", "css/financee_icons",
+                                                     'data-nav-group="more"', 'class="new-look'))
+                  and "js/home_script" not in html and "css/base_styling" not in html
+                  and tenant_row("SELECT to_regprocedure('fn_dash_stock_worth()')::text")[0])
+    chk("dashboard: a company with the new look has the new Dashboard and side panel", is_new)
+    if not is_new:
+        return
 
     chk("dashboard: Overview and Insights are two pages on one address",
         all(marker in html for marker in ('id="fd-overview"', 'id="fd-insights"', 'data-fd-tab="overview"',
-                                          'data-fd-tab="insights"', 'js/home_script')))
+                                          'data-fd-tab="insights"', 'js/home_dashboard')))
     chk("dashboard: Overview carries today, the month so far, the stock and the four balances",
         all(f'id="{marker}"' in html for marker in (
             "kpi-sales-today", "kpi-profit-today", "open-today-expenses", "fd-net-month", "kpi-total-units",
@@ -381,7 +405,7 @@ def check_dashboard_pages(client, company):
                 and 'data-fd-dlg="stock"' in page
                 and not any(f'data-fd-dlg="{kind}"' in page for kind in ("expenses", "bank", "collect", "pay", "alerts")))
 
-            disabled = list(company.disabled_features or [])
+            disabled = list(Company.objects.get(pk=company.pk).disabled_features or [])
             Company.objects.filter(pk=company.pk).update(disabled_features=[*disabled, "stock_reports.stock_worth"])
             off = client.get("/home/")
             chk("dashboard: stock worth follows the company's Stock Worth switch",

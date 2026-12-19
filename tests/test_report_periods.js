@@ -22,7 +22,13 @@ const take = (code, name) => {
   return new Function(`${code.slice(start, code.indexOf("\n}\n", start) + 2)}; return ${name};`)();
 };
 const period = take(read("sales_reports.js"), "periodDates");
-const range = take(read("home_script.js"), "rangeToParams");
+// The earlier Dashboard and the new one each carry the function: they must agree.
+const ranges = ["home_script.js", "home_dashboard.js"].map((name) => take(read(name), "rangeToParams"));
+const range = (name, today) => {
+  const [earlier, later] = ranges.map((fn) => fn(name, today));
+  assert.deepStrictEqual(later, earlier, `the two Dashboards differ on ${name} ${today}`);
+  return earlier;
+};
 const zone = process.env.PERIODS_ZONE;
 
 // ── Today ──────────────────────────────────────────────────────────────────

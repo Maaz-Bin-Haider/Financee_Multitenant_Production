@@ -58,6 +58,11 @@ RESULTS = []
 # Builds with per-module switches and a new-company default plan. Older images
 # (the Phase 3B rehearsal) have neither, and run only the baseline checks.
 HAS_DEFAULTS = hasattr(feature_registry, "DEFAULT_DISABLED_FEATURES")
+# Builds where a company has the earlier Dashboard and side panel or the new ones
+# (tenancy.features.CLASSIC_LOOK). The image published before has one look only.
+HAS_LOOK = hasattr(feature_registry, "CLASSIC_LOOK")
+# The look set_features gives the company. The switches are checked in both.
+LOOK = {"new": False}
 
 # The default plan as specified: everything else starts on.
 EXPECTED_DEFAULT_OFF = {
@@ -101,6 +106,8 @@ if "activity" in settings.INSTALLED_APPS:
 
 
 def chk(name, ok, detail=""):
+    if LOOK["new"]:
+        name = f"new look · {name}"
     RESULTS.append((name, bool(ok), "" if ok else str(detail)))
     return bool(ok)
 
@@ -275,7 +282,10 @@ def check_admin_views(company):
 # ── HTTP enforcement + UI hiding through the real middleware ────────────────
 
 def set_features(company_pk, disabled):
-    Company.objects.filter(pk=company_pk).update(disabled_features=list(disabled))
+    disabled = list(disabled)
+    if HAS_LOOK:
+        disabled = feature_registry.with_look(disabled, LOOK["new"])
+    Company.objects.filter(pk=company_pk).update(disabled_features=disabled)
 
 
 def check_http(company):
@@ -581,6 +591,143 @@ def check_admin_defaults(company):
         set_features(company.pk, snapshot)
 
 
+def check_looks(company):
+    """A company has the earlier Dashboard and side panel or the new ones. Nothing else differs."""
+    registry = feature_registry
+    key = registry.CLASSIC_LOOK
+    User = get_user_model()
+    client = make_client()
+    client.force_login(User.objects.filter(is_superuser=True).first())
+
+    def page(path):
+        resp = client.get(path)
+        return resp, resp.content.decode("utf-8", "ignore")
+
+    def exact(html, words):
+        return re.search(r"</i>\s*" + re.escape(words) + r"\s*</a>", html) is not None
+
+    chk("look: it is not one of the feature switches",
+        key not in all_feature_keys() and key not in FEATURE_GROUPS
+        and key not in registry.default_disabled_features())
+    earlier = Company(name=f"look_{TAG}", disabled_features=["sales_reports", "attachments"])
+    later = Company(name=f"look_{TAG}", disabled_features=registry.with_look(earlier.disabled_features, True))
+    chk("look: a company without the key has the earlier look", earlier.new_look is False and later.new_look is True)
+    chk("look: it switches no feature on or off",
+        features_map(earlier) == features_map(later)
+        and all(earlier.feature_enabled(k) == later.feature_enabled(k) for k in all_feature_keys()))
+    chk("look: the key is kept once, last, and taken away whole",
+        registry.with_look(registry.with_look(["a", key, "b"], True), True) == ["a", "b", key]
+        and registry.with_look(["a", key, "b", key], False) == ["a", "b"]
+        and registry.with_look(None, False) == [])
+    chk("look: it is not counted as a feature switched off",
+        registry.switched_off_count(["a", key]) == 1 and registry.switched_off_count(None) == 0)
+
+    def assets(html):
+        look_files = ("css/base_styling", "css/base_new_look", "css/financee_icons")
+        return sorted(link for link in set(re.findall(r'(?:src|href)="(/static/[^"]+)"', html))
+                      if not any(name in link for name in look_files))
+
+    def inside(html):
+        """What a screen shows beside the side panel, without the token that changes on every load."""
+        start, end = html.find('<main class="main-content">'), html.find("</main>")
+        return re.sub(r'name="csrfmiddlewaretoken" value="[^"]*"', "", html[start:end]) if 0 <= start < end else None
+
+    set_features(company.pk, [])
+    resp, old_home = page("/home/")
+    chk("earlier look: the Dashboard is the one-page Dashboard",
+        resp.status_code == 200 and "js/home_script" in old_home
+        and 'id="fd-root"' not in old_home and "js/home_dashboard" not in old_home)
+    chk("earlier look: the side panel, its icons and its stylesheet are the earlier ones",
+        "css/base_styling" in old_home and 'class="settings-link' in old_home and "fa-solid fa-house" in old_home
+        and not any(marker in old_home for marker in (
+            "css/base_new_look", "css/financee_icons", "data-nav-group", 'class="new-look', 'class="fi ')))
+    chk("earlier look: the side panel keeps its words",
+        all(exact(old_home, words) for words in ("Payments", "Receipts", "Contra Entry", "Parties", "Accounts Reports")),
+        [words for words in ("Payments", "Receipts", "Contra Entry", "Parties", "Accounts Reports") if not exact(old_home, words)])
+    _, old_sale = page("/sale/sales/")
+
+    LOOK["new"] = True
+    try:
+        set_features(company.pk, [])
+        resp, new_home = page("/home/")
+        chk("the Dashboard is Overview and Insights",
+            resp.status_code == 200 and 'id="fd-root"' in new_home and "js/home_dashboard" in new_home
+            and "js/home_script" not in new_home)
+        chk("the side panel, its icons and its stylesheet are the new ones",
+            all(marker in new_home for marker in (
+                "css/base_new_look", "css/financee_icons", 'data-nav-group="more"', 'class="new-look', 'class="fi fi-home"'))
+            and "css/base_styling" not in new_home and 'class="settings-link' not in new_home)
+        chk("the side panel has the new words",
+            all(exact(new_home, words) for words in ("Pay Money", "Receive Money", "Transfer Money"))
+            and (exact(new_home, "Customers & Suppliers") or exact(new_home, "Customers &amp; Suppliers")))
+        _, new_sale = page("/sale/sales/")
+        chk("another screen gets the new side panel and nothing else",
+            'data-nav-group="more"' in new_sale and "data-nav-group" not in old_sale
+            and assets(new_sale) == assets(old_sale) and inside(new_sale) is not None
+            and inside(new_sale) == inside(old_sale),
+            sorted(set(assets(new_sale)) ^ set(assets(old_sale))))
+
+        # The admin's company page: one tick, kept through every other change.
+        url = f"/admin/tenancy/company/{company.pk}/change/"
+        resp, html = page(url)
+
+        def ticked(text):
+            match = re.search(r'<input[^>]*name="look__new"[^>]*>', text)
+            return bool(match) and "checked" in match.group(0)
+
+        chk("admin: the company page shows the tick, set for this company",
+            resp.status_code == 200 and "New Dashboard and side panel" in html and ticked(html))
+        data = {
+            "name": company.name, "base_currency": company.base_currency_id,
+            "tax_environment": company.tax_environment, "contact_email": company.contact_email or "",
+            "paid_until": company.paid_until.isoformat() if company.paid_until else "",
+            "grace_days": company.grace_days, "warn_days_before": company.warn_days_before, "_save": "Save",
+        }
+        if company.is_active:
+            data["is_active"] = "on"
+        if company.is_suspended:
+            data["is_suspended"] = "on"
+        for prefix in set(re.findall(r'name="([^"]+)-TOTAL_FORMS"', html)):
+            data.update({f"{prefix}-TOTAL_FORMS": "0", f"{prefix}-INITIAL_FORMS": "0",
+                         f"{prefix}-MIN_NUM_FORMS": "0", f"{prefix}-MAX_NUM_FORMS": "1000"})
+        for feature in all_feature_keys():
+            data[_feature_field_name(feature)] = "on"
+        del data[_feature_field_name("excel_export")]
+        resp = client.post(url, {**data, "look__new": "on"})
+        fresh = Company.objects.get(pk=company.pk)
+        chk("admin: saving the page with the tick keeps the new look and the switches",
+            resp.status_code == 302 and fresh.disabled_features == ["excel_export", key], fresh.disabled_features)
+        for action, expected in (("apply_default_features", registry.default_disabled_features()),
+                                 ("enable_all_features", [])):
+            resp = client.post("/admin/tenancy/company/", {
+                "action": action, "_selected_action": [str(company.pk)], "index": "0", "select_across": "0"})
+            fresh = Company.objects.get(pk=company.pk)
+            chk(f"admin action {action} leaves the company its look",
+                resp.status_code == 302 and fresh.disabled_features == expected + [key], fresh.disabled_features)
+        resp = client.post(url, data)
+        fresh = Company.objects.get(pk=company.pk)
+        chk("admin: saving the page without the tick gives the earlier look back",
+            resp.status_code == 302 and fresh.disabled_features == ["excel_export"], fresh.disabled_features)
+        _, html = page(url)
+        chk("admin: the page then shows the tick as not set", "New Dashboard and side panel" in html and not ticked(html))
+        resp, html = page("/admin/tenancy/company/add/")
+        chk("admin: a new company starts with the tick set",
+            resp.status_code == 200 and ticked(html) and CompanyAdminForm().fields["look__new"].initial is True)
+        form = CompanyAdminForm(data={
+            "name": f"look form {TAG}", "base_currency": company.base_currency_id,
+            "tax_environment": company.tax_environment, "contact_email": "", "paid_until": "",
+            "grace_days": company.grace_days, "warn_days_before": company.warn_days_before,
+            "is_active": True, "look__new": True,
+            **{_feature_field_name(feature): True for feature in all_feature_keys()},
+        })
+        if chk("admin: the add form validates", form.is_valid(), form.errors.as_text()):
+            chk("admin: a company added with the tick is created in the new look",
+                form.save(commit=False).disabled_features == [key])
+    finally:
+        LOOK["new"] = False
+        set_features(company.pk, [])
+
+
 def check_provision_defaults():
     from io import StringIO
 
@@ -594,9 +741,13 @@ def check_provision_defaults():
     call_command("provision_tenant", name, stdout=StringIO())
     company = Company.objects.get(name=name)
     try:
+        look = getattr(registry, "CLASSIC_LOOK", None)
         chk("provision_tenant: a new company starts with the default plan",
-            company.disabled_features == registry.default_disabled_features(),
+            [key for key in company.disabled_features if key != look] == registry.default_disabled_features(),
             company.disabled_features)
+        if HAS_LOOK:
+            chk("provision_tenant: a new company starts with the new Dashboard and side panel",
+                company.new_look and company.disabled_features[-1] == look, company.disabled_features)
     finally:
         # Later suite modules exercise every feature on every company.
         set_features(company.pk, [])
@@ -770,6 +921,15 @@ def main():
             check_admin_defaults(Company.objects.get(pk=company.pk))
             check_provision_defaults()
             check_http_defaults(company)
+        if HAS_LOOK:
+            check_looks(company)
+            # Every switch again, on a company with the new Dashboard and side panel.
+            LOOK["new"] = True
+            try:
+                check_http(company)
+                check_http_defaults(company)
+            finally:
+                LOOK["new"] = False
     finally:
         connection.close()
         Company.objects.filter(pk=company.pk).update(disabled_features=snapshot)

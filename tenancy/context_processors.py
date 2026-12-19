@@ -25,6 +25,10 @@ def company_features(request):
     dict — pre-serializing it with ``json.dumps`` double-encodes it into a
     string and the JS feature checks silently fail open. Off-tenant requests
     get an all-enabled map so shared pages render unchanged.
+
+    ``new_look`` — whether the company has the new Dashboard and side panel
+    (``tenancy.features.CLASSIC_LOOK``). base.html draws one side panel or the
+    other from it; off-tenant requests get the earlier one.
     """
     company = getattr(request, "tenant_company", None)
     # Imported here: auto_serials loads after tenancy.
@@ -32,6 +36,7 @@ def company_features(request):
 
     return {
         "features": features_map(company, hidden_features(request)),
+        "new_look": bool(company is not None and company.new_look),
     }
 
 

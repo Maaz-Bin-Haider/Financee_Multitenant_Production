@@ -343,9 +343,15 @@ checks = {
     # home_template.html, home_dashboard.css and home_script.js hold its pop-up,
     # its list of stock, its bars of sale and profit and its cards. No other
     # screen loads them.
-    "282 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 282
-        and files_hash(serial_ui_paths) == "4f8e6532f92c713bb9d55535c5fad0c2e18c00f997597068965cbce080638d8d",
+    # Re-pinned 2026-12-19 for two looks, one per company (282 -> 286): the
+    # earlier Dashboard and side panel are back as they are on main
+    # (home_template.html, home_script.js, base_styling.css, locale.css), and
+    # the new ones have their own files: home_dashboard.html, home_dashboard.js,
+    # base_new_look.css and base/new_look_side_panel.html. dark_mode.css and
+    # dark_mode.js act for the new look only where it is marked.
+    "286 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 286
+        and files_hash(serial_ui_paths) == "ebbf3cc20ea38c1e976354353c844bb7d5523501498a4481a44d7234a6fffe61",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
