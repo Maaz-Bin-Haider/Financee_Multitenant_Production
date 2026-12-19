@@ -732,6 +732,12 @@ html[dir="rtl"] .sidebar .logout-link i {
     align-items: center;
     justify-content: center;
   }
+  /* The open menu covers the page and has its own close button: the floating
+     menu and search buttons step aside instead of lying on its heading. */
+  body:has(.sidebar.open) .menu-toggle,
+  body:has(.sidebar.open) .spotlight-fab {
+    visibility: hidden;
+  }
 }
 
 /* ===== UTILITY BUTTONS ===== */

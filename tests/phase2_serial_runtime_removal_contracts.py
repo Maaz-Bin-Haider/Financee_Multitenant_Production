@@ -349,9 +349,12 @@ checks = {
     # the new ones have their own files: home_dashboard.html, home_dashboard.js,
     # base_new_look.css and base/new_look_side_panel.html. dark_mode.css and
     # dark_mode.js act for the new look only where it is marked.
+    # Re-pinned 2026-12-19 for the new look on a phone (still 286):
+    # base_new_look.css hides the floating menu and search buttons while the
+    # new side panel is open. The earlier look's files are untouched.
     "286 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 286
-        and files_hash(serial_ui_paths) == "ebbf3cc20ea38c1e976354353c844bb7d5523501498a4481a44d7234a6fffe61",
+        and files_hash(serial_ui_paths) == "0d75951b2056ebbfb0fbd0af1590bd8438778709a7a792eefe80317afcf63f7f",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
