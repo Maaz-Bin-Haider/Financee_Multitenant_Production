@@ -832,6 +832,10 @@ tenant SQL. Introduced by migration `0004_company_feature_flags` (now squashed
 into `tenancy/migrations/0001_serial_only.py`); registry, defaults and
 enforcement helpers in `tenancy/features.py`.
 
+The look of the Dashboard and the side panel is kept in the same list, as
+`classic_look`, but is not a feature switch: see Dashboard pages and the side
+panel → Two looks, one per company.
+
 Every module has a switch (keys are stable — they are persisted). A main
 switch off hides all of its sub-features; while it is on, each sub-feature
 follows its own switch. The **new-company default plan** is
@@ -1005,11 +1009,15 @@ unavailable. The base body follows the head's class. `dark_mode.js` owns the
 sidebar toggle, accessible state, persistence, cross-tab updates and a bounded
 cross-fade; clearing preferences returns to dark. Node behavior tests run in CI.
 
-Colours come from semantic tokens in `base_styling.css`; soft `--tint-*`
-backgrounds pair with `--ink-*` text. Do not redefine base tokens in page CSS.
-The custom admin and PDF/print output retain their own fixed light treatment.
-The sidebar names the user; the company's name is the Dashboard's heading and
-the tooltip of the user's name (see Dashboard pages and the side panel).
+Colours come from semantic tokens in `base_styling.css` (and in
+`base_new_look.css`, which a company with the new look is sent in its place);
+soft `--tint-*` backgrounds pair with `--ink-*` text. Do not redefine base
+tokens in page CSS. The custom admin and PDF/print output retain their own
+fixed light treatment. In the new look the sidebar names the user, and the
+company's name is the Dashboard's heading and the tooltip of the user's name
+(see Dashboard pages and the side panel). `dark_mode.js` turns the theme
+button's icon in either look (`fa-moon`/`fa-sun`, or `fi-moon`/`fi-sun` when
+the icon is one of Financee's own).
 Screen-specific colour parity covers transactions, master data, cash flow, reports, dashboard, opening
 stock/cash, equity, month close, attachments and subscription surfaces. The
 dashboard chart and monthly report print window keep fixed light export
@@ -1024,17 +1032,64 @@ prototype part for part the same day: its pop-ups, its list of stock, its bars
 of sale and profit and its own icons. Only the Dashboard and the side panel
 changed; every other screen keeps its look.
 
+**Two looks, one per company.** The owner's rule of 2026-12-19: the new
+Dashboard and side panel are for new companies; a company that was there
+before keeps the earlier ones until the admin switches it over. So both are in
+the repository, and a company is sent one or the other:
+
+| | Earlier look | New look |
+|---|---|---|
+| Dashboard page | `templates/home_templtes/home_template.html` | `templates/home_templtes/home_dashboard.html` |
+| Dashboard script | `static/js/home_script.js` | `static/js/home_dashboard.js` |
+| Dashboard styles | `static/css/home_styling.css` | the same, and `static/css/home_dashboard.css` |
+| Side panel | written in `templates/base/base.html` | `templates/base/new_look_side_panel.html` |
+| Frame styles | `static/css/base_styling.css` | `static/css/base_new_look.css`, `static/css/financee_icons.css` |
+
+- **Where it is kept.** In `Company.disabled_features`, as the key
+  `classic_look` (`tenancy/features.py`, `CLASSIC_LOOK`), read the other way
+  round: a company whose list holds the key has the NEW look
+  (`Company.new_look`). A company that existed before has no key and so keeps
+  the earlier look without its row being written, which the migration and
+  checkpoint gates need. The key is not in `FEATURE_GROUPS`: it hides and
+  blocks nothing, the lists of switches do not count it
+  (`switched_off_count`), and `with_look` keeps it last and once.
+- **Who gets which.** The admin's add form (the tick starts set) and
+  `provision_tenant` create a company in the new look. Companies created in
+  code, the example "Company One" and every existing company have the earlier
+  one.
+- **The switch.** Admin → Tenancy → Companies → the company → "Dashboard and
+  side panel" → "New Dashboard and side panel". Unticking gives the earlier
+  look back. The list of companies has a "New look" column. The two bulk
+  actions that set feature switches leave each company its look.
+- **How a page chooses.** `tenancy.context_processors.company_features` puts
+  `new_look` in every template; `base.html` then links one frame stylesheet,
+  draws one side panel and gives `<body>` the class `new-look`, and
+  `home_view` renders one Dashboard page. Both Dashboards read the same
+  `/home/api/` requests.
+- **What must stay true.** The earlier look's files are the ones on `main`
+  before the redesign, byte for byte (`home_template.html`, `home_script.js`,
+  `base_styling.css`, `locale.css`), and the earlier branch of `base.html` is
+  that file's own text. Three shared files serve both and act for the new
+  look only where it is marked: `dark_mode.css` (`body.new-look`, `.fd`),
+  `dark_mode.js` (an icon with the class `fi`) and `locale.css` (untouched;
+  the new side panel's right-to-left rules are in `base_new_look.css`). A
+  change to the frame's styles that both looks need goes into both
+  stylesheets. `check_looks` in `tests/suite/test_feature_flags.py` holds a
+  company in each look and compares another screen between them.
+
+Everything below describes the new look.
+
 **One address, two pages.** `/home/` holds Overview and Insights as two panes
-of `templates/home_templtes/home_template.html` (`#fd-overview`,
-`#fd-insights`); `home_script.js` shows one of them and keeps `#insights` in
+of `templates/home_templtes/home_dashboard.html` (`#fd-overview`,
+`#fd-insights`); `home_dashboard.js` shows one of them and keeps `#insights` in
 the address. There is no new route, permission or company switch for a page:
 each box still follows its `dashboard.*` switch, and is also left out for a
 user without the permission its request checks, so nobody sees an empty box.
 Overview loads at once; the Insights requests go out when that page is first
 opened, and again on Refresh. `static/css/home_dashboard.css` styles both
 pages and the pop-up; every rule starts at `.fd` or `body.fd-page` (set
-through `{% block body_class %}` in `base.html`), so it reaches no other
-screen. `home_styling.css` still gives the grey bars shown while a figure
+through `{% block body_class %}` in `base.html`, which only the new look
+has), so it reaches no other screen. `home_styling.css` still gives the grey bars shown while a figure
 loads and the plain welcome page of a company whose dashboard is off.
 
 **Nothing is worked out in the browser.** Every figure comes from the
@@ -1139,19 +1194,25 @@ More), and hides the floating menu and search buttons that other pages keep.
 
 **Icons.** The Dashboard and the side panel draw Financee's own line icons:
 `<i class="fi fi-name" aria-hidden="true"></i>` from
-`static/css/financee_icons.css`, loaded in `base.html`. Each is a mask filled
+`static/css/financee_icons.css`, loaded in `base.html` for the new look. Each is a mask filled
 with the text colour, so it follows both themes; `fi-flip` mirrors an arrow in
 a right-to-left language. Other screens keep Font Awesome.
 
-Tests: `node tests/test_dashboard_pages.js` runs the whole script on a page of
-named boxes (figures, month so far, the bell's words and count, the stock
-list, money to collect, the day's expenses, the bars, entries today), and
-`check_dashboard_pages` in `tests/suite/test_http.py` reads the page (both
-pages, the pop-up and what opens it, who sees what, stock worth against the
-report, the stock list against the Stock card). The side panel checks in
-`tests/suite/test_feature_flags.py` and `tests/phase24_serial_matrix.py` accept
-the words before and after, because CI also runs them against the image
-published before. Checked by eye in light and dark, English and Urdu, on a
+Tests: `node tests/test_dashboard_pages.js` runs the whole of
+`home_dashboard.js` on a page of named boxes (figures, month so far, the
+bell's words and count, the stock list, money to collect, the day's expenses,
+the bars, entries today), and `check_dashboard_pages` in
+`tests/suite/test_http.py` puts the company in each look in turn: the earlier
+one must be the one-page Dashboard, and the new one is read whole (both pages,
+the pop-up and what opens it, who sees what, stock worth against the report,
+the stock list against the Stock card). `tests/suite/test_feature_flags.py`
+runs every switch in both looks (`LOOK`), and `check_looks` covers the key,
+the admin's tick, the bulk actions and a screen that must not change. The side
+panel checks there and in `tests/phase24_serial_matrix.py` accept the words of
+both looks. All of them first ask whether the build has two looks
+(`CLASSIC_LOOK`), because CI also runs them against the image published
+before. `tests/test_report_periods.js` and `tests/test_older_history.js` read
+both Dashboard scripts. Checked by eye in light and dark, English and Urdu, on a
 laptop (1366x768), a tablet and a phone.
 
 ## Frontend Alert Layer (SweetAlert2)
