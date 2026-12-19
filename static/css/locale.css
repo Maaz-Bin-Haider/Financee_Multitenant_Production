@@ -5,9 +5,10 @@ html[lang="hi"] { --font-sans: 'Noto Sans Devanagari', Arial, sans-serif; }
 html[dir="rtl"] body, html[lang="hi"] body { font-family: var(--font-sans); }
 html[dir="rtl"] .sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--sidebar-border); }
 html[dir="rtl"] .main-content { margin-left: 0; margin-right: 248px; }
-html[dir="rtl"] .sidebar-search i { right: auto; left: 9px; }
-html[dir="rtl"] .sidebar-search input { padding-inline-start: 12px; padding-inline-end: 30px; }
-html[dir="rtl"] .nav-links a i { margin-right: 0; margin-left: 10px; }
+html[dir="rtl"] .sidebar .sidebar-search i { right: auto; left: 0.8rem; }
+html[dir="rtl"] .sidebar .sidebar-close { right: auto; left: 0.7rem; }
+/* A sign-in name is written left to right: when it is too long, its end is cut, not its start. */
+html[dir="rtl"] .sidebar .user_name { direction: ltr; text-align: right; margin: 0 0.35rem 0 0; }
 html[dir="rtl"] .menu-toggle { left: auto; right: 1rem; }
 html[dir="rtl"] th, html[dir="rtl"] td { text-align: start; }
 html[dir="rtl"] input[type="number"], html[dir="rtl"] input[type="date"],

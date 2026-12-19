@@ -330,9 +330,12 @@ checks = {
     # (still 280): landed_cost_reports.js, landed_cost.css and auto_serial_reports.js
     # draw its seven columns; stock_reports.js leaves an opened row out of its
     # search and files and reads a cell's data-pdf. Other reports draw as before.
+    # Re-pinned 2026-12-19 for the new side panel (still 280): base_styling.css
+    # draws it, locale.css mirrors it for right-to-left languages and dark_mode.css
+    # leaves its links alone. Other screens draw as before.
     "280 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 280
-        and files_hash(serial_ui_paths) == "3da4937f78cdb63a7ea3e00e76a196acfd9864b05e835b0c1d84166c6de397a1",
+        and files_hash(serial_ui_paths) == "76eaacb96a51f6f1ec328b17e833120d26a27ec5806c77c001d066b8878911f0",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
