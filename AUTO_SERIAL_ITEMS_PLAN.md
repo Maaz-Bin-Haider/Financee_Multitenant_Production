@@ -1,0 +1,323 @@
+# Financee automatic serials for chosen items plan: one company with items kept by serial number and items kept by quantity
+
+Created 2026-12-20. Baseline: `origin/main` at `7c3a3b4`. Status: **the owner chose the approach and answered the open questions on 2026-12-20. Decision 0 awaits the owner's confirmation, and nothing is built.** Work will be on the local branch `feature/auto-serial-items` in small commits, and nothing is pushed, deployed or switched on for a company until the owner says so.
+
+## The request
+
+The owner, 2026-12-20: "currently there are two company types one is serial based and the other is auto serial based, but we have to made a company with both, like normal serial wise system for mobile phone type items and auto serial option for accessories type items."
+
+One company must hold both:
+
+1. **Items kept by serial number** (a phone): serials typed or scanned and shown everywhere, as in any serial company today.
+2. **Items kept by quantity** (a cover, a charger): entered by item, quantity and price. The database gives each piece a hidden serial and a sale takes the oldest pieces first, as an automatic serials company works today.
+3. Both kinds on the same purchase bill, sale invoice and return.
+
+The owner decided on 2026-12-20:
+
+- The choice is kept **on each item**, worded **"By serial number"** and **"By quantity"**. It can be set on the add item page and changed on the update item page, and it is **locked after the item's first purchase**.
+- **A new company only, for now.** No existing company is changed.
+- The company will use **shipping on purchase bills, linked expenses, invoice allocation, bank and split payments on a cash sale, and report email.** All of them must work with both kinds of item.
+- **Draft Invoices and stock locations are skipped.** They stay off for such a company.
+- The **Income Statement subtracts the cost of goods sold**, as an automatic serials company's does.
+- A quantity line on a sale has **no optional serial boxes**.
+
+In this plan "the option" means automatic serials for chosen items, a "serial item" is an item kept by serial number and a "quantity item" is an item kept by quantity.
+
+## How it works today
+
+These points were read from the code on the baseline commit.
+
+- **Automatic serials is one setting for the whole company** (`auto_serial_settings.enabled`, read by `auto_serial_enabled()`). The server asks it in about 45 places, the page templates in 9, the screen scripts in about 40 and the database in 5. Wherever the answer is yes, every line of every document is a quantity line.
+- **The `auto_serial_*` request functions only translate.** Lines of item, quantity and price become the serial lines the engine takes, and `create_purchase`, `update_purchase_invoice`, `create_opening_stock`, `create_sale`, `update_sale_invoice`, `create_sale_return`, `update_sale_return`, `create_purchase_return` and `update_purchase_return` then run unchanged. The return functions take one flat list of serials.
+- **So a document with both kinds of line is natural underneath.** A serial item's line can pass through with its typed serials, a quantity item's line gets its serials made or picked, and one engine call saves the whole document.
+- **What stops it today:**
+  - `auto_serial_require_on()` opens each of the five translators and asks the company-wide setting.
+  - `auto_serial_check_lines` refuses any line that carries `serials`.
+  - `set_auto_serial_settings` refuses any change while the company has a stock document.
+  - The screens reshape every row of a page (`window.AutoSerials`, `window.AutoSerialReturns`), not row by row.
+- **The serial screens.** A purchase and an opening stock row take an item name, a price and serial boxes, and the quantity is the count of serials. A sale row starts from a scanned serial, which fills in the item. Both return screens are entered by serial. The serial purchase view refuses an item name it does not know.
+- **`items` has no column for a kind.** `category` and `brand` are optional free text, and there is no category table.
+- **The options the owner chose all work on serials:**
+  - *Shipping on purchase bills* (`save_landed_cost_bill_shipping`, `release_landed_cost_bill_shipping`) takes the bill's lines with their serials and writes one link per serial at its line's rate.
+  - *Linked expenses* attach to a bill, an opening stock load or one serial. An automatic serials company already sees them by bill line (`auto_serial_bill_cost_json`, `auto_serial_preview_json`).
+  - *Invoice allocation* links vouchers to documents and holds no serial. Its return step asks, by serial, what a return would release (`invoice_allocations/returning.py`), and its triggers find a return line's bill or sale by `serial_number`.
+  - *Bank and split payments on a cash sale* (`create_walk_in_bank_sale`) take the lines with one serial for each piece and check that each serial belongs to its item. A refund (`walk_in_refund_preview`, `create_walk_in_sale_return`) takes serials that all come from one invoice.
+  - *Report email* (`reportmailer/reports.py`) sends `sale_wise_profit_json(day, day)`, one row per serial, with "Serial #" and "Comment" columns.
+- **Serials are hidden today by two means.** The company's readers never send a serial to the browser, and `auto_serials.state.safe_message` drops any message that holds the look of a generated serial, `AS-` and ten digits. Nothing stops a typed serial from having that look, because a company has only ever held one kind.
+- **Reports that list serials** read the engine's own functions: Stock Serial Wise, the four Serial Ledgers, Item Detail, Stock Worth, Item History, Sale-wise Profit, the Detailed Ledger's document panel, the linked expense bill panel and report, and Spotlight's serial group (`spotlight/queries.py`). An automatic serials company has the first six hidden (`HIDDEN_FEATURES`) and reads `auto_serial_*` readers for the others.
+- **Team Activity** records a document's kind, number, date and action (`activity/work.py`) and no serial.
+- **The retired quantity family's names are refused by the serial-only audits,** by exact name, and any feature key that starts with `quantity`. The ordinary word "quantity" on a screen is allowed.
+- **`tests/phase30_additive_upgrade.py` removes every object named `auto_serial…`** to rehearse an upgrade, so new objects with that prefix are covered by it.
+
+## Relation to the serial-only rule
+
+`CLAUDE.md` says Financee is serial-only and that no inventory-mode concept may be reintroduced. This design adds no kind of company and no second stock system. Every piece of every item still has a serial number in `purchaseunits`, every document is still saved by the existing serial functions, and nothing of the retired quantity family returns. What is new is only where the choice "the system makes and hides this serial" is kept: on the item, not on the whole company.
+
+The owner decides that this is acceptable (decision 0), as for automatic serials on 2026-12-14. If confirmed, `CLAUDE.md`, `README.md` and `PROJECT_CONTEXT.md` gain a paragraph saying so when the feature is complete. No feature key, permission or object name uses the reserved `quantity` prefix.
+
+## Proposed design
+
+### Rule
+
+- **One engine.** A company with the option is a serial company. For its quantity items the database makes the serial of each piece bought and picks the pieces a sale or a return means; for its serial items nothing changes.
+- **A document is saved once, by the serial path.** Before the save the database turns each quantity line into a serial line. The serial screens' own server code then runs on the whole document, so shipping, allocation, bank and split payments and every guard see the document they have always seen.
+- **Accounting is unchanged.** The same posting functions write the same journals. A serial item's cost is its own piece's price; a quantity item's cost is that of its oldest pieces.
+
+### Acceptance example
+
+Items: "A10" kept by serial number, "COVER" kept by quantity.
+
+1. Opening stock, 1 December: 2 A10 at 30,000 (IM-1, IM-2) and 10 COVER at 400.
+2. Purchase bill, 10 December: 3 A10 at 32,000 (IM-3, IM-4, IM-5) and 20 COVER at 500. The bill comes to 106,000.
+3. Sale, 12 December: A10 IM-4 at 40,000 and 15 COVER at 900. The covers are the 10 opening pieces and 5 of the bill's. Cost of goods sold is 32,000 + 10 × 400 + 5 × 500 = 38,500, and the sale comes to 53,500.
+4. Customer return: IM-4 and 3 COVER from that invoice. The 3 covers taken last come back, at 500 each. The return comes to 42,700 and brings back 33,500 of cost.
+5. Return to vendor from the 10 December bill: IM-5 and 4 COVER, 34,000.
+6. Stock: 4 A10 (IM-1, IM-2, IM-3, IM-4) and 14 COVER, all from the bill. Stock Worth is 2 × 30,000 + 2 × 32,000 + 14 × 500 = 131,000, which is the stock account's balance: 64,000 + 106,000 − 38,500 + 33,500 − 34,000.
+7. Income Statement for December: sales 53,500 less returns 42,700 is 10,800; cost of goods sold 38,500 less 33,500 is 5,000; gross profit 5,800.
+
+Every screen, PDF and CSV shows IM-1 to IM-5 where a serial company would, and never a serial of a cover.
+
+### Rules
+
+| Action | A serial item's line | A quantity item's line |
+| --- | --- | --- |
+| Item | Kept "By serial number". The choice is free until the item is on a purchase bill or an opening stock load, then locked | Kept "By quantity". The same lock |
+| Purchase, opening stock | Item, price and typed serials, as today. A serial with the look of a generated one is refused | Item, quantity, price. The database makes one hidden serial per piece |
+| Sale | Scanned serial, as today | Item, quantity, price. The oldest pieces in stock are taken, in the order automatic serials uses |
+| Purchase edit | As today | Keeps the bill's pieces; adds new ones, or removes pieces still in stock, newest first; a quantity below what is sold or returned is refused in quantities |
+| Sale edit | As today | Keeps the pieces already on the invoice; adds oldest pieces, or gives back the last picked |
+| Customer return | Scanned serial, as today | Invoice, item, quantity. That invoice's pieces come back, the last picked first |
+| Return to vendor | Scanned serial, as today | Bill, item, quantity. That bill's pieces still in stock go back |
+| Deletes | As today | As today: they work by document number. A refusal counts the pieces instead of listing them |
+
+One document may hold any number of lines of each kind. A refusal about a quantity line is worded in items and quantities. A refusal about a serial line names the serial, as today.
+
+### How a document with both kinds is saved
+
+Each document view (purchase, opening stock, sale, both returns) gets a short hand-over, taken only when the option is on:
+
+1. It opens one transaction and asks the database for the document's lines with every quantity line filled in. That call takes the company lock (`auto_serial_lock`), so two sales cannot pick the same last pieces, and it checks stock, returnable quantities and bill quantities first, in quantities.
+2. The serial path runs on those lines unchanged, inside the same transaction.
+3. The answer is shaped on the way out: a quantity line goes back as item, quantity and price, and any message is checked for a generated serial.
+
+The alternative, a separate handler like `auto_serials/sale.py`, would have to repeat what the serial views do for shipping, allocation, bank and split payments and their refunds. That is several hundred lines that would drift from the serial path. Phase 3 proves the hand-over on the purchase screen before the other screens follow.
+
+For any other company the views run the statements they ran before.
+
+### What the company's users see
+
+- **Item pages.** A "Stock kept" choice, "By serial number" or "By quantity", on the add and update pages. Once the item has been bought the choice is shown but cannot be changed, with a sentence saying why. The item list shows which kind each item is.
+- **Purchase and opening stock.** One list of lines. When the chosen item is a quantity item its row takes a typed quantity and has no serial boxes; a serial item's row is today's.
+- **Sale.** Two ways to add a line: scan a serial, as today, or "Add item by quantity", which offers the quantity items with their stock and takes a quantity and a price. The below-cost question is asked of a serial line by its serial and of a quantity line by the pieces it would take.
+- **Returns.** Serials are scanned as today. "Add item by quantity" offers what the customer (or vendor) can still return of quantity items, by invoice (or bill) and item, with the quantity that can come back.
+- **PDFs and CSVs.** A serial line prints its serials; a quantity line prints item, quantity and price.
+
+### Reports for the company
+
+| | Reports |
+| --- | --- |
+| **Unchanged** | Cash Ledger, Trial Balance, Accounts Receivable, Accounts Payable, Bank Accounts, Party Ledger, Stock Report (counts per item), Item Last Purchase, Items Last Sale, Sales Summary, Sales Trend Dashboard, Invoice Register, dashboard |
+| **Serial items only** | Stock Serial Wise, the four Serial Ledgers, Item Detail's serial list, Spotlight's serial results, the "particular serial" target of a linked expense. A serial of a quantity item is answered as not found |
+| **Both kinds in one table** | Stock Worth, Item History, Sale-wise Profit, the Detailed Ledger's document panel, the linked expense bill panel and the Linked Expenses report: one row per serial for a serial item, one row per bill or invoice line, with its quantity, for a quantity item. The totals are the report's own |
+| **By cost of goods sold** | Income Statement, read from `auto_serial_income_statement`, which is unchanged |
+| **Report email** | Sale-wise Profit for the day from the same reader as the screen: a serial item by serial, a quantity item by line with its quantity. Other companies' emails are unchanged |
+
+Every reshaped report keeps its PDF and CSV. No existing report function changes; the new forms come from new readers of the patch.
+
+### The options beside it
+
+| Option | With the option on |
+| --- | --- |
+| Shipping on purchase bills | Allowed. A quantity line takes a shipping amount per piece like any line. The save writes one link per piece, as today; the bill's panel shows a quantity line as one row |
+| Linked expenses | Allowed. A bill or an opening stock load carries an expense over all its pieces of both kinds. One serial can be a target only for a serial item |
+| Invoice allocation | Allowed. The return step's preview is asked with the return's serials and quantity lines, and the server fills in the pieces |
+| Bank and split payments on a cash sale | Allowed. The sale and its refund are posted with the filled lines. A refund's quantity lines name the invoice they come from |
+| Report email | Allowed, as in the table above |
+| Draft Invoices | **Refused while the option is on** (owner's decision) |
+| Stock locations | **Refused while the option is on** (owner's decision) |
+| Automatic serials for every item | Refused together with the option: a company has one or the other |
+
+### Per-company switch
+
+- Off for every existing and new company.
+- **Switched on only for an active company that has no purchase, opening stock, sale, return or draft, and switched off only while that is still true.** This is the rule automatic serials has, and it is what "a new company only" needs.
+- With the option on and no item kept by quantity, the company behaves as any serial company.
+- A tick on the admin's company page, in the section that holds automatic serials, through `tenancy/company_modules.py`, with the refusals of the table above. From a terminal, the `auto_serials` command gains the same choice.
+- No feature key and no permission is added. The item pages use the item permissions and every screen uses the permissions it uses today.
+
+### Storage
+
+New patch `tenancy/sql/add_auto_serial_items.sql`, registered for rollout and provisioning and applied at container start after `add_auto_serials.sql`. Tenant schema version stays 6. Names are proposals until Phase 1 has checked them.
+
+- `auto_serial_items_settings` (one row: on or off) and `auto_serial_items_settings_history` (who changed it, when and why).
+- `auto_serial_items`: the items kept by quantity, each with who chose it and when. An item without a row is kept by serial number.
+- Functions `auto_serial_items_*`: the switch, the item's choice and its lock, the lines of each document with the quantity lines filled in (for a save, under the lock, and for a preview, read only), what can be sold and returned of quantity items, and the report readers.
+- They use the helpers automatic serials already has where those fit unchanged: `auto_serial_lock`, `auto_serial_new_serials`, `auto_serial_in_stock`, `auto_serial_sale_picks`, `auto_serial_bill_places`, `auto_serial_piece_cost`.
+
+### Keeping a generated serial hidden
+
+1. **The readers.** Every reader a company with the option uses gives a quantity item as quantities. Its serial is not sent to the browser.
+2. **The look is reserved.** In such a company a typed serial with the look `AS-` and ten digits is refused on a bill and an opening stock load, so that look always means a generated serial.
+3. **Lookups.** Every lookup by serial (sale, both returns, Serial Ledger, Spotlight, a linked expense's serial target, the purchase screen's "already in stock" check) answers a quantity item's piece as not found.
+4. **Refusals.** Stock, returnable quantities and bill quantities of quantity lines are checked first, in quantities, so the engine's serial-naming refusals are not reached. Those that can still be reached are reworded as automatic serials rewords them (`database_refusal`).
+5. **At the door.** Every text answer to such a company (page, JSON, CSV) is checked for the look before it leaves. A hit is blanked and logged, and the tests fail on any hit.
+
+### What does not change
+
+- No existing table is altered. No existing function, view or trigger body is replaced, including the `auto_serial_*` functions the automatic serials companies run on, and no trigger is added.
+- For a company without the option, every page, request and response stays byte-identical; the new screen parts are template tags that render nothing.
+- An automatic serials company keeps every screen and report it has.
+- No Django migration, no change to `build_multitenant_db.sql`, no new permission, no feature key.
+
+## Screens and outputs
+
+Every place that changes for a company with the option. For any other company each stays exactly as it is.
+
+| Screen or output | A serial company today | With the option |
+| --- | --- | --- |
+| Add item, update item, item list (`items/views.py`, `templates/items_templates/`) | No kind | The "Stock kept" choice, locked after the first purchase; the list names the kind |
+| Purchase entry (`static/js/purchasing_script.js`, `purchase/views.py`) | Item, price, serial and comment pairs, bulk paste, live "already in stock" check | The same for a serial item; item, price and typed quantity for a quantity item. Shipping per piece on either |
+| Purchase reopen, edit, PDF | Each line with its serials | A serial line with its serials; a quantity line as item, quantity, price |
+| Purchase refusals | Lists of sold, returned or reserved serials | The same for serial items; a count for quantity items |
+| Opening stock (`static/js/opening_stock_page.js`) | Serial pairs; details show serial chips and a sold flag | The same for a serial item; quantity, and "in stock, sold" counts, for a quantity item |
+| Sale entry (`static/js/sales_script.js`, `sale/views.py`) | Serial typed first, item filled from it; bulk serial paste | The same, and "Add item by quantity" with the stock shown. No optional serial boxes |
+| Below-cost warning | Each serial against its cost, or its final cost | The same for a serial line; a quantity line against the pieces it would take |
+| Cash sale with bank or split payment | Posted with the serial lines | The same, with the filled lines |
+| Sale reopen, edit and PDF | Serials | A serial line with its serials; a quantity line as item, quantity, price |
+| Sale Return (`static/js/sale_return_script.js`) | Entered by serial | The same, and lines of invoice, item and quantity for quantity items. The refund and allocation previews count both |
+| Purchase Return (`static/js/purchase_return_script.js`) | Entered by serial | The same, and lines of bill, item and quantity for quantity items |
+| Linked expenses attach screen and bill panel (`landed_cost/`) | Bill found by number, vendor, date or a serial; a table per serial; a "particular serials" target | The same for serial items; a quantity item as one row per line, never as a target and never found by its serial |
+| Stock Reports page | Serial reports, Item History and Stock Worth by serial | As in the reports table above |
+| Sale-wise Profit, and the report email | One row per serial | A serial item by serial; a quantity item by line |
+| Detailed Ledger | Serial chips in the document panel and PDF | Chips for a serial line; quantity for a quantity line |
+| Income Statement | Purchases of the period subtracted | Cost of goods sold subtracted |
+| Spotlight | A "Serials" group | The group holds serial items' serials only |
+| Team Activity, dashboard, Parties, ledgers, Sales Summary, Trend, Invoice Register | No serial shown | Unchanged |
+
+## Owner decisions
+
+| # | Decision | Outcome |
+| --- | --- | --- |
+| 0 | This keeps the one serial engine and is not a new kind of company or the retired inventory mode | **Awaiting the owner's confirmation** (asked and explained 2026-12-20). |
+| 1 | Where the choice is kept | **Decided by the owner, 2026-12-20: on each item.** By category and by document line were set aside. |
+| 2 | Wording and when it can change | **Decided by the owner, 2026-12-20:** "By serial number" and "By quantity"; editable on the update item page, locked after the first purchase. |
+| 3 | Who can have the option | **Decided by the owner, 2026-12-20: a new company only, for now.** |
+| 4 | Options that must work with it | **Decided by the owner, 2026-12-20:** shipping on purchase bills, linked expenses, invoice allocation, bank and split payments on a cash sale, report email. |
+| 5 | Draft Invoices and stock locations | **Decided by the owner, 2026-12-20: skipped.** They are refused while the option is on. |
+| 6 | Income Statement | **Decided by the owner, 2026-12-20:** by cost of goods sold. |
+| 7 | Optional serial boxes on a quantity line of a sale | **Decided by the owner, 2026-12-20: left out.** |
+| 8 | Which pieces a quantity line takes or brings back | **Carried over from automatic serials (2026-12-14):** a sale takes the oldest first; a customer return brings back the chosen invoice's pieces, last picked first; a return to a vendor names the bill. |
+| 9 | A new item's kind when nothing is chosen | **Proposed:** "By serial number", which is what every item is today. |
+| 10 | Report email for such a company | **Follows from decision 4:** built from the same reader as its Sale-wise Profit screen. `CLAUDE.md`'s sentence on report emails is widened to say so. |
+| 11 | Linked expense on one piece | **Proposed:** offered for a serial item only. |
+
+## Phase 1 · Decisions, names and baseline
+
+1. Record decision 0 and the two proposals (9 and 11).
+2. Check every new name against the serial-only audits, the retired-schema detection and the historical permission catalogue. On the baseline commit no file holds `auto_serial_items`, `add_auto_serial_items` or `AutoSerialItems`.
+3. Build the continuity fixture on the baseline commit with `tests/auto_serials_baseline.py`: serial companies with every document type, linked expenses, shipping on bills, allocation and split payments, an automatic serials company with documents, a suspended company and a fresh company.
+4. Capture the baseline: table fingerprints, definitions and the response of every report, purchase, opening stock, sale, return and item request for each company. Run the complete suite on the baseline commit.
+
+**Exit criteria.** Decisions recorded, no name collides with a retired one, and the baseline can be reproduced.
+
+## Phase 2 · Tenant storage and rules
+
+1. Write `add_auto_serial_items.sql`: the tables, the switch function with its refusals, the item's choice and lock, the lines of each document for a save and for a preview, and what can be sold and returned. Register it in `rollout_files` and `bootstrap_paths`, add its step to `deploy/entrypoint.sh`, and append it to the template and the hardening file.
+2. Add `tests/suite/test_auto_serial_items.py`, which provisions a company of its own: every row of the Rules table, the acceptance example through SQL alone, every refusal, the lock on a bought item, a typed serial with the generated look refused, and two connections racing for the last pieces.
+3. Re-pin `tests/phase2_serial_runtime_removal_contracts.py` with a contract that holds the new patch to no trigger and no `ALTER` or `DROP`, and add the new tables to `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`.
+
+**Exit criteria.** Fresh and upgraded companies hold the same objects with the option off. Installing twice changes nothing. With the option off every fingerprint and response matches the baseline. With it on, the acceptance example gives the listed figures and the books balance.
+
+## Phase 3 · Item pages, purchase and opening stock
+
+1. The "Stock kept" choice on the add and update item pages and the item list, through an inline template tag.
+2. The hand-over on the purchase view, proved first: a bill with both kinds of line saved by the unchanged serial path in one transaction. Then new, reopen, edit and delete, shipping per piece on both kinds of line, and the opening stock screen.
+3. Purchase PDF and CSV with both kinds of line. The bill's linked expense panel with a quantity line as one row.
+4. Interface text in all five languages, `Alerts` helper, semantic theme tokens. HTTP and Node tests; re-pin UI and view hashes.
+
+**Exit criteria.** In Chrome, a bill with phones and covers is entered, reopened, changed and deleted, with every phone serial shown and no cover serial on screen, PDF or CSV. A cover quantity below what is sold is refused in quantities. Other companies' pages and requests match the baseline.
+
+## Phase 4 · Sale screen
+
+1. "Add item by quantity" beside the scanned serial lines, with the stock shown and the below-cost question for both kinds.
+2. New, reopen, edit and delete; credit and cash sales; a cash sale paid by bank and by split payment; the sale PDF.
+3. HTTP and Node tests; re-pins.
+
+**Exit criteria.** The acceptance example's sale gives its cost of goods sold. Selling more covers than are in stock is refused in quantities. Two users selling the last covers at once give one success. A split payment on a sale with both kinds posts one balanced journal.
+
+## Phase 5 · Returns
+
+1. Customer return and return to a vendor with scanned serials and quantity lines on one document.
+2. History, reopen, edit and delete for both; refunds of a bank or split payment; invoice allocation's release with its preview; return PDFs.
+3. HTTP and Node tests; re-pins.
+
+**Exit criteria.** Steps 4 and 5 of the acceptance example give the listed stock and cost. Over-returning is refused in quantities. A refund goes back to the payment destinations it came from, and an allocated invoice releases what the return takes off it.
+
+## Phase 6 · Reports, Income Statement, Spotlight, linked expenses and report email
+
+1. Stock Worth, Item History, Sale-wise Profit and the Detailed Ledger's panel with both kinds, inside the existing report pages, with PDF and CSV.
+2. Stock Serial Wise, the Serial Ledgers and Item Detail for serial items only.
+3. The Income Statement by cost of goods sold.
+4. Spotlight's serial results for serial items only.
+5. The linked expense attach screen, serial target and Linked Expenses report.
+6. The report email from the same reader as the screen.
+7. The check at the door, and every other report, dashboard read and CSV export swept for a generated serial.
+
+**Exit criteria.** No generated serial appears anywhere for the company, checked by screen, PDF, CSV, email and a search of every response. Every report's totals equal the serial report's own totals over the same data. Other companies' reports and emails match the baseline byte for byte.
+
+## Phase 7 · The admin switch and the command
+
+1. The tick on the admin's company page through `tenancy/company_modules.py`, validated by a trial run that is rolled back, and the same choice on the `auto_serials` command.
+2. The refusals between options: Draft Invoices, stock locations and automatic serials for every item, in both directions, from the admin page and from each terminal command.
+3. `tests/suite/test_auto_serial_items_switch.py`.
+
+**Exit criteria.** The option is switched on for a new company from the admin page, refused for a company with documents, and every refusal between options is worded in the owner's terms.
+
+## Phase 8 · Complete system test and the owner's review
+
+| Test area | Required coverage |
+| --- | --- |
+| Every function the company uses | Items, purchase, opening stock, sale, both returns, every edit and delete, shipping on bills, linked expenses, invoice allocation, bank and split payments and their refunds, payments, receipts, contra, opening cash, owner equity, month close, every report with PDF and CSV, dashboard, Spotlight, Team Activity, report email |
+| Rules | Every row of the Rules table; the item's lock; oldest-first order across opening stock and several bills; documents with both kinds of line end to end |
+| Accounting | Journal balance, Trial Balance, party balances, cost of goods sold equal to oldest-first by hand for quantity items and to the piece's own price for serial items, Stock Worth equal to the stock account, linked expenses in final cost |
+| Stock | Serial and stock coherence: every piece in one state, the Stock Report's counts equal to the pieces, no piece of a quantity item with a typed serial |
+| Hidden serials | No generated serial in any screen, PDF, CSV, email, message or search result; every serial item's serial shown where a serial company shows it |
+| Refusals | Every refusal worded correctly: quantities for a quantity line, the serial for a serial line, in five languages |
+| Switch and isolation | Off for existing and new companies; refused on a company with documents; the refusals between options; a serial company, an automatic serials company and a company with the option side by side |
+| The serial harnesses | `test_system.py`, `test_transaction_lifecycle_deep.py` and the suite's serial modules pass unchanged on a company with the option on and no quantity item |
+| Whole-system regression | Every module of `tests/suite/run_all.py`, `test_http.py`, every Node test and every repository contract, with the option off and on |
+| Every screen by hand | A Chrome pass over every screen the company uses, in five languages, both themes, phone and desktop widths |
+| Load | A bill of 2,000 covers and 200 phones, a sale of 500 covers, and the reports over 20,000 pieces, compared with baseline timings |
+| Upgrade and recovery | Upgrade of a populated database, restart, fresh provisioning, encrypted backup restore, and the previous image started on the upgraded database |
+
+1. Run the focused tests and the whole-system regression with the option off and on.
+2. Compare the Phase 1 fingerprints for companies without the option, the automatic serials company included.
+3. Start an isolated local review stack on the exact commit, with a new company that has the option and the owner's chosen options, and hand it to the owner with a checklist. Stop for the owner's review.
+4. After the owner authorizes a push, require the full CI workflow on the exact release commit.
+
+**Exit criteria.** Everything above is green; the owner has checked the acceptance example by hand.
+
+## Phase 9 · Production
+
+1. Obtain production approval for the exact tested commit. Confirm a current backup and the rollback image. Deploy at a quiet hour, with the option off for every company.
+2. The owner creates the new company and switches the option on from the admin page before its first document.
+3. **Rollback.** An image without the feature treats such a company as a serial company: its books stay correct, but its screens would show the generated serials of quantity items and ask for a serial to sell one. Prefer fixing forward; the option cannot be switched off once the company has documents.
+
+**Exit criteria.** The build is healthy, other companies' books match their pre-deployment state, and the first documents of the new company are checked.
+
+## Working agreement
+
+- Local branch `feature/auto-serial-items` from `origin/main`, small commits with tests and re-pins in the same commit.
+- Each phase is checked the way automatic serials was: restore the Phase 1 database, start the new build, compare a capture with the baseline, run the complete suite.
+- After each finished phase a local review copy is started from a clean worktree (`deploy/review_stack.py`) and the owner is told, in plain words, what to try.
+- Synthetic data only in local tests. Production checks are read-only.
+- No push, deployment or company switch without the owner's explicit instruction.
+- Update `PROJECT_CONTEXT.md`, `README.md` and `CLAUDE.md` when the feature is complete.
+
+## Outside this release
+
+- Draft Invoices and stock locations for a company with the option.
+- Switching the option on for a company that already has stock, and for an automatic serials company.
+- Changing an item's kind after its first purchase.
+- The choice by category, and optional serial boxes on a quantity line of a sale.
+- Moving quantity items between locations, average cost, fractional quantities and units of measure.
