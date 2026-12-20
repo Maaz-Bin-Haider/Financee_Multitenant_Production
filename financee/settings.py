@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     'landed_cost',
     'stock_locations',
     'auto_serials',
+    'auto_serial_items',
     'draft',
     'reportmailer',
     'spotlight',

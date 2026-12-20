@@ -54,6 +54,7 @@ jobs:
       - run: node tests/test_landed_cost.js
       - run: node tests/test_stock_locations.js
       - run: node tests/test_auto_serials.js
+      - run: node tests/test_auto_serial_items.js
       - run: node tests/test_entry_lines.js
       - run: node tests/test_save_once.js
       - run: node tests/test_document_screens.js

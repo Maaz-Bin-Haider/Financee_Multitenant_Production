@@ -258,6 +258,21 @@ Every place that changes for a company with the option. For any other company ea
 
 **Exit criteria.** In Chrome, a bill with phones and covers is entered, reopened, changed and deleted, with every phone serial shown and no cover serial on screen, PDF or CSV. A cover quantity below what is sold is refused in quantities. Other companies' pages and requests match the baseline.
 
+**Record, 2026-12-20.** Done.
+
+- New app `auto_serial_items` (no model, no migration, no route of its own): `state.py` (is the option on, the items kept by quantity, the words of a refusal), `documents.py` (what a document's lines are on the way in and on the way out), `items.py` (the choice on an item) and the tags of `auto_serial_items_ui`.
+- The item pages: "Stock kept" with "By serial number" (the default) and "By quantity" on Add Item and Update Item, on the page and in the pop-up, and a "By quantity" mark in the list of items. The choice is saved in one transaction with the item and is refused once the item has been bought. One new address, `items/stock-kept/`, tells the update form what an item's choice is and whether it can still change.
+- The purchase screen: a row whose item is kept by quantity takes a typed quantity and shows no serial boxes; the view checks such lines right after it reads the request, gives them their serials only after all its own checks, and saves through the unchanged `create_purchase` and `update_purchase_invoice`. A bill reopens such a line as item, quantity and price. A quantity typed for an item kept by serial number is refused ("... is kept by serial number: enter its serial numbers."). A refused delete counts the pieces by quantity that are in the way and lists typed serials as before.
+- Opening stock: the same row, the same two steps, and a saved load shows how many pieces of a line by quantity are still in stock.
+- Shipping per piece on a bill works on both kinds of row and reads back by line for a line by quantity. The bill's linked expenses panel shows such a line as one row ("Each of 50", its purchase cost, expenses and final cost for a piece, and how many are in stock, sold or returned), read by one new function of the patch, `auto_serial_items_bill_cost_json`.
+- A typed serial with the generated look is marked on the screen as not allowed and is never looked up. Every answer of these views passes one last check that removes and logs a generated serial, should one ever be on its way out.
+- The printed bill lists a phone's serials and prints a line by quantity as item, quantity, price and subtotal. The purchase screen has no CSV.
+- Interface text in English, Urdu, Arabic, Hindi and Persian (24 new sentences, catalogue test passes). Alerts go through the `Alerts` helper; styles use the theme's tokens. Looked at by eye in the new look, dark and light.
+- Tests: `tests/suite/test_auto_serial_items_http.py` (66 checks through the real views: item pages, bills with both kinds, every refusal, shipping, the panel, opening stock, no generated serial in any answer, another company's pages unchanged), `tests/suite/test_auto_serial_items.py` (now 106 checks), `tests/test_auto_serial_items.js` in CI. Every other Node test passes.
+- Contracts: 37 of 37, re-pinned for one new SQL file's new text, five new UI files (286 to 291) and `purchase/views.py`. Phase 0, 1, 3, 3A, 3B, 4, 27 to 30 contract scripts pass.
+- Continuity: the first comparison found the three item pages of every other company changed (a tag on a line of its own and two lines of script). The hooks moved into tags that write nothing for a company without the option, and the comparison then gave 0 differences across 5 companies.
+- Found on the way, not part of this work: the purchase view of any serial company saves a line sent with a quantity and no serials as stock without pieces. The screen never sends one; a hand-made request can. Refused for a company with this option; for every other company it is as it was.
+
 ## Phase 4 · Sale screen
 
 1. "Add item by quantity" beside the scanned serial lines, with the stock shown and the below-cost question for both kinds.

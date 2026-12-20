@@ -187,8 +187,10 @@
     const named = ((row.querySelector(".item_name") || {}).value || "").trim() !== "";
     const priced = parseFloat((row.querySelector(".unit_price") || {}).value) > 0;
     // Only a line the screen will send counts: an item, a price and at least one serial.
-    const pieces = named && priced
-      ? Array.from(row.querySelectorAll(".serials .sn")).filter(function (sn) { return sn.value.trim(); }).length : 0;
+    // A line of an item kept by quantity has a typed quantity in the place of serials.
+    const byQuantity = !!window.AutoSerialItems && AutoSerialItems.counted(row);
+    const pieces = !(named && priced) ? 0 : byQuantity ? AutoSerialItems.quantity(row)
+      : Array.from(row.querySelectorAll(".serials .sn")).filter(function (sn) { return sn.value.trim(); }).length;
     return { rate: input ? (input.validity.badInput ? "?" : input.value) : "", pieces: pieces };
   }
   function row(element) {
@@ -268,6 +270,10 @@
       if (!input) return;
       const serials = Array.from(element.querySelectorAll(".serials .sn")).map(function (sn) { return sn.value.trim(); });
       input.value = saved ? savedRate(saved.rates, serials.filter(Boolean)) : "";
+      // A reopened line of an item kept by quantity: its rate comes by line, not by serial.
+      if (saved && window.AutoSerialItems && AutoSerialItems.counted(element)) {
+        input.value = AutoSerialItems.savedRate(saved, element, rows().indexOf(element));
+      }
       input.disabled = off;
     });
     choose(saved ? saved.paid_from : config.default);

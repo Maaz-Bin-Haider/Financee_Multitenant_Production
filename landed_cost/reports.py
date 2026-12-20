@@ -18,6 +18,8 @@ from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from auto_serial_items.documents import bill_cost_by_kind
+from auto_serial_items.state import auto_serial_items_enabled
 from auto_serials.state import auto_serials_enabled, feature_hidden
 from .views import (
     MAX_ID, VOUCHERS, _loaded, _not_found, _refused, bill_url, can_attach, can_view, source_url, workspace_state)
@@ -235,8 +237,10 @@ def bill_cost(request, bill_id):
     with connection.cursor() as cursor:
         # With automatic serials, each bill line's costs instead of each serial's.
         cursor.execute("SELECT auto_serial_bill_cost_json(%s)" if auto_serials_enabled(request)
+                       # With some items kept by quantity, one row for each of their lines.
+                       else "SELECT auto_serial_items_bill_cost_json(%s)" if auto_serial_items_enabled(request)
                        else "SELECT landed_cost_bill_cost_json(%s)", [bill_id])
-        cost = _loaded(cursor.fetchone()[0])
+        cost = bill_cost_by_kind(request, _loaded(cursor.fetchone()[0]))
     if cost is None:
         return _refused(_("That purchase bill was not found."), 404)
     # No bill is named here: a shipping charge shown under its own bill has nowhere else to open.

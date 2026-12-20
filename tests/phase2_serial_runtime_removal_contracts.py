@@ -155,8 +155,17 @@ sales_sidebar_condition = next(
 # Re-pinned 2026-12-16 for one press of Save: sale/views.py, purchase/views.py,
 # saleReturn/views.py and purchaseReturn/views.py. Each save view has the one
 # decorator save_once; a request without a key is answered as before.
+# Re-pinned 2026-12-20 for items kept by quantity beside items kept by serial
+# number: purchase/views.py. For a company with that option, _serial_purchasing
+# has its lines by quantity checked right after the request is parsed
+# (auto_serial_items.documents.check_lines) and given their serial numbers once
+# its own checks have passed (fill_bill), and counts the pieces of a refused
+# delete; _serial_get_purchase reopens such a line as item, quantity and price;
+# and the serial check looks up no number of the system's look. For every
+# other company auto_serial_items_enabled() is false and the view runs the
+# statements it ran before.
 SERIAL_FUNCTION_BASELINES = {
-    "purchase/views.py": "a3c2fa3d33539013df1c083be8719988d19e400fbc1b4289f0050b99df24eb10",
+    "purchase/views.py": "64d2eb274d67ae701b2d98d6f1615a63b1a262613d2c458a4923f369bf6de237",
     "sale/views.py": "01453bf8dfaa2a86fe581b47d5214bd79e7fd42f0b6d07c1d7df72627130915b",
     "purchaseReturn/views.py": "7b0d4ae0ff909c3c1f765ba03dbce4f5bf1270620566533fb82750e1dbe9a331",
     "saleReturn/views.py": "dbfd755645760913c66e36e10b1344d6c9860f1e66a17e6e7cde5312ebb8342b",
@@ -352,9 +361,16 @@ checks = {
     # Re-pinned 2026-12-19 for the new look on a phone (still 286):
     # base_new_look.css hides the floating menu and search buttons while the
     # new side panel is open. The earlier look's files are untouched.
-    "286 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 286
-        and files_hash(serial_ui_paths) == "0d75951b2056ebbfb0fbd0af1590bd8438778709a7a792eefe80317afcf63f7f",
+    # Re-pinned 2026-12-20 for items kept by quantity beside items kept by serial
+    # number (286 -> 291): new auto_serial_items.js, auto_serial_items_choice.js,
+    # auto_serial_items.css and templates/auto_serial_items/lines.html and
+    # choice.html. purchasing_script.js, opening_stock_page.js and
+    # landed_cost_purchase.js call in only where that script is on the page, and
+    # the item, purchase and opening stock templates load one tag that renders
+    # nothing for any other company.
+    "291 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 291
+        and files_hash(serial_ui_paths) == "28a8a786d59391c9433f05739cd0d20a3d0962c7e80baecb79a1b05d920972d3",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -454,10 +470,11 @@ checks = {
     # fn_dash_stock_worth in tenant_template.sql and production_hardening.sql.
     # Re-pinned 2026-12-20 for items kept by quantity beside items kept by serial
     # number: one new file, tenancy/sql/add_auto_serial_items.sql. No existing
-    # tenant SQL file changed.
+    # tenant SQL file changed. Re-pinned with each part of that work, for the
+    # same one file.
     "29 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "7c33a6a7c8d16b66607e9b6aecc6280f3a1e2a114bbfaba0439bc0d56c515668",
+        and files_hash(serial_sql_paths) == "36040f0d2fe0fa97ac9563015cde6c8513917c18837590caff2beaf5619439b4",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

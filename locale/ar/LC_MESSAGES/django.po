@@ -7421,3 +7421,75 @@ msgstr "أهم الموردين"
 
 msgid "Transfer Money"
 msgstr "تحويل مبلغ"
+
+msgid "Pieces kept by quantity already sold, returned or held on a draft: %(count)s."
+msgstr "القطع المحفوظة بالكمية التي بيعت أو أُعيدت أو حُجزت في مسودة: %(count)s."
+
+msgid "Each of %(count)s"
+msgstr "لكل واحدة من %(count)s"
+
+msgid "%(count)s sold"
+msgstr "%(count)s مباعة"
+
+msgid "%(count)s returned"
+msgstr "%(count)s مُعادة"
+
+msgid "How the item's stock is kept could not be saved. Please try again."
+msgstr "تعذّر حفظ طريقة حفظ مخزون الصنف. حاول مرة أخرى."
+
+msgid "A serial number cannot be AS- and ten digits: those numbers are kept for the system."
+msgstr "لا يمكن أن يكون الرقم التسلسلي AS- متبوعًا بعشرة أرقام: هذه الأرقام محجوزة للنظام."
+
+msgid "Items kept by quantity are switched off for this company."
+msgstr "الأصناف المحفوظة بالكمية متوقفة لهذه الشركة."
+
+msgid "Automatic serials for every item and items kept by quantity are both switched on. Switch one of them off."
+msgstr "الأرقام التسلسلية التلقائية لكل صنف والأصناف المحفوظة بالكمية مفعّلتان معًا. أوقف إحداهما."
+
+msgid "Choose an item and how its stock is kept."
+msgstr "اختر صنفًا وطريقة حفظ مخزونه."
+
+msgid "\"%(item)s\" is kept by quantity: enter how many, not serial numbers."
+msgstr "\"%(item)s\" محفوظ بالكمية: أدخل العدد، لا الأرقام التسلسلية."
+
+msgid "\"%(item)s\" is kept by serial number: enter its serial numbers."
+msgstr "\"%(item)s\" محفوظ بالرقم التسلسلي: أدخل أرقامه التسلسلية."
+
+msgid "\"%(item)s\" is kept by serial number: enter the serial numbers that come back."
+msgstr "\"%(item)s\" محفوظ بالرقم التسلسلي: أدخل الأرقام التسلسلية المرتجعة."
+
+msgid "\"%(item)s\" is kept by serial number: enter the serial numbers that go back."
+msgstr "\"%(item)s\" محفوظ بالرقم التسلسلي: أدخل الأرقام التسلسلية التي تُعاد إلى المورّد."
+
+msgid "\"%(item)s\" has already been bought, so how its stock is kept can no longer be changed."
+msgstr "تم شراء \"%(item)s\" من قبل، لذا لا يمكن تغيير طريقة حفظ مخزونه بعد الآن."
+
+msgid "Kept by quantity: type how many."
+msgstr "محفوظ بالكمية: اكتب العدد."
+
+msgid "%(item)s: enter a price above zero, or remove the line."
+msgstr "%(item)s: أدخل سعرًا أكبر من صفر، أو احذف السطر."
+
+msgid "Enter a cost of zero or more for %(item)s."
+msgstr "أدخل تكلفة تساوي صفرًا أو أكثر لـ %(item)s."
+
+msgid "Not allowed"
+msgstr "غير مسموح"
+
+msgid "＋ Add Item by Quantity"
+msgstr "＋ إضافة صنف بالكمية"
+
+msgid "Stock kept"
+msgstr "طريقة حفظ المخزون"
+
+msgid "By serial number"
+msgstr "بالرقم التسلسلي"
+
+msgid "By quantity"
+msgstr "بالكمية"
+
+msgid "Can be changed until the item is first bought."
+msgstr "يمكن تغييرها حتى أول شراء للصنف."
+
+msgid "This item has been bought, so this can no longer be changed."
+msgstr "تم شراء هذا الصنف، لذا لا يمكن تغيير ذلك بعد الآن."

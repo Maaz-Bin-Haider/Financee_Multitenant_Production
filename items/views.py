@@ -495,6 +495,7 @@ import json
 from decimal import Decimal
 from django.contrib.auth.decorators import login_required
 
+from auto_serial_items.items import item_save, save_stock_kept, with_stock_kept
 from financee.db_errors import refused_save
 from financee.typed_values import too_long, typed_amount
 
@@ -571,7 +572,12 @@ def create_new_item(request):
                 refusal = _code_taken(cursor, item_data)
                 if refusal:
                     return JsonResponse({"status": "error", "message": refusal})
-                cursor.execute("SELECT add_item_from_json(%s)", [json_data])
+                # A company that keeps some items by quantity saves the item's choice with it.
+                with item_save(request):
+                    cursor.execute("SELECT add_item_from_json(%s)", [json_data])
+                    refusal = save_stock_kept(request, cursor, item_name=item_data["item_name"])
+                if refusal:
+                    return JsonResponse({"status": "error", "message": refusal})
                 return JsonResponse({
                     "status": "success",
                     "message": gettext("Item '%(value0)s' added successfully!") % {'value0': f'{item_name}'}
@@ -650,7 +656,11 @@ def update_item_view(request):
                     refusal = _code_taken(cursor, data, data["item_id"])
                     if refusal:
                         return JsonResponse({"status": "error", "message": refusal})
-                    cursor.execute("SELECT update_item_from_json(%s)", [json.dumps(data)])
+                    with item_save(request):
+                        cursor.execute("SELECT update_item_from_json(%s)", [json.dumps(data)])
+                        refusal = save_stock_kept(request, cursor, item_id=data["item_id"])
+                    if refusal:
+                        return JsonResponse({"status": "error", "message": refusal})
                 return JsonResponse({
                     "status": "success",
                     "message": gettext("Item '%(value0)s' updated successfully!") % {'value0': f"{data['item_name']}"}
@@ -700,7 +710,12 @@ def update_item_view(request):
                             "status": "error",
                             "message": gettext("You do not have permission to update items.")
                         })
-                    cursor.execute("SELECT update_item_from_json(%s)",[json_data])
+                    with item_save(request):
+                        cursor.execute("SELECT update_item_from_json(%s)",[json_data])
+                        refusal = save_stock_kept(request, cursor, item_id=item_id)
+                    if refusal:
+                        messages.error(request, refusal)
+                        return render(request, "items_templates/update_item.html", context)
                     messages.success(request, gettext("Item '%(value0)s' Updated successfully!") % {'value0': f"{data['item_name']}"})
                     record_activity(request, 'update', 'item', item_id, 'Item · update')
                 except DatabaseError as exc:
@@ -713,7 +728,12 @@ def update_item_view(request):
                             "status": "error",
                             "message": gettext("You do not have permission to create items.")
                         })
-                    cursor.execute("SELECT add_item_from_json(%s)",[json_data])
+                    with item_save(request):
+                        cursor.execute("SELECT add_item_from_json(%s)",[json_data])
+                        refusal = save_stock_kept(request, cursor, item_name=data["item_name"])
+                    if refusal:
+                        messages.error(request, refusal)
+                        return render(request, "items_templates/update_item.html", context)
                     messages.success(request, gettext("Item '%(value0)s' Added successfully!") % {'value0': f"{data['item_name']}"})
                     record_activity(request, 'create', 'item', item_id, 'Item · create')
                 except DatabaseError as exc:
@@ -792,4 +812,6 @@ def items_list_json(request):
         "updated_at": fmt(r[9]),
     } for r in rows]
 
+    # A company that keeps some items by quantity sees how each item's stock is kept.
+    items = with_stock_kept(request, items)
     return JsonResponse({"status": "success", "count": len(items), "items": items})

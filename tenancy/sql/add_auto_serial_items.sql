@@ -227,7 +227,9 @@ $$;
 -- line of an item kept by quantity is checked here: no serials, a whole
 -- quantity and, with p_priced, a price; its item comes back under its own
 -- name. Any other line is one the screen has always taken, with typed serials,
--- and comes back as it is for the screen's own checks.
+-- and comes back as it is for the screen's own checks; a line of an item kept
+-- by serial number without a serial is refused here, so that a quantity typed
+-- for it never becomes stock without pieces.
 CREATE OR REPLACE FUNCTION auto_serial_items_read_lines(p_lines jsonb, p_priced boolean DEFAULT true)
 RETURNS TABLE (n bigint, line jsonb, item_name text, by_quantity boolean, qty integer, unit_price numeric)
 LANGUAGE plpgsql STABLE AS $$
@@ -254,14 +256,22 @@ BEGIN
             IF jsonb_typeof(v.value) = 'object' THEN
                 PERFORM auto_serial_items_check_typed(v.value->'serials');
             END IF;
+            IF v_item IS NOT NULL AND (CASE WHEN jsonb_typeof(v.value->'serials') = 'array'
+                                            THEN jsonb_array_length(v.value->'serials') = 0 ELSE true END) THEN
+                RAISE EXCEPTION USING ERRCODE = 'ALC01',
+                    MESSAGE = format('"%s" is kept by serial number: enter its serial numbers.',
+                                     (SELECT i.item_name FROM items i WHERE i.item_id = v_item));
+            END IF;
             RETURN NEXT;
             CONTINUE;
         END IF;
 
         by_quantity := true;
         SELECT i.item_name INTO item_name FROM items i WHERE i.item_id = v_item;
-        IF jsonb_typeof(v.value->'serials') NOT IN ('array', 'null')
-           OR (jsonb_typeof(v.value->'serials') = 'array' AND jsonb_array_length(v.value->'serials') > 0) THEN
+        IF (CASE COALESCE(jsonb_typeof(v.value->'serials'), 'null')
+                WHEN 'null' THEN false
+                WHEN 'array' THEN jsonb_array_length(v.value->'serials') > 0
+                ELSE true END) THEN
             RAISE EXCEPTION USING ERRCODE = 'ALC01',
                 MESSAGE = format('"%s" is kept by quantity: enter how many, not serial numbers.', item_name);
         END IF;
@@ -793,4 +803,54 @@ LANGUAGE sql STABLE AS $$
     FROM jsonb_array_elements(auto_serial_purchase_return_lines_json(p_return_id)) WITH ORDINALITY x(value, n)
     JOIN items it ON it.item_name = x.value->>'item_name'
     WHERE auto_serial_items_by_quantity(it.item_id);
+$$;
+
+-- ── Linked expenses ─────────────────────────────────────────────────
+
+-- A bill's linked expenses as the purchase screen's panel shows them for such a
+-- company: the serial reader's answer, where each line of an item kept by
+-- quantity is one row in the place of its pieces, with its quantity, what one
+-- piece cost, what one piece carries of the expenses, what one piece costs in
+-- the end and how many of its pieces are in stock, sold or returned. A piece
+-- with a typed serial is the row it always was. It only reads.
+CREATE OR REPLACE FUNCTION auto_serial_items_bill_cost_json(p_invoice_id bigint) RETURNS jsonb
+LANGUAGE sql STABLE AS $$
+    WITH cost AS MATERIALIZED (
+        SELECT landed_cost_bill_cost_json(p_invoice_id) AS cost
+    ), pieces AS (
+        SELECT p.n, p.value, i.purchase_item_id, i.unit_price,
+               auto_serial_items_by_quantity(i.item_id) AS by_quantity
+        FROM cost c
+        CROSS JOIN LATERAL jsonb_array_elements(c.cost->'serials') WITH ORDINALITY p(value, n)
+        JOIN purchaseunits u ON u.serial_number = p.value->>'serial'
+        JOIN purchaseitems i ON i.purchase_item_id = u.purchase_item_id AND i.purchase_invoice_id = p_invoice_id
+    ), lines AS (
+        SELECT min(p.n) AS n, min(p.value->>'item_name') AS item_name, p.unit_price, count(*) AS qty,
+               COALESCE(sum((p.value->>'expenses')::numeric), 0) AS linked,
+               count(*) FILTER (WHERE p.value->>'state' = 'in_stock') AS in_stock,
+               count(*) FILTER (WHERE p.value->>'state' = 'sold') AS sold,
+               count(*) FILTER (WHERE p.value->>'state' = 'returned') AS returned
+        FROM pieces p
+        WHERE p.by_quantity
+        GROUP BY p.purchase_item_id, p.unit_price
+    ), shown AS (
+        SELECT p.n, p.value FROM pieces p WHERE NOT p.by_quantity
+        UNION ALL
+        SELECT l.n, jsonb_build_object(
+                   'by_quantity', true, 'item_name', l.item_name, 'qty', l.qty, 'purchase_cost', l.unit_price,
+                   'expenses', auto_serial_piece_cost(l.qty * l.unit_price + l.linked, l.qty) - l.unit_price,
+                   'final_cost', auto_serial_piece_cost(l.qty * l.unit_price + l.linked, l.qty),
+                   'in_stock', l.in_stock, 'sold', l.sold, 'returned', l.returned)
+        FROM lines l
+    )
+    SELECT c.cost || jsonb_build_object(
+               'serials', COALESCE((SELECT jsonb_agg(s.value ORDER BY s.n) FROM shown s), '[]'::jsonb),
+               -- An expense is never shown against one piece of a quantity.
+               'expenses', COALESCE((
+                   SELECT jsonb_agg(CASE WHEN e.value->>'serial' ~* '^AS-[0-9]{10}$'
+                                         THEN e.value || jsonb_build_object('serial', NULL) ELSE e.value END
+                                    ORDER BY e.n)
+                   FROM jsonb_array_elements(c.cost->'expenses') WITH ORDINALITY e(value, n)), '[]'::jsonb))
+    FROM cost c
+    WHERE c.cost IS NOT NULL;
 $$;

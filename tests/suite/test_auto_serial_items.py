@@ -213,9 +213,22 @@ def run(t, setup_conn):
          "at most 20,000 pieces"),
         ("a typed serial that looks generated", [phones(a10, 5, ["AS-0000000001"])], LOOK),
         ("the same in small letters and spaces", [sold(a10, 5, [" as-0000000001 "])], LOOK),
+        # A quantity typed for an item kept by serial number never becomes stock without pieces.
+        ("an item kept by serial number without a serial", [phones(a10, 5, [])],
+         f'"{a10}" is kept by serial number: enter its serial numbers.'),
+        ("an item kept by serial number sent as a quantity", [counted(a10.lower(), 2, 5)],
+         f'"{a10}" is kept by serial number: enter its serial numbers.'),
+        ("its serials sent as something else than a list", [dict(counted(a10, 2, 5), serials="IM-1")],
+         "is kept by serial number: enter its serial numbers"),
     ):
         refused(f"a bill is refused for {name}", "SELECT auto_serial_items_bill_lines(%s::jsonb)", [json.dumps(lines)],
                 contains)
+    refused("and so is an opening stock load", "SELECT auto_serial_items_opening_data(%s::jsonb)",
+            [json.dumps({"items": [{"item_name": a10, "unit_price": 5, "qty": 2}]})],
+            "is kept by serial number: enter its serial numbers")
+    refused("a line by quantity whose serials are not a list is refused too",
+            "SELECT auto_serial_items_bill_lines(%s::jsonb)", [json.dumps([dict(counted(cover, 2, 5), serials="X1")])],
+            '"COVER" is kept by quantity')
     for name, sql, params in (
         ("an opening stock load", "SELECT auto_serial_items_opening_data(%s::jsonb)",
          [json.dumps({"items": [phones(a10, 5, ["AS-0000000001"])]})]),
@@ -478,6 +491,17 @@ def run(t, setup_conn):
             float(t.one("SELECT COALESCE(sum(s.amount), 0) FROM landed_cost_shares() s JOIN purchaseunits u USING (unit_id) "
                         "JOIN purchaseitems pi USING (purchase_item_id) WHERE pi.purchase_invoice_id = %s",
                         [shipped_bill])) == 40.0)
+    panel = t.call_json("SELECT auto_serial_items_bill_cost_json(%s)", [shipped_bill])
+    rows = panel["serials"]
+    t.check(g, "the bill's linked expenses read the tablet as its serial and the cables as one row for the line",
+            len(rows) == 2 and rows[0]["serial"] == "TB-9" and float(rows[0]["expenses"]) == 30.0
+            and rows[1] == {"by_quantity": True, "item_name": cable, "qty": 5, "purchase_cost": rows[1]["purchase_cost"],
+                            "expenses": rows[1]["expenses"], "final_cost": rows[1]["final_cost"],
+                            "in_stock": 5, "sold": 0, "returned": 0}
+            and (float(rows[1]["purchase_cost"]), float(rows[1]["expenses"]), float(rows[1]["final_cost"])) == (20.0, 2.0, 22.0)
+            and float(panel["expense_total"]) == 40.0 and float(panel["final_total"]) == 700 + 100 + 40
+            and "AS-" not in json.dumps(panel), str(panel)[:500])
+    t.check(g, "and a bill that does not exist has none", t.one("SELECT auto_serial_items_bill_cost_json(-1)") is None)
 
     # ── two sales cannot take the same last pieces ───────────────────
     import psycopg2

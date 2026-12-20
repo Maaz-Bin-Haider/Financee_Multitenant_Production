@@ -14,6 +14,7 @@ from financee.save_once import save_once
 from stock_locations.purchase import bill_location
 from auto_serials.opening_stock import load_without_serials, opening_stock_create
 from auto_serials.state import auto_serials_enabled
+from auto_serial_items.documents import kept_by_quantity, load_by_kind, not_typed, opening_load
 
 VIEW_PERM      = "auth.view_opening_stock"
 CREATE_PERM    = "auth.create_opening_stock"
@@ -56,6 +57,7 @@ def opening_stock_page(request):
 
 @login_required
 @save_once
+@kept_by_quantity
 def create_opening_stock(request):
     """Create one opening-stock load (Debit Inventory / Credit Opening Balance)."""
     if request.method != "POST":
@@ -89,6 +91,10 @@ def create_opening_stock(request):
         "created_by_id": request.user.id,
         "items":         items,
     }
+    # A company that keeps some items by quantity: those lines get a serial number for every piece.
+    payload_data, refusal = opening_load(request, payload_data)
+    if refusal is not None:
+        return refusal
     payload = json.dumps(payload_data)
     try:
         # None unless this company tracks stock locations.
@@ -117,6 +123,7 @@ def create_opening_stock(request):
 
 
 @login_required
+@kept_by_quantity
 def list_opening_stock(request):
     """Return all opening-stock loads."""
     if not request.user.has_perm(VIEW_PERM):
@@ -134,6 +141,7 @@ def list_opening_stock(request):
 
 
 @login_required
+@kept_by_quantity
 def opening_stock_details(request):
     """Return one opening-stock load with its items + serials."""
     if not request.user.has_perm(VIEW_PERM):
@@ -148,10 +156,11 @@ def opening_stock_details(request):
     if not data:
         return JsonResponse({"error": gettext("Opening stock entry not found.")}, status=404)
     # A company with automatic serials gets each line's quantities, not its serials.
-    return JsonResponse(load_without_serials(request, data), safe=False)
+    return JsonResponse(load_by_kind(request, load_without_serials(request, data)), safe=False)
 
 
 @login_required
+@kept_by_quantity
 def delete_opening_stock(request):
     """Delete an opening-stock load (blocked if any unit was already sold)."""
     if request.method != "POST":
@@ -203,6 +212,8 @@ def check_serials(request):
         return JsonResponse({"success": False, "message": gettext("'serials' must be a list.")})
     cleaned = [str(s).strip() for s in serials if str(s).strip()]
     results = {}
+    # AS- and ten digits is kept for the pieces of items kept by quantity: the screen marks it itself.
+    cleaned = [s for s in cleaned if not not_typed(request, s)]
     if cleaned:
         with connection.cursor() as cursor:
             cursor.execute(

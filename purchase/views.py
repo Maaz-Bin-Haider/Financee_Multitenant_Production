@@ -635,6 +635,8 @@ from landed_cost.purchase import bill_shipping, shipping_enabled, with_shipping
 from stock_locations.purchase import bill_location
 from auto_serials.purchase import bill_without_serials, delete_refusal, purchase_submit
 from auto_serials.state import auto_serials_enabled, database_refusal
+from auto_serial_items.documents import (bill_by_kind, bill_delete_refusal, check_lines, fill_bill, kept_by_quantity,
+                                         not_typed)
 
 # Create your views here.
 
@@ -689,6 +691,7 @@ def _purchase_payload_matches_current(purchase_id, data, purchase_date):
 
 @login_required
 @save_once
+@kept_by_quantity
 def purchasing(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_purchasing)
@@ -720,6 +723,10 @@ def _serial_purchasing(request):
             
             try:
                 data = parse_json_or_multipart_payload(request)
+                # A company that keeps some items by quantity: those lines are checked here and carry no serials.
+                refusal = check_lines(request, data)
+                if refusal is not None:
+                    return refusal
                 _is_cash_purchase = (data.get("purchase_type") or "credit").lower() == "cash"
                 # validation example
                 if not _is_cash_purchase and not data.get("party_name"):
@@ -860,6 +867,11 @@ def _serial_purchasing(request):
                     logger.exception('swallowed exception in %s', __name__)
                     return JsonResponse({"success": False, "message": gettext("Unexpected Error Please try again!")})
                 
+                # The lines by quantity get their serial numbers now that every check above has passed.
+                refusal = fill_bill(request, data, purchase_id)
+                if refusal is not None:
+                    return refusal
+
                 # Execute DB function
                 if not purchase_id: # means new Purchase
                     try:
@@ -1092,12 +1104,18 @@ def _serial_purchasing(request):
                         if auto_serials_enabled(request):
                             # Counted, never listed: the company does not see serial numbers.
                             return JsonResponse({"success": False, "message": delete_refusal(result)})
+                        # Pieces of items kept by quantity are counted, and leave the lists of serials.
+                        counted, counted_alone = bill_delete_refusal(request, result)
+                        if counted_alone:
+                            return JsonResponse({"success": False, "message": counted_alone})
                         sold_serials = result.get("sold_serials", [])
                         returned_serials = result.get("returned_serials", [])
                         reserved_serials = result.get("reserved_serials", [])
 
                         # Build detailed message lines
                         details = []
+                        if counted:
+                            details.append(f"• {counted}")
                         if sold_serials:
                             details.append(f"• Sold Serials: {', '.join(sold_serials)}")
                         if returned_serials:
@@ -1159,6 +1177,7 @@ def _serial_purchasing(request):
 
 
 @login_required
+@kept_by_quantity
 def get_purchase(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_get_purchase)
@@ -1259,12 +1278,13 @@ def _serial_get_purchase(request):
     try:
         
         # A company with automatic serials gets each line's item, quantity and price only.
-        return JsonResponse(bill_without_serials(request, result_data[0]))
+        return JsonResponse(bill_by_kind(request, bill_without_serials(request, result_data[0])))
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid purchase data format.")})
 
 
 @login_required
+@kept_by_quantity
 def get_purchase_summary(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_get_purchase_summary)
@@ -1345,6 +1365,7 @@ def _serial_get_purchase_summary(request):
 # Only serials with NO record at all are clean for a new purchase.
 # ---------------------------------------------------------------------------
 @login_required
+@kept_by_quantity
 def purchase_serial_check(request):
     if not request.user.has_perm("auth.view_purchase"):
         return JsonResponse({"success": False, "message": gettext("Permission denied.")})
@@ -1396,6 +1417,10 @@ def purchase_serial_check(request):
         if not serial:
             continue
  
+        if not_typed(request, serial):
+            # AS- and ten digits is kept for the pieces of items kept by quantity: the screen marks it itself.
+            continue
+
         if serial.upper() in existing_invoice_serials:
             results[serial] = {"status": "ok", "label": ""}
             continue

@@ -1,0 +1,95 @@
+/* Lines of items kept by quantity, for a company that keeps some items by quantity and the rest
+   by serial number. Loaded only for such a company, by {% auto_serial_items_lines %} and
+   {% auto_serial_items_choice %}. A line of an item kept by serial number is not touched. */
+
+/* A bill's or a load's line by quantity: the quantity is typed, the serial controls step aside
+   and a few words stand where the serials would be. */
+.item-row.auto-serial-items-row .qty-box {
+  color: var(--text-primary);
+  background: var(--card-bg);
+}
+.item-row.auto-serial-items-row .qty-box:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-light);
+}
+.item-row.auto-serial-items-row .serials > *,
+.item-row.auto-serial-items-row .serials-label,
+.item-row.auto-serial-items-row .add-serial,
+.item-row.auto-serial-items-row .remove-serial,
+.item-row.auto-serial-items-row .bulk-row-btn {
+  display: none !important;
+}
+.item-row.auto-serial-items-row .serials-head::before,
+.item-row.auto-serial-items-row .serials::before {
+  content: attr(data-auto-serial-items-hint);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.item-row.auto-serial-items-row .serials-head ~ .serials {
+  display: none !important;
+}
+.auto-serial-items-stock {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.auto-serial-items-stock.auto-serial-items-short {
+  color: var(--ink-red);
+  font-weight: 600;
+}
+
+/* How an item's stock is kept, in the item forms, and its mark in the list of items. The title
+   reads like the form's other labels; the two choices read like what is typed into a box. */
+.auto-serial-items-choice .auto-serial-items-choice-title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+.auto-serial-items-choice .auto-serial-items-choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+.auto-serial-items-choice .auto-serial-items-choice-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.auto-serial-items-choice .auto-serial-items-choice-options input[type="radio"] {
+  width: auto;
+  margin: 0;
+  accent-color: var(--brand-primary);
+}
+.auto-serial-items-choice .auto-serial-items-choice-options label:has(input:disabled) {
+  cursor: default;
+  color: var(--text-tertiary);
+}
+.auto-serial-items-choice .auto-serial-items-choice-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--text-tertiary);
+}
+.auto-serial-items-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+  vertical-align: middle;
+}

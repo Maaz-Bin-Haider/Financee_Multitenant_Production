@@ -1,0 +1,10 @@
+{% load static i18n %}<div class="filter-field full auto-serial-items-choice" data-auto-serial-items-choice="{{ place }}"{% if place != "page" %} data-state-url="{% url 'items:stock_kept' %}"{% endif %}>
+  <span class="auto-serial-items-choice-title" id="auto-serial-items-choice-{{ place }}">{% translate "Stock kept" %}</span>
+  <div class="auto-serial-items-choice-options" role="radiogroup" aria-labelledby="auto-serial-items-choice-{{ place }}">
+    <label><input type="radio" name="stock_kept" value="serial"{% if not state.by_quantity %} checked{% endif %}{% if state.bought %} disabled{% endif %}> {% translate "By serial number" %}</label>
+    <label><input type="radio" name="stock_kept" value="quantity"{% if state.by_quantity %} checked{% endif %}{% if state.bought %} disabled{% endif %}> {% translate "By quantity" %}</label>
+  </div>
+  <small class="auto-serial-items-choice-note" data-open="{% translate "Can be changed until the item is first bought." %}" data-locked="{% translate "This item has been bought, so this can no longer be changed." %}">{% if state.bought %}{% translate "This item has been bought, so this can no longer be changed." %}{% else %}{% translate "Can be changed until the item is first bought." %}{% endif %}</small>
+</div>
+<link rel="stylesheet" href="{% static 'css/auto_serial_items.css' %}">{% if place != "page" %}
+<script src="{% static 'js/auto_serial_items_choice.js' %}" defer></script>{% endif %}

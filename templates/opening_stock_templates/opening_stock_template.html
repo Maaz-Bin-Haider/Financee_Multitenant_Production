@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n stock_locations_ui auto_serials_ui %}
+{% load static i18n stock_locations_ui auto_serials_ui auto_serial_items_ui %}
 
 {% block title %}{% translate "Opening Stock" %}{% endblock title %}
 
@@ -97,7 +97,7 @@
         {% translate "Select an item, then add serials. Use \"Bulk\" to paste from Excel. Duplicates and stock conflicts are highlighted instantly." %}
       </p>
 
-      <div id="items"></div>{% auto_serials_lines "opening" %}
+      {% auto_serial_items_lines "opening" %}<div id="items"></div>{% auto_serials_lines "opening" %}
     </div>
 
     <div class="sale-card-footer">

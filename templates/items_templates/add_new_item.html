@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static i18n %}
+{% load static i18n auto_serial_items_ui %}
 
 {% block title %}{% translate "Add New Item" %}{% endblock title %}
 
@@ -38,7 +38,7 @@
 
     <!-- Brand -->
     <label for="brand">{% translate "Brand:" %} <small>{% translate "(optional)" %}</small></label>
-    <input type="text" id="brand" name="brand" placeholder="{% translate "e.g. Samsung" %}">
+    <input type="text" id="brand" name="brand" placeholder="{% translate "e.g. Samsung" %}">{% auto_serial_items_choice "page" %}
 
 
     <!-- Submit -->

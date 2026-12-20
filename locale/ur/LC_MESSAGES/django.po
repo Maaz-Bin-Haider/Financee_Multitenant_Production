@@ -7421,3 +7421,75 @@ msgstr "بڑے سپلائرز"
 
 msgid "Transfer Money"
 msgstr "رقم منتقل کریں"
+
+msgid "Pieces kept by quantity already sold, returned or held on a draft: %(count)s."
+msgstr "تعداد سے رکھے گئے پیس جو پہلے ہی فروخت، واپس یا ڈرافٹ پر رکھے جا چکے ہیں: %(count)s۔"
+
+msgid "Each of %(count)s"
+msgstr "%(count)s میں سے ہر ایک"
+
+msgid "%(count)s sold"
+msgstr "%(count)s فروخت"
+
+msgid "%(count)s returned"
+msgstr "%(count)s واپس"
+
+msgid "How the item's stock is kept could not be saved. Please try again."
+msgstr "آئٹم کا اسٹاک رکھنے کا طریقہ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+
+msgid "A serial number cannot be AS- and ten digits: those numbers are kept for the system."
+msgstr "سیریل نمبر AS- اور دس ہندسوں پر مشتمل نہیں ہو سکتا: یہ نمبر سسٹم کے لیے مخصوص ہیں۔"
+
+msgid "Items kept by quantity are switched off for this company."
+msgstr "اس کمپنی کے لیے تعداد سے رکھے جانے والے آئٹمز بند ہیں۔"
+
+msgid "Automatic serials for every item and items kept by quantity are both switched on. Switch one of them off."
+msgstr "ہر آئٹم کے لیے خودکار سیریل اور تعداد سے رکھے جانے والے آئٹمز دونوں چالو ہیں۔ ان میں سے ایک بند کریں۔"
+
+msgid "Choose an item and how its stock is kept."
+msgstr "آئٹم اور اس کا اسٹاک رکھنے کا طریقہ منتخب کریں۔"
+
+msgid "\"%(item)s\" is kept by quantity: enter how many, not serial numbers."
+msgstr "\"%(item)s\" تعداد سے رکھا جاتا ہے: سیریل نمبر نہیں، تعداد لکھیں۔"
+
+msgid "\"%(item)s\" is kept by serial number: enter its serial numbers."
+msgstr "\"%(item)s\" سیریل نمبر سے رکھا جاتا ہے: اس کے سیریل نمبر لکھیں۔"
+
+msgid "\"%(item)s\" is kept by serial number: enter the serial numbers that come back."
+msgstr "\"%(item)s\" سیریل نمبر سے رکھا جاتا ہے: واپس آنے والے سیریل نمبر لکھیں۔"
+
+msgid "\"%(item)s\" is kept by serial number: enter the serial numbers that go back."
+msgstr "\"%(item)s\" سیریل نمبر سے رکھا جاتا ہے: واپس جانے والے سیریل نمبر لکھیں۔"
+
+msgid "\"%(item)s\" has already been bought, so how its stock is kept can no longer be changed."
+msgstr "\"%(item)s\" پہلے ہی خریدا جا چکا ہے، اس لیے اس کا اسٹاک رکھنے کا طریقہ اب تبدیل نہیں ہو سکتا۔"
+
+msgid "Kept by quantity: type how many."
+msgstr "تعداد سے رکھا جاتا ہے: تعداد لکھیں۔"
+
+msgid "%(item)s: enter a price above zero, or remove the line."
+msgstr "%(item)s: صفر سے زیادہ قیمت لکھیں، یا لائن ہٹا دیں۔"
+
+msgid "Enter a cost of zero or more for %(item)s."
+msgstr "%(item)s کے لیے صفر یا اس سے زیادہ لاگت لکھیں۔"
+
+msgid "Not allowed"
+msgstr "اجازت نہیں"
+
+msgid "＋ Add Item by Quantity"
+msgstr "＋ تعداد سے آئٹم شامل کریں"
+
+msgid "Stock kept"
+msgstr "اسٹاک رکھنے کا طریقہ"
+
+msgid "By serial number"
+msgstr "سیریل نمبر سے"
+
+msgid "By quantity"
+msgstr "تعداد سے"
+
+msgid "Can be changed until the item is first bought."
+msgstr "آئٹم کی پہلی خریداری تک تبدیل کیا جا سکتا ہے۔"
+
+msgid "This item has been bought, so this can no longer be changed."
+msgstr "یہ آئٹم خریدا جا چکا ہے، اس لیے اب اسے تبدیل نہیں کیا جا سکتا۔"

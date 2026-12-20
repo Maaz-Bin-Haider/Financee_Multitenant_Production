@@ -20,6 +20,7 @@ from django.utils.translation import gettext as _, gettext_noop, pgettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from auto_serial_items.documents import shipping_by_kind
 from financee.db_errors import allocation_database_message
 
 from .views import VOUCHERS, can_view, source_url
@@ -249,4 +250,6 @@ def saved_shipping(request, bill_id):
         kind, number = saved["voucher"]["kind"], saved["voucher"]["id"]
         # A payment or contra entry opens on its own screen; a charge to a party has no screen of its own.
         saved["voucher"]["url"] = source_url(kind, number) if kind in VOUCHERS and can_view(request, kind) else None
+        # A company that keeps some items by quantity reads those lines' rates by line, not by serial.
+        saved = shipping_by_kind(request, bill_id, saved)
     return JsonResponse({"ok": True, "saved": saved})

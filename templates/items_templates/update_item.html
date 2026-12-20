@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static i18n %}
+{% load static i18n auto_serial_items_ui %}
 
 
 
@@ -63,7 +63,7 @@
 
     <!-- Brand -->
     <label for="brand">{% translate "Brand:" %} <small>{% translate "(optional)" %}</small></label>
-    <input type="text" id="brand" name="brand" value="{{ item.brand|default:'' }}">
+    <input type="text" id="brand" name="brand" value="{{ item.brand|default:'' }}">{% auto_serial_items_choice "page" item %}
 
     <!-- Submit -->
     <button type="submit">{% translate "Submit" %}</button>

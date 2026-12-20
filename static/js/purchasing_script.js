@@ -3016,6 +3016,8 @@ function calculateTotal() {
 function updateQty(row) {
   // A company with automatic serials types the quantity: there are no serials to count.
   if (window.AutoSerials) { calculateTotal(); return; }
+  // So does a line of an item kept by quantity, in a company that keeps the rest by serial number.
+  if (window.AutoSerialItems && AutoSerialItems.counted(row)) { calculateTotal(); return; }
   const filled = Array.from(row.querySelectorAll(".serials .sn"))
     .filter(i => i.value.trim()).length;
   row.querySelector(".qty-box").value = filled;
@@ -3060,6 +3062,8 @@ function checkSerialsWithBackend(serials, purchaseId = null) {
 
 // ── Apply visual status tag to a serial pair ────────────────────────────────
 function applySerialStatus(snInput, tagEl, status) {
+  // AS- and ten digits is kept for the pieces of items kept by quantity.
+  if (window.AutoSerialItems && AutoSerialItems.reserved(snInput.value)) status = "not_allowed";
   snInput.classList.remove("dup-self","dup-stock","dup-existed","dup-ok");
   tagEl.textContent = "";
   tagEl.className = "serial-status-tag";
@@ -3083,6 +3087,12 @@ function applySerialStatus(snInput, tagEl, status) {
       snInput.classList.add("dup-existed");
       tagEl.textContent = financeeGettext("Prev. System");
       tagEl.classList.add("tag-existed");
+      break;
+    case "not_allowed":
+      // AS- and ten digits: kept for the pieces of items kept by quantity.
+      snInput.classList.add("dup-self");
+      tagEl.textContent = AutoSerialItems.text("not_allowed");
+      tagEl.classList.add("tag-dup");
       break;
     default:
       break;
@@ -3373,6 +3383,8 @@ function addItemRow(shouldFocus = true) {
   // A company with automatic serials types the quantity instead of adding serials.
   if (window.AutoSerials) AutoSerials.row(row, null, calculateTotal);
   else addSerialPair(row, "", "All Ok", false);
+  // An item kept by quantity turns its line into one with a typed quantity.
+  if (window.AutoSerialItems) AutoSerialItems.row(row, null, calculateTotal);
 
   if (shouldFocus) row.querySelector(".item_name").focus();
 }
@@ -3423,6 +3435,16 @@ function buildAndSubmit(event) {
   }
   if (autoLines) items.push(...autoLines.items);
   else document.querySelectorAll(".item-row").forEach(row => {
+    if (window.AutoSerialItems && AutoSerialItems.counted(row)) {
+      // A line of an item kept by quantity sends its quantity: the database makes its serials.
+      const counted = AutoSerialItems.line(row);
+      if (counted && counted.problem) problem = problem || (action === "delete" ? null : counted.problem);
+      else if (counted) {
+        if (window.BillShipping) BillShipping.line(row, counted.line);
+        items.push(counted.line);
+      }
+      return;
+    }
     const item_name  = _norm(row.querySelector(".item_name")?.value);
     const unit_price = parseFloat(row.querySelector(".unit_price")?.value);
     const serials    = Array.from(row.querySelectorAll(".serial-pair"))
@@ -3779,6 +3801,7 @@ function renderPurchaseData(data) {
       }
 
       itemsDiv.appendChild(row);
+      if (window.AutoSerialItems) AutoSerialItems.row(row, item, calculateTotal);
       updateQty(row);
     });
   }

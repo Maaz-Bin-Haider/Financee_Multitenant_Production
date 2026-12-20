@@ -108,7 +108,9 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     rows.forEach((row) => {
       const price = parseFloat(row.querySelector(".unit_price").value) || 0;
       // A company with automatic serials types the quantity instead of entering serials.
+      // So does a line of an item kept by quantity, in a company that keeps the rest by serial number.
       const qty = window.AutoSerials ? AutoSerials.quantity(row)
+        : (window.AutoSerialItems && AutoSerialItems.counted(row)) ? AutoSerialItems.quantity(row)
         : Array.from(row.querySelectorAll(".serials .sn")).filter((i) => i.value.trim()).length;
       const name = _norm(row.querySelector(".item_name").value);
       if (name || qty) items += 1;
@@ -121,6 +123,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
   }
 
   function updateQty(row) {
+    if (window.AutoSerialItems && AutoSerialItems.counted(row)) { calculateTotal(); return; }
     const filled = Array.from(row.querySelectorAll(".serials .sn")).filter((i) => i.value.trim()).length;
     row.querySelector(".qty-box").value = filled;
     calculateTotal();
@@ -152,6 +155,8 @@ var financeeFormat = function (message, values) { return financeeGettext(message
   }
 
   function applySerialStatus(snInput, tagEl, status) {
+    // AS- and ten digits is kept for the pieces of items kept by quantity.
+    if (window.AutoSerialItems && AutoSerialItems.reserved(snInput.value)) status = "not_allowed";
     snInput.classList.remove("dup-self", "dup-stock", "dup-existed", "dup-ok");
     tagEl.textContent = "";
     tagEl.className = "serial-status-tag";
@@ -160,6 +165,8 @@ var financeeFormat = function (message, values) { return financeeGettext(message
       case "dup": snInput.classList.add("dup-self"); tagEl.textContent = financeeGettext("Duplicate"); tagEl.classList.add("tag-dup"); break;
       case "in_stock": snInput.classList.add("dup-stock"); tagEl.textContent = financeeGettext("In Stock!"); tagEl.classList.add("tag-stock"); break;
       case "ever_existed": snInput.classList.add("dup-existed"); tagEl.textContent = financeeGettext("Prev. System"); tagEl.classList.add("tag-existed"); break;
+      // AS- and ten digits: kept for the pieces of items kept by quantity.
+      case "not_allowed": snInput.classList.add("dup-self"); tagEl.textContent = AutoSerialItems.text("not_allowed"); tagEl.classList.add("tag-dup"); break;
       default: break;
     }
   }
@@ -331,6 +338,8 @@ var financeeFormat = function (message, values) { return financeeGettext(message
 
     if (window.AutoSerials) AutoSerials.row(row, null, calculateTotal);
     else addSerialPair(row, "", "All Ok", false);
+    // An item kept by quantity turns its line into one with a typed quantity.
+    if (window.AutoSerialItems) AutoSerialItems.row(row, null, calculateTotal);
     if (shouldFocus) nameInput.focus();
   }
 
@@ -343,6 +352,13 @@ var financeeFormat = function (message, values) { return financeeGettext(message
     }
     const items = []; let bad = null;
     document.querySelectorAll("#items .item-row").forEach((row) => {
+      if (window.AutoSerialItems && AutoSerialItems.counted(row)) {
+        // A line of an item kept by quantity sends its quantity: the database makes its serials.
+        const counted = AutoSerialItems.line(row);
+        if (counted && counted.problem) bad = bad || counted.problem.text;
+        else if (counted) items.push(counted.line);
+        return;
+      }
       const name = _norm(row.querySelector(".item_name").value);
       const price = row.querySelector(".unit_price").value;
       const serials = [];
@@ -438,7 +454,8 @@ var financeeFormat = function (message, values) { return financeeGettext(message
       if (!d || d.error) { Alerts.error((d && d.error) || "", { title: financeeGettext("Not found") }); return; }
       document.getElementById("details-title").textContent = financeeGettext("Opening Stock #") + d.opening_stock_id + (d.vendor ? " · " + d.vendor : "");
       const items = (d.items || []).map((it) => {
-        const serials = window.AutoSerials ? AutoSerials.stockLine(it) : (it.serials || []).map((s) =>
+        const serials = window.AutoSerials ? AutoSerials.stockLine(it)
+          : (window.AutoSerialItems && it.by_quantity) ? AutoSerialItems.stockLine(it) : (it.serials || []).map((s) =>
           `<div class="os-serial-line ${s.in_stock ? "" : "sold"}">
              <span class="os-serial-chip ${s.in_stock ? "" : "sold"}">${esc(s.serial)}${s.in_stock ? "" : financeeGettext(" · sold")}</span>
              <span class="os-serial-note">${esc(s.comment || "")}</span>

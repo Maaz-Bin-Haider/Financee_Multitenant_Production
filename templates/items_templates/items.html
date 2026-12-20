@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static i18n %}
+{% load static i18n auto_serial_items_ui %}
 
 {% block title %}{% translate "Items" %}{% endblock title %}
 
@@ -192,7 +192,7 @@
             <div class="filter-field">
               <label for="add_brand">{% translate "Brand" %} <small>{% translate "(optional)" %}</small></label>
               <input type="text" id="add_brand" name="brand" placeholder="{% translate "e.g. Samsung" %}">
-            </div>
+            </div>{% auto_serial_items_choice "add" %}
           </div>
           <div class="form-actions">
             <button type="submit" class="generate-btn"><i class="fa-solid fa-plus"></i> {% translate "Add Item" %}</button>
@@ -261,7 +261,7 @@
             <div class="filter-field">
               <label for="upd_brand">{% translate "Brand" %} <small>{% translate "(optional)" %}</small></label>
               <input type="text" id="upd_brand" name="brand">
-            </div>
+            </div>{% auto_serial_items_choice "update" %}
           </div>
           <div class="form-actions">
             <button type="submit" class="generate-btn"><i class="fa-solid fa-floppy-disk"></i> {% translate "Save Changes" %}</button>
@@ -477,7 +477,7 @@
     document.getElementById("upd_storage").value = item.storage || "";
     document.getElementById("upd_item_code").value = item.item_code || "";
     document.getElementById("upd_category").value = item.category || "";
-    document.getElementById("upd_brand").value = item.brand || "";
+    document.getElementById("upd_brand").value = item.brand || "";{% auto_serial_items_script "fill" %}
 
     var note = document.getElementById("added_by_note");
     var nameEl = document.getElementById("added_by_name");
@@ -587,7 +587,7 @@
           var byCls = "by-pill" + (byUnknown ? " by-unknown" : "");
           html += "<tr>" +
             "<td>" + (i + 1) + "</td>" +
-            "<td><strong>" + esc(it.item_name) + "</strong></td>" +
+            "<td><strong>" + esc(it.item_name) + "</strong>{% auto_serial_items_script "badge" %}</td>" +
             "<td>" + esc(it.sale_price) + "</td>" +
             "<td>" + (esc(it.storage) || "—") + "</td>" +
             "<td>" + (esc(it.item_code) || "—") + "</td>" +
