@@ -452,9 +452,12 @@ checks = {
     # reads each voucher's bills and items (add_auto_serials.sql only).
     # Re-pinned 2026-12-19 for the Dashboard's stock worth: new read-only
     # fn_dash_stock_worth in tenant_template.sql and production_hardening.sql.
-    "28 tenant SQL files match the reviewed December corrections baseline":
-        len(serial_sql_paths) == 28
-        and files_hash(serial_sql_paths) == "3dc25fcc6f4391bfb1321e90c5a184852fae44ac2b709dbe6f54e8e1215cccb2",
+    # Re-pinned 2026-12-20 for items kept by quantity beside items kept by serial
+    # number: one new file, tenancy/sql/add_auto_serial_items.sql. No existing
+    # tenant SQL file changed.
+    "29 tenant SQL files match the reviewed December corrections baseline":
+        len(serial_sql_paths) == 29
+        and files_hash(serial_sql_paths) == "7c33a6a7c8d16b66607e9b6aecc6280f3a1e2a114bbfaba0439bc0d56c515668",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -509,6 +512,25 @@ checks = {
         and set(re.findall(r"(?im)^(?:ALTER|DROP) .*", read("tenancy/sql/add_entry_groups.sql")))
         == {f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS entry_group_id bigint;"
             for table in ("receipts", "payments", "contra_entries")},
+    # Items kept by quantity add tables and functions of their own, which turn
+    # a document's lines by quantity into serial lines for the existing purchase,
+    # sale and return functions: no trigger, and nothing that exists is altered,
+    # replaced or dropped. Every name begins with auto_serial_items, or with
+    # set_auto_serial_items for the two that change a setting.
+    "items kept by quantity SQL follows entry groups on startup and provisioning":
+        'SQL_DIR / "add_auto_serial_items.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_auto_serial_items.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_entry_groups.sql")
+        < entrypoint.index("tenancy/sql/add_auto_serial_items.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and "CREATE TRIGGER" not in read("tenancy/sql/add_auto_serial_items.sql")
+        and not re.search(r"(?i)^(ALTER|DROP) ", read("tenancy/sql/add_auto_serial_items.sql"), re.M)
+        and all(re.fullmatch(r"(set_)?auto_serial_items\w*", name) for name in re.findall(
+            r"(?im)^CREATE (?:OR REPLACE FUNCTION|TABLE IF NOT EXISTS) (\w+)",
+            read("tenancy/sql/add_auto_serial_items.sql")))
+        and len(re.findall(r"(?im)^CREATE ", read("tenancy/sql/add_auto_serial_items.sql")))
+        == len(re.findall(r"(?im)^CREATE (?:OR REPLACE FUNCTION|TABLE IF NOT EXISTS) \w+",
+                          read("tenancy/sql/add_auto_serial_items.sql"))),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

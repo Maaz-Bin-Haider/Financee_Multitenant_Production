@@ -230,11 +230,24 @@ Every place that changes for a company with the option. For any other company ea
 
 ## Phase 2 · Tenant storage and rules
 
-1. Write `add_auto_serial_items.sql`: the tables, the switch function with its refusals, the item's choice and lock, the lines of each document for a save and for a preview, and what can be sold and returned. Register it in `rollout_files` and `bootstrap_paths`, add its step to `deploy/entrypoint.sh`, and append it to the template and the hardening file.
+1. Write `add_auto_serial_items.sql`: the tables, the switch function with its refusals, the item's choice and lock, the lines of each document for a save and for a preview, and what can be sold and returned. Register it in `rollout_files` and `bootstrap_paths` and add its step to `deploy/entrypoint.sh`. Like `add_auto_serials.sql` it stays a file of its own, applied to every company at each start and to a new company when it is made, so the template and the hardening file do not change.
 2. Add `tests/suite/test_auto_serial_items.py`, which provisions a company of its own: every row of the Rules table, the acceptance example through SQL alone, every refusal, the lock on a bought item, a typed serial with the generated look refused, and two connections racing for the last pieces.
 3. Re-pin `tests/phase2_serial_runtime_removal_contracts.py` with a contract that holds the new patch to no trigger and no `ALTER` or `DROP`, and add the new tables to `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`.
 
 **Exit criteria.** Fresh and upgraded companies hold the same objects with the option off. Installing twice changes nothing. With the option off every fingerprint and response matches the baseline. With it on, the acceptance example gives the listed figures and the books balance.
+
+**Record, 2026-12-20.** Done.
+
+- `tenancy/sql/add_auto_serial_items.sql`: three tables (`auto_serial_items_settings`, its history, and `auto_serial_items`, the items kept by quantity) and 26 functions. No trigger, no `ALTER`, no `DROP`, and nothing that exists is replaced. Every name begins with `auto_serial_items`, or `set_auto_serial_items` for the two that change a setting.
+- How a document is saved: its lines go through one function of the patch, which leaves a line with typed serials as it is and gives a line by quantity its serials (new ones for a bill or a load, the oldest pieces for a sale, the pieces of the named invoice or bill for a return). The existing `create_purchase`, `update_purchase_invoice`, `create_opening_stock`, `create_sale`, `update_sale_invoice` and the four return functions then save the whole document, unchanged.
+- The switch: on or off only while the company has no stock document; refused while automatic serials for every item or stock locations are on; every change recorded with who and why. An item's choice is refused once the item is on a bill or a load.
+- A typed serial that looks generated (AS- and ten digits, in any case) is refused everywhere, so that look always means a piece of an item kept by quantity.
+- One save at a time per company: `auto_serial_items_hold()` and `auto_serial_items_release()` hold the same lock the automatic serials functions take, for the whole of one save.
+- `tests/suite/test_auto_serial_items.py`, in the complete suite: 99 checks on a company of its own. The acceptance example gives 106,000, 38,500, 42,700, 34,000, 131,000 in stock and in the stock account, and December sales 10,800, cost of goods sold 5,000, gross profit 5,800. Two sales racing for the last pieces: the second waits and is refused in quantities.
+- Contracts: `tests/phase2_serial_runtime_removal_contracts.py` holds the patch to its place at start-up and provisioning, no trigger, no `ALTER` or `DROP` and its names (37 of 37 pass; 29 tenant SQL files pinned). The three tables are in `tests/phase24_serial_matrix.py` (51 of 51) and `tests/phase30_additive_upgrade.py` (passes; the audit also refuses the option being switched on during an upgrade).
+- Fresh and upgraded companies hold identical objects, and installing the patch again changes nothing (one fingerprint over definitions, columns and constraints for all seven companies of the check).
+- Continuity: the Phase 1 database restored and started on this build differs in nothing from the baseline build on the same restored database: 0 differences across 5 companies, 1,979 responses. (Against the capture taken before the backup, two `CHECK` constraints of the draft tables read differently in every company. Restoring a backup rewrites their text; the baseline build shows the same on a restored database, so later comparisons use that capture.)
+- The complete suite on this build: every module passes.
 
 ## Phase 3 · Item pages, purchase and opening stock
 

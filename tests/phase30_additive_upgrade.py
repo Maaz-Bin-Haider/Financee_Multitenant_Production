@@ -55,6 +55,9 @@ STOCK_LOCATION_TABLES = ("stock_locations", "stock_location_settings", "stock_lo
 AUTO_SERIAL_TABLES = ("auto_serial_settings", "auto_serial_settings_history", "auto_serial_sale_notes")
 
 
+AUTO_SERIAL_ITEMS_TABLES = ("auto_serial_items_settings", "auto_serial_items_settings_history", "auto_serial_items")
+
+
 def remove_entry_groups(cursor, schema_name):
     """Return a new schema to the shape it had before entries could be saved together."""
     schema = connection.ops.quote_name(schema_name)
@@ -79,7 +82,7 @@ def remove_entry_groups(cursor, schema_name):
 
 
 def remove_auto_serials(cursor, schema_name):
-    """Return a new schema to the shape it had before automatic serials existed."""
+    """Return a new schema to the shape it had before automatic serials existed, for every item or for chosen ones."""
     cursor.execute("""
         SELECT format('DROP TABLE IF EXISTS %%s CASCADE', c.oid::regclass), 1
           FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -227,6 +230,8 @@ def main():
                 f"{company.schema_name}.auto_serial_settings",
             ])
             assert cursor.fetchone() == (None, None, None, None, None)
+            cursor.execute("SELECT to_regclass(%s)", [f"{company.schema_name}.auto_serial_items"])
+            assert cursor.fetchone() == (None,)
         assert not verify_company_schema(company).ok, "The baseline must not cache a relaxed runtime check"
 
         with transaction.atomic():
@@ -239,7 +244,8 @@ def main():
         baseline_path.write_text(json.dumps(baseline))
         with io.StringIO() as stdout:
             for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql",
-                          "add_stock_locations.sql", "add_auto_serials.sql", "add_entry_groups.sql"):
+                          "add_stock_locations.sql", "add_auto_serials.sql", "add_entry_groups.sql",
+                          "add_auto_serial_items.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,
@@ -283,6 +289,16 @@ def main():
             numbered = json.loads(numbered) if isinstance(numbered, str) else numbered
             cursor.execute("SET LOCAL search_path TO public")
             assert numbered["enabled"] is False and numbered["generated_pieces"] == 0, numbered
+            # Items kept by quantity install empty and off: no seeded row, every item still kept by serial number.
+            for table in AUTO_SERIAL_ITEMS_TABLES:
+                cursor.execute(f"SELECT count(*) FROM {schema}.{table}")
+                assert cursor.fetchone() == (0,), f"{table} is not empty after the upgrade"
+            cursor.execute(f"SET LOCAL search_path TO {schema}, public")
+            cursor.execute("SELECT auto_serial_items_status_json()")
+            chosen = cursor.fetchone()[0]
+            chosen = json.loads(chosen) if isinstance(chosen, str) else chosen
+            cursor.execute("SET LOCAL search_path TO public")
+            assert chosen["enabled"] is False and chosen["items_by_quantity"] == 0, chosen
             # Entries saved before they could be saved together stay as they were, each on its own.
             cursor.execute(f"SELECT to_jsonb(p) - 'entry_group_id' FROM {schema}.payments p ORDER BY payment_id")
             assert cursor.fetchall() == old_payments
@@ -342,6 +358,19 @@ def main():
                 assert str(error) == "Phase 30 production foundation audit failed"
             else:
                 raise AssertionError("The audit accepted automatic serials being switched on")
+            transaction.set_rollback(True)
+
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute(f"SET LOCAL search_path TO {schema}, public")
+                cursor.execute("SELECT set_auto_serial_items_settings('{\"enabled\": true}', 'phase 30', 'continuity check')")
+                cursor.execute("SET LOCAL search_path TO public")
+            try:
+                audit(compare=baseline_path)
+            except CommandError as error:
+                assert str(error) == "Phase 30 production foundation audit failed"
+            else:
+                raise AssertionError("The audit accepted items kept by quantity being switched on")
             transaction.set_rollback(True)
         transaction.set_rollback(True)
     print("Phase 30 baseline, required-table enforcement and accounting continuity passed.")

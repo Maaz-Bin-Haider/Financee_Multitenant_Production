@@ -53,6 +53,7 @@ MODULES = [
     "test_auto_serials_returns_http.py",
     "test_auto_serials_reports_http.py",
     "test_auto_serials_company_http.py",
+    "test_auto_serial_items.py",
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",
