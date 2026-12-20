@@ -8,12 +8,16 @@ from django.http import Http404, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from auto_serial_items.documents import kept_by_quantity
+from auto_serial_items.returns import preview_serials
+
 from .views import has_workspace
 
 
 @login_required
 @never_cache
 @require_POST
+@kept_by_quantity
 def release_preview(request, kind):
     feature_and_permission = {
         "sale": ("sale_returns", "sale_return"),
@@ -42,6 +46,10 @@ def release_preview(request, kind):
         return JsonResponse({"error": "You do not have permission to preview this return."}, status=403)
     if not has_workspace(request):
         return JsonResponse({"releases": []})
+    # A company that keeps some items by quantity: the pieces its lines by quantity mean count too.
+    serials, refusal = preview_serials(request, kind, data, serials, return_id)
+    if refusal:
+        return JsonResponse({"error": refusal}, status=400)
 
     with connection.cursor() as cursor:
         if kind == "draft" and return_id:

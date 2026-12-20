@@ -678,6 +678,8 @@ function recalcAmount() {
   });
   const amountEl = document.getElementById("totalReturnAmount");
   if (amountEl) amountEl.textContent = total.toFixed(2);
+  // A company that keeps some items by quantity counts its lines by quantity too.
+  if (window.AutoSerialItemReturns) AutoSerialItemReturns.totals(total);
 }
 
 // The pieces of the return that is open: it takes its own pieces back when they are typed again.
@@ -808,8 +810,14 @@ async function submitReturn(event) {
   }
   const serials    = autoLines ? [] : Array.from(document.querySelectorAll("#serials .serial-input"))
                        .map(i => i.value.trim()).filter(Boolean);
+  // A company that keeps some items by quantity adds lines of bill, item and quantity.
+  const byQuantity = window.AutoSerialItemReturns ? AutoSerialItemReturns.lines() : null;
+  if (byQuantity && byQuantity.problem && action !== "delete") {
+    Alerts.warning(byQuantity.problem, { title: financeeGettext("No Valid Items") });
+    return;
+  }
 
-  if (!autoLines && serials.length === 0) {
+  if (!autoLines && serials.length === 0 && !(byQuantity && byQuantity.items.length)) {
     // Swal.fire({ icon: "warning", title: "No Serials", text: "Enter at least one serial number." });
     Alerts.warning(financeeGettext("Enter at least one serial number."), { title: financeeGettext("No Serials") });
     return;
@@ -824,12 +832,14 @@ async function submitReturn(event) {
     description: (document.getElementById("purchase_return_description")?.value || "").trim()
   };
   if (autoLines) { delete payload.serials; payload.lines = autoLines.items; }
+  if (byQuantity && byQuantity.items.length && action !== "delete") payload.lines = byQuantity.items;
 
   if (action === "submit" && !autoLines && window.InvoiceAllocationReturn &&
       !await InvoiceAllocationReturn.confirm("purchase", serials, payload.return_id, () => {
         const current = Array.from(document.querySelectorAll("#serials .serial-input"))
           .map(input => input.value.trim()).filter(Boolean);
         return JSON.stringify(current) === JSON.stringify(serials) &&
+          (!window.AutoSerialItemReturns || AutoSerialItemReturns.same(payload.lines)) &&
           document.getElementById("current_return_id").value === payload.return_id &&
           document.getElementById("search_name").value.trim() === payload.party_name;
       })) return;
@@ -895,6 +905,8 @@ function renderPurchaseReturnData(data) {
       addSerialRow(false, { serial: item.serial_number || "", ...piece });
     });
   }
+  // The lines by quantity of a company that keeps some items by quantity, under the serials.
+  if (window.AutoSerialItemReturns) AutoSerialItemReturns.render(data, false);
 
   updateCount();
   lockParty(Boolean(data.purchase_return_id));
@@ -1035,6 +1047,7 @@ $(document).ready(function () {
 
   // Initialise with 3 blank rows
   for (let i = 0; i < 3; i++) addSerial(false);
+  if (window.AutoSerialItemReturns) AutoSerialItemReturns.start(updateCount);
   document.getElementById("return_date").value = financeeToday();
 });
 
@@ -1164,7 +1177,7 @@ function downloadReturnPDF() {
   doc.text(financeeGettext("Vendor:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(vendor, margin + 22, y);
   y += 8;
   doc.setFont("helvetica", "bold");
-  doc.text(window.AutoSerialReturns ? AutoSerialReturns.text("pdf_total") : financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
+  doc.text(window.AutoSerialReturns ? AutoSerialReturns.text("pdf_total") : window.AutoSerialItemReturns ? AutoSerialItemReturns.text("pdf_total") : financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
   y += 8;
   doc.setFont("helvetica", "bold");
   doc.text(financeeGettext("Return Amount:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(financeeFormat("PKR %(value0)s", {value0: (totalAmt)}), margin + 38, y);
@@ -1173,6 +1186,8 @@ function downloadReturnPDF() {
   // A company with automatic serials prints its lines of bill, item and quantity.
   if (window.AutoSerialReturns) y = AutoSerialReturns.pdfTable(doc, margin, W, y);
   else {
+    // A return of lines by quantity alone has no typed serial to list.
+    if (!(window.AutoSerialItemReturns && AutoSerialItemReturns.only())) {
     // Table header
     doc.setFillColor(243, 244, 246);
     doc.rect(margin, y, W - margin * 2, 8, "F");
@@ -1201,7 +1216,10 @@ function downloadReturnPDF() {
       y += 7;
       if (y > 270) { doc.addPage(); y = 20; }
     });
+    }
   }
+  // A company that keeps some items by quantity prints its lines of bill, item and quantity.
+  if (window.AutoSerialItemReturns) y = AutoSerialItemReturns.pdfTable(doc, margin, W, y);
 
   // Footer line
   y += 6;

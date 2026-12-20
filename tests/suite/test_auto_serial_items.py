@@ -483,6 +483,22 @@ def run(t, setup_conn):
             sorted(t.call_json("SELECT auto_serial_items_sale_return_serials(%s, '[]', %s::jsonb, %s)",
                                [customer, json.dumps([{"invoice_id": cable_sale, "item_name": cable, "qty": 2}]),
                                 cable_return])) == sorted([first_cables[2], first_cables[1]]))
+    refused("that return left with typed serials alone is refused in quantities too",
+            "SELECT auto_serial_items_sale_return_serials(%s, '[]', '[]', %s)", [customer, cable_return],
+            "1 of this return's pieces has been sold again")
+    refused("so is any change at all, as a delete is",
+            "SELECT auto_serial_items_sale_return_guard(%s)", [cable_return],
+            "1 of this return's pieces has been sold again")
+    saved_pieces = json.dumps([row[0] for row in t.q(
+        "SELECT serial_number::text FROM salesreturnitems WHERE sales_return_id = %s", [cable_return])])
+    saved_date = t.one("SELECT return_date FROM salesreturns WHERE sales_return_id = %s", [cable_return])
+    refused("and another date for it",
+            "SELECT auto_serial_items_sale_return_guard(%s, %s::jsonb, %s::date + 1)",
+            [cable_return, saved_pieces, saved_date], "1 of this return's pieces has been sold again")
+    t.ok(g, "the same pieces on the same date pass the guard",
+         "SELECT auto_serial_items_sale_return_guard(%s, %s::jsonb, %s::date)", [cable_return, saved_pieces, saved_date])
+    t.ok(g, "and a return nothing stands on passes it whatever changes",
+         "SELECT auto_serial_items_sale_return_guard(%s)", [returned])
     t.check(g, "a return whose typed serial was sold again is left to the existing refusal",
             t.one("SELECT auto_serial_items_sale_return_blocked(%s)", [returned]) is None)
 

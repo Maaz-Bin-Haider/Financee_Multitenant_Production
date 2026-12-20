@@ -605,6 +605,36 @@ BEGIN
 END;
 $$;
 
+-- A saved customer return some of whose pieces by quantity were sold again or
+-- went back to the vendor keeps its pieces and its date: refused in quantities
+-- when they change. With no serials given, any change at all is asked about,
+-- as a delete is.
+CREATE OR REPLACE FUNCTION auto_serial_items_sale_return_guard(p_return_id bigint, p_serials jsonb DEFAULT NULL,
+                                                               p_return_date date DEFAULT NULL) RETURNS void
+LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_blocked text;
+BEGIN
+    IF p_return_id IS NULL OR NOT auto_serial_items_enabled() THEN
+        RETURN;
+    END IF;
+    v_blocked := auto_serial_items_sale_return_blocked(p_return_id);
+    IF v_blocked IS NULL THEN
+        RETURN;
+    END IF;
+    IF p_serials IS NULL OR jsonb_typeof(p_serials) <> 'array'
+       OR (SELECT COALESCE(array_agg(upper(btrim(s.value)) ORDER BY 1), '{}')
+           FROM jsonb_array_elements_text(p_serials) s(value))
+          IS DISTINCT FROM
+          (SELECT COALESCE(array_agg(upper(btrim(r.serial_number::text)) ORDER BY 1), '{}')
+           FROM salesreturnitems r WHERE r.sales_return_id = p_return_id)
+       OR (p_return_date IS NOT NULL AND p_return_date IS DISTINCT FROM
+           (SELECT return_date FROM salesreturns WHERE sales_return_id = p_return_id)) THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = v_blocked;
+    END IF;
+END;
+$$;
+
 -- The serials a customer return means: the typed serials, as they were sent,
 -- and then the pieces of its lines by quantity. Each such line names a sale
 -- invoice of the customer, an item kept by quantity and a quantity; an edited
@@ -626,12 +656,13 @@ DECLARE
     v_given text[] := '{}';
     v_taken jsonb := '{}';
     v_key text;
-    v_blocked text;
 BEGIN
     PERFORM auto_serial_items_require_on();
     PERFORM auto_serial_items_check_typed(p_serials);
     IF p_lines IS NULL OR jsonb_typeof(p_lines) = 'null'
        OR (jsonb_typeof(p_lines) = 'array' AND jsonb_array_length(p_lines) = 0) THEN
+        -- A return left with typed serials alone still lets go of its pieces by quantity.
+        PERFORM auto_serial_items_sale_return_guard(p_return_id, v_typed);
         RETURN p_serials;
     END IF;
     PERFORM auto_serial_check_lines(p_lines, 'sale_return');
@@ -700,17 +731,7 @@ BEGIN
 
     -- A saved return some of whose pieces by quantity were sold again or went
     -- back to the vendor keeps its pieces: said in quantities when they change.
-    IF p_return_id IS NOT NULL THEN
-        v_blocked := auto_serial_items_sale_return_blocked(p_return_id);
-        IF v_blocked IS NOT NULL AND (
-                SELECT COALESCE(array_agg(upper(btrim(s.value)) ORDER BY 1), '{}')
-                FROM jsonb_array_elements_text(v_typed || to_jsonb(v_given)) s(value))
-            IS DISTINCT FROM (
-                SELECT COALESCE(array_agg(upper(btrim(r.serial_number::text)) ORDER BY 1), '{}')
-                FROM salesreturnitems r WHERE r.sales_return_id = p_return_id) THEN
-            RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = v_blocked;
-        END IF;
-    END IF;
+    PERFORM auto_serial_items_sale_return_guard(p_return_id, v_typed || to_jsonb(v_given));
     RETURN v_typed || to_jsonb(v_given);
 END;
 $$;

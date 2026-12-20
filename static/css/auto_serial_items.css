@@ -135,3 +135,58 @@
 .auto-serial-items-option.auto-serial-items-option-empty .auto-serial-items-option-stock {
   color: var(--text-tertiary);
 }
+
+/* Return screens: under the serial rows, the lines by quantity. Each has the invoice (or bill) and
+   item with what can come back under it, the quantity, the price the pieces come back at and Remove. */
+.auto-serial-items-return {
+  margin-top: 22px;
+}
+.return-serial-row.auto-serial-items-return-row,
+.return-col-headers.auto-serial-items-return-headers {
+  grid-template-columns: minmax(0, 2fr) 110px minmax(0, 1fr) auto;
+}
+.return-col-headers.auto-serial-items-return-headers[hidden],
+.auto-serial-items-return-hint[hidden] {
+  display: none;
+}
+.auto-serial-items-return-hint {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.return-serial-row.auto-serial-items-return-row {
+  align-items: start;
+}
+.auto-serial-items-return-field {
+  position: relative;
+  min-width: 0;
+}
+.return-serial-row.auto-serial-items-return-row input.auto-serial-items-pick {
+  width: 100%;
+  font-weight: 600;
+}
+.return-serial-row.auto-serial-items-return-row .auto-serial-items-stock {
+  margin-top: 4px;
+  min-height: 1em;
+}
+.return-serial-row.auto-serial-items-return-row .return-row-remove {
+  margin-top: 4px;
+}
+.items_suggestions.auto-serial-items-return-options .auto-serial-items-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.items_suggestions.auto-serial-items-return-options .auto-serial-items-option-empty {
+  cursor: default;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 700px) {
+  .return-serial-row.auto-serial-items-return-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .return-serial-row.auto-serial-items-return-row .auto-serial-items-return-field {
+    grid-column: 1 / -1;
+  }
+}

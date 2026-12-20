@@ -712,6 +712,8 @@ from financee.history import latest_documents
 from financee.save_once import save_once
 from auto_serials.returns import return_post, return_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
+from auto_serial_items.documents import kept_by_quantity, serial_not_found
+from auto_serial_items.returns import check_return, fill_return, return_by_kind
 
 # Create your views here.
 
@@ -750,6 +752,7 @@ def _purchase_return_payload_matches_current(return_id, data, return_date):
 
 @login_required
 @save_once
+@kept_by_quantity
 def createPurchaseReturn(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_create_purchase_return)
@@ -773,6 +776,10 @@ def _serial_create_purchase_return(request):
         # A company with automatic serials returns by bill, item and quantity.
         if auto_serials_enabled(request):
             return return_post(request, data, action, purchase_return_ID, "purchase")
+        # A company that keeps some items by quantity: the lines by quantity are read here.
+        answer = check_return(request, data, action, purchase_return_ID, "purchase")
+        if answer:
+            return answer
         
         # New or Update Purchase Return
         if action == "submit":
@@ -845,6 +852,10 @@ def _serial_create_purchase_return(request):
                     logger.exception('swallowed exception in %s', __name__)
                     return JsonResponse({"success": False, "message": gettext("Invalid Serial Data!")})
                 
+                # The pieces the lines by quantity mean, after the typed serials.
+                refusal = fill_return(request, data, purchase_return_ID, "purchase")
+                if refusal:
+                    return refusal
 
                 if not purchase_return_ID:
                     # Executing Create_purchase_ return function
@@ -951,9 +962,13 @@ def _serial_create_purchase_return(request):
     return render(request,'purchase_return_templates/purchase_return_template.html')
 
 @login_required
+@kept_by_quantity
 def purchase_return_lookup(request,serial:str):
     if auto_serials_enabled(request):
         return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
+    not_found = serial_not_found(request, serial)
+    if not_found:
+        return JsonResponse(not_found)
     #validating Serial Number
     try:
         serial = str(serial)
@@ -986,6 +1001,7 @@ def purchase_return_lookup(request,serial:str):
     return JsonResponse({ "success": True, "item_name": item[0][0], "item_price": item[0][1]})
     
 @login_required
+@kept_by_quantity
 def get_purchase_return(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_get_purchase_return)
@@ -1085,7 +1101,8 @@ def _serial_get_purchase_return(request):
     # Sending to frontend
     try:
         
-        return JsonResponse(return_without_serials(request, result_data[0], "purchase"),safe=False)
+        return JsonResponse(return_by_kind(request, return_without_serials(request, result_data[0], "purchase"),
+                                           "purchase"), safe=False)
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid purchase-return data format.")})
     

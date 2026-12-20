@@ -7499,3 +7499,15 @@ msgstr "\"%(item)s\" کے لیے صفر سے زیادہ قیمت درج کریں
 
 msgid "Pieces kept by quantity already returned by the customer: %(count)s."
 msgstr "تعداد سے رکھے گئے پیس جو گاہک پہلے ہی واپس کر چکا ہے: %(count)s۔"
+
+msgid "Add Line by Quantity"
+msgstr "تعداد سے لائن شامل کریں"
+
+msgid "Items by Quantity to Return"
+msgstr "تعداد سے واپس کرنے والی اشیاء"
+
+msgid "No item kept by quantity is left to return for this customer."
+msgstr "اس گاہک کے لیے تعداد سے رکھی گئی کوئی آئٹم واپس کرنے کو باقی نہیں۔"
+
+msgid "No item kept by quantity is in stock to return to this vendor."
+msgstr "اس وینڈر کو واپس کرنے کے لیے تعداد سے رکھی گئی کوئی آئٹم اسٹاک میں نہیں۔"

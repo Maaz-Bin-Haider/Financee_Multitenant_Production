@@ -10,7 +10,9 @@ window.InvoiceAllocationReturn = (() => {
             const response = await fetch("/invoice-allocations/return-preview/" + kind + "/", {
                 method: "POST",
                 headers: {"Content-Type": "application/json", "X-CSRFToken": csrf ? decodeURIComponent(csrf.slice(10)) : ""},
-                body: JSON.stringify({serials, return_id: returnId}),
+                // A company that keeps some items by quantity sends its lines by quantity too.
+                body: JSON.stringify(window.AutoSerialItemReturns
+                    ? AutoSerialItemReturns.withLines({serials, return_id: returnId}) : {serials, return_id: returnId}),
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || financeeGettext("Unable to preview affected allocations."));

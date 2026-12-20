@@ -559,6 +559,8 @@ function recalcAmount() {
   });
   const amountEl = document.getElementById("totalReturnAmount");
   if (amountEl) amountEl.textContent = total.toFixed(2);
+  // A company that keeps some items by quantity counts its lines by quantity too.
+  if (window.AutoSerialItemReturns) AutoSerialItemReturns.totals(total);
 }
 
 // The pieces of the return that is open: it takes its own pieces back when they are typed again.
@@ -709,9 +711,15 @@ async function submitSaleReturn(event) {
       description: (document.getElementById("sale_return_description")?.value || "").trim(),
     });
   }
+  // A company that keeps some items by quantity adds lines of invoice, item and quantity.
+  const byQuantity = window.AutoSerialItemReturns ? AutoSerialItemReturns.lines() : null;
+  if (byQuantity && byQuantity.problem && action !== "delete") {
+    Alerts.warning(byQuantity.problem, { title: financeeGettext("No Valid Items") });
+    return;
+  }
   const serials    = returnSerials();
 
-  if (serials.length === 0) {
+  if (serials.length === 0 && !(byQuantity && byQuantity.items.length)) {
     // Swal.fire({ icon: "warning", title: "No Serials", text: "Enter at least one serial number." });
     Alerts.warning(financeeGettext("Enter at least one serial number."), { title: financeeGettext("No Serials") });
     return;
@@ -730,6 +738,7 @@ async function submitSaleReturn(event) {
     action,
     description: (document.getElementById("sale_return_description")?.value || "").trim()
   };
+  if (byQuantity && byQuantity.items.length && action !== "delete") payload.lines = byQuantity.items;
 
   if (!payload.return_id && action === "submit" && customer === "Cash Sale") {
     prepareWalkInRefund(payload);
@@ -737,6 +746,7 @@ async function submitSaleReturn(event) {
     if (action === "submit" && window.InvoiceAllocationReturn &&
         !await InvoiceAllocationReturn.confirm("sale", serials, payload.return_id, () =>
           JSON.stringify(returnSerials()) === JSON.stringify(serials) &&
+          (!window.AutoSerialItemReturns || AutoSerialItemReturns.same(payload.lines)) &&
           document.getElementById("current_return_id").value === payload.return_id &&
           document.getElementById("search_name").value.trim() === payload.party_name &&
           document.getElementById("return_date").value === payload.return_date)) return;
@@ -813,6 +823,8 @@ function renderSaleReturnData(data) {
       addSerialRow(false, { serial: item.serial_number || "", ...piece });
     });
   }
+  // The lines by quantity of a company that keeps some items by quantity, under the serials.
+  if (window.AutoSerialItemReturns) AutoSerialItemReturns.render(data, postedWalkInRefunds.length > 0);
 
   updateCount();
   const locked = postedWalkInRefunds.length > 0;
@@ -956,6 +968,7 @@ $(document).ready(function () {
 
   // Initialise with 3 blank rows
   for (let i = 0; i < 3; i++) addSerial(false);
+  if (window.AutoSerialItemReturns) AutoSerialItemReturns.start(updateCount);
   document.getElementById("return_date").value = financeeToday();
 });
 
@@ -1085,7 +1098,7 @@ function downloadReturnPDF() {
   doc.text(financeeGettext("Customer:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(customer, margin + 28, y);
   y += 8;
   doc.setFont("helvetica", "bold");
-  doc.text(window.AutoSerialReturns ? AutoSerialReturns.text("pdf_total") : financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
+  doc.text(window.AutoSerialReturns ? AutoSerialReturns.text("pdf_total") : window.AutoSerialItemReturns ? AutoSerialItemReturns.text("pdf_total") : financeeGettext("Total Serials:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(String(totalSerials), margin + 36, y);
   y += 8;
   doc.setFont("helvetica", "bold");
   doc.text(financeeGettext("Return Amount:"), margin, y); doc.setFont("helvetica", "normal"); doc.text(financeeFormat("PKR %(value0)s", {value0: (totalAmt)}), margin + 38, y);
@@ -1094,6 +1107,8 @@ function downloadReturnPDF() {
   // A company with automatic serials prints its lines of invoice, item and quantity.
   if (window.AutoSerialReturns) y = AutoSerialReturns.pdfTable(doc, margin, W, y);
   else {
+    // A return of lines by quantity alone has no typed serial to list.
+    if (!(window.AutoSerialItemReturns && AutoSerialItemReturns.only())) {
     // Table header
     doc.setFillColor(243, 244, 246);
     doc.rect(margin, y, W - margin * 2, 8, "F");
@@ -1122,7 +1137,10 @@ function downloadReturnPDF() {
       y += 7;
       if (y > 270) { doc.addPage(); y = 20; }
     });
+    }
   }
+  // A company that keeps some items by quantity prints its lines of invoice, item and quantity.
+  if (window.AutoSerialItemReturns) y = AutoSerialItemReturns.pdfTable(doc, margin, W, y);
 
   if (postedWalkInRefunds.length) {
     if (y > 245) { doc.addPage(); y = 20; }
@@ -1230,14 +1248,18 @@ async function prepareWalkInRefund(payload) {
   walkInRefundPending = true;
   const serialKey = JSON.stringify(payload.serials);
   const selectionChanged = () => serialKey !== JSON.stringify(returnSerials())
+    || (window.AutoSerialItemReturns && !AutoSerialItemReturns.same(payload.lines))
     || document.getElementById("return_date").value !== payload.return_date
     || document.getElementById("search_name").value.trim() !== payload.party_name
     || document.getElementById("current_return_id").value;
+  // The refund is worked out over the lines by quantity too, when the return has any.
+  const preview = { action: "refund_preview", serials: payload.serials, return_date: payload.return_date };
+  if (payload.lines) { preview.lines = payload.lines; preview.party_name = payload.party_name; }
   try {
     const response = await fetch("/saleReturn/create-sale-return/", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
-      body: JSON.stringify({ action: "refund_preview", serials: payload.serials, return_date: payload.return_date }),
+      body: JSON.stringify(preview),
     });
     const data = await response.json();
     if (selectionChanged()) return;

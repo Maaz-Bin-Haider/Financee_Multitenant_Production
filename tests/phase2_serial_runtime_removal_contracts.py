@@ -172,11 +172,19 @@ sales_sidebar_condition = next(
 # _serial_get_sale reopens such a line as item, quantity and price. For every
 # other company each of those calls returns at once and the view runs the
 # statements it ran before.
+# Re-pinned 2026-12-20 for the same option on the return screens:
+# saleReturn/views.py and purchaseReturn/views.py. For a company with it,
+# _serial_create_sale_return and _serial_create_purchase_return have the
+# return's lines by quantity read right after the request (check_return) and
+# turned into the pieces they mean once the view's own checks have passed
+# (fill_return); _serial_get_sale_return and _serial_get_purchase_return
+# reopen those pieces as lines of invoice or bill, item and quantity
+# (return_by_kind). For every other company each call returns at once.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "64d2eb274d67ae701b2d98d6f1615a63b1a262613d2c458a4923f369bf6de237",
     "sale/views.py": "6ab2d7fb2540dc91f0b8a47e54f0c395f36af29467163f1b53a29b9af0f6ef9e",
-    "purchaseReturn/views.py": "7b0d4ae0ff909c3c1f765ba03dbce4f5bf1270620566533fb82750e1dbe9a331",
-    "saleReturn/views.py": "dbfd755645760913c66e36e10b1344d6c9860f1e66a17e6e7cde5312ebb8342b",
+    "purchaseReturn/views.py": "14adf86e6fa0b028ba1472f89a9fe9f239e0a36e71375221fd33e660c64df5bc",
+    "saleReturn/views.py": "5e950ce61a0ff4f0cef0c853580736ae82f0804acf32983c893af3a927f45ac9",
 }
 
 
@@ -377,10 +385,14 @@ checks = {
     # the item, purchase and opening stock templates load one tag that renders
     # nothing for any other company. Re-pinned the same day for the sale screen:
     # sales_script.js calls in at four places behind the same check, and the
-    # sale template loads the same tag.
-    "291 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 291
-        and files_hash(serial_ui_paths) == "cbeede09f836c55e04c3660da8611b90925359044a3cefa638bc0deb2729ce7b",
+    # sale template loads the same tag. Re-pinned the same day for the return
+    # screens: sale_return_script.js, purchase_return_script.js and
+    # invoice_allocation_return.js call into a new script,
+    # auto_serial_items_returns.js, behind window.AutoSerialItemReturns, and
+    # the two return templates load the tag at the end of the card's body.
+    "293 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 293
+        and files_hash(serial_ui_paths) == "85b539231d15b28e227f8a61a654fd995fede8f3dc94f1d454c314edcf8612ff",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -484,7 +496,7 @@ checks = {
     # same one file.
     "29 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "223b596ff762f0060a37ad325ab4e7d65e5bcbd8c938568c4719b154871ba8df",
+        and files_hash(serial_sql_paths) == "a0206d11ec3d0dce38ee3817646fe9fcd51e4d3c682669e059ca3cc629ccedf6",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

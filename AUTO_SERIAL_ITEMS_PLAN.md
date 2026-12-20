@@ -302,6 +302,8 @@ Every place that changes for a company with the option. For any other company ea
 
 **Exit criteria.** Steps 4 and 5 of the acceptance example give the listed stock and cost. Over-returning is refused in quantities. A refund goes back to the payment destinations it came from, and an allocated invoice releases what the return takes off it.
 
+**Record (2026-12-20).** Built: `auto_serial_items/returns.py`, `static/js/auto_serial_items_returns.js`, `templates/auto_serial_items/return_lines.html`, the guard `auto_serial_items_sale_return_guard` in the patch, and hooks in both return views, both return screens' scripts and the allocation release preview. A return holds typed serials and lines of invoice (or bill), item and quantity; a return whose piece was sold again keeps only a changed note. Checked: `tests/suite/test_auto_serial_items_returns_http.py` 67 of 67, `test_auto_serial_items.py` 115 of 115, the item and sale modules, every Node test, the catalogue test and every contract script. By eye, light and dark: a customer return and a return to a vendor with both kinds, their printouts, and the bank refund of a returned accessory. Still running when this was committed: the comparison of other companies' pages with the baseline and the full suite (`asi-baseline/compare-phase5.log`, `suite-phase5.log` in the session's scratchpad); read both before Phase 6 is committed.
+
 ## Phase 6 · Reports, Income Statement, Spotlight, linked expenses and report email
 
 1. Stock Worth, Item History, Sale-wise Profit and the Detailed Ledger's panel with both kinds, inside the existing report pages, with PDF and CSV.

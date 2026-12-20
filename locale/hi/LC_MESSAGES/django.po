@@ -7499,3 +7499,15 @@ msgstr "\"%(item)s\" के लिए शून्य से अधिक की
 
 msgid "Pieces kept by quantity already returned by the customer: %(count)s."
 msgstr "मात्रा से रखे गए पीस जो ग्राहक पहले ही लौटा चुका है: %(count)s।"
+
+msgid "Add Line by Quantity"
+msgstr "मात्रा से लाइन जोड़ें"
+
+msgid "Items by Quantity to Return"
+msgstr "मात्रा से वापस करने वाली वस्तुएँ"
+
+msgid "No item kept by quantity is left to return for this customer."
+msgstr "इस ग्राहक के लिए मात्रा से रखी गई कोई वस्तु वापस करने को बाकी नहीं।"
+
+msgid "No item kept by quantity is in stock to return to this vendor."
+msgstr "इस विक्रेता को वापस करने के लिए मात्रा से रखी गई कोई वस्तु स्टॉक में नहीं।"

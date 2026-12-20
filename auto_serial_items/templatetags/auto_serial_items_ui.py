@@ -9,6 +9,9 @@ from auto_serial_items.state import as_json, auto_serial_items_enabled, quantity
 register = template.Library()
 
 SCREENS = ("purchase", "opening", "sale")
+# The return screens add lines of invoice (or bill), item and quantity under their serial rows,
+# with their own script.
+RETURN_SCREENS = ("sale_return", "purchase_return")
 # Text the lines' script shows; translated with the page.
 LABELS = {
     "quantity": gettext_noop("Quantity"),
@@ -27,16 +30,56 @@ LABELS = {
     "more_in_stock": gettext_noop("%(count)s more in stock"),
     "over_stock": gettext_noop("Only %(count)s available"),
 }
+# Text the return lines' script shows.
+RETURN_LABELS = {
+    "add_line": gettext_noop("Add Line by Quantity"),
+    "quantity": gettext_noop("Quantity"),
+    "price": gettext_noop("Price"),
+    "total_qty": gettext_noop("Total Quantity"),
+    "returnable": gettext_noop("%(count)s can be returned"),
+    "over_returnable": gettext_noop("Only %(count)s can be returned"),
+    "line_problem": gettext_noop("Enter a whole quantity from 1 to 10,000 for %(item)s."),
+    "pdf_item": gettext_noop("Item"),
+    "pdf_qty": gettext_noop("Qty"),
+    "pdf_amount": gettext_noop("Amount"),
+    "pdf_total": gettext_noop("Total Quantity:"),
+}
+SALE_RETURN_LABELS = {
+    "section": gettext_noop("Items by Quantity to Return"),
+    "hint": gettext_noop("Choose a sale invoice and item, then type how many come back."),
+    "document_item": gettext_noop("Invoice and item"),
+    "search": gettext_noop("Search invoice or item…"),
+    "option": gettext_noop("Invoice #%(number)s · %(date)s"),
+    "chosen": gettext_noop("Invoice #%(number)s · %(item)s"),
+    "choose_line": gettext_noop("Choose a sale invoice and item for every line."),
+    "nothing": gettext_noop("No item kept by quantity is left to return for this customer."),
+    "pdf_document": gettext_noop("Invoice"),
+}
+PURCHASE_RETURN_LABELS = {
+    "section": gettext_noop("Items by Quantity to Return"),
+    "hint": gettext_noop("Choose a bill and item, then type how many go back."),
+    "document_item": gettext_noop("Bill and item"),
+    "search": gettext_noop("Search bill or item…"),
+    "option": gettext_noop("Bill #%(number)s · %(date)s"),
+    "chosen": gettext_noop("Bill #%(number)s · %(item)s"),
+    "choose_line": gettext_noop("Choose a bill and item for every line."),
+    "nothing": gettext_noop("No item kept by quantity is in stock to return to this vendor."),
+    "pdf_document": gettext_noop("Bill"),
+}
 
 
 @register.simple_tag(takes_context=True)
 def auto_serial_items_lines(context, screen):
-    """On a purchase bill, an opening stock load or a sale invoice: what the screen needs to take a
-    line of an item kept by quantity beside its lines with serials; nothing at all for a company
-    that keeps every item by serial number."""
+    """On a purchase bill, an opening stock load, a sale invoice or a return: what the screen needs to
+    take a line of an item kept by quantity beside its lines with serials; nothing at all for a
+    company that keeps every item by serial number."""
     request = context.get("request")
-    if request is None or screen not in SCREENS or not auto_serial_items_enabled(request):
+    if request is None or screen not in SCREENS + RETURN_SCREENS or not auto_serial_items_enabled(request):
         return ""
+    if screen in RETURN_SCREENS:
+        labels = dict(RETURN_LABELS, **(SALE_RETURN_LABELS if screen == "sale_return" else PURCHASE_RETURN_LABELS))
+        page_data = {"screen": screen, "labels": {key: _(text) for key, text in labels.items()}}
+        return render_to_string("auto_serial_items/return_lines.html", {"page_data": page_data}, request=request)
     page_data = {"screen": screen, "labels": {key: _(text) for key, text in LABELS.items()},
                  "items": quantity_items(request)}
     return render_to_string("auto_serial_items/lines.html", {"page_data": page_data}, request=request)

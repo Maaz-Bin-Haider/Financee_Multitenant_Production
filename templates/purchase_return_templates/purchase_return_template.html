@@ -250,7 +250,7 @@
 
         <div class="return-serial-section" id="serials"></div>{% auto_serials_lines "purchase_return" %}
 
-      </div><!-- /.sale-card-body -->
+      {% load auto_serial_items_ui %}{% auto_serial_items_lines "purchase_return" %}</div><!-- /.sale-card-body -->
 
       <!-- Hidden return ID -->
       <input type="hidden" id="current_return_id" value="{{ return_id }}">

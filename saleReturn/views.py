@@ -710,6 +710,8 @@ from financee.save_once import save_once
 from sale import walk_in
 from auto_serials.returns import return_post, return_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
+from auto_serial_items.documents import kept_by_quantity, serial_not_found
+from auto_serial_items.returns import check_return, fill_return, return_by_kind
 
 
 def _return_serials(serials):
@@ -747,6 +749,7 @@ def _sale_return_payload_matches_current(return_id, data, return_date):
 @login_required
 @never_cache
 @save_once
+@kept_by_quantity
 def createSaleReturn(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_create_sale_return)
@@ -770,6 +773,10 @@ def _serial_create_sale_return(request):
         # A company with automatic serials returns by invoice, item and quantity.
         if auto_serials_enabled(request):
             return return_post(request, data, action, sale_return_ID, "sale")
+        # A company that keeps some items by quantity: the lines by quantity are read here.
+        answer = check_return(request, data, action, sale_return_ID, "sale")
+        if answer:
+            return answer
         
         if action == "refund_preview":
             if (not request.user.has_perm("auth.create_sale_return")
@@ -888,6 +895,10 @@ def _serial_create_sale_return(request):
                     logger.exception('swallowed exception in %s', __name__)
                     return JsonResponse({"success": False, "message": gettext("Invalid Serial Data!")})
                 
+                # The pieces the lines by quantity mean, after the typed serials.
+                refusal = fill_return(request, data, sale_return_ID, "sale", sale_return_date)
+                if refusal:
+                    return refusal
 
                 if not sale_return_ID:
                     # Executing Create_sale_ return function
@@ -1013,9 +1024,13 @@ def _serial_create_sale_return(request):
     return render(request,'sale_return_templates/sale_return_template.html')
 
 @login_required
+@kept_by_quantity
 def sale_return_lookup(request,serial:str):
     if auto_serials_enabled(request):
         return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
+    not_found = serial_not_found(request, serial)
+    if not_found:
+        return JsonResponse(not_found)
     #validating Serial Number
     try:
         serial = str(serial)
@@ -1057,6 +1072,7 @@ def sale_return_lookup(request,serial:str):
     return JsonResponse({ "success": True, "item_name": item[0][0], "item_price": item[0][1]})
 
 @login_required  
+@kept_by_quantity
 def get_sale_return(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_get_sale_return)
@@ -1156,7 +1172,7 @@ def _serial_get_sale_return(request):
     # Sending to frontend
     try:
         
-        result = return_without_serials(request, result_data[0], "sale")
+        result = return_by_kind(request, return_without_serials(request, result_data[0], "sale"), "sale")
         return_id = result.get("sales_return_id")
         if return_id:
             result["walk_in_refunds"] = walk_in.refund_payments(return_id)
