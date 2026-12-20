@@ -1,6 +1,6 @@
 # Financee automatic serials for chosen items plan: one company with items kept by serial number and items kept by quantity
 
-Created 2026-12-20. Baseline: `origin/main` at `7c3a3b4`. Status: **the owner chose the approach and answered the open questions on 2026-12-20. Decision 0 awaits the owner's confirmation, and nothing is built.** Work will be on the local branch `feature/auto-serial-items` in small commits, and nothing is pushed, deployed or switched on for a company until the owner says so.
+Created 2026-12-20. Baseline: `origin/main` at `7c3a3b4`. Status: **the owner chose the approach, answered the open questions and confirmed decision 0 on 2026-12-20, and said to build every phase without stopping, then hand over a local review copy. Nothing is pushed until the owner has reviewed it and says so.** Work is on the local branch `feature/auto-serial-items` in small commits, and nothing is deployed or switched on for a company until the owner says so.
 
 ## The request
 
@@ -53,7 +53,7 @@ These points were read from the code on the baseline commit.
 
 `CLAUDE.md` says Financee is serial-only and that no inventory-mode concept may be reintroduced. This design adds no kind of company and no second stock system. Every piece of every item still has a serial number in `purchaseunits`, every document is still saved by the existing serial functions, and nothing of the retired quantity family returns. What is new is only where the choice "the system makes and hides this serial" is kept: on the item, not on the whole company.
 
-The owner decides that this is acceptable (decision 0), as for automatic serials on 2026-12-14. If confirmed, `CLAUDE.md`, `README.md` and `PROJECT_CONTEXT.md` gain a paragraph saying so when the feature is complete. No feature key, permission or object name uses the reserved `quantity` prefix.
+The owner confirmed on 2026-12-20 that this is acceptable (decision 0), as for automatic serials on 2026-12-14. `CLAUDE.md`, `README.md` and `PROJECT_CONTEXT.md` gain a paragraph saying so when the feature is complete. No feature key, permission or object name uses the reserved `quantity` prefix.
 
 ## Proposed design
 
@@ -198,7 +198,7 @@ Every place that changes for a company with the option. For any other company ea
 
 | # | Decision | Outcome |
 | --- | --- | --- |
-| 0 | This keeps the one serial engine and is not a new kind of company or the retired inventory mode | **Awaiting the owner's confirmation** (asked and explained 2026-12-20). |
+| 0 | This keeps the one serial engine and is not a new kind of company or the retired inventory mode | **Confirmed by the owner, 2026-12-20,** after it was explained in plain words. |
 | 1 | Where the choice is kept | **Decided by the owner, 2026-12-20: on each item.** By category and by document line were set aside. |
 | 2 | Wording and when it can change | **Decided by the owner, 2026-12-20:** "By serial number" and "By quantity"; editable on the update item page, locked after the first purchase. |
 | 3 | Who can have the option | **Decided by the owner, 2026-12-20: a new company only, for now.** |
@@ -207,9 +207,9 @@ Every place that changes for a company with the option. For any other company ea
 | 6 | Income Statement | **Decided by the owner, 2026-12-20:** by cost of goods sold. |
 | 7 | Optional serial boxes on a quantity line of a sale | **Decided by the owner, 2026-12-20: left out.** |
 | 8 | Which pieces a quantity line takes or brings back | **Carried over from automatic serials (2026-12-14):** a sale takes the oldest first; a customer return brings back the chosen invoice's pieces, last picked first; a return to a vendor names the bill. |
-| 9 | A new item's kind when nothing is chosen | **Proposed:** "By serial number", which is what every item is today. |
+| 9 | A new item's kind when nothing is chosen | **Proposed 2026-12-20 and not objected to:** "By serial number", which is what every item is today. The owner can change it at the review. |
 | 10 | Report email for such a company | **Follows from decision 4:** built from the same reader as its Sale-wise Profit screen. `CLAUDE.md`'s sentence on report emails is widened to say so. |
-| 11 | Linked expense on one piece | **Proposed:** offered for a serial item only. |
+| 11 | Linked expense on one piece | **Proposed 2026-12-20 and not objected to:** offered for a serial item only. The owner can change it at the review. |
 
 ## Phase 1 · Decisions, names and baseline
 
