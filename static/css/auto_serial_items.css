@@ -93,3 +93,45 @@
   background: var(--tint-blue);
   vertical-align: middle;
 }
+
+/* Sale invoice: a line by quantity keeps the screen's columns. The item is chosen from a list that
+   shows the stock of each, and the stock left stands under it. */
+.item-row.auto-serial-items-row .item_name_field {
+  position: relative;
+}
+.item-row.auto-serial-items-row .item_name_field input.auto-serial-items-item {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--brand-primary-border);
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+}
+.item-row.auto-serial-items-row .item_name_field input.auto-serial-items-item:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-light);
+}
+.item-row.auto-serial-items-row .item_name_field .auto-serial-items-stock {
+  margin-top: 4px;
+  min-height: 1em;
+}
+.auto-serial-items-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auto-serial-items-option .auto-serial-items-option-stock {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.auto-serial-items-option.auto-serial-items-option-empty,
+.auto-serial-items-option.auto-serial-items-option-empty .auto-serial-items-option-stock {
+  color: var(--text-tertiary);
+}

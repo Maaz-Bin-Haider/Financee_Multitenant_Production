@@ -22,6 +22,8 @@ from . import walk_in
 from landed_cost.selling import final_cost_for_warning
 from auto_serials.sale import delete_refusal, sale_submit, sale_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
+from auto_serial_items.documents import (check_sale, fill_sale, kept_by_quantity, sale_by_kind, sale_delete_refusal,
+                                         serial_not_found)
 
 import logging
 logger = logging.getLogger(__name__)
@@ -73,6 +75,7 @@ def _sale_payload_matches_current(sale_id, data, sale_date, with_note=True):
 
 @login_required
 @save_once
+@kept_by_quantity
 def sales(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_sales)
@@ -123,6 +126,11 @@ def _serial_sales(request):
             
             try:
                 data = parse_json_or_multipart_payload(request)
+                # A company that keeps some items by quantity: those lines are checked here, and get
+                # their pieces after this view's own checks. None for any other company.
+                refusal = check_sale(request, data)
+                if refusal:
+                    return refusal
                 _is_cash_sale = (data.get("sale_type") or "credit").lower() == "cash"
                 # validation example
                 if not _is_cash_sale and not data.get("party_name"):
@@ -307,6 +315,11 @@ def _serial_sales(request):
                     logger.exception('swallowed exception in %s', __name__)
                     return JsonResponse({"success": False, "message": gettext("Unexpected Error Please try again!")})
                 
+                # Each line by quantity gets its pieces, after the question before selling it below cost.
+                refusal = fill_sale(request, data, sale_id, payment_params if payment_requested else None)
+                if refusal:
+                    return refusal
+
                 # Execute DB function
                 if not sale_id: # means new Sale
                     try:
@@ -517,12 +530,18 @@ def _serial_sales(request):
                         if auto_serials_enabled(request):
                             # Never listed: the company does not see serial numbers.
                             return JsonResponse({"success": False, "message": delete_refusal(sale_id)})
+                        # Returned pieces of items kept by quantity are counted, and leave the list of serials.
+                        counted, counted_alone = sale_delete_refusal(request, result, sale_id)
+                        if counted_alone:
+                            return JsonResponse({"success": False, "message": counted_alone})
                         returned_serials = result.get("returned_serials", [])
 
                         # Build detailed message lines
                         details = []
                         if returned_serials:
                             details.append(f"• Returned Serials: {', '.join(returned_serials)}")
+                        if counted:
+                            details.append(f"• {counted}")
 
                         message = (
                             "Delete blocked: some serial numbers you are trying to remove "
@@ -563,6 +582,7 @@ def _serial_sales(request):
     return render(request, "sale_templates/sale_template.html", walk_in.payment_context())
 
 @login_required
+@kept_by_quantity
 def get_sale(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_get_sale)
@@ -661,7 +681,7 @@ def _serial_get_sale(request):
     try:
         
         # A company with automatic serials gets each line's item, quantity, price and note only.
-        invoice = sale_without_serials(request, result_data[0])
+        invoice = sale_by_kind(request, sale_without_serials(request, result_data[0]))
         invoice_id = invoice.get("sales_invoice_id")
         if invoice_id:
             invoice["walk_in_payments"] = walk_in.sale_payments(invoice_id)
@@ -761,6 +781,7 @@ def get_item_by_serial_for_sale(serial, sale_id=None):
 
 
 @login_required
+@kept_by_quantity
 def sale_lookup_serial(request, serial: str):
     """
     AJAX endpoint: GET /sale/lookup/<serial>/?sale_id=<the open sale>
@@ -774,10 +795,15 @@ def sale_lookup_serial(request, serial: str):
 
     if auto_serials_enabled(request):
         return JsonResponse({"success": False, "message": gettext("This company does not enter serial numbers.")})
+    # A number with the look of the ones the system makes is no serial of this company's.
+    not_found = serial_not_found(request, serial)
+    if not_found:
+        return JsonResponse(not_found)
     return JsonResponse(get_item_by_serial_for_sale(serial, request.GET.get("sale_id")))
 
 
 @login_required
+@kept_by_quantity
 def sale_bulk_serial_lookup(request):
     """
     AJAX endpoint: POST /sale/bulk-lookup/
@@ -869,11 +895,11 @@ def sale_bulk_serial_lookup(request):
     invalid = []
 
     for serial in unique_serials:
-        result = get_item_by_serial_for_sale(serial, payload.get("sale_id"))
+        result = serial_not_found(request, serial) or get_item_by_serial_for_sale(serial, payload.get("sale_id"))
         if not result.get("success"):
             invalid.append(
                 {
-                    "serial": serial,
+                    "serial": result.get("shown", serial),
                     "reason": result.get("message", "Lookup failed."),
                 }
             )
@@ -904,6 +930,7 @@ def sale_bulk_serial_lookup(request):
 
 
 @login_required
+@kept_by_quantity
 def get_sale_summary(request):
     from tenancy.capabilities import serial_inventory_view
     return serial_inventory_view(request, _serial_get_sale_summary)

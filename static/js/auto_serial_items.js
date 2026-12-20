@@ -290,19 +290,19 @@
       }
     });
   }
-  // A sale's line by quantity is built here, in the place of the line the screen made: the item is
-  // chosen from the items kept by quantity, with the stock left under it, then price and quantity.
-  // A reopened line of an item kept by serial number is left as the screen drew it.
+  // A sale's line by quantity, made from the line the screen built: the item is chosen from the items
+  // kept by quantity, with the stock left under it, then price and quantity are typed. The line keeps
+  // the screen's own columns; where its serials would be, a few words say how it is kept. A reopened
+  // line of an item kept by serial number is left as the screen drew it.
   function saleRow(rowEl, saved, onChange) {
     if (saved && !saved.by_quantity) return;
     changed.set(rowEl, onChange);
     rowEl.classList.add("auto-serial-items-row");
-    const remove = rowEl.querySelector(".remove-item");
-    rowEl.querySelectorAll(".serials, .row-actions").forEach(function (el) { el.remove(); });
-    Array.from(rowEl.children).forEach(function (el) {
-      // The empty column that sat between the quantity and the serials.
-      if (el.tagName === "DIV" && !el.className && !el.children.length && !el.textContent.trim()) el.remove();
-    });
+    const serials = rowEl.querySelector(".serials");
+    if (serials) {
+      serials.textContent = "";
+      serials.setAttribute("data-auto-serial-items-hint", text("hint"));
+    }
     const field = rowEl.querySelector(".item_name_field");
     const display = field.querySelector(".item-name-display");
     if (display) display.remove();
@@ -334,23 +334,19 @@
     qty.addEventListener("input", function () { tell(rowEl); refreshStock(); });
     qty.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
 
-    const note = document.createElement("div");
-    note.className = "auto-serial-items-note";
-    note.textContent = text("hint");
-    rowEl.appendChild(note);
-    const actions = document.createElement("div");
-    actions.className = "row-actions auto-serial-items-actions";
-    if (remove) {
-      actions.appendChild(remove);
-      remove.addEventListener("click", function () { setTimeout(refreshStock, 0); });
-    }
-    rowEl.appendChild(actions);
+    const remove = rowEl.querySelector(".remove-item");
+    if (remove) remove.addEventListener("click", function () { setTimeout(refreshStock, 0); });
 
     if (saved && saved.item_name) {
       const invoice = currentInvoice();
       if (held.invoice !== invoice) held = { invoice: invoice, items: {} };
       const key = nameKey(saved.item_name);
       held.items[key] = (held.items[key] || 0) + wholeQuantity(saved.qty);
+      // A reopened line says what is in stock of its item now, which may be less than when the page opened.
+      if (saved.in_stock != null && Object.prototype.hasOwnProperty.call(stock, key)) {
+        stock[key] = Number(saved.in_stock) || 0;
+        list.forEach(function (entry) { if (nameKey(entry.item_name) === key) entry.in_stock = stock[key]; });
+      }
     }
     refreshStock();
   }

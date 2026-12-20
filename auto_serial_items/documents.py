@@ -13,14 +13,16 @@ Every function here does nothing for a company without the option.
 
 import json
 import logging
+from decimal import Decimal
 from functools import wraps
+from uuid import UUID
 
 from django.db import connection
 from django.http import JsonResponse
 from django.utils.translation import gettext
 
 from .state import (GENERATED_SERIAL, as_json, auto_serial_items_enabled, database_refusal, is_generated,
-                    quantity_names)
+                    quantity_items, quantity_names)
 
 logger = logging.getLogger(__name__)
 
@@ -266,3 +268,149 @@ def load_by_kind(request, load):
                           in_stock=sum(1 for s in serials if s.get("in_stock")))
         items.append(shown_line)
     return dict(load, items=items)
+
+
+# ── Sale invoices ────────────────────────────────────────────────────
+
+def _checkout_invoice(cursor, data):
+    """The invoice a cash sale's bank payment already made with this checkout's key, or None."""
+    payment = data.get("walk_in_payment")
+    key = payment.get("request_key") if isinstance(payment, dict) else None
+    if not isinstance(key, str) or not key.strip():
+        return None
+    try:
+        key = str(UUID(key.strip()))
+    except ValueError:
+        return None
+    cursor.execute("SELECT to_regclass('walk_in_sale_settlements') IS NOT NULL")
+    if not cursor.fetchone()[0]:
+        return None
+    cursor.execute("SELECT sales_invoice_id FROM walk_in_sale_settlements WHERE request_key = %s::uuid", [key])
+    row = cursor.fetchone()
+    return row[0] if row else None
+
+
+def check_sale(request, data):
+    """Before the sale view checks a sale: each line by quantity is checked and marked, with the item's
+    own name and no serials. A cash sale's bank payment that was already saved with this checkout's key
+    gets the pieces that sale took, so that sending it again answers with the same invoice. Returns a
+    refusal to send, or None."""
+    if not auto_serial_items_enabled(request) or not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return None
+    try:
+        with connection.cursor() as cursor:
+            saved = _checkout_invoice(cursor, data)
+            if saved:
+                cursor.execute("SELECT auto_serial_items_sale_lines(%s::jsonb, %s)", [json.dumps(data["items"]), saved])
+            else:
+                cursor.execute("SELECT auto_serial_items_checked_lines(%s::jsonb)", [json.dumps(data["items"])])
+            data["items"] = as_json(cursor.fetchone()[0])
+    except Exception as exc:
+        return JsonResponse({"success": False, "message": _refusal(exc, gettext("Invalid request data!"))})
+    return None
+
+
+def _below_cost(request, cursor, items, sale_id):
+    """The question to ask before a line by quantity is sold at or below the cost of the pieces it
+    would take, or None. The sale view asks it of each typed serial; here a line is compared in total
+    with its pieces, against their final cost where linked expenses are shown and raise it."""
+    from landed_cost.reports import linked_costs_visible
+
+    cursor.execute("SELECT auto_serial_items_sale_preview_json(%s::jsonb, %s)", [json.dumps(items), sale_id])
+    preview = as_json(cursor.fetchone()[0]) or []
+    final_shown = linked_costs_visible(request)
+    for line in preview:
+        qty = int(line.get("qty") or 0)
+        if int(line.get("pieces") or 0) < qty:
+            continue  # Not enough in stock: the save refuses it in quantities.
+        selling = Decimal(str(line.get("unit_price") or 0)) * qty
+        cost = Decimal(str(line.get("cost") or 0))
+        final_cost = Decimal(str(line.get("final_cost") or 0))
+        values = {"item": line.get("item_name")}
+        if final_shown and final_cost > cost:
+            if selling == final_cost:
+                return gettext('The selling price of "%(item)s" is equal to the final cost of the pieces this sale '
+                               'takes (purchase cost plus linked expenses). Do you want to continue?') % values
+            if selling < final_cost:
+                return gettext('The selling price of "%(item)s" is less than the final cost of the pieces this sale '
+                               'takes (purchase cost plus linked expenses). Do you want to continue?') % values
+        elif selling == cost:
+            return gettext('The selling price of "%(item)s" is equal to the buying price of the pieces this sale '
+                           'takes. Do you want to continue?') % values
+        elif selling < cost:
+            return gettext('The selling price of "%(item)s" is less than the buying price of the pieces this sale '
+                           'takes. Do you want to continue?') % values
+    return None
+
+
+def fill_sale(request, data, sale_id=None, payment=None):
+    """After the sale view's own checks: the question before selling a line by quantity below cost,
+    unless it was answered, and then the pieces each such line takes, the oldest in stock first and,
+    on a changed invoice, the ones it already holds. ``payment`` is what ``walk_in.sale_parameters``
+    made for a cash sale paid by bank; its lines are replaced by the ones with their pieces. Returns
+    a refusal or a question to send, or None."""
+    if not auto_serial_items_enabled(request) or not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return None
+    try:
+        with connection.cursor() as cursor:
+            if not data.get("force"):
+                question = _below_cost(request, cursor, data["items"], sale_id)
+                if question:
+                    return JsonResponse({"success": False, "confirm": True, "message": question})
+            cursor.execute("SELECT auto_serial_items_sale_lines(%s::jsonb, %s)", [json.dumps(data["items"]), sale_id])
+            data["items"] = as_json(cursor.fetchone()[0])
+    except Exception as exc:
+        fallback = gettext("Failed to Update Sale, try again!") if sale_id else gettext("Failed to make Sale, try again!")
+        return JsonResponse({"success": False, "message": _refusal(exc, fallback)})
+    if payment is not None:
+        payment[2] = json.dumps(data["items"])  # the lines, in the place sale_parameters gives them
+    return None
+
+
+def sale_by_kind(request, invoice):
+    """A saved invoice as the sale screen reopens it: a line of an item kept by quantity as item,
+    quantity and price, marked ``by_quantity``, with what is in stock of the item now; every other
+    line, and every other company's invoice, exactly as it came."""
+    if not auto_serial_items_enabled(request):
+        return invoice
+    invoice = as_json(invoice)
+    if not isinstance(invoice, dict) or not isinstance(invoice.get("items"), list):
+        return invoice
+    names = quantity_names(request)
+    stock = {entry["item_name"]: entry["in_stock"] for entry in quantity_items(request)}
+    lines = []
+    for line in invoice["items"]:
+        line = _line_by_kind(line, names)
+        if isinstance(line, dict) and line.get("by_quantity"):
+            line["in_stock"] = stock.get(line.get("item_name"), 0)
+        lines.append(line)
+    return dict(invoice, items=lines)
+
+
+def sale_delete_refusal(request, result, sale_id):
+    """Why an invoice cannot be deleted, when returned pieces of items kept by quantity are in the way.
+
+    ``validate_sales_delete`` lists the serials customers returned. Here the generated ones leave the
+    list and are counted instead. Returns ``(line, whole)`` as ``bill_delete_refusal`` does."""
+    if not auto_serial_items_enabled(request) or not isinstance(result, dict):
+        return None, None
+    serials = result.get("returned_serials") or []
+    typed = [serial for serial in serials if not is_generated(serial)]
+    count = len(serials) - len(typed)
+    if not count:
+        return None, None
+    result["returned_serials"] = typed
+    if not typed:
+        return None, gettext("Sale invoice #%(invoice)s cannot be changed or deleted: a piece on it has been through "
+                             "a customer return.") % {"invoice": sale_id}
+    return gettext("Pieces kept by quantity already returned by the customer: %(count)s.") % {"count": count}, None
+
+
+def serial_not_found(request, serial):
+    """The sale screen's answer for a typed serial with the look kept for generated numbers: it is
+    never looked up, and the answer says why without repeating it (``shown`` stands for it in a list
+    of pasted serials). None for every other serial and every other company."""
+    if not not_typed(request, serial):
+        return None
+    return {"success": False, "shown": "AS-…",
+            "message": gettext("A serial number cannot be AS- and ten digits: those numbers are kept for the system.")}

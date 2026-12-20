@@ -1136,6 +1136,8 @@ function calculateTotal() {
 
 function updateQty(row) {
   if (window.AutoSerials) { calculateTotal(); return; }
+  // A line of an item kept by quantity: its quantity is typed, not counted from serials.
+  if (window.AutoSerialItems && AutoSerialItems.counted(row)) { calculateTotal(); return; }
   const inputs = row.querySelectorAll(".serials input");
   let count = 0;
   inputs.forEach(inp => { if (inp.value.trim()) count++; });
@@ -1596,6 +1598,13 @@ function buildAndSubmit(event) {
   }
   if (autoLines) items.push(...autoLines.items);
   else document.querySelectorAll(".item-row").forEach(row => {
+    if (window.AutoSerialItems && AutoSerialItems.counted(row)) {
+      // An item kept by quantity: item, quantity and price; the database picks the pieces.
+      const typed = AutoSerialItems.line(row);
+      if (typed && typed.problem) problem = problem || (action === "delete" ? null : typed.problem);
+      else if (typed) items.push(typed.line);
+      return;
+    }
     const item_name  = getItemNameFromRow(row);
     const unit_price = parseFloat(row.querySelector(".unit_price").value);
     const serials    = Array.from(row.querySelectorAll(".serials input"))
@@ -1921,6 +1930,8 @@ function renderSaleData(data) {
       itemsDiv.appendChild(row);
       if (window.AutoSerials) AutoSerials.row(row, item, calculateTotal);
       else updateQty(row);
+      // A reopened line of an item kept by quantity is drawn as one, with its quantity.
+      if (window.AutoSerialItems && item.by_quantity) AutoSerialItems.row(row, item, calculateTotal);
     });
   }
 
@@ -1940,6 +1951,8 @@ function renderSaleData(data) {
 window.addEventListener("DOMContentLoaded", () => {
   // Start with 3 blank rows
   for (let i = 0; i < 3; i++) addItemRow(false);
+  // A company that keeps some items by quantity adds those lines with a button of their own.
+  if (window.AutoSerialItems) AutoSerialItems.saleButton(document.querySelector(".btn-add-item"), () => addItemRow(false));
   calculateTotal();
   document.getElementById("sale_date").value = financeeToday();
   document.getElementById("walkInPaymentMethod")?.addEventListener("change", updateWalkInAmounts);

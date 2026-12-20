@@ -87,6 +87,7 @@ WORDED = tuple((re.compile(pattern), text) for pattern, text in (
      gettext_noop('"%(item)s" is kept by serial number: enter the serial numbers that go back.')),
     (r'"(?P<item>.+)" has already been bought, so how its stock is kept can no longer be changed\.',
      gettext_noop('"%(item)s" has already been bought, so how its stock is kept can no longer be changed.')),
+    (r'Enter a price above zero for "(?P<item>.+)"\.', gettext_noop('Enter a price above zero for "%(item)s".')),
 )) + AUTOMATIC_WORDED
 # Whole sentences of the patch, without values.
 PLAIN = (

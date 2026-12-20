@@ -281,6 +281,19 @@ Every place that changes for a company with the option. For any other company ea
 
 **Exit criteria.** The acceptance example's sale gives its cost of goods sold. Selling more covers than are in stock is refused in quantities. Two users selling the last covers at once give one success. A split payment on a sale with both kinds posts one balanced journal.
 
+**Record, 2026-12-20.** Done.
+
+- The sale screen has a second button, "Add Item by Quantity", beside "Add Item Row". Its row chooses an item kept by quantity from a list that shows each item's stock, then takes a price and a quantity; the stock left stands under the item and turns red when the rows ask for more than there is. Rows that wait for a scanned serial are untouched.
+- The sale view checks such lines right after it reads the request and gives them their pieces only after all its own checks: the oldest in stock first, and on a changed invoice the pieces it already holds. It saves through the unchanged `create_sale`, `update_sale_invoice` and the cash sale with a bank payment, so cost of goods sold is first in, first out.
+- Before a line by quantity is sold at or below what its pieces cost (their final cost where linked expenses raise it), the screen asks first, in items; a phone below cost still asks in the screen's own words.
+- A cash sale paid by bank or by split payment works with both kinds of line. Sending the same checkout again answers with the same invoice; the same checkout with other lines is refused.
+- A reopened invoice shows a line by quantity as item, quantity and price with what is in stock now, and prints the same way. A refused delete counts the returned pieces by quantity. A typed number with the generated look is never looked up, on its own or in a pasted list.
+- New in the patch: `auto_serial_items_sale_prices` (a sale's line by quantity needs a price above zero) and `auto_serial_items_sale_preview_json` (what the lines by quantity would take and what that costs). 29 functions now.
+- Tests: `tests/suite/test_auto_serial_items_sale_http.py`, 44 checks through the real views: the acceptance figures for a sale, every refusal, the question below cost, a change up and down, credit and cash sales, bank and split payment with a repeat of the same checkout, two users selling the last pieces at once (one saved, one refused in quantities), lookups, delete, permissions, balanced journals, Stock Worth equal to the stock account, no generated serial in any answer. The database test has 110 checks; the Node test covers the screen's four hooks.
+- Contracts 37 of 37 after the re-pin (`sale/views.py`, the UI files, the patch); every other contract script passes; five-language catalogues pass with two new sentences.
+- Continuity: 0 differences across 5 companies against the starting state.
+- Looked at by eye: a credit sale and a cash sale paid part by bank with a phone and accessories, their reopened screens and their printed invoices.
+
 ## Phase 5 · Returns
 
 1. Customer return and return to a vendor with scanned serials and quantity lines on one document.

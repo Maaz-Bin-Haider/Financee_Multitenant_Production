@@ -445,6 +445,48 @@ $$;
 
 -- ── Sales ───────────────────────────────────────────────────────────
 
+-- A sale's line by quantity needs a price above zero, as the sale screen asks
+-- of every line with serials.
+CREATE OR REPLACE FUNCTION auto_serial_items_sale_prices(p_quantity jsonb) RETURNS void
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+    v_name text;
+BEGIN
+    SELECT q.value->>'item_name' INTO v_name
+    FROM jsonb_array_elements(p_quantity) WITH ORDINALITY q(value, n)
+    WHERE COALESCE((q.value->>'unit_price')::numeric, 0) <= 0
+    ORDER BY q.n LIMIT 1;
+    IF v_name IS NOT NULL THEN
+        RAISE EXCEPTION USING ERRCODE = 'ALC01', MESSAGE = format('Enter a price above zero for "%s".', v_name);
+    END IF;
+END;
+$$;
+
+-- What a sale's lines by quantity would take, before it is saved: for each such
+-- line, in order, its item, quantity and price, how many pieces there are for
+-- it, and what those pieces cost, with and without their linked expenses. The
+-- sale screen asks before selling below cost from this. Nothing is refused for
+-- stock here; the save does that.
+CREATE OR REPLACE FUNCTION auto_serial_items_sale_preview_json(p_lines jsonb, p_invoice_id bigint DEFAULT NULL)
+RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    v_quantity jsonb;
+BEGIN
+    IF NOT auto_serial_items_enabled() THEN
+        RETURN '[]'::jsonb;
+    END IF;
+    v_quantity := auto_serial_items_quantity_lines(p_lines);
+    IF jsonb_array_length(v_quantity) = 0 THEN
+        RETURN '[]'::jsonb;
+    END IF;
+    PERFORM auto_serial_check_lines(v_quantity, 'bill');
+    PERFORM auto_serial_items_sale_prices(v_quantity);
+    RETURN (SELECT jsonb_agg((t.value - 'line') || jsonb_build_object('unit_price', v_quantity->((t.n - 1)::int)->'unit_price')
+                             ORDER BY t.n)
+            FROM jsonb_array_elements(auto_serial_sale_preview_json(v_quantity, p_invoice_id)) WITH ORDINALITY t(value, n));
+END;
+$$;
+
 -- The lines of a sale as create_sale, update_sale_invoice and the cash sale
 -- with a bank payment take them. A line by quantity gets the oldest pieces in
 -- stock (auto_serial_sale_picks); an edited sale keeps the pieces already on
@@ -466,6 +508,7 @@ BEGIN
     v_quantity := auto_serial_items_quantity_lines(p_lines);
     IF jsonb_array_length(v_quantity) > 0 THEN
         PERFORM auto_serial_check_lines(v_quantity, 'bill');
+        PERFORM auto_serial_items_sale_prices(v_quantity);
     END IF;
 
     IF p_invoice_id IS NOT NULL AND sale_invoice_has_returns(p_invoice_id) THEN

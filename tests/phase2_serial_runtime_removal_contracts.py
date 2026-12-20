@@ -164,9 +164,17 @@ sales_sidebar_condition = next(
 # and the serial check looks up no number of the system's look. For every
 # other company auto_serial_items_enabled() is false and the view runs the
 # statements it ran before.
+# Re-pinned 2026-12-20 for the same option on the sale screen: sale/views.py.
+# For a company with it, _serial_sales has its lines by quantity checked right
+# after the request is read (check_sale), asks before selling such a line
+# below cost and gives it its pieces once its own checks have passed
+# (fill_sale), and counts the returned pieces of a refused delete;
+# _serial_get_sale reopens such a line as item, quantity and price. For every
+# other company each of those calls returns at once and the view runs the
+# statements it ran before.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "64d2eb274d67ae701b2d98d6f1615a63b1a262613d2c458a4923f369bf6de237",
-    "sale/views.py": "01453bf8dfaa2a86fe581b47d5214bd79e7fd42f0b6d07c1d7df72627130915b",
+    "sale/views.py": "6ab2d7fb2540dc91f0b8a47e54f0c395f36af29467163f1b53a29b9af0f6ef9e",
     "purchaseReturn/views.py": "7b0d4ae0ff909c3c1f765ba03dbce4f5bf1270620566533fb82750e1dbe9a331",
     "saleReturn/views.py": "dbfd755645760913c66e36e10b1344d6c9860f1e66a17e6e7cde5312ebb8342b",
 }
@@ -367,10 +375,12 @@ checks = {
     # choice.html. purchasing_script.js, opening_stock_page.js and
     # landed_cost_purchase.js call in only where that script is on the page, and
     # the item, purchase and opening stock templates load one tag that renders
-    # nothing for any other company.
+    # nothing for any other company. Re-pinned the same day for the sale screen:
+    # sales_script.js calls in at four places behind the same check, and the
+    # sale template loads the same tag.
     "291 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 291
-        and files_hash(serial_ui_paths) == "28a8a786d59391c9433f05739cd0d20a3d0962c7e80baecb79a1b05d920972d3",
+        and files_hash(serial_ui_paths) == "cbeede09f836c55e04c3660da8611b90925359044a3cefa638bc0deb2729ce7b",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -474,7 +484,7 @@ checks = {
     # same one file.
     "29 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "36040f0d2fe0fa97ac9563015cde6c8513917c18837590caff2beaf5619439b4",
+        and files_hash(serial_sql_paths) == "223b596ff762f0060a37ad325ab4e7d65e5bcbd8c938568c4719b154871ba8df",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

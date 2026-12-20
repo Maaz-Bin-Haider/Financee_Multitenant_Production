@@ -7493,3 +7493,9 @@ msgstr "تا نخستین خرید کالا قابل تغییر است."
 
 msgid "This item has been bought, so this can no longer be changed."
 msgstr "این کالا خریداری شده است، پس دیگر قابل تغییر نیست."
+
+msgid "Enter a price above zero for \"%(item)s\"."
+msgstr "برای \"%(item)s\" قیمتی بیشتر از صفر وارد کنید."
+
+msgid "Pieces kept by quantity already returned by the customer: %(count)s."
+msgstr "قطعه‌های نگهداری‌شده به‌صورت تعدادی که مشتری برگشت داده است: %(count)s."

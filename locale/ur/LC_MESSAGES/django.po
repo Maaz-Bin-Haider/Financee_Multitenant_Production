@@ -7493,3 +7493,9 @@ msgstr "آئٹم کی پہلی خریداری تک تبدیل کیا جا سکت
 
 msgid "This item has been bought, so this can no longer be changed."
 msgstr "یہ آئٹم خریدا جا چکا ہے، اس لیے اب اسے تبدیل نہیں کیا جا سکتا۔"
+
+msgid "Enter a price above zero for \"%(item)s\"."
+msgstr "\"%(item)s\" کے لیے صفر سے زیادہ قیمت درج کریں۔"
+
+msgid "Pieces kept by quantity already returned by the customer: %(count)s."
+msgstr "تعداد سے رکھے گئے پیس جو گاہک پہلے ہی واپس کر چکا ہے: %(count)s۔"

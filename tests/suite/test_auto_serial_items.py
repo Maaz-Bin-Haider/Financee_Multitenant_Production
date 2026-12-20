@@ -372,6 +372,26 @@ def run(t, setup_conn):
             "SELECT auto_serial_items_sale_lines(%s::jsonb)",
             [json.dumps([counted(cable, 2, 60), sold(tab, 900, ["TB-3"]), counted(cable, 1, 55)])],
             'Only 2 of "CABLE" are in stock; this sale needs 3.')
+    refused("a sale's line by quantity needs a price above zero",
+            "SELECT auto_serial_items_sale_lines(%s::jsonb)", [json.dumps([counted(cable, 1, 0)])],
+            'Enter a price above zero for "CABLE".')
+    refused("and the question before a sale refuses it the same way",
+            "SELECT auto_serial_items_sale_preview_json(%s::jsonb)", [json.dumps([counted(cable, 1, 0)])],
+            'Enter a price above zero for "CABLE".')
+    preview = t.call_json("SELECT auto_serial_items_sale_preview_json(%s::jsonb)",
+                          [json.dumps([sold(tab, 900, ["TB-3"]), counted(cable, 2, 60), counted(cable, 5, 55)])])
+    t.check(g, "before a sale, each line by quantity reads what it would take and what that costs; a short line "
+               "says how few there are",
+            [(line["item_name"], line["qty"], float(line["unit_price"]), line["pieces"]) for line in preview]
+            == [("CABLE", 2, 60.0, 2), ("CABLE", 5, 55.0, 0)]
+            and float(preview[0]["cost"]) == float(t.one(
+                "SELECT sum(pi.unit_price) FROM purchaseunits u JOIN purchaseitems pi USING (purchase_item_id) "
+                "WHERE pi.item_id = %s AND u.in_stock", [t.item_id(cable)]))
+            and float(preview[0]["final_cost"]) >= float(preview[0]["cost"])
+            and "AS-" not in json.dumps(preview), str(preview))
+    t.check(g, "and a sale with typed serials alone has nothing to read",
+            t.call_json("SELECT auto_serial_items_sale_preview_json(%s::jsonb)",
+                        [json.dumps([sold(tab, 900, ["TB-3"])])]) == [])
     change_sale(cable_sale, [counted(cable, 6, 60), sold(tab, 900, ["TB-3"])], date="2025-12-13")
     t.check(g, "an edited sale keeps the pieces it has, takes the next oldest and swaps the typed serial",
             sale_pieces(cable_sale, cable)[:4] == first_cables[:4] and len(sale_pieces(cable_sale, cable)) == 6

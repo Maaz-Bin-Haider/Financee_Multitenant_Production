@@ -114,6 +114,26 @@ assert.ok(shipping.includes("const byQuantity = !!window.AutoSerialItems && Auto
 assert.deepStrictEqual(unchecked(shipping), ["const pieces = !(named && priced) ? 0 : byQuantity ? AutoSerialItems.quantity(row)",
                                              "input.value = AutoSerialItems.savedRate(saved, element, rows().indexOf(element));"]);
 
+// The sale screen: a line by quantity is added with a button of its own, counted by what is typed,
+// sent as item, quantity and price, and drawn again when its invoice is reopened.
+const sales = read("static", "js", "sales_script.js");
+for (const hook of [
+  "if (window.AutoSerialItems && AutoSerialItems.counted(row)) { calculateTotal(); return; }",
+  "if (window.AutoSerialItems && AutoSerialItems.counted(row)) {\n      // An item kept by quantity: item, quantity and price",
+  "      else updateQty(row);\n      // A reopened line of an item kept by quantity is drawn as one, with its quantity.\n"
+  + "      if (window.AutoSerialItems && item.by_quantity) AutoSerialItems.row(row, item, calculateTotal);",
+  'if (window.AutoSerialItems) AutoSerialItems.saleButton(document.querySelector(".btn-add-item"), () => addItemRow(false));',
+]) assert.strictEqual(count(sales, hook), 1, hook);
+assert.deepStrictEqual(unchecked(sales), ["const typed = AutoSerialItems.line(row);"]);
+// A new line of the sale screen stays a line that waits for a serial: only the button makes one by quantity.
+assert.ok(!sales.includes("AutoSerialItems.row(row, null"));
+assert.ok(script.includes("function saleRow(rowEl, saved, onChange) {\n    if (saved && !saved.by_quantity) return;")
+          && script.includes('button.id = "autoSerialItemsAdd";'));
+const salePage = read("templates", "sale_templates", "sale_template.html");
+assert.ok(salePage.includes('        {% auto_serial_items_lines "sale" %}<div id="items"></div>{% auto_serials_lines "sale" %}')
+          && count(salePage, "{% auto_serial_items_lines ") === 1
+          && salePage.includes("auto_serials_ui auto_serial_items_ui %}"));
+
 // The tags stand on the pages once each, in front of the lines, on their line.
 const purchasePage = read("templates", "purchase_templates", "purchasing_template.html");
 assert.ok(purchasePage.includes('        {% auto_serial_items_lines "purchase" %}<div id="items"></div>{% auto_serials_lines "purchase" %}\n')

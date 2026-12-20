@@ -7493,3 +7493,9 @@ msgstr "يمكن تغييرها حتى أول شراء للصنف."
 
 msgid "This item has been bought, so this can no longer be changed."
 msgstr "تم شراء هذا الصنف، لذا لا يمكن تغيير ذلك بعد الآن."
+
+msgid "Enter a price above zero for \"%(item)s\"."
+msgstr "أدخل سعرًا أكبر من صفر للصنف \"%(item)s\"."
+
+msgid "Pieces kept by quantity already returned by the customer: %(count)s."
+msgstr "القطع المحفوظة بالكمية التي أعادها العميل: %(count)s."
