@@ -220,6 +220,14 @@ Every place that changes for a company with the option. For any other company ea
 
 **Exit criteria.** Decisions recorded, no name collides with a retired one, and the baseline can be reproduced.
 
+**Record, 2026-12-20.** Done.
+
+- Decision 0 is confirmed and proposals 9 and 11 stand (see the table above).
+- Names: `auto_serial_items`, `add_auto_serial_items` and `AutoSerialItems` appear nowhere on the baseline. The retired family is detected by its `tenant_schema_metadata` table, its `quantity_*.sql` and `test_quantity_*.py` files, its permission codenames and its `quantity_controls` feature keys; none of the new names is among them, and no feature key or permission is added.
+- Fixture: `tests/auto_serial_items_baseline.py seed`, on a disposable review stack built from the baseline. It is the automatic serials fixture (two serial companies with every document type, edits, linked expenses, shipping on a bill and stock locations, a suspended company and a fresh one) and a fifth company with automatic serials for every item, holding opening stock, two bills, a sale and both returns, each also edited.
+- Baseline: `capture` gives 62 tables, about 1,490 definitions and 22 views per company and 1,979 responses in all (669, 669, 113, 113 and 415). A second capture of the same database differs in nothing. The database is kept as a dump to restore before each later comparison.
+- The complete suite on the baseline: every module passes (`ALL MODULES PASSED`).
+
 ## Phase 2 · Tenant storage and rules
 
 1. Write `add_auto_serial_items.sql`: the tables, the switch function with its refusals, the item's choice and lock, the lines of each document for a save and for a preview, and what can be sold and returned. Register it in `rollout_files` and `bootstrap_paths`, add its step to `deploy/entrypoint.sh`, and append it to the template and the hardening file.
