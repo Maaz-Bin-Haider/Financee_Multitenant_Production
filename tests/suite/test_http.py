@@ -329,6 +329,38 @@ def check_company_currency(client, company):
         Company.objects.filter(pk=company.pk).update(base_currency_id=before)
 
 
+def check_update_party_message(client):
+    """The Update Party page says what was saved, once, whatever signs are in the name."""
+    name = f"""HTTP O'HARA "SONS" </SCRIPT> {TAG}"""
+    data = {"party_name": name, "party_type": "Customer", "opening_balance": "0", "balance_type": "Debit",
+            "contact_info": "", "address": ""}
+    with transaction.atomic():
+        try:
+            schema = Membership.objects.get(user_id=client.session["_auth_user_id"]).company.schema_name
+            client.post("/parties/add-new-party/", data=data)
+            set_search_path(schema)
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT party_id FROM parties WHERE party_name = upper(%s)", [name])
+                    party_id = cursor.fetchone()[0]
+            finally:
+                reset_search_path()
+
+            def said(changes):
+                html = client.post("/parties/update-party/", {**data, "party_id": party_id, **changes}).content.decode("utf-8")
+                return re.findall(r'window\.showDjangoMessage\(\s*"([^"]*)",\s*"([^"]*)"\s*\);', html), html
+
+            saved, html = said({"contact_info": "0300"})
+            chk("update party: the page says that it was saved",
+                [kind for kind, _ in saved] == ["success"] and "Updated" in saved[0][1]
+                and "O\\u0027HARA \\u0022SONS\\u0022 \\u003C/SCRIPT\\u003E" in saved[0][1], (saved, html[-900:]))
+            refused, html = said({"secondary_account_type": "no such type"})
+            chk("update party: a refusal is said once, by the page every screen stands on",
+                refused == [] and html.count("Alerts.error(") >= 1 and "showDjangoMessage(" not in html, refused)
+        finally:
+            transaction.set_rollback(True)
+
+
 def check_dashboard_pages(client, company):
     """A company has the earlier Dashboard or the new one; the new one's two pages and stock worth."""
     from tenancy import features as registry
@@ -563,6 +595,7 @@ def main():
         check_dashboard_pages(c, Membership.objects.get(user=user).company)
         if build_names_own_currency():
             check_company_currency(c, Membership.objects.get(user=user).company)
+            check_update_party_message(c)
 
         # logout
         r = c.get("/authentication/logout/")

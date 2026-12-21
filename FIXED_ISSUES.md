@@ -1373,3 +1373,39 @@ part of the sentence that is filled in, and the message that was only "PKR" and 
 
 Verification: `node tests/test_split_payment_pdf.js` (all four papers in PKR and AED),
 `node tests/test_dashboard_pages.js`, `node tests/test_landed_cost.js` and `tests/suite/test_http.py`.
+
+### A page could be wider than a phone
+
+On a phone the whole page moved sideways on Stock Reports, Pending Drafts, Month-End Close, Report Email,
+Owner Equity, Sales Reports and on every report with a wide table, so titles and buttons were cut off at the
+edge. The page's main part refuses to be narrower than its widest table (a flex item's `min-width: auto`),
+although every such table already has a box of its own to scroll in.
+
+One line in the phone part (up to 768px) of both frame stylesheets, `min-width: 0` on `.main-content`. It is
+not set on a computer: there a wide report still moves with the window's own bar, which someone with a mouse
+can always reach. Checked with 62 pages, every report opened, at 360, 390 and 768 pixels, in English, Urdu and
+Arabic, in both looks: nothing is cut off. One thing is left: the four quick buttons of the earlier Dashboard
+still pass the edge of a 390 pixel phone by 28 pixels (99 before); that look's own files are kept as they are.
+
+### Sales Reports did not start without the PDF button
+
+For a company with PDF export switched off, `sales_reports.js` asked the missing button to listen, stopped
+there, and no report on the page could be opened. The button is now looked for first, as the CSV button is.
+
+### Serial Ledger Sold Flag was never marked as the open report
+
+Its button was the only one without the id that `selectReport` marks.
+
+### "+ Serial" and "− Serial" read the same in four languages
+
+The Urdu, Arabic, Persian and Hindi words had lost the sign, so the button that adds a serial box and the one
+that takes one away were both called "Serial". "✕ Remove" had lost its sign too. The signs are back, and the
+catalogue test now asks for them.
+
+### Update Party said nothing after a save
+
+The page put the message into the script as an HTML element, which stopped the whole script. It is now a line
+of script, whatever signs are in the party's name. An error was already said by `base.html`, and is said once.
+
+Verification: `node tests/test_report_screens.js`, `python tests/test_translation_catalogues.py` and
+`tests/suite/test_http.py`.

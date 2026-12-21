@@ -722,8 +722,11 @@ html[dir="rtl"] .sidebar .logout-link i {
   .sidebar .sidebar-header h2 {
     padding-inline-end: 2.4rem;
   }
+  /* min-width: a wide table scrolls in its own box and never makes the page
+     wider than the screen. On a computer the window's own bar still does it. */
   .main-content {
     margin-left: 0;
+    min-width: 0;
     padding: 1.25rem 1rem;
     padding-top: 3.5rem;
   }

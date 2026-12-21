@@ -458,7 +458,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("#sr-quick .sr-chip").forEach((chip) =>
     chip.addEventListener("click", () => setRange(chip.dataset.range)));
   document.getElementById("sr-generate").addEventListener("click", generate);
-  document.getElementById("sr-pdf").addEventListener("click", exportPDF);
+  // The PDF button is absent when PDF export is disabled for the company.
+  const srPdf = document.getElementById("sr-pdf");
+  if (srPdf) srPdf.addEventListener("click", exportPDF);
   // document.getElementById("sr-csv").addEventListener("click", exportCSV);
   // The CSV button is absent when CSV/Excel export is disabled for the company.
   const srCsv = document.getElementById("sr-csv");

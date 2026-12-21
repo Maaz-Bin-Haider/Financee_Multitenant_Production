@@ -401,9 +401,13 @@ checks = {
     # purchase, return and opening stock screens, their PDFs and history lists, the
     # shipping of a bill and both Dashboards name it where they wrote PKR or Rs. A
     # rupee company reads as before.
+    # Re-pinned 2026-12-21 for five small faults (still 293): both frame stylesheets
+    # let the page be as narrow as a phone, sales_reports.js starts without the PDF
+    # button, Serial Ledger Sold Flag has the id that marks it as open, and Update
+    # Party says that the party was saved.
     "293 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 293
-        and files_hash(serial_ui_paths) == "6b2c11ba92021d8adfee7b3da03d1bbf85d3eb2c8a709266edfa005887489242",
+        and files_hash(serial_ui_paths) == "3b87ad5b32295d99105a67702ec102707601d858b156994ad507b4b323f2aa58",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

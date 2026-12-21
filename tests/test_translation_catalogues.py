@@ -7,6 +7,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PLACEHOLDER = re.compile(r"%\([^)]+\)[a-zA-Z]")
+# A button's sign says which of two buttons it is: "＋ Serial" adds one, "− Serial" takes one away.
+SIGN = re.compile(r"[＋−✕](?= )")
 
 
 def entries(path):
@@ -42,6 +44,7 @@ class CatalogueTests(unittest.TestCase):
                         self.assertTrue(value.strip(), "untranslated entry")
                         self.assertNotRegex(block, r"(?m)^#,.*\bfuzzy\b")
                         self.assertEqual(Counter(PLACEHOLDER.findall(key)), Counter(PLACEHOLDER.findall(value)))
+                        self.assertEqual(SIGN.findall(key), SIGN.findall(value), "the sign of the button")
 
     def test_internal_element_ids_are_not_catalogue_messages(self):
         forbidden = {"taActions", "taActiveDays", "taLastSignIn", "taLastWork", "taLongest",

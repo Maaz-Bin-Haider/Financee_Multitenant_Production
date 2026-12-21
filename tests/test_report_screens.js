@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* The report screens: the two ledger scripts run together as on their page, so the dates of the Cash
    Ledger's PDF and CSV stay dates; a slow sales report never takes the place of a newer one; a Detailed Ledger starts with the balance brought forward, on the
-   screen and in its PDF and CSV, also when the period has no entry; and the dashboard's View Items
-   shows the units, or a dash for who may not see stock, and finds the items without a category. */
+   screen and in its PDF and CSV, also when the period has no entry; the dashboard's View Items
+   shows the units, or a dash for who may not see stock, and finds the items without a category; the
+   sales reports open also for a company without PDF or CSV; the open stock report is the one that is
+   marked; and on a phone a wide report scrolls in its own box, not the whole page. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -164,6 +166,45 @@ async function main() {
   answers.at(-1).give({ n: 6 });
   await wait();
   assert.deepStrictEqual(drawnNow(), [["table", 6]], "an unfinished date asks nothing, so the report that was asked is shown");
+
+  // ── The sales reports of a company without the PDF or the CSV button ─────
+  for (const gone of [[], ["sr-pdf"], ["sr-csv"], ["sr-pdf", "sr-csv"]]) {
+    const start = page(), buttons = ["summary", "trend"].map((report) => ({ dataset: { report }, listeners: {},
+      addEventListener(type, run) { this.listeners[type] = run; } }));
+    let opened = "", begin;
+    const box = start.context.document.getElementById;
+    Object.assign(start.context.document, { getElementById: (id) => (gone.includes(id) ? null : box(id)),
+      addEventListener: (type, run) => { if (type === "DOMContentLoaded") begin = run; },
+      querySelector: (query) => (query === "#sr-report-buttons .report-btn" ? buttons[0] : null),
+      querySelectorAll: (query) => (query === "#sr-report-buttons .report-btn" ? buttons : []) });
+    start.context.window.FinanceeRecordLink = { report: (all, first) => first };
+    start.context.open = (report) => { opened = report; };
+    start.run(script("sales_reports.js"));
+    start.run("setRange = () => {}; selectReport = open");
+    begin();
+    const without = gone.join(" and ") || "nothing";
+    assert.strictEqual(opened, "summary", `the first report opens without ${without}`);
+    buttons[1].listeners.click();
+    assert.strictEqual(opened, "trend", `and another one can be chosen without ${without}`);
+    for (const id of ["sr-pdf", "sr-csv"]) assert.strictEqual(typeof box(id).listeners.click, gone.includes(id) ? "undefined" : "function", id);
+  }
+
+  // ── The stock report that is open is the one marked in the list ──────────
+  const stockPage = fs.readFileSync(path.join(__dirname, "..", "templates", "display_report_templates", "stock_reports_template.html"), "utf8");
+  const listed = [...stockPage.matchAll(/<button class="report-btn[^>]*>/g)].map((button) => button[0]);
+  assert.ok(listed.length >= 11);
+  for (const button of listed) {
+    const report = /data-report="([^"]+)"/.exec(button)[1];
+    assert.ok(button.includes(`id="btn-${report}"`) && button.includes(`selectReport('${report}')`), `${report}: selectReport marks #btn-${report}`);
+  }
+
+  // ── A phone: the page is as wide as the screen, in both looks ────────────
+  for (const name of ["base_styling.css", "base_new_look.css"]) {
+    const css = fs.readFileSync(path.join(__dirname, "..", "static", "css", name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const phone = css.slice(css.lastIndexOf("@media (max-width: 768px)"));
+    assert.match(phone, /\.main-content\s*\{[^}]*\bmin-width:\s*0;/, `${name}: a wide table scrolls in its own box on a phone`);
+    assert.ok(!/\bmin-width/.test(/\n\.main-content\s*\{[^}]*\}/.exec(css)[0]), `${name}: on a computer the window's own bar still does it`);
+  }
 
   // ── View Items on the dashboard ──────────────────────────────────────────
   const code = script("home_script.js");

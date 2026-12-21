@@ -204,12 +204,13 @@
 {% if messages %}
 <script>
   $(function () {
-    {% for message in messages %}
+    {# base.html shows an error on every page; what went well is said here. #}
+    {% for message in messages %}{% if 'error' not in message.tags %}
       window.showDjangoMessage(
         "{{ message.tags }}",
-        {{ message.message|escapejs|json_script:"" }}
+        "{{ message.message|escapejs }}"
       );
-    {% endfor %}
+    {% endif %}{% endfor %}
   });
 </script>
 {% endif %}

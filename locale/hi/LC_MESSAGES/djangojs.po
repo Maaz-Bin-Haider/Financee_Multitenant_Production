@@ -1306,19 +1306,19 @@ msgstr "वैकल्पिक"
 #: static/js/purchasing_script.js:3318 static/js/sales_script.js:1349
 #: static/js/sales_script.js:1818
 msgid "＋ Serial"
-msgstr "सीरियल"
+msgstr "＋ सीरियल"
 
 #: static/js/draft_script.js:159 static/js/opening_stock_page.js:296
 #: static/js/purchasing_script.js:3319 static/js/sales_script.js:1350
 #: static/js/sales_script.js:1819
 msgid "− Serial"
-msgstr "सीरियल"
+msgstr "− सीरियल"
 
 #: static/js/draft_script.js:160 static/js/opening_stock_page.js:298
 #: static/js/purchasing_script.js:3323 static/js/sales_script.js:1351
 #: static/js/sales_script.js:1820
 msgid "✕ Remove"
-msgstr "हटाएँ"
+msgstr "✕ हटाएँ"
 
 #: static/js/draft_script.js:181 static/js/sales_script.js:1283
 msgid "Enter serial…"

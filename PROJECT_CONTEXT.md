@@ -1045,7 +1045,9 @@ soft `--tint-*` backgrounds pair with `--ink-*` text. Do not redefine base
 tokens in page CSS. The custom admin and PDF/print output retain their own
 fixed light treatment. In the new look the sidebar names the user, and the
 company's name is the Dashboard's heading and the tooltip of the user's name
-(see Dashboard pages and the side panel). `dark_mode.js` turns the theme
+(see Dashboard pages and the side panel). On a phone `.main-content` may be
+narrower than what it holds (`min-width: 0` in both frame stylesheets), so a
+wide table needs a box of its own to scroll in. `dark_mode.js` turns the theme
 button's icon in either look (`fa-moon`/`fa-sun`, or `fi-moon`/`fi-sun` when
 the icon is one of Financee's own).
 Screen-specific colour parity covers transactions, master data, cash flow, reports, dashboard, opening
