@@ -19,6 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from auto_serial_items.documents import bill_cost_by_kind
+from auto_serial_items.reports import not_typed, untyped_filter
 from auto_serial_items.state import auto_serial_items_enabled
 from auto_serials.state import auto_serials_enabled, feature_hidden
 from .views import (
@@ -218,7 +219,9 @@ def serial_cost(request):
     if not serial or len(serial) > 100:
         return _refused(_("Serial is required"), 400)
     with connection.cursor() as cursor:
-        cursor.execute("SELECT landed_cost_serial_json(%s, %s)", [serial, SERIAL_REPORTS[report][2]])
+        # A generated number is a serial nobody has.
+        cursor.execute("SELECT landed_cost_serial_json(%s, %s)",
+                       [None if not_typed(request, serial) else serial, SERIAL_REPORTS[report][2]])
         cost = _loaded(cursor.fetchone()[0])
     if cost:
         _with_links(request, cost["expenses"], cost["bill_id"])
@@ -275,7 +278,8 @@ def report_data(request):
         cursor.execute(
             "SELECT landed_cost_report_json(%s, %s, %s, %s, %s, %s, %s::text[])",
             [start, end, request.GET.get("party", "")[:200], status, int(bill) if bill else None,
-             "" if auto_serials_enabled(request) else request.GET.get("serial", "")[:100], kinds])
+             "" if auto_serials_enabled(request)
+             else untyped_filter(request, request.GET.get("serial", "")[:100]), kinds])
         found = _loaded(cursor.fetchone()[0])
     _with_links(request, found["rows"])
     if auto_serials_enabled(request):

@@ -145,4 +145,4 @@
 </script>
 <script src="{% static 'js/stock_reports.js' %}"></script>{% auto_serials_reports "stock" %}
 
-{% endblock body %}
+{% load auto_serial_items_ui %}{% auto_serial_items_reports "stock" %}{% endblock body %}

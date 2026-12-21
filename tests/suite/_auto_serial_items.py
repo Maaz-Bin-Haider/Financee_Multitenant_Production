@@ -69,7 +69,10 @@ class Screens:
         return self.kept(session.post(path, fields, **headers))
 
     def nothing_generated(self, name="no answer to the company carried a generated serial number"):
-        leaked = sorted({path for path, body in self.bodies if GENERATED.search(body)})
+        # An answer is checked once more as it leaves (auto_serial_items.state.at_the_door), which takes a
+        # generated number out of it. Anything it had to take out is a reader that did not do its work.
+        from auto_serial_items.state import TAKEN_OUT
+        leaked = sorted({path for path, body in self.bodies if GENERATED.search(body)} | set(TAKEN_OUT))
         return self.t.check(self.group, name, self.bodies and not leaked, leaked)
 
     # ── documents ────────────────────────────────────────────────────

@@ -69,4 +69,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <script src="{% static 'js/monthly_reports.js' %}"></script>{% auto_serials_reports "monthly" %}
 
-{% endblock body %}
+{% load auto_serial_items_ui %}{% auto_serial_items_reports "monthly" %}{% endblock body %}

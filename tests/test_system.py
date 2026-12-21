@@ -434,15 +434,19 @@ class Runner:
 
 
 def uses_automatic_serials(conn, schema):
-    """Whether the company enters stock by item and quantity. Its screens refuse serials and hide the serial reports, so the
-    serial checks leave it to tests/suite/test_auto_serials*.py."""
+    """Whether the company enters stock by item and quantity, for every item or for the items it chose. Its screens take
+    quantities and its reports read by line, so the serial checks leave it to tests/suite/test_auto_serials*.py and
+    tests/suite/test_auto_serial_items*.py."""
     cur = conn.cursor()
     try:
-        cur.execute("SELECT to_regclass(%s) IS NOT NULL", [f'"{schema}".auto_serial_settings'])
-        if not cur.fetchone()[0]:
-            return False
-        cur.execute(f'SELECT COALESCE((SELECT enabled FROM "{schema}".auto_serial_settings WHERE singleton), false)')
-        return bool(cur.fetchone()[0])
+        for settings in ("auto_serial_settings", "auto_serial_items_settings"):
+            cur.execute("SELECT to_regclass(%s) IS NOT NULL", [f'"{schema}".{settings}'])
+            if not cur.fetchone()[0]:
+                continue
+            cur.execute(f'SELECT COALESCE((SELECT enabled FROM "{schema}".{settings} WHERE singleton), false)')
+            if cur.fetchone()[0]:
+                return True
+        return False
     finally:
         cur.close()
 
@@ -452,7 +456,7 @@ def serial_tenants(conn, rows):
     kept = []
     for row in rows:
         if uses_automatic_serials(conn, row[0]):
-            print(f"Skipping {row[0]}: automatic serials are on; tests/suite/test_auto_serials*.py cover it.")
+            print(f"Skipping {row[0]}: it enters stock by quantity; tests/suite/test_auto_serial*.py cover it.")
         else:
             kept.append(row)
     return kept

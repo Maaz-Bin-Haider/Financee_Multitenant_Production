@@ -6,6 +6,8 @@ from decimal import Decimal
 from django.db import connection
 from django.utils.html import escape
 
+from auto_serial_items.state import option_on
+
 COLUMNS = (
     ('sale_date', 'Sale date', 'text'), ('customer_name', 'Customer', 'text'),
     ('item_name', 'Item', 'text'), ('serial_number', 'Serial #', 'text'),
@@ -15,9 +17,18 @@ COLUMNS = (
 )
 
 
+# A company that keeps some items by quantity: a sale line of such an item is one row, with its quantity.
+BY_LINE_COLUMNS = COLUMNS[:5] + (('quantity', 'Quantity', 'text'),) + COLUMNS[5:]
+
+
+def columns(report):
+    return BY_LINE_COLUMNS if report.get('by_line') else COLUMNS
+
+
 def fetch_report(day):
     with connection.cursor() as cursor:
-        cursor.execute('SELECT sale_wise_profit_json(%s,%s)::text', [day, day])
+        cursor.execute('SELECT auto_serial_items_sale_wise_json(%s,%s)::text' if option_on()
+                       else 'SELECT sale_wise_profit_json(%s,%s)::text', [day, day])
         return json.loads(cursor.fetchone()[0], parse_float=Decimal)
 
 
@@ -44,8 +55,10 @@ def build_text(report, day, company):
         f"Units: {totals['units']}", f"Sales: {money(totals['revenue'], company)}",
         f"Purchase cost: {money(totals['cost'], company)}", f"Profit: {money(totals['profit'], company)}",
         f"Margin on revenue: {percent(totals['margin_pct'])}",
-        'Returned serials are excluded, matching the Sale-wise Profit screen.',
-        'No sales for this day.' if not totals['units'] else 'Full serial details are attached as CSV.'))
+        ('Returned pieces are excluded, matching the Sale-wise Profit screen.' if report.get('by_line')
+         else 'Returned serials are excluded, matching the Sale-wise Profit screen.'),
+        'No sales for this day.' if not totals['units']
+        else 'Full details are attached as CSV.' if report.get('by_line') else 'Full serial details are attached as CSV.'))
 
 
 def build_csv(report, day, company):
@@ -57,12 +70,12 @@ def build_csv(report, day, company):
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer)
     writer.writerow([safe(company.name), 'Sale-wise Profit', day.isoformat(), company.base_currency_id])
-    writer.writerow([label for _, label, _ in COLUMNS])
+    writer.writerow([label for _, label, _ in columns(report)])
     for row in report['rows']:
-        writer.writerow([safe(row.get(key)) for key, _, _ in COLUMNS])
+        writer.writerow([safe(row.get(key)) for key, _, _ in columns(report)])
     totals = report['totals']
-    writer.writerow(['TOTAL', f"{totals['units']} units", '', '', '', '',
-                     totals['revenue'], totals['cost'], totals['profit'], ''])
+    writer.writerow(['TOTAL', f"{totals['units']} units", '', '', '', ''] + ([''] if report.get('by_line') else []) +
+                    [totals['revenue'], totals['cost'], totals['profit'], ''])
     writer.writerow(['Margin on revenue', totals['margin_pct']])
     return buffer.getvalue()
 
@@ -70,18 +83,18 @@ def build_csv(report, day, company):
 def build_html(report, day, company, zone):
     def cell(value, tag='td'):
         return f'<{tag} style="padding:9px;border-bottom:1px solid #dce3ed;text-align:left">{escape(value)}</{tag}>'
-    head = ''.join(cell(label, 'th') for _, label, _ in COLUMNS)
+    head = ''.join(cell(label, 'th') for _, label, _ in columns(report))
     body = []
     for row in report['rows']:
         cells = []
-        for key, _, kind in COLUMNS:
+        for key, _, kind in columns(report):
             value = row.get(key)
             value = money(value, company) if kind == 'money' else percent(value) if kind == 'percent' else value or '—'
             cells.append(cell(value))
         shade = '#fef2f2' if Decimal(str(row.get('profit_loss') or 0)) < 0 else '#ffffff'
         body.append(f'<tr style="background:{shade}">{"".join(cells)}</tr>')
     if not body:
-        body = ['<tr><td colspan="10" style="padding:24px">No sales for this business day.</td></tr>']
+        body = [f'<tr><td colspan="{len(columns(report))}" style="padding:24px">No sales for this business day.</td></tr>']
     return (f'<!doctype html><html><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"></head>'
         f'<body style="background:#eef2f7;font:14px Arial,sans-serif;color:#142540;padding:20px">'

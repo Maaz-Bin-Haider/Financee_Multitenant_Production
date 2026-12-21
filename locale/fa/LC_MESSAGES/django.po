@@ -7511,3 +7511,6 @@ msgstr "هیچ کالای تعدادی برای برگشت از این مشتر�
 
 msgid "No item kept by quantity is in stock to return to this vendor."
 msgstr "هیچ کالای تعدادی در انبار برای برگشت به این فروشنده نیست."
+
+msgid "An expense is attached to one piece only for an item kept by serial number."
+msgstr "هزینه فقط برای کالایی که با شمارهٔ سریال نگهداری می‌شود به یک قطعه پیوست می‌شود."

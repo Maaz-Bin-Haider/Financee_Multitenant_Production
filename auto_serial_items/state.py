@@ -22,6 +22,10 @@ logger = logging.getLogger(__name__)
 # A serial number the database made: AS- and ten digits. A typed serial is refused when it has this
 # look in any case, so the look alone tells a generated piece from a typed one.
 GENERATED_SERIAL = re.compile(r"AS-\d{10}", re.IGNORECASE)
+GENERATED_BYTES = re.compile(rb"AS-\d{10}", re.IGNORECASE)
+# Where an answer had a generated serial number taken out, since the process started. The tests read
+# it: it stays empty while every reader does its work.
+TAKEN_OUT = []
 
 
 def auto_serial_items_enabled(request):
@@ -38,6 +42,41 @@ def auto_serial_items_enabled(request):
                     cached = bool(cursor.fetchone()[0])
         request._auto_serial_items_enabled = cached
     return cached
+
+
+def option_on():
+    """Whether the company the connection is on has the option on, where there is no request to ask:
+    the report email's worker. A company schema the patch has not reached yet counts as off."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regprocedure('auto_serial_items_enabled()') IS NOT NULL")
+        if not cursor.fetchone()[0]:
+            return False
+        cursor.execute("SELECT auto_serial_items_enabled()")
+        return bool(cursor.fetchone()[0])
+
+
+def at_the_door(request, response):
+    """The last check before an answer leaves, for every request: a company that keeps some items by
+    quantity is never sent a generated serial number. One that slipped past a reader is taken out,
+    logged and recorded. Any other company's answer is returned as it is, and is not even asked about
+    unless it holds text with that look."""
+    if response is None or getattr(response, "streaming", False):
+        return response
+    if not response.get("Content-Type", "").startswith(("application/json", "text/")):
+        return response
+    try:
+        content = response.content
+        if not GENERATED_BYTES.search(content) or not auto_serial_items_enabled(request):
+            return response
+    except Exception:
+        logger.exception("Could not check an answer for a generated serial number: %s", request.path)
+        return response
+    logger.error("A generated serial number was taken out of the answer of %s", request.path)
+    TAKEN_OUT.append(request.path)
+    response.content = GENERATED_BYTES.sub(b"", content)
+    if response.has_header("Content-Length"):
+        response["Content-Length"] = str(len(response.content))
+    return response
 
 
 def as_json(value):
@@ -98,6 +137,7 @@ PLAIN = (
     gettext_noop("Choose an item and how its stock is kept."),
     gettext_noop("Enter between 1 and 500 lines."),
     gettext_noop("One document can hold at most 20,000 pieces."),
+    gettext_noop("An expense is attached to one piece only for an item kept by serial number."),
 )
 
 

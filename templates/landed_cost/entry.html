@@ -43,7 +43,7 @@
   {% if can_add %}
   <section class="landed-cost-card" data-landed-cost-bill>
     <h2>{% translate "Attach to a purchase bill" %}</h2>
-    <p>{% if auto_serials %}{% translate "For a cost of the whole shipment, such as shipping. It is shared over every piece on the bill." %}{% else %}{% translate "For a cost of the whole shipment, such as shipping. It is shared over every serial on the bill." %}{% endif %}</p>
+    <p>{% if auto_serials or auto_serial_items %}{% translate "For a cost of the whole shipment, such as shipping. It is shared over every piece on the bill." %}{% else %}{% translate "For a cost of the whole shipment, such as shipping. It is shared over every serial on the bill." %}{% endif %}</p>
     <form class="landed-cost-actions" data-landed-cost-bill-search>
       <label>{% if auto_serials %}{% translate "Bill number, vendor or date" %}{% else %}{% translate "Bill number, vendor, date or any serial on the bill" %}{% endif %}
         <input name="q" maxlength="100" autocomplete="off" required>
@@ -66,7 +66,7 @@
           <input type="number" inputmode="decimal" min="0.01" step="0.01" data-landed-cost-bill-amount>
         </label>
         <fieldset class="landed-cost-choice">
-          <legend>{% if auto_serials %}{% translate "Share between pieces" %}{% else %}{% translate "Share between serials" %}{% endif %}</legend>
+          <legend>{% if auto_serials or auto_serial_items %}{% translate "Share between pieces" %}{% else %}{% translate "Share between serials" %}{% endif %}</legend>
           <label><input type="radio" name="share_method" value="equal" checked> {% translate "Equally per piece" %}</label>
           <label><input type="radio" name="share_method" value="value"> {% translate "By purchase value" %}</label>
         </fieldset>
@@ -144,7 +144,7 @@
           <td>
             {% if link.target == "serial" %}{% translate "This serial only" %}
             {% elif can_edit and link.source == "manual" %}
-            <select data-landed-cost-link-method aria-label="{% if auto_serials %}{% translate "Share between pieces" %}{% else %}{% translate "Share between serials" %}{% endif %}">
+            <select data-landed-cost-link-method aria-label="{% if auto_serials or auto_serial_items %}{% translate "Share between pieces" %}{% else %}{% translate "Share between serials" %}{% endif %}">
               <option value="equal"{% if link.share_method == "equal" %} selected{% endif %}>{% translate "Equally per piece" %}</option>
               <option value="value"{% if link.share_method == "value" %} selected{% endif %}>{% translate "By purchase value" %}</option>
             </select>

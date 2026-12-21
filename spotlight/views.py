@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET
 from financee.security import rate_limit_response
 from . import policy, queries
 from auto_serials.state import auto_serials_enabled
+from auto_serial_items.reports import auto_serial_items_enabled, not_typed
 
 
 def scope(request):
@@ -76,6 +77,8 @@ def allowed_kind(request, kind):
 
 
 def serial_row(request, row):
+    if not_typed(request, row['name']):  # a generated number is never a result, a recent or a link
+        return None
     details = queries.fetch('SELECT * FROM get_serial_number_details(%s)', [row['name']])
     if not details:
         return None
@@ -213,7 +216,8 @@ def search(request):
             if not allowed_kind(request, kind) or (named and kind != named) or (kind == 'serial' and len(text) < 2):
                 continue
             rows = queries.search(kind, exact[2] if named else numeric if kind in policy.DOCUMENTS else text, offset,
-                                  notes=kind == 'sale' and not named and auto_serials_enabled(request))
+                                  notes=kind == 'sale' and not named and auto_serials_enabled(request),
+                                  typed_only=kind == 'serial' and auto_serial_items_enabled(request))
             shown = [result for row in rows[:queries.LIMIT] if (result := decorate(request, kind, row))]
             if shown:
                 add_facts(request, kind, shown)

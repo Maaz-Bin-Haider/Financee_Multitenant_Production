@@ -40,7 +40,7 @@ DOC_SQL = {
 }
 
 
-def search(kind, text, offset=0, notes=False):
+def search(kind, text, offset=0, notes=False, typed_only=False):
     like = '%' + escaped(text.lower()) + '%'
     prefix = escaped(text.lower()) + '%'
     number = int(text) if re.fullmatch(r'[1-9][0-9]{0,15}', text) and int(text) <= MAX_ID else -1
@@ -55,8 +55,11 @@ def search(kind, text, offset=0, notes=False):
                      'LIMIT %s OFFSET %s', ['%' + escaped(token) + '%' for token in tokens] +
                      [number, number, text.lower(), prefix, LIMIT + 1, offset])
     if kind == 'serial':
+        # A company that keeps some items by quantity finds the serials it typed, never a generated one.
+        typed = "AND serial_number !~* '^AS-[0-9]{10}$' " if typed_only else ''
         return fetch("SELECT unit_id::text AS id, serial_number AS name, '' AS meta FROM purchaseunits "
-                     "WHERE lower(serial_number) LIKE %s ESCAPE '\\' ORDER BY (lower(serial_number)=%s) DESC, serial_number, unit_id LIMIT %s OFFSET %s",
+                     "WHERE lower(serial_number) LIKE %s ESCAPE '\\' " + typed +
+                     "ORDER BY (lower(serial_number)=%s) DESC, serial_number, unit_id LIMIT %s OFFSET %s",
                      [like, text.lower(), LIMIT + 1, offset])
     table, pk, party, day, amount, where = DOC_SQL[kind]
     # Draft returns keep their customer on the underlying ordinary return.

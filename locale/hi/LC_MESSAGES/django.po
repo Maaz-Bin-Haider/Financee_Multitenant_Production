@@ -7511,3 +7511,6 @@ msgstr "इस ग्राहक के लिए मात्रा से र
 
 msgid "No item kept by quantity is in stock to return to this vendor."
 msgstr "इस विक्रेता को वापस करने के लिए मात्रा से रखी गई कोई वस्तु स्टॉक में नहीं।"
+
+msgid "An expense is attached to one piece only for an item kept by serial number."
+msgstr "खर्च किसी एक पीस से तभी जोड़ा जाता है जब आइटम सीरियल नंबर से रखा जाता हो।"

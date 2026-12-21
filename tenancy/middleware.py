@@ -53,6 +53,7 @@ from financee.security import (
 )
 from .features import feature_for_path
 from auto_serials.state import HIDDEN_FEATURES, feature_hidden
+from auto_serial_items.state import at_the_door
 from .models import BLOCKED_STATES, PROVISIONING_READY
 from .schema_verification import verify_company_schema
 from .utils import (
@@ -143,6 +144,8 @@ class TenantSchemaMiddleware(MiddlewareMixin):
                             response["Content-Length"] = str(len(response.content))
                 except (ValueError, TypeError, UnicodeError, KeyError):
                     pass
+            # A company that keeps some items by quantity is never sent a generated serial number.
+            response = at_the_door(request, response)
         finally:
             reset_search_path()
         return response

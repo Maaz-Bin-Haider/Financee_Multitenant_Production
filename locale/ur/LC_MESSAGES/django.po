@@ -7511,3 +7511,6 @@ msgstr "اس گاہک کے لیے تعداد سے رکھی گئی کوئی آئ�
 
 msgid "No item kept by quantity is in stock to return to this vendor."
 msgstr "اس وینڈر کو واپس کرنے کے لیے تعداد سے رکھی گئی کوئی آئٹم اسٹاک میں نہیں۔"
+
+msgid "An expense is attached to one piece only for an item kept by serial number."
+msgstr "خرچ صرف اسی آئٹم کے ایک پیس سے منسلک کیا جاتا ہے جو سیریل نمبر سے رکھی جاتی ہے۔"

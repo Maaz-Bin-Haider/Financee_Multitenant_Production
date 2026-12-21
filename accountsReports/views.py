@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 from invoice_allocations.ledger import add_ledger_allocations
 from landed_cost.reports import linked_costs_visible
 from auto_serials.state import auto_serials_enabled
+from auto_serial_items.reports import auto_serial_items_enabled, item_history_sql, not_typed, stock_worth_sql
 
 from .balances import bank_balances, trade_balances
 
@@ -88,6 +89,10 @@ def detailed_ledger2_view(request):
                 if auto_serials_enabled(request):
                     # The same ledger with its invoice panel by item and quantity, and no serial.
                     cursor.execute("SELECT * FROM auto_serial_detailed_ledger2(%s, %s, %s, %s)",
+                                   [party_name, from_date, to_date, linked_costs_visible(request)])
+                elif auto_serial_items_enabled(request):
+                    # The same ledger; a line of an item kept by quantity lists no serials in its panel.
+                    cursor.execute("SELECT * FROM auto_serial_items_detailed_ledger2(%s, %s, %s, %s)",
                                    [party_name, from_date, to_date, linked_costs_visible(request)])
                 else:
                     cursor.execute(
@@ -272,7 +277,9 @@ def stock_report_view(request):
     elif request.method == "POST":
         try:
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM stock_report")
+                # A company that keeps some items by quantity lists the serials of its other items.
+                cursor.execute("SELECT * FROM auto_serial_items_stock_report()" if auto_serial_items_enabled(request)
+                               else "SELECT * FROM stock_report")
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -340,6 +347,9 @@ def stock__worth_report_view(request):
                                    " FROM auto_serial_stock_worth_costs()" if linked_costs_visible(request)
                                    else "SELECT item_name, quantity, bill_id, bill_date, pieces, purchase_price,"
                                         " purchase_value FROM auto_serial_stock_worth()")
+                elif auto_serial_items_enabled(request):
+                    # A serial of an item kept by serial number, a bill line of an item kept by quantity.
+                    cursor.execute(stock_worth_sql(linked_costs_visible(request)))
                 # The same rows with linked expenses and final cost for a company that uses them.
                 else:
                     cursor.execute("SELECT * FROM landed_cost_stock_worth()" if linked_costs_visible(request)
@@ -389,6 +399,9 @@ def item_history_view(request):
                     # each linked expense with its amount and has the final cost of one piece, for a company that uses them.
                     cursor.execute("SELECT * FROM auto_serial_item_history_expenses(%s, %s, %s)" if linked_costs_visible(request)
                                    else "SELECT * FROM auto_serial_item_history(%s, %s, %s)",[item_name_cap,from_date,to_date])
+                elif auto_serial_items_enabled(request):
+                    # A piece of an item kept by serial number with its serial, a line of an item kept by quantity.
+                    cursor.execute(item_history_sql(linked_costs_visible(request)), [item_name_cap, from_date, to_date])
                 else:
                     cursor.execute("SELECT * FROM item_transaction_history(%s,%s, %s)",[item_name_cap,from_date,to_date])
                 columns = [col[0] for col in cursor.description]
@@ -424,7 +437,9 @@ def item_detail_view(request):
             item_name_cap = item_name.upper()
 
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM get_item_stock_by_name(%s)", [item_name_cap])
+                # An item kept by quantity is one row with how many are in stock.
+                cursor.execute("SELECT * FROM auto_serial_items_item_stock(%s)" if auto_serial_items_enabled(request)
+                               else "SELECT * FROM get_item_stock_by_name(%s)", [item_name_cap])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -456,6 +471,9 @@ def serial_ledger_view(request):
                 return JsonResponse({"error": gettext("Serial is required")}, status=400)
             
 
+
+            if not_typed(request, serial):  # a generated number is a serial nobody has
+                return JsonResponse([], safe=False)
 
             with connection.cursor() as cursor:
                 cursor.execute("SELECT * FROM get_serial_ledger(%s)", [serial])
@@ -494,7 +512,7 @@ def serial_ledger_purchase_only_view(request):
 
 
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM get_serial_ledger_purchase(%s)", [serial])
+                cursor.execute("SELECT * FROM get_serial_ledger_purchase(%s)", [None if not_typed(request, serial) else serial])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -531,7 +549,7 @@ def serial_ledger_view_sale_price_hidden(request):
 
 
             with connection.cursor() as cursor:
-                cursor.execute("SELECT serial_number, serial_comment, item_name, txn_date, particulars, reference, qty_in, qty_out, balance, party_name, purchase_price FROM get_serial_ledger(%s);", [serial])
+                cursor.execute("SELECT serial_number, serial_comment, item_name, txn_date, particulars, reference, qty_in, qty_out, balance, party_name, purchase_price FROM get_serial_ledger(%s);", [None if not_typed(request, serial) else serial])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -567,7 +585,7 @@ def serial_ledger_sale_only_view(request):
 
 
             with connection.cursor() as cursor:
-                cursor.execute("SELECT * FROM get_serial_ledger_sales(%s)", [serial])
+                cursor.execute("SELECT * FROM get_serial_ledger_sales(%s)", [None if not_typed(request, serial) else serial])
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()
 
@@ -800,7 +818,8 @@ def monthly_income_report(request):
            Sales, Purchases and Expenses are auto-calculated for the period
            (Pakistan model: Profit/Loss = Sales − Purchases − Expenses).
            A company with automatic serials gets auto_serial_income_statement,
-           with the cost of the goods sold in place of purchases.
+           with the cost of the goods sold in place of purchases; so does a
+           company that keeps some items by quantity.
     """
     if not request.user.has_perm("auth.view_sale_wise_profit_report"):
         messages.error(request, gettext("Access Denied!"))
@@ -823,7 +842,8 @@ def monthly_income_report(request):
 
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT auto_serial_income_statement(%s, %s)" if auto_serials_enabled(request)
+                    "SELECT auto_serial_income_statement(%s, %s)"
+                    if auto_serials_enabled(request) or auto_serial_items_enabled(request)
                     else "SELECT monthly_income_statement(%s, %s)",
                     [from_date, to_date]
                 )

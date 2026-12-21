@@ -243,4 +243,28 @@ assert.ok(read("templates", "items_templates", "add_new_item.html").includes('">
 const choice = read("templates", "auto_serial_items", "choice.html");
 assert.ok(choice.indexOf('value="serial"') < choice.indexOf('value="quantity"') && count(choice, 'name="stock_kept"') === 2);
 
+// ── Reports ────────────────────────────────────────────────────────
+// Each report page loads the tag once, on the line before the page ends, after the tag of the
+// reports by item; for any other company both render nothing.
+for (const [file, page, script] of [
+  [["templates", "display_report_templates", "stock_reports_template.html"], "stock", "stock_reports.js"],
+  [["templates", "sales_reports_templates", "sales_reports_template.html"], "sales", "sales_reports.js"],
+  [["templates", "display_report_templates", "monthly_reports_template.html"], "monthly", "monthly_reports.js"],
+]) {
+  const text = read(...file);
+  assert.ok(text.includes(`<script src="{% static 'js/${script}' %}"></script>{% auto_serials_reports "${page}" %}\n\n`
+                          + `{% load auto_serial_items_ui %}{% auto_serial_items_reports "${page}" %}{% endblock body %}`)
+            && count(text, "{% auto_serial_items_reports ") === 1, page);
+}
+// The tag draws with the script and the column names of the reports by item and line.
+assert.ok(tags.includes('render_to_string("auto_serials/reports.html", {"page_data": page_data}, request=request)')
+          && tags.includes("if request is None or page not in REPORT_PAGES or not auto_serial_items_enabled(request):"));
+// A share of a bill's expense: a serial for a piece kept by serial number, a quantity for a line.
+const attach = read("static", "js", "landed_cost.js");
+assert.ok(attach.includes('else { cell(row, share.serial || (share.qty ? "× " + share.qty : "")); cell(row, share.item_name); }'));
+const attachPage = read("templates", "landed_cost", "entry.html");
+assert.strictEqual(count(attachPage, "{% if auto_serials or auto_serial_items %}"), 3);
+assert.ok(attachPage.includes('{% if auto_serials %}{% translate "Bill number, vendor or date" %}')
+          && attachPage.includes("{% if not auto_serials %}<section"));
+
 console.log("items kept by quantity browser checks passed");

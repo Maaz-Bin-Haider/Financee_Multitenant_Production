@@ -20,6 +20,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from auto_serials.state import auto_serials_enabled
+from auto_serial_items.reports import auto_serial_items_enabled, not_typed
 from financee.db_errors import allocation_database_message
 from tenancy.models import Membership
 
@@ -186,6 +187,9 @@ def _save(request, kind, entry_id):
             # With automatic serials, the database refuses a serial target first.
             cursor.execute("SELECT auto_serial_save_landed_cost_links(%s, %s, %s::jsonb, %s, %s, %s)"
                            if auto_serials_enabled(request) else
+                           # With some items kept by quantity, a serial target is a typed serial.
+                           "SELECT auto_serial_items_save_landed_cost_links(%s, %s, %s::jsonb, %s, %s, %s)"
+                           if auto_serial_items_enabled(request) else
                            "SELECT save_landed_cost_links(%s, %s, %s::jsonb, %s, %s, %s)",
                            [kind, entry_id, json.dumps(links), request.user.pk, reason, str(request_key)])
             voucher = _loaded(cursor.fetchone()[0])
@@ -253,6 +257,8 @@ def entry(request, kind, entry_id):
     return render(request, "landed_cost/entry.html", {
         "kind": kind, "entry_id": entry_id, "entry_name": _(VOUCHERS[kind].name),
         "auto_serials": auto_serials_enabled(request),
+        # Some items kept by quantity: a bill's expense is shared over pieces, not all of them serials.
+        "auto_serial_items": auto_serial_items_enabled(request),
         "voucher": voucher, "history": history, "enabled": enabled,
         "can_edit": can_edit, "can_remove": can_remove, "can_add": can_edit and voucher["eligible"] and left,
         "fully_attached": can_edit and voucher["eligible"] and not left,
@@ -277,7 +283,9 @@ def find_bills(request, kind, entry_id):
         return _refused(_(OFF_MESSAGE), 403)
     with connection.cursor() as cursor:
         # With automatic serials, a bill is found by its number, date or vendor only.
-        cursor.execute("SELECT auto_serial_find_bills_json(%s)" if auto_serials_enabled(request)
+        # A generated number finds no bill: it is searched for as a bill number, a date or a vendor only.
+        cursor.execute("SELECT auto_serial_find_bills_json(%s)"
+                       if auto_serials_enabled(request) or not_typed(request, request.GET.get("q", "")[:100])
                        else "SELECT landed_cost_find_bills_json(%s)", [request.GET.get("q", "")[:100]])
         return JsonResponse({"ok": True, "bills": _loaded(cursor.fetchone()[0])})
 
@@ -300,6 +308,8 @@ def preview(request, kind, entry_id):
     with connection.cursor() as cursor:
         # With automatic serials, the shares are added up by bill line.
         cursor.execute("SELECT auto_serial_preview_json(%s, %s, %s)" if auto_serials_enabled(request)
+                       # With some items kept by quantity, one row for each of their lines.
+                       else "SELECT auto_serial_items_preview_json(%s, %s, %s)" if auto_serial_items_enabled(request)
                        else "SELECT landed_cost_preview_json(%s, %s, %s)", [bill, amount, method])
         result = _loaded(cursor.fetchone()[0])
     if result is None:
@@ -322,6 +332,8 @@ def check_serials(request, kind, entry_id):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         return _refused(_("Scan or paste between 1 and 1000 serials."), 400)
+    # A generated number is a serial nobody has: it is looked up as an empty one, and comes back not found.
+    serials = ["" if not_typed(request, serial) else serial for serial in serials]
     with connection.cursor() as cursor:
         cursor.execute("SELECT landed_cost_serials_json(%s::text[])", [serials])
         return JsonResponse({"ok": True, "serials": _loaded(cursor.fetchone()[0])})

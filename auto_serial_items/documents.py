@@ -21,7 +21,7 @@ from django.db import connection
 from django.http import JsonResponse
 from django.utils.translation import gettext
 
-from .state import (GENERATED_SERIAL, as_json, auto_serial_items_enabled, database_refusal, is_generated,
+from .state import (at_the_door, GENERATED_SERIAL, as_json, auto_serial_items_enabled, database_refusal, is_generated,
                     quantity_items, quantity_names)
 
 logger = logging.getLogger(__name__)
@@ -41,20 +41,7 @@ def _release():
 
 def shown(request, response):
     """The response as it may leave: a generated serial number that slipped into it is taken out and logged."""
-    if response is None or getattr(response, "streaming", False):
-        return response
-    kind = response.get("Content-Type", "")
-    if not kind.startswith(("application/json", "text/")):
-        return response
-    try:
-        text = response.content.decode(response.charset or "utf-8")
-    except (AttributeError, UnicodeDecodeError):
-        return response
-    if not GENERATED_SERIAL.search(text):
-        return response
-    logger.error("A generated serial number was taken out of the answer of %s", request.path)
-    response.content = GENERATED_SERIAL.sub("", text).encode(response.charset or "utf-8")
-    return response
+    return at_the_door(request, response)
 
 
 def kept_by_quantity(view):

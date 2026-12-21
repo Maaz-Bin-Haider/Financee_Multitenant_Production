@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 from auto_serials.state import auto_serials_enabled
+from auto_serial_items.reports import auto_serial_items_enabled
 
 # Per-report permissions (each report gated independently)
 PERMS = {
@@ -96,7 +97,10 @@ def api_sales_by_customer(request):
 def api_sale_wise(request):
     # One row for each sale line, with the serial typed on it, for a company with automatic serials.
     return _report(request, PERMS["sale_wise"], "SELECT auto_serial_sale_wise_json(%s, %s);"
-                   if auto_serials_enabled(request) else "SELECT sale_wise_profit_json(%s, %s);")
+                   if auto_serials_enabled(request)
+                   # A serial of an item kept by serial number, a sale line of an item kept by quantity.
+                   else "SELECT auto_serial_items_sale_wise_json(%s, %s);" if auto_serial_items_enabled(request)
+                   else "SELECT sale_wise_profit_json(%s, %s);")
 
 @login_required
 def api_trend(request):

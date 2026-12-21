@@ -390,9 +390,16 @@ checks = {
     # invoice_allocation_return.js call into a new script,
     # auto_serial_items_returns.js, behind window.AutoSerialItemReturns, and
     # the two return templates load the tag at the end of the card's body.
+    # Re-pinned 2026-12-21 for that company's reports: the stock, sales and
+    # monthly report templates load one more tag before the end of the page,
+    # which renders nothing for any other company; landed_cost.js shows a
+    # quantity where a share of a bill has no serial (no other company's answer
+    # has such a row); and landed_cost/entry.html words a bill's share in
+    # pieces when the page is given auto_serial_items, which is false for
+    # every other company.
     "293 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 293
-        and files_hash(serial_ui_paths) == "85b539231d15b28e227f8a61a654fd995fede8f3dc94f1d454c314edcf8612ff",
+        and files_hash(serial_ui_paths) == "2dc08ae8aba43643620ef683907b9b8ec634edda615ec675c6ed90228f84a009",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -496,7 +503,7 @@ checks = {
     # same one file.
     "29 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "a0206d11ec3d0dce38ee3817646fe9fcd51e4d3c682669e059ca3cc629ccedf6",
+        and files_hash(serial_sql_paths) == "c20015cd8bc5d3f6dd0710c93a286cb3200ed651dd1e6d25e4ed4910bb3d9d10",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

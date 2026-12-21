@@ -170,7 +170,8 @@
           for (const share of result.lines || result.shares) {
             const row = document.createElement("tr");
             if (result.lines) { cell(row, share.item_name); cell(row, share.qty); }
-            else { cell(row, share.serial); cell(row, share.item_name); }
+            // A line of an item kept by quantity is one row: how many pieces, in place of a serial.
+            else { cell(row, share.serial || (share.qty ? "× " + share.qty : "")); cell(row, share.item_name); }
             cell(row, shown(fromNumber(share.purchase_cost)));
             cell(row, shown(fromNumber(share.share)), "landed-cost-strong");
             previewRows.appendChild(row);

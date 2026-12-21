@@ -127,3 +127,18 @@ def auto_serial_items_choice(context, place, item=None):
             cursor.execute("SELECT auto_serial_items_item_json(%s)", [item_id])
             state = as_json(cursor.fetchone()[0])
     return render_to_string("auto_serial_items/choice.html", {"place": place, "state": state}, request=request)
+
+
+@register.simple_tag(takes_context=True)
+def auto_serial_items_reports(context, page):
+    """On the stock, sales and monthly reports pages: what the company's reports with both kinds of
+    item, and its Income Statement by cost of goods sold, need to show. They are drawn by the script
+    of the reports by item and line (auto_serials/reports.html), with its column names; nothing at
+    all for a company that keeps every item by serial number."""
+    from auto_serials.templatetags.auto_serials_ui import MONTHLY_LABELS, REPORT_LABELS, REPORT_PAGES
+    request = context.get("request")
+    if request is None or page not in REPORT_PAGES or not auto_serial_items_enabled(request):
+        return ""
+    labels = MONTHLY_LABELS if page == "monthly" else REPORT_LABELS
+    page_data = {"page": page, "labels": {key: _(text) for key, text in labels.items()}}
+    return render_to_string("auto_serials/reports.html", {"page_data": page_data}, request=request)
