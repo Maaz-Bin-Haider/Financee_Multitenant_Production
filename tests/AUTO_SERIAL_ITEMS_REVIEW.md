@@ -110,15 +110,21 @@ Two things seen in passing, which are existing behaviour and were left alone:
 
 ## Review stack
 
-`python3 deploy/review_stack.py start --project financee_review_both_items --port 8274`,
-from a clean worktree on the commit named in its hand-off note. Two companies were then
-added to it with a script of this review, with synthetic data only:
+`python3 deploy/review_stack.py start --project financee_review_email_bothitems --port 8274`,
+from a clean worktree on `5d40018`, the commit before the one that records this section
+(which changes this file only). The project carries the report email's name because the
+tool switches the report email on, with its capture inbox, only for a project of that name.
+Application: `http://financee-review-email-bothitems.localhost:8274`. Capture inbox:
+`http://financee-review-email-bothitems-mail.localhost:8275`. Two companies were then added
+to it with a script of this review, with synthetic data only:
 
 - **Phones and Accessories** (`both_manager`): the option on, with shipping on purchase
   bills, linked expenses, invoice allocation and walk-in bank payments. Items: GALAXY A15
   and IPHONE 13 by serial number, USB CABLE, PHONE CASE and CHARGER by quantity. Two bills,
   two sales, a customer return, a return to the vendor and three freight payments, two of
-  them attached.
+  them attached. A capture-only mailbox and one recipient are saved for the report email;
+  a test email of 2026-12-12 was sent and read in the capture inbox: 13 units, a Quantity
+  column, no generated number.
 - **New Shop** (`newshop_manager`): empty, the option off, for switching it on.
 
 The stack's own companies (`alpha_manager`, `beta_manager`) are ordinary serial companies,
@@ -150,15 +156,16 @@ synthetic password, kept in its private hand-off note outside the repository.
 8. Pay Money → the payment of 900 to FREIGHT is not attached yet: attach it to the first
    bill and see its share on Stock Worth. Linked Expenses report.
 9. Search (Spotlight): "IMEI" finds the phones; "AS-" finds nothing.
-10. Report Email: send a test and open the inbox named in the hand-off note.
+10. More → Report Email: send a test for a day with a sale and open the capture inbox.
 11. Nowhere, on any screen, PDF, CSV or email, a number like AS-0000000001.
 
 ### B. The admin panel (sign in as `review_operator`, `/admin/`)
 
 1. Companies → New Shop. Under "Features — Invoice allocation, linked expenses, stock
    locations, automatic serials, items by quantity" tick "Serial items and quantity items"
-   and save: refused, "Switch Draft Invoices off first…". Untick "Draft Invoices" under the
-   add-on modules, tick it again and save: saved.
+   and save: refused, "Switch Draft Invoices off first…" (checked on the review copy, and
+   left unsaved). Untick "Draft Invoices" under the add-on modules, keep "Serial items and
+   quantity items" ticked, and save: saved.
 2. On New Shop now tick "Stock locations" (with a starting location), then "Automatic
    serials": each is refused under its own tick.
 3. Companies → Phones and Accessories: untick "Serial items and quantity items" and save:
