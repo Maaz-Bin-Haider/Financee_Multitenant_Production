@@ -2,7 +2,9 @@
 
 Date: 2026-12-21. Branch: `feature/auto-serial-items`, based on `origin/main` at `7c3a3b4`.
 Phases 1 to 7 are the commits `3f99e92` to `fe06a3d`; the commit that records this file adds
-the whole-company test and the documentation. Nothing is pushed. No real company is switched on.
+the whole-company test and the documentation. The checks below were all run before any
+push. On 2026-12-21 the owner, with the local review copy before them, said to push to
+`main`. No real company is switched on.
 
 `AUTO_SERIAL_ITEMS_PLAN.md` holds the rules, the owner's decisions and the record of each
 phase. This file records what the complete system test showed and what the owner is asked to
