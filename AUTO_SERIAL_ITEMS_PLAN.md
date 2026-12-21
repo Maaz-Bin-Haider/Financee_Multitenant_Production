@@ -356,6 +356,8 @@ Checked: `tests/suite/test_auto_serial_items_switch.py` (new: the command, the a
 
 **Exit criteria.** Everything above is green; the owner has checked the acceptance example by hand.
 
+**Record (2026-12-21).** Steps 1 to 3 are done; `tests/AUTO_SERIAL_ITEMS_REVIEW.md` holds the results, what was not covered, and the owner's checklist. One more module was written for it, `tests/suite/test_auto_serial_items_company_http.py`: the rest of what the company uses (items and parties, opening cash, payments, a receipt, a contra entry, owner equity and month close) around documents that each hold both kinds of line, with the party balances, cash, cost of goods sold and the stock account worked out by hand. Also checked for this phase: the two serial harnesses unchanged on a company with the option and no item kept by quantity; a bill of 2,000 covers and 200 phones, a sale of 500 covers and the reports over 20,000 pieces, timed beside a plain serial company; the build before the feature started again on the upgraded database, and the final code put back; a `pg_dump` and `pg_restore` round trip; and CI's serial gate, full regression gate and Phase 3B rehearsal run locally. Step 4 waits for the owner's word: nothing is pushed.
+
 ## Phase 9 · Production
 
 1. Obtain production approval for the exact tested commit. Confirm a current backup and the rollback image. Deploy at a quiet hour, with the option off for every company.

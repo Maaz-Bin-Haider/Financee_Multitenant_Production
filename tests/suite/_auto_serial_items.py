@@ -187,10 +187,11 @@ def company_run(run, group, label, options=()):
         conn.close()
         assert company.name.startswith(label + " ")
         reset_search_path()
-        get_user_model().objects.exclude(pk__in=existing_users).delete()
+        # The schema goes first: its opening cash row refers to the member who set it.
         with connection.cursor() as cursor:
             cursor.execute(f'DROP SCHEMA "{company.schema_name}" CASCADE')
         company.delete()
+        get_user_model().objects.exclude(pk__in=existing_users).delete()
         reset_search_path()
     return _print_and_exit([(company.schema_name, r) for r in t.results])
 
