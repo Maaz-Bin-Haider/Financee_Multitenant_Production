@@ -44,6 +44,28 @@ def auto_serial_items_enabled(request):
     return cached
 
 
+# Draft Invoices hold particular serials for a customer, and a piece kept by quantity has none the
+# company can name: the draft screens, report and dashboard card are not offered while the option is
+# on, whatever the company's own switches say. (The admin page and the command refuse the pair too.)
+DRAFTS = "draft_invoices"
+HIDDEN_FEATURES = tuple(f"{DRAFTS}.{name}" for name in ("drafts", "confirm", "returns", "pending_report",
+                                                        "dashboard_card"))
+
+
+def hidden_features(request):
+    """The switches the request's company has hidden by the option: none for any other company, and
+    nothing is read for a company without Draft Invoices."""
+    company = getattr(request, "tenant_company", None)
+    if company is None or not company.feature_enabled(DRAFTS):
+        return ()
+    return HIDDEN_FEATURES if auto_serial_items_enabled(request) else ()
+
+
+def feature_hidden(request, key):
+    """Whether this switch is hidden by the option; reads nothing for any other switch."""
+    return (key == DRAFTS or key in HIDDEN_FEATURES) and auto_serial_items_enabled(request)
+
+
 def option_on():
     """Whether the company the connection is on has the option on, where there is no request to ask:
     the report email's worker. A company schema the patch has not reached yet counts as off."""
@@ -138,6 +160,7 @@ PLAIN = (
     gettext_noop("Enter between 1 and 500 lines."),
     gettext_noop("One document can hold at most 20,000 pieces."),
     gettext_noop("An expense is attached to one piece only for an item kept by serial number."),
+    gettext_noop("Stock locations and items kept by quantity are both switched on. Switch one of them off."),
 )
 
 

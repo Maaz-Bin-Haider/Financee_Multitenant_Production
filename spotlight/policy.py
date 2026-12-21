@@ -4,6 +4,7 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy, gettext_noop
 from tenancy.features import feature_for_path
 from auto_serials.state import auto_serials_enabled, feature_hidden
+from auto_serial_items.state import feature_hidden as quantity_feature_hidden
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,9 @@ class Target:
             return False
         # A report that lists serial numbers is hidden while automatic serials are on.
         if feature and feature_hidden(request, feature):
+            return False
+        # Draft Invoices are not offered while some items are kept by quantity.
+        if feature and quantity_feature_hidden(request, feature):
             return False
         if any(perm.startswith('create_') for perm in self.perms) and request.user.groups.filter(name='view_only_users').exists():
             return False

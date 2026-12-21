@@ -7514,3 +7514,6 @@ msgstr "لا يوجد في المخزون صنف محفوظ بالكمية يم�
 
 msgid "An expense is attached to one piece only for an item kept by serial number."
 msgstr "لا يُربط المصروف بقطعة واحدة إلا لصنف محفوظ بالرقم التسلسلي."
+
+msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
+msgstr "مواقع المخزون والأصناف المحفوظة بالكمية مفعّلتان معًا. أوقف إحداهما."

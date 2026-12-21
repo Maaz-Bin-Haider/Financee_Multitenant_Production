@@ -12,7 +12,8 @@ import json
 from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connection, transaction
 
-from tenancy.company_modules import DRAFTS_FEATURE, DRAFTS_WITH_AUTO_SERIALS
+from tenancy.company_modules import (DRAFTS_FEATURE, DRAFTS_WITH_AUTO_SERIALS, auto_serial_items_on,
+                                     quantity_items_refusal)
 from tenancy.models import Company, PROVISIONING_READY
 from tenancy.utils import search_path_for
 
@@ -49,6 +50,8 @@ class Command(BaseCommand):
                 for company_id in ids:
                     company = companies[company_id]
                     cursor.execute(f"SET LOCAL search_path TO {search_path_for(company.schema_name)}")
+                    if action == "enable" and auto_serial_items_on(cursor):
+                        raise CommandError(f"{company.name}: {quantity_items_refusal('Automatic serials')}")
                     if action != "status":
                         cursor.execute("SELECT set_auto_serial_settings(%s::jsonb, %s, %s)",
                                        [json.dumps({"enabled": action == "enable"}),

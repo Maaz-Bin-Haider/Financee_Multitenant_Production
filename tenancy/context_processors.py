@@ -33,9 +33,10 @@ def company_features(request):
     company = getattr(request, "tenant_company", None)
     # Imported here: auto_serials loads after tenancy.
     from auto_serials.state import hidden_features
+    from auto_serial_items.state import hidden_features as quantity_hidden_features
 
     return {
-        "features": features_map(company, hidden_features(request)),
+        "features": features_map(company, hidden_features(request) + quantity_hidden_features(request)),
         "new_look": bool(company is not None and company.new_look),
     }
 

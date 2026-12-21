@@ -58,6 +58,7 @@ MODULES = [
     "test_auto_serial_items_sale_http.py",
     "test_auto_serial_items_returns_http.py",
     "test_auto_serial_items_reports_http.py",
+    "test_auto_serial_items_switch.py",
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",

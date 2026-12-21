@@ -1,21 +1,27 @@
 """Switches for the optional modules that are kept in a company's own records.
 
 Invoice allocation, landed cost (linked expenses and shipping on purchase
-bills), stock locations and automatic serials are each off until someone
-switches them on for a company. Their settings, and the history of who changed
+bills), stock locations, automatic serials and items kept by quantity are each
+off until someone switches them on for a company. Their settings, and the
+history of who changed
 them and why, live in the company schema, and each module has one SQL function
 that owns its rules.
 
 This module only reads those settings and hands changes to those functions,
 for the company page of the admin panel. ``manage.py invoice_allocations``,
-``landed_cost``, ``stock_locations`` and ``auto_serials`` call the same
-functions from a terminal. No accounting or stock rule is repeated here: a
+``landed_cost``, ``stock_locations``, ``auto_serials`` and
+``auto_serial_items`` call the same functions from a terminal. No accounting or
+stock rule is repeated here: a
 refusal is the database's own sentence. The checks made before the database is
 asked are the ones those commands make: only an active company is switched on,
 a starting location is named only while stock locations are being switched on,
 and the options that work on particular serials (stock locations, shipping on
 purchase bills, invoice allocation and Draft Invoices) stay off while automatic
-serials are on, because that company never sees a serial.
+serials are on, because that company never sees a serial. A company that keeps
+some of its items by quantity (``auto_serial_items``) has the serials of its
+other items, so it keeps shipping on purchase bills and invoice allocation; it
+never has automatic serials, stock locations or Draft Invoices, which hold or
+move particular serials of every item.
 """
 
 from contextlib import contextmanager
@@ -30,6 +36,7 @@ INVOICE_ALLOCATIONS = "invoice_allocations"
 LANDED_COST = "landed_cost"
 STOCK_LOCATIONS = "stock_locations"
 AUTO_SERIALS = "auto_serials"
+AUTO_SERIAL_ITEMS = "auto_serial_items"
 
 DEFAULT_REASON = "Changed on the company page of the admin panel"
 UNAVAILABLE = "This module's records could not be reached for the company. Nothing was changed."
@@ -55,6 +62,8 @@ _READERS = (
         SELECT jsonb_build_object('stock_locations', s->'enabled', 'starting_location', s->'starting_location')
         FROM stock_location_settings_json() s"""),
     (AUTO_SERIALS, "SELECT jsonb_build_object('auto_serials', s->'enabled') FROM auto_serial_settings_json() s"),
+    (AUTO_SERIAL_ITEMS,
+     "SELECT jsonb_build_object('auto_serial_items', s->'enabled') FROM auto_serial_items_settings_json() s"),
 )
 MODULE_KEYS = {
     INVOICE_ALLOCATIONS: ("invoice_allocations",),
@@ -62,6 +71,7 @@ MODULE_KEYS = {
                   "paid_from_party"),
     STOCK_LOCATIONS: ("stock_locations", "starting_location"),
     AUTO_SERIALS: ("auto_serials",),
+    AUTO_SERIAL_ITEMS: ("auto_serial_items",),
 }
 
 
@@ -72,6 +82,7 @@ _SWITCHES = {
     "landed_cost_bill_shipping": (LANDED_COST, "shipping on purchase bills"),
     "stock_locations": (STOCK_LOCATIONS, "stock locations"),
     "auto_serials": (AUTO_SERIALS, "automatic serials"),
+    "auto_serial_items": (AUTO_SERIAL_ITEMS, "items kept by quantity"),
 }
 
 # The switches that work on particular serials, which a company with automatic
@@ -98,6 +109,32 @@ def auto_serials_on(cursor):
     if not cursor.fetchone()[0]:
         return False
     cursor.execute("SELECT auto_serial_enabled()")
+    return bool(cursor.fetchone()[0])
+
+
+# What a company that keeps some items by quantity never has, and why. Its own
+# function refuses to be switched on beside automatic serials or stock
+# locations; these are the same refusals asked the other way round, and Draft
+# Invoices, whose switch is kept on the company's row.
+QUANTITY_ITEM_OPTIONS = {
+    "auto_serials": "Automatic serials",
+    "stock_locations": "Stock locations",
+}
+DRAFTS_WITH_QUANTITY_ITEMS = (
+    "Switch Draft Invoices off first: a draft holds particular serials, and an item kept by quantity has none to hold."
+)
+
+
+def quantity_items_refusal(label):
+    return f"{label} cannot be switched on while items kept by quantity are on. Switch items kept by quantity off first."
+
+
+def auto_serial_items_on(cursor):
+    """Whether items kept by quantity are on in the company schema the cursor is set to."""
+    cursor.execute("SELECT to_regprocedure('auto_serial_items_enabled()') IS NOT NULL")
+    if not cursor.fetchone()[0]:
+        return False
+    cursor.execute("SELECT auto_serial_items_enabled()")
     return bool(cursor.fetchone()[0])
 
 
@@ -195,6 +232,9 @@ def _statements(changes, actor, reason):
     if "auto_serials" in changes:
         yield (AUTO_SERIALS, "SELECT set_auto_serial_settings(%s::jsonb, %s, %s)",
                [json.dumps({"enabled": bool(changes["auto_serials"])}), actor, reason])
+    if "auto_serial_items" in changes:
+        yield (AUTO_SERIAL_ITEMS, "SELECT set_auto_serial_items_settings(%s::jsonb, %s, %s)",
+               [json.dumps({"enabled": bool(changes["auto_serial_items"])}), actor, reason])
 
 
 def _check_before_asking(changes, active):
@@ -212,18 +252,29 @@ def _check_before_asking(changes, active):
 
 
 def _check_combinations(company, changes, drafts):
-    """Automatic serials and the options that work on particular serials are never on together."""
+    """Automatic serials and the options that work on particular serials are never on together;
+    neither are items kept by quantity and automatic serials, stock locations or Draft Invoices."""
     if changes.get("auto_serials") and drafts:
         raise ModuleRefusal(AUTO_SERIALS, DRAFTS_WITH_AUTO_SERIALS, "auto_serials")
+    if changes.get("auto_serial_items") and drafts:
+        raise ModuleRefusal(AUTO_SERIAL_ITEMS, DRAFTS_WITH_QUANTITY_ITEMS, "auto_serial_items")
+    state = None
+
+    def on(setting):
+        """Whether the option will be on once these changes are saved."""
+        nonlocal state
+        if setting in changes:
+            return bool(changes[setting])
+        if state is None:
+            state = read_state(company) or {}
+        return bool(state.get(setting))
+
+    wanted = [key for key in QUANTITY_ITEM_OPTIONS if changes.get(key)]
+    if wanted and on("auto_serial_items"):
+        key = wanted[0]
+        raise ModuleRefusal(_SWITCHES[key][0], quantity_items_refusal(QUANTITY_ITEM_OPTIONS[key]), key)
     wanted = [key for key in PIECE_OPTIONS if changes.get(key)]
-    if not wanted:
-        return
-    if "auto_serials" in changes:
-        auto = bool(changes["auto_serials"])
-    else:
-        state = read_state(company)
-        auto = bool(state and state.get("auto_serials"))
-    if auto:
+    if wanted and on("auto_serials"):
         key = wanted[0]
         raise ModuleRefusal(_SWITCHES[key][0], piece_option_refusal(PIECE_OPTIONS[key]), key)
 
@@ -280,6 +331,7 @@ def describe(changes):
         ("landed_cost_bill_shipping", "Shipping on purchase bills"),
         ("stock_locations", "Stock locations"),
         ("auto_serials", "Automatic serials"),
+        ("auto_serial_items", "Items kept by quantity"),
     )
     lines = [f"{label} switched {'on' if changes[key] else 'off'}." for key, label in names if key in changes]
     if {"shipping_account", "paid_from", "paid_from_party"} & changes.keys():

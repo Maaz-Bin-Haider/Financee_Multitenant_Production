@@ -10,7 +10,8 @@ import json
 from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, connection, transaction
 
-from tenancy.company_modules import auto_serials_on, piece_option_refusal
+from tenancy.company_modules import (auto_serial_items_on, auto_serials_on, piece_option_refusal,
+                                     quantity_items_refusal)
 from tenancy.models import Company, PROVISIONING_READY
 from tenancy.utils import search_path_for
 
@@ -56,6 +57,8 @@ class Command(BaseCommand):
                     cursor.execute(f"SET LOCAL search_path TO {search_path_for(company.schema_name)}")
                     if changes.get("enabled") and auto_serials_on(cursor):
                         raise CommandError(f"{company.name}: {piece_option_refusal('Stock locations')}")
+                    if changes.get("enabled") and auto_serial_items_on(cursor):
+                        raise CommandError(f"{company.name}: {quantity_items_refusal('Stock locations')}")
                     if changes:
                         cursor.execute("SELECT set_stock_location_settings(%s::jsonb, %s, %s)",
                                        [json.dumps(changes), options["actor"], options["reason"]])

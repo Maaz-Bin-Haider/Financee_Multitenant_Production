@@ -26,7 +26,7 @@ Business schema changes require **coordinated edits**, or new tenants and existi
 
 1. Update `tenancy/sql/tenant_template.sql` (so new tenants get it).
 2. Add/update an **idempotent** patch under `tenancy/sql/` using `CREATE OR REPLACE FUNCTION`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`.
-3. Register a new patch filename in `rollout_files` in `tenancy/schema_families.py` — `apply_sql_all_tenants` refuses any unregistered file (19 of the 28 files are registered today).
+3. Register a new patch filename in `rollout_files` in `tenancy/schema_families.py` — `apply_sql_all_tenants` refuses any unregistered file (20 of the 29 files are registered today).
 4. Apply to existing tenants: `python manage.py apply_sql_all_tenants tenancy/sql/<patch>.sql`
 5. Re-pin `tests/phase2_serial_runtime_removal_contracts.py` in the same commit — it pins the count and bytes of every tenant SQL file and the bootstrap's example-tenant section, so any SQL change fails CI until re-pinned.
 
@@ -198,3 +198,32 @@ serial test harnesses leave such a company to `tests/suite/test_auto_serials*.py
 See `AUTO_SERIALS_PLAN.md`, `tests/AUTO_SERIALS_REVIEW.md` and
 `PROJECT_CONTEXT.md` → Automatic serials; no push or company opt-in is
 authorized without the owner's instruction.
+
+Serial items and quantity items in one company (`auto_serial_items` app,
+`tenancy/sql/add_auto_serial_items.sql`) let a new company keep some items by
+serial number and others by quantity, chosen on each item ("By serial number"
+or "By quantity") and fixed from the item's first purchase. It is one serial
+engine underneath, not a company type and not an inventory mode: a line of an
+item kept by quantity is given generated serials (`AS-` and ten digits) after
+the view's own checks, saved by the unchanged serial functions with the oldest
+pieces sold first, and shaped back into item and quantity on the way out. The
+per-company option defaults to off (`python manage.py auto_serial_items status
+--company-id <id>`), switches only while the company has no stock documents,
+and never shares a company with automatic serials, stock locations or Draft
+Invoices; shipping on purchase bills, linked expenses and invoice allocation
+work with it. Keep every rule in the patch, add no trigger and alter or
+replace no existing object there, keep every name beginning with
+`auto_serial_items`, word a refusal about a quantity line in items and
+quantities, and never let a generated serial reach a screen, PDF, CSV,
+message, email or search result: every answer passes
+`auto_serial_items.state.at_the_door` in the tenant middleware, and the tests
+fail if it ever has to take one out. A new report or lookup that shows a
+serial needs a reader that leaves the generated ones out. The
+`auto_serial_items_ui` tags render nothing for other companies, so their pages
+stay byte-identical. A new `auto_serial_items*` table must also be added to
+the table sets in `tests/phase24_serial_matrix.py` and
+`tests/phase30_additive_upgrade.py`. The serial test harnesses leave such a
+company to `tests/suite/test_auto_serial_items*.py`. See
+`AUTO_SERIAL_ITEMS_PLAN.md`, `tests/AUTO_SERIAL_ITEMS_REVIEW.md` and
+`PROJECT_CONTEXT.md` → Serial items and quantity items in one company; no push
+or company opt-in is authorized without the owner's instruction.

@@ -7514,3 +7514,6 @@ msgstr "اس وینڈر کو واپس کرنے کے لیے تعداد سے رک�
 
 msgid "An expense is attached to one piece only for an item kept by serial number."
 msgstr "خرچ صرف اسی آئٹم کے ایک پیس سے منسلک کیا جاتا ہے جو سیریل نمبر سے رکھی جاتی ہے۔"
+
+msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
+msgstr "اسٹاک کے مقامات اور تعداد سے رکھے جانے والے آئٹمز دونوں چالو ہیں۔ ان میں سے ایک بند کریں۔"

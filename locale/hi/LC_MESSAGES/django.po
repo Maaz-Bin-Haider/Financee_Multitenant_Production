@@ -7514,3 +7514,6 @@ msgstr "इस विक्रेता को वापस करने के 
 
 msgid "An expense is attached to one piece only for an item kept by serial number."
 msgstr "खर्च किसी एक पीस से तभी जोड़ा जाता है जब आइटम सीरियल नंबर से रखा जाता हो।"
+
+msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
+msgstr "स्टॉक स्थान और मात्रा से रखे जाने वाले आइटम दोनों चालू हैं। इनमें से एक बंद करें।"

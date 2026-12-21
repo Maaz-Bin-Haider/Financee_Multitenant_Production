@@ -65,6 +65,15 @@ BEGIN
             MESSAGE = 'Automatic serials for every item and items kept by quantity are both switched on. '
                       'Switch one of them off.';
     END IF;
+    -- Stock locations place particular serials, and a piece kept by quantity has
+    -- none the company can name. The switches refuse the pair; should both ever
+    -- be on, nothing by quantity is saved until one is switched off.
+    IF to_regprocedure('stock_location_enabled()') IS NOT NULL THEN
+        IF stock_location_enabled() THEN
+            RAISE EXCEPTION USING ERRCODE = 'ALC01',
+                MESSAGE = 'Stock locations and items kept by quantity are both switched on. Switch one of them off.';
+        END IF;
+    END IF;
 END;
 $$;
 

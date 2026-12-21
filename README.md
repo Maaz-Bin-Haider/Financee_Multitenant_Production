@@ -461,6 +461,7 @@ Entity names are CamelCased for readability; the real tables are lowercase (`jou
 | `landed_cost` | Per-company options, off by default: attach a paid expense to purchase bills or serials, and enter shipping per piece on the purchase bill; shows purchase cost, linked expenses and final cost on the cost reports without changing the books |
 | `stock_locations` | Per-company option, off by default: a location on each purchase bill and opening stock load, transfers that ship serials from one location and receive them at another, a printable transfer slip, and the location of every piece on the stock reports and sale screens; tracking only, it never posts and never blocks a document |
 | `auto_serials` | Per-company option, off by default: purchases, opening stock, sales and returns entered by item, quantity and price; each piece gets a serial the company never sees, sales take the oldest pieces first, an optional serial per sale line is kept as a note, and the reports that list serials are hidden or shown by line; the serial engine and the books are unchanged |
+| `auto_serial_items` | Per-company option, off by default, for a new company that keeps some items by serial number and others by quantity: each item says how its stock is kept; a line of an item kept by quantity is entered as item, quantity and price, its pieces get serials the company never sees and a sale takes the oldest first; one bill, sale or return holds both kinds; the serial engine and the books are unchanged |
 
 ### Changing tenant SQL (critical workflow)
 
@@ -751,6 +752,7 @@ Financee_Multitenant_Production/
 | **`LANDED_COST_PLAN.md`** | Landed cost (expenses linked to stock): design, owner decisions, phase gates and verification log |
 | **`STOCK_LOCATIONS_PLAN.md`** | Stock locations (where each serial is, transfers between locations): design, owner decisions, phase gates and verification log |
 | **`AUTO_SERIALS_PLAN.md`** · `tests/AUTO_SERIALS_REVIEW.md` | Automatic serials (stock by item, quantity and price with hidden serials): design, owner decisions, phase gates, verification log and the owner's review checklist |
+| **`AUTO_SERIAL_ITEMS_PLAN.md`** · `tests/AUTO_SERIAL_ITEMS_REVIEW.md` | Serial items and quantity items in one company: design, owner decisions, phase gates, verification log and the owner's review checklist |
 | **`SERIAL_ONLY_REMOVAL_PLAN.md`** | Serial-only consolidation plan (complete), phase gates & audit trail |
 | **`PHASE3B_MAINTENANCE_RUNBOOK.md`** | Phase 3B cleanup and its reversal — the retained restore path |
 | **`todo.md`** | Historical record of the retired quantity-family rollout (33 planned phases, 0–29 recorded complete), plus open daily-backup follow-ups |

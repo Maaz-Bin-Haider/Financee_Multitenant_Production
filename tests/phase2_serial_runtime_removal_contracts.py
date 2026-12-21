@@ -503,7 +503,7 @@ checks = {
     # same one file.
     "29 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "c20015cd8bc5d3f6dd0710c93a286cb3200ed651dd1e6d25e4ed4910bb3d9d10",
+        and files_hash(serial_sql_paths) == "8f412c405e4b39c3bdd9c52606d394caf2c0222f5cb6804c0c5470204433b9fb",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

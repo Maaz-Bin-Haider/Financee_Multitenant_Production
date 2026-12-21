@@ -412,6 +412,22 @@ def run(t, other_schema):
             json.loads(elsewhere.content) == {"serial": hidden} and picture.content == hidden.encode())
     del state.TAKEN_OUT[:]
 
+    # ── Draft Invoices ───────────────────────────────────────────────
+    # The company's own switches leave the confirm, return and pending screens on; the option hides them.
+    company.refresh_from_db()
+    home = s.get(owner, "/home/").content
+    draft_pages = [owner.get(path) for path in ("/draft/convert/screen/", "/draft/return/screen/",
+                                                "/draft/pending/screen/")]
+    card = owner.get("/home/api/dash/drafts/")
+    t.check(g, "the draft screens, report and dashboard card are not offered to the company",
+            company.feature_enabled("draft_invoices.confirm") and company.feature_enabled("draft_invoices.pending_report")
+            and all(page.status_code == 302 and page["Location"].endswith("/home/") for page in draft_pages)
+            and card.status_code == 403 and b"/draft/" not in home,
+            ([page.status_code for page in draft_pages], card.status_code, b"/draft/" in home))
+    found_pages = [result["name"] for group in s.get_json(owner, "/spotlight/search/", {"q": "draft"}).get("groups", [])
+                   for result in group["results"]]
+    t.check(g, "and Spotlight offers no draft page", not any("Draft" in name for name in found_pages), found_pages)
+
     # ── Another company ──────────────────────────────────────────────
     outsider = s.member(superuser=True, on=other)
     their_pages = [outsider.get(path).content for path in (REPORTS + "stock-summary/", "/sales-reports/",
@@ -419,6 +435,9 @@ def run(t, other_schema):
     their_income = outsider.post(REPORTS + "monthly-income/", json.dumps({"from_date": "2025-12-01", "to_date": today}),
                                  content_type="application/json").json()
     their_worth = outsider.post(REPORTS + "stock-worth-report/", "{}", content_type="application/json").json()
+    if other.feature_enabled("draft_invoices.confirm"):
+        t.check(g, "another company keeps its draft screens",
+                outsider.get("/draft/convert/screen/").status_code == 200)
     t.check(g, "another company's report pages bring nothing of this and its reports are its own",
             not any(MARK in page for page in their_pages) and their_income.get("cost_basis") != "sold"
             and (not their_worth or "bill_id" not in their_worth[0]), (their_income.get("cost_basis"),))

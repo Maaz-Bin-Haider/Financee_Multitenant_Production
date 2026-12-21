@@ -190,7 +190,8 @@ def _look_form_fields():
     }
 
 
-MODULES_FIELDSET = "Features — Invoice allocation, linked expenses, stock locations, automatic serials"
+MODULES_FIELDSET = ("Features — Invoice allocation, linked expenses, stock locations, automatic serials, "
+                    "items by quantity")
 
 # form field -> the setting it shows (a key of company_modules.MODULE_KEYS)
 MODULE_FIELDS = {
@@ -203,6 +204,7 @@ MODULE_FIELDS = {
     "module__stock_locations": "stock_locations",
     "module__stock_locations_starting": "starting_location",
     "module__auto_serials": "auto_serials",
+    "module__auto_serial_items": "auto_serial_items",
 }
 MODULE_OF_SETTING = {
     key: module for module, keys in company_modules.MODULE_KEYS.items() for key in keys
@@ -299,6 +301,19 @@ def _module_form_fields():
                 "company has no purchase, opening stock, sale, return or draft. Off by default."
             ),
             widget=forms.CheckboxInput(attrs={"data-feature-single": "module_auto_serials"}),
+        ),
+        "module__auto_serial_items": forms.BooleanField(
+            required=False,
+            label="Serial items and quantity items",
+            help_text=(
+                "For a company that keeps some items by serial number and others by quantity: "
+                "each item says how its stock is kept, By serial number or By quantity. For an "
+                "item kept by quantity the system numbers each piece and sells the oldest first, "
+                "and those numbers are never shown. Switched only while the company has no "
+                "purchase, opening stock, sale, return or draft. Not together with Automatic "
+                "serials, Stock locations or Draft Invoices. Off by default."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-single": "module_auto_serial_items"}),
         ),
         "module__reason": forms.CharField(
             required=False,
@@ -422,6 +437,8 @@ class _CompanyAdminFormBase(forms.ModelForm):
             return "module__invoice_allocations"
         if refusal.module == company_modules.AUTO_SERIALS:
             return "module__auto_serials"
+        if refusal.module == company_modules.AUTO_SERIAL_ITEMS:
+            return "module__auto_serial_items"
         if refusal.module == company_modules.STOCK_LOCATIONS:
             first_time = not self.module_state["starting_location"]
             return "module__stock_locations_starting" if first_time else "module__stock_locations"
@@ -447,10 +464,19 @@ class _CompanyAdminFormBase(forms.ModelForm):
         cleaned = super().clean()
         # Ask each module itself, then roll the trial back: the rules stay in SQL.
         changes = self.module_changes()
-        for part in company_modules.by_module(changes).values():
+        parts = company_modules.by_module(changes)
+        refused = False
+        for part in parts.values():
             refusal = self._module_refusal(part)
             if refusal is not None:
+                refused = True
                 self.add_error(self._refused_field(refusal, part), refusal.message)
+        if len(parts) > 1 and not refused:
+            # Each module accepts its own change; two of them may still not go together
+            # (automatic serials and items kept by quantity, say). Ask for all of them at once.
+            refusal = self._module_refusal(changes)
+            if refusal is not None:
+                self.add_error(self._refused_field(refusal, changes), refusal.message)
         # Draft Invoices is a feature switch, kept on the company row: it stays off
         # while automatic serials are on, as the modules that work on serials do.
         # (Switching automatic serials on is checked by apply_changes above.)
@@ -459,6 +485,11 @@ class _CompanyAdminFormBase(forms.ModelForm):
                 and not self.instance.feature_enabled(company_modules.DRAFTS_FEATURE)):
             self.add_error(_feature_field_name(company_modules.DRAFTS_FEATURE),
                            company_modules.piece_option_refusal("Draft Invoices"))
+        # The same for a company that keeps some items by quantity.
+        if (state and state["auto_serial_items"] and "auto_serial_items" not in changes and self._drafts_ticked()
+                and not self.instance.feature_enabled(company_modules.DRAFTS_FEATURE)):
+            self.add_error(_feature_field_name(company_modules.DRAFTS_FEATURE),
+                           company_modules.quantity_items_refusal("Draft Invoices"))
         return cleaned
 
     def save(self, commit=True):
