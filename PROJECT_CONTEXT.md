@@ -946,6 +946,10 @@ gate each sub-report button; the 7 document templates gate the attachment
 widget include; `home_template.html` wraps each widget in its switch and
 `home_script.js` skips loading switched-off widgets. Quick actions
 (`templates/home_templtes/quick_actions.html`) follow the module switches.
+The same processor gives every template `company_currency`, the code of the
+currency the company keeps its books in; `base.html` hands it to the scripts as
+`window.FINANCEE_CURRENCY`. A screen, a script or a PDF names money by it and
+never by a fixed "PKR" (the new Dashboard says "Rs" for a rupee company).
 
 Admin (`tenancy/admin.py`): `CompanyAdminForm` renders the JSON column as
 Boolean switches in four collapsible sections (Core modules, Reports, Add-on

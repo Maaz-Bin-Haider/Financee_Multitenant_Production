@@ -346,7 +346,7 @@
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.text(fill(now.who.taken ? labels.printed_taken : labels.printed_owed, { account: now.who.account }) +
-             "  PKR " + money(now.sums.total), page.right, y + 17, { align: "right" });
+             "  " + (root.FINANCEE_CURRENCY || "PKR") + " " + money(now.sums.total), page.right, y + 17, { align: "right" });
     doc.setFontSize(7.5);
     doc.setTextColor(110, 110, 110);
     doc.text(labels.printed_note, page.right, y + 22, { align: "right" });

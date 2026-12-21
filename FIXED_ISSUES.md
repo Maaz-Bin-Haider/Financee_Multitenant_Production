@@ -1351,3 +1351,25 @@ with automatic serials has this list.
 Every other screen that suggests names was checked at phone size (purchase, opening stock, both returns,
 payment, receipt, contra, items, parties, drafts, the reports and Search everything); all of them worked.
 Verification: `node tests/test_auto_serials.js` and `tests/suite/test_auto_serials_sale_http.py`.
+
+## 2026-12-21: Six small faults found while the redesign was planned
+
+`UI_REDESIGN_PLAN.md` lists them. The owner approved fixing them first, as a change of their own, so a
+company has the fixes in either look.
+
+### Money was always called PKR
+
+A company keeps its books in its own currency (`Company.base_currency`), and the draft screens, the report
+email and Search everything name it. The sale, purchase, return and opening stock screens, their PDFs and
+history lists, the shipping on a purchase bill and both Dashboards wrote a fixed "PKR" or "Rs" instead. Only
+the word was wrong; every amount was right.
+
+`tenancy.context_processors.company_features` now gives every template `company_currency`, and `base.html`
+hands it to the scripts and PDFs as `window.FINANCEE_CURRENCY`, the name the draft screens already used. The
+new Dashboard keeps its short "Rs" for a rupee company and shows the code of any other currency. The database
+words the Dashboard's alerts with "PKR"; the two Dashboard scripts put the company's code there, so no tenant
+SQL changed. A rupee company's screens and papers read as before. In the four translations the currency is a
+part of the sentence that is filled in, and the message that was only "PKR" and an amount is gone.
+
+Verification: `node tests/test_split_payment_pdf.js` (all four papers in PKR and AED),
+`node tests/test_dashboard_pages.js`, `node tests/test_landed_cost.js` and `tests/suite/test_http.py`.

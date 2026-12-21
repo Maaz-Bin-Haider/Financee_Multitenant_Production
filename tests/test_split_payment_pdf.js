@@ -1,5 +1,6 @@
-/* Run the real sale PDF function against an invoice with persisted allocations, and the sale and
-   purchase PDFs of a line whose serial numbers are longer than a page. */
+/* Run the real sale PDF function against an invoice with persisted allocations, the sale and
+   purchase PDFs of a line whose serial numbers are longer than a page, and all four papers in the
+   company's own currency. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
@@ -97,5 +98,32 @@ for (const [name, screen] of [["purchase", purchase], ["sale", context]]) {
   rows = [line("BIG", ["1".repeat(90), "2".repeat(90), "3".repeat(90)], "y".repeat(300))];
   vm.runInContext("downloadInvoicePDF();", screen);
   assert.ok(drawn.filter(text => text.x === 24).every(text => text.value.length * 1.3 <= 172), `${name}: a long line is broken`);
+}
+
+// ── The company's own currency ───────────────────────────────────────────────
+Object.assign(fields, { current_return_id: { value: "7" }, return_date: { value: "2025-07-04" },
+  totalQty: { textContent: "2" }, totalReturnAmount: { textContent: "300.00" } });
+const returns = (script) => {
+  const screen = vm.createContext({ document: { ...document, addEventListener() {} }, setTimeout() {},
+    window: { addEventListener() {}, jspdf: { jsPDF: PDF } }, $: () => ({ ready() {}, on() {} }),
+    financeeGettext: text => text, financeeHtml: text => text, financeeFormat: context.financeeFormat });
+  vm.runInContext(fs.readFileSync(`static/js/${script}`, "utf8"), screen);
+  return screen;
+};
+rows = [line("PHONE", ["A1"], "All Ok")];
+const papers = [["sale", context, "downloadInvoicePDF", ["TOTAL AMOUNT:  PKR 150.00", "PKR 150.00",
+    "Total Qty: 1   ·   Total Items: 1   ·   Invoice Amount: PKR 150.00"]],
+  ["purchase", purchase, "downloadInvoicePDF", ["TOTAL AMOUNT:  PKR 150.00", "PKR 150.00",
+    "Total Qty: 1   ·   Total Items: 1   ·   Invoice Amount: PKR 150.00"]],
+  ["sale return", returns("sale_return_script.js"), "downloadReturnPDF", ["PKR 300.00"]],
+  ["purchase return", returns("purchase_return_script.js"), "downloadReturnPDF", ["PKR 300.00"]]];
+for (const [name, screen, print, amounts] of papers) {
+  for (const code of [undefined, "PKR", "AED"]) {
+    screen.window.FINANCEE_CURRENCY = code;
+    vm.runInContext(`${print}();`, screen);
+    const words = drawn.map(text => String(text.value));
+    for (const amount of amounts) assert.ok(words.includes(amount.replace("PKR", code || "PKR")), `${name} in ${code}: ${amount}`);
+    assert.equal(words.some(word => word.includes("PKR")), code !== "AED", `${name} in ${code} names no other currency`);
+  }
 }
 console.log("Split invoices print both saved amounts and legacy sales keep their existing PDF.");

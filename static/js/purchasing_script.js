@@ -3823,6 +3823,7 @@ function downloadInvoicePDF() {
   const invoiceId   = document.getElementById("current_purchase_id").value;
   const amount      = document.getElementById("totalAmount").textContent;
   const totalQty    = document.getElementById("totalQtyCount").textContent;
+  const currency    = window.FINANCEE_CURRENCY || "PKR";
 
   if (!partyName) {
     // Swal.fire({ icon:"warning", title:"No Vendor",
@@ -3881,7 +3882,7 @@ function downloadInvoicePDF() {
   doc.setTextColor(15, 40, 80);
   doc.setFont("helvetica","bold");
   doc.setFontSize(9);
-  doc.text(financeeFormat("Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: PKR %(value2)s", {value0: (totalQty), value1: (items.length), value2: (amount)}), PL, y+1);
+  doc.text(financeeFormat("Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: %(currency)s %(value2)s", {value0: (totalQty), value1: (items.length), currency, value2: (amount)}), PL, y+1);
 
   y += 14;
 
@@ -3939,8 +3940,8 @@ function downloadInvoicePDF() {
       doc.setFont("helvetica","normal");
       if (!done) {
         doc.text(String(item.qty), PL+82, y+3.5);
-        doc.text(financeeFormat("PKR %(value0)s", {value0: (item.price.toFixed(2))}), PL+100, y+3.5);
-        doc.text(financeeFormat("PKR %(value0)s", {value0: (item.subtotal.toFixed(2))}), PR, y+3.5, {align:"right"});
+        doc.text(`${currency} ${item.price.toFixed(2)}`, PL+100, y+3.5);
+        doc.text(`${currency} ${item.subtotal.toFixed(2)}`, PR, y+3.5, {align:"right"});
       }
 
       if (part.length) {
@@ -3967,7 +3968,7 @@ function downloadInvoicePDF() {
   doc.setTextColor(255,255,255);
   doc.setFont("helvetica","bold");
   doc.setFontSize(10);
-  doc.text(financeeFormat("TOTAL AMOUNT:  PKR %(value0)s", {value0: (amount)}), PR, y+7, {align:"right"});
+  doc.text(financeeFormat("TOTAL AMOUNT:  %(currency)s %(value0)s", {currency, value0: (amount)}), PR, y+7, {align:"right"});
   // Shipping entered on the bill is not part of the vendor total: it prints on its own line below it.
   if (window.BillShipping) y = BillShipping.print(doc, y, { right: PR });
 
@@ -4009,7 +4010,7 @@ async function fetchPurchaseSummary(from = null, to = null) {
         <td>${p.invoice_date}</td>
         <td>${escapeHtml(p.vendor)}</td>
         <td style="text-align:right;font-family:'DM Mono',monospace;">
-          PKR ${parseFloat(p.total_amount).toFixed(2)}
+          ${window.FINANCEE_CURRENCY || "PKR"} ${parseFloat(p.total_amount).toFixed(2)}
         </td>
       </tr>`;
     const rows = Array.isArray(data) && data.length ? data.map(row).join("")

@@ -9,7 +9,7 @@
              placeholder="{% translate 'Search for a party' %}" aria-label="{% translate 'Paid from' %}">
       <div class="bill-shipping-suggestions" data-bill-shipping-suggestions hidden></div>
     </div>
-    <div class="bill-shipping-total">{% translate "Shipping total" %} <strong>PKR <span data-bill-shipping-total>0.00</span></strong></div>
+    <div class="bill-shipping-total">{% translate "Shipping total" %} <strong>{{ company_currency|default:"PKR" }} <span data-bill-shipping-total>0.00</span></strong></div>
   </div>
   <p class="bill-shipping-notice"><span data-bill-shipping-notice role="status" aria-live="polite"></span> <a data-bill-shipping-voucher hidden></a></p>
   <p class="bill-shipping-locked" data-bill-shipping-locked hidden><i class="fa-solid fa-lock" aria-hidden="true"></i>{% translate "You can see this shipping but not change it: it was posted as a voucher you do not have permission to create." %}</p>

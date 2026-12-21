@@ -36,20 +36,26 @@ const API = {
   parties:             "/home/api/parties/",
 };
 
-const PKR = new Intl.NumberFormat("en-AE", { style:"currency", currency:"PKR", currencyDisplay:"code", minimumFractionDigits:2, maximumFractionDigits:2 });
-const fmt  = n => PKR.format(parseFloat(n) || 0);
+// The company's own currency (base.html). The texts of the alerts come from the
+// database naming the rupee, so its code goes in there too.
+const CURRENCY    = window.FINANCEE_CURRENCY || "PKR";
+const ownCurrency = text => String(text || "").replace(/\bPKR(?= -?\d)/g, CURRENCY);
+const MONEY = new Intl.NumberFormat("en-AE", { style:"currency", currency:CURRENCY, currencyDisplay:"code", minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmt  = n => MONEY.format(parseFloat(n) || 0);
 const fmtN = n => (parseFloat(n) || 0).toLocaleString("en-AE");
 const esc  = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const $    = id => document.getElementById(id);
 const setEl = (id, v) => { const e=$(id); if(e) e.textContent=v; };
 
 // The Dashboard's own figures are whole rupees with a small "Rs", as they are
-// said in the shop. The ledgers in the popups keep the exact amount (fmt).
+// said in the shop; another currency has its code there. The ledgers in the
+// popups keep the exact amount (fmt).
+const SIGN   = CURRENCY === "PKR" ? "Rs" : CURRENCY;
 const WHOLE  = new Intl.NumberFormat("en-US", { maximumFractionDigits:0 });
 const whole  = n => WHOLE.format(Math.abs(Math.round(parseFloat(n) || 0)));
 const minus  = n => (Math.round(parseFloat(n) || 0) < 0 ? "−" : "");
-const fmtRs  = n => `${minus(n)}Rs ${whole(n)}`;
-const rsHtml = n => `${minus(n)}<span class="fd-rs">Rs</span> ${whole(n)}`;
+const fmtRs  = n => `${minus(n)}${SIGN} ${whole(n)}`;
+const rsHtml = n => `${minus(n)}<span class="fd-rs">${SIGN}</span> ${whole(n)}`;
 // A figure and, for a long one, a class that sets it a size smaller.
 function setMoney(id, n) {
   const e = $(id);
@@ -316,7 +322,7 @@ function attention() {
       const row = byName[who[2]] || (byName[who[2]] = {customer: who[2], amount});
       if(who[1] === "Risky Customer") row.risky = true; else row.days = (text.match(/last activity (\d+) days ago/) || [])[1];
       if(!row.listed) { row.listed = true; list.push(row); }
-    } else list.push({tone: alert.type === "danger" ? "danger" : "warn", title: nm(title), text: nm(text)});
+    } else list.push({tone: alert.type === "danger" ? "danger" : "warn", title: nm(title), text: nm(ownCurrency(text))});
   });
   list.forEach(row => {
     if(!row.customer) return;
@@ -414,7 +420,7 @@ async function loadExpenseKpi() {
 function rsExactHtml(n) {
   const paisas = Math.round((parseFloat(n) || 0) * 100), part = paisas % 100 !== 0 ? 2 : 0;
   const figure = (Math.abs(paisas) / 100).toLocaleString("en-US", {minimumFractionDigits: part, maximumFractionDigits: part});
-  return `<span class="fd-money">${paisas < 0 ? "−" : ""}<span class="fd-rs">Rs</span> ${figure}</span>`;
+  return `<span class="fd-money">${paisas < 0 ? "−" : ""}<span class="fd-rs">${SIGN}</span> ${figure}</span>`;
 }
 
 async function loadStockKpi() {

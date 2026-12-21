@@ -47,6 +47,8 @@
       if (g.enabled === false) return false;
       return !sub || !g.subs || g.subs[sub] !== false;
     };
+    // The company's own currency, beside every amount a script or a PDF writes.
+    window.FINANCEE_CURRENCY = "{{ company_currency|default:'PKR'|escapejs }}";
   </script>
 
   {% if activity_config %}

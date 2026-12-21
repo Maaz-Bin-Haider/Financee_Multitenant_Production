@@ -10,6 +10,7 @@ Run inside the web container:
     docker compose -f deploy/docker-compose.yml exec -e PYTHONPATH=/app web \
         python tests/suite/test_http.py
 """
+import inspect
 import json
 import os
 import re
@@ -302,6 +303,32 @@ def check_report_rows(client, company):
             transaction.set_rollback(True)
 
 
+def build_names_own_currency():
+    """Whether the RUNNING build has the fixes of 2026-12-21 (an older image wrote PKR for every company)."""
+    from tenancy.context_processors import company_features
+    return "company_currency" in inspect.getsource(company_features)
+
+
+def check_company_currency(client, company):
+    """Every total on a screen names the company's own currency, and so do the scripts and the PDFs."""
+    totals = {"/sale/sales/": "totalAmount", "/purchase/purchasing/": "totalAmount",
+              "/saleReturn/create-sale-return/": "totalReturnAmount",
+              "/purchaseReturn/create-purchase-return/": "totalReturnAmount", "/opening-stock/": "totalAmount"}
+    before = company.base_currency_id
+    try:
+        for code, other in (("PKR", "AED"), ("AED", "PKR")):
+            Company.objects.filter(pk=company.pk).update(base_currency_id=code)
+            for path, total in totals.items():
+                response = client.get(path)
+                html = response.content.decode("utf-8", "ignore")
+                chk(f"currency: {path} of a company in {code}",
+                    response.status_code == 200 and f'{code} <span id="{total}">' in html
+                    and f'window.FINANCEE_CURRENCY = "{code}";' in html and f"{other} <span" not in html,
+                    (response.status_code, re.findall(r'\w+ <span id="total\w*Amount"', html)))
+    finally:
+        Company.objects.filter(pk=company.pk).update(base_currency_id=before)
+
+
 def check_dashboard_pages(client, company):
     """A company has the earlier Dashboard or the new one; the new one's two pages and stock worth."""
     from tenancy import features as registry
@@ -534,6 +561,8 @@ def main():
         check_secondary_account_types(c, Membership.objects.get(user=user).company.schema_name)
         check_report_rows(c, Membership.objects.get(user=user).company)
         check_dashboard_pages(c, Membership.objects.get(user=user).company)
+        if build_names_own_currency():
+            check_company_currency(c, Membership.objects.get(user=user).company)
 
         # logout
         r = c.get("/authentication/logout/")

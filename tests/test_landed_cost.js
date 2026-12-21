@@ -457,6 +457,9 @@ assert.deepStrictEqual(Array.from(new Set(Array.from(purchaseScript.matchAll(/Bi
 assert.strictEqual((purchaseScript.match(/BillShipping\./g) || []).length,
   (purchaseScript.match(/window\.BillShipping/g) || []).length + 1,
   "every call is behind its own check that the script is on the page; saving checks once for its two calls");
+// The box and the printed bill name the company's own currency, not one fixed for all.
+assert.ok(template("landed_cost/bill_shipping.html").includes('<strong>{{ company_currency|default:"PKR" }} <span data-bill-shipping-total>'));
+assert.ok(shipScript.includes('(root.FINANCEE_CURRENCY || "PKR") + " " + money(now.sums.total)') && !/["' ]PKR /.test(shipScript));
 // The shipping block renders in one place, on its neighbour's line, and brings its own script.
 assert.ok(template("landed_cost/bill_shipping.html").includes("js/landed_cost_purchase.js"));
 

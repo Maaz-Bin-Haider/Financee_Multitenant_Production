@@ -26,7 +26,7 @@ function box(id) {
 
 /* The script on a page that has the named boxes and no others: a box that is not on the page is
    null, as in the browser. The parts of an open list (fd-dlg-…) are there once a list is open. */
-function dashboard({ today = "2026-12-19", ids = [], api = async () => null, urls = {} } = {}) {
+function dashboard({ today = "2026-12-19", ids = [], api = async () => null, urls = {}, currency } = {}) {
   const boxes = {}, listeners = {}, asked = [];
   ["fd-root", "fd-overview", "fd-pop", ...ids].forEach((id) => { boxes[id] = box(id); });
   Object.assign(boxes["fd-root"].dataset, urls);
@@ -42,11 +42,11 @@ function dashboard({ today = "2026-12-19", ids = [], api = async () => null, url
   const context = vm.createContext({
     document, console, setTimeout, clearTimeout, Intl, Promise, URLSearchParams,
     financeeToday: () => today, matchMedia: () => ({ matches: true }), location: { hash: "", pathname: "/home/" },
-    history: { replaceState() {} }, addEventListener() {}, scrollTo() {},
+    history: { replaceState() {} }, addEventListener() {}, scrollTo() {}, FINANCEE_CURRENCY: currency,
   });
   context.window = context;
   vm.runInContext(`${code}
-    ;globalThis.fd = { API, D, INS, monthSoFar, fmtRs, rsHtml, lakhWords, setMoney, attention, salesSeries, salesBody, openDlg, closeDlg,
+    ;globalThis.fd = { API, D, INS, monthSoFar, fmt, fmtRs, rsHtml, ownCurrency, lakhWords, setMoney, attention, salesSeries, salesBody, openDlg, closeDlg,
       loadMonthSoFar, loadExpenseKpi, loadSmartAlerts, loadStockKpi, loadStockWorth, loadReceivablesAging, showEntriesToday, bindEvents, again,
       entries: (list, kind = "all") => { allTxns = list; txnType = kind; }, open: () => dlgNow };`, context);
   context.apiFetch = async (url, params) => { asked.push(own([url, params])); return api(url, params, context.fd.API); };
@@ -76,6 +76,30 @@ async function main() {
   plain.setMoney("cash", 123456789);
   assert.ok(plain.boxes.cash.classList.contains("fd-fig--l"), "a long figure is set a size smaller");
   plain.setMoney("not-on-the-page", 5);
+
+  // ── The company's own currency ───────────────────────────────────────────
+  // A rupee company reads as it always did; another company has its own code in every place.
+  const dirham = dashboard({ ids: ["cash"], currency: "AED" });
+  assert.strictEqual(dirham.fmtRs(535600.4), "AED 535,600");
+  assert.strictEqual(dirham.rsHtml("-1250"), '−<span class="fd-rs">AED</span> 1,250');
+  assert.strictEqual(dirham.fmt(1250.5).replace(/\s/g, " "), "AED 1,250.50");
+  assert.strictEqual(dashboard({ currency: "PKR" }).fmt(1250.5).replace(/\s/g, " "), "PKR 1,250.50");
+  // The database words every alert with the rupee's code, so the amounts are given the company's.
+  const said = "Balance PKR 108900.00 — last activity 72 days ago. Cash balance is PKR -5.25. PKR in a name stays.";
+  assert.strictEqual(plain.ownCurrency(said), said);
+  assert.strictEqual(dirham.ownCurrency(said), said.replace("PKR 1", "AED 1").replace("PKR -", "AED -"));
+  // The earlier Dashboard has the same lines at its head.
+  const earlier = fs.readFileSync(path.join(__dirname, "..", "static", "js", "home_script.js"), "utf8").replace(/\r\n/g, "\n");
+  const head = earlier.slice(earlier.indexOf("const CURRENCY"), earlier.indexOf("const fmtN"));
+  for (const [code, shown] of [[undefined, "PKR"], ["PKR", "PKR"], ["AED", "AED"]]) {
+    const old = vm.createContext({ Intl, window: { FINANCEE_CURRENCY: code } });
+    vm.runInContext(`${head}; globalThis.made = [fmt(1250.5), ownCurrency("Balance PKR 20.00 — last")]`, old);
+    assert.deepStrictEqual(own(old.made).map((words) => words.replace(/\s/g, " ")), [`${shown} 1,250.50`, `Balance ${shown} 20.00 — last`]);
+  }
+  for (const name of ["home_script.js", "home_dashboard.js"]) {
+    const live = fs.readFileSync(path.join(__dirname, "..", "static", "js", name), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    assert.ok(!/["'`>]PKR |"PKR"(?! *;|\) *\?| \?)/.test(live), `${name}: no amount is written with a fixed PKR`);
+  }
 
   // ── The month so far ─────────────────────────────────────────────────────
   const month = ["fd-net-row", "fd-net-month", "fd-net-note", "fd-sale-yesterday", "fd-sale-yesterday-amt",
@@ -138,6 +162,12 @@ async function main() {
   const bell = ["dash-alerts-bell", "bell-badge", "cash-kpi-card"];
   screen = dashboard({ ids: bell, api: shop, urls: { uReceipt: "/receipts/receipt/", uSale: "/sale/sales/" } });
   await screen.loadSmartAlerts();
+  const words = (page) => own(page.attention()).map((row) => `${row.title} ${row.text}`).join(" ");
+  const other = dashboard({ ids: bell, currency: "AED", api: async (url, params, API) => (url === API.smartAlerts
+    ? [...raised, { type: "warning", title: "Something new", message: "Balance PKR 7.00 — said its own way" }] : shop(url, params, API)) });
+  await other.loadSmartAlerts();
+  assert.ok(words(screen).includes("Rs 108,900") && !words(screen).includes("PKR"));
+  assert.ok(words(other).includes("AED 108,900") && words(other).includes("Balance AED 7.00") && !/PKR|\bRs\b/.test(words(other)), words(other));
   assert.strictEqual(screen.boxes["bell-badge"].textContent, 5);
   assert.strictEqual(screen.boxes["bell-badge"].hidden, false);
   assert.strictEqual(screen.boxes["fd-pop"].innerHTML, "", "the list does not open by itself");

@@ -397,9 +397,13 @@ checks = {
     # has such a row); and landed_cost/entry.html words a bill's share in
     # pieces when the page is given auto_serial_items, which is false for
     # every other company.
+    # Re-pinned 2026-12-21 for the company's own currency (still 293): the sale,
+    # purchase, return and opening stock screens, their PDFs and history lists, the
+    # shipping of a bill and both Dashboards name it where they wrote PKR or Rs. A
+    # rupee company reads as before.
     "293 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 293
-        and files_hash(serial_ui_paths) == "2dc08ae8aba43643620ef683907b9b8ec634edda615ec675c6ed90228f84a009",
+        and files_hash(serial_ui_paths) == "6b2c11ba92021d8adfee7b3da03d1bbf85d3eb2c8a709266edfa005887489242",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

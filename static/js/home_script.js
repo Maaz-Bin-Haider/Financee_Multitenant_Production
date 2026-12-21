@@ -37,8 +37,12 @@ const API = {
   items:               "/home/api/items/",
 };
 
-const PKR = new Intl.NumberFormat("en-AE", { style:"currency", currency:"PKR", currencyDisplay:"code", minimumFractionDigits:2, maximumFractionDigits:2 });
-const fmt  = n => PKR.format(parseFloat(n) || 0);
+// The company's own currency (base.html). The texts of the alerts come from the
+// database naming the rupee, so its code goes in there too.
+const CURRENCY    = window.FINANCEE_CURRENCY || "PKR";
+const ownCurrency = text => String(text || "").replace(/\bPKR(?= -?\d)/g, CURRENCY);
+const MONEY = new Intl.NumberFormat("en-AE", { style:"currency", currency:CURRENCY, currencyDisplay:"code", minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmt  = n => MONEY.format(parseFloat(n) || 0);
 const fmtN = n => (parseFloat(n) || 0).toLocaleString("en-AE");
 const esc  = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const $    = id => document.getElementById(id);
@@ -151,7 +155,7 @@ async function loadSmartAlerts() {
   body.innerHTML = data.map(a => `
     <div class="alert-item ${a.type}">
       <i class="fa-solid ${a.icon}"></i>
-      <div><strong>${esc(a.title)}</strong>${esc(a.message)}</div>
+      <div><strong>${esc(a.title)}</strong>${esc(ownCurrency(a.message))}</div>
     </div>`).join("");
 
   // Auto-open only if not dismissed
@@ -241,11 +245,11 @@ async function loadSalesChart(preset, customFrom, customTo) {
       interaction:{mode:"index",intersect:false},
       plugins:{
         legend:{position:"top",labels:{boxWidth:12,font:{size:11}}},
-        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${PKR.format(c.parsed.y)}`}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${MONEY.format(c.parsed.y)}`}},
       },
       scales:{
         x:{grid:{display:false},ticks:{font:{size:11}}},
-        y:{grid:{color:"#f1f5f9"},ticks:{callback:v=>"PKR "+(v>=1000?(v/1000).toFixed(0)+"k":v),font:{size:10}}},
+        y:{grid:{color:"#f1f5f9"},ticks:{callback:v=>CURRENCY+" "+(v>=1000?(v/1000).toFixed(0)+"k":v),font:{size:10}}},
       },
     },
   });
