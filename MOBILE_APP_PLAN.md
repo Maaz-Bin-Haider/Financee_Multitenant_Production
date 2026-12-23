@@ -1,0 +1,350 @@
+# Financee Go: the phone app for the multitenant Financee
+
+> **Status, 23 December 2026: waiting for the owner's approval.** Nothing is built yet. Based on the code at `331b6a5`. The live server was not looked at.
+
+## Summary for the owner
+
+**What you get.** An app called **Financee Go** for iPhone and Android, opened from the Home Screen at `/mobile/` on the website's own address. It uses the same accounts, companies, rights and live records. No App Store, no new paid service. The website stays as it is.
+
+**What it does.** Everything the website does, except the admin panel and Report Email. That includes month-end close, opening cash, opening stock, owner equity and the invoice PDF settings.
+
+**Your decisions**
+
+| Subject | Decision |
+|---|---|
+| Languages | English, Urdu, Arabic, Hindi and Persian, all in the first release |
+| Who can open it | Only when three things are on: the main switch, the company's switch and the person's right. All start off |
+| Who goes first | A made-up test company, then Euronext. Nothing is switched on for Euronext without your yes on the day |
+| Search | Parties and items for everyone who may see them. Serials and documents only where the company has Spotlight |
+| Lost phone | Sign-in lasts 14 days, as on the website. A new admin button signs one person out of every device |
+
+**Pictures** (drawn by Flutter itself, with made-up data): [English](mobile_app/plan/english.png), [Urdu](mobile_app/plan/urdu.png), [dark, Hindi and the icon](mobile_app/plan/dark_hindi_icon.png).
+
+**Four things to know**
+
+1. **Saving is safer in the app than on the website.** The app records each save together with the entry itself, so a lost answer can always be cleared up. The website's own protection is good, but has a small gap when the server stops at the wrong moment.
+2. **Two people changing one entry.** On the website today the later save wins silently, except for several amounts saved together. The app will stop and say so. The website can still overwrite a change made in the app; correcting that is a separate job.
+3. **Two decimals.** Invoices and books keep two decimals, even for a currency that has three. The app shows and saves the same.
+4. **New sentences need a reader.** Most words come from the website's own translations. I write the new ones myself, so someone who reads each language should look at them before release.
+
+**Approving this plan also approves these three choices, unless you say otherwise**
+
+1. **Icon:** your coins on violet, because blue is the other app and green, red and amber already have a meaning.
+2. **Company switch:** a tick on the company's page in the admin panel, off for every company, old and new.
+3. **Testing on real phones:** at the end, on a separate copy with made-up data at its own secure address, for example `test.financee-swisstech.com`. It touches the server and Cloudflare, so I ask you again before setting it up.
+
+**After your approval** I build all ten phases on my own branch and send pictures after each one. I still ask before pushing, releasing, touching the live server, or switching anything on.
+
+---
+
+# Details for a developer
+
+## 1. Scope: every page of the website
+
+"Kinds" says which companies have the page: **S** every item by serial, **Q** quantity only (`auto_serials`), **M** some of each (`auto_serial_items`). Creating, changing and deleting also need the `create_`, `update_` or `delete_` right of the same name, and the `view_only_users` group may change nothing. The source is `spotlight/policy.py`, `financee/security.py`, `tenancy/features.py` and the views.
+
+### Entries
+
+| Page | Address | Right to open | Company switch | Kinds |
+|---|---|---|---|---|
+| Sale | `/sale/sales/` | `view_sale` | `sales` | S serial lines, Q quantity lines, M both |
+| Purchase | `/purchase/purchasing/` | `view_purchase` | `purchases` | S, Q, M as above |
+| Sale return | `/saleReturn/create-sale-return/` | `view_sale_return` | `sale_returns` | S, Q, M as above |
+| Purchase return | `/purchaseReturn/create-purchase-return/` | `view_purchase_return` | `purchase_returns` | S, Q, M as above |
+| Receipt | `/receipts/receipt/` | `view_receipt` | `receipts` | all |
+| Payment | `/payments/payment/` | `view_payment` | `payments` | all |
+| Contra | `/contra/contra/` | `view_contra_entry` | `contra` | all |
+| Draft invoice | `/draft/` | `view_draft_invoice` | `draft_invoices.drafts` | S |
+| Confirm draft | `/draft/convert/screen/` | `confirm_draft_invoice` | `draft_invoices.confirm` | S |
+| Confirmed draft return | `/draft/return/screen/` | `view_draft_return` | `draft_invoices.returns` | S |
+| Pending drafts | `/draft/pending/screen/` | `view_pending_drafts_report` | `draft_invoices.pending_report` | S |
+| Opening stock | `/opening-stock/` | `view_opening_stock` | `opening_stock` | S, Q, M as above |
+| Opening cash | `/set-opening/` | `can_set_or_update_opening` | `opening_cash` | all |
+| Owner equity | `/owner-equity/` | `can_manage_owner_equity` | `owner_equity` | all |
+| Month-end close | `/month-close/` | `can_close_period` | `month_close` | all |
+| Stock locations and transfers | `/stock-locations/` | `view_stock_transfer` or `manage_stock_locations`; shipping `create_stock_transfer`, receiving `receive_stock_transfer` | company setting, not a switch | S |
+| Allocations of one entry | `/invoice-allocations/<kind>/<id>/` | the entry's own right | company setting | S, M |
+| Linked expenses of one entry | `/landed-cost/<kind>/<id>/` | the entry's own right | company setting | all; no serial targets in Q |
+
+Shipping cost on a purchase bill (S, M), bank payments on a cash sale, notes on the PDF and attached files are parts of the pages above. They follow their own setting or switch.
+
+### Records, lists and settings
+
+| Page | Address | Right to open | Company switch | Kinds |
+|---|---|---|---|---|
+| Parties | `/parties/parties-dash/` | `view_party` | `parties` | all |
+| Items | `/items/items-dash/` | `view_item` | `items` | all; M chooses how an item is kept |
+| Sales Invoices | `/invoices-and-bills/sales/` | `view_sale`; cost and profit also `can_view_sale_wise_profit` | `sales` | all |
+| Purchase Bills | `/invoices-and-bills/purchases/` | `view_purchase` | `purchases` | all |
+| Allocations | `/invoice-allocations/` | `view_accounts_reports_page` and the right of a document it lists | company setting | S, M |
+| Linked Expenses | `/invoices-and-bills/linked-expenses/` | `view_stock_reports_page` and the right of an entry it lists | `stock_reports` and company setting | all |
+| Team Activity | `/activity/` | `view_team_activity` | `team_activity` | all |
+| Settings: language | `/settings/` | anyone signed in | none | all |
+| Settings: invoice PDF | `/settings/` | `manage_invoice_pdf` | `pdf_export.documents`; ready texts also `pdf_export.invoice_notes` | all |
+
+### Home and the dashboard (`/home/`)
+
+| Part | Right | Switch |
+|---|---|---|
+| Sales and profit, chart | `view_dash_sales_profit` | `dashboard.sales_overview` |
+| Cash | `view_accounts_reports_page` | `dashboard.cash_balance` |
+| Stock figures, low, fast and slow items | `view_dash_stock_overview` | `dashboard.stock_overview` |
+| Stock worth | `view_dash_stock_overview`, `view_stock_reports_page` and `view_stock_worth_report` | `dashboard.stock_overview` and `stock_reports.stock_worth` |
+| Party, bank and expense balances; receivable; payable | `view_accounts_reports_page` and `view_company_valuation` | `dashboard.balances` |
+| Top customers and vendors | `view_dash_top_parties` | `dashboard.top_parties` |
+| Receivables aging | `view_dash_receivables_aging` | `dashboard.receivables_aging` |
+| Recent transactions | `view_dash_recent_transactions` | `dashboard.recent_transactions` |
+| Expenses | `view_dash_expense_tracking` | `dashboard.expenses` |
+| Alerts | `view_dash_smart_alerts` | `dashboard.smart_alerts` |
+| Draft reservations | `view_dash_draft_reservations` | `draft_invoices.dashboard_card` |
+
+A part a person may not see is left out, never shown as zero.
+
+### Reports
+
+All accounts reports also need `view_accounts_reports_page`, all stock reports `view_stock_reports_page`. The switch is the group and the name shown.
+
+| Report | Address | Right | Switch | Kinds |
+|---|---|---|---|---|
+| Party Ledger | `/accountsReports/detailed-ledger/` | `view_detailed_ledger` | `accounts_reports.detailed_ledger` | all |
+| Detailed Ledger | `/accountsReports/detailed-ledger2/` | `view_detailed_ledger` | `.detailed_ledger2` | all |
+| Cash Ledger | `/accountsReports/cash-ledger/` | `view_cash_ledger` | `.cash_ledger` | all |
+| Trial Balance | `/accountsReports/trial-balance/` | `view_trial_balance` | `.trial_balance` | all |
+| Expenses | `/accountsReports/expenses/` | `view_trial_balance` | `.expenses` | all |
+| Accounts Receivable | `/accountsReports/accounts-receivable/` | `view_receivable` | `.accounts_receivable` | all |
+| Accounts Payable | `/accountsReports/accounts-payable/` | `view_payable` | `.accounts_payable` | all |
+| Bank Accounts | `/accountsReports/bank-accounts/` | `view_receivable` and `view_payable` | `.bank_accounts` | all |
+| Stock Report | `/accountsReports/stock-summary/` | `view_stock_summary` | `stock_reports.stock_summary` | all |
+| Stock Serial Wise | `/accountsReports/stock-report/` | `view_serial_wise_stock` | `.stock_report` | S, M |
+| Stock Worth | `/accountsReports/stock-worth-report/` | `view_stock_worth_report` | `.stock_worth` | all |
+| Item History | `/accountsReports/item-history/` | `view_item_history` | `.item_history` | all |
+| Item Detail | `/accountsReports/item-detail/` | `view_item_detail` | `.item_detail` | S, M |
+| Serial Ledger | `/accountsReports/serial-ledger/` | `view_serial_ledger` | `.serial_ledger` | S, M |
+| Serial Ledger Sold Flag | `/accountsReports/serial-ledger-sold-flag/` | `view_last_purchasing` | `.serial_ledger_sold_flag` | S, M |
+| Serial Ledger Purchase | `/accountsReports/serial-ledger-purchase-only/` | `view_serial_ledger_purchase_only` | `.serial_ledger_purchase_only` | S, M |
+| Serial Ledger Sale | `/accountsReports/serial-ledger-sale-only/` | `view_serial_ledger_sale_only` | `.serial_ledger_sale_only` | S, M |
+| Item Last Purchase | `/accountsReports/item-last-purchase/` | `view_last_purchasing` | `.item_last_purchase` | all |
+| Items Last Sale | `/accountsReports/item-last-sale/` | `view_last_sale` | `.item_last_sale` | all |
+| Stock, serial and transfer reports by location | `/stock-locations/reports/...` | the stock report's own right; transfers `view_stock_transfer` | company setting | S |
+| Company Position | `/accountsReports/monthly-position/` | `view_sale_wise_profit_report` | `monthly_reports.monthly_position` | all |
+| Income Statement | `/accountsReports/monthly-income/` | `view_sale_wise_profit_report` | `monthly_reports.monthly_income` | all |
+| Eight Sales Reports | `/sales-reports/` | one `can_view_*` right each | `sales_reports.<report>` | all |
+
+**Left out:** the admin panel (user accounts, rights, companies, billing) and Report Email.
+
+**Test for this section:** a test walks the website's address list and fails when an address is in neither this table's list in code nor the list of what is left out. A page added to the website later cannot be forgotten.
+
+## 2. Shape
+
+```text
+ Website (as today)          Financee Go at /mobile/
+          \                      /
+            Cloudflare > nginx > Django
+            sign-in, company, subscription, switches, rights, limits
+                          |
+              PostgreSQL, one schema per company
+```
+
+| New folder | What it holds |
+|---|---|
+| `mobile_app/` | The Flutter project, its fonts, its browser scripts and its tests. Outside `static/` and `templates/` |
+| `mobile/` | A small Django app: start page, start-up answer, access check, safe saving, "what became of this save" |
+
+**Flutter 3.50.4**, the version of the first app, kept in `mobile_app/.flutter-version`. Django and PostgreSQL decide everything about money, stock and rights. The app only asks and shows.
+
+### Routes
+
+**Reused as they are:** every address in section 1 and the read, lookup and save routes under it. So rights, switches, subscription, limits, CSRF, the filter for generated serials and Team Activity all apply without being written twice.
+
+**New, four in all**
+
+| Address | What it does | Guard |
+|---|---|---|
+| `/mobile/` and the app's own page addresses | The start page. Holds no data | Open to all |
+| `/mobile/manifest.json` | Name, icons, colours | Open to all |
+| `/mobile/api/start/` | Who is signed in and what they may do | Answers in every state; gives business data in none |
+| `/mobile/api/settle/` | What became of a save | Every guard; only the person's own key |
+
+`/mobile/` is **not** added to `TENANT_GUARD_EXEMPT_PREFIXES`. The first three views carry a mark the middleware knows. A test asserts that no other `/mobile/` address has it.
+
+Each request sends `X-Requested-With: XMLHttpRequest`. An answer that is HTML or a redirect to sign-in is never read as success. `success`, `status`, `ok`, `confirm` and `denied` are read by one function, tested against recorded answers of every route.
+
+## 3. Who may open it
+
+| Gate | Where | At the start |
+|---|---|---|
+| Main switch | `MOBILE_APP_ENABLED` in the server's settings | Off |
+| Company | The key `phone_app` in `Company.disabled_features`, whose **presence** means on | Off for every company, because no company has the key |
+| Person | The right `auth.use_mobile_app`, made by a `post_migrate` handler | Given to nobody |
+
+- The company key follows the existing `classic_look` pattern. It is not a feature: it is kept by the admin form, `_set_features`, `provision_tenant` and `with_look`, and left out of `switched_off_count`. The field stays a list of strings. No company row is written at a release.
+- The right is named in `tests/phase4b_migration_transition.sh`, as seeded and not automatically granted. A superuser who belongs to a company has every right by nature, so only the other two gates hold for them.
+- The middleware refuses any request that carries the app's header while a gate is shut. This keeps the app honest. It is not a new wall around the website, which the same person may use anyway.
+
+### What the start-up answer says
+
+| State | What the person sees |
+|---|---|
+| Not signed in | The sign-in page |
+| No company | "Your account is not linked to a company yet." |
+| Company inactive, or subscription blocked | The same explanation as the website's suspended page |
+| App off, or no right | "The phone app is not switched on for you." With a link to the website |
+| Fine | Home. A line in amber when the subscription is close to its end or in its grace days |
+
+For a person who may enter, the answer holds: name, company name, currency and decimals, language and direction, the server's day, subscription notice, the `features` map with the hidden reports taken out, the pages they may open, their rights, the kind of stock, the company settings, and a scope token.
+
+A 403 `denied` can mean no right, switched off or suspended. The app then asks the start-up route again and shows the real reason. PDF and CSV buttons follow the `features` map, because those two switches have no address to block.
+
+## 4. Companies never mix
+
+- The server takes the company from the signed-in user. The app sends no company id or schema name.
+- **Scope token:** an HMAC of user, company and session, as Spotlight already has. The app sends it back with every request. The server only ever uses it to **refuse** (409, "sign-in changed"), never to choose a company. So a screen left open by one person cannot save under the next.
+- **On the phone:** the theme, and one unfinished entry per kind, stored under a code for user and company. Never balances, reports, passwords or lists of customers. Names for search live in memory only.
+- **Signing out, or another person signing in:** memory is emptied and the page is loaded afresh before anything is drawn, so the back button has nothing to return to.
+- **Coming back to the front:** the app covers the screen, asks the start-up route, and uncovers it only if user, company, rights, switches and subscription are unchanged.
+- Every answer to the app is `Cache-Control: no-store`. There is no service worker.
+
+**Test:** two companies with the same party names, item names, serials and document numbers. Every route the app uses is called by each with the other's numbers, for reading, changing, deleting and downloading.
+
+## 5. Saving
+
+### Is the website's protection enough?
+
+`@save_once` keeps a key in the cache for 24 hours and gives the first answer again. For phones three things are missing:
+
+1. The key is marked finished after the database has committed. If the worker dies between the two, the key frees itself after 5 minutes and the same entry can be saved again.
+2. Nobody can ask what became of a save without sending it again.
+3. Drafts, parties and items do not use it.
+
+**So yes, we need a table like the first app's.** `@save_once` stays unchanged for the website.
+
+### Design
+
+- **Table** `mobile_requests` in each company's schema: key, user, kind, fingerprint of the content, document number, time. No journal, no trigger, no change to an existing object.
+- **One middleware, innermost,** which acts only when the app's key header is present and the route is on a fixed list. It opens a transaction, takes the key, calls the website's own view, writes the document number, and commits all of it, or none.
+- Everything before it (company, subscription, switches, rights, limits, CSRF) has already run. Team Activity reads the answer after it, as for the website.
+- Before the commit it runs `SET CONSTRAINTS ALL IMMEDIATE` and a plain `SELECT 1`. The website's views swallow some database errors, and inside an outer transaction such an error has undone everything. The check makes sure that is never reported as saved.
+- The app does **not** send `X-Save-Key`. Otherwise the cache could call something saved that was then rolled back.
+- **Payment, receipt, contra and allocations** answer with a redirect and a message. The middleware turns them into JSON from the messages, so the views stay as they are.
+
+### What happens when
+
+| Event | Result |
+|---|---|
+| Double tap, or two sends at once | The second waits for the first, then gets the same document |
+| The answer is lost | The app asks `/mobile/api/settle/`. Saved: it opens the document. Not saved: the key is used up, so a late copy can never save, and the entry stands ready to send again |
+| The app is closed in the middle | The key is kept with the unfinished entry, and asked about at the next opening |
+| No signal | "Not known yet." Save stays shut until the server has answered |
+| Same key, other content | Refused |
+| `confirm` (selling below cost) | Nothing saved, key free, the question is asked |
+
+**Someone else's change.** When a document is opened, the server adds a version: a hash of what the website's own reader says about it. A save or delete sends it back and is compared while the row is locked. If they differ, nothing is saved and the app says so. Several amounts saved together use the version check they already have. **The website today** has only that one check; for a single sale, purchase, return, receipt, payment or contra, the later save wins.
+
+**Amounts** travel as text. Totals shown before saving are marked as a preview; saved totals come from the server. Dates start from the server's day, never the phone's.
+
+### Steps for the table, as `CLAUDE.md` asks
+
+`tenant_template.sql`; idempotent `tenancy/sql/add_mobile_requests.sql`, also in `production_hardening.sql`; `rollout_files` and `bootstrap_paths`; its line in `deploy/entrypoint.sh`; new pins; the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`. `build_multitenant_db.sql` is left alone. The schema version stays 6. About 12 MB for 100,000 saves.
+
+## 6. Generated serials
+
+- For Q, and for quantity lines in M, the app sends item, quantity, price and an optional note, to the same routes and in the same form as the website's page.
+- Every answer already passes `at_the_door` in the middleware. The app shows no serial field where the server says there is none.
+- **Test:** every answer, screen text, PDF and CSV of the acceptance run is searched for `AS-` and ten digits.
+
+## 7. Languages
+
+- **Direction:** Urdu, Arabic and Persian mirror the whole screen. Money arrows and trend lines do not mirror. Serials, amounts and dates always read left to right. The first app has 56 places written as left or right; each becomes start or end.
+- **Digits:** Western digits everywhere, as on the website.
+- **Fonts, packed in the app:** Inter (Latin), Noto Sans Arabic (Urdu, Arabic, Persian) and Noto Sans Devanagari (Hindi), all under the Open Font License. Only the font of the chosen language is loaded. Flutter's own fallback address is turned away from Google.
+- **Words:** from the website's catalogues (1,863 entries in each language) wherever the English is the same. New ones go into the app's own files. No text is sent to a translation service.
+- **Choosing a language** uses the website's `/settings/` route, so both stay the same.
+- **PDFs** use the website's `locale_pdf.js`, given the packed fonts so they look alike on every phone.
+
+**Tests:** every phrase exists in all five languages; every letter in them has a glyph in the packed fonts; no request leaves for another host; every screen is drawn in all five languages at 320, 360 and 430 points, light and dark, with nothing cut off.
+
+## 8. Reports, PDFs and downloads
+
+The server works out every figure. The website's scripts add up the shown columns and lay them out, but most are tied to their page.
+
+| Choice | For | Against |
+|---|---|---|
+| Split about ten website scripts into shared parts | One place for the layout | Changes many pinned files in daily use, and risks the website |
+| **Write the app's version, held equal by a test (recommended)** | The website stays untouched | A change to a website report must be made in both. The test says so |
+
+The test gives the website's script and the app's the same server answers and compares rows, totals, PDF tables and CSV lines.
+
+**Used directly, unchanged:** `report_pdf.js`, `sale_invoice_pdf.js`, `purchase_invoice_pdf.js`, `draft_reports.js`, `landed_cost_reports.js`, `stock_location_reports.js`, `team_activity.js` and `locale_pdf.js`. The libraries for PDF and Excel are packed in the app, not fetched from another site.
+
+**Sharing** goes through the phone's share window. The file is made first and shared by the tap, because iPhone allows it only directly after one. Each export is recorded in Team Activity through the website's `/activity/record/`.
+
+**Search:** names of parties and items come from the website's own lists (`/parties/parties-list/`, `/items/items-list/`), which already ask for the right and the switch. They are held in memory and matched on the phone at each letter, with no waiting and no request. Serials and documents are asked from Spotlight where it is on; a late answer to an earlier letter is dropped.
+
+## 9. Build, release and switching off
+
+**Build**
+1. One CI job builds Flutter once, on the normal processor, with `--no-web-resources-cdn` and `--web-content-hash`, and runs the app's tests.
+2. It hands the files to every job that builds the image, for both processor types.
+3. The Dockerfile puts them in `static_build/financee-go/<build>/`, where `<build>` comes from their content. The existing start script already copies that folder to the shared volume.
+4. An image built without them still works. `/mobile/` then says the app is not installed, and the website is unaffected.
+
+**Serving.** Only the start page comes from Django at `/mobile/`, never stored. It points to `/static/financee-go/<build>/`. A new build has a new address, so Cloudflare cannot hand out old files, and a phone still on the last build keeps finding its own. No nginx, compose or Cloudflare change is needed, and the security headers stay as they are.
+
+**Release**, each step with your yes: push the branch and let the CI run; try it on real phones; merge to `main`, which starts a release that waits for your approvals; main switch on; made-up company; Euronext. The first release changes nothing for staff. In the admin panel, the new tick, the new right and the sign-out button appear.
+
+**Switching off, fastest first**
+1. One person: take the right away, and use the sign-out button.
+2. One company: untick it in the admin panel.
+3. Everyone: `MOBILE_APP_ENABLED=False` and restart the web container.
+4. Go back to the last release. The table may stay; the website does not use it.
+
+**Lost phone.** On the user's page in the admin panel, "Sign out of all devices" deletes that person's sessions, for the website too. It needs the right to change users. A changed password or a deactivated account already does the same today.
+
+## 10. Tests
+
+| What | How |
+|---|---|
+| Same result as the website | Each kind of entry is made, changed and deleted once through the website's screen route and once through the app's, in two fresh companies. Documents, stock, journal lines, balances and Team Activity are compared table by table, for S, Q and M |
+| Once only | Double send, lost answer, dead worker, two phones, late copy, for every kind of save |
+| Someone else's change | Refused in the app for every kind |
+| Rights and switches | Every route, with and without each right and switch; no company, blocked, grace days, view-only group; also by direct address |
+| Companies apart | Section 4 |
+| Figures | Every report and dashboard figure equals the website's, for the same person and moment |
+| Languages, generated serials | Sections 6 and 7 |
+| The app itself | Flutter tests, and a browser run of whole tasks at phone size; iPhone simulator and Android emulator |
+| Nothing else broken | Every existing test and release check. Pins renewed only for files changed on purpose |
+
+All tests use containers of their own and made-up data.
+
+**Website files expected to change** (with their pins, in the same commit): `tenancy/features.py`, `tenancy/admin.py`, `tenancy/middleware.py`, `provision_tenant.py`, `financee/settings.py`, `financee/urls.py`, the user page of the admin, `deploy/Dockerfile`, `.dockerignore`, `deploy/entrypoint.sh`, the CI file, the tenant SQL files of section 5 and the tests that name rights and tables. No business screen, script or view.
+
+## 11. Phases
+
+| Phase | Content | Done when |
+|---|---|---|
+| 0 | Start page, sign-in, company state, five languages, fonts, scanner, sharing one PDF | Works in both simulators; nothing fetched from another host |
+| 1 | Home, dashboard, search, menu by rights and switches | Every figure equals the website's |
+| 2 | Safe saving; Sale for S, Q and M, with its PDF and notes | The saving tests pass for Sale |
+| 3 | Purchase, both returns, opening stock | The same for each |
+| 4 | Receipt, payment, contra, several amounts, allocations, linked expenses | The same for each |
+| 5 | Drafts, stock locations and transfers | The same for each |
+| 6 | Parties, items, accounts reports, Invoices & Bills | Reports equal the website's |
+| 7 | Stock, sales and monthly reports | The same |
+| 8 | Attached files, Team Activity, owner equity, opening cash, month-end close, invoice PDF settings, "Sign out of all devices" | The same |
+| 9 | Acceptance: every company kind, right and language | Section 10 is green |
+
+After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.
+
+## 12. Risks
+
+| Risk | What I do about it |
+|---|---|
+| Camera and sharing differ between phones | Simulators cannot prove either. They stay "not tested" until you try them on real phones |
+| The outer transaction changes how a refusal is worded, because an error inside it stops later queries | Tests compare the refusals too, not only the successes |
+| `main` moves on while I build | I bring it into my branch at each phase, and the address test shows new pages |
+| Five languages multiply the screens to check | Automatic layout tests for all; I look at English and Urdu, and at Hindi for the tall letters |
+| A phone with little memory closes the app | The unfinished entry is kept at each change |
+
+**Not in this release:** saving without internet, notifications, Face ID lock.
+
+**Known and left alone**, because it belongs to the website: saved names shown without protection on several website screens, which could run as code there. The app draws text only as text, so it is not affected. I can correct the website separately if you want.
