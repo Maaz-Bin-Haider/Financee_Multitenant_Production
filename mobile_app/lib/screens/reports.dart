@@ -8,6 +8,7 @@ import '../matcher.dart';
 import '../reports.dart';
 import '../unsaved.dart';
 import '../vouchers.dart' show whom;
+import 'asking.dart';
 import 'document.dart';
 import 'entering.dart' show numbered;
 import 'entry_parts.dart';
@@ -43,10 +44,11 @@ class ReportPage extends StatefulWidget {
   State<ReportPage> createState() => _ReportPageState();
 }
 
-class _ReportPageState extends State<ReportPage> {
-  Desk get _desk => widget.desk;
+class _ReportPageState extends State<ReportPage> with Asking {
+  @override
+  Desk get desk => widget.desk;
   Report get _report => widget.report;
-  String get _today => _desk.stage.today;
+  String get _today => desk.stage.today;
   String get _title => Place.of(_report.name)!.label.now;
 
   final _focus = FocusNode();
@@ -58,85 +60,71 @@ class _ReportPageState extends State<ReportPage> {
   String _typed = '';
 
   Told? _told;
-  bool _asking = false;
-  String? _why;
-  int _asked = 0;
 
   @override
   void initState() {
     super.initState();
-    _desk.addListener(_load);
     if (_report.party) {
-      _desk.carried(_report.name).ask();
+      desk.carried(_report.name).ask();
       if (_party.isEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
     }
-    _load();
+    load();
   }
 
   @override
   void dispose() {
-    _desk.removeListener(_load);
     _focus.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  @override
+  void load() {
     if (_report.party && _party.isEmpty) return;
-    final asking = ++_asked, days = _days;
+    final days = _days;
     final Asked question = (report: _report, party: _party, days: days);
-    setState(() {
-      _asking = true;
-      _why = null;
-    });
-    Answer? answer;
-    try {
-      answer = await _desk.session.ask(
+    hear(
+      (until) => desk.session.ask(
         _report.path,
         send: {
-          if (_report.party) 'party_name': _party,
+          if (_report.party) 'party_name': question.party,
           if (_report.dated || days != null) ...{
             'from_date': days == null ? beginning : isoDay(days.start),
             'to_date': days == null ? _today : isoDay(days.end),
           },
         },
-      );
-    } on NoAnswer {
-      // Told below.
-    }
-    if (!mounted || asking != _asked) return;
-    setState(() {
-      _asking = false;
-      final told = answer == null ? null : Told.of(question, _today, answer);
-      if (told != null) {
+        until: until,
+      ),
+      (answer) {
+        final told = Told.of(question, _today, answer);
+        if (told == null) return false;
         _told = told;
-      } else {
-        _why = answer?.code == 400 ? answer!.message : '';
-      }
-    });
+        return true;
+      },
+    );
   }
 
   /// Another question: nothing of the last answer stays under it.
   void _change(void Function() change) {
-    setState(() {
-      change();
-      _told = null;
-    });
-    _load();
+    change();
+    _told = null;
+    load();
   }
 
   @override
   Widget build(BuildContext context) {
     final told = _told, words = wordsOf(_typed), lines = told == null ? const <_Row>[] : _found(told, words);
+    // The files hold what the search leaves on the page.
+    final kept = told == null || words.isEmpty ? null : _kept(told, words);
     return Scaffold(
       appBar: AppBar(
         title: FittedBox(fit: BoxFit.scaleDown, child: Text(_title)),
         actions: [
-          if (told != null && told.rows.isNotEmpty)
-            FilesButton(_desk, title: _title, ticket: told.ticket, files: filesOf(told)),
+          if (told != null && told.rows.isNotEmpty && (kept == null || kept.isNotEmpty))
+            FilesButton(desk, title: _title, ticket: told.ticket, files: filesOf(told, kept)),
         ],
       ),
       body: LongPage(
-        refresh: _load,
+        refresh: () async => load(),
         head: [
           if (_report.party) _picker(),
           if (_report.dated)
@@ -149,11 +137,16 @@ class _ReportPageState extends State<ReportPage> {
               offers: const [Period.day, Period.before, Period.month],
               choose: (days) => _change(() => _days = days),
             ),
-          if (_why case final why?) Retry(_load, text: why.isEmpty ? null : why),
-          if (_asking && told == null) const Waiting(),
+          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          if (asking && told == null) const Waiting(),
           if (told != null) ..._summary(told, lines),
-          if (told != null && told.rows.length > 5)
-            FindBox(tr('Search this list…'), (text) => setState(() => _typed = text)),
+          if (told != null && (told.rows.length > 5 || words.isNotEmpty))
+            FindBox(
+              tr('Search this list…'),
+              (text) => setState(() => _typed = text),
+              key: ValueKey(_party),
+              text: _typed,
+            ),
           if (told != null && lines.isEmpty)
             told.entries.isEmpty
                 ? Nothing(_nothing(told), icon: Icons.inbox_outlined)
@@ -166,7 +159,7 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   Widget _picker() {
-    final lists = _desk.carried(_report.name);
+    final lists = desk.carried(_report.name);
     return ListenableBuilder(
       listenable: lists,
       builder: (_, _) => PickBox<String>(
@@ -176,9 +169,17 @@ class _ReportPageState extends State<ReportPage> {
         pick: (name) {
           if (name == _party) return;
           if (name.isEmpty) {
-            setState(() => _party = '');
+            setState(() {
+              _party = '';
+              _told = null;
+              _typed = '';
+              askNothing();
+            });
           } else {
-            _change(() => _party = name);
+            _change(() {
+              _party = name;
+              _typed = '';
+            });
           }
         },
         focus: _focus,
@@ -194,7 +195,7 @@ class _ReportPageState extends State<ReportPage> {
     _ => tr('No records found'),
   };
 
-  String _money(int cents) => ltr('${signOf(_desk.stage.currency)} ${exact(cents)}');
+  String _money(int cents) => ltr('${signOf(desk.stage.currency)} ${exact(cents)}');
 
   /// What stands over the lines: what the report comes to.
   List<Widget> _summary(Told told, List<_Row> lines) {
@@ -218,7 +219,7 @@ class _ReportPageState extends State<ReportPage> {
                   ? tr('Owes you')
                   : tr('You owe'),
               amount: closing.abs(),
-              currency: _desk.stage.currency,
+              currency: desk.stage.currency,
               tone: tone,
             ),
           Sums(
@@ -385,7 +386,7 @@ class _ReportPageState extends State<ReportPage> {
           ].join(' · '),
         ].join('\n'),
         figure: '${ltr(exact(balance.abs()))} ${sideOf(balance)}'.trim(),
-        tap: own ? ledgerOf(context, _desk, name) : null,
+        tap: own ? ledgerOf(context, desk, name) : null,
       );
     }
     final debit = amount(row['debit_balance']), credit = amount(row['credit_balance']);
@@ -403,7 +404,7 @@ class _ReportPageState extends State<ReportPage> {
       below: row.containsKey('closing_balance')
           ? '${tr('Balance')} ${ltr(exact(amount(row['closing_balance'])))}'
           : null,
-      tap: ledgerOf(context, _desk, name),
+      tap: ledgerOf(context, desk, name),
     );
   }
 
@@ -436,7 +437,7 @@ class _ReportPageState extends State<ReportPage> {
                 name: whom(entered.parties),
                 about: fullDay(entered.day),
                 amount: entered.total,
-                currency: _desk.stage.currency,
+                currency: desk.stage.currency,
               ),
               Details(tr('Details'), [
                 (tr('Method'), '${details['method'] ?? ''}'),
@@ -455,11 +456,11 @@ class _ReportPageState extends State<ReportPage> {
                 ),
               if (row['allocation'] case final Json allocation when allocation['remainder'] != null)
                 _allocation(sheet, allocation),
-              if (_desk.maySee(doc))
+              if (desk.maySee(doc))
                 FilledButton.icon(
                   onPressed: () {
                     Navigator.of(sheet).pop();
-                    openDocument(context, _desk, doc, number);
+                    openDocument(context, desk, doc, number);
                   },
                   icon: const Icon(Icons.open_in_new),
                   label: Text(tr('Open')),
@@ -484,10 +485,10 @@ class _ReportPageState extends State<ReportPage> {
               numbered(doc, units(link['id'])),
               about: fullDay('${link['date']}'),
               figure: ltr(exact(amount(link['amount']))),
-              tap: _desk.maySee(doc)
+              tap: desk.maySee(doc)
                   ? () {
                       Navigator.of(sheet).pop();
-                      openDocument(context, _desk, doc, units(link['id']));
+                      openDocument(context, desk, doc, units(link['id']));
                     }
                   : null,
             ),

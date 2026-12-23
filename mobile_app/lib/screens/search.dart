@@ -7,12 +7,14 @@ import '../finder.dart';
 import '../language.dart';
 import '../matcher.dart';
 import '../session.dart';
+import '../stock_reports.dart' show isOpening;
 import '../masters.dart' show partyKind;
 import '../unsaved.dart' show Doc;
 import 'all.dart' show CompanyTitle;
 import 'masters.dart';
 import 'parts.dart';
 import 'places.dart';
+import 'stock_reports.dart' show serialLedger;
 
 /// Search: parties, items, serials, documents and pages, as each letter is
 /// typed.
@@ -210,13 +212,46 @@ class _SearchPageState extends State<SearchPage> {
           : state == tr('In stock')
           ? Tone.good
           : null,
-      open: () => showFound(context, widget.desk, '${row['name']}', [
-        (tr('Item'), item),
-        (tr('Status'), state),
-        (tr('Reserved for'), row['reserved'] is Json ? '${row['reserved']['reserved_for'] ?? ''}' : ''),
-        (tr('Sold to'), side(row['sold'], 'customer_name', 'sold_price', 'sale_date')),
-        (tr('Bought from'), side(row['bought'], 'vendor_name', 'purchase_price', 'purchase_date')),
-      ], address: '${row['href'] ?? ''}'),
+      // All of its story, for whoever may see it; the rest are told what they may know.
+      open:
+          serialLedger(context, widget.desk, '${row['name']}') ??
+          () => showSheet(
+            context,
+            ltr('${row['name']}'),
+            (sheet) => [
+              for (final (name, value, doc, number) in <(String, String, Doc?, Object?)>[
+                (tr('Item'), item, null, null),
+                (tr('Status'), state, null, null),
+                if (row['reserved'] case final Json reserved)
+                  (tr('Reserved for'), '${reserved['reserved_for'] ?? ''}', Doc.draft, reserved['reserved_draft_id']),
+                if (row['sold'] case final Json sold)
+                  (
+                    tr('Sold to'),
+                    side(sold, 'customer_name', 'sold_price', 'sale_date'),
+                    Doc.sale,
+                    sold['sales_invoice_id'],
+                  ),
+                if (row['bought'] case final Json bought)
+                  (
+                    tr('Bought from'),
+                    side(bought, 'vendor_name', 'purchase_price', 'purchase_date'),
+                    isOpening(bought['vendor_name']) ? Doc.openingStock : Doc.purchase,
+                    bought['purchase_invoice_id'],
+                  ),
+              ])
+                if (value.isNotEmpty)
+                  Line(
+                    name,
+                    figure: value,
+                    tap: doc != null && number != null && widget.desk.maySee(doc)
+                        ? () {
+                            Navigator.of(sheet).pop();
+                            openDocument(context, widget.desk, doc, units(number));
+                          }
+                        : null,
+                  ),
+            ],
+          ),
     );
   }
 

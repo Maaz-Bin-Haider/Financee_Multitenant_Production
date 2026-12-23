@@ -33,6 +33,14 @@ mixin Asking<W extends StatefulWidget> on State<W> {
     super.dispose();
   }
 
+  /// There is no question any more: an answer that is on its way is for nobody.
+  void askNothing() {
+    _until?.complete();
+    _until = null;
+    asking = false;
+    why = null;
+  }
+
   /// [take] says whether it is an answer to it.
   Future<void> hear(Future<Answer> Function(Future<void> until) question, bool Function(Answer answer) take) async {
     _until?.complete(); // nobody waits for the last one any more

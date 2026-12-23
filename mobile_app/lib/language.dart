@@ -170,5 +170,6 @@ String printedDay(String iso) => DateFormat('dd MMM y', 'en').format(_day(iso));
 
 /// "Wed", "Dec" and "December 2026": the names of a chart's bars.
 String weekDay(String iso) => DateFormat('EEE', _now.name).format(_day(iso));
+String dayAndMonth(String iso) => apart(DateFormat('d MMM', _now.name).format(_day(iso)));
 String shortMonth(String iso) => DateFormat('MMM', _now.name).format(_day(iso));
 String fullMonth(String iso) => apart(DateFormat('MMMM y', _now.name).format(_day(iso)));

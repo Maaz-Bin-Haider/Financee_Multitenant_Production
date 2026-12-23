@@ -102,12 +102,12 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   }
 
   /// "Wed", "23" or "Dec", under a bar; and the whole of it, over the chart.
-  String _name(Sold bar) => widget.trend.monthly
-      ? shortMonth(bar.day)
-      : _bars.length <= 7
-      ? weekDay(bar.day)
-      : '${int.parse(bar.day.substring(8))}';
-  String _long(Sold bar) => widget.trend.monthly ? fullMonth(bar.day) : fullDay(bar.day);
+  String _name(Sold bar) => switch (widget.trend.pace) {
+    Pace.month => shortMonth(bar.day),
+    Pace.week => dayAndMonth(bar.day),
+    Pace.day => _bars.length <= 7 ? weekDay(bar.day) : '${int.parse(bar.day.substring(8))}',
+  };
+  String _long(Sold bar) => paceName(bar.day, widget.trend.pace);
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +122,7 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
             final width = box.maxWidth - 24;
             return Semantics(
               image: true,
-              label: '${trend.monthly ? tr('Sale each month') : tr('Sale each day')}. ${trend.span.label.now}',
+              label: '${_saleName(trend.pace)}. ${trend.about}',
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
@@ -140,18 +140,8 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
                     painter: _Bars(
                       move: _move,
                       panels: [
-                        _Panel(
-                          trend.monthly ? tr('Sale each month') : tr('Sale each day'),
-                          [for (final bar in _bars) bar.sale],
-                          colours.sale,
-                          .62,
-                        ),
-                        _Panel(
-                          trend.monthly ? tr('Profit on goods each month') : tr('Profit on goods each day'),
-                          [for (final bar in _bars) bar.profit],
-                          colours.profit,
-                          .38,
-                        ),
+                        _Panel(_saleName(trend.pace), [for (final bar in _bars) bar.sale], colours.sale, .62),
+                        _Panel(_profitName(trend.pace), [for (final bar in _bars) bar.profit], colours.profit, .38),
                       ],
                       names: [for (final bar in _bars) _name(bar)],
                       shown: shown,
@@ -177,55 +167,147 @@ class _TrendChartState extends State<TrendChart> with SingleTickerProviderStateM
   /// so nothing moves while a finger does.
   Widget _reading(ThemeData theme, int? shown) {
     final trend = widget.trend, bar = shown == null ? null : _bars[shown], colours = theme.colorScheme;
-    final quiet = theme.textTheme.bodySmall?.copyWith(color: colours.onSurfaceVariant);
-    Widget figure(Color colour, String name, int value, {Tone? tone}) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            spacing: 6,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(3)),
-                child: const SizedBox.square(dimension: 10),
-              ),
-              Flexible(child: Text(name, style: quiet)),
-            ],
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              ltr(whole(value)),
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: colours.ink(tone),
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
     final sale = bar?.sale ?? trend.sale, profit = bar?.profit ?? trend.profit;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
       children: [
         Text(
-          bar == null ? trend.span.label.now : _long(bar),
+          bar == null ? trend.about : _long(bar),
           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            figure(colours.sale, bar == null ? tr('Total sale') : tr('Sale'), sale),
-            figure(colours.profit, tr('Profit on goods'), profit, tone: toneOf(profit)),
+            Coloured(colours.sale, bar == null ? tr('Total sale') : tr('Sale'), ltr(whole(sale))),
+            Coloured(colours.profit, tr('Profit on goods'), ltr(whole(profit)), tone: toneOf(profit)),
           ],
         ),
       ],
     );
   }
 }
+
+/// What a colour of a chart stands for, with its figure.
+class Coloured extends StatelessWidget {
+  const Coloured(this.colour, this.name, this.figure, {super.key, this.tone, this.about});
+
+  final Color colour;
+  final String name;
+  final String figure;
+  final Tone? tone;
+  final String? about;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context),
+        quiet = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Expanded(
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              spacing: 6,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(3)),
+                  child: const SizedBox.square(dimension: 10),
+                ),
+                Flexible(child: Text(name, style: quiet)),
+              ],
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                figure,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.ink(tone),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            if (about case final about?) Text(about, style: quiet),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How much of what was sold is cost, and how much is profit: one bar, with
+/// both named under it.
+class SplitBar extends StatelessWidget {
+  const SplitBar({super.key, required this.cost, required this.profit});
+
+  final int cost;
+  final int profit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).colorScheme, all = cost + profit;
+    // A loss is no part of the sale: the cost is all of it, and more.
+    final share = all <= 0 || profit <= 0 ? 0.0 : profit / all;
+    Widget part(Color colour, double size) => Expanded(
+      flex: (size * 1000).ceil(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(4)),
+        child: const SizedBox(height: 14),
+      ),
+    );
+    String size(double part) => ltr('${(part * 100).toStringAsFixed(1)}%');
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          ExcludeSemantics(
+            child: Row(
+              spacing: 2,
+              children: [if (share < 1) part(colours.sale, 1 - share), if (share > 0) part(colours.profit, share)],
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Coloured(colours.sale, tr('Cost'), ltr(whole(cost)), about: profit < 0 ? null : size(1 - share)),
+              Coloured(
+                colours.profit,
+                profit < 0 ? tr('Loss') : tr('Profit'),
+                ltr(whole(profit.abs())),
+                tone: toneOf(profit),
+                about: profit < 0 ? null : size(share),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _saleName(Pace pace) => switch (pace) {
+  Pace.day => tr('Sale each day'),
+  Pace.week => tr('Sale each week'),
+  Pace.month => tr('Sale each month'),
+};
+
+String _profitName(Pace pace) => switch (pace) {
+  Pace.day => tr('Profit on goods each day'),
+  Pace.week => tr('Profit on goods each week'),
+  Pace.month => tr('Profit on goods each month'),
+};
+
+/// A bar in words: "Wednesday 23 December 2026", "Week of 21 Dec 2026", or
+/// "December 2026".
+String paceName(String day, Pace pace) => switch (pace) {
+  Pace.day => fullDay(day),
+  Pace.week => tr('Week of %(day)s', {'day': datedDay(day)}),
+  Pace.month => fullMonth(day),
+};
 
 /// One of the two charts: its bars, on lines of their own, and its share of
 /// the height.

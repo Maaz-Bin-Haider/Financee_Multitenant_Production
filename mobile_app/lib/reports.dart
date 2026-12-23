@@ -284,9 +284,11 @@ class Entered {
   };
 }
 
-/// The report as web/report_table.js takes it.
-Json tableOf(Told told) {
-  final Told(:report, :rows, :totals) = told;
+/// The report as web/report_table.js takes it: of the entries a search left, as
+/// on the website, or of all of them.
+Json tableOf(Told told, [Iterable<Json>? shown]) {
+  final Told(:report, :totals) = told;
+  final kept = shown?.toSet(), rows = kept == null ? told.rows : told.rows.where(kept.contains).toList();
   final (:title, :about, :filters) = headOf(told);
   final keys = [
     if (rows.isNotEmpty)
@@ -305,7 +307,7 @@ Json tableOf(Told told) {
     'filters': filters,
     // The website has a word of its own for the names of its expenses.
     'head': [
-      for (final key in keys) {'key': report == Report.expenses && key == 'name' ? 'expense' : key},
+      for (final key in keys) _unnamed(key) ?? {'key': report == Report.expenses && key == 'name' ? 'expense' : key},
     ],
     'rows': [
       for (final row in rows)
@@ -315,7 +317,9 @@ Json tableOf(Told told) {
                     ? tr('Opening Balance')
                     : report.decimals && sums.contains(key)
                     ? bare(amount(row[key]))
-                    : plain(row[key]))
+                    : language == Language.en
+                    ? plain(row[key])
+                    : _worded(key, row))
                 .trim(),
         ],
     ],
@@ -333,11 +337,29 @@ Json tableOf(Told told) {
   };
 }
 
+/// The column names the website's own list (static/js/locale_ui.js) leaves in
+/// English in every language.
+String? _unnamed(String key) => switch (key) {
+  'code' => tr('code'),
+  'total_debit' => tr('total debit'),
+  'total_credit' => tr('total credit'),
+  _ => null,
+};
+
+/// The books' own words in the app's language, which the website's files leave
+/// in English; what someone typed stays as it is.
+String _worded(String key, Json row) => switch (key) {
+  'type' || 'account_type' => accountType(plain(row[key])),
+  'description' => described(plain(row[key])),
+  'name' when row['code'] != null => accountName(plain(row[key])),
+  _ => plain(row[key]),
+};
+
 /// A name as the website makes a file's of it.
 String fileOf(String title) => title.replaceAll(RegExp(r'\s+'), '_');
 
 /// The files the website gives out with it, by the switches it has them under.
-List<FileOffer> filesOf(Told told) {
+List<FileOffer> filesOf(Told told, [Iterable<Json>? shown]) {
   FileOffer file(Format format, String name, String scripts, Json made, {String label = ''}) => FileOffer(
     format: format,
     needs: format == Format.pdf ? 'pdf_export.reports' : 'excel_export',
@@ -370,21 +392,25 @@ List<FileOffer> filesOf(Told told) {
       }),
     ];
   }
-  final table = tableOf(told), name = '${fileOf(table['title'] as String)}_${told.today}';
-  return [
-    file(Format.pdf, '$name.pdf', 'table', {
-      'drawn': [
-        'FinanceeReportTable',
-        'pdf',
-        [table],
-      ],
-    }),
-    file(Format.csv, '$name.csv', 'table', {
-      'made': [
-        'FinanceeReportTable',
-        'csv',
-        [table],
-      ],
-    }),
-  ];
+  final table = tableOf(told, shown);
+  return tableFiles(table, '${fileOf(table['title'] as String)}_${told.today}');
 }
+
+/// A table as a PDF and as a list for Excel.
+List<FileOffer> tableFiles(Json table, String name) => [
+  for (final (format, how) in const [(Format.pdf, 'drawn'), (Format.csv, 'made')])
+    FileOffer(
+      format: format,
+      needs: format == Format.pdf ? 'pdf_export.reports' : 'excel_export',
+      name: '$name.${format.name}',
+      scripts: 'table',
+      document: {
+        'filename': '$name.${format.name}',
+        how: [
+          'FinanceeReportTable',
+          format.name,
+          [table],
+        ],
+      },
+    ),
+];

@@ -3,9 +3,8 @@
 // (tool/website_cases.js writes website_cases.json).
 import 'package:financee_go/amounts.dart';
 import 'package:financee_go/api.dart';
-import 'package:financee_go/files.dart';
 import 'package:financee_go/invoices.dart';
-import 'package:financee_go/language.dart' show printedDay;
+import 'package:financee_go/language.dart';
 import 'package:financee_go/linked_list.dart';
 import 'package:financee_go/phone.dart' show Format;
 import 'package:financee_go/reports.dart';
@@ -14,17 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
 
+import 'beside_website.dart';
 import 'open.dart';
-
-List<Json> cases(String name) => (websiteCases[name] as List).cast<Json>();
-
-DateTimeRange? daysOf(Json one) => switch ((one['from'], one['to'])) {
-  (final String from, final String to) when from.isNotEmpty => DateTimeRange(
-    start: DateTime.parse(from),
-    end: DateTime.parse(to),
-  ),
-  _ => null,
-};
 
 Told told(Json one) => Told.of(
   (report: Report.of(one['report'] as String)!, party: '${one['party'] ?? ''}', days: daysOf(one)),
@@ -32,35 +22,24 @@ Told told(Json one) => Told.of(
   Answer(200, one['answer']),
 )!;
 
-/// What a spreadsheet reads of rows that go to FinanceeReportTable.cells.
-String quoted(List<Object?> rows) => [
-  for (final row in rows.cast<List<Object?>>())
-    [
-      for (final one in row)
-        '"${(one is String && RegExp(r'^[=+\-@]').hasMatch(one) ? "'$one" : plain(one)).replaceAll('"', '""')}"',
-    ].join(','),
-].join('\n');
-
-/// The days among the filters as web/report_table.js writes them in English.
-List<List<Object?>> inEnglish(Object? filters) => [
-  for (final [name, value] in (filters! as List).cast<List<Object?>>())
-    [name, value is Json ? printedDay('${value['day']}') : value],
-];
-
-Object? given(FileOffer file, String how) => ((file.document[how]! as List)[2] as List).first;
-
 void main() {
   setUpAll(() => initializeDateFormatting('en'));
 
   test('a report has the table the website shows', () {
     for (final one in cases('reports')) {
-      final table = tableOf(told(one)), site = one['table'] as Json, name = one['report'];
-      expect(table['title'], site['title'], reason: '$name');
-      expect(table['about'], site['about'], reason: '$name');
-      expect(inEnglish(table['filters']), site['filters'], reason: '$name');
-      expect([for (final head in table['head'] as List) '[${(head as Json)['key']}]'], site['head'], reason: '$name');
-      expect(table['rows'], site['rows'], reason: '$name');
-      expect(table['foot'] ?? const <Object?>[], site['foot'], reason: '$name');
+      final asked = told(one), site = one['table'] as Json, name = '${one['report']} ${one['search'] ?? ''}';
+      final table = tableOf(asked, leftOf(one, asked.rows));
+      expect(table['title'], site['title'], reason: name);
+      expect(table['about'], site['about'], reason: name);
+      expect(inEnglish(table['filters']), site['filters'], reason: name);
+      final heads = [
+        for (final head in table['head'] as List)
+          // The website shows a name it does not know with its lines as spaces.
+          '[${head is Json ? head['key'] : '$head'.replaceAll(' ', '_')}]',
+      ];
+      expect(heads, site['head'], reason: name);
+      expect(table['rows'], site['rows'], reason: name);
+      expect(table['foot'] ?? const <Object?>[], site['foot'], reason: name);
     }
   });
 
@@ -165,6 +144,20 @@ void main() {
     expect(described('Sale Invoice 10'), contains('#10'));
     expect(described('Sale Invoice 10 paid'), 'Sale Invoice 10 paid');
     expect((accountType('Expense Party'), accountType('Something')), ('Expense', 'Something'));
+  });
+
+  test("its files hold the books' own words in the app's language too", () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    addTearDown(() => speak(Language.en));
+    await speak(Language.ur);
+    final trial = tableOf(told(cases('reports').firstWhere((one) => one['report'] == 'trial')));
+    final [code, _, _, debit, ...] = trial['head'] as List;
+    expect((code, debit), ('کوڈ', 'کل ڈیبٹ'));
+    final [[_, party, kind, ...], [_, own, asset, ...], ...] = trial['rows'] as List<List<String>>;
+    expect((party, kind), ('AL NOOR, SONS', 'واجب الوصول رقوم'));
+    expect((own, asset), ('کیش', tr('Asset')));
+    final ledger = tableOf(told(cases('reports').firstWhere((one) => one['report'] == 'ledger')));
+    expect(ledger['rows'].toString(), allOf(contains('AL NOOR & SONS'), isNot(contains('Accounts Receivable'))));
   });
 
   test('the invoice lists have the files the website makes', () {

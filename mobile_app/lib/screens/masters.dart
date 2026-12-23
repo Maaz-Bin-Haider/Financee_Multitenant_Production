@@ -9,12 +9,14 @@ import '../language.dart';
 import '../masters.dart';
 import '../matcher.dart';
 import '../session.dart';
+import '../stock_reports.dart' show StockReport;
 import '../unsaved.dart';
 import 'document.dart';
 import 'entering.dart';
 import 'parts.dart';
 import 'places.dart';
 import 'reports.dart' show ledgerOf;
+import 'stock_reports.dart' show stockReport;
 
 /// All parties, or all items: the latest first, and searched as each letter is
 /// typed.
@@ -246,25 +248,18 @@ class MasterPage extends StatelessWidget {
         (tr('Opening Balance'), openedWith(party, desk.stage.currency)),
         (tr('Entry By'), '${party['created_by_username'] ?? ''}'),
       ]),
-      if (acts.isNotEmpty)
-        Section(
-          title: tr('What do you want to do?'),
-          icon: Icons.bolt_outlined,
-          children: [
-            for (final (icon, label, act) in acts)
-              ListTile(
-                leading: Pic(icon, color: Theme.of(context).colorScheme.primary),
-                title: Text(label),
-                onTap: act,
-              ),
-          ],
-        ),
+      if (acts.isNotEmpty) _acts(context, acts),
       if (desk.mayChange(doc)) _edit(context, shown),
     ];
   }
 
   List<Widget> _item(BuildContext context, Shown shown) {
     final item = shown.opened.document, price = amount(item['sale_price']);
+    final acts = [
+      for (final report in const [StockReport.detail, StockReport.history])
+        if (stockReport(context, desk, [report], '${item['item_name']}') case final open?)
+          if (Place.of(report.key) case final place?) (place.icon, place.label.now, open),
+    ];
     return [
       Heading(
         name: '${item['item_name']}',
@@ -288,9 +283,23 @@ class MasterPage extends StatelessWidget {
             children: [Line(stockKept(kept.quantity ? 'quantity' : 'serial'))],
           ),
         ),
+      if (acts.isNotEmpty) _acts(context, acts),
       if (desk.mayChange(doc)) _edit(context, shown),
     ];
   }
+
+  Widget _acts(BuildContext context, List<(IconData, String, VoidCallback)> acts) => Section(
+    title: tr('What do you want to do?'),
+    icon: Icons.bolt_outlined,
+    children: [
+      for (final (icon, label, act) in acts)
+        ListTile(
+          leading: Pic(icon, color: Theme.of(context).colorScheme.primary),
+          title: Text(label),
+          onTap: act,
+        ),
+    ],
+  );
 }
 
 /// How the stock of an item is kept, and whether that can still be changed: a

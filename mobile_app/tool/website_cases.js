@@ -2,8 +2,8 @@
 /* What the website's Dashboard makes of the server's answers, and what its sale screens say about a
    line by quantity, kept in test/website_cases.json.
    It runs static/js/home_dashboard.js itself over made-up answers; test/board_test.dart gives the
-   app the same answers and asks for the same figures, orders, words and PDF tables. The accounts
-   reports and the Linked Expenses are kept the same way, for test/reports_test.dart.
+   app the same answers and asks for the same figures, orders, words and PDF tables. The reports,
+   the invoice lists and the Linked Expenses are kept the same way, for test/*reports_test.dart.
 
      node mobile_app/tool/website_cases.js            writes the file
      node mobile_app/tool/website_cases.js --check    fails when the website has changed since
@@ -203,6 +203,10 @@ async function cases() {
     returns: returnLines(),
     reports: await reports(),
     links: links(),
+    stock: await stockReports(),
+    transfers: await transfersReport(),
+    sales: await salesReports(),
+    monthly: monthlyReports(),
     invoices: invoices(),
     numbers,
     spans: DAYS.map((today) => ({ today, spans: Object.fromEntries(Object.entries(SPANS).map(([span, range]) => [span, own(page.rangeToParams(range, today))])) })),
@@ -278,10 +282,154 @@ async function reports() {
     { report: "expenses", answer: [{ name: "RENT", balance: 45000 }, { name: "TEA & CAKE", balance: 1250.5 }, { name: "MONEY BACK", balance: -20 }] },
     { report: "expenses", from: "2026-12-01", to: today, answer: [{ name: "RENT", spent: 15000, closing_balance: 45000 }, { name: "TEA, CAKE", spent: 0.1, closing_balance: 1250.5 }] },
     { report: "expenses", from: "2026-12-21", to: "2026-12-21", answer: [{ name: "RENT", spent: -15.25, closing_balance: 0 }] },
+    // The rows that the page's search leaves.
+    { report: "ledger", party: "AL NOOR & SONS", from: "2026-12-01", to: "2026-12-22", answer: ledger, search: "invoice" },
+    { report: "cash", from: "2026-01-01", to: today, answer: cash(ledger), search: "2026-12-2" },
+    { report: "trial", answer: { rows: trial, totals: { total_debit: "122000.50", total_credit: "122000.75", balance: "-0.25" } }, search: "cash" },
+    { report: "receivable", answer: [{ name: "AL NOOR, SONS", balance: 100500.5 }, { name: 'THE "BEST" SHOP', balance: 1499.25 }, { name: "CITY PHONES", balance: 250 }], search: "shop" },
   ];
   const shown = [];
-  for (const one of made) shown.push({ ...one, today, table: (await reportPage.accounts({ ...one, today })).table });
+  for (const one of made) {
+    const { table, kept } = await reportPage.accounts({ ...one, today });
+    shown.push({ ...one, today, ...(one.search && { kept }), table });
+  }
   return shown;
+}
+
+/* ── What the stock reports hold, on their page and in their files ── */
+const TODAY = "2026-12-22";
+const LOCATIONS = [{ id: 3, name: "Godown" }, { id: 1, name: "Main Shop, Saddar" }, { id: 2, name: "Second Shop" }];
+const NAMED = Object.fromEntries(LOCATIONS.map(({ id, name }) => [id, name]));
+
+async function stockReports() {
+  const summary = (id, name, quantity, reserved) => ({ item_id: id, item_name: name, category: "Phones", brand: null, quantity_in_stock: quantity, reserved_on_drafts: reserved });
+  const stock = [summary(1, "GALAXY A16 128GB", 1206, 2), summary(2, 'CASE 6"', 0, 0), summary(3, "REDMI 13C, BLUE", 3, 0)];
+  const piece = (id, name, quantity, serial, more = {}) => ({ item_id: id, item_name: name, quantity, serial_number: serial, serial_comment: null, ...more });
+  const aged = { age_in_days: 13, age_in_months: "0.4", reserved_for: null, reserved_on_draft: null };
+  const serials = [piece("1", "GALAXY A16 128GB", "2", "SN100406", aged), piece("", "", "", "SN100410", { ...aged, serial_comment: 'Box "open", no cable', reserved_for: "SMART ZONE", reserved_on_draft: 1 }),
+    piece("2", "REDMI 13C", "2", "SN100421", aged), piece("", "", "", "SN100422", { ...aged, age_in_days: 0, age_in_months: "0.0" })];
+  const worth = [piece("1", "GALAXY A16 128GB", "2", "SN100406", { purchase_price: "41000.00", market_price: "47150.00", running_total_purchase: "41000.00", running_total_market: "47150.00", linked_expenses: "225.50", final_cost: "41225.50", running_total_final: "41225.50" }),
+    piece("", "", "", "SN100410", { purchase_price: "41000.00", market_price: "47150.00", running_total_purchase: "82000.00", running_total_market: "94300.00", linked_expenses: "0", final_cost: "41000.00", running_total_final: "82225.50" })];
+  // Both kinds of item; and a company that keeps all by quantity.
+  const line = (name, quantity, serial, bill, pieces, price, cost, more = {}) => ({ item_name: name, quantity, serial_number: serial, serial_comment: null, bill_id: bill, bill_date: "2026-12-11", pieces,
+    purchase_price: price, final_cost_per_piece: price, purchase_value: cost, linked_expenses: "0", final_cost: cost, ...more });
+  const mixed = [line("GALAXY A16 128GB", "1", "SN100122", 4, 1, "51250.00", "51250.00", { linked_expenses: "0.1", final_cost: "51250.10", final_cost_per_piece: "51250.10" }),
+    line("SCREEN GLASS", "26", null, 3, 2, "188.00", "376.00", { linked_expenses: "0.2", final_cost: "376.20" }), line("", "", null, 4, 24, "188.33", "4519.92")];
+  const quantity = [{ item_name: "PHONE CASE", quantity: "26", bill_id: null, bill_date: "2026-10-01", pieces: 2, purchase_price: "256.00", purchase_value: "512.00" },
+    { item_name: "", quantity: "", bill_id: 4, bill_date: "2026-12-11", pieces: 24, purchase_price: "120.10", purchase_value: "2882.40" }];
+  const last = (kind) => [{ item_name: "GALAXY A16 128GB", category: "Phones", brand: "Galaxy", [`last_${kind}_price`]: "41000.00", [`last_${kind}_date`]: "2026-12-11" },
+    { item_name: "NEW, NEVER USED", category: null, brand: null, [`last_${kind}_price`]: null, [`last_${kind}_date`]: null }];
+  const moved = (serial, kind, day, party, price, comment = null) => ({ item_name: "GALAXY A16 128GB", serial_number: serial, serial_comment: comment, transaction_date: day, transaction_type: kind, counterparty: party, price });
+  const history = [moved("SN100406", "PURCHASE", "2026-12-11", "PRIME, WHOLESALE", "41000.00"), moved("SN100406", "SALE", "2026-12-18", "NEW ERA TRADERS", "45920.00", "Gift, wrapped"),
+    moved("SN100406", "SALE RETURN", "2026-12-20", "NEW ERA TRADERS", "45920.00")];
+  const byLine = [{ item_name: "PHONE CASE", transaction_date: "2026-09-19", transaction_type: "PURCHASE", document_id: 1, counterparty: "OPENING STOCK", quantity: 24, price: "256.00", serial_note: null },
+    { item_name: "PHONE CASE", transaction_date: "2026-12-22", transaction_type: "SALE", document_id: 93, counterparty: "TWO WAY MOBILES", quantity: 2, price: "287.00", serial_note: "A1, A2" }];
+  const detail = (id, name, quantity, serial, comment = null) => ({ item_id_out: id, item_name_out: name, serial_number_out: serial, serial_comment_out: comment, quantity_out: quantity });
+  const entry = (day, kind, number, into, out, balance, party, more = {}) => ({ serial_number: "SN100406", serial_comment: null, item_name: "GALAXY A16 128GB", txn_date: day, particulars: kind, reference: number,
+    qty_in: into, qty_out: out, balance, party_name: party, purchase_price: "41000.00", ...more });
+  const ledger = [entry("2026-12-11", "Purchase", "4", 1, 0, 1, "PRIME, WHOLESALE", { sale_price: null, profit: null }), entry("2026-12-18", "Sale", "90", 0, 1, 0, "NEW ERA TRADERS", { sale_price: "45920.00", profit: "4920.00" })];
+  // What the piece cost in the end, sold or not, and where it is.
+  const share = (id, name, amount, more = {}) => ({ expense_party: name, amount, voucher_id: id, reference_no: `PMT-${id}`, voucher_kind: "payment", posted_on: "2026-12-12", target: "bill",
+    source: "manual", share_method: "equal", url: "/payment/", ...more });
+  const cost = (more = {}) => ({ ok: true, cost: { sale: null, state: "in_stock", serial: "SN100406", bill_id: 4, opening: false, expenses: [], item_name: "GALAXY A16 128GB", final_cost: 41000, expense_total: 0,
+    purchase_cost: 41000, bill_url: "/purchase/", ...more } });
+  const costs = cost({ expenses: [share(7, "TRANSPORT, CITY", 125.5), share(8, "CUSTOMS", 100, { reference_no: null, voucher_kind: "contra", target: "serial", share_method: null }),
+    share(9, "SHIPPING", 1000, { source: "bill", voucher_kind: "charge", reference_no: null })], expense_total: 1225.5, final_cost: 42225.5 });
+  const sold = cost({ ...costs.cost, state: "sold", sale: { sold_price: 45920, margin: 4920, margin_after: 3694.5, invoice_id: 90, sold_on: "2026-12-18" } });
+  const opening = cost({ opening: true, bill_id: 2, bill_url: null });
+  const place = (more = {}) => ({ ok: true, history: { moves: [], state: "in_stock", serial: "SN100406", bill_id: 4, location: "Main Shop, Saddar", item_name: "GALAXY A16 128GB", ship_date: null, in_shipping: false, location_id: 1,
+    to_location: null, transfer_id: null, transfer_no: null, bill_location: "Godown", ...more } });
+  const move = (id, state, received, more = {}) => ({ transfer_no: `TR-${id}`, transfer_id: id, ship_date: "2026-12-13", from: "Godown", to: "Main Shop, Saddar", state, received_on: received, sold: false, ...more });
+  const shipped = place({ in_shipping: true, to_location: "Second Shop", transfer_id: 2, transfer_no: "TR-2", ship_date: "2026-12-21",
+    moves: [move(1, "received", "2026-12-14"), move(2, "in_shipping", null, { from: "Main Shop, Saddar", to: "Second Shop" })] });
+  const left = place({ state: "sold", moves: [move(1, "received", "2026-12-14", { sold: true }), move(3, "cancelled", null)] });
+  const spread = { ok: true, items: { 1: { 1: 1200, 2: 4, moving: 2 }, 3: { 3: 3 } }, locations: LOCATIONS };
+  const spots = { ok: true, serials: [["SN100406", 1, null, null], ["SN100410", 1, 2, "TR-2"], ["SN100421", 3, null, null]], locations: NAMED };
+  const of = "GALAXY A16 128GB", serial = "SN100406", days = { from: "2026-12-01", to: TODAY };
+  const made = [
+    { report: "stock-summary", answer: stock }, { report: "stock-summary", answer: stock, places: spread }, { report: "stock-summary", answer: stock, places: spread, search: "blue" },
+    { report: "stock-report", answer: serials }, { report: "stock-report", answer: serials, places: spots }, { report: "stock-report", answer: serials, places: spots, search: "sn10042" },
+    { report: "stock-worth-report", answer: worth }, { report: "stock-worth-report", answer: mixed, lines: true }, { report: "stock-worth-report", answer: mixed, lines: true, search: "glass" },
+    { report: "stock-worth-report", answer: quantity, lines: true }, { report: "item-last-purchase", answer: last("purchase") }, { report: "item-last-sale", answer: last("sale") },
+    { report: "item-history", what: of, from: "2000-01-01", to: TODAY, answer: history }, { report: "item-history", what: of, ...days, answer: history, search: "new era" },
+    { report: "item-history", what: "PHONE CASE", ...days, answer: byLine, lines: true }, { report: "item-detail", what: of, answer: [detail("1", of, "2", serial, "All, ok"), detail("1", of, "2", "SN100410")], places: spots },
+    { report: "serial-ledger", what: serial, answer: ledger, cost: cost(), places: place() }, { report: "serial-ledger", what: serial, answer: ledger, cost: costs, places: shipped },
+    { report: "serial-ledger", what: serial, answer: ledger }, { report: "serial-ledger", what: serial, answer: ledger, cost: opening },
+    { report: "serial-ledger-sold-flag", what: serial, answer: ledger, cost: sold, places: left },
+    { report: "serial-ledger-purchase-only", what: serial, answer: ledger.slice(0, 1), cost: costs }, { report: "serial-ledger-sale-only", what: serial, answer: ledger.slice(1), places: left },
+  ];
+  const shown = [];
+  for (const one of made) {
+    const drawn = [], page = await reportPage.stock({ ...one, today: TODAY }, { JsPDF: reportPage.sheet(drawn) }), kept = page.search(one.search || "");
+    shown.push({ ...one, today: TODAY, ...(one.search && { kept }), table: reportPage.filed(page, drawn), name: page.name() });
+  }
+  return { named: columnNames(), reports: shown };
+}
+
+/* What the website calls the columns of a report. */
+function columnNames() {
+  const page = {};
+  new Function("window", "document", fs.readFileSync(path.join(ROOT, "static", "js", "locale_ui.js"), "utf8"))(Object.assign(page, { gettext: (text) => text }), { documentElement: {} });
+  return Object.fromEntries(["item_id", "item_name", "quantity", "serial_number", "serial_comment", "brand", "purchase_price", "sale_price", "profit", "txn_date", "particulars", "reference", "qty_in", "qty_out", "balance",
+    "party_name", "linked_expenses", "final_cost", "running_total_final", "last_purchase_price", "last_purchase_date", "last_sale_price", "last_sale_date", "item_id_out", "item_name_out", "quantity_out", "serial_number_out",
+    "serial_comment_out"].map((key) => [key, page.financeeColumnLabel(key)]));
+}
+
+/* The Stock Transfers report. */
+async function transfersReport() {
+  const row = (id, state, received, days, more = {}) => ({ transfer_no: `TR-${id}`, transfer_id: id, ship_date: "2026-12-20", from: "Main Shop, Saddar", to: "Second Shop", item_name: "USB-C CHARGER 25W", serial: `SN10031${id}`,
+    state, received_on: received, days, sold: false, ...more });
+  const answer = { from: "2026-12-01", to: TODAY, rows: [row(1, "received", "2026-12-21", 1), row(2, "received", "2026-12-20", 0, { sold: true }), row(3, "in_shipping", null, 2), row(4, "cancelled", null, null), row(5, "dropped", null, null)] };
+  const shown = [];
+  for (const asked of [{}, { location: "Second Shop", state: "received", serial: "SN1003" }, { search: "sold" }]) {
+    const drawn = [], given = { ...asked, today: TODAY, from: answer.from, to: answer.to, answer }, page = await reportPage.transfers(given, { JsPDF: reportPage.sheet(drawn) }), kept = page.search(asked.search || "");
+    shown.push({ ...given, ...(asked.search && { kept }), table: reportPage.filed(page, drawn), name: page.name() });
+  }
+  return shown;
+}
+
+/* The sales reports' files. */
+async function salesReports() {
+  const product = (name, units, revenue, cost, profit, margin, share) => ({ item_name: name, brand: units > 1 ? "Galaxy" : null, category: "Phones", units, revenue, cost, profit, margin_pct: margin, pct_of_total: share });
+  const customer = (name, invoices, ...rest) => { const { item_name: _, brand, category, ...figures } = product("", ...rest); return { customer_name: name, invoices, ...figures }; };
+  const products = [product("GALAXY A16, BLUE", 1230, 1389900.5, 1230000.25, 159900.25, 11.5, 99.67), product('CASE 6"', 1, 4600, 5000, -400, -8.7, 0.33), product("FREE GIFT", 1, 0, 0, 0, null, null)];
+  const customers = [customer("GALAXY POINT", 10, 1230, 1389900.5, 1230000.25, 159900.25, 11.5, 99.67), customer("Cash Sale", 1, 1, 4600, 5000, -400, -8.7, 0.33)];
+  const sale = (more = {}) => ({ item_name: "SCREEN GLASS", sale_date: "2026-12-19", sale_price: 159, profit_loss: 9.5, vendor_name: "PAK, TELECOM", customer_name: "BRIGHT MOBILES", serial_number: "SN100094", purchase_price: 149.5,
+    serial_comment: null, profit_loss_percent: 6.35, ...more });
+  const lines = [sale({ quantity: 1005, invoice_id: 1, serial_note: null, serial_number: null }), sale({ quantity: 1, invoice_id: 2, serial_note: "SN100010", sale_price: 140, profit_loss: -9.5, profit_loss_percent: -6.35, vendor_name: null })];
+  const sum = { net_sales: 4202584.25, margin_pct: 10.42, total_cost: 3764730, units_sold: 1396, avg_invoice: 43325.61, gross_profit: 437854.25, invoice_count: 97, returns_count: 3, returns_value: 51120 };
+  const days = { from: "2026-12-01", to: TODAY };
+  const made = [
+    { report: "summary", answer: sum }, { report: "summary", answer: { ...sum, net_sales: 0, total_cost: 12.5, gross_profit: -12.5, margin_pct: null }, lines: true },
+    { report: "product_profitability", answer: { rows: products } }, { report: "customer_profitability", answer: { rows: customers } }, { report: "sales_by_product", answer: { rows: products } },
+    { report: "sales_by_customer", answer: { rows: customers } }, { report: "sale_wise", answer: { rows: [sale(), sale({ sale_price: 140, profit_loss: -9.5, profit_loss_percent: -6.35, vendor_name: null })] } },
+    { report: "sale_wise", answer: { rows: lines }, lines: true }, { report: "trend", answer: { rows: [{ units: 35, period: "2026-12-01", profit: 43982, revenue: 382452, invoices: 9 }, { units: 1, period: "2026-12-08", profit: -10.5, revenue: 90, invoices: 1 }] } },
+    { report: "invoice_register", answer: { rows: [{ items: 1, units: 2, invoice_date: "2026-12-21", total_amount: 5400, customer_name: "BRIGHT MOBILES", sales_invoice_id: 98 }, { items: 2, units: 1500, invoice_date: "2026-12-20", total_amount: 2500.25, customer_name: 'THE "BEST"', sales_invoice_id: 97 }] } },
+  ];
+  const shown = [];
+  for (const one of made) {
+    const drawn = [], page = await reportPage.sales({ ...one, ...days }, { JsPDF: reportPage.sheet(drawn) });
+    page.run("exportPDF(); exportCSV()");
+    const { head, body, foot, columnStyles } = drawn.find(([call]) => call === "autoTable")[1], [title, sub] = drawn.filter(([call]) => call === "text").map(([, text]) => text);
+    shown.push({ ...one, ...days, file: { title, sub, ...days, head: head[0], figures: Object.keys(columnStyles).map(Number), rows: body, ...(foot.length && { foot: foot[0] }) }, csv: page.files.at(-1), name: page.name() });
+  }
+  return shown;
+}
+
+/* The two monthly reports' PDFs. */
+function monthlyReports() {
+  const position = { as_of_date: TODAY, assets: [{ name: "Accounts Receivable", amount: 3927934 }, { name: "Cash", amount: -670.5 }, { name: "Inventory", amount: 773770 }], total_assets: 4701033.5,
+    liabilities: [{ name: "Accounts Payable", amount: 4128500 }], total_liabilities: 4128500, net_position: 572533.5 };
+  const income = { from_date: "2026-12-01", to_date: TODAY, sales_gross: 4253704, sales_returns: 51120, total_sales: 4202584, purchases_gross: 4539270, purchase_returns: 770, total_purchases: 4538500,
+    expenses: [{ category: "ELECTRICITY & GAS", amount: 9500 }, { category: "TRANSPORT", amount: 9237.5 }], total_expenses: 18737.5, profit_loss: -354653.5 };
+  const bySold = { from_date: "2026-12-01", to_date: TODAY, cost_basis: "sold", sales_gross: 5338761, sales_returns: 30000, total_sales: 5308761, cogs_gross: 4777621, cogs_returns: 22500, total_cogs: 4755121, gross_profit: 553640,
+    expenses: [], total_expenses: 0, profit_loss: 553640 };
+  return [{ report: "position", answer: position }, { report: "position", answer: { ...position, assets: [], total_assets: 0, net_position: -4128500 } }, { report: "income", answer: income },
+    { report: "income", answer: { ...income, profit_loss: 0 } }, { report: "income", answer: bySold, lines: true }].map((one) => {
+    const drawn = [], page = reportPage.monthly(one, { JsPDF: reportPage.sheet(drawn) }), tables = drawn.filter(([call]) => call === "autoTable").map(([, table]) => table);
+    const [title, about] = drawn.filter(([call]) => call === "text").map(([, text]) => text);
+    return { ...one, file: { title, about, tables: tables.map(({ head, body, headStyles }) => ({ ...(head && { head: head[0] }), rows: body, ...(headStyles && { colour: headStyles.fillColor }) })) }, name: drawn.at(-1)[1], empty: page.files.length };
+  });
 }
 
 /* The files of the Sales Invoices and Purchase Bills, for companies that do and do not allocate. */
@@ -336,7 +484,8 @@ cases().then((made) => {
     console.log(`${path.relative(ROOT, OUT)}: ${made.books.length} books, ${made.numbers.PKR.length} amounts`);
   } else if (fs.readFileSync(OUT, "utf8") !== text) {
     console.error("The website works its figures or its lines by quantity out differently now. Run node mobile_app/tool/website_cases.js, "
-      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart, lib/sale.dart, lib/returns.dart, lib/reports.dart and lib/linked_list.dart in line.");
+      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart, lib/sale.dart, lib/returns.dart and the reports (lib/*reports.dart, "
+      + "lib/linked_list.dart, lib/invoices.dart) in line.");
     process.exit(1);
   }
 }).catch((error) => { console.error(error); process.exit(1); });

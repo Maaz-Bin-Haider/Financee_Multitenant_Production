@@ -9,7 +9,8 @@ from django.urls import reverse
 from invoice_pdf.views import can_manage as manages_invoice_pdf
 from invoices.tabs import TABS
 from spotlight.policy import PAGES, Target
-from stock_locations.views import can_open, location_state
+from stock_locations.reports import transfers_report_available
+from stock_locations.views import can_open, location_state, locations_enabled
 
 # Pages of the website the app does not have. The plan names them for the owner.
 LEFT_OUT = ("email",)
@@ -35,6 +36,8 @@ def pages_of(request):
             found[f"list_{tab.key}"] = reverse(tab.url_name)
     if can_open(request) and location_state(request)[0]:
         found["stock_locations"] = reverse("stock_locations:page")
+    if locations_enabled(request) and transfers_report_available(request):
+        found["stock_transfers"] = reverse("stock_locations:report_transfers")
     if manages_invoice_pdf(request):
         found["invoice_pdf"] = reverse("user_settings:settings")
     return found

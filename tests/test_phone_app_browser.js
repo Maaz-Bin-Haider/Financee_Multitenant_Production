@@ -170,8 +170,23 @@ const books = {
   "/accountsReports/accounts-receivable/": () => [[{ name: "CITY PHONES", balance: 3401 }]],
   "/activity/record/": (request, body) => { (got.records ??= []).push(body.format); return [{ success: true }]; },
 };
-const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper };
-const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books }; // whose server answers more
+
+/* And one who counts the stock, and sends the count and the sales of the month. */
+const counter = () => ({
+  ...person(false), features: { "pdf_export.reports": true, stock_reports: true, sales_reports: true },
+  pages: { stock: "/accountsReports/stock-summary/", trend: "/sales-reports/" },
+  rights: ["use_mobile_app", "view_reports", "view_stock_summary", "view_sales_trend"], scripts: keeper().scripts,
+});
+const counts = {
+  "/mobile/api/screen/stock/": () => [{ status: "success", places: false, costs: false }],
+  "/accountsReports/stock-summary/": () => [[{ item_id: 1, item_name: "PHONE X", category: "Phones", brand: "Nova", quantity_in_stock: 3, reserved_on_drafts: 1 },
+    { item_id: 4, item_name: "OLD MODEL", category: "Phones", brand: "Nova", quantity_in_stock: 0, reserved_on_drafts: 0 }], { "X-Activity-Export": "ticket-10" }],
+  "/sales-reports/api/trend/": () => [{ success: true, granularity: "month", rows: [{ period: "2026-12-01", units: 4, invoices: 2, revenue: 5000, profit: 1000 }] },
+    { "X-Activity-Export": "ticket-11" }],
+  "/activity/record/": (request, body) => { (got.counted ??= []).push([body.format, body.token]); return [{ success: true }]; },
+};
+const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper, figures: counter };
+const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books, figures: counts }; // whose server answers more
 /* What a page sends: JSON, or a form in which a field may come many times. */
 const read = (request, body) => !body ? "" : request.headers["content-type"].includes("json") ? JSON.parse(body)
   : [...new URLSearchParams(body)].reduce((all, [name, value]) => ({ ...all, [name]: name in all ? [all[name], value].flat() : value }), {});
@@ -363,6 +378,28 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
+  if (language === "figures") {
+    // What is in the files is read as they are made.
+    await see(`(() => { window.files = []; const url = URL.createObjectURL;
+      URL.createObjectURL = (file) => { if (file.type === "application/pdf") file.text().then((text) => files.push(text)); return url.call(URL, file); }; })()`);
+    for (const [report, ...seen] of [["Stock Report", "PHONE X", "OLD MODEL"], ["Sales Trend", "Total sale", "20.00%"]]) {
+      if (report === "Stock Report") await press("Reports");
+      await press(report);
+      await says(...seen);
+      await press("Share");
+      await says("Ready to send");
+      await press("Download");
+      for (let n = 0; n < 50 && (await see("files.length")) < (report === "Stock Report" ? 1 : 2); n++) await wait(100);
+      for (let n = 0; n < 2; n++) { await see("history.back()"); await wait(600); }
+    }
+    const [stock, trend] = (await see("files")) || [];
+    const lines = (text) => ["Sample Mobile Traders", "PHONE X", "OLD MODEL", "5,000.00", "Financee"].filter((one) => (text || "").includes(`(${one})`));
+    // An item that is out of stock is left out, as on the website, and the company is named.
+    const sent = JSON.stringify([lines(stock), lines(trend), got.counted]);
+    const expected = JSON.stringify([["Sample Mobile Traders", "PHONE X"], ["Sample Mobile Traders", "5,000.00"], [["pdf", "ticket-10"], ["pdf", "ticket-11"]]]);
+    if (sent !== expected) wrong.push(`its files hold ${sent}`);
+    return wrong;
+  }
   if (language === "purchase") {
     // Each box takes what is typed into it, and not one for the whole card.
     for (const text of ["New", "New Purchase"]) await press(text);
@@ -396,8 +433,8 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer", "report"];
-    // Five at a time: twelve apps loading in the same moment can use up what a
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures"];
+    // Five at a time: more apps loading in the same moment can use up what a
     // computer has for its network, and a file is then cut off on its way.
     const found = [], left = [...languages.keys()];
     await Promise.all(Array.from({ length: 5 }, async () => {

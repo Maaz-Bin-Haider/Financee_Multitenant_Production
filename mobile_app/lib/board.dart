@@ -25,11 +25,25 @@ String _name(Json row) =>
 
 // ── Sale and profit ──────────────────────────────────────────────
 
-/// One bar of the chart: a day, or a month of the year by its first day.
+/// How long one bar of the chart is.
+enum Pace {
+  day(Phrase('Day')),
+  week(Phrase('Week')),
+  month(Phrase('Month'));
+
+  const Pace(this.label);
+
+  final Phrase label;
+}
+
+/// One bar of the chart: a day, or a week or a month by its first day.
 typedef Sold = ({String day, int sale, int profit});
 
 class Trend {
-  Trend._(this.span, this.bars, this.days, this.best);
+  Trend._(this.about, this.pace, this.bars, this.days, this.best);
+
+  /// Bars that are worked out already: those of a report.
+  Trend.told(this.about, this.pace, this.bars) : days = bars.length, best = null;
 
   /// The days of a time, each with its sale and its profit on goods; a day
   /// without a sale is a nought, so that the bars keep their places.
@@ -53,17 +67,18 @@ class Trend {
       }
       bars = months.values.toList();
     }
-    return Trend._(span, bars, days.length, best);
+    return Trend._(span.label.now, span == Span.year ? Pace.month : Pace.day, bars, days.length, best);
   }
 
-  final Span span;
+  /// Which time it is of, in words.
+  final String about;
+  final Pace pace;
   final List<Sold> bars;
   final int days;
 
   /// The day of the largest sale; none when nothing was sold.
   final Sold? best;
 
-  bool get monthly => span == Span.year;
   late final int sale = total(bars.map((bar) => bar.sale));
   late final int profit = total(bars.map((bar) => bar.profit));
   num get average => sale / (days == 0 ? 1 : days);
@@ -396,7 +411,11 @@ class Sheets {
     head: [tr('Date'), tr('Sale'), tr('Profit on goods')],
     body: [
       for (final bar in trend.bars)
-        [trend.monthly ? bar.day.substring(0, 7) : bar.day, printed(bar.sale, currency), printed(bar.profit, currency)],
+        [
+          trend.pace == Pace.month ? bar.day.substring(0, 7) : bar.day,
+          printed(bar.sale, currency),
+          printed(bar.profit, currency),
+        ],
       [tr('Total'), printed(trend.sale, currency), printed(trend.profit, currency)],
     ],
   );

@@ -198,7 +198,7 @@ class Twin:
         owner.force_login(self.owner.user)
         said = (in_words(owner, path, body) if isinstance(body, Form) else
                 owner.post(path, json.dumps(body), content_type="application/json")).json()
-        assert said.get("success") or said.get("status") == "success", said
+        assert said.get("success") or said.get("ok") or said.get("status") == "success", said
         return said
 
     def books(self):

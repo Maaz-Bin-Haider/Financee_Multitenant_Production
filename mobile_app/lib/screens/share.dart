@@ -60,7 +60,7 @@ class _ShareBoxState extends State<ShareBox> {
         widget.format,
         widget.desk.stage.scripts[widget.scripts ?? widget.format.name] ?? const [],
         // The website's page names the company's currency to its scripts.
-        {'currency': widget.desk.stage.currency, ...widget.document},
+        {'currency': widget.desk.stage.currency, 'company': widget.desk.stage.company, ...widget.document},
       );
     } catch (_) {
       // Said below: a script that did not load, or could not draw.

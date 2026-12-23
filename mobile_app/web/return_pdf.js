@@ -48,6 +48,11 @@
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(18); bold();
     doc.text(say(side.title), M, 16);
+    if (root.financeeCompany) {
+      const room = W - 2 * M - 8 - doc.getTextWidth(say(side.title));
+      doc.setFontSize(11);
+      doc.text(root.financeeCompany(doc, room), W - M, 16, { align: "right" });
+    }
     doc.setFontSize(10); plain();
     doc.text(root.financeeFormat("Return #%(value0)s", { value0: paper.number }), M, 24);
     doc.text(`${say("Date")}: ${paper.date}`, M, 30);

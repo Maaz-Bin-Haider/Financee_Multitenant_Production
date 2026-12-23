@@ -144,7 +144,9 @@ WITHOUT_KEY = {
     "draft:draft_summary", "draft:draft_return_summary", "draft:pending_report",
     *(f"accountsReports:{report}" for report in (
         "detailed_ledger", "detailed_ledger2", "cash_ledger", "trial_balance", "accounts_receivable", "accounts_payable",
-        "bank_accounts", "expenses")),
+        "bank_accounts", "expenses", "stock_summary", "stock_report", "stock__worth_report", "item_history", "item_detail",
+        "items_last_purchasing", "items_last_sale", "serial_ledger", "serial_ledger_with_sold_flag", "serial_ledger_purchase_only",
+        "serial_ledger_sale_only", "monthly_position_report", "monthly_income_report")),
 }
 
 

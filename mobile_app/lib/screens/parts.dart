@@ -354,6 +354,7 @@ class Line extends StatelessWidget {
         ? line
         : Semantics(
             button: true,
+            expanded: open,
             child: InkWell(onTap: tap, child: line),
           );
     return MergeSemantics(
@@ -373,13 +374,7 @@ class Line extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Flexible(child: Text(title, style: main)),
-                            if (open != null)
-                              Icon(open! ? Icons.expand_less : Icons.expand_more, size: 20, color: quiet?.color),
-                          ],
-                        ),
+                        Text(title, style: main),
                         if (about != null && about != '') Text(about!, style: quiet),
                       ],
                     ),
@@ -409,7 +404,16 @@ class Line extends StatelessWidget {
                         ],
                       ),
                     ),
-                  if (tap != null) Icon(Icons.chevron_right, size: 18, color: quiet?.color),
+                  if (tap != null)
+                    Icon(
+                      switch (open) {
+                        null => Icons.chevron_right,
+                        true => Icons.expand_less,
+                        false => Icons.expand_more,
+                      },
+                      size: open == null ? 18 : 22,
+                      color: quiet?.color,
+                    ),
                 ],
               ),
               ?meter,
@@ -621,18 +625,21 @@ class Choices<T> extends StatelessWidget {
 
 /// A box that finds names in the list under it, letter by letter.
 class FindBox extends StatefulWidget {
-  const FindBox(this.hint, this.typed, {super.key, this.focus});
+  const FindBox(this.hint, this.typed, {super.key, this.focus, this.text = ''});
 
   final String hint;
   final ValueChanged<String> typed;
   final FocusNode? focus;
+
+  /// What it opens with: a search that goes on, over other days.
+  final String text;
 
   @override
   State<FindBox> createState() => _FindBoxState();
 }
 
 class _FindBoxState extends State<FindBox> {
-  final _text = TextEditingController();
+  late final _text = TextEditingController(text: widget.text);
 
   @override
   void dispose() {

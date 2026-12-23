@@ -1528,6 +1528,324 @@
      ]
     ]
    }
+  },
+  {
+   "report": "ledger",
+   "party": "AL NOOR & SONS",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "answer": [
+    {
+     "entry_date": "2026-11-30",
+     "journal_id": null,
+     "description": "Opening Balance",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "500.00",
+     "credit": "0.00",
+     "running_balance": "500.00",
+     "created_by": null
+    },
+    {
+     "entry_date": "2026-12-02",
+     "journal_id": 71,
+     "description": "Sale Invoice 9",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "2901.00",
+     "credit": "0.00",
+     "running_balance": "3401.00",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-03",
+     "journal_id": 72,
+     "description": "Paid, \"in part\"",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "0.00",
+     "credit": "3500.50",
+     "running_balance": "-99.50",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-20",
+     "journal_id": 73,
+     "description": " two  words ",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "0.00",
+     "credit": "0.50",
+     "running_balance": "-100.00",
+     "created_by": "sara"
+    }
+   ],
+   "search": "invoice",
+   "today": "2026-12-22",
+   "kept": [
+    1
+   ],
+   "table": {
+    "title": "Party Ledger",
+    "about": "Account statement for AL NOOR & SONS",
+    "filters": [
+     [
+      "Party",
+      "AL NOOR & SONS"
+     ],
+     [
+      "From",
+      "01 Dec 2026"
+     ],
+     [
+      "To",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[entry_date]",
+     "[journal_id]",
+     "[description]",
+     "[party_name]",
+     "[account_type]",
+     "[debit]",
+     "[credit]",
+     "[running_balance]"
+    ],
+    "rows": [
+     [
+      "2026-12-02",
+      "71",
+      "Sale Invoice 9",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "2901.00",
+      "0.00",
+      "3401.00"
+     ]
+    ],
+    "foot": []
+   }
+  },
+  {
+   "report": "cash",
+   "from": "2026-01-01",
+   "to": "2026-12-22",
+   "answer": [
+    {
+     "entry_date": "2026-11-30",
+     "journal_id": null,
+     "description": "Opening Balance",
+     "party_name": "AL NOOR & SONS",
+     "debit": "500.00",
+     "credit": "0.00",
+     "balance": "500.0000",
+     "created_by": null
+    },
+    {
+     "entry_date": "2026-12-02",
+     "journal_id": 71,
+     "description": "Sale Invoice 9",
+     "party_name": "AL NOOR & SONS",
+     "debit": "2901.00",
+     "credit": "0.00",
+     "balance": "3401.0000",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-03",
+     "journal_id": 72,
+     "description": "Paid, \"in part\"",
+     "party_name": "AL NOOR & SONS",
+     "debit": "0.00",
+     "credit": "3500.50",
+     "balance": "-99.5000",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-20",
+     "journal_id": 73,
+     "description": " two  words ",
+     "party_name": "AL NOOR & SONS",
+     "debit": "0.00",
+     "credit": "0.50",
+     "balance": "-100.0000",
+     "created_by": "sara"
+    }
+   ],
+   "search": "2026-12-2",
+   "today": "2026-12-22",
+   "kept": [
+    3
+   ],
+   "table": {
+    "title": "Cash Ledger",
+    "about": "Cash account transactions",
+    "filters": [
+     [
+      "From",
+      "01 Jan 2026"
+     ],
+     [
+      "To",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[entry_date]",
+     "[journal_id]",
+     "[description]",
+     "[party_name]",
+     "[debit]",
+     "[credit]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "2026-12-20",
+      "73",
+      "two  words",
+      "AL NOOR & SONS",
+      "0.00",
+      "0.50",
+      "-100.0000"
+     ]
+    ],
+    "foot": []
+   }
+  },
+  {
+   "report": "trial",
+   "answer": {
+    "rows": [
+     {
+      "code": null,
+      "name": "AL NOOR, SONS",
+      "type": "Accounts Receivable",
+      "total_debit": 120500.5,
+      "total_credit": 20000,
+      "balance": 100500.5
+     },
+     {
+      "code": "1000",
+      "name": "Cash",
+      "type": "Asset",
+      "total_debit": 1500,
+      "total_credit": 0.75,
+      "balance": 1499.25
+     },
+     {
+      "code": "4000",
+      "name": "Sales Revenue",
+      "type": "Revenue",
+      "total_debit": 0,
+      "total_credit": 102000,
+      "balance": -102000
+     }
+    ],
+    "totals": {
+     "total_debit": "122000.50",
+     "total_credit": "122000.75",
+     "balance": "-0.25"
+    }
+   },
+   "search": "cash",
+   "today": "2026-12-22",
+   "kept": [
+    1
+   ],
+   "table": {
+    "title": "Trial Balance",
+    "about": "Summary of all account balances",
+    "filters": [],
+    "head": [
+     "[code]",
+     "[name]",
+     "[type]",
+     "[total_debit]",
+     "[total_credit]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "1000",
+      "Cash",
+      "Asset",
+      "1500",
+      "0.75",
+      "1499.25"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Full journal totals",
+       "colSpan": 3
+      },
+      {
+       "content": "122,000.50",
+       "colSpan": 1
+      },
+      {
+       "content": "122,000.75",
+       "colSpan": 1
+      },
+      {
+       "content": "-0.25",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "receivable",
+   "answer": [
+    {
+     "name": "AL NOOR, SONS",
+     "balance": 100500.5
+    },
+    {
+     "name": "THE \"BEST\" SHOP",
+     "balance": 1499.25
+    },
+    {
+     "name": "CITY PHONES",
+     "balance": 250
+    }
+   ],
+   "search": "shop",
+   "today": "2026-12-22",
+   "kept": [
+    1
+   ],
+   "table": {
+    "title": "Accounts Receivable",
+    "about": "Outstanding amounts owed to us",
+    "filters": [],
+    "head": [
+     "[name]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "THE \"BEST\" SHOP",
+      "1499.25"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "1,499.25",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
   }
  ],
  "links": {
@@ -2034,6 +2352,4922 @@
    ]
   }
  },
+ "stock": {
+  "named": {
+   "item_id": "Item ID",
+   "item_name": "Item name",
+   "quantity": "Quantity",
+   "serial_number": "Serial number",
+   "serial_comment": "Serial comment",
+   "brand": "Brand",
+   "purchase_price": "Purchase price",
+   "sale_price": "Sale price",
+   "profit": "Profit",
+   "txn_date": "Transaction date",
+   "particulars": "Particulars",
+   "reference": "Reference",
+   "qty_in": "Quantity in",
+   "qty_out": "Quantity out",
+   "balance": "Balance",
+   "party_name": "Party",
+   "linked_expenses": "Linked expenses",
+   "final_cost": "Final cost",
+   "running_total_final": "Running total at final cost",
+   "last_purchase_price": "Last purchase price",
+   "last_purchase_date": "Last purchase date",
+   "last_sale_price": "Last sale price",
+   "last_sale_date": "Last sale date",
+   "item_id_out": "Item ID",
+   "item_name_out": "Item name",
+   "quantity_out": "Quantity",
+   "serial_number_out": "Serial number",
+   "serial_comment_out": "Serial comment"
+  },
+  "reports": [
+   {
+    "report": "stock-summary",
+    "answer": [
+     {
+      "item_id": 1,
+      "item_name": "GALAXY A16 128GB",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 1206,
+      "reserved_on_drafts": 2
+     },
+     {
+      "item_id": 2,
+      "item_name": "CASE 6\"",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 0,
+      "reserved_on_drafts": 0
+     },
+     {
+      "item_id": 3,
+      "item_name": "REDMI 13C, BLUE",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 3,
+      "reserved_on_drafts": 0
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "page": "p",
+     "title": "Stock Summary",
+     "about": "All items current stock",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "category",
+      "Brand",
+      "quantity in stock",
+      "reserved on drafts"
+     ],
+     "rows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "Phones",
+       "",
+       "1206",
+       "2"
+      ],
+      [
+       "3",
+       "REDMI 13C, BLUE",
+       "Phones",
+       "",
+       "3",
+       "0"
+      ]
+     ],
+     "csvRows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "Phones",
+       "",
+       "1206",
+       "2"
+      ],
+      [
+       "2",
+       "CASE 6\"",
+       "Phones",
+       "",
+       "0",
+       "0"
+      ],
+      [
+       "3",
+       "REDMI 13C, BLUE",
+       "Phones",
+       "",
+       "3",
+       "0"
+      ]
+     ]
+    },
+    "name": "Stock_Summary_2026-12-22.csv"
+   },
+   {
+    "report": "stock-summary",
+    "answer": [
+     {
+      "item_id": 1,
+      "item_name": "GALAXY A16 128GB",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 1206,
+      "reserved_on_drafts": 2
+     },
+     {
+      "item_id": 2,
+      "item_name": "CASE 6\"",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 0,
+      "reserved_on_drafts": 0
+     },
+     {
+      "item_id": 3,
+      "item_name": "REDMI 13C, BLUE",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 3,
+      "reserved_on_drafts": 0
+     }
+    ],
+    "places": {
+     "ok": true,
+     "items": {
+      "1": {
+       "1": 1200,
+       "2": 4,
+       "moving": 2
+      },
+      "3": {
+       "3": 3
+      }
+     },
+     "locations": [
+      {
+       "id": 3,
+       "name": "Godown"
+      },
+      {
+       "id": 1,
+       "name": "Main Shop, Saddar"
+      },
+      {
+       "id": 2,
+       "name": "Second Shop"
+      }
+     ]
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "page": "p",
+     "title": "Stock Summary",
+     "about": "All items current stock",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "category",
+      "Brand",
+      "quantity in stock",
+      "Godown",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "In shipping",
+      "reserved on drafts"
+     ],
+     "rows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "Phones",
+       "",
+       "1206",
+       "0",
+       "1200",
+       "4",
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "REDMI 13C, BLUE",
+       "Phones",
+       "",
+       "3",
+       "3",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ],
+     "csvRows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "Phones",
+       "",
+       "1206",
+       "0",
+       "1200",
+       "4",
+       "2",
+       "2"
+      ],
+      [
+       "2",
+       "CASE 6\"",
+       "Phones",
+       "",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "3",
+       "REDMI 13C, BLUE",
+       "Phones",
+       "",
+       "3",
+       "3",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ]
+    },
+    "name": "Stock_Summary_2026-12-22.csv"
+   },
+   {
+    "report": "stock-summary",
+    "answer": [
+     {
+      "item_id": 1,
+      "item_name": "GALAXY A16 128GB",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 1206,
+      "reserved_on_drafts": 2
+     },
+     {
+      "item_id": 2,
+      "item_name": "CASE 6\"",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 0,
+      "reserved_on_drafts": 0
+     },
+     {
+      "item_id": 3,
+      "item_name": "REDMI 13C, BLUE",
+      "category": "Phones",
+      "brand": null,
+      "quantity_in_stock": 3,
+      "reserved_on_drafts": 0
+     }
+    ],
+    "places": {
+     "ok": true,
+     "items": {
+      "1": {
+       "1": 1200,
+       "2": 4,
+       "moving": 2
+      },
+      "3": {
+       "3": 3
+      }
+     },
+     "locations": [
+      {
+       "id": 3,
+       "name": "Godown"
+      },
+      {
+       "id": 1,
+       "name": "Main Shop, Saddar"
+      },
+      {
+       "id": 2,
+       "name": "Second Shop"
+      }
+     ]
+    },
+    "search": "blue",
+    "today": "2026-12-22",
+    "kept": [
+     2
+    ],
+    "table": {
+     "look": "stock",
+     "page": "p",
+     "title": "Stock Summary",
+     "about": "All items current stock",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "category",
+      "Brand",
+      "quantity in stock",
+      "Godown",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "In shipping",
+      "reserved on drafts"
+     ],
+     "rows": [
+      [
+       "3",
+       "REDMI 13C, BLUE",
+       "Phones",
+       "",
+       "3",
+       "3",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ],
+     "csvRows": [
+      [
+       "3",
+       "REDMI 13C, BLUE",
+       "Phones",
+       "",
+       "3",
+       "3",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ]
+    },
+    "name": "Stock_Summary_2026-12-22.csv"
+   },
+   {
+    "report": "stock-report",
+    "answer": [
+     {
+      "item_id": "1",
+      "item_name": "GALAXY A16 128GB",
+      "quantity": "2",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100410",
+      "serial_comment": "Box \"open\", no cable",
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": "SMART ZONE",
+      "reserved_on_draft": 1
+     },
+     {
+      "item_id": "2",
+      "item_name": "REDMI 13C",
+      "quantity": "2",
+      "serial_number": "SN100421",
+      "serial_comment": null,
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100422",
+      "serial_comment": null,
+      "age_in_days": 0,
+      "age_in_months": "0.0",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Stock Serial Wise",
+     "about": "All serials and their status",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "Quantity",
+      "Serial number",
+      "Serial comment",
+      "age in days",
+      "age in months",
+      "reserved for",
+      "reserved on draft"
+     ],
+     "rows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "2",
+       "SN100406",
+       "",
+       "13",
+       "0.4",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "SN100410",
+       "Box \"open\", no cable",
+       "13",
+       "0.4",
+       "SMART ZONE",
+       "1"
+      ],
+      [
+       "2",
+       "REDMI 13C",
+       "2",
+       "SN100421",
+       "",
+       "13",
+       "0.4",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "SN100422",
+       "",
+       "0",
+       "0.0",
+       "",
+       ""
+      ]
+     ]
+    },
+    "name": "Stock_Serial_Wise_2026-12-22.csv"
+   },
+   {
+    "report": "stock-report",
+    "answer": [
+     {
+      "item_id": "1",
+      "item_name": "GALAXY A16 128GB",
+      "quantity": "2",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100410",
+      "serial_comment": "Box \"open\", no cable",
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": "SMART ZONE",
+      "reserved_on_draft": 1
+     },
+     {
+      "item_id": "2",
+      "item_name": "REDMI 13C",
+      "quantity": "2",
+      "serial_number": "SN100421",
+      "serial_comment": null,
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100422",
+      "serial_comment": null,
+      "age_in_days": 0,
+      "age_in_months": "0.0",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     }
+    ],
+    "places": {
+     "ok": true,
+     "serials": [
+      [
+       "SN100406",
+       1,
+       null,
+       null
+      ],
+      [
+       "SN100410",
+       1,
+       2,
+       "TR-2"
+      ],
+      [
+       "SN100421",
+       3,
+       null,
+       null
+      ]
+     ],
+     "locations": {
+      "1": "Main Shop, Saddar",
+      "2": "Second Shop",
+      "3": "Godown"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Stock Serial Wise",
+     "about": "All serials and their status",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "Quantity",
+      "Serial number",
+      "Location",
+      "Serial comment",
+      "age in days",
+      "age in months",
+      "reserved for",
+      "reserved on draft"
+     ],
+     "rows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "2",
+       "SN100406",
+       "Main Shop, Saddar",
+       "",
+       "13",
+       "0.4",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "SN100410",
+       "In shipping to Second Shop · TR-2",
+       "Box \"open\", no cable",
+       "13",
+       "0.4",
+       "SMART ZONE",
+       "1"
+      ],
+      [
+       "2",
+       "REDMI 13C",
+       "2",
+       "SN100421",
+       "Godown",
+       "",
+       "13",
+       "0.4",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "SN100422",
+       "",
+       "",
+       "0",
+       "0.0",
+       "",
+       ""
+      ]
+     ]
+    },
+    "name": "Stock_Serial_Wise_2026-12-22.csv"
+   },
+   {
+    "report": "stock-report",
+    "answer": [
+     {
+      "item_id": "1",
+      "item_name": "GALAXY A16 128GB",
+      "quantity": "2",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100410",
+      "serial_comment": "Box \"open\", no cable",
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": "SMART ZONE",
+      "reserved_on_draft": 1
+     },
+     {
+      "item_id": "2",
+      "item_name": "REDMI 13C",
+      "quantity": "2",
+      "serial_number": "SN100421",
+      "serial_comment": null,
+      "age_in_days": 13,
+      "age_in_months": "0.4",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100422",
+      "serial_comment": null,
+      "age_in_days": 0,
+      "age_in_months": "0.0",
+      "reserved_for": null,
+      "reserved_on_draft": null
+     }
+    ],
+    "places": {
+     "ok": true,
+     "serials": [
+      [
+       "SN100406",
+       1,
+       null,
+       null
+      ],
+      [
+       "SN100410",
+       1,
+       2,
+       "TR-2"
+      ],
+      [
+       "SN100421",
+       3,
+       null,
+       null
+      ]
+     ],
+     "locations": {
+      "1": "Main Shop, Saddar",
+      "2": "Second Shop",
+      "3": "Godown"
+     }
+    },
+    "search": "sn10042",
+    "today": "2026-12-22",
+    "kept": [
+     2,
+     3
+    ],
+    "table": {
+     "look": "stock",
+     "title": "Stock Serial Wise",
+     "about": "All serials and their status",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "Quantity",
+      "Serial number",
+      "Location",
+      "Serial comment",
+      "age in days",
+      "age in months",
+      "reserved for",
+      "reserved on draft"
+     ],
+     "rows": [
+      [
+       "2",
+       "REDMI 13C",
+       "2",
+       "SN100421",
+       "Godown",
+       "",
+       "13",
+       "0.4",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "SN100422",
+       "",
+       "",
+       "0",
+       "0.0",
+       "",
+       ""
+      ]
+     ]
+    },
+    "name": "Stock_Serial_Wise_2026-12-22.csv"
+   },
+   {
+    "report": "stock-worth-report",
+    "answer": [
+     {
+      "item_id": "1",
+      "item_name": "GALAXY A16 128GB",
+      "quantity": "2",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "purchase_price": "41000.00",
+      "market_price": "47150.00",
+      "running_total_purchase": "41000.00",
+      "running_total_market": "47150.00",
+      "linked_expenses": "225.50",
+      "final_cost": "41225.50",
+      "running_total_final": "41225.50"
+     },
+     {
+      "item_id": "",
+      "item_name": "",
+      "quantity": "",
+      "serial_number": "SN100410",
+      "serial_comment": null,
+      "purchase_price": "41000.00",
+      "market_price": "47150.00",
+      "running_total_purchase": "82000.00",
+      "running_total_market": "94300.00",
+      "linked_expenses": "0",
+      "final_cost": "41000.00",
+      "running_total_final": "82225.50"
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Stock Worth Report",
+     "about": "Valuation of current stock",
+     "filters": [],
+     "head": [
+      "Item ID",
+      "Item name",
+      "Quantity",
+      "Serial number",
+      "Serial comment",
+      "Purchase price",
+      "market price",
+      "running total purchase",
+      "running total market",
+      "Linked expenses",
+      "Final cost",
+      "Running total at final cost"
+     ],
+     "rows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "2",
+       "SN100406",
+       "",
+       "41000.00",
+       "47150.00",
+       "41000.00",
+       "47150.00",
+       "225.50",
+       "41225.50",
+       "41225.50"
+      ],
+      [
+       "",
+       "",
+       "",
+       "SN100410",
+       "",
+       "41000.00",
+       "47150.00",
+       "82000.00",
+       "94300.00",
+       "0",
+       "41000.00",
+       "82225.50"
+      ]
+     ]
+    },
+    "name": "Stock_Worth_Report_2026-12-22.csv"
+   },
+   {
+    "report": "stock-worth-report",
+    "answer": [
+     {
+      "item_name": "GALAXY A16 128GB",
+      "quantity": "1",
+      "serial_number": "SN100122",
+      "serial_comment": null,
+      "bill_id": 4,
+      "bill_date": "2026-12-11",
+      "pieces": 1,
+      "purchase_price": "51250.00",
+      "final_cost_per_piece": "51250.10",
+      "purchase_value": "51250.00",
+      "linked_expenses": "0.1",
+      "final_cost": "51250.10"
+     },
+     {
+      "item_name": "SCREEN GLASS",
+      "quantity": "26",
+      "serial_number": null,
+      "serial_comment": null,
+      "bill_id": 3,
+      "bill_date": "2026-12-11",
+      "pieces": 2,
+      "purchase_price": "188.00",
+      "final_cost_per_piece": "188.00",
+      "purchase_value": "376.00",
+      "linked_expenses": "0.2",
+      "final_cost": "376.20"
+     },
+     {
+      "item_name": "",
+      "quantity": "",
+      "serial_number": null,
+      "serial_comment": null,
+      "bill_id": 4,
+      "bill_date": "2026-12-11",
+      "pieces": 24,
+      "purchase_price": "188.33",
+      "final_cost_per_piece": "188.33",
+      "purchase_value": "4519.92",
+      "linked_expenses": "0",
+      "final_cost": "4519.92"
+     }
+    ],
+    "lines": true,
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Stock Worth Report",
+     "about": "Valuation of current stock",
+     "filters": [],
+     "head": [
+      "Item name",
+      "Quantity",
+      "Serial number",
+      "Serial comment",
+      "Bill",
+      "Bill date",
+      "Pieces",
+      "Purchase price",
+      "Final cost per piece",
+      "Purchase value",
+      "Linked expenses",
+      "Final cost"
+     ],
+     "rows": [
+      [
+       "GALAXY A16 128GB",
+       "1",
+       "SN100122",
+       "",
+       "4",
+       "2026-12-11",
+       "1",
+       "51250.00",
+       "51250.10",
+       "51250.00",
+       "0.1",
+       "51250.10"
+      ],
+      [
+       "SCREEN GLASS",
+       "26",
+       "",
+       "",
+       "3",
+       "2026-12-11",
+       "2",
+       "188.00",
+       "188.00",
+       "376.00",
+       "0.2",
+       "376.20"
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "4",
+       "2026-12-11",
+       "24",
+       "188.33",
+       "188.33",
+       "4519.92",
+       "0",
+       "4519.92"
+      ]
+     ],
+     "foot": [
+      [
+       "Total",
+       "27",
+       "",
+       "",
+       "",
+       "",
+       "27",
+       "",
+       "",
+       "56145.92",
+       "0.30",
+       "56146.22"
+      ]
+     ],
+     "footCsv": [
+      [
+       "Total",
+       "27",
+       "",
+       "",
+       "",
+       "",
+       "27",
+       "",
+       "",
+       "56145.92",
+       "0.30",
+       "56146.22"
+      ]
+     ]
+    },
+    "name": "Stock_Worth_Report_2026-12-22.csv"
+   },
+   {
+    "report": "stock-worth-report",
+    "answer": [
+     {
+      "item_name": "GALAXY A16 128GB",
+      "quantity": "1",
+      "serial_number": "SN100122",
+      "serial_comment": null,
+      "bill_id": 4,
+      "bill_date": "2026-12-11",
+      "pieces": 1,
+      "purchase_price": "51250.00",
+      "final_cost_per_piece": "51250.10",
+      "purchase_value": "51250.00",
+      "linked_expenses": "0.1",
+      "final_cost": "51250.10"
+     },
+     {
+      "item_name": "SCREEN GLASS",
+      "quantity": "26",
+      "serial_number": null,
+      "serial_comment": null,
+      "bill_id": 3,
+      "bill_date": "2026-12-11",
+      "pieces": 2,
+      "purchase_price": "188.00",
+      "final_cost_per_piece": "188.00",
+      "purchase_value": "376.00",
+      "linked_expenses": "0.2",
+      "final_cost": "376.20"
+     },
+     {
+      "item_name": "",
+      "quantity": "",
+      "serial_number": null,
+      "serial_comment": null,
+      "bill_id": 4,
+      "bill_date": "2026-12-11",
+      "pieces": 24,
+      "purchase_price": "188.33",
+      "final_cost_per_piece": "188.33",
+      "purchase_value": "4519.92",
+      "linked_expenses": "0",
+      "final_cost": "4519.92"
+     }
+    ],
+    "lines": true,
+    "search": "glass",
+    "today": "2026-12-22",
+    "kept": [
+     1
+    ],
+    "table": {
+     "look": "stock",
+     "title": "Stock Worth Report",
+     "about": "Valuation of current stock",
+     "filters": [],
+     "head": [
+      "Item name",
+      "Quantity",
+      "Serial number",
+      "Serial comment",
+      "Bill",
+      "Bill date",
+      "Pieces",
+      "Purchase price",
+      "Final cost per piece",
+      "Purchase value",
+      "Linked expenses",
+      "Final cost"
+     ],
+     "rows": [
+      [
+       "SCREEN GLASS",
+       "26",
+       "",
+       "",
+       "3",
+       "2026-12-11",
+       "2",
+       "188.00",
+       "188.00",
+       "376.00",
+       "0.2",
+       "376.20"
+      ]
+     ]
+    },
+    "name": "Stock_Worth_Report_2026-12-22.csv"
+   },
+   {
+    "report": "stock-worth-report",
+    "answer": [
+     {
+      "item_name": "PHONE CASE",
+      "quantity": "26",
+      "bill_id": null,
+      "bill_date": "2026-10-01",
+      "pieces": 2,
+      "purchase_price": "256.00",
+      "purchase_value": "512.00"
+     },
+     {
+      "item_name": "",
+      "quantity": "",
+      "bill_id": 4,
+      "bill_date": "2026-12-11",
+      "pieces": 24,
+      "purchase_price": "120.10",
+      "purchase_value": "2882.40"
+     }
+    ],
+    "lines": true,
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Stock Worth Report",
+     "about": "Valuation of current stock",
+     "filters": [],
+     "head": [
+      "Item name",
+      "Quantity",
+      "Bill",
+      "Bill date",
+      "Pieces",
+      "Purchase price",
+      "Purchase value"
+     ],
+     "rows": [
+      [
+       "PHONE CASE",
+       "26",
+       "",
+       "2026-10-01",
+       "2",
+       "256.00",
+       "512.00"
+      ],
+      [
+       "",
+       "",
+       "4",
+       "2026-12-11",
+       "24",
+       "120.10",
+       "2882.40"
+      ]
+     ],
+     "foot": [
+      [
+       "Total",
+       "26",
+       "",
+       "",
+       "26",
+       "",
+       "3394.40"
+      ]
+     ],
+     "footCsv": [
+      [
+       "Total",
+       "26",
+       "",
+       "",
+       "26",
+       "",
+       "3394.40"
+      ]
+     ]
+    },
+    "name": "Stock_Worth_Report_2026-12-22.csv"
+   },
+   {
+    "report": "item-last-purchase",
+    "answer": [
+     {
+      "item_name": "GALAXY A16 128GB",
+      "category": "Phones",
+      "brand": "Galaxy",
+      "last_purchase_price": "41000.00",
+      "last_purchase_date": "2026-12-11"
+     },
+     {
+      "item_name": "NEW, NEVER USED",
+      "category": null,
+      "brand": null,
+      "last_purchase_price": null,
+      "last_purchase_date": null
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Item Last Purchase",
+     "about": "Most recent purchase per item",
+     "filters": [],
+     "head": [
+      "Item name",
+      "category",
+      "Brand",
+      "Last purchase price",
+      "Last purchase date"
+     ],
+     "rows": [
+      [
+       "GALAXY A16 128GB",
+       "Phones",
+       "Galaxy",
+       "41000.00",
+       "2026-12-11"
+      ],
+      [
+       "NEW, NEVER USED",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ]
+    },
+    "name": "Item_Last_Purchase_2026-12-22.csv"
+   },
+   {
+    "report": "item-last-sale",
+    "answer": [
+     {
+      "item_name": "GALAXY A16 128GB",
+      "category": "Phones",
+      "brand": "Galaxy",
+      "last_sale_price": "41000.00",
+      "last_sale_date": "2026-12-11"
+     },
+     {
+      "item_name": "NEW, NEVER USED",
+      "category": null,
+      "brand": null,
+      "last_sale_price": null,
+      "last_sale_date": null
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Item Last Sale",
+     "about": "Most recent sale per item",
+     "filters": [],
+     "head": [
+      "Item name",
+      "category",
+      "Brand",
+      "Last sale price",
+      "Last sale date"
+     ],
+     "rows": [
+      [
+       "GALAXY A16 128GB",
+       "Phones",
+       "Galaxy",
+       "41000.00",
+       "2026-12-11"
+      ],
+      [
+       "NEW, NEVER USED",
+       "",
+       "",
+       "",
+       ""
+      ]
+     ]
+    },
+    "name": "Item_Last_Sale_2026-12-22.csv"
+   },
+   {
+    "report": "item-history",
+    "what": "GALAXY A16 128GB",
+    "from": "2000-01-01",
+    "to": "2026-12-22",
+    "answer": [
+     {
+      "item_name": "GALAXY A16 128GB",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "transaction_date": "2026-12-11",
+      "transaction_type": "PURCHASE",
+      "counterparty": "PRIME, WHOLESALE",
+      "price": "41000.00"
+     },
+     {
+      "item_name": "GALAXY A16 128GB",
+      "serial_number": "SN100406",
+      "serial_comment": "Gift, wrapped",
+      "transaction_date": "2026-12-18",
+      "transaction_type": "SALE",
+      "counterparty": "NEW ERA TRADERS",
+      "price": "45920.00"
+     },
+     {
+      "item_name": "GALAXY A16 128GB",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "transaction_date": "2026-12-20",
+      "transaction_type": "SALE RETURN",
+      "counterparty": "NEW ERA TRADERS",
+      "price": "45920.00"
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Item History",
+     "about": "History for: GALAXY A16 128GB",
+     "filters": [
+      [
+       "Item",
+       "GALAXY A16 128GB"
+      ],
+      [
+       "From",
+       "01 Jan 2000"
+      ],
+      [
+       "To",
+       "22 Dec 2026"
+      ]
+     ],
+     "head": [
+      "Item name",
+      "Serial number",
+      "Serial comment",
+      "transaction date",
+      "transaction type",
+      "counterparty",
+      "price"
+     ],
+     "rows": [
+      [
+       "GALAXY A16 128GB",
+       "SN100406",
+       "",
+       "2026-12-11",
+       "PURCHASE",
+       "PRIME, WHOLESALE",
+       "41000.00"
+      ],
+      [
+       "GALAXY A16 128GB",
+       "SN100406",
+       "Gift, wrapped",
+       "2026-12-18",
+       "SALE",
+       "NEW ERA TRADERS",
+       "45920.00"
+      ],
+      [
+       "GALAXY A16 128GB",
+       "SN100406",
+       "",
+       "2026-12-20",
+       "SALE RETURN",
+       "NEW ERA TRADERS",
+       "45920.00"
+      ]
+     ]
+    },
+    "name": "Item_History_2026-12-22.csv"
+   },
+   {
+    "report": "item-history",
+    "what": "GALAXY A16 128GB",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "answer": [
+     {
+      "item_name": "GALAXY A16 128GB",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "transaction_date": "2026-12-11",
+      "transaction_type": "PURCHASE",
+      "counterparty": "PRIME, WHOLESALE",
+      "price": "41000.00"
+     },
+     {
+      "item_name": "GALAXY A16 128GB",
+      "serial_number": "SN100406",
+      "serial_comment": "Gift, wrapped",
+      "transaction_date": "2026-12-18",
+      "transaction_type": "SALE",
+      "counterparty": "NEW ERA TRADERS",
+      "price": "45920.00"
+     },
+     {
+      "item_name": "GALAXY A16 128GB",
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "transaction_date": "2026-12-20",
+      "transaction_type": "SALE RETURN",
+      "counterparty": "NEW ERA TRADERS",
+      "price": "45920.00"
+     }
+    ],
+    "search": "new era",
+    "today": "2026-12-22",
+    "kept": [
+     1,
+     2
+    ],
+    "table": {
+     "look": "stock",
+     "title": "Item History",
+     "about": "History for: GALAXY A16 128GB",
+     "filters": [
+      [
+       "Item",
+       "GALAXY A16 128GB"
+      ],
+      [
+       "From",
+       "01 Dec 2026"
+      ],
+      [
+       "To",
+       "22 Dec 2026"
+      ]
+     ],
+     "head": [
+      "Item name",
+      "Serial number",
+      "Serial comment",
+      "transaction date",
+      "transaction type",
+      "counterparty",
+      "price"
+     ],
+     "rows": [
+      [
+       "GALAXY A16 128GB",
+       "SN100406",
+       "Gift, wrapped",
+       "2026-12-18",
+       "SALE",
+       "NEW ERA TRADERS",
+       "45920.00"
+      ],
+      [
+       "GALAXY A16 128GB",
+       "SN100406",
+       "",
+       "2026-12-20",
+       "SALE RETURN",
+       "NEW ERA TRADERS",
+       "45920.00"
+      ]
+     ]
+    },
+    "name": "Item_History_2026-12-22.csv"
+   },
+   {
+    "report": "item-history",
+    "what": "PHONE CASE",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "answer": [
+     {
+      "item_name": "PHONE CASE",
+      "transaction_date": "2026-09-19",
+      "transaction_type": "PURCHASE",
+      "document_id": 1,
+      "counterparty": "OPENING STOCK",
+      "quantity": 24,
+      "price": "256.00",
+      "serial_note": null
+     },
+     {
+      "item_name": "PHONE CASE",
+      "transaction_date": "2026-12-22",
+      "transaction_type": "SALE",
+      "document_id": 93,
+      "counterparty": "TWO WAY MOBILES",
+      "quantity": 2,
+      "price": "287.00",
+      "serial_note": "A1, A2"
+     }
+    ],
+    "lines": true,
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Item History",
+     "about": "History for: PHONE CASE",
+     "filters": [
+      [
+       "Item",
+       "PHONE CASE"
+      ],
+      [
+       "From",
+       "01 Dec 2026"
+      ],
+      [
+       "To",
+       "22 Dec 2026"
+      ]
+     ],
+     "head": [
+      "Item name",
+      "transaction date",
+      "transaction type",
+      "Document",
+      "counterparty",
+      "Quantity",
+      "price",
+      "Serial"
+     ],
+     "rows": [
+      [
+       "PHONE CASE",
+       "2026-09-19",
+       "PURCHASE",
+       "1",
+       "OPENING STOCK",
+       "24",
+       "256.00",
+       ""
+      ],
+      [
+       "PHONE CASE",
+       "2026-12-22",
+       "SALE",
+       "93",
+       "TWO WAY MOBILES",
+       "2",
+       "287.00",
+       "A1, A2"
+      ]
+     ]
+    },
+    "name": "Item_History_2026-12-22.csv"
+   },
+   {
+    "report": "item-detail",
+    "what": "GALAXY A16 128GB",
+    "answer": [
+     {
+      "item_id_out": "1",
+      "item_name_out": "GALAXY A16 128GB",
+      "serial_number_out": "SN100406",
+      "serial_comment_out": "All, ok",
+      "quantity_out": "2"
+     },
+     {
+      "item_id_out": "1",
+      "item_name_out": "GALAXY A16 128GB",
+      "serial_number_out": "SN100410",
+      "serial_comment_out": null,
+      "quantity_out": "2"
+     }
+    ],
+    "places": {
+     "ok": true,
+     "serials": [
+      [
+       "SN100406",
+       1,
+       null,
+       null
+      ],
+      [
+       "SN100410",
+       1,
+       2,
+       "TR-2"
+      ],
+      [
+       "SN100421",
+       3,
+       null,
+       null
+      ]
+     ],
+     "locations": {
+      "1": "Main Shop, Saddar",
+      "2": "Second Shop",
+      "3": "Godown"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Item Detail",
+     "about": "Detail for: GALAXY A16 128GB",
+     "filters": [
+      [
+       "Item",
+       "GALAXY A16 128GB"
+      ]
+     ],
+     "head": [
+      "Item ID",
+      "Item name",
+      "Serial number",
+      "Location",
+      "Serial comment",
+      "Quantity"
+     ],
+     "rows": [
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "SN100406",
+       "Main Shop, Saddar",
+       "All, ok",
+       "2"
+      ],
+      [
+       "1",
+       "GALAXY A16 128GB",
+       "SN100410",
+       "In shipping to Second Shop · TR-2",
+       "",
+       "2"
+      ]
+     ]
+    },
+    "name": "Item_Detail_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-11",
+      "particulars": "Purchase",
+      "reference": "4",
+      "qty_in": 1,
+      "qty_out": 0,
+      "balance": 1,
+      "party_name": "PRIME, WHOLESALE",
+      "purchase_price": "41000.00",
+      "sale_price": null,
+      "profit": null
+     },
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-18",
+      "particulars": "Sale",
+      "reference": "90",
+      "qty_in": 0,
+      "qty_out": 1,
+      "balance": 0,
+      "party_name": "NEW ERA TRADERS",
+      "purchase_price": "41000.00",
+      "sale_price": "45920.00",
+      "profit": "4920.00"
+     }
+    ],
+    "cost": {
+     "ok": true,
+     "cost": {
+      "sale": null,
+      "state": "in_stock",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "opening": false,
+      "expenses": [],
+      "item_name": "GALAXY A16 128GB",
+      "final_cost": 41000,
+      "expense_total": 0,
+      "purchase_cost": 41000,
+      "bill_url": "/purchase/"
+     }
+    },
+    "places": {
+     "ok": true,
+     "history": {
+      "moves": [],
+      "state": "in_stock",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "location": "Main Shop, Saddar",
+      "item_name": "GALAXY A16 128GB",
+      "ship_date": null,
+      "in_shipping": false,
+      "location_id": 1,
+      "to_location": null,
+      "transfer_id": null,
+      "transfer_no": null,
+      "bill_location": "Godown"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-11",
+       "Purchase",
+       "4",
+       "1",
+       "0",
+       "1",
+       "PRIME, WHOLESALE",
+       "41000.00",
+       "",
+       ""
+      ],
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-18",
+       "Sale",
+       "90",
+       "0",
+       "1",
+       "0",
+       "NEW ERA TRADERS",
+       "41000.00",
+       "45920.00",
+       "4920.00"
+      ]
+     ],
+     "after": [
+      {
+       "gap": 18,
+       "head": [
+        "Cost of this piece · SN100406",
+        "Detail",
+        "Amount"
+       ],
+       "rows": [
+        [
+         "Purchase cost",
+         "Purchase bill #4",
+         "41,000.00"
+        ],
+        [
+         "Final cost",
+         "",
+         "41,000.00"
+        ]
+       ],
+       "right": [
+        2
+       ]
+      },
+      {
+       "gap": 18,
+       "head": [
+        "Location of this piece · SN100406",
+        ""
+       ],
+       "rows": [
+        [
+         "Bought into",
+         "Godown"
+        ],
+        [
+         "Now at",
+         "Main Shop, Saddar"
+        ]
+       ],
+       "wide": {
+        "0": 150
+       }
+      }
+     ],
+     "csvAfter": [
+      [],
+      [
+       "Cost of this piece · SN100406",
+       "Detail",
+       "Amount"
+      ],
+      [
+       "Purchase cost",
+       "Purchase bill #4",
+       "41000.00"
+      ],
+      [
+       "Final cost",
+       "",
+       "41000.00"
+      ],
+      [],
+      [
+       "Location of this piece · SN100406"
+      ],
+      [
+       "Bought into",
+       "Godown"
+      ],
+      [
+       "Now at",
+       "Main Shop, Saddar"
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-11",
+      "particulars": "Purchase",
+      "reference": "4",
+      "qty_in": 1,
+      "qty_out": 0,
+      "balance": 1,
+      "party_name": "PRIME, WHOLESALE",
+      "purchase_price": "41000.00",
+      "sale_price": null,
+      "profit": null
+     },
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-18",
+      "particulars": "Sale",
+      "reference": "90",
+      "qty_in": 0,
+      "qty_out": 1,
+      "balance": 0,
+      "party_name": "NEW ERA TRADERS",
+      "purchase_price": "41000.00",
+      "sale_price": "45920.00",
+      "profit": "4920.00"
+     }
+    ],
+    "cost": {
+     "ok": true,
+     "cost": {
+      "sale": null,
+      "state": "in_stock",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "opening": false,
+      "expenses": [
+       {
+        "expense_party": "TRANSPORT, CITY",
+        "amount": 125.5,
+        "voucher_id": 7,
+        "reference_no": "PMT-7",
+        "voucher_kind": "payment",
+        "posted_on": "2026-12-12",
+        "target": "bill",
+        "source": "manual",
+        "share_method": "equal",
+        "url": "/payment/"
+       },
+       {
+        "expense_party": "CUSTOMS",
+        "amount": 100,
+        "voucher_id": 8,
+        "reference_no": null,
+        "voucher_kind": "contra",
+        "posted_on": "2026-12-12",
+        "target": "serial",
+        "source": "manual",
+        "share_method": null,
+        "url": "/payment/"
+       },
+       {
+        "expense_party": "SHIPPING",
+        "amount": 1000,
+        "voucher_id": 9,
+        "reference_no": null,
+        "voucher_kind": "charge",
+        "posted_on": "2026-12-12",
+        "target": "bill",
+        "source": "bill",
+        "share_method": "equal",
+        "url": "/payment/"
+       }
+      ],
+      "item_name": "GALAXY A16 128GB",
+      "final_cost": 42225.5,
+      "expense_total": 1225.5,
+      "purchase_cost": 41000,
+      "bill_url": "/purchase/"
+     }
+    },
+    "places": {
+     "ok": true,
+     "history": {
+      "moves": [
+       {
+        "transfer_no": "TR-1",
+        "transfer_id": 1,
+        "ship_date": "2026-12-13",
+        "from": "Godown",
+        "to": "Main Shop, Saddar",
+        "state": "received",
+        "received_on": "2026-12-14",
+        "sold": false
+       },
+       {
+        "transfer_no": "TR-2",
+        "transfer_id": 2,
+        "ship_date": "2026-12-13",
+        "from": "Main Shop, Saddar",
+        "to": "Second Shop",
+        "state": "in_shipping",
+        "received_on": null,
+        "sold": false
+       }
+      ],
+      "state": "in_stock",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "location": "Main Shop, Saddar",
+      "item_name": "GALAXY A16 128GB",
+      "ship_date": "2026-12-21",
+      "in_shipping": true,
+      "location_id": 1,
+      "to_location": "Second Shop",
+      "transfer_id": 2,
+      "transfer_no": "TR-2",
+      "bill_location": "Godown"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-11",
+       "Purchase",
+       "4",
+       "1",
+       "0",
+       "1",
+       "PRIME, WHOLESALE",
+       "41000.00",
+       "",
+       ""
+      ],
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-18",
+       "Sale",
+       "90",
+       "0",
+       "1",
+       "0",
+       "NEW ERA TRADERS",
+       "41000.00",
+       "45920.00",
+       "4920.00"
+      ]
+     ],
+     "after": [
+      {
+       "gap": 18,
+       "head": [
+        "Cost of this piece · SN100406",
+        "Detail",
+        "Amount"
+       ],
+       "rows": [
+        [
+         "Purchase cost",
+         "Purchase bill #4",
+         "41,000.00"
+        ],
+        [
+         "TRANSPORT, CITY",
+         "PMT-7 · 2026-12-12 · share of the bill",
+         "125.50"
+        ],
+        [
+         "CUSTOMS",
+         "2026-12-12 · this serial",
+         "100.00"
+        ],
+        [
+         "SHIPPING",
+         "2026-12-12 · Shipping on the bill",
+         "1,000.00"
+        ],
+        [
+         "Final cost",
+         "",
+         "42,225.50"
+        ]
+       ],
+       "right": [
+        2
+       ]
+      },
+      {
+       "gap": 18,
+       "head": [
+        "Location of this piece · SN100406",
+        ""
+       ],
+       "rows": [
+        [
+         "Bought into",
+         "Godown"
+        ],
+        [
+         "Now at",
+         "In shipping to Second Shop · TR-2"
+        ]
+       ],
+       "wide": {
+        "0": 150
+       }
+      },
+      {
+       "gap": 8,
+       "head": [
+        "Transfer",
+        "Ship date",
+        "From location",
+        "To location",
+        "Status",
+        "Received on"
+       ],
+       "rows": [
+        [
+         "TR-1",
+         "2026-12-13",
+         "Godown",
+         "Main Shop, Saddar",
+         "Received",
+         "2026-12-14"
+        ],
+        [
+         "TR-2",
+         "2026-12-13",
+         "Main Shop, Saddar",
+         "Second Shop",
+         "In shipping",
+         ""
+        ]
+       ]
+      }
+     ],
+     "csvAfter": [
+      [],
+      [
+       "Cost of this piece · SN100406",
+       "Detail",
+       "Amount"
+      ],
+      [
+       "Purchase cost",
+       "Purchase bill #4",
+       "41000.00"
+      ],
+      [
+       "TRANSPORT, CITY",
+       "PMT-7 · 2026-12-12 · share of the bill",
+       "125.50"
+      ],
+      [
+       "CUSTOMS",
+       "2026-12-12 · this serial",
+       "100.00"
+      ],
+      [
+       "SHIPPING",
+       "2026-12-12 · Shipping on the bill",
+       "1000.00"
+      ],
+      [
+       "Final cost",
+       "",
+       "42225.50"
+      ],
+      [],
+      [
+       "Location of this piece · SN100406"
+      ],
+      [
+       "Bought into",
+       "Godown"
+      ],
+      [
+       "Now at",
+       "In shipping to Second Shop · TR-2"
+      ],
+      [
+       "Transfer",
+       "Ship date",
+       "From location",
+       "To location",
+       "Status",
+       "Received on"
+      ],
+      [
+       "TR-1",
+       "2026-12-13",
+       "Godown",
+       "Main Shop, Saddar",
+       "Received",
+       "2026-12-14"
+      ],
+      [
+       "TR-2",
+       "2026-12-13",
+       "Main Shop, Saddar",
+       "Second Shop",
+       "In shipping",
+       ""
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-11",
+      "particulars": "Purchase",
+      "reference": "4",
+      "qty_in": 1,
+      "qty_out": 0,
+      "balance": 1,
+      "party_name": "PRIME, WHOLESALE",
+      "purchase_price": "41000.00",
+      "sale_price": null,
+      "profit": null
+     },
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-18",
+      "particulars": "Sale",
+      "reference": "90",
+      "qty_in": 0,
+      "qty_out": 1,
+      "balance": 0,
+      "party_name": "NEW ERA TRADERS",
+      "purchase_price": "41000.00",
+      "sale_price": "45920.00",
+      "profit": "4920.00"
+     }
+    ],
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-11",
+       "Purchase",
+       "4",
+       "1",
+       "0",
+       "1",
+       "PRIME, WHOLESALE",
+       "41000.00",
+       "",
+       ""
+      ],
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-18",
+       "Sale",
+       "90",
+       "0",
+       "1",
+       "0",
+       "NEW ERA TRADERS",
+       "41000.00",
+       "45920.00",
+       "4920.00"
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-11",
+      "particulars": "Purchase",
+      "reference": "4",
+      "qty_in": 1,
+      "qty_out": 0,
+      "balance": 1,
+      "party_name": "PRIME, WHOLESALE",
+      "purchase_price": "41000.00",
+      "sale_price": null,
+      "profit": null
+     },
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-18",
+      "particulars": "Sale",
+      "reference": "90",
+      "qty_in": 0,
+      "qty_out": 1,
+      "balance": 0,
+      "party_name": "NEW ERA TRADERS",
+      "purchase_price": "41000.00",
+      "sale_price": "45920.00",
+      "profit": "4920.00"
+     }
+    ],
+    "cost": {
+     "ok": true,
+     "cost": {
+      "sale": null,
+      "state": "in_stock",
+      "serial": "SN100406",
+      "bill_id": 2,
+      "opening": true,
+      "expenses": [],
+      "item_name": "GALAXY A16 128GB",
+      "final_cost": 41000,
+      "expense_total": 0,
+      "purchase_cost": 41000,
+      "bill_url": null
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-11",
+       "Purchase",
+       "4",
+       "1",
+       "0",
+       "1",
+       "PRIME, WHOLESALE",
+       "41000.00",
+       "",
+       ""
+      ],
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-18",
+       "Sale",
+       "90",
+       "0",
+       "1",
+       "0",
+       "NEW ERA TRADERS",
+       "41000.00",
+       "45920.00",
+       "4920.00"
+      ]
+     ],
+     "after": [
+      {
+       "gap": 18,
+       "head": [
+        "Cost of this piece · SN100406",
+        "Detail",
+        "Amount"
+       ],
+       "rows": [
+        [
+         "Purchase cost",
+         "Opening stock #2",
+         "41,000.00"
+        ],
+        [
+         "Final cost",
+         "",
+         "41,000.00"
+        ]
+       ],
+       "right": [
+        2
+       ]
+      }
+     ],
+     "csvAfter": [
+      [],
+      [
+       "Cost of this piece · SN100406",
+       "Detail",
+       "Amount"
+      ],
+      [
+       "Purchase cost",
+       "Opening stock #2",
+       "41000.00"
+      ],
+      [
+       "Final cost",
+       "",
+       "41000.00"
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger-sold-flag",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-11",
+      "particulars": "Purchase",
+      "reference": "4",
+      "qty_in": 1,
+      "qty_out": 0,
+      "balance": 1,
+      "party_name": "PRIME, WHOLESALE",
+      "purchase_price": "41000.00",
+      "sale_price": null,
+      "profit": null
+     },
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-18",
+      "particulars": "Sale",
+      "reference": "90",
+      "qty_in": 0,
+      "qty_out": 1,
+      "balance": 0,
+      "party_name": "NEW ERA TRADERS",
+      "purchase_price": "41000.00",
+      "sale_price": "45920.00",
+      "profit": "4920.00"
+     }
+    ],
+    "cost": {
+     "ok": true,
+     "cost": {
+      "sale": {
+       "sold_price": 45920,
+       "margin": 4920,
+       "margin_after": 3694.5,
+       "invoice_id": 90,
+       "sold_on": "2026-12-18"
+      },
+      "state": "sold",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "opening": false,
+      "expenses": [
+       {
+        "expense_party": "TRANSPORT, CITY",
+        "amount": 125.5,
+        "voucher_id": 7,
+        "reference_no": "PMT-7",
+        "voucher_kind": "payment",
+        "posted_on": "2026-12-12",
+        "target": "bill",
+        "source": "manual",
+        "share_method": "equal",
+        "url": "/payment/"
+       },
+       {
+        "expense_party": "CUSTOMS",
+        "amount": 100,
+        "voucher_id": 8,
+        "reference_no": null,
+        "voucher_kind": "contra",
+        "posted_on": "2026-12-12",
+        "target": "serial",
+        "source": "manual",
+        "share_method": null,
+        "url": "/payment/"
+       },
+       {
+        "expense_party": "SHIPPING",
+        "amount": 1000,
+        "voucher_id": 9,
+        "reference_no": null,
+        "voucher_kind": "charge",
+        "posted_on": "2026-12-12",
+        "target": "bill",
+        "source": "bill",
+        "share_method": "equal",
+        "url": "/payment/"
+       }
+      ],
+      "item_name": "GALAXY A16 128GB",
+      "final_cost": 42225.5,
+      "expense_total": 1225.5,
+      "purchase_cost": 41000,
+      "bill_url": "/purchase/"
+     }
+    },
+    "places": {
+     "ok": true,
+     "history": {
+      "moves": [
+       {
+        "transfer_no": "TR-1",
+        "transfer_id": 1,
+        "ship_date": "2026-12-13",
+        "from": "Godown",
+        "to": "Main Shop, Saddar",
+        "state": "received",
+        "received_on": "2026-12-14",
+        "sold": true
+       },
+       {
+        "transfer_no": "TR-3",
+        "transfer_id": 3,
+        "ship_date": "2026-12-13",
+        "from": "Godown",
+        "to": "Main Shop, Saddar",
+        "state": "cancelled",
+        "received_on": null,
+        "sold": false
+       }
+      ],
+      "state": "sold",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "location": "Main Shop, Saddar",
+      "item_name": "GALAXY A16 128GB",
+      "ship_date": null,
+      "in_shipping": false,
+      "location_id": 1,
+      "to_location": null,
+      "transfer_id": null,
+      "transfer_no": null,
+      "bill_location": "Godown"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger — Sold Flag",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-11",
+       "Purchase",
+       "4",
+       "1",
+       "0",
+       "1",
+       "PRIME, WHOLESALE",
+       "41000.00",
+       "",
+       ""
+      ],
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-18",
+       "Sale",
+       "90",
+       "0",
+       "1",
+       "0",
+       "NEW ERA TRADERS",
+       "41000.00",
+       "45920.00",
+       "4920.00"
+      ]
+     ],
+     "after": [
+      {
+       "gap": 18,
+       "head": [
+        "Cost of this piece · SN100406",
+        "Detail",
+        "Amount"
+       ],
+       "rows": [
+        [
+         "Purchase cost",
+         "Purchase bill #4",
+         "41,000.00"
+        ],
+        [
+         "TRANSPORT, CITY",
+         "PMT-7 · 2026-12-12 · share of the bill",
+         "125.50"
+        ],
+        [
+         "CUSTOMS",
+         "2026-12-12 · this serial",
+         "100.00"
+        ],
+        [
+         "SHIPPING",
+         "2026-12-12 · Shipping on the bill",
+         "1,000.00"
+        ],
+        [
+         "Final cost",
+         "",
+         "42,225.50"
+        ],
+        [
+         "Sold for",
+         "#90 · 2026-12-18",
+         "45,920.00"
+        ],
+        [
+         "Margin on purchase cost",
+         "",
+         "4,920.00"
+        ],
+        [
+         "Margin after linked expenses",
+         "",
+         "3,694.50"
+        ]
+       ],
+       "right": [
+        2
+       ]
+      },
+      {
+       "gap": 18,
+       "head": [
+        "Location of this piece · SN100406",
+        ""
+       ],
+       "rows": [
+        [
+         "Bought into",
+         "Godown"
+        ],
+        [
+         "Last location",
+         "Main Shop, Saddar"
+        ]
+       ],
+       "wide": {
+        "0": 150
+       }
+      },
+      {
+       "gap": 8,
+       "head": [
+        "Transfer",
+        "Ship date",
+        "From location",
+        "To location",
+        "Status",
+        "Received on"
+       ],
+       "rows": [
+        [
+         "TR-1",
+         "2026-12-13",
+         "Godown",
+         "Main Shop, Saddar",
+         "Received · Sold",
+         "2026-12-14"
+        ],
+        [
+         "TR-3",
+         "2026-12-13",
+         "Godown",
+         "Main Shop, Saddar",
+         "Cancelled",
+         ""
+        ]
+       ]
+      }
+     ],
+     "csvAfter": [
+      [],
+      [
+       "Cost of this piece · SN100406",
+       "Detail",
+       "Amount"
+      ],
+      [
+       "Purchase cost",
+       "Purchase bill #4",
+       "41000.00"
+      ],
+      [
+       "TRANSPORT, CITY",
+       "PMT-7 · 2026-12-12 · share of the bill",
+       "125.50"
+      ],
+      [
+       "CUSTOMS",
+       "2026-12-12 · this serial",
+       "100.00"
+      ],
+      [
+       "SHIPPING",
+       "2026-12-12 · Shipping on the bill",
+       "1000.00"
+      ],
+      [
+       "Final cost",
+       "",
+       "42225.50"
+      ],
+      [
+       "Sold for",
+       "#90 · 2026-12-18",
+       "45920.00"
+      ],
+      [
+       "Margin on purchase cost",
+       "",
+       "4920.00"
+      ],
+      [
+       "Margin after linked expenses",
+       "",
+       "3694.50"
+      ],
+      [],
+      [
+       "Location of this piece · SN100406"
+      ],
+      [
+       "Bought into",
+       "Godown"
+      ],
+      [
+       "Last location",
+       "Main Shop, Saddar"
+      ],
+      [
+       "Transfer",
+       "Ship date",
+       "From location",
+       "To location",
+       "Status",
+       "Received on"
+      ],
+      [
+       "TR-1",
+       "2026-12-13",
+       "Godown",
+       "Main Shop, Saddar",
+       "Received · Sold",
+       "2026-12-14"
+      ],
+      [
+       "TR-3",
+       "2026-12-13",
+       "Godown",
+       "Main Shop, Saddar",
+       "Cancelled",
+       ""
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_—_Sold_Flag_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger-purchase-only",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-11",
+      "particulars": "Purchase",
+      "reference": "4",
+      "qty_in": 1,
+      "qty_out": 0,
+      "balance": 1,
+      "party_name": "PRIME, WHOLESALE",
+      "purchase_price": "41000.00",
+      "sale_price": null,
+      "profit": null
+     }
+    ],
+    "cost": {
+     "ok": true,
+     "cost": {
+      "sale": null,
+      "state": "in_stock",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "opening": false,
+      "expenses": [
+       {
+        "expense_party": "TRANSPORT, CITY",
+        "amount": 125.5,
+        "voucher_id": 7,
+        "reference_no": "PMT-7",
+        "voucher_kind": "payment",
+        "posted_on": "2026-12-12",
+        "target": "bill",
+        "source": "manual",
+        "share_method": "equal",
+        "url": "/payment/"
+       },
+       {
+        "expense_party": "CUSTOMS",
+        "amount": 100,
+        "voucher_id": 8,
+        "reference_no": null,
+        "voucher_kind": "contra",
+        "posted_on": "2026-12-12",
+        "target": "serial",
+        "source": "manual",
+        "share_method": null,
+        "url": "/payment/"
+       },
+       {
+        "expense_party": "SHIPPING",
+        "amount": 1000,
+        "voucher_id": 9,
+        "reference_no": null,
+        "voucher_kind": "charge",
+        "posted_on": "2026-12-12",
+        "target": "bill",
+        "source": "bill",
+        "share_method": "equal",
+        "url": "/payment/"
+       }
+      ],
+      "item_name": "GALAXY A16 128GB",
+      "final_cost": 42225.5,
+      "expense_total": 1225.5,
+      "purchase_cost": 41000,
+      "bill_url": "/purchase/"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger — Purchase",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-11",
+       "Purchase",
+       "4",
+       "1",
+       "0",
+       "1",
+       "PRIME, WHOLESALE",
+       "41000.00",
+       "",
+       ""
+      ]
+     ],
+     "after": [
+      {
+       "gap": 18,
+       "head": [
+        "Cost of this piece · SN100406",
+        "Detail",
+        "Amount"
+       ],
+       "rows": [
+        [
+         "Purchase cost",
+         "Purchase bill #4",
+         "41,000.00"
+        ],
+        [
+         "TRANSPORT, CITY",
+         "PMT-7 · 2026-12-12 · share of the bill",
+         "125.50"
+        ],
+        [
+         "CUSTOMS",
+         "2026-12-12 · this serial",
+         "100.00"
+        ],
+        [
+         "SHIPPING",
+         "2026-12-12 · Shipping on the bill",
+         "1,000.00"
+        ],
+        [
+         "Final cost",
+         "",
+         "42,225.50"
+        ]
+       ],
+       "right": [
+        2
+       ]
+      }
+     ],
+     "csvAfter": [
+      [],
+      [
+       "Cost of this piece · SN100406",
+       "Detail",
+       "Amount"
+      ],
+      [
+       "Purchase cost",
+       "Purchase bill #4",
+       "41000.00"
+      ],
+      [
+       "TRANSPORT, CITY",
+       "PMT-7 · 2026-12-12 · share of the bill",
+       "125.50"
+      ],
+      [
+       "CUSTOMS",
+       "2026-12-12 · this serial",
+       "100.00"
+      ],
+      [
+       "SHIPPING",
+       "2026-12-12 · Shipping on the bill",
+       "1000.00"
+      ],
+      [
+       "Final cost",
+       "",
+       "42225.50"
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_—_Purchase_2026-12-22.csv"
+   },
+   {
+    "report": "serial-ledger-sale-only",
+    "what": "SN100406",
+    "answer": [
+     {
+      "serial_number": "SN100406",
+      "serial_comment": null,
+      "item_name": "GALAXY A16 128GB",
+      "txn_date": "2026-12-18",
+      "particulars": "Sale",
+      "reference": "90",
+      "qty_in": 0,
+      "qty_out": 1,
+      "balance": 0,
+      "party_name": "NEW ERA TRADERS",
+      "purchase_price": "41000.00",
+      "sale_price": "45920.00",
+      "profit": "4920.00"
+     }
+    ],
+    "places": {
+     "ok": true,
+     "history": {
+      "moves": [
+       {
+        "transfer_no": "TR-1",
+        "transfer_id": 1,
+        "ship_date": "2026-12-13",
+        "from": "Godown",
+        "to": "Main Shop, Saddar",
+        "state": "received",
+        "received_on": "2026-12-14",
+        "sold": true
+       },
+       {
+        "transfer_no": "TR-3",
+        "transfer_id": 3,
+        "ship_date": "2026-12-13",
+        "from": "Godown",
+        "to": "Main Shop, Saddar",
+        "state": "cancelled",
+        "received_on": null,
+        "sold": false
+       }
+      ],
+      "state": "sold",
+      "serial": "SN100406",
+      "bill_id": 4,
+      "location": "Main Shop, Saddar",
+      "item_name": "GALAXY A16 128GB",
+      "ship_date": null,
+      "in_shipping": false,
+      "location_id": 1,
+      "to_location": null,
+      "transfer_id": null,
+      "transfer_no": null,
+      "bill_location": "Godown"
+     }
+    },
+    "today": "2026-12-22",
+    "table": {
+     "look": "stock",
+     "title": "Serial Ledger — Sale",
+     "about": "Serial: SN100406",
+     "filters": [
+      [
+       "Serial",
+       "SN100406"
+      ]
+     ],
+     "head": [
+      "Serial number",
+      "Serial comment",
+      "Item name",
+      "Transaction date",
+      "Particulars",
+      "Reference",
+      "Quantity in",
+      "Quantity out",
+      "Balance",
+      "Party",
+      "Purchase price",
+      "Sale price",
+      "Profit"
+     ],
+     "rows": [
+      [
+       "SN100406",
+       "",
+       "GALAXY A16 128GB",
+       "2026-12-18",
+       "Sale",
+       "90",
+       "0",
+       "1",
+       "0",
+       "NEW ERA TRADERS",
+       "41000.00",
+       "45920.00",
+       "4920.00"
+      ]
+     ],
+     "after": [
+      {
+       "gap": 18,
+       "head": [
+        "Location of this piece · SN100406",
+        ""
+       ],
+       "rows": [
+        [
+         "Bought into",
+         "Godown"
+        ],
+        [
+         "Last location",
+         "Main Shop, Saddar"
+        ]
+       ],
+       "wide": {
+        "0": 150
+       }
+      },
+      {
+       "gap": 8,
+       "head": [
+        "Transfer",
+        "Ship date",
+        "From location",
+        "To location",
+        "Status",
+        "Received on"
+       ],
+       "rows": [
+        [
+         "TR-1",
+         "2026-12-13",
+         "Godown",
+         "Main Shop, Saddar",
+         "Received · Sold",
+         "2026-12-14"
+        ],
+        [
+         "TR-3",
+         "2026-12-13",
+         "Godown",
+         "Main Shop, Saddar",
+         "Cancelled",
+         ""
+        ]
+       ]
+      }
+     ],
+     "csvAfter": [
+      [],
+      [
+       "Location of this piece · SN100406"
+      ],
+      [
+       "Bought into",
+       "Godown"
+      ],
+      [
+       "Last location",
+       "Main Shop, Saddar"
+      ],
+      [
+       "Transfer",
+       "Ship date",
+       "From location",
+       "To location",
+       "Status",
+       "Received on"
+      ],
+      [
+       "TR-1",
+       "2026-12-13",
+       "Godown",
+       "Main Shop, Saddar",
+       "Received · Sold",
+       "2026-12-14"
+      ],
+      [
+       "TR-3",
+       "2026-12-13",
+       "Godown",
+       "Main Shop, Saddar",
+       "Cancelled",
+       ""
+      ]
+     ]
+    },
+    "name": "Serial_Ledger_—_Sale_2026-12-22.csv"
+   }
+  ]
+ },
+ "transfers": [
+  {
+   "today": "2026-12-22",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "answer": {
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "rows": [
+     {
+      "transfer_no": "TR-1",
+      "transfer_id": 1,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100311",
+      "state": "received",
+      "received_on": "2026-12-21",
+      "days": 1,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-2",
+      "transfer_id": 2,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100312",
+      "state": "received",
+      "received_on": "2026-12-20",
+      "days": 0,
+      "sold": true
+     },
+     {
+      "transfer_no": "TR-3",
+      "transfer_id": 3,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100313",
+      "state": "in_shipping",
+      "received_on": null,
+      "days": 2,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-4",
+      "transfer_id": 4,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100314",
+      "state": "cancelled",
+      "received_on": null,
+      "days": null,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-5",
+      "transfer_id": 5,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100315",
+      "state": "dropped",
+      "received_on": null,
+      "days": null,
+      "sold": false
+     }
+    ]
+   },
+   "table": {
+    "look": "stock",
+    "title": "Stock Transfers",
+    "about": "",
+    "filters": [
+     [
+      "From Date",
+      "01 Dec 2026"
+     ],
+     [
+      "To Date",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "Transfer",
+     "Ship date",
+     "From location",
+     "To location",
+     "Item",
+     "Serial",
+     "Status",
+     "Received on",
+     "Days in shipping"
+    ],
+    "rows": [
+     [
+      "TR-1",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100311",
+      "Received",
+      "2026-12-21",
+      "1"
+     ],
+     [
+      "TR-2",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100312",
+      "Received · Sold",
+      "2026-12-20",
+      "0"
+     ],
+     [
+      "TR-3",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100313",
+      "In shipping",
+      "",
+      "2"
+     ],
+     [
+      "TR-4",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100314",
+      "Cancelled",
+      "",
+      ""
+     ],
+     [
+      "TR-5",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100315",
+      "No longer in stock",
+      "",
+      ""
+     ]
+    ]
+   },
+   "name": "Stock_Transfers_2026-12-22.csv"
+  },
+  {
+   "location": "Second Shop",
+   "state": "received",
+   "serial": "SN1003",
+   "today": "2026-12-22",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "answer": {
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "rows": [
+     {
+      "transfer_no": "TR-1",
+      "transfer_id": 1,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100311",
+      "state": "received",
+      "received_on": "2026-12-21",
+      "days": 1,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-2",
+      "transfer_id": 2,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100312",
+      "state": "received",
+      "received_on": "2026-12-20",
+      "days": 0,
+      "sold": true
+     },
+     {
+      "transfer_no": "TR-3",
+      "transfer_id": 3,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100313",
+      "state": "in_shipping",
+      "received_on": null,
+      "days": 2,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-4",
+      "transfer_id": 4,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100314",
+      "state": "cancelled",
+      "received_on": null,
+      "days": null,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-5",
+      "transfer_id": 5,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100315",
+      "state": "dropped",
+      "received_on": null,
+      "days": null,
+      "sold": false
+     }
+    ]
+   },
+   "table": {
+    "look": "stock",
+    "title": "Stock Transfers",
+    "about": "",
+    "filters": [
+     [
+      "From Date",
+      "01 Dec 2026"
+     ],
+     [
+      "To Date",
+      "22 Dec 2026"
+     ],
+     [
+      "Location",
+      "Second Shop"
+     ],
+     [
+      "Status",
+      "Received"
+     ],
+     [
+      "Serial",
+      "SN1003"
+     ]
+    ],
+    "head": [
+     "Transfer",
+     "Ship date",
+     "From location",
+     "To location",
+     "Item",
+     "Serial",
+     "Status",
+     "Received on",
+     "Days in shipping"
+    ],
+    "rows": [
+     [
+      "TR-1",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100311",
+      "Received",
+      "2026-12-21",
+      "1"
+     ],
+     [
+      "TR-2",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100312",
+      "Received · Sold",
+      "2026-12-20",
+      "0"
+     ],
+     [
+      "TR-3",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100313",
+      "In shipping",
+      "",
+      "2"
+     ],
+     [
+      "TR-4",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100314",
+      "Cancelled",
+      "",
+      ""
+     ],
+     [
+      "TR-5",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100315",
+      "No longer in stock",
+      "",
+      ""
+     ]
+    ]
+   },
+   "name": "Stock_Transfers_2026-12-22.csv"
+  },
+  {
+   "search": "sold",
+   "today": "2026-12-22",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "answer": {
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "rows": [
+     {
+      "transfer_no": "TR-1",
+      "transfer_id": 1,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100311",
+      "state": "received",
+      "received_on": "2026-12-21",
+      "days": 1,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-2",
+      "transfer_id": 2,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100312",
+      "state": "received",
+      "received_on": "2026-12-20",
+      "days": 0,
+      "sold": true
+     },
+     {
+      "transfer_no": "TR-3",
+      "transfer_id": 3,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100313",
+      "state": "in_shipping",
+      "received_on": null,
+      "days": 2,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-4",
+      "transfer_id": 4,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100314",
+      "state": "cancelled",
+      "received_on": null,
+      "days": null,
+      "sold": false
+     },
+     {
+      "transfer_no": "TR-5",
+      "transfer_id": 5,
+      "ship_date": "2026-12-20",
+      "from": "Main Shop, Saddar",
+      "to": "Second Shop",
+      "item_name": "USB-C CHARGER 25W",
+      "serial": "SN100315",
+      "state": "dropped",
+      "received_on": null,
+      "days": null,
+      "sold": false
+     }
+    ]
+   },
+   "kept": [
+    1
+   ],
+   "table": {
+    "look": "stock",
+    "title": "Stock Transfers",
+    "about": "",
+    "filters": [
+     [
+      "From Date",
+      "01 Dec 2026"
+     ],
+     [
+      "To Date",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "Transfer",
+     "Ship date",
+     "From location",
+     "To location",
+     "Item",
+     "Serial",
+     "Status",
+     "Received on",
+     "Days in shipping"
+    ],
+    "rows": [
+     [
+      "TR-2",
+      "2026-12-20",
+      "Main Shop, Saddar",
+      "Second Shop",
+      "USB-C CHARGER 25W",
+      "SN100312",
+      "Received · Sold",
+      "2026-12-20",
+      "0"
+     ]
+    ]
+   },
+   "name": "Stock_Transfers_2026-12-22.csv"
+  }
+ ],
+ "sales": [
+  {
+   "report": "summary",
+   "answer": {
+    "net_sales": 4202584.25,
+    "margin_pct": 10.42,
+    "total_cost": 3764730,
+    "units_sold": 1396,
+    "avg_invoice": 43325.61,
+    "gross_profit": 437854.25,
+    "invoice_count": 97,
+    "returns_count": 3,
+    "returns_value": 51120
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sales Summary",
+    "sub": "Net totals for the selected period (returned serials excluded)",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Metric",
+     "Value"
+    ],
+    "figures": [],
+    "rows": [
+     [
+      "Net Sales",
+      "4,202,584.25"
+     ],
+     [
+      "Cost of Sales",
+      "3,764,730.00"
+     ],
+     [
+      "Gross Profit",
+      "437,854.25"
+     ],
+     [
+      "Margin %",
+      "10.42%"
+     ],
+     [
+      "Invoices",
+      "97"
+     ],
+     [
+      "Units Sold",
+      "1,396"
+     ],
+     [
+      "Avg Invoice",
+      "43,325.61"
+     ],
+     [
+      "Returns count",
+      "3"
+     ],
+     [
+      "Returns value",
+      "51,120.00"
+     ]
+    ]
+   },
+   "csv": "\"Metric\",\"Value\"\n\"Net Sales\",\"4,202,584.25\"\n\"Cost of Sales\",\"3,764,730.00\"\n\"Gross Profit\",\"437,854.25\"\n\"Margin %\",\"10.42%\"\n\"Invoices\",\"97\"\n\"Units Sold\",\"1,396\"\n\"Avg Invoice\",\"43,325.61\"\n\"Returns count\",\"3\"\n\"Returns value\",\"51,120.00\"",
+   "name": "sales_summary_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "summary",
+   "answer": {
+    "net_sales": 0,
+    "margin_pct": null,
+    "total_cost": 12.5,
+    "units_sold": 1396,
+    "avg_invoice": 43325.61,
+    "gross_profit": -12.5,
+    "invoice_count": 97,
+    "returns_count": 3,
+    "returns_value": 51120
+   },
+   "lines": true,
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sales Summary",
+    "sub": "Net totals for the selected period (returned pieces excluded)",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Metric",
+     "Value"
+    ],
+    "figures": [],
+    "rows": [
+     [
+      "Net Sales",
+      "0.00"
+     ],
+     [
+      "Cost of Sales",
+      "12.50"
+     ],
+     [
+      "Gross Profit",
+      "-12.50"
+     ],
+     [
+      "Margin %",
+      "—"
+     ],
+     [
+      "Invoices",
+      "97"
+     ],
+     [
+      "Units Sold",
+      "1,396"
+     ],
+     [
+      "Avg Invoice",
+      "43,325.61"
+     ],
+     [
+      "Returns count",
+      "3"
+     ],
+     [
+      "Returns value",
+      "51,120.00"
+     ]
+    ]
+   },
+   "csv": "\"Metric\",\"Value\"\n\"Net Sales\",\"0.00\"\n\"Cost of Sales\",\"12.50\"\n\"Gross Profit\",\"-12.50\"\n\"Margin %\",\"—\"\n\"Invoices\",\"97\"\n\"Units Sold\",\"1,396\"\n\"Avg Invoice\",\"43,325.61\"\n\"Returns count\",\"3\"\n\"Returns value\",\"51,120.00\"",
+   "name": "sales_summary_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "product_profitability",
+   "answer": {
+    "rows": [
+     {
+      "item_name": "GALAXY A16, BLUE",
+      "brand": "Galaxy",
+      "category": "Phones",
+      "units": 1230,
+      "revenue": 1389900.5,
+      "cost": 1230000.25,
+      "profit": 159900.25,
+      "margin_pct": 11.5,
+      "pct_of_total": 99.67
+     },
+     {
+      "item_name": "CASE 6\"",
+      "brand": null,
+      "category": "Phones",
+      "units": 1,
+      "revenue": 4600,
+      "cost": 5000,
+      "profit": -400,
+      "margin_pct": -8.7,
+      "pct_of_total": 0.33
+     },
+     {
+      "item_name": "FREE GIFT",
+      "brand": null,
+      "category": "Phones",
+      "units": 1,
+      "revenue": 0,
+      "cost": 0,
+      "profit": 0,
+      "margin_pct": null,
+      "pct_of_total": null
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Product Profitability",
+    "sub": "Revenue, cost, profit & margin by product",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Product",
+     "Brand",
+     "Units",
+     "Revenue",
+     "Cost",
+     "Profit",
+     "Margin"
+    ],
+    "figures": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "rows": [
+     [
+      "GALAXY A16, BLUE",
+      "Galaxy",
+      "1,230",
+      "1,389,900.50",
+      "1,230,000.25",
+      "159,900.25",
+      "11.50%"
+     ],
+     [
+      "CASE 6\"",
+      "",
+      "1",
+      "4,600.00",
+      "5,000.00",
+      "-400.00",
+      "-8.70%"
+     ],
+     [
+      "FREE GIFT",
+      "",
+      "1",
+      "0.00",
+      "0.00",
+      "0.00",
+      "—"
+     ]
+    ],
+    "foot": [
+     "Total",
+     "",
+     "1,232",
+     "1,394,500.50",
+     "1,235,000.25",
+     "159,500.25",
+     ""
+    ]
+   },
+   "csv": "\"Product\",\"Brand\",\"Units\",\"Revenue\",\"Cost\",\"Profit\",\"Margin\"\n\"GALAXY A16, BLUE\",\"Galaxy\",\"1230\",\"1389900.5\",\"1230000.25\",\"159900.25\",\"11.5\"\n\"CASE 6\"\"\",\"\",\"1\",\"4600\",\"5000\",\"-400\",\"-8.7\"\n\"FREE GIFT\",\"\",\"1\",\"0\",\"0\",\"0\",\"\"\n\"Total\",\"\",\"1232\",\"1394500.5\",\"1235000.25\",\"159500.25\",\"\"",
+   "name": "product_profitability_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "customer_profitability",
+   "answer": {
+    "rows": [
+     {
+      "customer_name": "GALAXY POINT",
+      "invoices": 10,
+      "units": 1230,
+      "revenue": 1389900.5,
+      "cost": 1230000.25,
+      "profit": 159900.25,
+      "margin_pct": 11.5,
+      "pct_of_total": 99.67
+     },
+     {
+      "customer_name": "Cash Sale",
+      "invoices": 1,
+      "units": 1,
+      "revenue": 4600,
+      "cost": 5000,
+      "profit": -400,
+      "margin_pct": -8.7,
+      "pct_of_total": 0.33
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Customer Profitability",
+    "sub": "Revenue, cost, profit & margin by customer",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Customer",
+     "Invoices",
+     "Units",
+     "Revenue",
+     "Cost",
+     "Profit",
+     "Margin"
+    ],
+    "figures": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "rows": [
+     [
+      "GALAXY POINT",
+      "10",
+      "1,230",
+      "1,389,900.50",
+      "1,230,000.25",
+      "159,900.25",
+      "11.50%"
+     ],
+     [
+      "Cash Sale",
+      "1",
+      "1",
+      "4,600.00",
+      "5,000.00",
+      "-400.00",
+      "-8.70%"
+     ]
+    ],
+    "foot": [
+     "Total",
+     "11",
+     "1,231",
+     "1,394,500.50",
+     "1,235,000.25",
+     "159,500.25",
+     ""
+    ]
+   },
+   "csv": "\"Customer\",\"Invoices\",\"Units\",\"Revenue\",\"Cost\",\"Profit\",\"Margin\"\n\"GALAXY POINT\",\"10\",\"1230\",\"1389900.5\",\"1230000.25\",\"159900.25\",\"11.5\"\n\"Cash Sale\",\"1\",\"1\",\"4600\",\"5000\",\"-400\",\"-8.7\"\n\"Total\",\"11\",\"1231\",\"1394500.5\",\"1235000.25\",\"159500.25\",\"\"",
+   "name": "customer_profitability_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "sales_by_product",
+   "answer": {
+    "rows": [
+     {
+      "item_name": "GALAXY A16, BLUE",
+      "brand": "Galaxy",
+      "category": "Phones",
+      "units": 1230,
+      "revenue": 1389900.5,
+      "cost": 1230000.25,
+      "profit": 159900.25,
+      "margin_pct": 11.5,
+      "pct_of_total": 99.67
+     },
+     {
+      "item_name": "CASE 6\"",
+      "brand": null,
+      "category": "Phones",
+      "units": 1,
+      "revenue": 4600,
+      "cost": 5000,
+      "profit": -400,
+      "margin_pct": -8.7,
+      "pct_of_total": 0.33
+     },
+     {
+      "item_name": "FREE GIFT",
+      "brand": null,
+      "category": "Phones",
+      "units": 1,
+      "revenue": 0,
+      "cost": 0,
+      "profit": 0,
+      "margin_pct": null,
+      "pct_of_total": null
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sales by Product",
+    "sub": "Units sold & revenue share by product",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Product",
+     "Brand",
+     "Units",
+     "Revenue",
+     "% of sales"
+    ],
+    "figures": [
+     2,
+     3,
+     4
+    ],
+    "rows": [
+     [
+      "GALAXY A16, BLUE",
+      "Galaxy",
+      "1,230",
+      "1,389,900.50",
+      "99.67%"
+     ],
+     [
+      "CASE 6\"",
+      "",
+      "1",
+      "4,600.00",
+      "0.33%"
+     ],
+     [
+      "FREE GIFT",
+      "",
+      "1",
+      "0.00",
+      "—"
+     ]
+    ],
+    "foot": [
+     "Total",
+     "",
+     "1,232",
+     "1,394,500.50",
+     ""
+    ]
+   },
+   "csv": "\"Product\",\"Brand\",\"Units\",\"Revenue\",\"% of sales\"\n\"GALAXY A16, BLUE\",\"Galaxy\",\"1230\",\"1389900.5\",\"99.67\"\n\"CASE 6\"\"\",\"\",\"1\",\"4600\",\"0.33\"\n\"FREE GIFT\",\"\",\"1\",\"0\",\"\"\n\"Total\",\"\",\"1232\",\"1394500.5\",\"\"",
+   "name": "sales_by_product_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "sales_by_customer",
+   "answer": {
+    "rows": [
+     {
+      "customer_name": "GALAXY POINT",
+      "invoices": 10,
+      "units": 1230,
+      "revenue": 1389900.5,
+      "cost": 1230000.25,
+      "profit": 159900.25,
+      "margin_pct": 11.5,
+      "pct_of_total": 99.67
+     },
+     {
+      "customer_name": "Cash Sale",
+      "invoices": 1,
+      "units": 1,
+      "revenue": 4600,
+      "cost": 5000,
+      "profit": -400,
+      "margin_pct": -8.7,
+      "pct_of_total": 0.33
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sales by Customer",
+    "sub": "Invoices, units & revenue share by customer",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Customer",
+     "Invoices",
+     "Units",
+     "Revenue",
+     "% of sales"
+    ],
+    "figures": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "rows": [
+     [
+      "GALAXY POINT",
+      "10",
+      "1,230",
+      "1,389,900.50",
+      "99.67%"
+     ],
+     [
+      "Cash Sale",
+      "1",
+      "1",
+      "4,600.00",
+      "0.33%"
+     ]
+    ],
+    "foot": [
+     "Total",
+     "11",
+     "1,231",
+     "1,394,500.50",
+     ""
+    ]
+   },
+   "csv": "\"Customer\",\"Invoices\",\"Units\",\"Revenue\",\"% of sales\"\n\"GALAXY POINT\",\"10\",\"1230\",\"1389900.5\",\"99.67\"\n\"Cash Sale\",\"1\",\"1\",\"4600\",\"0.33\"\n\"Total\",\"11\",\"1231\",\"1394500.5\",\"\"",
+   "name": "sales_by_customer_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "sale_wise",
+   "answer": {
+    "rows": [
+     {
+      "item_name": "SCREEN GLASS",
+      "sale_date": "2026-12-19",
+      "sale_price": 159,
+      "profit_loss": 9.5,
+      "vendor_name": "PAK, TELECOM",
+      "customer_name": "BRIGHT MOBILES",
+      "serial_number": "SN100094",
+      "purchase_price": 149.5,
+      "serial_comment": null,
+      "profit_loss_percent": 6.35
+     },
+     {
+      "item_name": "SCREEN GLASS",
+      "sale_date": "2026-12-19",
+      "sale_price": 140,
+      "profit_loss": -9.5,
+      "vendor_name": null,
+      "customer_name": "BRIGHT MOBILES",
+      "serial_number": "SN100094",
+      "purchase_price": 149.5,
+      "serial_comment": null,
+      "profit_loss_percent": -6.35
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sale-wise Profit",
+    "sub": "Per-serial profit (returned serials excluded)",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Date",
+     "Product",
+     "Serial",
+     "Customer",
+     "Sale",
+     "Cost",
+     "Profit",
+     "P %",
+     "Vendor"
+    ],
+    "figures": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "rows": [
+     [
+      "2026-12-19",
+      "SCREEN GLASS",
+      "SN100094",
+      "BRIGHT MOBILES",
+      "159.00",
+      "149.50",
+      "9.50",
+      "6.35%",
+      "PAK, TELECOM"
+     ],
+     [
+      "2026-12-19",
+      "SCREEN GLASS",
+      "SN100094",
+      "BRIGHT MOBILES",
+      "140.00",
+      "149.50",
+      "-9.50",
+      "-6.35%",
+      ""
+     ]
+    ],
+    "foot": [
+     "Total",
+     "",
+     "",
+     "",
+     "299.00",
+     "299.00",
+     "0.00",
+     "",
+     ""
+    ]
+   },
+   "csv": "\"Date\",\"Product\",\"Serial\",\"Customer\",\"Sale\",\"Cost\",\"Profit\",\"P %\",\"Vendor\"\n\"2026-12-19\",\"SCREEN GLASS\",\"SN100094\",\"BRIGHT MOBILES\",\"159\",\"149.5\",\"9.5\",\"6.35\",\"PAK, TELECOM\"\n\"2026-12-19\",\"SCREEN GLASS\",\"SN100094\",\"BRIGHT MOBILES\",\"140\",\"149.5\",\"-9.5\",\"-6.35\",\"\"\n\"Total\",\"\",\"\",\"\",\"299\",\"299\",\"0\",\"\",\"\"",
+   "name": "sale-wise_profit_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "sale_wise",
+   "answer": {
+    "rows": [
+     {
+      "item_name": "SCREEN GLASS",
+      "sale_date": "2026-12-19",
+      "sale_price": 159,
+      "profit_loss": 9.5,
+      "vendor_name": "PAK, TELECOM",
+      "customer_name": "BRIGHT MOBILES",
+      "serial_number": null,
+      "purchase_price": 149.5,
+      "serial_comment": null,
+      "profit_loss_percent": 6.35,
+      "quantity": 1005,
+      "invoice_id": 1,
+      "serial_note": null
+     },
+     {
+      "item_name": "SCREEN GLASS",
+      "sale_date": "2026-12-19",
+      "sale_price": 140,
+      "profit_loss": -9.5,
+      "vendor_name": null,
+      "customer_name": "BRIGHT MOBILES",
+      "serial_number": "SN100094",
+      "purchase_price": 149.5,
+      "serial_comment": null,
+      "profit_loss_percent": -6.35,
+      "quantity": 1,
+      "invoice_id": 2,
+      "serial_note": "SN100010"
+     }
+    ]
+   },
+   "lines": true,
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sale-wise Profit",
+    "sub": "Per-line profit (returned pieces excluded)",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Date",
+     "Invoice",
+     "Product",
+     "Serial",
+     "Customer",
+     "Quantity",
+     "Sale",
+     "Cost",
+     "Profit",
+     "P %",
+     "Vendor"
+    ],
+    "figures": [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "rows": [
+     [
+      "2026-12-19",
+      "1",
+      "SCREEN GLASS",
+      "",
+      "BRIGHT MOBILES",
+      "1,005",
+      "159.00",
+      "149.50",
+      "9.50",
+      "6.35%",
+      "PAK, TELECOM"
+     ],
+     [
+      "2026-12-19",
+      "2",
+      "SCREEN GLASS",
+      "SN100010",
+      "BRIGHT MOBILES",
+      "1",
+      "140.00",
+      "149.50",
+      "-9.50",
+      "-6.35%",
+      ""
+     ]
+    ],
+    "foot": [
+     "Total",
+     "",
+     "",
+     "",
+     "",
+     "1,006",
+     "299.00",
+     "299.00",
+     "0.00",
+     "",
+     ""
+    ]
+   },
+   "csv": "\"Date\",\"Invoice\",\"Product\",\"Serial\",\"Customer\",\"Quantity\",\"Sale\",\"Cost\",\"Profit\",\"P %\",\"Vendor\"\n\"2026-12-19\",\"1\",\"SCREEN GLASS\",\"\",\"BRIGHT MOBILES\",\"1005\",\"159\",\"149.5\",\"9.5\",\"6.35\",\"PAK, TELECOM\"\n\"2026-12-19\",\"2\",\"SCREEN GLASS\",\"SN100010\",\"BRIGHT MOBILES\",\"1\",\"140\",\"149.5\",\"-9.5\",\"-6.35\",\"\"\n\"Total\",\"\",\"\",\"\",\"\",\"1006\",\"299\",\"299\",\"0\",\"\",\"\"",
+   "name": "sale-wise_profit_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "trend",
+   "answer": {
+    "rows": [
+     {
+      "units": 35,
+      "period": "2026-12-01",
+      "profit": 43982,
+      "revenue": 382452,
+      "invoices": 9
+     },
+     {
+      "units": 1,
+      "period": "2026-12-08",
+      "profit": -10.5,
+      "revenue": 90,
+      "invoices": 1
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Sales Trend Dashboard",
+    "sub": "Revenue & profit over time",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Period",
+     "Invoices",
+     "Units",
+     "Revenue",
+     "Profit"
+    ],
+    "figures": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "rows": [
+     [
+      "2026-12-01",
+      "9",
+      "35",
+      "382,452.00",
+      "43,982.00"
+     ],
+     [
+      "2026-12-08",
+      "1",
+      "1",
+      "90.00",
+      "-10.50"
+     ]
+    ],
+    "foot": [
+     "Total",
+     "10",
+     "36",
+     "382,542.00",
+     "43,971.50"
+    ]
+   },
+   "csv": "\"Period\",\"Invoices\",\"Units\",\"Revenue\",\"Profit\"\n\"2026-12-01\",\"9\",\"35\",\"382452\",\"43982\"\n\"2026-12-08\",\"1\",\"1\",\"90\",\"-10.5\"\n\"Total\",\"10\",\"36\",\"382542\",\"43971.5\"",
+   "name": "sales_trend_dashboard_2026-12-01_2026-12-22.csv"
+  },
+  {
+   "report": "invoice_register",
+   "answer": {
+    "rows": [
+     {
+      "items": 1,
+      "units": 2,
+      "invoice_date": "2026-12-21",
+      "total_amount": 5400,
+      "customer_name": "BRIGHT MOBILES",
+      "sales_invoice_id": 98
+     },
+     {
+      "items": 2,
+      "units": 1500,
+      "invoice_date": "2026-12-20",
+      "total_amount": 2500.25,
+      "customer_name": "THE \"BEST\"",
+      "sales_invoice_id": 97
+     }
+    ]
+   },
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "file": {
+    "title": "Invoice Register",
+    "sub": "Sales invoices issued in the period (gross, as invoiced)",
+    "from": "2026-12-01",
+    "to": "2026-12-22",
+    "head": [
+     "Invoice #",
+     "Date",
+     "Customer",
+     "Items",
+     "Units",
+     "Amount"
+    ],
+    "figures": [
+     3,
+     4,
+     5
+    ],
+    "rows": [
+     [
+      "98",
+      "2026-12-21",
+      "BRIGHT MOBILES",
+      "1",
+      "2",
+      "5,400.00"
+     ],
+     [
+      "97",
+      "2026-12-20",
+      "THE \"BEST\"",
+      "2",
+      "1,500",
+      "2,500.25"
+     ]
+    ],
+    "foot": [
+     "Total",
+     "",
+     "",
+     "",
+     "",
+     "7,900.25"
+    ]
+   },
+   "csv": "\"Invoice #\",\"Date\",\"Customer\",\"Items\",\"Units\",\"Amount\"\n\"98\",\"2026-12-21\",\"BRIGHT MOBILES\",\"1\",\"2\",\"5400\"\n\"97\",\"2026-12-20\",\"THE \"\"BEST\"\"\",\"2\",\"1500\",\"2500.25\"\n\"Total\",\"\",\"\",\"\",\"\",\"7900.25\"",
+   "name": "invoice_register_2026-12-01_2026-12-22.csv"
+  }
+ ],
+ "monthly": [
+  {
+   "report": "position",
+   "answer": {
+    "as_of_date": "2026-12-22",
+    "assets": [
+     {
+      "name": "Accounts Receivable",
+      "amount": 3927934
+     },
+     {
+      "name": "Cash",
+      "amount": -670.5
+     },
+     {
+      "name": "Inventory",
+      "amount": 773770
+     }
+    ],
+    "total_assets": 4701033.5,
+    "liabilities": [
+     {
+      "name": "Accounts Payable",
+      "amount": 4128500
+     }
+    ],
+    "total_liabilities": 4128500,
+    "net_position": 572533.5
+   },
+   "file": {
+    "title": "Company Position",
+    "about": "As of 22 Dec 2026",
+    "tables": [
+     {
+      "head": [
+       "Assets",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "Accounts Receivable",
+        "3,927,934.00"
+       ],
+       [
+        "Cash",
+        "-670.50"
+       ],
+       [
+        "Inventory",
+        "773,770.00"
+       ],
+       [
+        "Total Assets",
+        "4,701,033.50"
+       ]
+      ],
+      "colour": [
+       5,
+       150,
+       105
+      ]
+     },
+     {
+      "head": [
+       "Liabilities",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "Accounts Payable",
+        "4,128,500.00"
+       ],
+       [
+        "Total Liabilities",
+        "4,128,500.00"
+       ]
+      ],
+      "colour": [
+       220,
+       38,
+       38
+      ]
+     },
+     {
+      "rows": [
+       [
+        "Net Position (Assets − Liabilities)",
+        "572,533.50"
+       ]
+      ]
+     }
+    ]
+   },
+   "name": "company_position_2026-12-22.pdf",
+   "empty": 0
+  },
+  {
+   "report": "position",
+   "answer": {
+    "as_of_date": "2026-12-22",
+    "assets": [],
+    "total_assets": 0,
+    "liabilities": [
+     {
+      "name": "Accounts Payable",
+      "amount": 4128500
+     }
+    ],
+    "total_liabilities": 4128500,
+    "net_position": -4128500
+   },
+   "file": {
+    "title": "Company Position",
+    "about": "As of 22 Dec 2026",
+    "tables": [
+     {
+      "head": [
+       "Assets",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "Total Assets",
+        "0.00"
+       ]
+      ],
+      "colour": [
+       5,
+       150,
+       105
+      ]
+     },
+     {
+      "head": [
+       "Liabilities",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "Accounts Payable",
+        "4,128,500.00"
+       ],
+       [
+        "Total Liabilities",
+        "4,128,500.00"
+       ]
+      ],
+      "colour": [
+       220,
+       38,
+       38
+      ]
+     },
+     {
+      "rows": [
+       [
+        "Net Position (Assets − Liabilities)",
+        "-4,128,500.00"
+       ]
+      ]
+     }
+    ]
+   },
+   "name": "company_position_2026-12-22.pdf",
+   "empty": 0
+  },
+  {
+   "report": "income",
+   "answer": {
+    "from_date": "2026-12-01",
+    "to_date": "2026-12-22",
+    "sales_gross": 4253704,
+    "sales_returns": 51120,
+    "total_sales": 4202584,
+    "purchases_gross": 4539270,
+    "purchase_returns": 770,
+    "total_purchases": 4538500,
+    "expenses": [
+     {
+      "category": "ELECTRICITY & GAS",
+      "amount": 9500
+     },
+     {
+      "category": "TRANSPORT",
+      "amount": 9237.5
+     }
+    ],
+    "total_expenses": 18737.5,
+    "profit_loss": -354653.5
+   },
+   "file": {
+    "title": "Income Statement",
+    "about": "01 Dec 2026 to 22 Dec 2026",
+    "tables": [
+     {
+      "rows": [
+       [
+        "Gross Sales",
+        "4,253,704.00"
+       ],
+       [
+        "Less: Sales Returns",
+        "(51,120.00)"
+       ],
+       [
+        "Total Sales",
+        "4,202,584.00"
+       ],
+       [
+        "Gross Purchases",
+        "4,539,270.00"
+       ],
+       [
+        "Less: Purchase Returns",
+        "(770.00)"
+       ],
+       [
+        "Total Purchases",
+        "4,538,500.00"
+       ]
+      ]
+     },
+     {
+      "head": [
+       "Expense",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "ELECTRICITY & GAS",
+        "9,500.00"
+       ],
+       [
+        "TRANSPORT",
+        "9,237.50"
+       ],
+       [
+        "Total Expenses",
+        "18,737.50"
+       ]
+      ],
+      "colour": [
+       100,
+       116,
+       139
+      ]
+     },
+     {
+      "rows": [
+       [
+        "Net Loss (Sales − Purchases − Expenses)",
+        "-354,653.50"
+       ]
+      ]
+     }
+    ]
+   },
+   "name": "income_statement_2026-12-01_2026-12-22.pdf",
+   "empty": 0
+  },
+  {
+   "report": "income",
+   "answer": {
+    "from_date": "2026-12-01",
+    "to_date": "2026-12-22",
+    "sales_gross": 4253704,
+    "sales_returns": 51120,
+    "total_sales": 4202584,
+    "purchases_gross": 4539270,
+    "purchase_returns": 770,
+    "total_purchases": 4538500,
+    "expenses": [
+     {
+      "category": "ELECTRICITY & GAS",
+      "amount": 9500
+     },
+     {
+      "category": "TRANSPORT",
+      "amount": 9237.5
+     }
+    ],
+    "total_expenses": 18737.5,
+    "profit_loss": 0
+   },
+   "file": {
+    "title": "Income Statement",
+    "about": "01 Dec 2026 to 22 Dec 2026",
+    "tables": [
+     {
+      "rows": [
+       [
+        "Gross Sales",
+        "4,253,704.00"
+       ],
+       [
+        "Less: Sales Returns",
+        "(51,120.00)"
+       ],
+       [
+        "Total Sales",
+        "4,202,584.00"
+       ],
+       [
+        "Gross Purchases",
+        "4,539,270.00"
+       ],
+       [
+        "Less: Purchase Returns",
+        "(770.00)"
+       ],
+       [
+        "Total Purchases",
+        "4,538,500.00"
+       ]
+      ]
+     },
+     {
+      "head": [
+       "Expense",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "ELECTRICITY & GAS",
+        "9,500.00"
+       ],
+       [
+        "TRANSPORT",
+        "9,237.50"
+       ],
+       [
+        "Total Expenses",
+        "18,737.50"
+       ]
+      ],
+      "colour": [
+       100,
+       116,
+       139
+      ]
+     },
+     {
+      "rows": [
+       [
+        "Net Profit (Sales − Purchases − Expenses)",
+        "0.00"
+       ]
+      ]
+     }
+    ]
+   },
+   "name": "income_statement_2026-12-01_2026-12-22.pdf",
+   "empty": 0
+  },
+  {
+   "report": "income",
+   "answer": {
+    "from_date": "2026-12-01",
+    "to_date": "2026-12-22",
+    "cost_basis": "sold",
+    "sales_gross": 5338761,
+    "sales_returns": 30000,
+    "total_sales": 5308761,
+    "cogs_gross": 4777621,
+    "cogs_returns": 22500,
+    "total_cogs": 4755121,
+    "gross_profit": 553640,
+    "expenses": [],
+    "total_expenses": 0,
+    "profit_loss": 553640
+   },
+   "lines": true,
+   "file": {
+    "title": "Income Statement",
+    "about": "01 Dec 2026 to 22 Dec 2026",
+    "tables": [
+     {
+      "rows": [
+       [
+        "Gross Sales",
+        "5,338,761.00"
+       ],
+       [
+        "Less: Sales Returns",
+        "(30,000.00)"
+       ],
+       [
+        "Total Sales",
+        "5,308,761.00"
+       ],
+       [
+        "Cost of Pieces Sold",
+        "4,777,621.00"
+       ],
+       [
+        "Less: Cost of Pieces Returned",
+        "(22,500.00)"
+       ],
+       [
+        "Total Cost of Goods Sold",
+        "4,755,121.00"
+       ],
+       [
+        "Gross Profit",
+        "553,640.00"
+       ]
+      ]
+     },
+     {
+      "head": [
+       "Expense",
+       "Amount"
+      ],
+      "rows": [
+       [
+        "Total Expenses",
+        "0.00"
+       ]
+      ],
+      "colour": [
+       100,
+       116,
+       139
+      ]
+     },
+     {
+      "rows": [
+       [
+        "Net Profit (Sales − Cost of Goods Sold − Expenses)",
+        "553,640.00"
+       ]
+      ]
+     }
+    ]
+   },
+   "name": "income_statement_2026-12-01_2026-12-22.pdf",
+   "empty": 0
+  }
+ ],
  "invoices": [
   {
    "kind": "sale",

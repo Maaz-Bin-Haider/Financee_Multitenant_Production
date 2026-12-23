@@ -4,7 +4,8 @@
    The website's own script draws both PDFs (static/js/detailed_ledger2.js,
    downloadLedger2PDF). It is a page's script: it looks for the page when it
    loads, reads what the page has shown, and saves the file itself. This gives
-   it what it looks for and keeps the document instead. The list for Excel it
+   it what it looks for and keeps the document instead, without the signs no
+   PDF can print. The list for Excel it
    can only download, so that is made again here.
    tests/test_phone_app.js holds all three equal to the website's.
 
@@ -39,12 +40,17 @@
     };
   }
 
+  /* A PDF's own font has no arrows: the website's come out as other signs. */
+  const printed = (text) => text.replace(/  \u2192  /g, "  \u2013  ").replace(/^[\u2022\u2190-\u2bff]\s+/, "");
+
   function pdf(JsPDF, ledger, details) {
     const library = root.jspdf;
     let made;
     function Kept(...how) {
       made = new JsPDF(...how);
       made.save = () => made;
+      const written = made.text;
+      made.text = (text, ...rest) => written.call(made, typeof text === "string" ? printed(text) : text, ...rest);
       return made;
     }
     root._ledger2Data = shown(ledger);
@@ -55,7 +61,18 @@
       root.jspdf = library;
       delete root._ledger2Data;
     }
+    if (root.financeeCompany) company(made, root.financeeFormat("Party Ledger  —  %(value0)s", { value0: ledger.party }));
     return made;
+  }
+
+  /* On the first page, across from the heading: the website's names none. */
+  function company(doc, heading) {
+    const width = doc.internal.pageSize.width;
+    doc.setPage(1);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(255, 255, 255);
+    const room = width - 56 - doc.getTextWidth(heading);
+    doc.setFontSize(11);
+    if (room > 60) doc.text(root.financeeCompany(doc, room), width - 18, 22, { align: "right" });
   }
 
   function csv(ledger) {

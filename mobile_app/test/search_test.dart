@@ -8,10 +8,11 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
+import 'figure_shop.dart' show carriedBy, screen, story;
 import 'open.dart';
-import 'sale_shop.dart' show document;
+import 'sale_shop.dart' show document, sent;
 
-const spotlight = '/spotlight/search/';
+const spotlight = '/spotlight/search/', ledger = '/accountsReports/serial-ledger/';
 
 const parties = {
   'status': 'success',
@@ -87,8 +88,18 @@ const twelve = {
           'name': 'SN12',
           'meta': 'Phone A · Nova',
           'state': 'Sold',
-          'bought': {'vendor_name': 'City Wholesale', 'purchase_price': '40000', 'purchase_date': '2026-12-01'},
-          'sold': {'customer_name': 'Ali & Sons', 'sold_price': '45000', 'sale_date': '2026-12-18'},
+          'bought': {
+            'vendor_name': 'City Wholesale',
+            'purchase_price': '40000',
+            'purchase_date': '2026-12-01',
+            'purchase_invoice_id': 3,
+          },
+          'sold': {
+            'customer_name': 'Ali & Sons',
+            'sold_price': '45000',
+            'sale_date': '2026-12-18',
+            'sales_invoice_id': 12,
+          },
           'href': '/accountsReports/serial-ledger/?serial=SN12',
         },
       ],
@@ -217,17 +228,12 @@ void main() {
   });
 
   testWidgets('serials and documents come from the website, beside the names here', (tester) async {
-    final (made, phone) = await open(tester, site());
+    final (made, _) = await open(tester, site());
     await tab(tester, 'Search');
     await type(tester, '12');
     await tester.pumpAndSettle();
     expect(found(tester), ['Ali & Sons', 'SN12', 'Sale #12'].skip(1));
     expect(find.text('A page of the website'), findsNothing);
-    await tap(tester, 'SN12');
-    expect(find.text('Sold to'), findsOneWidget);
-    await tester.tapAt(const Offset(180, 20));
-    await tester.pumpAndSettle();
-
     made.answers[spotlight] = {
       'groups': [
         {
@@ -245,9 +251,39 @@ void main() {
     expect(made.asked.single.url.queryParameters, {'q': '12', 'kind': 'sale', 'offset': '8'});
     expect(found(tester).last, 'Sale #120');
     expect(find.text('Show more'), findsNothing);
+  });
+
+  testWidgets('a serial that was found opens its ledger', (tester) async {
+    final (made, _) = await open(tester, site(also: {screen('serial'): carriedBy(), ledger: story}));
+    await tab(tester, 'Search');
+    await type(tester, '12');
+    await tester.pumpAndSettle();
     await tap(tester, 'SN12');
-    await tap(tester, 'Open on the website');
-    expect(phone.opened, ['/accountsReports/serial-ledger/?serial=SN12']);
+    expect(find.widgetWithText(AppBar, 'Serial Ledger'), findsOneWidget);
+    expect(sent(made, ledger), {'serial': 'SN12'});
+  });
+
+  testWidgets('who may open no ledger of a serial is told what they may know', (tester) async {
+    final person = all();
+    for (final key in const ['serial', 'serial_flag', 'serial_purchase', 'serial_sale', 'purchase']) {
+      (person['pages'] as Map).remove(key);
+    }
+    final (made, phone) = await open(tester, {
+      ...site(),
+      start: person,
+      '/sale/get-sale/': Told(document(id: 12), version: 'v1'),
+    });
+    await tab(tester, 'Search');
+    await type(tester, '12');
+    await tester.pumpAndSettle();
+    await tap(tester, 'SN12');
+    expect(find.textContaining('City Wholesale · Rs 40,000'), findsOneWidget);
+    await tap(tester, 'Bought from');
+    expect(find.text('Bought from'), findsOneWidget, reason: 'they may not open purchases');
+    await tap(tester, 'Sold to');
+    expect(find.text('Sale Invoice #12'), findsOneWidget);
+    expect(made.askedFor(ledger), isEmpty);
+    expect(phone.opened, isEmpty);
   });
 
   testWidgets('a balance and the pieces stand beside the names the website knew', (tester) async {

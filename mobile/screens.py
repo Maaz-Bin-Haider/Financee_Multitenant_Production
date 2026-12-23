@@ -18,14 +18,16 @@ from auto_serials.state import auto_serials_enabled
 from invoice_allocations.views import has_workspace
 from invoice_pdf.notes import notes_on, pdf_settings
 from landed_cost.purchase import page_data as shipping_data
-from landed_cost.reports import can_see_bill_cost, linked_costs_visible, report_available, report_page_data
+from landed_cost.reports import (
+    can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_available, report_page_data)
 from landed_cost.views import can_view as attaches, workspace_state
 from sale.walk_in import payment_context
 from spotlight.policy import DOCUMENTS, PAGES, Target
 from stock_locations.purchase import page_data as location_data
-from stock_locations.reports import sale_page_data
+from stock_locations.reports import (
+    SERIAL_REPORTS, STOCK_REPORTS, can_see_report, reports_page_data, sale_page_data, transfers_report_available)
 from stock_locations.transfers import page_data as transfer_data
-from stock_locations.views import _locations, can_manage, can_open, location_state
+from stock_locations.views import _locations, can_manage, can_open, location_state, locations_enabled
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,13 @@ class LocationsPage:
 class LinkedExpensesTab:
     """Nor has this one: it stands where the company links expenses, or did."""
     allowed = staticmethod(report_available)
+
+
+class TransfersReport:
+    """Nor this: it is one of the stock reports of a company that keeps its stock by location."""
+    @staticmethod
+    def allowed(request):
+        return locations_enabled(request) and transfers_report_available(request)
 
 
 def items_by_quantity(request):
@@ -154,6 +163,19 @@ def _ledger(request):
     return {"parties": parties(request, only="")}
 
 
+def _stock_report(name):
+    """What stands beside a stock report: the items its box offers, the locations of its pieces, and under a
+    Serial Ledger what the piece cost in the end."""
+    report = PAGES[name].path.strip("/").split("/")[-1]
+
+    def carried(request):
+        located = SERIAL_REPORTS if report in SERIAL_REPORTS else STOCK_REPORTS
+        return {**({"names": item_names(request)} if name in ("history", "detail") else {}),
+                "places": locations_enabled(request) and can_see_report(request, report, located),
+                "costs": linked_costs_visible(request) and can_see_serial_cost(request, report)}
+    return carried
+
+
 SCREENS = {
     "sale": Screen(DOCUMENTS["sale"], _sale),
     "purchase": Screen(DOCUMENTS["purchase"], _purchase),
@@ -166,5 +188,8 @@ SCREENS = {
     "draft_return": Screen(DOCUMENTS["draft_return"], _return),
     "transfer": Screen(LocationsPage, _transfers),
     **{name: Screen(PAGES[name], _ledger) for name in ("ledger", "ledger2")},
+    **{name: Screen(PAGES[name], _stock_report(name)) for name in (
+        "stock", "stock_serial", "history", "detail", "serial", "serial_flag", "serial_purchase", "serial_sale")},
+    "stock_transfers": Screen(TransfersReport, lambda request: without_labels(reports_page_data(request)["report"])),
     "list_linked_expenses": Screen(LinkedExpensesTab, lambda request: without_labels(report_page_data(request)["report"])),
 }

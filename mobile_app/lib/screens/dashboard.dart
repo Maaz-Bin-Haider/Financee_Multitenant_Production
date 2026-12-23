@@ -150,7 +150,7 @@ class _Cards {
               for (final bar in trend.bars.reversed)
                 if (bar.sale != 0 || bar.profit != 0)
                   Line(
-                    trend.monthly ? fullMonth(bar.day) : dayLabel(bar.day, _today),
+                    trend.pace == Pace.month ? fullMonth(bar.day) : dayLabel(bar.day, _today),
                     figure: ltr(whole(bar.sale)),
                     below: '${tr('Profit')} ${ltr(whole(bar.profit))}',
                     belowTone: toneOf(bar.profit),

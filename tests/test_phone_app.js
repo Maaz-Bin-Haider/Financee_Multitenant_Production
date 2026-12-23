@@ -319,21 +319,7 @@ test("a transfer's slip is drawn as the website draws it", () => {
   for (const [key, name] of Object.entries(keys)) assert.ok(dart.includes(`'${key}': tr('${labels[name].slice(1)}'`), key);
 }); // the slip
 
-/* A document that says what was written on it, and draws a page for its table. */
-function sheet(calls, pages = 3) {
-  return class {
-    constructor(...how) {
-      calls.push(["new", ...how]);
-      const inside = { pageSize: { width: 595, height: 842, getWidth: () => 595, getHeight: () => 842 }, getNumberOfPages: () => pages };
-      return new Proxy(this, { get: (own, name) => (Object.hasOwn(own, name) ? own[name] : name === "internal" ? inside : name === "splitTextToSize" ? (text) => [String(text)]
-        : name === "getTextWidth" ? (text) => String(text).length * 4 : name === "lastAutoTable" ? { finalY: 300 } : (...given) => {
-          calls.push([name, ...JSON.parse(JSON.stringify(given))]);
-          if (name === "autoTable") given[0].didDrawPage?.({ pageNumber: 1, settings: { startY: 72 }, cursor: { y: 200 } });
-        }) });
-    }
-  };
-}
-const pages = require("../mobile_app/tool/report_page.js");
+const pages = require("../mobile_app/tool/report_page.js"), { sheet } = pages;
 const caseBook = JSON.parse(fs.readFileSync(path.join(__dirname, "../mobile_app/test/website_cases.json"), "utf8"));
 const vm = require("vm");
 
@@ -368,6 +354,53 @@ test("a report's PDF and its list are the ones the website makes of its table", 
     assert.ok(site.length > 60);
     assert.deepStrictEqual(drawn(ours), drawn(site), asked.report);
     assert.strictEqual(untimed(FinanceeReportTable.csv(given)), untimed(shown.press("#download_csv")), asked.report);
+  }
+});
+
+test("a stock report's files are the ones the website makes of its page", async () => {
+  const { FinanceeReportTable, financeeColumnLabel } = besidePhone("report_table.js", ["locale_ui.js"], { gettext: (text) => text, document: { documentElement: {} } });
+  let compared = 0;
+  const same = async (asked, page, site) => {
+    page.search(asked.search || "");
+    page.press("#download_pdf");
+    page.press("#download_csv");
+    assert.deepStrictEqual(site.pop(), ["save", asked.name.replace(/csv$/, "pdf")]);
+    const ours = [], given = { ...asked.table, filters: dated(asked.table.filters) };
+    FinanceeReportTable.pdf(sheet(ours), given);
+    assert.ok(site.length > 30);
+    assert.deepStrictEqual(ours, site, `${asked.report} ${asked.search || ""}`);
+    assert.strictEqual(untimed(FinanceeReportTable.csv(given)), untimed(page.files.at(-1)), asked.report);
+    compared++;
+  };
+  for (const asked of caseBook.stock.reports) { const site = []; await same(asked, await pages.stock(asked, { JsPDF: sheet(site) }), site); }
+  for (const asked of caseBook.transfers) { const site = []; await same(asked, await pages.transfers(asked, { JsPDF: sheet(site) }), site); }
+  assert.strictEqual(compared, 26);
+  for (const [key, name] of Object.entries(caseBook.stock.named)) assert.strictEqual(financeeColumnLabel(key), name);
+});
+
+test("a sales report's files are the website's", async () => {
+  const { FinanceeFigureFiles } = besidePhone("figure_files.js", []);
+  for (const asked of caseBook.sales) {
+    const site = [], ours = [], page = await pages.sales(asked, { JsPDF: sheet(site) });
+    page.run("exportPDF()");
+    assert.deepStrictEqual(site.pop(), ["save", asked.name.replace(/csv$/, "pdf")]);
+    FinanceeFigureFiles.sales(sheet(ours), asked.file);
+    assert.ok(site.length > 30);
+    assert.deepStrictEqual(ours, site, asked.report);
+  }
+  assert.strictEqual(FinanceeFigureFiles.csv([["a", 'b "c"'], ["1,5", ""]]), '"a","b ""c"""\n"1,5",""');
+});
+
+test("the PDF of a monthly report is the website's", () => {
+  const { FinanceeFigureFiles } = besidePhone("figure_files.js", []);
+  for (const { file, name, answer, ...asked } of caseBook.monthly) {
+    const site = [], ours = [];
+    pages.monthly({ ...asked, answer }, { JsPDF: sheet(site) });
+    assert.deepStrictEqual(site.pop(), ["save", name]);
+    const about = asked.report === "position" ? ["As of ", { day: answer.as_of_date }] : [{ day: answer.from_date }, " to ", { day: answer.to_date }];
+    FinanceeFigureFiles.statement(sheet(ours), { ...file, about });
+    assert.strictEqual(site.length, 8);
+    assert.deepStrictEqual(ours, site, name);
   }
 });
 
@@ -437,7 +470,11 @@ test("a Detailed Ledger's files are the website's own", async () => {
       const before = app.jspdf;
       app.FinanceeLedgerFiles.pdf(sheet(ours), ledger, details);
       assert.ok(site.length > 30);
-      assert.deepStrictEqual(ours, site, `${from}, ${details}`);
+      // The website's arrows come out of a PDF as other signs, so the app writes none.
+      const readable = (text) => text.replace("  →  ", "  –  ").replace(/^[•↑↓⬆⬇↩↪⇄] +/, "");
+      const signs = JSON.stringify(ours).match(/[\u2190-\u2bff]/);
+      assert.deepStrictEqual(ours, site.map((call) => (call[0] === "text" && typeof call[1] === "string" ? ["text", readable(call[1]), ...call.slice(2)] : call)), `${from}, ${details}`);
+      assert.strictEqual(signs, null);
       assert.strictEqual(app.jspdf, before, "the library is put back");
       page.run("downloadLedger2CSV()");
       assert.strictEqual(app.FinanceeLedgerFiles.csv(ledger), page.files.at(-1));
@@ -471,11 +508,11 @@ test("the files of drafts are made by functions the website still has", () => {
 test("a list for Excel is the website's own, marked as UTF-8", async () => {
   const { phone, log, root } = browser();
   root.Lists = { csv: (rows) => rows.join("\n") };
-  const file = await phone.csv(["/static/js/lists.js"], JSON.stringify({ filename: "list.csv", made: ["Lists", "csv", [["a,b", "1,2"]]] }));
+  const file = await phone.csv(["/static/js/lists.js"], JSON.stringify({ filename: "list.csv", made: ["Lists", "csv", [["a,b", "1,2", "\u2068Godown\u2069 کی طرف · \u2066TR-1\u2069"]]] }));
   assert.deepStrictEqual(log.scripts, [WORDS, "/static/js/lists.js"], "and no PDF library");
   await file.share();
   const [sent] = log.shared.files;
-  assert.deepStrictEqual([sent.name, sent.type, sent.parts], ["list.csv", "text/csv", ["\uFEFFa,b\n1,2"]]);
+  assert.deepStrictEqual([sent.name, sent.type, sent.parts], ["list.csv", "text/csv", ["\uFEFFa,b\n1,2\nGodown کی طرف · TR-1"]], "and without marks nobody sees");
 });
 
 test("a workbook is the website's own, made by the library it uses", async () => {
@@ -519,6 +556,50 @@ test("the marks that keep a figure in order do not reach what cannot print them"
 test("the letters go to the drawing of the website under the name it asks for", () => {
   const drawing = fs.readFileSync(path.join(__dirname, "../static/js/locale_pdf.js"), "utf8");
   assert.ok(drawing.includes("'px Tahoma, Arial, sans-serif'"));
+});
+
+/* What a drawing asks of its pen, where a letter is one wide and a line is cut to what holds it. */
+function ink(log) {
+  const doc = { internal: { pageSize: { width: 600, height: 800, getWidth: () => 210, getHeight: () => 297 }, getNumberOfPages: () => 1 },
+    lastAutoTable: { finalY: 90 }, getTextWidth: (text) => String(text).length, splitTextToSize: (text, room) => [text.slice(0, room)], output: () => "%PDF" };
+  return new Proxy(doc, { get: (kept, name) => kept[name] || ((...how) => {
+    if (name === "text") log.push([String(how[0]), how[1], how[2]]);
+    if (name === "autoTable" && how[0].didDrawPage) how[0].didDrawPage({ pageNumber: 1 });
+  }) });
+}
+
+test("every PDF names the company of the one who makes it, and no other's", async () => {
+  const table = { look: "accounts", title: "Trial Balance", head: ["A"], columns: ["A"], rows: [["1"]] };
+  const papers = {
+    FinanceeReportTable: ["pdf", [table]],
+    FinanceeFigureFiles: ["sales", [{ title: "Sales Summary", sub: "", from: "a", to: "b", head: ["A"], figures: [], rows: [] }]],
+    FinanceeReturnPdf: ["build", [{ side: "sale", number: 1, party: "P", date: "d", currency: "AED", pieces: 1, total: "1", serials: [], lines: [], refunds: [], words: {} }]],
+  };
+  for (const [name, [make, what]] of [...Object.entries(papers),
+    ["FinanceeFigureFiles", ["statement", [{ title: "Company Position", about: [], tables: [] }]]], ["PurchaseInvoicePdf", ["build", []]]]) {
+    const { phone, root } = browser(), written = [];
+    root.jspdf = { jsPDF: function () { return ink(written); } };
+    root.PurchaseInvoicePdf = { build: (JsPDF) => new JsPDF() };
+    if (name !== "PurchaseInvoicePdf") {
+      const file = { FinanceeReportTable: "report_table", FinanceeFigureFiles: "figure_files", FinanceeReturnPdf: "return_pdf" }[name];
+      new Function("globalThis", "module", fs.readFileSync(path.join(__dirname, `../mobile_app/web/${file}.js`), "utf8"))(root, undefined);
+    }
+    for (const company of ["Sample Mobile Traders", "Blue Star"]) {
+      written.length = 0;
+      await phone.pdf(DESIGN, JSON.stringify({ filename: "a.pdf", company, drawn: [name, make, what] }));
+      const named = written.map(([text]) => text).filter((text) => /^(Sample|Blue|Financee$)/.test(text));
+      assert.deepStrictEqual([...new Set(named)], [company], `${name}.${make}`);
+    }
+  }
+});
+
+test("a PDF the website words itself has the company before what it is about", async () => {
+  const { phone, log, root } = browser();
+  root.DraftReports = { pendingPdfOptions: (context) => ({ title: "Pending", context }) };
+  for (const [context, all] of [["All open drafts", "Blue Star   ·   All open drafts"], ["", "Blue Star"]]) {
+    await phone.pdf(DESIGN, JSON.stringify({ filename: "P.pdf", company: "Blue Star", made: ["DraftReports", "pendingPdfOptions", [context]] }));
+    assert.strictEqual(log.built.context, all);
+  }
 });
 
 test("closing the share window is not a failure", async () => {

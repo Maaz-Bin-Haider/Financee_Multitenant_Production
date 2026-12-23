@@ -13,6 +13,7 @@ import 'invoices.dart';
 import 'linked_list.dart';
 import 'locations.dart';
 import 'masters.dart';
+import 'monthly_reports.dart';
 import 'opening_stock.dart';
 import 'outstanding.dart';
 import 'parts.dart';
@@ -21,7 +22,10 @@ import 'purchase.dart';
 import 'reports.dart';
 import 'return.dart';
 import 'sale.dart';
+import 'sales_reports.dart';
+import 'stock_reports.dart';
 import 'transfer.dart';
+import 'transfers_report.dart';
 import 'voucher.dart';
 
 /// The parts of the menus, in the order of the website's side panel
@@ -93,6 +97,7 @@ enum Place {
   serialFlag(Group.stock, Phrase('Serial Ledger Sold Flag'), Icons.outlined_flag, 'serial_flag'),
   lastPurchase(Group.stock, Phrase('Item Last Purchase'), Icons.event_outlined, 'last_purchase'),
   lastSale(Group.stock, Phrase('Items Last Sale'), Icons.event_note_outlined, 'last_sale'),
+  shipped(Group.stock, Phrase('Stock Transfers'), Icons.local_shipping_outlined, 'stock_transfers'),
   summary(Group.sales, Phrase('Sales Summary'), Icons.summarize_outlined),
   productProfit(Group.sales, Phrase('Product Profitability'), Icons.category_outlined, 'product_profitability'),
   customerProfit(Group.sales, Phrase('Customer Profitability'), Icons.person_outline, 'customer_profitability'),
@@ -184,9 +189,14 @@ void openPlace(BuildContext context, Desk desk, Place place) => openPage(context
   Place.listLinked => LinkedListPage(desk: desk),
   Place.party => MastersPage(desk: desk, doc: Doc.party),
   Place.item => MastersPage(desk: desk, doc: Doc.item),
-  _ => switch ((Doc.of(place.key), Report.of(place.key))) {
-    (final doc?, _) => HistoryPage(desk: desk, doc: doc),
-    (_, final report?) => ReportPage(desk: desk, report: report),
+  Place.shipped => TransfersReportPage(desk: desk),
+  Place.position => PositionPage(desk: desk),
+  Place.income => IncomePage(desk: desk),
+  _ => switch ((Doc.of(place.key), Report.of(place.key), stockReportOf(place), salesReportOf(place))) {
+    (final doc?, _, _, _) => HistoryPage(desk: desk, doc: doc),
+    (_, final report?, _, _) => ReportPage(desk: desk, report: report),
+    (_, _, final report?, _) => StockReportPage(desk: desk, report: report),
+    (_, _, _, final report?) => SalesReportPage(desk: desk, report: report),
     _ => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
   },
 });

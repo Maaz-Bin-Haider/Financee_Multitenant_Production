@@ -60,7 +60,8 @@
   const EXCEL = VENDOR + "exceljs-4.3.0/exceljs.min.js";
   // What the website has no script of its own for.
   const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js", FinanceeTransferPdf: FILES + "transfer_pdf.js",
-                FinanceeReportTable: FILES + "report_table.js", FinanceeLedgerFiles: FILES + "ledger_files.js" };
+                FinanceeReportTable: FILES + "report_table.js", FinanceeLedgerFiles: FILES + "ledger_files.js",
+                FinanceeFigureFiles: FILES + "figure_files.js" };
   const LONGEST = 1600;   // pixels of a frame the reader looks at: small print needs many, each costs time
   const READING = { formats: ["AllIndustrial", "EANUPC", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8 };
 
@@ -234,28 +235,44 @@
   const ours = (by) => by && OWN[by[0]] && load(OWN[by[0]]);
 
   /* What Dart sends. The marks that keep a figure in order on a page written
-     from right to left (lib/language.dart) are no letters of the PDF's own font,
-     nor of a spreadsheet: they stay only beside letters that need them. */
-  function given(json) {
-    return JSON.parse(json, (_, value) => (typeof value === "string" && !/[\u0600-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/.test(value)
+     from right to left (lib/language.dart) are no letters of the PDF's own font:
+     they stay only beside letters that need them, and never in a spreadsheet,
+     where a search would not find what holds them. */
+  function given(json, sheet) {
+    return JSON.parse(json, (_, value) => (typeof value === "string" && (sheet || !/[\u0600-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/.test(value))
       ? value.replace(/[\u2066-\u2069]/g, "") : value));
   }
 
+  /* A PDF of the app names its company. The app's own drawings ask for it:
+     financeeCompany(doc, room) is as much of the name as the room holds, in the
+     letters the document is set to. The website's bill has room under its heading. */
+  function onBill(doc) {
+    doc.setPage(1);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(255, 255, 255);
+    doc.text(root.financeeCompany(doc, 110), 14, 37);
+    return doc;
+  }
+
   async function pdf(scripts, json) {
-    const { made: by, drawn: own, currency, ...rest } = given(json);
+    const { made: by, drawn: own, currency, ...rest } = given(json), { company } = rest;
     for (const script of PDF) await load(script);
     await ours(own);
     await website(scripts);
     root.FINANCEE_CURRENCY = currency;
+    root.financeeCompany = company && ((doc, room) => doc.splitTextToSize(company, room)[0]);
     const { filename, ...document } = { ...rest, ...(by && made(by)) };
+    if (by && company) document.context = [company, document.context].filter(Boolean).join("   ·   ");
     const library = root.jspdf.jsPDF;
-    const file = drawn(() => (own ? made([own[0], own[1], [library, ...own[2]]])
-      : root.FinanceePdf.build({ ...document, jsPDF: library })));
+    const file = drawn(() => {
+      if (!own) return root.FinanceePdf.build({ ...document, jsPDF: library });
+      const doc = made([own[0], own[1], [library, ...own[2]]]);
+      return company && own[0] === "PurchaseInvoicePdf" ? onBill(doc) : doc;
+    });
     return ready(asFile(file.output("blob"), filename, "application/pdf"));
   }
 
   async function csv(scripts, json) {
-    const { filename, made: by, currency } = given(json);
+    const { filename, made: by, currency } = given(json, true);
     await ours(by);
     await website(scripts);
     root.FINANCEE_CURRENCY = currency;
@@ -266,7 +283,7 @@
   async function xlsx(scripts, json) {
     await load(EXCEL);
     await website(scripts);
-    const { filename, made: by, currency } = given(json);
+    const { filename, made: by, currency } = given(json, true);
     root.FINANCEE_CURRENCY = currency;
     return ready(asFile(await made(by).xlsx.writeBuffer(), filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
   }

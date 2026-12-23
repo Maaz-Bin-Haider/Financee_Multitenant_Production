@@ -17,6 +17,9 @@
      footCsv the foot as a spreadsheet reads it; without it the list has none,
              as the website's accounts reports
      csvRows the rows, where a spreadsheet reads them otherwise
+     after   tables under it: [{gap: from the last one, head, rows,
+             right: the columns to the right, wide: {column: its width}}]
+     csvAfter  and the rows of the list that say the same
    FinanceeReportTable.list(jsPDF, list)
      list    what FinanceePdf.build is given (static/js/report_pdf.js), with
              figures: the columns that hold one, the last row being the total
@@ -63,7 +66,7 @@
       doc.setFillColor(...look.band);
       doc.rect(0, 0, width, 38, "F");
       doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(255, 255, 255);
-      doc.text("Financee", 36, 25);
+      doc.text(root.financeeCompany ? root.financeeCompany(doc, width - 100 - doc.getTextWidth(table.title)) : "Financee", 36, 25);
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
       doc.text(table.title, width - 36, 25, right);
       doc.setFillColor(...look.strip);
@@ -93,6 +96,15 @@
       ...(foot.length && { foot, showFoot: "lastPage", footStyles: look.foot }),
       didDrawPage: (page) => top(page.pageNumber, "…"),
     });
+    for (const { gap, head, rows, right: figures = [], wide = {} } of table.after || []) {
+      const columnStyles = Object.fromEntries([...figures.map((column) => [column, { halign: "right" }]),
+        ...Object.entries(wide).map(([column, cellWidth]) => [column, { cellWidth }])]);
+      doc.autoTable({
+        head: [head], body: rows, startY: doc.lastAutoTable.finalY + gap, theme: "grid",
+        margin: { left: look.side, right: look.side, top: 72, bottom: 32 }, headStyles: look.head, bodyStyles: look.body,
+        ...(Object.keys(columnStyles).length && { columnStyles }),
+      });
+    }
     const pages = doc.internal.getNumberOfPages();
     for (let page = 1; page <= pages; page++) { doc.setPage(page); top(page, pages); bottom(page, pages); }
     return doc;
@@ -106,7 +118,7 @@
       [`Generated: ${new Date().toLocaleString(root.financeeDisplayLocale())}`],
       [],
       named(table.head),
-      ...[...(table.csvRows || table.rows), ...(table.footCsv || [])].map((row) => row.map(cell)),
+      ...[...(table.csvRows || table.rows), ...(table.footCsv || []), ...(table.csvAfter || [])].map((row) => row.map(cell)),
     ].map((row) => row.join(",")).join("\n");
   }
 

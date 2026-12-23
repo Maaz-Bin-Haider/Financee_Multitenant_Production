@@ -3,8 +3,7 @@ import 'api.dart';
 import 'figures.dart' show rowsOf;
 import 'files.dart';
 import 'language.dart';
-import 'phone.dart' show Format;
-import 'reports.dart' show fileOf, plain;
+import 'reports.dart' show fileOf, plain, tableFiles;
 
 /// The Linked Expenses of the website's Invoices & Bills: each expense that
 /// was paid, and the stock it was spent on. What stands in its files is what
@@ -145,21 +144,7 @@ class LinkedList {
       'foot': [foot(sheet: false)],
       'footCsv': [foot(sheet: true)],
     };
-    FileOffer file(Format format, String how) => FileOffer(
-      format: format,
-      needs: format == Format.pdf ? 'pdf_export.reports' : 'excel_export',
-      name: '$name.${format.name}',
-      scripts: 'table',
-      document: {
-        'filename': '$name.${format.name}',
-        how: [
-          'FinanceeReportTable',
-          format.name,
-          [table],
-        ],
-      },
-    );
-    return [file(Format.pdf, 'drawn'), file(Format.csv, 'made')];
+    return tableFiles(table, name);
   }
 }
 
