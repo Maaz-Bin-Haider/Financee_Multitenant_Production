@@ -522,6 +522,21 @@ The owner's request of 2026-12-23: one of the Accounts Reports, after Payable, n
 - **Elsewhere.** Search everything finds it ("Expenses"), Team Activity records a run and an export as for the other reports, and the PDF and CSV are the ones of the page.
 - **Tests.** `tests/suite/test_expense_report.py` (the figures), `check_expense_report` in `tests/suite/test_http.py` (page, refused dates, permissions, switch) and `node tests/test_report_screens.js` (the form and its requests).
 
+### The PDF of a sale invoice: layout, notes and ready texts
+
+The owner's request of 2026-12-23. Only the sale invoice changed: the PDFs of purchases, returns and drafts are drawn as before.
+
+- **Layout.** `static/js/sale_invoice_pdf.js` (`SaleInvoicePdf.build(jsPDF, invoice)`) draws it from plain values: company and INVOICE, "Bill to" with the customer's phone and address, number, date and quantity, the items with their serials, the total, how a walk-in sale was paid, notes, terms, a line to sign on and page numbers. A line whose serials are longer than a page goes on over the next ones under the same column titles, and each piece is printed once. `downloadInvoicePDF` in `sales_script.js` collects the values from the screen and is asynchronous: it first asks `GET /sale/invoice-pdf/?party=<name>` (`auth.view_sale`, switch `pdf_export.documents`) for the company's name and lines and the customer's phone and address. The cash party has neither.
+- **What prints.** The company's name is the one of the admin; an empty line is left out. The sale's Description stays inside the program and is never printed.
+- **Tenant SQL.** `tenancy/sql/add_invoice_pdf.sql`: `invoice_pdf_settings` (address, phone, email), `invoice_pdf_texts` (the ready texts) and `invoice_pdf_sale_notes` (one row for an invoice that has a note or texts, gone with the invoice). It posts nothing and changes no existing object. It is not folded into the template or the hardening file: `deploy/entrypoint.sh` applies it at every start and a new company gets it from `bootstrap_paths`. Schema version stays 6.
+- **Wording is kept.** A ticked text is copied onto the invoice, so a text corrected or deleted later changes no saved invoice, also when that invoice is saved again. A newly ticked text takes the wording of the day; one that was deleted meanwhile is refused.
+- **Saving.** The sale screen sends `pdf_notes: {note, text_ids}` with every save. `invoice_pdf/notes.py` → `save_sale_notes` runs in the transaction that saves the sale, so a refused note saves nothing; a save without the key leaves the notes alone. When only the notes differ (`sale_notes_differ`) the stored update function is not called, so the journal is not written again, and an invoice with a returned piece or a paid walk-in sale still takes a note. Every new way to save a sale must call it; a confirmed draft gets the texts that come ticked on every new sale (`save_new_sale_texts`).
+- **Settings.** The Invoice PDF card on `/settings/` saves to `POST /settings/invoice-pdf/` with `auth.manage_invoice_pdf` ("Can Change Invoice PDF Details and Ready Texts", seeded by `post_migrate` in `invoice_pdf/apps.py` and given to nobody). Details and texts are saved together with the version the page was opened with, so an old page is refused. Every limit is in the SQL.
+- **Switch.** `pdf_export.invoice_notes`, on for existing and new companies: off, the box and the texts leave the sale screen, the PDF and the Settings card, what is saved stays, and the company's details can still be changed.
+- **Letters.** `FinanceePdfText.attach(doc, true)` draws every character the PDF's own font has not (Urdu, ₨, a star) as an image; the other PDFs do not pass `true` and are unchanged.
+- **Elsewhere.** A new `invoice_pdf*` table must also be added to the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`.
+- **Tests.** `tests/suite/test_invoice_pdf_http.py` (settings, saving, switches, permissions) and `node tests/test_sale_invoice_pdf.js` (what is printed and where).
+
 ### Refusals, dates, refunds and who may only look
 
 Settled 2026-12-17 (Release 4 of the full system test):
@@ -879,7 +894,7 @@ follows its own switch. The **new-company default plan** is
 | Accounts Reports (`accounts_reports`) | Party Ledger `detailed_ledger`, Cash Ledger, Trial Balance, Accounts Receivable, Accounts Payable, Expenses on; Detailed Ledger `detailed_ledger2` **off** | on |
 | Stock Reports (`stock_reports`) | Stock Report `stock_summary`, Stock Serial Wise `stock_report`, Serial Ledger, Item History, Stock Worth on; Serial Ledger Sold Flag / Purchase / Sale, Item Detail, Item Last Purchase, Items Last Sale **off** | on |
 | Monthly Reports (`monthly_reports`) | Income Statement on; Company Position **off** | on |
-| PDF generation (`pdf_export`) | `documents` (sale, purchase, both returns, draft proforma and history), `reports` (every report, owner equity, month close, pending drafts, dashboard; includes the Monthly Reports Print button) | on |
+| PDF generation (`pdf_export`) | `documents` (sale, purchase, both returns, draft proforma and history), `reports` (every report, owner equity, month close, pending drafts, dashboard; includes the Monthly Reports Print button), `invoice_notes` (notes and ready texts on the sale invoice PDF) | on |
 | Sales Reports (`sales_reports`) | the 8 tabs | **off** |
 | Draft Invoices (`draft_invoices`) | `drafts`, `confirm`, `returns`, `pending_report`, `dashboard_card` | **off** |
 | Opening Stock, Opening Cash, Owner Equity, Month-End Close (`opening_stock`, `opening_cash`, `owner_equity`, `month_close`) | — | **off** |

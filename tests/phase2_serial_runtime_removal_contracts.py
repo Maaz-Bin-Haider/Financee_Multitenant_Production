@@ -431,7 +431,7 @@ checks = {
     # tag each. The purchase, return, draft and report PDFs are unchanged.
     "300 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 300
-        and files_hash(serial_ui_paths) == "ea61dc016efaba218b6cf2298b932fe3e7f1508068648565f24e151d2a3e791c",
+        and files_hash(serial_ui_paths) == "49358084116fc503888dce85cb29e743dc2b4ee390604719b08384d70dc58992",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

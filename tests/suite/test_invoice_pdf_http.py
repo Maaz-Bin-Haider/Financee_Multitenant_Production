@@ -273,10 +273,13 @@ def run(t):
                 and t.one("SELECT count(*) FROM invoice_pdf_sale_notes WHERE sales_invoice_id = %s", [twice[0]["sale_id"]]) == 0, gone)
 
         # ── A walk-in sale that is already paid ─────────────────────────────
+        till_bank = t.add_party("Both")
+        t.exec("INSERT INTO party_reporting_classifications VALUES (%s, 'bank')", [t.party_id(till_bank)])
         t.exec("INSERT INTO walk_in_payment_settings VALUES (true, true) ON CONFLICT (singleton) DO UPDATE SET enabled = true")
         paid = sell(serials=pieces[6:7], party="", sale_type="cash", sale_date=date.today().isoformat(),
                     notes={"note": "Paid at the till", "text_ids": [bank]},
-                    walk_in_payment={"request_key": str(uuid4()), "cash": "150.00", "bank": "0", "confirmed": False})
+                    walk_in_payment={"request_key": str(uuid4()), "cash": "50.00", "bank": "100.00", "confirmed": True,
+                                     "bank_key": f"{t.schema}:{t.party_id(till_bank)}", "reference": "TEST"})
         t.check(g, "a paid walk-in sale is saved with its note", paid.get("success")
                 and opened(paid["sale_id"])["pdf_notes"]["note"] == "Paid at the till", paid)
         if paid.get("success"):
