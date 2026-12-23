@@ -150,20 +150,16 @@ class _OutstandingPageState extends State<OutstandingPage> with Asking {
           if (verified && amount(row['applied']) != 0) beside(tr('Applied'), ltr(exact(amount(row['applied'])))),
         ].join(' · '),
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            verified ? ltr(exact(due)) : '—',
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: verified && due != 0 ? theme.colorScheme.ink(kind == Doc.sale ? Tone.good : Tone.bad) : null,
-            ),
+      trailing: AtEnd([
+        Text(
+          verified ? ltr(exact(due)) : '—',
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: verified && due != 0 ? theme.colorScheme.ink(kind == Doc.sale ? Tone.good : Tone.bad) : null,
           ),
-          Text(allocationStatus('${row['status_key'] ?? ''}'), style: theme.textTheme.bodySmall),
-        ],
-      ),
+        ),
+        Text(allocationStatus('${row['status_key'] ?? ''}'), style: theme.textTheme.bodySmall),
+      ]),
       onTap: () => openPage(context, AllocationPage(desk: desk, doc: kind, number: number)),
     );
   }

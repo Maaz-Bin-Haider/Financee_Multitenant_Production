@@ -160,23 +160,19 @@ class _InvoicesPageState extends State<InvoicesPage> with Asking {
           if (amount(row['expenses']) != 0) beside(tr('Final cost'), ltr(exact(amount(row['final_cost'])))),
         ].join(' · '),
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
+      trailing: AtEnd([
+        Text(
+          ltr(exact(amount(row['total']))),
+          style: theme.textTheme.bodyLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+        if (state.isNotEmpty)
           Text(
-            ltr(exact(amount(row['total']))),
-            style: theme.textTheme.bodyLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
-          if (state.isNotEmpty)
-            Text(
-              state,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.ink(tone) ?? theme.colorScheme.onSurfaceVariant,
-              ),
+            state,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.ink(tone) ?? theme.colorScheme.onSurfaceVariant,
             ),
-        ],
-      ),
+          ),
+      ]),
       onTap: () => openPage(context, InvoicePage(desk: desk, doc: widget.doc, number: number)),
     );
   }

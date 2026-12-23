@@ -741,6 +741,22 @@ class MoreLine extends StatelessWidget {
   }
 }
 
+/// What stands at the end of a row of a list, one under another. The row gives
+/// its end 56 points and no more, so large letters are drawn smaller there
+/// rather than cut.
+class AtEnd extends StatelessWidget {
+  const AtEnd(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerEnd,
+    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: children),
+  );
+}
+
 /// A name with the letters it was found by marked.
 class Marked extends StatelessWidget {
   const Marked(this.name, this.words, {super.key});
