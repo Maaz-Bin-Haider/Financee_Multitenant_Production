@@ -40,7 +40,7 @@ function rowsOf(html) {
 /* `values` are the page's boxes; `answer` is the server's. */
 function page(scripts, { today, values = {}, answer, words = (text) => text, JsPDF, more = {} }) {
   const boxes = {}, clicks = {}, files = [];
-  const box = (id) => boxes[id] ??= { id, value: values[id] ?? "", innerHTML: "", dataset: {}, style: {}, click() {}, appendChild() {}, removeChild() {} };
+  const box = (id) => boxes[id] ??= { id, value: values[id] ?? "", innerHTML: "", dataset: {}, style: {}, click() {}, remove() {}, appendChild() {}, removeChild() {} };
   const chain = (element) => new Proxy(function () {}, { get: (_, name) => ({
     val: () => element.value, ready: () => {}, hasClass: () => true,
     html: (html) => { if (html === undefined) return element.innerHTML; element.innerHTML = html; return chain(element); },
@@ -293,4 +293,14 @@ function monthly({ report, answer, lines = false }, { JsPDF } = {}) {
   return shown;
 }
 
-module.exports = { sheet, page, accounts, ledger, invoices, rowsOf, stock, transfers, filed, sales, monthly };
+/* The owner's entries and the closed months: what their pages make of the server's answer. */
+const LOGS = { equity: ["owner_equity.js", "oeLoadList", "oeExport"], months: ["month_close.js", "mcLoadOverview", "mcExport"] };
+async function log({ kind, answer, today }, { JsPDF } = {}) {
+  const [name, load, make] = LOGS[kind], shown = page([name], { today, answer, JsPDF });
+  await shown.run(`${load}()`);
+  await shown.run(`${make}PDF()`);
+  await shown.run(`${make}CSV()`);
+  return { csv: shown.files.at(-1), name: shown.name() };
+}
+
+module.exports = { log, sheet, page, accounts, ledger, invoices, rowsOf, stock, transfers, filed, sales, monthly };

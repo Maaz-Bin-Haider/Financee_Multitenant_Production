@@ -108,6 +108,7 @@ final everyRight = {
   'use_mobile_app',
   for (final part in Part.values) ...part.rights,
   for (final making in Making.values) making.right,
+  'can_close_period',
   for (final doc in Doc.values) ...[doc.rights.add, ?doc.rights.change, ?doc.rights.delete],
 };
 

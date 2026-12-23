@@ -16,6 +16,13 @@
      statement  {title, about: [a text, or {day} for a date], tables:
              [{head: [text], rows: [[text]], colour: of the head}]}, a table
              without a head being plain rows, and the last one the result
+   FinanceeFigureFiles.log(jsPDF, log)     the owner's entries and the closed
+             months (static/js/owner_equity.js, static/js/month_close.js)
+     log     {title, head: [text], figures: the columns that hold one,
+             rows: [[cell]], sums: [[text]]}
+
+   A cell is a text, or {day} or {month} for a date, written as the website's
+   page writes it.
    ============================================================ */
 
 (function (root, factory) {
@@ -72,11 +79,19 @@
     return doc;
   }
 
-  const csv = (rows) => rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const local = (iso) => new Date(iso.length > 10 ? iso : `${iso}T00:00`);
+
+  function written(cell) {
+    const locale = root.financeeDisplayLocale;
+    if (cell.month) return local(cell.month).toLocaleString(locale(), { month: "long", year: "numeric" });
+    return cell.day ? local(cell.day).toLocaleDateString(locale()) : String(cell);
+  }
+
+  const csv = (rows) => rows.map((row) => row.map((cell) => `"${written(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
 
   const date = (iso) => new Date(iso).toLocaleDateString(root.financeeDisplayLocale(), { day: "2-digit", month: "short", year: "numeric" });
 
-  function statement(JsPDF, { title, about, tables }) {
+  function headed(JsPDF, title, about) {
     const doc = begun(new JsPDF());
     doc.setFontSize(15); doc.text(title, 14, 18);
     if (root.financeeCompany) {
@@ -84,7 +99,22 @@
       doc.setFontSize(11);
       doc.text(root.financeeCompany(doc, room), 196, 18, { align: "right" });
     }
-    doc.setFontSize(10); doc.text(about.map((one) => (one.day ? date(one.day) : one)).join(""), 14, 25);
+    doc.setFontSize(10); doc.text(about, 14, 25);
+    return doc;
+  }
+
+  function log(JsPDF, { title, head, figures, rows, sums }) {
+    const doc = headed(JsPDF, title, root.financeeGettext("Generated ") + new Date().toLocaleDateString(root.financeeDisplayLocale()));
+    doc.autoTable({
+      startY: 32, head: [head], body: rows.map((row) => row.map(written)), theme: "grid", headStyles: { fillColor: BLUE },
+      ...(figures.length && { columnStyles: Object.fromEntries(figures.map((column) => [column, { halign: "right" }])) }),
+    });
+    doc.autoTable({ startY: doc.lastAutoTable.finalY + 6, body: sums, theme: "plain", styles: { fontStyle: "bold" } });
+    return doc;
+  }
+
+  function statement(JsPDF, { title, about, tables }) {
+    const doc = headed(JsPDF, title, about.map((one) => (one.day ? date(one.day) : one)).join(""));
     tables.forEach(({ head, rows, colour }, at) => doc.autoTable({
       startY: at ? doc.lastAutoTable.finalY + 6 : 32,
       ...(head && { head: [head] }), body: rows,
@@ -94,5 +124,5 @@
     return doc;
   }
 
-  return { sales, csv, statement };
+  return { sales, csv, statement, log };
 });

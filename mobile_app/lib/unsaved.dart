@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'api.dart';
 import 'drafts.dart';
+import 'equity.dart';
 import 'intake.dart';
 import 'language.dart';
 import 'masters.dart';
@@ -12,6 +13,7 @@ import 'phone.dart';
 import 'returns.dart';
 import 'sale.dart';
 import 'session.dart';
+import 'settings.dart';
 import 'transfers.dart';
 import 'vouchers.dart';
 
@@ -260,6 +262,43 @@ enum Doc {
     within: 'item',
     alone: true,
     rights: (add: 'create_item', change: 'update_item', delete: null),
+  ),
+
+  /// What the owner puts in and takes out (lib/equity.dart).
+  ownerEquity(
+    'owner_equity',
+    fresh: Phrase('New owner entry'),
+    named: Phrase('Owner Equity'),
+    past: Phrase('Owner Equity'),
+    save: '/owner-equity/api/add/',
+    history: '/owner-equity/api/transactions/',
+    number: 'txn_id',
+    sent: 'txn_id',
+    partner: 'account',
+    dated: 'txn_date',
+    amount: 'amount',
+    delete: '/owner-equity/api/delete/',
+    rights: (add: 'can_manage_owner_equity', change: null, delete: 'can_manage_owner_equity'),
+  ),
+
+  // What a company has one of (lib/settings.dart).
+  openingCash(
+    'opening_cash',
+    fresh: Phrase('Opening Cash'),
+    named: Phrase('Opening Cash'),
+    past: Phrase('Opening Cash'),
+    save: '/set-opening/api/opening-cash/set/',
+    open: '/set-opening/api/opening-cash/',
+    rights: (add: 'can_set_or_update_opening', change: 'can_set_or_update_opening', delete: null),
+  ),
+  invoicePdf(
+    'invoice_pdf',
+    fresh: Phrase('Invoice PDF'),
+    named: Phrase('Invoice PDF'),
+    past: Phrase('Invoice PDF'),
+    save: '/settings/invoice-pdf/',
+    open: '/mobile/api/screen/invoice_pdf/',
+    rights: (add: 'manage_invoice_pdf', change: 'manage_invoice_pdf', delete: null),
   );
 
   const Doc(
@@ -268,12 +307,12 @@ enum Doc {
     required this.named,
     required this.past,
     required this.save,
-    required this.open,
-    required this.history,
-    required this.number,
-    required this.sent,
-    required this.partner,
     required this.rights,
+    this.open = '',
+    this.history = '',
+    this.number = '',
+    this.sent = '',
+    this.partner = '',
     this.dated = 'invoice_date',
     this.amount = 'total_amount',
     this.to,
@@ -340,6 +379,9 @@ enum Doc {
 
   /// Whether it is one of those the others name.
   bool get master => this == party || this == item;
+
+  /// Whether the company has one of it, and no list.
+  bool get single => this == openingCash || this == invoicePdf;
 
   /// To open the one of this number, or the one before or after it.
   String openAt(int number) => this == transfer ? '$open$number/' : open;
@@ -447,6 +489,9 @@ class Unfinished extends ChangeNotifier {
           Doc.draftReturn => DraftReturnEntry.kept(_session, now, kept as Json),
           Doc.transfer => TransferEntry.kept(_session, kept as Json),
           Doc.party || Doc.item => MasterEntry.kept(doc, kept as Json),
+          Doc.ownerEquity => EquityEntry.kept(kept as Json),
+          Doc.openingCash => OpeningCashEntry.kept(kept as Json),
+          Doc.invoicePdf => InvoicePdfEntry.kept(kept as Json),
         };
         if (one.slot == slot) _all[slot] = one;
       } catch (_) {

@@ -207,6 +207,7 @@ async function cases() {
     transfers: await transfersReport(),
     sales: await salesReports(),
     monthly: monthlyReports(),
+    logs: await logs(),
     invoices: invoices(),
     numbers,
     spans: DAYS.map((today) => ({ today, spans: Object.fromEntries(Object.entries(SPANS).map(([span, range]) => [span, own(page.rangeToParams(range, today))])) })),
@@ -430,6 +431,26 @@ function monthlyReports() {
     const [title, about] = drawn.filter(([call]) => call === "text").map(([, text]) => text);
     return { ...one, file: { title, about, tables: tables.map(({ head, body, headStyles }) => ({ ...(head && { head: head[0] }), rows: body, ...(headStyles && { colour: headStyles.fillColor }) })) }, name: drawn.at(-1)[1], empty: page.files.length };
   });
+}
+
+/* The files of the owner's entries and of the closed months. */
+async function logs() {
+  const entry = (id, day, direction, amount, description = "") => ({ txn_id: id, txn_date: day, direction, amount, account: "Owner's Capital", description });
+  const month = (year, month, sales, cogs, expenses, closed_at) => ({ year, month, sales, cogs, expenses, profit: sales - cogs - expenses, closed_at });
+  const made = [
+    { kind: "equity", answer: { transactions: [entry(9, "2026-12-20", "withdrawal", 1500.5, "=monthly \"drawing\", home"), { ...entry(4, "2026-01-03", "injection", 250000), account: "Retained Earnings" },
+      entry(3, "2025-12-31", "injection", 0.05, "\u0645\u0627\u0644\u06a9")], total_injections: 250000.05, total_withdrawals: 1500.5, net_contributed: 248499.55 } },
+    { kind: "equity", answer: { transactions: [entry(1, "2026-12-20", "withdrawal", 20)], total_injections: 0, total_withdrawals: 20, net_contributed: -20 } },
+    { kind: "months", answer: { open: [{ year: 2026, month: 12, profit: 5 }], closed: [month(2026, 11, 1250000, 1000000.5, 9500, "2026-12-01T09:05:11.123456"), month(2026, 2, 100, 400, 0, "2026-03-05T23:59:59")],
+      total_closed_profit: 240199.5, retained_earnings_balance: -300 } },
+  ];
+  const found = [];
+  for (const one of made) {
+    const drawn = [], { csv, name } = await reportPage.log({ ...one, today: TODAY }, { JsPDF: reportPage.sheet(drawn) });
+    const [rows, sums] = drawn.filter(([call]) => call === "autoTable").map(([, table]) => table), { columnStyles = {} } = rows;
+    found.push({ ...one, today: TODAY, name, csv, pdf: { title: drawn.find(([call]) => call === "text")[1], head: rows.head[0], figures: Object.keys(columnStyles).map(Number), rows: rows.body, sums: sums.body } });
+  }
+  return found;
 }
 
 /* The files of the Sales Invoices and Purchase Bills, for companies that do and do not allocate. */

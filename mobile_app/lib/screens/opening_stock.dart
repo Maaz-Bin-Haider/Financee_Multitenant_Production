@@ -264,14 +264,7 @@ class _EquityCardState extends State<EquityCard> {
           if (_errand.unsure)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  Notice(tr('No answer from the server. It may be done already, or not.'), tone: Tone.warn),
-                  BusyButton(label: tr('Ask now'), icon: Icons.refresh, busy: _errand.busy, onPressed: _errand.ask),
-                ],
-              ),
+              child: UnsureBox(_errand, tr('No answer from the server. It may be done already, or not.')),
             )
           else if (due && stage.may('reclassify_opening_balance') && !stage.readOnly)
             Padding(

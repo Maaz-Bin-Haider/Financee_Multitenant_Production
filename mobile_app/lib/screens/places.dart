@@ -7,6 +7,7 @@ import '../session.dart';
 import '../unsaved.dart' show Doc;
 import 'confirm.dart';
 import 'draft.dart';
+import 'equity.dart';
 import 'entering.dart' show start;
 import 'history.dart';
 import 'invoices.dart';
@@ -14,6 +15,7 @@ import 'linked_list.dart';
 import 'locations.dart';
 import 'masters.dart';
 import 'monthly_reports.dart';
+import 'months.dart';
 import 'opening_stock.dart';
 import 'outstanding.dart';
 import 'parts.dart';
@@ -23,6 +25,7 @@ import 'reports.dart';
 import 'return.dart';
 import 'sale.dart';
 import 'sales_reports.dart';
+import 'settings.dart';
 import 'stock_reports.dart';
 import 'transfer.dart';
 import 'transfers_report.dart';
@@ -181,6 +184,10 @@ void openPage(BuildContext context, Widget page) =>
 /// The app's own screen of a place, or the way to the website until it has one.
 void openPlace(BuildContext context, Desk desk, Place place) => openPage(context, switch (place) {
   Place.openingStock => HistoryPage(desk: desk, doc: Doc.openingStock, head: [EquityCard(desk)]),
+  Place.openingCash => SettingPage(desk: desk, doc: Doc.openingCash),
+  Place.invoicePdf => SettingPage(desk: desk, doc: Doc.invoicePdf),
+  Place.ownerEquity => EquityPage(desk: desk),
+  Place.monthClose => MonthsPage(desk: desk),
   Place.pending => PendingPage(desk: desk),
   Place.locations => LocationsPage(desk: desk),
   Place.listSale => InvoicesPage(desk: desk, doc: Doc.sale),
@@ -221,6 +228,8 @@ void openDocument(BuildContext context, Desk desk, Doc doc, int number, {String 
       Doc.openingStock => OpeningStockPage(desk: desk, number: number),
       Doc.receipt || Doc.payment || Doc.contra => VoucherPage(desk: desk, doc: doc, number: number),
       Doc.party || Doc.item => MasterPage(desk: desk, doc: doc, number: number, name: name),
+      Doc.ownerEquity => EquityPage(desk: desk),
+      Doc.openingCash || Doc.invoicePdf => SettingPage(desk: desk, doc: doc),
     });
 
 /// What the "New" button starts.

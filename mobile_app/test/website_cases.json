@@ -7268,6 +7268,230 @@
    "empty": 0
   }
  ],
+ "logs": [
+  {
+   "kind": "equity",
+   "answer": {
+    "transactions": [
+     {
+      "txn_id": 9,
+      "txn_date": "2026-12-20",
+      "direction": "withdrawal",
+      "amount": 1500.5,
+      "account": "Owner's Capital",
+      "description": "=monthly \"drawing\", home"
+     },
+     {
+      "txn_id": 4,
+      "txn_date": "2026-01-03",
+      "direction": "injection",
+      "amount": 250000,
+      "account": "Retained Earnings",
+      "description": ""
+     },
+     {
+      "txn_id": 3,
+      "txn_date": "2025-12-31",
+      "direction": "injection",
+      "amount": 0.05,
+      "account": "Owner's Capital",
+      "description": "مالک"
+     }
+    ],
+    "total_injections": 250000.05,
+    "total_withdrawals": 1500.5,
+    "net_contributed": 248499.55
+   },
+   "today": "2026-12-22",
+   "name": "owner_equity_2026-12-22.csv",
+   "csv": "\"Date\",\"Type\",\"Account\",\"Amount\",\"Note\"\n\"2026-12-20\",\"withdrawal\",\"Owner's Capital\",\"-1500.5\",\"=monthly \"\"drawing\"\", home\"\n\"2026-01-03\",\"injection\",\"Retained Earnings\",\"250000\",\"\"\n\"2025-12-31\",\"injection\",\"Owner's Capital\",\"0.05\",\"مالک\"\n\n\"Capital injected\",\"250000.05\"\n\"Withdrawn\",\"1500.5\"\n\"Net contributed\",\"248499.55\"",
+   "pdf": {
+    "title": "Owner Equity — Withdrawals & Capital",
+    "head": [
+     "Date",
+     "Type",
+     "Account",
+     "Amount",
+     "Note"
+    ],
+    "figures": [],
+    "rows": [
+     [
+      "2026-12-20",
+      "Withdrawal",
+      "Owner's Capital",
+      "-1,500.50",
+      "=monthly \"drawing\", home"
+     ],
+     [
+      "2026-01-03",
+      "Injection",
+      "Retained Earnings",
+      "+250,000.00",
+      ""
+     ],
+     [
+      "2025-12-31",
+      "Injection",
+      "Owner's Capital",
+      "+0.05",
+      "مالک"
+     ]
+    ],
+    "sums": [
+     [
+      "Capital injected",
+      "250,000.05"
+     ],
+     [
+      "Withdrawn",
+      "1,500.50"
+     ],
+     [
+      "Net contributed",
+      "248,499.55"
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "equity",
+   "answer": {
+    "transactions": [
+     {
+      "txn_id": 1,
+      "txn_date": "2026-12-20",
+      "direction": "withdrawal",
+      "amount": 20,
+      "account": "Owner's Capital",
+      "description": ""
+     }
+    ],
+    "total_injections": 0,
+    "total_withdrawals": 20,
+    "net_contributed": -20
+   },
+   "today": "2026-12-22",
+   "name": "owner_equity_2026-12-22.csv",
+   "csv": "\"Date\",\"Type\",\"Account\",\"Amount\",\"Note\"\n\"2026-12-20\",\"withdrawal\",\"Owner's Capital\",\"-20\",\"\"\n\n\"Capital injected\",\"0\"\n\"Withdrawn\",\"20\"\n\"Net contributed\",\"-20\"",
+   "pdf": {
+    "title": "Owner Equity — Withdrawals & Capital",
+    "head": [
+     "Date",
+     "Type",
+     "Account",
+     "Amount",
+     "Note"
+    ],
+    "figures": [],
+    "rows": [
+     [
+      "2026-12-20",
+      "Withdrawal",
+      "Owner's Capital",
+      "-20.00",
+      ""
+     ]
+    ],
+    "sums": [
+     [
+      "Capital injected",
+      "0.00"
+     ],
+     [
+      "Withdrawn",
+      "20.00"
+     ],
+     [
+      "Net contributed",
+      "-20.00"
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "months",
+   "answer": {
+    "open": [
+     {
+      "year": 2026,
+      "month": 12,
+      "profit": 5
+     }
+    ],
+    "closed": [
+     {
+      "year": 2026,
+      "month": 11,
+      "sales": 1250000,
+      "cogs": 1000000.5,
+      "expenses": 9500,
+      "profit": 240499.5,
+      "closed_at": "2026-12-01T09:05:11.123456"
+     },
+     {
+      "year": 2026,
+      "month": 2,
+      "sales": 100,
+      "cogs": 400,
+      "expenses": 0,
+      "profit": -300,
+      "closed_at": "2026-03-05T23:59:59"
+     }
+    ],
+    "total_closed_profit": 240199.5,
+    "retained_earnings_balance": -300
+   },
+   "today": "2026-12-22",
+   "name": "month_end_close_2026-12-22.csv",
+   "csv": "\"Month\",\"Sales\",\"COGS\",\"Expenses\",\"Profit\",\"Closed on\"\n\"November 2026\",\"1250000\",\"1000000.5\",\"9500\",\"240499.5\",\"01/12/2026\"\n\"February 2026\",\"100\",\"400\",\"0\",\"-300\",\"05/03/2026\"\n\n\"Total profit recognised\",\"240199.5\"\n\"Retained Earnings balance\",\"-300\"",
+   "pdf": {
+    "title": "Month-End Close — Profit Log",
+    "head": [
+     "Month",
+     "Sales",
+     "COGS",
+     "Expenses",
+     "Profit",
+     "Closed on"
+    ],
+    "figures": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "rows": [
+     [
+      "November 2026",
+      "1,250,000.00",
+      "1,000,000.50",
+      "9,500.00",
+      "240,499.50",
+      "01/12/2026"
+     ],
+     [
+      "February 2026",
+      "100.00",
+      "400.00",
+      "0.00",
+      "-300.00",
+      "05/03/2026"
+     ]
+    ],
+    "sums": [
+     [
+      "Total profit recognised",
+      "240,199.50"
+     ],
+     [
+      "Retained Earnings balance",
+      "-300.00"
+     ]
+    ]
+   }
+  }
+ ],
  "invoices": [
   {
    "kind": "sale",

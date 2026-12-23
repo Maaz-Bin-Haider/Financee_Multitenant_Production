@@ -6,27 +6,32 @@ import '../carried.dart';
 import '../deals.dart' show Need;
 import '../desk.dart';
 import '../drafts.dart';
+import '../equity.dart';
 import '../intake.dart';
 import '../language.dart';
 import '../masters.dart';
 import '../returns.dart';
 import '../sale.dart';
+import '../settings.dart';
 import '../transfers.dart';
 import '../unsaved.dart';
 import '../vouchers.dart';
 import 'confirm.dart';
 import 'draft_entry.dart';
 import 'entry_parts.dart';
+import 'equity.dart';
 import 'intake_entry.dart';
 import 'master_entry.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
 import 'return_entry.dart';
 import 'sale_entry.dart';
+import 'settings.dart';
 import 'transfer_entry.dart';
 import 'voucher_entry.dart';
 
-Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (entry) {
+/// The page an entry is made or changed on.
+Widget entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (entry) {
   final SaleEntry sale => SaleEntryPage(desk: desk, entry: sale, again: again),
   final IntakeEntry intake => IntakeEntryPage(desk: desk, entry: intake, again: again),
   final ReturnEntry back => ReturnEntryPage(desk: desk, entry: back, again: again),
@@ -35,6 +40,9 @@ Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (ent
   final ConfirmEntry confirm => ConfirmEntryPage(desk: desk, entry: confirm, again: again),
   final TransferEntry transfer => TransferEntryPage(desk: desk, entry: transfer, again: again),
   final MasterEntry master => MasterEntryPage(desk: desk, entry: master, again: again),
+  final EquityEntry equity => EquityEntryPage(desk: desk, entry: equity, again: again),
+  final OpeningCashEntry cash => OpeningCashPage(desk: desk, entry: cash, again: again),
+  final InvoicePdfEntry paper => InvoicePdfPage(desk: desk, entry: paper, again: again),
   _ => throw ArgumentError(entry.doc),
 };
 
@@ -50,7 +58,9 @@ Unsaved newEntry(Desk desk, Doc doc, {String party = ''}) {
     Doc.draftReturn => DraftReturnEntry(session, day: today),
     Doc.transfer => TransferEntry(session, day: today),
     Doc.party || Doc.item => MasterEntry(doc),
-    Doc.confirm => throw ArgumentError(doc), // it begins with a draft
+    Doc.ownerEquity => EquityEntry(day: today),
+    // It begins with a draft, or is there already.
+    Doc.confirm || Doc.openingCash || Doc.invoicePdf => throw ArgumentError(doc),
   };
 }
 
@@ -69,11 +79,11 @@ Future<void> start(BuildContext context, Desk desk, Doc doc, {String party = ''}
     if (!yes || !context.mounted) return;
     desk.unfinished.drop(left);
   }
-  openPage(context, _entryPage(desk, entry));
+  openPage(context, entryPage(desk, entry));
 }
 
 /// An entry that was not finished.
-void goOn(BuildContext context, Desk desk, Unsaved left) => openPage(context, _entryPage(desk, left, again: true));
+void goOn(BuildContext context, Desk desk, Unsaved left) => openPage(context, entryPage(desk, left, again: true));
 
 /// A change of a saved document. An unfinished change of another gives way only
 /// when its user says so.
@@ -91,7 +101,7 @@ Future<void> startChange(BuildContext context, Desk desk, Unsaved entry) async {
     if (!yes || !context.mounted) return;
     desk.unfinished.drop(left);
   }
-  openPage(context, _entryPage(desk, entry));
+  openPage(context, entryPage(desk, entry));
 }
 
 /// "New Sale", or "Sale Invoice #41".
@@ -102,7 +112,7 @@ String titleOf(Unsaved entry) => switch (entry) {
   _ => numbered(entry.doc, entry.number!),
 };
 
-String numbered(Doc doc, int number) => '${doc.named.now} ${ltr('#$number')}';
+String numbered(Doc doc, int number) => doc.single ? doc.named.now : '${doc.named.now} ${ltr('#$number')}';
 
 /// What every page does on which something is entered or changed: it keeps the
 /// entry on the phone, saves it once, and says why it was not saved.

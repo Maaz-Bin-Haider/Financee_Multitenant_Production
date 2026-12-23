@@ -404,6 +404,22 @@ test("the PDF of a monthly report is the website's", () => {
   }
 });
 
+test("the files of the owner's entries and of the closed months are the website's", async () => {
+  const { FinanceeFigureFiles } = besidePhone("figure_files.js", []);
+  for (const one of caseBook.logs) {
+    const site = [], ours = [], { csv, name } = await pages.log(one, { JsPDF: sheet(site) });
+    // The app gives a month and a day as they are, and the script writes them.
+    const dated = (rows) => rows.map((row, n) => (one.kind === "equity" || !one.answer.closed[n] ? row
+      : [{ month: `${one.answer.closed[n].year}-${String(one.answer.closed[n].month).padStart(2, "0")}-01` }, ...row.slice(1, -1), { day: one.answer.closed[n].closed_at }]));
+    FinanceeFigureFiles.log(sheet(ours), { ...one.pdf, rows: dated(one.pdf.rows) });
+    assert.deepStrictEqual(site.pop(), ["save", name.replace(/csv$/, "pdf")]);
+    assert.strictEqual(site.length, 7);
+    assert.deepStrictEqual(ours, site, name);
+    const [head, ...rows] = csv.split("\n").map((line) => (line ? line.slice(1, -1).split('","').map((cell) => cell.replace(/""/g, '"')) : []));
+    assert.strictEqual(FinanceeFigureFiles.csv([head, ...dated(rows)]), csv);
+  }
+});
+
 test("a list of stock is drawn as the website's stock reports are", () => {
   const { FinanceeReportTable } = besidePhone("report_table.js", []);
   const html = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");

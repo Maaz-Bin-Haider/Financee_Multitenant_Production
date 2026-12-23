@@ -133,11 +133,12 @@ class _MasterEntryPageState extends State<MasterEntryPage> with Entering<MasterE
     problem: priceProblem(entry[field], tried: false),
   );
 
-  Widget _choice(Field field, String label, List<String> all, String Function(String) said, {String? help}) => _Asked(
-    label,
-    help: help,
-    child: Choices<String>(all, now: entry[field], inset: 0, label: said, choose: (one) => entry[field] = one),
-  );
+  Widget _choice(Field field, String label, List<String> all, String Function(String) said, {String? help}) =>
+      ChoiceBox(
+        label,
+        help: help,
+        child: Choices<String>(all, now: entry[field], inset: 0, label: said, choose: (one) => entry[field] = one),
+      );
 
   @override
   List<Widget> form(BuildContext context) => _party ? _partyForm() : _itemForm();
@@ -194,7 +195,7 @@ class _MasterEntryPageState extends State<MasterEntryPage> with Entering<MasterE
 
   Widget _kept(({bool quantity, bool bought}) now) {
     final kept = entry.says(Field.kept) ? entry[Field.kept] : (now.quantity ? 'quantity' : 'serial');
-    return _Asked(
+    return ChoiceBox(
       tr('Stock kept'),
       help: now.bought
           ? tr('This item has been bought, so this can no longer be changed.')
@@ -208,33 +209,6 @@ class _MasterEntryPageState extends State<MasterEntryPage> with Entering<MasterE
               label: stockKept,
               choose: (one) => entry[Field.kept] = one,
             ),
-    );
-  }
-}
-
-/// A question with a few answers, all in view, and what to know of them.
-class _Asked extends StatelessWidget {
-  const _Asked(this.label, {required this.child, this.help});
-
-  final String label;
-  final Widget child;
-  final String? help;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          Text(label, style: theme.textTheme.titleSmall),
-          child,
-          if (help case final help?)
-            Text(help, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        ],
-      ),
     );
   }
 }

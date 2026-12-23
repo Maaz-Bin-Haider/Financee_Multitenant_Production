@@ -845,16 +845,17 @@ class SaveBar extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(about, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                figure,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
+                            if (figure.isNotEmpty)
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  figure,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -1025,5 +1026,50 @@ class NoteBox extends StatelessWidget {
         prefixIcon: Icon(icon),
       ),
     ),
+  );
+}
+
+/// A question with a few answers, all in view, and what to know of them.
+class ChoiceBox extends StatelessWidget {
+  const ChoiceBox(this.label, {super.key, required this.child, this.help});
+
+  final String label;
+  final Widget child;
+  final String? help;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      container: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          Text(label, style: theme.textTheme.titleSmall),
+          child,
+          if (help case final help?)
+            Text(help, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a page shows while nobody knows what became of its errand.
+class UnsureBox extends StatelessWidget {
+  const UnsureBox(this.errand, this.text, {super.key});
+
+  final Errand errand;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      Notice(text, tone: Tone.warn),
+      BusyButton(label: tr('Ask now'), icon: Icons.refresh, busy: errand.busy, onPressed: errand.ask),
+    ],
   );
 }
