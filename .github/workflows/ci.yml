@@ -9,6 +9,41 @@ env:
   IMAGE_BASE: ghcr.io/maaz-bin-haider/financee-web
 
 jobs:
+  # The phone app (mobile_app/) is tested and built once, on the runner's own
+  # kind of processor. Every job that builds the image takes these same files,
+  # the ARM64 ones too, so what was tested is what is released.
+  phone-app:
+    name: Test and build the phone app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the pinned Flutter
+        env:
+          # Of the version in mobile_app/.flutter-version; both change together. From
+          # storage.googleapis.com/flutter_infra_release/releases/releases_linux.json
+          FLUTTER_SHA256: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+        run: |
+          set -euo pipefail
+          archive="flutter_linux_$(cat mobile_app/.flutter-version)-stable.tar.xz"
+          curl --fail --silent --show-error --retry 5 --output "$RUNNER_TEMP/$archive" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive"
+          printf '%s  %s\n' "$FLUTTER_SHA256" "$RUNNER_TEMP/$archive" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/$archive"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build the phone app and run its tests
+        run: scripts/run_mobile_tests.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
+          if-no-files-found: error
+          retention-days: 7
+
   checks:
     name: Static, Django, migration & release-contract checks
     runs-on: ubuntu-latest
@@ -93,9 +128,14 @@ jobs:
 
   serial-gate:
     name: Serial regression gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - run: chmod +x tests/ci_phase27_stack.sh
       - run: tests/ci_phase27_stack.sh serial
       - if: failure()
@@ -106,9 +146,14 @@ jobs:
 
   creation-freeze-gate:
     name: Serial-only company creation gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - run: chmod +x tests/ci_phase27_stack.sh
       - run: tests/ci_phase27_stack.sh creation-freeze
       - if: failure()
@@ -119,9 +164,14 @@ jobs:
 
   runtime-removal-gate:
     name: Serial-only runtime removal gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - run: chmod +x tests/ci_phase27_stack.sh
       - run: tests/ci_phase27_stack.sh runtime-removal
       - if: failure()
@@ -132,9 +182,14 @@ jobs:
 
   metadata-inventory-gate:
     name: Phase 3 read-only metadata inventory gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - run: bash tests/ci_phase27_stack.sh metadata-inventory
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -144,9 +199,14 @@ jobs:
 
   compatibility-gate:
     name: Phase 3A old and new image compatibility gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - run: bash tests/ci_phase27_stack.sh compatibility
       - if: always()
         uses: actions/upload-artifact@v4
@@ -174,10 +234,15 @@ jobs:
 
   migration-transition-gate:
     name: Checkpoint 4B migration-transition proof
+    needs: [phone-app]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - name: Prove fresh install, no-op upgrade, prune and rollback safety
         run: |
           set -euo pipefail
@@ -189,9 +254,14 @@ jobs:
 
   isolation-gate:
     name: Four-serial-company isolation gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - run: chmod +x tests/ci_phase27_stack.sh
       - run: tests/ci_phase27_stack.sh isolation
       - if: failure()
@@ -202,9 +272,14 @@ jobs:
 
   arm64-smoke:
     name: ARM64 image execution gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - name: Build loadable ARM64 production image
@@ -225,9 +300,14 @@ jobs:
 
   full-regression:
     name: Complete production-stack regression
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       # Dedicated serial/creation-freeze/isolation jobs are mandatory focused
       # gates. Run the aggregate suite once on one health-checked clean stack.
       - name: Run complete suite
@@ -242,9 +322,14 @@ jobs:
 
   recovery-gate:
     name: Encrypted backup, restore & rollback gate
+    needs: [phone-app]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - name: Rehearse encrypted recovery and old-image compatibility
         env:
           PHASE28_ARTIFACT_DIR: phase28-artifacts
@@ -262,9 +347,13 @@ jobs:
   staging-security-gate:
     name: Phase 29 exact-image staging, security & UAT gate
     runs-on: ubuntu-latest
-    needs: [checks, recovery-gate]
+    needs: [phone-app, checks, recovery-gate]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - name: Run production-like staging acceptance
         env:
           PHASE29_ARTIFACT_DIR: phase29-artifacts
@@ -281,7 +370,7 @@ jobs:
   staging-release-approval:
     name: Product, engineering & operations staging approval
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [staging-security-gate, serial-gate, creation-freeze-gate, runtime-removal-gate, metadata-inventory-gate, compatibility-gate, cleanup-rehearsal-gate, isolation-gate, arm64-smoke, full-regression, recovery-gate]
+    needs: [phone-app, staging-security-gate, serial-gate, creation-freeze-gate, runtime-removal-gate, metadata-inventory-gate, compatibility-gate, cleanup-rehearsal-gate, isolation-gate, arm64-smoke, full-regression, recovery-gate]
     runs-on: ubuntu-latest
     environment: staging-release-approval
     steps:
@@ -293,13 +382,17 @@ jobs:
   publish:
     name: Publish signed-off multi-architecture image
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [checks, serial-gate, creation-freeze-gate, runtime-removal-gate, metadata-inventory-gate, compatibility-gate, cleanup-rehearsal-gate, isolation-gate, arm64-smoke, full-regression, recovery-gate, staging-security-gate, staging-release-approval]
+    needs: [phone-app, checks, serial-gate, creation-freeze-gate, runtime-removal-gate, metadata-inventory-gate, compatibility-gate, cleanup-rehearsal-gate, isolation-gate, arm64-smoke, full-regression, recovery-gate, staging-security-gate, staging-release-approval]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-app
+          path: mobile_dist
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR

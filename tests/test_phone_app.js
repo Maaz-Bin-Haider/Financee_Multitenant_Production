@@ -737,6 +737,18 @@ test("the figures the app is tested against are still the website's own", () => 
   assert.strictEqual(status, 0, (stdout + stderr).trim());
 });
 
+test("every image of the release holds the app that was tested", () => {
+  const flow = fs.readFileSync(path.join(__dirname, "../.github/workflows/ci.yml"), "utf8");
+  const jobs = flow.split(/^(?=  [a-z0-9-]+:\n    name:)/m).slice(1);
+  const makes = jobs.filter((job) => /docker (buildx )?build |ci_phase27_stack\.sh|phase28_recovery_rehearsal\.sh|phase29_staging_acceptance\.sh/.test(job));
+  assert.ok(makes.length >= 12, `${makes.length} jobs`);
+  for (const job of makes) {
+    const name = job.trim().split(":")[0];
+    assert.ok(/^    needs: \[phone-app\b/m.test(job), `${name} waits for the app`);
+    assert.ok(/download-artifact@v4\n        with:\n          name: phone-app\n          path: mobile_dist\n/.test(job), `${name} takes the app`);
+  }
+});
+
 (async () => {
   for (const [name, run] of waiting) {
     try { await run(); passed++; }
