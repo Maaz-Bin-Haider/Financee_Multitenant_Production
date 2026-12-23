@@ -10,8 +10,15 @@ import 'entry_parts.dart';
 import 'parts.dart';
 
 /// What a document's own part of its page is given: the document, whether
-/// something is on its way, and the way to delete it, after a question.
-typedef Shown = ({Opened opened, bool busy, void Function(String question, {String? also}) delete});
+/// something is on its way, the way to delete it, after a question, and the way
+/// to open it again after its page has changed something about it: the document
+/// is another one then, and only the new one may be deleted.
+typedef Shown = ({
+  Opened opened,
+  bool busy,
+  void Function(String question, {String? also}) delete,
+  void Function(String said) again,
+});
 
 /// A saved document: what it says, and what this user may do to it. A delete is
 /// sent once, like a save; while nobody knows what became of it the page only
@@ -78,7 +85,7 @@ class _DocumentPageState extends State<DocumentPage> {
   }
 
   /// This document, or the one before or after it.
-  Future<void> _open(String which) async {
+  Future<void> _open(String which, {String? said}) async {
     final asking = ++_asked;
     setState(() {
       _opening = true;
@@ -96,7 +103,7 @@ class _DocumentPageState extends State<DocumentPage> {
       if (answer case Answer(:final body, :final version?, :final ticket) when body[widget.doc.number] != null) {
         _opened = (document: body, version: version, ticket: ticket);
         _number = widget.doc.numberOf(body);
-        _said = null;
+        _said = said == null ? null : (text: said, tone: Tone.good);
       } else if (answer != null && answer.message.isNotEmpty) {
         if (which == 'current') _opened = null;
         _said = (text: answer.message, tone: Tone.plain); // there is none before it, or it was deleted
@@ -172,7 +179,12 @@ class _DocumentPageState extends State<DocumentPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
-                    children: widget.shown(context, (opened: opened, busy: _busy, delete: _delete)),
+                    children: widget.shown(context, (
+                      opened: opened,
+                      busy: _busy,
+                      delete: _delete,
+                      again: (said) => _open('current', said: said),
+                    )),
                   ),
                 ),
             ],

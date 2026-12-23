@@ -198,6 +198,7 @@ async function cases() {
   const page = website({ today: DAYS[0], currency: "PKR", answers: NOTHING });
   return {
     lines: saleLines(),
+    returns: returnLines(),
     numbers,
     spans: DAYS.map((today) => ({ today, spans: Object.fromEntries(Object.entries(SPANS).map(([span, range]) => [span, own(page.rangeToParams(range, today))])) })),
     books: [
@@ -232,14 +233,33 @@ function saleLines() {
   };
 }
 
+/* What the website's return screens say about a line by quantity, and what it comes to. */
+function returnLines() {
+  const screen = require(path.join(ROOT, "static", "js", "auto_serial_returns.js"));
+  const choices = [{ number: 41, item_name: "CHARGER", returnable: 5 }, { number: 40, item_name: "CHARGER", returnable: 1 }];
+  const rows = [
+    [[41, "CHARGER", "5"]], [[41, "charger", "6"]], [[41, "CHARGER", "3"], [41, "Charger ", "3"], [40, "CHARGER", "1"]],
+    [[null, "", "4"], [41, "CHARGER", ""]], [[39, "CHARGER", "1"]],
+  ];
+  const amounts = [
+    { qty: "3", price: 1450.5 }, { qty: "2.5", price: 100 }, { qty: "3", price: null, savedQty: 3, savedAmount: 300.25 },
+    { qty: "2", price: null, savedQty: 3, savedAmount: 300.25 }, { qty: "2", price: null },
+  ];
+  return {
+    choices,
+    hints: rows.map((lines) => ({ lines, said: own(screen.returnHints(lines.map(([number, item, qty]) => ({ number, item, qty })), choices)) })),
+    amounts: amounts.map((line) => ({ ...line, cents: cents(screen.lineAmount(line)) })),
+  };
+}
+
 cases().then((made) => {
   const text = JSON.stringify(made, null, 1) + "\n";
   if (!process.argv.includes("--check")) {
     fs.writeFileSync(OUT, text);
     console.log(`${path.relative(ROOT, OUT)}: ${made.books.length} books, ${made.numbers.PKR.length} amounts`);
   } else if (fs.readFileSync(OUT, "utf8") !== text) {
-    console.error("The website works its figures or its sale lines out differently now. Run node mobile_app/tool/website_cases.js, "
-      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart and lib/sale.dart in line.");
+    console.error("The website works its figures or its lines by quantity out differently now. Run node mobile_app/tool/website_cases.js, "
+      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart, lib/sale.dart and lib/returns.dart in line.");
     process.exit(1);
   }
 }).catch((error) => { console.error(error); process.exit(1); });

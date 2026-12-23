@@ -3,7 +3,8 @@
  * own tests run outside a browser; this one proves that the built app starts,
  * says its words in the right letters, shows the day's figures, reads a barcode
  * through the camera, opens, prints and deletes a saved sale with what the
- * headers of an answer say, and asks no other site for anything.
+ * headers of an answer say, saves a purchase typed into its boxes, and asks no
+ * other site for anything.
  *
  *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
  */
@@ -75,6 +76,22 @@ const sales = {
   },
 };
 
+/* And one who buys, for a company that keeps its stock by quantity. */
+const buyer = () => ({
+  ...person(false), stock: "quantity", features: { purchases: true, "pdf_export.documents": true }, pages: { purchase: "/purchase/purchasing/" },
+  rights: ["use_mobile_app", "view_party", "view_purchase", "create_purchase"], scripts: seller().scripts,
+});
+const purchases = {
+  "/mobile/api/screen/purchase/": () => [{ status: "success", parties: ["PRIME WHOLESALE"], names: ["CABLE"], items: [], location: null, shipping: null }],
+  "/purchase/purchasing/": (request, body) => {
+    got.bought = [body.party_name, body.purchase_type, body.items];
+    const document = { purchase_invoice_id: 7, Party: body.party_name, invoice_date: body.purchase_date, total_amount: 5406, description: "",
+      created_by: "sara", items: [{ item_name: "CABLE", qty: 12, unit_price: 450.5 }] };
+    return [{ success: true, message: "Saved", purchase_id: 7, entry: { id: 7, document, version: "v1" } }];
+  },
+};
+const sites = { sale: sales, purchase: purchases }; // whose server answers more
+
 /* The server. The language, or who is signed in, is the first part of the host:
  * ur.localhost. */
 const asked = {}; // by language
@@ -89,17 +106,17 @@ const server = http.createServer(async (request, response) => {
   }
   if (url === "/mobile/manifest.json") return send(200, "application/json", fs.readFileSync(path.join(DIST, "manifest.json")));
   if (url === "/mobile/api/start/") {
-    return send(200, "application/json", JSON.stringify(language === "sale" ? seller()
+    return send(200, "application/json", JSON.stringify(language === "sale" ? seller() : language === "purchase" ? buyer()
       : ["scan", "home"].includes(language) ? person(language === "home") : { status: "signed_out", language, build }));
   }
-  if (language === "sale" && sales[url]) {
+  if (sites[language]?.[url]) {
     let body = "";
     for await (const part of request) body += part;
-    const [answer, headers] = sales[url](request, body && JSON.parse(body));
+    const [answer, headers] = sites[language][url](request, body && JSON.parse(body));
     return send(200, "application/json", JSON.stringify(answer), headers);
   }
-  if (language === "sale" && url === "/i18n/catalog.js") return send(200, TYPES[".js"], "globalThis.gettext = (text) => text;");
-  if (language === "sale" && url.startsWith("/static/js/")) return send(200, TYPES[".js"], fs.readFileSync(path.join(__dirname, "..", url)));
+  if (sites[language] && url === "/i18n/catalog.js") return send(200, TYPES[".js"], "globalThis.gettext = (text) => text;");
+  if (sites[language] && url.startsWith("/static/js/")) return send(200, TYPES[".js"], fs.readFileSync(path.join(__dirname, "..", url)));
   const figure = language === "home" && { "dash/sales/today/": { sales_today: "125360.40", profit_today: "8560.35", invoice_count: 3 }, ...shop.answers }[url.replace("/home/api/", "")];
   if (figure) return send(200, "application/json", JSON.stringify(figure));
   const file = path.join(DIST, "files", decodeURIComponent(url.replace("/static/financee-go/", "")));
@@ -216,6 +233,21 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
+  if (language === "purchase") {
+    // Each box takes what is typed into it, and not one for the whole card.
+    const typed = async (text) => { await wait(500); await ask("Input.insertText", { text }); await wait(300); };
+    for (const text of ["New", "New Purchase"]) await press(text);
+    for (const [box, text, chosen] of [["Vendor / Party", "prime", "PRIME WHOLESALE"], ["Item Name", "cab", "CABLE"], ["Quantity", "12"], ["Unit Price", "450.50"]]) {
+      await press(box);
+      await typed(text);
+      if (chosen) await press(chosen);
+    }
+    await press("Save Purchase");
+    await says("Purchase saved successfully.", "Purchase Invoice #7", "Ready to send");
+    const sent = JSON.stringify(got.bought), expected = JSON.stringify(["PRIME WHOLESALE", "credit", [{ item_name: "CABLE", qty: 12, unit_price: "450.50" }]]);
+    if (sent !== expected) wrong.push(`it sent ${sent}`);
+    return wrong;
+  }
   const words = language === "en" ? {} : JSON.parse(fs.readFileSync(path.join(APP, "assets/words", `${language}.json`)));
   await says(...["Username", "Password", "Sign in"].map((text) => words[text] || text));
   if (await see(`!!document.getElementById("opening")`)) wrong.push("the logo is still there");
@@ -235,7 +267,7 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale"];
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase"];
     const found = await Promise.all(languages.map((language) => open(chrome, language, port)));
     languages.forEach((language, n) => {
       if (found[n].length) { failed++; console.error(`  FAIL: ${language}\n    ${[...new Set(found[n])].join("\n    ")}`); }

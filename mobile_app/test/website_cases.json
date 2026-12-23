@@ -625,6 +625,159 @@
    ]
   ]
  },
+ "returns": {
+  "choices": [
+   {
+    "number": 41,
+    "item_name": "CHARGER",
+    "returnable": 5
+   },
+   {
+    "number": 40,
+    "item_name": "CHARGER",
+    "returnable": 1
+   }
+  ],
+  "hints": [
+   {
+    "lines": [
+     [
+      41,
+      "CHARGER",
+      "5"
+     ]
+    ],
+    "said": [
+     {
+      "key": "returnable",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      41,
+      "charger",
+      "6"
+     ]
+    ],
+    "said": [
+     {
+      "key": "over_returnable",
+      "count": 5,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      41,
+      "CHARGER",
+      "3"
+     ],
+     [
+      41,
+      "Charger ",
+      "3"
+     ],
+     [
+      40,
+      "CHARGER",
+      "1"
+     ]
+    ],
+    "said": [
+     {
+      "key": "over_returnable",
+      "count": 5,
+      "short": true
+     },
+     {
+      "key": "over_returnable",
+      "count": 5,
+      "short": true
+     },
+     {
+      "key": "returnable",
+      "count": 1,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      null,
+      "",
+      "4"
+     ],
+     [
+      41,
+      "CHARGER",
+      ""
+     ]
+    ],
+    "said": [
+     null,
+     {
+      "key": "returnable",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      39,
+      "CHARGER",
+      "1"
+     ]
+    ],
+    "said": [
+     {
+      "key": "over_returnable",
+      "count": 0,
+      "short": true
+     }
+    ]
+   }
+  ],
+  "amounts": [
+   {
+    "qty": "3",
+    "price": 1450.5,
+    "cents": 435150
+   },
+   {
+    "qty": "2.5",
+    "price": 100,
+    "cents": 0
+   },
+   {
+    "qty": "3",
+    "price": null,
+    "savedQty": 3,
+    "savedAmount": 300.25,
+    "cents": 30025
+   },
+   {
+    "qty": "2",
+    "price": null,
+    "savedQty": 3,
+    "savedAmount": 300.25,
+    "cents": 0
+   },
+   {
+    "qty": "2",
+    "price": null,
+    "cents": 0
+   }
+  ]
+ },
  "numbers": {
   "PKR": [
    {

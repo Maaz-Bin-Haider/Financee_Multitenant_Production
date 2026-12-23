@@ -33,7 +33,7 @@ class ReturnPage extends StatelessWidget {
       DocumentPage(desk: desk, doc: doc, number: number, opened: opened, said: said, shown: _shown);
 
   List<Widget> _shown(BuildContext context, Shown shown) {
-    final (:opened, :busy, :delete) = shown;
+    final (:opened, :busy, :delete, again: _) = shown;
     final document = opened.document, stage = desk.stage, party = ReturnEntry.partyOf(doc, document);
     final refunds = refundsOf(document), source = fromCustomer(doc) ? Doc.sale : Doc.purchase;
     return [
@@ -65,10 +65,10 @@ class ReturnPage extends StatelessWidget {
             if (units(row[ReturnEntry.sourceIn(doc)]) case final from)
               Line(
                 choiceText(doc, from, '${row['item_name']}'),
-                about: [
-                  piecesText(units(row['qty'])),
-                  if (cents(row['unit_price']) case final price?) ltr('× ${exact(price)}'),
-                ].join(' '),
+                about: switch (cents(row['unit_price'])) {
+                  final price? => ltr('${grouped(units(row['qty']))} × ${exact(price)}'),
+                  null => piecesText(units(row['qty'])),
+                },
                 figure: ltr(exact(amount(row['amount']))),
                 tap: desk.maySee(source) ? () => openDocument(context, desk, source, from) : null,
               ),

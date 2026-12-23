@@ -44,6 +44,8 @@ class _ReturnEntryPageState extends State<ReturnEntryPage> with Entering<ReturnE
   Desk get desk => widget.desk;
   @override
   late final Carried lists = desk.carried(widget.entry.doc.key);
+  @override
+  Listenable get heard => entry.heard;
 
   @override
   void initState() {
@@ -95,21 +97,24 @@ class _ReturnEntryPageState extends State<ReturnEntryPage> with Entering<ReturnE
       if (entry.asksRefund) {
         final (:refund, :refused) = await entry.askRefund();
         if (refused != null || refund == null || !mounted) return refused;
-        entry.refund = await showDialog<Json>(context: context, builder: (_) => _RefundDialog(refund));
+        entry.refund = await asking(
+          () => showDialog<Json>(context: context, barrierDismissible: false, builder: (_) => _RefundDialog(refund)),
+        );
         return entry.refund == null ? '' : null;
       }
       if (entry.asksReleases && lists.releases) {
         final (:releases, :refused) = await entry.askReleases();
         if (refused != null || releases.isEmpty || !mounted) return refused;
-        return await sure(
-              context,
-              tr('This return releases existing allocations'),
-              [for (final one in releases) _release(one)].join('\n'),
-              tr('Continue with return'),
-              grave: false,
-            )
-            ? null
-            : '';
+        final yes = await asking(
+          () => sure(
+            context,
+            tr('This return releases existing allocations'),
+            [for (final one in releases) _release(one)].join('\n'),
+            tr('Continue with return'),
+            grave: false,
+          ),
+        );
+        return yes ? null : '';
       }
     } on NoAnswer {
       return NoAnswer.message;
@@ -205,8 +210,8 @@ class _ReturnEntryPageState extends State<ReturnEntryPage> with Entering<ReturnE
     else ...[
       SegmentedButton<bool>(
         segments: [
-          ButtonSegment(value: false, icon: const Icon(Icons.schedule), label: Text(tr('Credit'))),
-          ButtonSegment(value: true, icon: const Icon(Icons.payments_outlined), label: Text(tr('Cash'))),
+          ButtonSegment(value: false, icon: const Icon(Icons.schedule), label: Text(tr('On credit'))),
+          ButtonSegment(value: true, icon: const Icon(Icons.payments_outlined), label: Text(tr('For cash'))),
         ],
         selected: {entry.cash},
         onSelectionChanged: (chosen) => entry.setCash(chosen.single),

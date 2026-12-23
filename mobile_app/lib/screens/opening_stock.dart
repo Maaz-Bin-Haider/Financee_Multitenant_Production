@@ -39,7 +39,7 @@ class OpeningStockPage extends StatelessWidget {
       DocumentPage(desk: desk, doc: Doc.openingStock, number: number, opened: opened, said: said, shown: _shown);
 
   List<Widget> _shown(BuildContext context, Shown shown) {
-    final (:opened, :busy, :delete) = shown;
+    final (:opened, :busy, :delete, :again) = shown;
     final document = opened.document, rows = rowsOf(document['items']);
     final vendor = '${document['vendor'] ?? ''}';
     return [
@@ -75,7 +75,7 @@ class OpeningStockPage extends StatelessWidget {
         key: ValueKey(opened.version),
         ask: () => besideOf(desk, Doc.openingStock, Doc.openingStock.numberOf(document)),
         shown: (beside) => switch (desk.carried(Doc.openingStock.key).sites) {
-          final sites? => _SiteCard(desk, Doc.openingStock.numberOf(document), sites, beside.where),
+          final sites? => _SiteCard(desk, Doc.openingStock.numberOf(document), sites, beside.where, again),
           null => const SizedBox.shrink(),
         },
       ),
@@ -102,56 +102,51 @@ class OpeningStockPage extends StatelessWidget {
 
 /// Where the pieces of a load are, and the way to put that right.
 class _SiteCard extends StatefulWidget {
-  const _SiteCard(this.desk, this.number, this.sites, this.where);
+  const _SiteCard(this.desk, this.number, this.sites, this.where, this.moved);
 
   final Desk desk;
   final int number;
   final Sites sites;
   final Json? where;
+  final void Function(String said) moved;
 
   @override
   State<_SiteCard> createState() => _SiteCardState();
 }
 
 class _SiteCardState extends State<_SiteCard> {
-  late Json? _where = widget.where;
-  late int? _chosen = _where?['location_id'] as int?;
+  late int? _chosen = widget.where?['location_id'] as int?;
   bool _busy = false;
-  Said? _said;
+  String? _wrong;
 
   /// The same answer again does no harm: it is a place, not an entry.
   Future<void> _save() async {
     setState(() => _busy = true);
-    Said said;
+    String? wrong;
     try {
       final answer = await widget.desk.session.ask(
         '/stock-locations/opening-stock/${widget.number}/location/',
         send: {'location_id': _chosen},
       );
-      if (answer.body['ok'] == true) {
-        _where = answer.body['bill'] as Json?;
-        said = (text: tr('The location was saved.'), tone: Tone.good);
-      } else {
-        final why = answer.message;
-        said = (text: why.isEmpty ? tr('Unable to save. Refresh and try again.') : why, tone: Tone.bad);
+      if (answer.body['ok'] != true) {
+        wrong = answer.message.isEmpty ? tr('Unable to save. Refresh and try again.') : answer.message;
       }
     } on NoAnswer {
-      said = (text: NoAnswer.message, tone: Tone.bad);
+      wrong = NoAnswer.message;
     }
     if (!mounted) return;
     setState(() {
-      _said = said;
+      _wrong = wrong;
       _busy = false;
     });
+    if (wrong == null) widget.moved(tr('The location was saved.'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final may = widget.desk.mayAdd(Doc.openingStock) && _where?['locked_by'] == null;
-    if (!may && _where?['locked_by'] == null) {
-      return Details(tr('Location'), icon: Icons.warehouse_outlined, [
-        (tr('Location'), '${_where?['location'] ?? ''}'),
-      ]);
+    final where = widget.where, may = widget.desk.mayAdd(Doc.openingStock) && where?['locked_by'] == null;
+    if (!may && where?['locked_by'] == null) {
+      return Details(tr('Location'), icon: Icons.warehouse_outlined, [(tr('Location'), '${where?['location'] ?? ''}')]);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,16 +154,16 @@ class _SiteCardState extends State<_SiteCard> {
       children: [
         SiteBox(
           sites: widget.sites,
-          where: _where,
+          where: where,
           chosen: _chosen,
           choose: (site) => setState(() {
             _chosen = site;
-            _said = null;
+            _wrong = null;
           }),
         ),
-        if (may && _chosen != _where?['location_id'])
+        if (may && _chosen != where?['location_id'])
           BusyButton(label: tr('Save'), icon: Icons.check, busy: _busy, onPressed: _save, saves: true),
-        if (_said case final said?) Notice(said.text, tone: said.tone),
+        if (_wrong case final wrong?) Notice(wrong, tone: Tone.bad),
       ],
     );
   }
@@ -216,7 +211,9 @@ class _EquityCardState extends State<EquityCard> {
     } on NoAnswer {
       // Not shown.
     }
-    if (mounted && asking == _asked) setState(() => _found = found);
+    if (!mounted || asking != _asked) return;
+    // While nobody knows what became of the entry, the page keeps saying so.
+    if (found != null || !_errand.unsure) setState(() => _found = found);
   }
 
   void _told(Outcome outcome) => setState(() {

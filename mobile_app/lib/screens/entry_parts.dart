@@ -137,19 +137,25 @@ class _PickBoxState<T> extends State<PickBox<T>> {
   @override
   Widget build(BuildContext context) {
     if (widget.picked.isNotEmpty && widget.entries != null) {
-      return InputDecorator(
-        decoration: InputDecoration(
-          labelText: widget.label,
-          prefixIcon: Icon(widget.icon),
-          suffixIcon: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(onPressed: _change, tooltip: tr('Edit'), icon: const Icon(Icons.edit_outlined)),
-              ?widget.end,
-            ],
+      return Semantics(
+        container: true,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: widget.label,
+            prefixIcon: Icon(widget.icon),
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(onPressed: _change, tooltip: tr('Edit'), icon: const Icon(Icons.edit_outlined)),
+                ?widget.end,
+              ],
+            ),
+          ),
+          child: Text(
+            widget.picked,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        child: Text(widget.picked, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
       );
     }
     final typed = _text.text.trim(), words = wordsOf(typed);
@@ -159,21 +165,25 @@ class _PickBoxState<T> extends State<PickBox<T>> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        TextField(
-          controller: _text,
-          focusNode: widget.focus,
-          onChanged: (text) => widget.entries == null ? widget.pick(tidy(text)) : _drawn(),
-          autocorrect: false,
-          enableSuggestions: false,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => typed.isNotEmpty && found.length == 1 ? _pick(found.single.name) : widget.focus.unfocus(),
-          decoration: InputDecoration(
-            labelText: widget.label,
-            hintText: tr('Type a few letters'),
-            errorText: widget.missing,
-            errorMaxLines: 3,
-            prefixIcon: Icon(widget.icon),
-            suffixIcon: widget.end,
+        Semantics(
+          container: true,
+          child: TextField(
+            controller: _text,
+            focusNode: widget.focus,
+            onChanged: (text) => widget.entries == null ? widget.pick(tidy(text)) : _drawn(),
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) =>
+                typed.isNotEmpty && found.length == 1 ? _pick(found.single.name) : widget.focus.unfocus(),
+            decoration: InputDecoration(
+              labelText: widget.label,
+              hintText: tr('Type a few letters'),
+              errorText: widget.missing,
+              errorMaxLines: 3,
+              prefixIcon: Icon(widget.icon),
+              suffixIcon: widget.end,
+            ),
           ),
         ),
         if (open && widget.entries != null)
@@ -343,20 +353,23 @@ class _FigureBoxState extends State<FigureBox> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    focusNode: widget.focus,
-    enabled: !widget.fixed,
-    onChanged: widget.changed,
-    textDirection: TextDirection.ltr,
-    textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
-    keyboardType: TextInputType.numberWithOptions(decimal: !widget.whole),
-    textInputAction: TextInputAction.done,
-    decoration: InputDecoration(
-      labelText: widget.label,
-      errorText: widget.problem,
-      errorMaxLines: 2,
-      suffixText: widget.end,
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: TextField(
+      controller: _text,
+      focusNode: widget.focus,
+      enabled: !widget.fixed,
+      onChanged: widget.changed,
+      textDirection: TextDirection.ltr,
+      textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+      keyboardType: TextInputType.numberWithOptions(decimal: !widget.whole),
+      textInputAction: TextInputAction.done,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        errorText: widget.problem,
+        errorMaxLines: 2,
+        suffixText: widget.end,
+      ),
     ),
   );
 }
@@ -558,22 +571,25 @@ class SerialBoxState extends State<SerialBox> {
         icon: const Icon(Icons.qr_code_scanner),
         label: Text(tr('Scan with the camera')),
       ),
-      TextField(
-        controller: _text,
-        focusNode: widget.focus,
-        onChanged: _typed,
-        minLines: 1,
-        maxLines: 6,
-        autocorrect: false,
-        enableSuggestions: false,
-        textCapitalization: TextCapitalization.characters,
-        decoration: InputDecoration(
-          labelText: tr('Type a serial, or paste a list'),
-          helperText: tr('One on each line. Commas and tabs work too.'),
-          // Part of the box: a tap here must not close the keyboard, or whatever
-          // is typed until it is open again would be lost.
-          suffixIcon: TextFieldTapRegion(
-            child: TextButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: Text(tr('Add'))),
+      Semantics(
+        container: true,
+        child: TextField(
+          controller: _text,
+          focusNode: widget.focus,
+          onChanged: _typed,
+          minLines: 1,
+          maxLines: 6,
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
+            labelText: tr('Type a serial, or paste a list'),
+            helperText: tr('One on each line. Commas and tabs work too.'),
+            // Part of the box: a tap here must not close the keyboard, or whatever
+            // is typed until it is open again would be lost.
+            suffixIcon: TextFieldTapRegion(
+              child: TextButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: Text(tr('Add'))),
+            ),
           ),
         ),
       ),
@@ -875,19 +891,22 @@ class NoteBox extends StatelessWidget {
   final int? most;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: text,
-    onChanged: changed,
-    minLines: 1,
-    maxLines: 4,
-    inputFormatters: [if (most case final most?) LengthLimitingTextInputFormatter(most)],
-    textCapitalization: TextCapitalization.sentences,
-    decoration: InputDecoration(
-      labelText: label,
-      hintText: hint,
-      helperText: help,
-      helperMaxLines: 3,
-      prefixIcon: Icon(icon),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: TextField(
+      controller: text,
+      onChanged: changed,
+      minLines: 1,
+      maxLines: 4,
+      inputFormatters: [if (most case final most?) LengthLimitingTextInputFormatter(most)],
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        helperText: help,
+        helperMaxLines: 3,
+        prefixIcon: Icon(icon),
+      ),
     ),
   );
 }

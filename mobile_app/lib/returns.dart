@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import 'amounts.dart';
 import 'api.dart';
 import 'carried.dart';
@@ -261,11 +263,12 @@ class ReturnEntry extends SerialEntry {
 
   final List<BackLine> lines = [];
 
-  /// What this party can still return; null until the server has said it.
-  List<Returnable>? choices;
-  bool choicesFailed = false;
+  /// What this party can still return; null until the server has said it. It is
+  /// no part of the entry: hearing it changes nothing that has to be saved.
+  List<Returnable>? get choices => heard.value.choices;
+  bool get choicesFailed => heard.value.failed;
+  final heard = ValueNotifier<({List<Returnable>? choices, bool failed})>((choices: null, failed: false));
   String? _askedFor;
-  bool get choicesAsked => _askedFor != null && choices == null && !choicesFailed;
 
   Iterable<BackLine> get _real => lines.where((line) => !line.untouched);
 
@@ -274,10 +277,9 @@ class ReturnEntry extends SerialEntry {
     if (stock == Stock.serial || refunded) return;
     final whom = partyName;
     if (whom == _askedFor && !again) return;
-    choices = whom.isEmpty ? const [] : null;
-    choicesFailed = false;
+    heard.value = (choices: whom.isEmpty ? const [] : null, failed: false);
     _askedFor = whom;
-    if (whom.isEmpty) return changed();
+    if (whom.isEmpty) return;
     Answer? answer;
     try {
       answer = await session.ask(
@@ -288,22 +290,22 @@ class ReturnEntry extends SerialEntry {
       // Told where it is missed.
     }
     if (whom != _askedFor) return; // another party was chosen since
-    if (answer != null && answer.done) {
-      final day = fromCustomer(doc) ? 'invoice_date' : 'bill_date';
-      choices = [
-        for (final row in rowsOf(answer.body['lines']))
-          (
-            document: units(row[sourceIn(doc)]),
-            day: dayIn(row[day]) ?? '',
-            item: '${row['item_name']}',
-            cents: cents(row['unit_price']),
-            left: units(row['returnable']),
-          ),
-      ];
-    } else {
-      choicesFailed = true;
-    }
-    changed();
+    final day = fromCustomer(doc) ? 'invoice_date' : 'bill_date';
+    heard.value = (
+      failed: answer == null || !answer.done,
+      choices: answer == null || !answer.done
+          ? null
+          : [
+              for (final row in rowsOf(answer.body['lines']))
+                (
+                  document: units(row[sourceIn(doc)]),
+                  day: dayIn(row[day]) ?? '',
+                  item: '${row['item_name']}',
+                  cents: cents(row['unit_price']),
+                  left: units(row['returnable']),
+                ),
+            ],
+    );
   }
 
   /// The choices by the words they are chosen with.
@@ -573,6 +575,7 @@ Map<String, Object?> returnPaper(Doc doc, Json document, SignedIn stage) {
             'item': tr('Item'),
             'qty': tr('Qty'),
             'amount': tr('Amount'),
+            'refund': tr('Refund breakdown'),
           },
         },
       ],

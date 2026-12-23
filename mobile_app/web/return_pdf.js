@@ -16,7 +16,8 @@
      serials: [{serial, item, price}],
      lines:   [{number, item, qty, amount}],     those kept by quantity
      refunds: [{to, amount}],
-     words:   {total, document, item, qty, amount}   their column names
+     words:   {total, document, item, qty, amount,   their column names
+               refund}   a heading the website leaves in English
    })  the finished jsPDF document. The other words come from the
        website's own catalogue.
    ============================================================ */
@@ -93,7 +94,7 @@
 
     if (paper.refunds.length) {
       if (y > 245) { doc.addPage(); y = 20; }
-      doc.text(say("Refund breakdown"), M, y += 6);
+      doc.text(paper.words.refund || say("Refund breakdown"), M, y += 6);
       for (const one of paper.refunds) doc.text(`${one.to} · ${one.amount}`, M, y += 6);
     }
     y += 6;

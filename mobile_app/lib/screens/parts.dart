@@ -591,20 +591,23 @@ class _FindBoxState extends State<FindBox> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    focusNode: widget.focus,
-    onChanged: _typed,
-    onSubmitted: (_) => FocusScope.of(context).unfocus(),
-    autocorrect: false,
-    enableSuggestions: false,
-    textInputAction: TextInputAction.search,
-    decoration: InputDecoration(
-      labelText: widget.hint,
-      prefixIcon: const Icon(Icons.search),
-      suffixIcon: _text.text.isEmpty
-          ? null
-          : IconButton(onPressed: _clear, tooltip: tr('Clear'), icon: const Icon(Icons.close)),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: TextField(
+      controller: _text,
+      focusNode: widget.focus,
+      onChanged: _typed,
+      onSubmitted: (_) => FocusScope.of(context).unfocus(),
+      autocorrect: false,
+      enableSuggestions: false,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        labelText: widget.hint,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _text.text.isEmpty
+            ? null
+            : IconButton(onPressed: _clear, tooltip: tr('Clear'), icon: const Icon(Icons.close)),
+      ),
     ),
   );
 }

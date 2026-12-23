@@ -333,6 +333,8 @@ class IntakeEntry extends DealEntry {
     final what = {'item': line.item};
     if (line.item.isEmpty) return [(text: tr('Choose an item for every line.'), spot: line)];
     return [
+      if (line.counted && !rightQuantity(line.pieces))
+        (text: tr('Enter a whole quantity from 1 to 10,000 for %(item)s.', what), spot: line),
       if (costProblem(line.price) case final problem?)
         (
           text: problem == PriceProblem.decimals
@@ -342,10 +344,7 @@ class IntakeEntry extends DealEntry {
               : tr('%(item)s: enter a price above zero, or remove the line.', what),
           spot: line,
         ),
-      if (line.counted) ...[
-        if (!rightQuantity(line.pieces))
-          (text: tr('Enter a whole quantity from 1 to 10,000 for %(item)s.', what), spot: line),
-      ] else ...[
+      if (!line.counted) ...[
         if (line.bought.isEmpty && line.waiting.isEmpty) (text: tr('Add the serials of %(item)s.', what), spot: line),
         ...line.unchecked(line),
       ],

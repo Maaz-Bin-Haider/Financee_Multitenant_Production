@@ -81,6 +81,8 @@ class _PhoneAppState extends State<PhoneApp> {
             brightness: brightness,
             primary: const Color(0xFF8AB8FF),
             surface: const Color(0xFF111827),
+            surfaceContainer: const Color(0xFF161F2F),
+            surfaceContainerHigh: const Color(0xFF1A2434), // windows, and the calendar
             surfaceContainerHighest: const Color(0xFF1F2937),
             error: const Color(0xFFFCA5A5),
           )

@@ -88,7 +88,8 @@ class _IntakeEntryPageState extends State<IntakeEntryPage> with Entering<IntakeE
   Future<String?> agreed() async {
     final shipping = entry.shippingIn(lists);
     if (shipping == null || shipping.change == ShippingChange.none) return null;
-    return await sure(context, tr('Confirm shipping'), shipping.said, tr('Yes, save'), grave: false) ? null : '';
+    final yes = await asking(() => sure(context, tr('Confirm shipping'), shipping.said, tr('Yes, save'), grave: false));
+    return yes ? null : '';
   }
 
   @override
@@ -269,10 +270,10 @@ class IntakeCardState extends State<IntakeCard> {
   /// The first box that still needs something; none when it is the serials.
   FocusNode? get wanted => _line.item.isEmpty
       ? _item
-      : _entry.costProblem(_line.price) != null
-      ? _price
       : _line.counted && !rightQuantity(_line.pieces)
       ? _quantity
+      : _entry.costProblem(_line.price) != null
+      ? _price
       : rateOf(_line.rate).wrong
       ? _rate
       : null;
@@ -438,7 +439,11 @@ class _IntakeSerialsPageState extends State<IntakeSerialsPage> {
   }
 
   Future<void> _comment(Bought one) async {
-    final text = await showDialog<String>(context: context, builder: (_) => _CommentDialog(one));
+    final text = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _CommentDialog(one),
+    );
     if (text != null) widget.entry.set(() => one.comment = commentOf(text));
   }
 

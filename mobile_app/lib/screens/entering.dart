@@ -202,6 +202,9 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
   /// The lists of the page: what is sent may depend on them.
   Carried get lists;
 
+  /// What else the page has to show when it comes.
+  Listenable? get heard => null;
+
   // ── Save ───────────────────────────────────────────────────
 
   Set<Object> _held = const {}; // what was left out when the save was held back
@@ -219,6 +222,14 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
   /// What only the user can answer before it is sent. Null when it may go;
   /// otherwise what to say, or nothing when they know.
   Future<String?> agreed() async => null;
+
+  /// While its user is asked, the page behind the question waits quietly.
+  Future<T> asking<T>(Future<T> Function() question) async {
+    setState(() => preparing = false);
+    final said = await question();
+    if (mounted) setState(() => preparing = true);
+    return said;
+  }
 
   /// Brings the part of the page into view where something is missing. Null
   /// for what was left out.
@@ -265,7 +276,7 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([entry, saver, lists]),
+    listenable: Listenable.merge([entry, saver, lists, heard]),
     builder: (context, _) {
       final fresh = entry.number == null, busy = preparing || saver.busy;
       return Scaffold(
