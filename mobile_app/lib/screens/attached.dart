@@ -126,6 +126,8 @@ class _FilesCardState extends State<FilesCard> {
     ],
   );
 
+  bool _has(FileKind kind) => (_entry.fileOf(kind) ?? _storedAs(kind)) != null;
+
   Widget _line(FileKind kind) {
     final chosen = _entry.fileOf(kind), stored = _storedAs(kind);
     if (chosen == null) {
@@ -154,7 +156,8 @@ class _FilesCardState extends State<FilesCard> {
       children: [
         for (final kind in FileKind.values) _line(kind),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          // A file's own line leaves room under it.
+          padding: EdgeInsets.fromLTRB(16, FileKind.values.any(_has) ? 4 : 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,

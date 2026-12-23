@@ -660,7 +660,7 @@
 "No draft has anything still reserved.": "لا أرقام محجوزة في مسودات هذا الاختيار",
 "No draft has serials reserved for this range.": "لا أرقام محجوزة في مسودات هذا الاختيار",
 "No entries match this query.": "لا يوجد القيود لهذا الاختيار",
-"No entries yet": "لا يوجد القيود لهذا الاختيار",
+"No entries yet": "لا توجد قيود بعد",
 "No entries yet.": "لا قيود بعد.",
 "No entry for %(n)s days": "لا قيد منذ %(n)s يومًا",
 "No entry for 30 to 60 days": "لا قيد منذ 30 إلى 60 يومًا",

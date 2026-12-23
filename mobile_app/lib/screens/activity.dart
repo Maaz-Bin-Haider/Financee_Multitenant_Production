@@ -344,8 +344,10 @@ class _Scale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), greens = theme.colorScheme.greens;
-    final spans = [for (final (n, step) in steps.indexed) n + 1 < steps.length ? '$step–${steps[n + 1] - 1}' : '$step+']
-        .join(' · ');
+    // Each on its own: the row of them runs the way the squares do.
+    final spans = [
+      for (final (n, step) in steps.indexed) ltr(n + 1 < steps.length ? '$step–${steps[n + 1] - 1}' : '$step+'),
+    ].join(' · ');
     return DefaultTextStyle(
       style: theme.textTheme.bodySmall!.copyWith(color: theme.colorScheme.onSurfaceVariant),
       child: Wrap(
@@ -364,7 +366,7 @@ class _Scale extends StatelessWidget {
               Text(tr('More')),
             ],
           ),
-          Text('${ltr(spans)} ${tr('actions')}'),
+          Text('$spans ${tr('actions')}'),
         ],
       ),
     );
