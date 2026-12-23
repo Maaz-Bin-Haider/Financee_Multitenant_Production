@@ -313,6 +313,7 @@ def the_screen(twins):
                 r'<option value="([^"]+)">([^<]+)</option>', page.partition('id="walkInBank"')[2].partition("</select>")[0])],
         "texts": written("invoice-notes-data")["texts"],
         "allocates": "data-allocation-lookup" in page,
+        "places": False,  # with locations: test_mobile_transfers_http.py
     }
     told = twins.app.owner.get(SCREEN)
     chk(f"{kind}: the app's Sale screen is given what the page carries", told.json() == website, (told.json(), website))

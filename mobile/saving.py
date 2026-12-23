@@ -49,15 +49,22 @@ class Kind:
     reader: str | None = None  # the route that opens it, None for a save that leaves no document to open
     asked: str = "action=current&current_id={}"  # how the reader is asked for one
     called: str = ""  # its number in what the reader gives, where that is not the column's name
+    within: str = ""  # where an answer has the document under a name, beside other things
     only_asks: tuple = ()  # actions at the same address that save nothing
     beside: tuple = ()  # (route, first arguments) of what is part of it and has a reader of its own
     alone: str = ""  # taken before the save, where nothing else keeps two of them apart
     form: bool = False  # the page sends a form, and says in a message of the next page what became of it
     about: str = ""  # for a save about an entry that is no document itself: its number in the address
+    addressed: str = ""  # for a document whose number stands in the address, of its reader as well
 
     @property
     def name(self):
         return self.called or self.column
+
+    def found_in(self, answer):
+        """The document in what the reader, or a save, answers. None when there is none."""
+        document = answer.get(self.within) if self.within else answer
+        return document if isinstance(document, dict) and document.get(self.name) else None
 
 
 SALE = Kind("sale", "salesinvoices", "sales_invoice_id", "sale_id", "sale:get_sale")
@@ -79,6 +86,13 @@ CONTRA = Kind("contra", "contra_entries", "contra_id", "current_id", "contra:get
 # sends the amounts the screen showed, and the website refuses it when they are not those any more.
 ALLOCATION = Kind("allocation", form=True, about="entry_id")
 LINKED_EXPENSE = Kind("linked_expense", about="entry_id")
+# Whatever is done to a draft is a change of it, also the sale that is made from it.
+DRAFT = Kind("draft", "draftinvoices", "draft_invoice_id", "draft_invoice_id", "draft:get_draft",
+             asked="nav=current&draft_invoice_id={}", within="draft")
+DRAFT_RETURN = Kind("draft_return", "draftreturns", "draft_return_id", "draft_return_id", "draft:get_draft_return",
+                    asked="nav=current&draft_return_id={}", within="draft_return")
+TRANSFER = Kind("transfer", "stock_location_transfers", "transfer_id", reader="stock_locations:transfer", called="id",
+                within="transfer", addressed="transfer_id")
 
 # By the route that saves it.
 KINDS = {
@@ -94,6 +108,15 @@ KINDS = {
     "contra:contra": CONTRA,
     "invoice_allocations:entry": ALLOCATION,
     "landed_cost:entry": LINKED_EXPENSE,
+    "draft:save_draft": DRAFT,
+    "draft:delete_draft": DRAFT,
+    "draft:release_units": DRAFT,
+    "draft:cancel_draft": DRAFT,
+    "draft:convert_draft": DRAFT,
+    "draft:save_draft_return": DRAFT_RETURN,
+    "draft:delete_draft_return": DRAFT_RETURN,
+    "stock_locations:create_transfer": TRANSFER,
+    "stock_locations:transfer_step": TRANSFER,
 }
 READERS = {kind.reader: kind for kind in KINDS.values() if kind.reader}
 BY_KEY = {kind.key: kind for kind in KINDS.values()}
@@ -104,6 +127,9 @@ WITHOUT_KEY = {
     "sale:sale_bulk_serial_lookup", "purchase:purchase_serial_check", "opening_stock:check_serials",
     "invoice_allocations:release_preview", "landed_cost:check_serials", "mobile:settle",
     "stock_locations:opening_location",  # the location of a load: chosen twice, it is still that one
+    "stock_locations:save_location",  # and a name is given once: a second location of that name is refused
+    "stock_locations:check_serials", "stock_locations:sale_serials", "draft:serial_lookup", "draft:draft_return_lookup",
+    "draft:draft_summary", "draft:draft_return_summary", "draft:pending_report",
 }
 
 
@@ -225,8 +251,9 @@ def _view_of(request, route, args=(), query=""):
 
 def _read(request, kind, number):
     """The document as the website opens it, or None when it is not there."""
-    document = _view_of(request, kind.reader, query=kind.asked.format(number))
-    return document if document.get(kind.name) else None
+    if kind.addressed:
+        return kind.found_in(_view_of(request, kind.reader, (number,)))
+    return kind.found_in(_view_of(request, kind.reader, query=kind.asked.format(number)))
 
 
 def version_of(request, kind, document):
@@ -318,6 +345,7 @@ def _save(request, kind, view, args, kwargs):
     key, version = key_of(request.headers.get(KEY)), request.headers.get(VERSION, "")
     try:
         sent, number = _sent(request, kind)
+        number = kwargs.get(kind.addressed, number)
     except ValueError:
         return unreadable()
     if key is None or (number and not version):
@@ -349,7 +377,7 @@ def _save(request, kind, view, args, kwargs):
                 list(get_messages(request))  # nor does the website show it later what the app has shown
             number = (_kept(kind, sent, number) if number else
                       kwargs[kind.about] if kind.about else
-                      said.get(kind.sent_as) or said.get(kind.name) or _newest(kind))
+                      said.get(kind.sent_as) or (kind.found_in(said) or {}).get(kind.name) or _newest(kind))
             # What the database would only check at the end, while it can still be told in its own words.
             _run("SET CONSTRAINTS ALL IMMEDIATE")
             said["entry"] = entry_of(request, kind, number)
@@ -418,7 +446,8 @@ class SavingMiddleware(MiddlewareMixin):
         match = getattr(request, "resolver_match", None)
         if (match and match.view_name in READERS and request.method == "GET" and access.HEADER in request.headers
                 and response.status_code == 200):
-            kind, document = READERS[match.view_name], _said(response)
-            if document.get(kind.name):
+            kind = READERS[match.view_name]
+            document = kind.found_in(_said(response))
+            if document:
                 response[VERSION] = version_of(request, kind, document)
         return response

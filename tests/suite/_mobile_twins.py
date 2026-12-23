@@ -237,6 +237,19 @@ class Twin:
             self.company.delete()
 
 
+def opened(person, reader, number, asked="current_id"):
+    """A saved document, asked for the way its own reader is: in the address, or beside it."""
+    return person.get(reader.format(number)) if "{}" in reader else person.get(reader, action="current", **{asked: number})
+
+
+def without_names(said, username):
+    """An answer without what differs by its nature: who the owner is, and the hour."""
+    said = json.loads(json.dumps(said).replace(username, "the owner"))
+    if isinstance(said.get("transfer"), dict):
+        said["transfer"].pop("created_at", None)
+    return said
+
+
 def priced_as_text(body):
     """The website sends a price as a number and the app as text: "900.00". A price that is none is sent as it is."""
     lines = body.get("items")
@@ -283,15 +296,17 @@ class Twins:
         for twin in self.both:
             more = {}
             if number:
-                opened = twin.owner.get(reader, **{"action": "current", asked: number})
-                more = {"version": opened.headers.get("X-Financee-Go-Version")} if twin.in_app else {}
+                seen = opened(twin.owner, reader, number, asked)
+                more = {"version": seen.headers.get("X-Financee-Go-Version")} if twin.in_app else {}
             if twin.in_app:
                 more["key"] = str(uuid4())
             response = twin.owner.post(path, priced_as_text(body) if twin.in_app else body, **more)
-            said.append((response.status_code, response.json()))
+            answer = response.json()
+            entries = answer.pop("entry", None)
+            said.append((response.status_code, without_names(answer, twin.owner.user.username)))
         (site_code, site), (app_code, app) = said
-        entry = app.pop("entry", None)
-        done = site.get("success") is True or site.get("status") == "success"
+        entry = entries  # the app was the second
+        done = site.get("success") is True or site.get("status") == "success" or site.get("ok") is True
         chk(f"{self.kind}: {name}: the same answer", (site_code, site) == (app_code, app), said)
         if saved is not None:
             chk(f"{self.kind}: {name}: {'saved' if saved else 'refused'}", done == saved, site)
@@ -317,11 +332,19 @@ class Paper:
     changed: Callable | None  # (n, number) -> the same one with something else in it; None where nothing can be
     gone: Callable  # number -> (address, what the page sends to delete it)
     asked: str = "current_id"
+    within: str = ""  # where the reader gives the document under a name
+    changes: Callable | None = None  # number -> the address a change is sent to, where that is another one
+    recorded: bool = True  # in Team Activity, as the website does
+    deletes: bool = True  # False where nothing is ever deleted, and ``gone`` only takes it back
 
     def open(self, person, number):
         """(document, version)"""
-        answer = person.get(self.reader, **{"action": "current", self.asked: number})
-        return answer.json(), answer.headers.get("X-Financee-Go-Version")
+        answer = opened(person, self.reader, number, self.asked)
+        said = answer.json()
+        return (said.get(self.within) or {}) if self.within else said, answer.headers.get("X-Financee-Go-Version")
+
+    def change(self, number):
+        return self.changes(number) if self.changes else self.path
 
 
 def once(twins, paper):
@@ -338,13 +361,13 @@ def once(twins, paper):
     key, before = str(uuid4()), held()
     one = app.post(paper.path, paper.new(1), key=key).json()
     after = held()
-    chk(f"{kind}: one save makes one document, one activity and one key", grew(before)[:3] == [1, 1, 1], (one, grew(before)))
+    chk(f"{kind}: one save makes one document, one activity and one key", grew(before)[:3] == [1, paper.recorded, 1], (one, grew(before)))
     number = (one.get("entry") or {}).get("id")
     chk(f"{kind}: the app is told its number and what was saved",
         number and one["entry"]["document"][paper.number] == number and one["entry"]["version"], one)
     again = app.post(paper.path, paper.new(1), key=key).json()
     chk(f"{kind}: the same save sent again is answered with the same document",
-        again.get("success") and again["entry"] == one["entry"], again)
+        again.get("success") and again.get("entry") == one["entry"], again)
     chk(f"{kind}: and saves nothing", held() == after, grew(after))
     other = app.post(paper.path, paper.new(2), key=key)
     chk(f"{kind}: another one with the same key is refused", other.status_code == 409 and held() == after, other.content)
@@ -356,7 +379,7 @@ def once(twins, paper):
     key, before = str(uuid4()), held()
     said = alongside(*[lambda phone=phone: phone.post(paper.path, paper.new(2), key=key).json() for phone in phones])
     chk(f"{kind}: three copies at the same moment make one", len({(one.get("entry") or {}).get("id") for one in said}) == 1
-        and all(one.get("entry") for one in said) and grew(before)[:3] == [1, 1, 1], (said, grew(before)))
+        and all(one.get("entry") for one in said) and grew(before)[:3] == [1, paper.recorded, 1], (said, grew(before)))
 
     key, before = str(uuid4()), held()
     told = app.settle(paper.kind, key).json()
@@ -390,16 +413,18 @@ def meanwhile(twins, paper, number, other):
     document, version = paper.open(app, number)
     chk(f"{kind}: opened twice, the same version", version and version == paper.open(app, number)[1], document)
     if paper.changed:
-        theirs = site.post(paper.path, paper.changed(1, number)).json()
-        chk(f"{kind}: somebody changes it on the website", theirs.get("success"), theirs)
+        theirs = site.post(paper.change(number), paper.changed(1, number)).json()
+        chk(f"{kind}: somebody changes it on the website", theirs.get("success") or theirs.get("ok"), theirs)
         now = paper.open(app, number)
         chk(f"{kind}: which gives it another version", now[1] != version, now)
-        mine = app.post(paper.path, paper.new(1) | paper.changed(1, number), key=str(uuid4()), version=version)
+        mine = app.post(paper.change(number), paper.new(1) | paper.changed(1, number), key=str(uuid4()), version=version)
         chk(f"{kind}: a change made from the old one is refused",
             mine.status_code == 409 and mine.json()["status"] == "stale", mine.content)
         path, gone = paper.gone(number)
         mine = app.post(path, gone, key=str(uuid4()), version=version)
         chk(f"{kind}: so is deleting it", mine.status_code == 409 and paper.open(app, number) == now, mine.content)
+    if not paper.deletes:
+        return
     path, gone = paper.gone(other)
     version = paper.open(app, other)[1]
     theirs = site.post(path, gone).json()
@@ -446,9 +471,10 @@ def apart(twins, paper, number):
             said.content)
         if allowed:
             entry = said.json()["entry"]
-            path, gone = paper.gone(entry["id"])
-            said = person.post(path, gone, key=str(uuid4()), version=entry["version"])
-            chk(f"{kind}: but not delete it", b'"entry"' not in said.content, said.content)
+            if paper.deletes:
+                path, gone = paper.gone(entry["id"])
+                said = person.post(path, gone, key=str(uuid4()), version=entry["version"])
+                chk(f"{kind}: but not delete it", b'"entry"' not in said.content, said.content)
             key = str(uuid4())
             person.post(paper.path, paper.new(6), key=key)
             person.user.user_permissions.remove(*Permission.objects.filter(codename__in=(look, make)))
@@ -458,7 +484,7 @@ def apart(twins, paper, number):
     before = t.one("SELECT count(*) FROM mobile_requests")
     plain = Person(company, superuser=True).post(paper.path, paper.new(7), key=str(uuid4())).json()
     chk(f"{kind}: the website's own requests do not come through here", "entry" not in plain
-        and (plain.get("success") or plain.get("status") == "success")
+        and (plain.get("success") or plain.get("status") == "success" or plain.get("ok"))
         and t.one("SELECT count(*) FROM mobile_requests") == before, plain)
 
 

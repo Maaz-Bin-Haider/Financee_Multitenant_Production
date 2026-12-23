@@ -21,14 +21,25 @@ from landed_cost.purchase import page_data as shipping_data
 from landed_cost.reports import can_see_bill_cost, linked_costs_visible
 from landed_cost.views import can_view as attaches, workspace_state
 from sale.walk_in import payment_context
-from spotlight.policy import DOCUMENTS, Target
+from spotlight.policy import DOCUMENTS, PAGES, Target
 from stock_locations.purchase import page_data as location_data
+from stock_locations.reports import sale_page_data
+from stock_locations.transfers import page_data as transfer_data
+from stock_locations.views import can_manage, can_open, location_state
 
 
 @dataclass(frozen=True)
 class Screen:
-    target: Target
+    target: Target  # or anything else that says who may open it
     carried: Callable
+
+
+class LocationsPage:
+    """It has no Target: its switch is in the company's own schema. What was recorded stays to be read after the
+    company has switched them off."""
+    @staticmethod
+    def allowed(request):
+        return can_open(request) and location_state(request)[0]
 
 
 def items_by_quantity(request):
@@ -42,13 +53,14 @@ def items_by_quantity(request):
     return (json.loads(stock) if isinstance(stock, str) else stock) or []
 
 
-def parties(request):
+def parties(request, only=""):
     """The names of /parties/autocomplete-party without a cash account, or None for
     who may not ask it (PROTECTED_PREFIX_PERMS in financee/security.py)."""
     if not request.user.has_perm("auth.view_party"):
         return None
     with connection.cursor() as cursor:
-        cursor.execute("SELECT party_name FROM Parties WHERE COALESCE(is_cash, false) = false ORDER BY party_name")
+        cursor.execute("SELECT party_name FROM Parties WHERE COALESCE(is_cash, false) = false "
+                       f"{only} ORDER BY party_name")
         return [name for name, in cursor.fetchall()]
 
 
@@ -76,7 +88,25 @@ def _sale(request):
         # None where the sale has no notes for its PDF at all.
         "texts": pdf_settings()["texts"] if notes_on(request) else None,
         "allocates": has_workspace(request),
+        "places": _places(request, "sale"),
     }
+
+
+def _places(request, screen):
+    """Whether this screen says at which location the entered pieces are."""
+    return sale_page_data(request, screen) is not None
+
+
+def _draft(request):
+    """A draft is for whoever can be billed on credit (?receivable=1 of the same box)."""
+    return {"parties": parties(request, "AND party_type IN ('Customer', 'Both')"), "places": _places(request, "draft")}
+
+
+def _transfers(request):
+    """Who may manage the locations, ship between them and receive. The locations themselves have an address."""
+    enabled = location_state(request)[1]
+    return {"enabled": enabled, "manages": enabled and can_manage(request),
+            "transfers": without_labels(transfer_data(request, enabled))}
 
 
 def _bought(request, screen):
@@ -119,4 +149,8 @@ SCREENS = {
     "purchase_return": Screen(DOCUMENTS["purchase_return"], _return),
     **{kind: Screen(DOCUMENTS[kind], _money(kind)) for kind in ("receipt", "payment", "contra")},
     "opening_stock": Screen(DOCUMENTS["opening_stock"], lambda request: _bought(request, "opening")),
+    "draft": Screen(DOCUMENTS["draft"], _draft),
+    "confirm": Screen(PAGES["confirm"], lambda request: {"places": _places(request, "convert")}),
+    "draft_return": Screen(DOCUMENTS["draft_return"], _return),
+    "transfer": Screen(LocationsPage, _transfers),
 }

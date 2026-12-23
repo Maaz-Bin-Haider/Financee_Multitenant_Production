@@ -125,7 +125,9 @@ def settle(request):
     if number is not None:
         # The save was this person's own, so they may know its number. The
         # document itself is for who may see such documents today.
-        seen = kind.reader and DOCUMENTS[kind.key].allowed(request)
+        # A transfer is not among them: its reader asks for the right and the company's setting itself.
+        page = DOCUMENTS.get(kind.key)
+        seen = kind.reader and (page is None or page.allowed(request))
         answer["entry"] = (saving.entry_of(request, kind, number) if seen
                            else {"id": number, "document": None, "version": None})
     return JsonResponse(answer)
