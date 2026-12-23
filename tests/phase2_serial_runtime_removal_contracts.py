@@ -408,10 +408,11 @@ checks = {
     # Re-pinned 2026-12-23 for the side panel's Opening group (293 -> 294): new
     # templates/base/nav_groups.html, the script the new side panel had, which the
     # earlier one now includes too. new_look_side_panel.html and base_styling.css
-    # hold the group and financee_icons.css has its flag. No other screen changed.
+    # hold the group, financee_icons.css has its flag, and base_new_look.css sets the
+    # links a little closer on a short laptop screen. No other screen changed.
     "294 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 294
-        and files_hash(serial_ui_paths) == "66b532781c3a0a14070397fad33b59e682ee93ef7e5da02f5f6bfd5bf6e609c8",
+        and files_hash(serial_ui_paths) == "71b95610c4e95ed5a5a4450eb0262396584d6d590a26c0f2f9699db1d2555863",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

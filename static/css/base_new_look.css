@@ -647,7 +647,7 @@ html[dir="rtl"] .sidebar .logout-link i {
 
 /* A short laptop screen: the same list, set a little closer. */
 @media (min-width: 769px) and (max-height: 760px) {
-  .nav-links a, .nav-links summary { min-height: 2.25rem; }
+  .nav-links a, .nav-links summary { min-height: 2.12rem; }
   .nav-links .nav-group > a { min-height: 2.05rem; }
   .sidebar .nav-sep { margin-block: 0.22rem; }
   .sidebar .sidebar-header { padding-top: 0.65rem; padding-bottom: 0.4rem; }

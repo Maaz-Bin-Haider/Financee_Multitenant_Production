@@ -420,9 +420,10 @@ textarea {
   display: none;
 }
 
-.nav-links summary span {
+.sidebar .nav-links summary span {
   flex: 1;
   min-width: 0;
+  color: inherit;
 }
 
 .nav-links summary i {
