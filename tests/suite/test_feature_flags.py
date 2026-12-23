@@ -627,6 +627,31 @@ def check_looks(company):
         return sorted(link for link in set(re.findall(r'(?:src|href)="(/static/[^"]+)"', html))
                       if not any(name in link for name in look_files))
 
+    def check_opening(look):
+        """Opening Cash, Opening Stock and Owner Equity stand in one group, and nowhere else in the panel."""
+        links = ("/set-opening/", "/opening-stock/", "/owner-equity/")
+
+        def panel(off):
+            set_features(company.pk, off)
+            _, html = page("/home/")
+            menu = html[html.find('<nav class="nav-links">'):html.find("</nav>")]
+            return menu, re.findall(r'<details class="nav-group" data-nav-group="opening">.*?</details>', menu, re.S)
+
+        menu, groups = panel([])
+        chk(f"{look}: one Opening group holds Opening Cash, Opening Stock and Owner Equity, in that order",
+            len(groups) == 1 and re.findall(r'href="([^"]+)"', groups[0]) == list(links)
+            and all(exact(groups[0], words) for words in ("Opening Cash", "Opening Stock", "Owner Equity"))
+            and re.search(r"<summary>.*<span>Opening</span>.*</summary>", groups[0]) is not None, groups)
+        chk(f"{look}: none of the three is in the panel a second time",
+            all(menu.count(f'href="{link}"') == 1 for link in links))
+        menu, groups = panel(["opening_cash", "owner_equity"])
+        chk(f"{look}: a switch takes its own link out of the group and leaves the others",
+            len(groups) == 1 and re.findall(r'href="([^"]+)"', groups[0]) == ["/opening-stock/"], groups)
+        menu, groups = panel(["opening_cash", "opening_stock", "owner_equity"])
+        chk(f"{look}: with all three switched off there is no Opening group",
+            not groups and not any(f'href="{link}"' in menu for link in links))
+        set_features(company.pk, [])
+
     def inside(html):
         """What a screen shows beside the side panel, without the token that changes on every load."""
         start, end = html.find('<main class="main-content">'), html.find("</main>")
@@ -640,15 +665,16 @@ def check_looks(company):
     chk("earlier look: the side panel, its icons and its stylesheet are the earlier ones",
         "css/base_styling" in old_home and 'class="settings-link' in old_home and "fa-solid fa-house" in old_home
         and not any(marker in old_home for marker in (
-            "css/base_new_look", "css/financee_icons", "data-nav-group", 'class="new-look', 'class="fi ')))
+            "css/base_new_look", "css/financee_icons", 'data-nav-group="more"', 'class="new-look', 'class="fi ')))
     chk("earlier look: the side panel keeps its words",
         all(exact(old_home, words) for words in ("Payments", "Receipts", "Contra Entry", "Parties", "Accounts Reports")),
         [words for words in ("Payments", "Receipts", "Contra Entry", "Parties", "Accounts Reports") if not exact(old_home, words)])
     _, old_sale = page("/sale/sales/")
+    check_opening("earlier look")
 
     LOOK["new"] = True
     try:
-        set_features(company.pk, [])
+        check_opening("new look")
         resp, new_home = page("/home/")
         chk("the Dashboard is Overview and Insights",
             resp.status_code == 200 and 'id="fd-root"' in new_home and "js/home_dashboard" in new_home
@@ -662,7 +688,7 @@ def check_looks(company):
             and (exact(new_home, "Customers & Suppliers") or exact(new_home, "Customers &amp; Suppliers")))
         _, new_sale = page("/sale/sales/")
         chk("another screen gets the new side panel and nothing else",
-            'data-nav-group="more"' in new_sale and "data-nav-group" not in old_sale
+            'data-nav-group="more"' in new_sale and 'data-nav-group="more"' not in old_sale
             and assets(new_sale) == assets(old_sale) and inside(new_sale) is not None
             and inside(new_sale) == inside(old_sale),
             sorted(set(assets(new_sale)) ^ set(assets(old_sale))))

@@ -215,15 +215,25 @@
                 <i class="fa-solid fa-chart-pie"></i> {% translate "Monthly Reports" %}
             </a>
             {% endif %}
+            {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled or perms.auth.view_opening_stock and features.opening_stock.enabled or perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
+            <details class="nav-group" data-nav-group="opening">
+              <summary><i class="fa-solid fa-flag"></i><span>{% translate "Opening" %}</span><i class="fa-solid fa-chevron-down nav-chev"></i></summary>
             {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled %}
             <a href="{% url 'set_opening:set_opening' %}" class="{% if request.resolver_match.url_name == 'set_opening' %}active{% endif %}">
-                <i class="fa-solid fa-sliders"></i> {% translate "Set Opening" %}
+                <i class="fa-solid fa-sliders"></i> {% translate "Opening Cash" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.view_opening_stock and features.opening_stock.enabled %}
+            <a href="{% url 'opening_stock:opening_stock' %}" class="{% if request.resolver_match.url_name == 'opening_stock' %}active{% endif %}">
+                <i class="fa-solid fa-boxes-stacked"></i> {% translate "Opening Stock" %}
             </a>
             {% endif %}
             {% if perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
             <a href="{% url 'owner_equity:owner_equity' %}" class="{% if request.resolver_match.url_name == 'owner_equity' %}active{% endif %}">
                 <i class="fa-solid fa-user-tie"></i> {% translate "Owner Equity" %}
             </a>
+            {% endif %}
+            </details>
             {% endif %}
             {% if perms.auth.can_close_period and features.month_close.enabled %}
             <a href="{% url 'month_close:month_close' %}" class="{% if request.resolver_match.url_name == 'month_close' %}active{% endif %}">
@@ -237,11 +247,6 @@
                 <i class="fa-solid fa-chart-line"></i> {% translate "Sales Reports" %}
             </a>
             {% endif %}
-            {% endif %}
-            {% if perms.auth.view_opening_stock and features.opening_stock.enabled %}
-            <a href="{% url 'opening_stock:opening_stock' %}" class="{% if request.resolver_match.url_name == 'opening_stock' %}active{% endif %}">
-                <i class="fa-solid fa-boxes-stacked"></i> {% translate "Opening Stock" %}
-            </a>
             {% endif %}{% stock_location_menu as show_stock_locations %}{% if show_stock_locations %}
             <a href="{% url 'stock_locations:page' %}" class="{% if request.resolver_match.app_name == 'stock_locations' %}active{% endif %}">
                 <i class="fa-solid fa-location-dot"></i> {% translate "Stock Locations" %}
@@ -253,6 +258,7 @@
             <a href="{% url 'reportmailer:report_email' %}" class="{% if request.resolver_match.app_name == 'reportmailer' %}active{% endif %}"><i class="fa-solid fa-paper-plane"></i> {% translate "Report Email" %}</a>
             {% endif %}
             </nav>
+{% include "base/nav_groups.html" %}
         </div>
 
         <!-- Footer -->
@@ -326,13 +332,11 @@
         const text = link.textContent.toLowerCase();
         link.classList.toggle("hidden-link", !text.includes(query));
     });
-    {% if new_look %}
     document.querySelectorAll(".nav-links .nav-group").forEach(group => {
         const found = group.querySelector("a:not(.hidden-link)");
         group.classList.toggle("hidden-link", !found);
         if (query) group.open = !!found;
     });
-    {% endif %}
     }
    </script>
   <!-- JS for menu toggle -->

@@ -19,7 +19,7 @@
         </div>
         <!-- Scrollable Nav -->
         <div class="sidebar-scroll">
-            {# Daily work first, then the lists, then four groups that open on a press. Each link keeps its own switch and permission. #}
+            {# Daily work first, then the lists, then the groups that open on a press. Each link keeps its own switch and permission. #}
             <nav class="nav-links">
             <a href="{% url 'home:home' %}" class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'home_redirect' %}active{% endif %}">
                 <i class="fi fi-home" aria-hidden="true"></i> {% if features.dashboard.enabled %}{% translate "Dashboard" %}{% else %}{% translate "Home" %}{% endif %}
@@ -129,6 +129,26 @@
             {% endif %}
             </details>
             {% endif %}
+            {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled or perms.auth.view_opening_stock and features.opening_stock.enabled or perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
+            <details class="nav-group" data-nav-group="opening">
+              <summary><i class="fi fi-flag" aria-hidden="true"></i><span>{% translate "Opening" %}</span><i class="fi fi-chev-d nav-chev" aria-hidden="true"></i></summary>
+            {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled %}
+            <a href="{% url 'set_opening:set_opening' %}" class="{% if request.resolver_match.url_name == 'set_opening' %}active{% endif %}">
+                <i class="fi fi-wallet" aria-hidden="true"></i> {% translate "Opening Cash" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.view_opening_stock and features.opening_stock.enabled %}
+            <a href="{% url 'opening_stock:opening_stock' %}" class="{% if request.resolver_match.url_name == 'opening_stock' %}active{% endif %}">
+                <i class="fi fi-box" aria-hidden="true"></i> {% translate "Opening Stock" %}
+            </a>
+            {% endif %}
+            {% if perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
+            <a href="{% url 'owner_equity:owner_equity' %}" class="{% if request.resolver_match.url_name == 'owner_equity' %}active{% endif %}">
+                <i class="fi fi-user" aria-hidden="true"></i> {% translate "Owner Equity" %}
+            </a>
+            {% endif %}
+            </details>
+            {% endif %}
             <details class="nav-group" data-nav-group="more">
               <summary><i class="fi fi-grid" aria-hidden="true"></i><span>{% translate "More" %}</span><i class="fi fi-chev-d nav-chev" aria-hidden="true"></i></summary>
             {% can_open_allocation_workspace as show_invoice_allocations %}
@@ -137,24 +157,10 @@
                 <i class="fi fi-layers" aria-hidden="true"></i> {% translate "Invoice Allocations" %}
             </a>
             {% endif %}
-            {% if perms.auth.view_opening_stock and features.opening_stock.enabled %}
-            <a href="{% url 'opening_stock:opening_stock' %}" class="{% if request.resolver_match.url_name == 'opening_stock' %}active{% endif %}">
-                <i class="fi fi-box" aria-hidden="true"></i> {% translate "Opening Stock" %}
-            </a>
-            {% endif %}{% stock_location_menu as show_stock_locations %}{% if show_stock_locations %}
+            {% stock_location_menu as show_stock_locations %}{% if show_stock_locations %}
             <a href="{% url 'stock_locations:page' %}" class="{% if request.resolver_match.app_name == 'stock_locations' %}active{% endif %}">
                 <i class="fi fi-store" aria-hidden="true"></i> {% translate "Stock Locations" %}
             </a>{% endif %}
-            {% if perms.auth.can_set_or_update_opening and features.opening_cash.enabled %}
-            <a href="{% url 'set_opening:set_opening' %}" class="{% if request.resolver_match.url_name == 'set_opening' %}active{% endif %}">
-                <i class="fi fi-wallet" aria-hidden="true"></i> {% translate "Opening Cash" %}
-            </a>
-            {% endif %}
-            {% if perms.auth.can_manage_owner_equity and features.owner_equity.enabled %}
-            <a href="{% url 'owner_equity:owner_equity' %}" class="{% if request.resolver_match.url_name == 'owner_equity' %}active{% endif %}">
-                <i class="fi fi-user" aria-hidden="true"></i> {% translate "Owner Equity" %}
-            </a>
-            {% endif %}
             {% if perms.auth.can_close_period and features.month_close.enabled %}
             <a href="{% url 'month_close:month_close' %}" class="{% if request.resolver_match.url_name == 'month_close' %}active{% endif %}">
                 <i class="fi fi-lock" aria-hidden="true"></i> {% translate "Month-End Close" %}
@@ -171,32 +177,7 @@
             </a>
             </details>
             </nav>
-            <script>
-              /* Before the menu is painted: a group with nothing in it goes, a group with one
-                 link shows that link itself, and the group of the open page is open. */
-              (function () {
-                var open = [];
-                try { open = JSON.parse(localStorage.getItem("financee_nav_open") || "[]"); } catch (e) {}
-                document.querySelectorAll(".nav-links .nav-group").forEach(function (group) {
-                  var links = group.querySelectorAll("a");
-                  if (!links.length) { group.remove(); return; }
-                  if (links.length === 1) { group.replaceWith(links[0]); return; }
-                  group.open = !!group.querySelector("a.active") || open.indexOf(group.dataset.navGroup) >= 0;
-                  /* Only what the user opens or shuts is remembered. The group of the open
-                     page opens by itself, and that is not a choice to carry to other pages. */
-                  group.querySelector("summary").addEventListener("click", function () {
-                    setTimeout(function () {
-                      var kept = [];
-                      document.querySelectorAll(".nav-links .nav-group[open]").forEach(function (g) {
-                        if (g === group || !g.querySelector("a.active") || open.indexOf(g.dataset.navGroup) >= 0) kept.push(g.dataset.navGroup);
-                      });
-                      open = kept;
-                      try { localStorage.setItem("financee_nav_open", JSON.stringify(kept)); } catch (e) {}
-                    }, 0);
-                  });
-                });
-              })();
-            </script>
+{% include "base/nav_groups.html" %}
         </div>
 
         <!-- Footer -->

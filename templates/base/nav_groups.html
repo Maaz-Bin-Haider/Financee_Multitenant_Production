@@ -1,0 +1,27 @@
+{# The groups of links in the side panel, for both looks. Included right after the menu. #}
+            <script>
+              /* Before the menu is painted: a group with nothing in it goes, a group with one
+                 link shows that link itself, and the group of the open page is open. */
+              (function () {
+                var open = [];
+                try { open = JSON.parse(localStorage.getItem("financee_nav_open") || "[]"); } catch (e) {}
+                document.querySelectorAll(".nav-links .nav-group").forEach(function (group) {
+                  var links = group.querySelectorAll("a");
+                  if (!links.length) { group.remove(); return; }
+                  if (links.length === 1) { group.replaceWith(links[0]); return; }
+                  group.open = !!group.querySelector("a.active") || open.indexOf(group.dataset.navGroup) >= 0;
+                  /* Only what the user opens or shuts is remembered. The group of the open
+                     page opens by itself, and that is not a choice to carry to other pages. */
+                  group.querySelector("summary").addEventListener("click", function () {
+                    setTimeout(function () {
+                      var kept = [];
+                      document.querySelectorAll(".nav-links .nav-group[open]").forEach(function (g) {
+                        if (g === group || !g.querySelector("a.active") || open.indexOf(g.dataset.navGroup) >= 0) kept.push(g.dataset.navGroup);
+                      });
+                      open = kept;
+                      try { localStorage.setItem("financee_nav_open", JSON.stringify(kept)); } catch (e) {}
+                    }, 0);
+                  });
+                });
+              })();
+            </script>

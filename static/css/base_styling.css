@@ -400,6 +400,68 @@ textarea {
   color: #60a5fa;
 }
 
+/* A group of links that opens on a press (Opening): drawn as a link, its own links set in under it. */
+.nav-links summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  color: var(--sidebar-link);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.nav-links summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-links summary span {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav-links summary i {
+  font-size: 0.85rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  opacity: 0.75;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.nav-links summary .nav-chev {
+  font-size: 0.7rem;
+}
+
+.nav-links .nav-group[open] > summary .nav-chev {
+  transform: rotate(180deg);
+}
+
+.nav-links summary:hover {
+  background: rgba(255,255,255,0.07);
+  color: #e2e8f0;
+}
+
+.nav-links summary:hover i {
+  opacity: 1;
+}
+
+.nav-links .nav-group > a {
+  margin-top: 2px;
+  margin-inline-start: 1.25rem;
+}
+
+/* The group that holds the open page says so while it is shut. */
+.nav-links .nav-group:not([open]):has(a.active) > summary {
+  color: var(--sidebar-active-text);
+  font-weight: 500;
+}
+
 .hidden-link {
   display: none !important;
 }

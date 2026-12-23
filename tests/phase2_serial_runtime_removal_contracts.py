@@ -405,9 +405,13 @@ checks = {
     # let the page be as narrow as a phone, sales_reports.js starts without the PDF
     # button, Serial Ledger Sold Flag has the id that marks it as open, and Update
     # Party says that the party was saved.
-    "293 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 293
-        and files_hash(serial_ui_paths) == "3b87ad5b32295d99105a67702ec102707601d858b156994ad507b4b323f2aa58",
+    # Re-pinned 2026-12-23 for the side panel's Opening group (293 -> 294): new
+    # templates/base/nav_groups.html, the script the new side panel had, which the
+    # earlier one now includes too. new_look_side_panel.html and base_styling.css
+    # hold the group and financee_icons.css has its flag. No other screen changed.
+    "294 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 294
+        and files_hash(serial_ui_paths) == "66b532781c3a0a14070397fad33b59e682ee93ef7e5da02f5f6bfd5bf6e609c8",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

@@ -373,7 +373,7 @@ def check_dashboard_pages(client, company):
         chk("dashboard: a company with the earlier look keeps the one-page Dashboard and the earlier side panel",
             "js/home_script" in html and "css/base_styling" in html and 'class="settings-link' in html
             and not any(marker in html for marker in ('id="fd-root"', "js/home_dashboard", "css/base_new_look",
-                                                      "css/financee_icons", "data-nav-group", 'class="new-look')))
+                                                      "css/financee_icons", 'data-nav-group="more"', 'class="new-look')))
         Company.objects.filter(pk=company.pk).update(disabled_features=registry.with_look(before, True))
         _check_new_dashboard(client, company)
     finally:

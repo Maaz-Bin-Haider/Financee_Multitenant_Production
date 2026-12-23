@@ -1099,9 +1099,10 @@ the repository, and a company is sent one or the other:
   `home_view` renders one Dashboard page. Both Dashboards read the same
   `/home/api/` requests.
 - **What must stay true.** The earlier look's files are the ones on `main`
-  before the redesign, byte for byte (`home_template.html`, `home_script.js`,
+  before the redesign (`home_template.html`, `home_script.js`,
   `base_styling.css`, `locale.css`), and the earlier branch of `base.html` is
-  that file's own text. Three shared files serve both and act for the new
+  that file's own text; they change only for something the owner asks of both
+  looks, such as the Opening group. Three shared files serve both and act for the new
   look only where it is marked: `dark_mode.css` (`body.new-look`, `.fd`),
   `dark_mode.js` (an icon with the class `fi`) and `locale.css` (untouched;
   the new side panel's right-to-left rules are in `base_new_look.css`). A
@@ -1110,6 +1111,18 @@ the repository, and a company is sent one or the other:
   company in each look and compares another screen between them.
 
 Everything below describes the new look.
+
+**The Opening group (both looks).** The owner's request of 2026-12-23: Opening
+Cash, Opening Stock and Owner Equity stand under one "Opening" entry of the
+side panel that opens on a press. Before, the earlier look had the three
+directly in the panel (Opening Cash as "Set Opening") and the new look had
+them in More. The pages, their addresses, permissions and switches are the
+ones they were. Each look writes its own group
+(`<details class="nav-group" data-nav-group="opening">`, only for a user who
+may open one of the three), and both include `templates/base/nav_groups.html`,
+the script that runs a panel's groups. `base_styling.css` draws the earlier
+look's group. Tests: `node tests/test_side_panel.js`, and `check_opening` in
+`tests/suite/test_feature_flags.py` for each look.
 
 **One address, two pages.** `/home/` holds Overview and Insights as two panes
 of `templates/home_templtes/home_dashboard.html` (`#fd-overview`,
@@ -1209,12 +1222,13 @@ kind (`data-fd-k`, `data-fd-v`).
 
 **Side panel.** One flat navy panel in both themes: the coins logo, one search
 box (Search everything where the company has it, the menu's own filter
-otherwise), the daily links, then four groups that open and shut (Returns,
-Reports, Draft Bills, More) and a foot with the user's initials, name, dark
+otherwise), the daily links, then five groups that open and shut (Returns,
+Reports, Draft Bills, Opening, More) and a foot with the user's initials, name, dark
 mode and sign out. Its words are the design's: Receive Money, Pay Money,
 Transfer Money, Customers & Suppliers, Ledgers & Balances, Sales & Profit
 Reports, Opening Cash. The pages, their addresses and their permissions are
-the ones they were. A script right after the menu removes a group with nothing
+the ones they were. A script right after the menu
+(`templates/base/nav_groups.html`) removes a group with nothing
 in it and shows the single link of a group with one; the group of the open
 page opens by itself, and only what the user opens or shuts is remembered
 (`localStorage["financee_nav_open"]`). Settings is a link in More and a round
@@ -1284,6 +1298,7 @@ Conventions:
 - `tests/suite/test_feature_flags.py` covers the per-company switches; on builds with the new-company default plan it also checks the plan itself, the admin add view and its two actions, `provision_tenant`, and the module, dashboard-widget, PDF and draft-screen switches (older images in the Phase 3B rehearsal skip those). Because companies created by `provision_tenant` or the admin now start on the default plan, HTTP harnesses switch on the features they exercise and restore the company's own switches afterwards (`test_attachments.py`, `test_http.py`, `test_drafts.py`); companies created directly in code keep everything on.
 - `tests/suite/test_attachments.py` adds dedicated document-attachment coverage for sale, purchase, sale return, purchase return, payment, receipt, and contra documents: upload/update/replacement, preservation of the unselected file kind, metadata/preview/download endpoints, invalid file validation, cleanup, failed-delete preservation, attachment-only bypass for sale/purchase/returns, and no bypass for payments/receipts/contra.
 - `node tests/test_dashboard_pages.js` covers the Dashboard's Overview without a browser: whole-rupee figures with lakh and crore, the net profit of the month so far (never a loss for one day), the bell, the popup of the day's expenses and the count of today's entries. `tests/suite/test_http.py` checks the two pages, the boxes a member may see and the stock worth against the Stock Worth report.
+- `node tests/test_side_panel.js` covers the side panel's groups without a browser: an empty group goes, a single link stands alone, the open page's group is open, only the user's own presses are remembered, and the menu's filter opens a group that holds a match.
 - `tests/run_tests.sh` runs `test_system.py` and `test_http.py` in Docker and can reset tenant schemas with `--reset`. `test_system.py` always exits 0, so read its `TOTAL FAILURES` line.
 - **Serial-only enforcement tests.** `tests/phase1_serial_only_creation.py`
   proves no supported path can express a non-serial company (the retired

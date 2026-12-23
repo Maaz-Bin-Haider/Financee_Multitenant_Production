@@ -62,6 +62,7 @@ jobs:
       - run: node tests/test_report_periods.js
       - run: node tests/test_report_screens.js
       - run: node tests/test_dashboard_pages.js
+      - run: node tests/test_side_panel.js
       - run: python tests/test_report_email_rendering.py
       - run: bash tests/test_report_worker_lifecycle.sh
       - run: python tests/phase0_serial_only_discovery_contracts.py
