@@ -81,6 +81,7 @@ for key, label, route, perm, tab, group in (
     ('trial', gettext_noop('Trial Balance'), 'trial-balance', 'view_trial_balance', 'trial', 'accounts'),
     ('receivable', gettext_noop('Accounts Receivable'), 'accounts-receivable', 'view_receivable', 'receivable', 'accounts'),
     ('payable', gettext_noop('Accounts Payable'), 'accounts-payable', 'view_payable', 'payable', 'accounts'),
+    ('expenses', gettext_noop('Expenses'), 'expenses', 'view_trial_balance', 'expenses', 'accounts'),
     ('stock', gettext_noop('Stock Report'), 'stock-summary', 'view_stock_summary', 'summary', 'stock'),
     ('stock_serial', gettext_noop('Stock Serial Wise'), 'stock-report', 'view_serial_wise_stock', 'stock', 'stock'),
     ('worth', gettext_noop('Stock Worth'), 'stock-worth-report', 'view_stock_worth_report', 'worth', 'stock'),
@@ -97,7 +98,7 @@ for key, label, route, perm, tab, group in (
 ):
     page_perm = ('view_accounts_reports_page',) if group == 'accounts' else ('view_stock_reports_page',) if group == 'stock' else ()
     PAGES[key] = Target(label, '/accountsReports/' + route + '/', page_perm + (perm,), report=tab,
-                        words='tb balance' if key == 'trial' else '')
+                        words={'trial': 'tb balance', 'expenses': 'expense ledger balance spent'}.get(key, ''))
 for key, label, perm in (
     ('summary', gettext_noop('Sales Summary'), 'sales_summary'),
     ('product_profitability', gettext_noop('Product Profitability'), 'product_profitability'),

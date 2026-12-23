@@ -43,7 +43,7 @@ function selectReport(type) {
   $(".report-btn").removeClass("active");
   const btnMap = { ledger:"#btn-ledger", "cash-ledger":"#btn-cash-ledger",
                    receivable:"#btn-receivable", payable:"#btn-payable",
-                   "bank-accounts":"#btn-bank-accounts", trial:"#btn-trial", ledger2:"#btn-ledger2" };
+                   "bank-accounts":"#btn-bank-accounts", expenses:"#btn-expenses", trial:"#btn-trial", ledger2:"#btn-ledger2" };
   $(btnMap[type] || "#btn-trial").addClass("active");
 
   // toggle ledger2 vs classic
@@ -63,6 +63,7 @@ function selectReport(type) {
   else if (type === "receivable")  fetchAccountsReceivable();
   else if (type === "payable")     fetchAccountsPayable();
   else if (type === "bank-accounts") fetchBankAccounts();
+  else if (type === "expenses")    renderExpensesForm();
   else                             fetchTrialBalance();
 }
 
@@ -129,6 +130,49 @@ function renderLedgerForm() {
   $("#reportHeader").html("");
   $("#reportBody").html(`<tr><td class="no-data">${financeeHtml("Enter party name and date range, then click Generate")}</td></tr>`);
   initAutocomplete();
+}
+
+// ── Expenses ─────────────────────────────────────────────────
+// Opens on the current balances. For a range of dates or one day it shows what was
+// spent then, and the balance at the end of the last day.
+function renderExpensesForm() {
+  const today = financeeToday();
+  const yesterday = new Date(`${today}T00:00:00Z`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const field = (id, label, value) => `
+      <div class="filter-field" id="${id}_field">
+        <label for="${id}"><i class="fa-regular fa-calendar"></i>&nbsp;${financeeHtml(label)}</label>
+        <input type="date" id="${id}" value="${value}" max="${today}">
+      </div>`;
+
+  $("#report-form-container").html(`
+    <div class="filter-form">
+      <div class="filter-field">
+        <label for="expense_period"><i class="fa-solid fa-filter"></i>&nbsp;${financeeHtml("Period")}</label>
+        <select id="expense_period" onchange="changeExpensePeriod()">
+          <option value="current">${financeeHtml("Current balances")}</option>
+          <option value="range">${financeeHtml("Date range")}</option>
+          <option value="day">${financeeHtml("One day")}</option>
+        </select>
+      </div>
+      ${field("expense_from", "From Date", `${today.slice(0, 8)}01`)}
+      ${field("expense_to", "To Date", today)}
+      ${field("expense_day", "Date", yesterday.toISOString().slice(0, 10))}
+      <button class="generate-btn" type="button" onclick="fetchExpenses()">
+        <i class="fa-solid fa-bolt"></i> ${financeeHtml("Generate")}
+      </button>
+    </div>
+  `);
+  changeExpensePeriod();
+}
+
+// The choice of a period shows its own dates and its report at once, so the table
+// never stands under another period's name.
+function changeExpensePeriod() {
+  const period = $("#expense_period").val();
+  $("#expense_from_field, #expense_to_field").toggle(period === "range");
+  $("#expense_day_field").toggle(period === "day");
+  fetchExpenses();
 }
 
 // ═══════════════════════════════════════════
@@ -271,6 +315,52 @@ async function fetchBankAccounts() {
     })), ["debit_balance", "credit_balance"], {amountFormatter: amounts});
   } catch {
     if (button.hasClass("active")) Alerts.error(financeeGettext("Unable to load bank accounts."));
+  }
+}
+
+let _expenseRequest = 0;
+
+async function fetchExpenses() {
+  const period = $("#expense_period").val();
+  const [from, to] = period === "range" ? [$("#expense_from").val(), $("#expense_to").val()]
+                   : period === "day" ? [$("#expense_day").val(), $("#expense_day").val()] : [null, null];
+  if (period !== "current" && (!from || !to)) {
+    Alerts.warning(financeeGettext("Please fill all fields."), { title: financeeGettext("Missing Fields") });
+    return;
+  }
+  if (from && from > to) { Alerts.warning(financeeGettext("The From date is after the To date.")); return; }
+
+  // Only the newest request may fill the table, and only while its report is open.
+  const request = ++_expenseRequest;
+  const wanted = () => request === _expenseRequest && $("#btn-expenses").hasClass("active");
+  _clearTable();
+  showLoader(financeeGettext("Loading…"));
+
+  try {
+    const response = await fetch("/accountsReports/expenses/", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+      body: JSON.stringify(from ? { from_date: from, to_date: to } : {}),
+    });
+    const rows = await response.json();
+    if (!wanted()) return;
+    Swal.close();
+    if (!response.ok || !Array.isArray(rows)) {
+      Alerts.error(rows.error || rows.message || financeeGettext("Unable to load expenses."));
+      return;
+    }
+
+    _rMeta = {
+      title: financeeGettext("Expenses"),
+      subtitle: financeeGettext({ current: "Current balances", range: "Date range", day: "One day" }[period]),
+      filters: period === "range" ? { [financeeGettext("From Date")]: reportDate(from), [financeeGettext("To Date")]: reportDate(to) }
+             : period === "day" ? { [financeeGettext("Date")]: reportDate(from) } : {},
+    };
+    const amounts = new Intl.NumberFormat(window.financeeDisplayLocale(),
+                                          { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+    renderTable(rows.map(({ name, ...figures }) => ({ expense: financeeHtml(name), ...figures })),
+                ["balance", "spent", "closing_balance"], { amountFormatter: amounts });
+  } catch {
+    if (wanted()) Alerts.error(financeeGettext("Unable to load expenses."));
   }
 }
 

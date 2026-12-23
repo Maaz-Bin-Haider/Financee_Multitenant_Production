@@ -13,7 +13,7 @@ from landed_cost.reports import linked_costs_visible
 from auto_serials.state import auto_serials_enabled
 from auto_serial_items.reports import auto_serial_items_enabled, item_history_sql, not_typed, stock_worth_sql
 
-from .balances import bank_balances, trade_balances
+from .balances import bank_balances, expense_balances, trade_balances
 
 @login_required
 def detailed_ledger_view(request):
@@ -262,6 +262,34 @@ def bank_accounts(request):
             {"initial_report": "bank-accounts"},
         )
     return JsonResponse(bank_balances())
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def expenses(request):
+    """The expense parties' balances, open to who may see the Trial Balance, which shows the same ones."""
+    if not request.user.has_perms(("auth.view_accounts_reports_page", "auth.view_trial_balance")):
+        messages.error(request, gettext("Access Denied!"))
+        return redirect("home:home")
+
+    if request.method == "GET":
+        return render(
+            request, "display_report_templates/accounts_reports_template.html", {"initial_report": "expenses"},
+        )
+
+    try:
+        asked = json.loads(request.body or "{}")
+        typed = [asked.get("from_date"), asked.get("to_date")]
+        if not any(typed):
+            return JsonResponse(expense_balances(), safe=False)
+        if not all(typed):
+            return JsonResponse({"error": gettext("Missing required date parameters.")}, status=400)
+        start, end = (datetime.strptime(day, "%Y-%m-%d").date() for day in typed)
+    except (AttributeError, TypeError, ValueError):
+        return JsonResponse({"error": gettext("Invalid date format. Use YYYY-MM-DD.")}, status=400)
+    if start > end:
+        return JsonResponse({"error": gettext("Choose a start date that is not after the end date.")}, status=400)
+    return JsonResponse(expense_balances(start, end), safe=False)
 
 
 # Stock Report Serial Wise

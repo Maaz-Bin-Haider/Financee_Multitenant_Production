@@ -412,9 +412,13 @@ checks = {
     # links a little closer on a short laptop screen. No other screen changed.
     # Re-pinned 2026-12-23 for the earlier look's Draft Bills group: base_styling.css
     # lets a long name in a group take a second line. base.html is not pinned.
+    # Re-pinned 2026-12-23 for the Expenses report in Accounts Reports: its button,
+    # its form and request (accounts_reports.js, and the selector detailed_ledger2.js
+    # puts in its place), two column names (locale_ui.js) and the style of a choice
+    # in a report's form (accounts_reports.css). No other report changed.
     "294 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 294
-        and files_hash(serial_ui_paths) == "d0d03f1a589b953c3004693dee0d49245f34d26ae05dd3dc72ce515111942f12",
+        and files_hash(serial_ui_paths) == "86eb2750d8566bb0179e3dc5624bf7cb0bfc01738cc75038a5af09a4a4f4dc22",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -516,9 +520,11 @@ checks = {
     # number: one new file, tenancy/sql/add_auto_serial_items.sql. No existing
     # tenant SQL file changed. Re-pinned with each part of that work, for the
     # same one file.
+    # Re-pinned 2026-12-23 for the Expenses report: new read-only
+    # expense_balances_json in tenant_template.sql and production_hardening.sql.
     "29 tenant SQL files match the reviewed December corrections baseline":
         len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "8f412c405e4b39c3bdd9c52606d394caf2c0222f5cb6804c0c5470204433b9fb",
+        and files_hash(serial_sql_paths) == "9d650d09dc161177738ee85d4ee7536ac5e88f4f52c01e8bb174b95f30b1d13a",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")

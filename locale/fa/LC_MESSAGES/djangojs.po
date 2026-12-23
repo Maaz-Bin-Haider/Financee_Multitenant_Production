@@ -5338,3 +5338,15 @@ msgstr "عدد"
 
 msgid "piece held"
 msgstr "عدد نگه‌داشته"
+
+msgid "Current balances"
+msgstr "مانده‌های فعلی"
+
+msgid "One day"
+msgstr "یک روز"
+
+msgid "Spent"
+msgstr "مبلغ هزینه‌شده"
+
+msgid "Unable to load expenses."
+msgstr "بارگیری هزینه‌ها ممکن نبود."

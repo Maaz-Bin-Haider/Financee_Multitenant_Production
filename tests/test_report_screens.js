@@ -4,7 +4,7 @@
    screen and in its PDF and CSV, also when the period has no entry; the dashboard's View Items
    shows the units, or a dash for who may not see stock, and finds the items without a category; the
    sales reports open also for a company without PDF or CSV; the open stock report is the one that is
-   marked; and on a phone a wide report scrolls in its own box, not the whole page. */
+   marked; the Expenses report asks for the period that is chosen; and on a phone a wide report scrolls in its own box, not the whole page. */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -65,6 +65,49 @@ async function main() {
   const shown = reports.box("reportBody").innerHTML.split("</tr>").map(text);
   assert.match(shown[0], /^2026-02-01 OB ALI 5 0 5$/, "the balance brought forward is in the user's language");
   assert.match(shown[1], /^2026-02-03 7 Opening Balance ALI/, "an entry's own text is left as it was typed");
+
+  // ── Expenses ─────────────────────────────────────────────────────────────
+  const asked = [];
+  let reply = { ok: true, json: async () => [{ name: "RENT <b>", balance: 1234.5 }] };
+  reports.context.fetch = async (url, options) => { asked.push([url, JSON.parse(options.body)]); return reply; };
+  reports.context.financeeToday = () => "2026-03-01";
+  const settle = () => new Promise(setImmediate);
+  const table = () => [reports.box("reportHeader"), reports.box("reportBody")].map((box) => text(box.innerHTML));
+  const choose = async (period, dates = {}) => {
+    reports.box("expense_period").value = period;
+    Object.entries(dates).forEach(([id, value]) => { reports.box(id).value = value; });
+    reports.run("changeExpensePeriod()"); await settle();
+  };
+  reports.box("expense_period").value = "current";
+  reports.run("selectReport('expenses')"); await settle();
+  assert.deepStrictEqual(asked.pop(), ["/accountsReports/expenses/", {}], "it opens on the current balances");
+  assert.deepStrictEqual(table(), ["expense balance", "RENT &lt;b&gt; 1234.50"], "a name is shown as text");
+  const form = reports.box("report-form-container").innerHTML;
+  assert.deepStrictEqual([...form.matchAll(/id="(expense_\w+)" value="([^"]+)"/g)].map((m) => m.slice(1)),
+    [["expense_from", "2026-03-01"], ["expense_to", "2026-03-01"], ["expense_day", "2026-02-28"]], "this month so far, and yesterday");
+  reply = { ok: true, json: async () => [{ name: "RENT", spent: 10, closing_balance: 60 }] };
+  await choose("range", { expense_from: "2026-02-01", expense_to: "2026-02-20" });
+  assert.deepStrictEqual(asked.pop()[1], { from_date: "2026-02-01", to_date: "2026-02-20" });
+  assert.deepStrictEqual(table(), ["expense spent closing_balance", "RENT 10.00 60.00"]);
+  assert.deepStrictEqual(filters(), { "From Date": "01 Feb 2026", "To Date": "20 Feb 2026" }, "the PDF and CSV name the dates");
+  await choose("day", { expense_day: "2026-02-05" });
+  assert.deepStrictEqual(asked.pop()[1], { from_date: "2026-02-05", to_date: "2026-02-05" }, "one day is asked for as that day");
+  assert.deepStrictEqual(filters(), { Date: "05 Feb 2026" });
+  const told = [];
+  Object.assign(reports.context.Alerts, { warning: (message) => told.push(message), error: (message) => told.push(message) });
+  await choose("range", { expense_from: "2026-02-21" });
+  await choose("range", { expense_from: "" });
+  assert.deepStrictEqual([told.splice(0), asked.length], [["The From date is after the To date.", "Please fill all fields."], 0], "nothing is asked");
+  reply = { ok: false, json: async () => ({ error: "Not that day." }) };
+  await choose("day");
+  assert.deepStrictEqual(told.splice(0), ["Not that day."], "a refusal is shown in the server's words");
+  const late = [];
+  reports.context.fetch = () => new Promise((resolve) => late.push((name) => resolve({ ok: true, json: async () => [{ name, balance: 1 }] })));
+  reports.box("expense_period").value = "current";
+  reports.run("fetchExpenses(); fetchExpenses()");
+  late[1]("NEW"); await settle(); late[0]("OLD"); await settle();
+  assert.match(table()[1], /^NEW /, "a slow answer never takes the place of a newer one");
+  Object.assign(reports.context.Alerts, { warning: assert.fail, error: assert.fail });
 
   // ── A Detailed Ledger ────────────────────────────────────────────────────
   const opening = { entry_date: "2026-02-01", journal_id: null, description: "Opening Balance", party_name: "ALI", party_type: "Customer",

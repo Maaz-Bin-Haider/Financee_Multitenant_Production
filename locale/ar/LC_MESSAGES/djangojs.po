@@ -5338,3 +5338,15 @@ msgstr "قطعة"
 
 msgid "piece held"
 msgstr "قطعة محجوزة"
+
+msgid "Current balances"
+msgstr "الأرصدة الحالية"
+
+msgid "One day"
+msgstr "يوم واحد"
+
+msgid "Spent"
+msgstr "المبلغ المصروف"
+
+msgid "Unable to load expenses."
+msgstr "تعذر تحميل المصروفات."

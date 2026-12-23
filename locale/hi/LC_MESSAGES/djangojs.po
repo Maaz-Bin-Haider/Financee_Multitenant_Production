@@ -5338,3 +5338,15 @@ msgstr "पीस"
 
 msgid "piece held"
 msgstr "पीस रुका हुआ"
+
+msgid "Current balances"
+msgstr "वर्तमान शेष"
+
+msgid "One day"
+msgstr "एक दिन"
+
+msgid "Spent"
+msgstr "खर्च की गई राशि"
+
+msgid "Unable to load expenses."
+msgstr "खर्चे लोड नहीं हो सके।"

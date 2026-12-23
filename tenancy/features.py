@@ -74,6 +74,7 @@ FEATURE_GROUPS = {
             "trial_balance": "Trial Balance",
             "accounts_receivable": "Accounts Receivable",
             "accounts_payable": "Accounts Payable",
+            "expenses": "Expenses",
             "bank_accounts": "Bank Accounts",
         },
     },
@@ -296,6 +297,7 @@ FEATURE_PATH_PREFIXES = (
     ("/accountsReports/trial-balance/", "accounts_reports.trial_balance"),
     ("/accountsReports/accounts-receivable/", "accounts_reports.accounts_receivable"),
     ("/accountsReports/accounts-payable/", "accounts_reports.accounts_payable"),
+    ("/accountsReports/expenses/", "accounts_reports.expenses"),
     ("/accountsReports/bank-accounts/", "accounts_reports.bank_accounts"),
     ("/accountsReports/stock-summary/", "stock_reports.stock_summary"),
     ("/accountsReports/stock-report/", "stock_reports.stock_report"),
@@ -373,6 +375,7 @@ GROUP_LANDING_PATHS = {
         ("trial_balance", "/accountsReports/trial-balance/"),
         ("accounts_receivable", "/accountsReports/accounts-receivable/"),
         ("accounts_payable", "/accountsReports/accounts-payable/"),
+        ("expenses", "/accountsReports/expenses/"),
         ("bank_accounts", "/accountsReports/bank-accounts/"),
     ),
     "stock_reports": (

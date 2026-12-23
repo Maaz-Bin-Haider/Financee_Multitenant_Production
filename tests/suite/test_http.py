@@ -29,6 +29,7 @@ from django.contrib.auth import get_user_model  # noqa: E402
 from django.contrib.auth.models import Permission  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.db import connection, transaction  # noqa: E402
+from django.urls import Resolver404, resolve  # noqa: E402
 from tenancy.models import Company, Membership  # noqa: E402
 from tenancy.utils import reset_search_path, set_search_path  # noqa: E402
 
@@ -361,6 +362,79 @@ def check_update_party_message(client):
             transaction.set_rollback(True)
 
 
+def check_expense_report(client, company):
+    """Accounts Reports: Expenses. Its page, its figures, the dates it refuses, who may open it and its switch."""
+    url = "/accountsReports/expenses/"
+    try:
+        resolve(url)
+    except Resolver404:
+        return   # an older image, without the report
+
+    def post(who=client, **body):
+        return who.post(url, data=json.dumps(body), content_type="application/json")
+
+    def stored(start=None, end=None):
+        set_search_path(company.schema_name)
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT expense_balances_json(%s, %s)", [start, end])
+                return cursor.fetchone()[0]
+        finally:
+            reset_search_path()
+
+    with transaction.atomic():
+        try:
+            name = f"HTTP RENT <b>{TAG}</b>"
+            client.post("/parties/add-new-party/", data={
+                "party_name": name, "party_type": "Expense", "contact_info": "", "address": "",
+                "opening_balance": "0", "balance_type": "Debit"})
+            page = client.get(url).content.decode()
+            chk("expense report: opens in Accounts Reports with its own button",
+                'data-initial-report="expenses"' in page and 'id="btn-expenses"' in page
+                and page.index('id="btn-payable"') < page.index('id="btn-expenses"') < page.index('id="btn-bank-accounts"'))
+            now = post()
+            chk("expense report: opens on the current balances", now.status_code == 200 and now.json() == stored()
+                and any(row["name"].startswith("HTTP RENT") and set(row) == {"name", "balance"} for row in now.json()), now.content[:200])
+            day = post(from_date="2026-01-05", to_date="2026-01-05")
+            chk("expense report: a day in the past shows what was spent and the balance at its end",
+                day.status_code == 200 and day.json() == stored("2026-01-05", "2026-01-05")
+                and all(set(row) == {"name", "spent", "closing_balance"} for row in day.json()), day.content[:200])
+            refused = {
+                "one date only": post(from_date="2026-01-05"),
+                "a date that does not exist": post(from_date="2026-02-30", to_date="2026-03-01"),
+                "a date that is no text": post(from_date=5, to_date=6),
+                "a body that is no list of dates": client.post(url, data="[1]", content_type="application/json"),
+                "a body that is no JSON": client.post(url, data="{", content_type="application/json"),
+                "a first day after the last": post(from_date="2026-03-02", to_date="2026-03-01"),
+            }
+            for what, response in refused.items():
+                chk(f"expense report: {what} is refused in plain words",
+                    response.status_code == 400 and response.json().get("error"), (response.status_code, response.content[:160]))
+
+            def viewer(*rights):
+                user = get_user_model().objects.create_user(username=f"expense_{len(rights)}_{rights[-1]}_{TAG}"[:150])
+                user.user_permissions.set(Permission.objects.filter(content_type__app_label="auth", codename__in=rights))
+                Membership.objects.create(user=user, company=company)
+                browser = Client(SERVER_NAME=client.defaults["SERVER_NAME"])
+                browser.force_login(user)
+                return browser
+
+            may = viewer("view_accounts_reports_page", "view_trial_balance")
+            may_not = viewer("view_accounts_reports_page", "view_payable")
+            chk("expense report: who may see the Trial Balance may see it",
+                post(may).status_code == 200 and b'id="btn-expenses"' in may.get(url).content)
+            chk("expense report: nobody else",
+                post(may_not).status_code == 302 and may_not.get(url).status_code == 302
+                and b'id="btn-expenses"' not in may_not.get("/accountsReports/accounts-payable/").content)
+            Company.objects.filter(pk=company.pk).update(disabled_features=["accounts_reports.expenses"])
+            chk("expense report: switched off for the company, its button and its figures are gone and the others stay",
+                b'id="btn-expenses"' not in client.get("/accountsReports/trial-balance/").content
+                and post().status_code == 403 and client.get(url).status_code == 302
+                and client.post("/accountsReports/trial-balance/").status_code == 200)
+        finally:
+            transaction.set_rollback(True)
+
+
 def check_dashboard_pages(client, company):
     """A company has the earlier Dashboard or the new one; the new one's two pages and stock worth."""
     from tenancy import features as registry
@@ -504,7 +578,7 @@ JSON_APIS = [
 # Report pages (accountsReports + sales-reports APIs) — assert no 5xx.
 REPORTS = [
     "/accountsReports/trial-balance/", "/accountsReports/cash-ledger/",
-    "/accountsReports/accounts-receivable/", "/accountsReports/accounts-payable/",
+    "/accountsReports/accounts-receivable/", "/accountsReports/accounts-payable/", "/accountsReports/expenses/",
     "/accountsReports/stock-report/", "/accountsReports/stock-worth-report/",
     "/accountsReports/stock-summary/", "/accountsReports/detailed-ledger/",
     "/accountsReports/detailed-ledger2/", "/accountsReports/item-history/",
@@ -592,6 +666,7 @@ def main():
         chk("create party via HTTP succeeds", ok, r.content[:160])
         check_secondary_account_types(c, Membership.objects.get(user=user).company.schema_name)
         check_report_rows(c, Membership.objects.get(user=user).company)
+        check_expense_report(c, Membership.objects.get(user=user).company)
         check_dashboard_pages(c, Membership.objects.get(user=user).company)
         if build_names_own_currency():
             check_company_currency(c, Membership.objects.get(user=user).company)

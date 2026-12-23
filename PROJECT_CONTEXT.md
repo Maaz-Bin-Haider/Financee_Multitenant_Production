@@ -511,6 +511,17 @@ Settled 2026-12-17 (`tenant_template.sql`, `production_hardening.sql`):
 
 The functions keep their columns, so an earlier image can still be put back. Tests: `tests/suite/test_report_rows.py`, `node tests/test_report_screens.js`.
 
+### The Expenses report
+
+The owner's request of 2026-12-23: one of the Accounts Reports, after Payable, not a page of its own (`/accountsReports/expenses/`, button `btn-expenses`, `renderExpensesForm` and `fetchExpenses` in `static/js/accounts_reports.js`; `selectReport` is replaced by the one in `detailed_ledger2.js`, so a report is registered in both).
+
+- **Figures.** `expense_balances_json(p_from, p_to)` in `tenant_template.sql` and `production_hardening.sql`, which carries it to existing companies at the next container start. Read only, no table and no change of an existing function. Without dates it gives every expense party with its current balance, the one of its row in the Trial Balance. With two dates it gives `spent` (all of the party's lines from the first to the last day, debit less credit) and `closing_balance` (its balance at the end of the last day). One day is a range of one day.
+- **A closed month.** The Month-End Close entry empties the balance, so a closed month leaves the current balance; it is left out of what was spent, as in the Income Statement and the dashboard.
+- **Which accounts.** Expense parties only, so Cost of Goods Sold is not in it.
+- **Who may see it.** `auth.view_accounts_reports_page` with `auth.view_trial_balance`, whose report shows the same balances: no permission was added. Its switch is `accounts_reports.expenses`, on for existing and new companies.
+- **Elsewhere.** Search everything finds it ("Expenses"), Team Activity records a run and an export as for the other reports, and the PDF and CSV are the ones of the page.
+- **Tests.** `tests/suite/test_expense_report.py` (the figures), `check_expense_report` in `tests/suite/test_http.py` (page, refused dates, permissions, switch) and `node tests/test_report_screens.js` (the form and its requests).
+
 ### Refusals, dates, refunds and who may only look
 
 Settled 2026-12-17 (Release 4 of the full system test):
@@ -865,7 +876,7 @@ follows its own switch. The **new-company default plan** is
 |---|---|---|
 | Dashboard (`dashboard`) | `sales_overview`, `cash_balance`, `stock_overview`, `balances` (party & item lists), `top_parties`, `receivables_aging`, `recent_transactions`, `expenses`, `smart_alerts` | on |
 | Sales, Sale Returns, Purchases, Purchase Returns, Payments, Receipts, Contra Entry, Items, Parties (`sales`, `sale_returns`, `purchases`, `purchase_returns`, `payments`, `receipts`, `contra`, `items`, `parties`) | — | on |
-| Accounts Reports (`accounts_reports`) | Party Ledger `detailed_ledger`, Cash Ledger, Trial Balance, Accounts Receivable, Accounts Payable on; Detailed Ledger `detailed_ledger2` **off** | on |
+| Accounts Reports (`accounts_reports`) | Party Ledger `detailed_ledger`, Cash Ledger, Trial Balance, Accounts Receivable, Accounts Payable, Expenses on; Detailed Ledger `detailed_ledger2` **off** | on |
 | Stock Reports (`stock_reports`) | Stock Report `stock_summary`, Stock Serial Wise `stock_report`, Serial Ledger, Item History, Stock Worth on; Serial Ledger Sold Flag / Purchase / Sale, Item Detail, Item Last Purchase, Items Last Sale **off** | on |
 | Monthly Reports (`monthly_reports`) | Income Statement on; Company Position **off** | on |
 | PDF generation (`pdf_export`) | `documents` (sale, purchase, both returns, draft proforma and history), `reports` (every report, owner equity, month close, pending drafts, dashboard; includes the Monthly Reports Print button) | on |

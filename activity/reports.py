@@ -3,7 +3,7 @@ from spotlight.policy import PAGES, DOCUMENTS, MASTERS, Target
 
 ACCOUNT_KEYS = {
  'detailed_ledger':'ledger','detailed_ledger2':'ledger2','cash_ledger':'cash','trial_balance':'trial',
- 'accounts_receivable':'receivable','accounts_payable':'payable','stock_summary':'stock','stock_report':'stock_serial',
+ 'accounts_receivable':'receivable','accounts_payable':'payable','expenses':'expenses','stock_summary':'stock','stock_report':'stock_serial',
  'stock__worth_report':'worth','item_history':'history','item_detail':'detail','items_last_purchasing':'last_purchase',
  'items_last_sale':'last_sale','serial_ledger':'serial','serial_ledger_with_sold_flag':'serial_flag',
  'serial_ledger_purchase_only':'serial_purchase','serial_ledger_sale_only':'serial_sale',

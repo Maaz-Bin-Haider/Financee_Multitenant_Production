@@ -16550,3 +16550,38 @@ CREATE OR REPLACE FUNCTION fn_dash_stock_worth() RETURNS json
       AND NOT EXISTS (SELECT 1 FROM purchasereturnitems pri
                       WHERE pri.serial_number::text = pu.serial_number::text);
 $$;
+
+
+-- ---------------------------------------------------------------------------
+-- Accounts Reports: Expenses. Without dates, every expense party with its
+-- current balance, as in its row of the Trial Balance. With two dates, what was
+-- spent on it from the first to the last day, and its balance at the end of the
+-- last. Money an expense party gives back makes both smaller. The Month-End
+-- Close entry empties the balance, but it is no money given back, so it leaves
+-- what was spent as it was. Read only.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION expense_balances_json(p_from date DEFAULT NULL::date, p_to date DEFAULT NULL::date) RETURNS json
+    LANGUAGE sql STABLE
+    AS $$
+    SELECT COALESCE(json_agg(
+        CASE WHEN p_to IS NULL
+             THEN json_build_object('name', e.party_name, 'balance', e.balance)
+             ELSE json_build_object('name', e.party_name, 'spent', e.spent, 'closing_balance', e.balance)
+        END ORDER BY e.party_name), '[]'::json)
+    FROM (
+        SELECT p.party_name,
+               ROUND(COALESCE(SUM(COALESCE(l.debit, 0) - COALESCE(l.credit, 0)), 0), 2) AS balance,
+               ROUND(COALESCE(SUM(COALESCE(l.debit, 0) - COALESCE(l.credit, 0)) FILTER (
+                   WHERE (p_from IS NULL OR l.entry_date >= p_from)
+                     AND COALESCE(l.description, '') NOT ILIKE 'Month-End Close%'), 0), 2) AS spent
+        FROM parties p
+        LEFT JOIN (
+            SELECT jl.party_id, jl.debit, jl.credit, je.entry_date, je.description
+            FROM journallines jl
+            JOIN journalentries je ON je.journal_id = jl.journal_id
+            WHERE p_to IS NULL OR je.entry_date <= p_to
+        ) l ON l.party_id = p.party_id
+        WHERE p.party_type = 'Expense'
+        GROUP BY p.party_id, p.party_name
+    ) e;
+$$;

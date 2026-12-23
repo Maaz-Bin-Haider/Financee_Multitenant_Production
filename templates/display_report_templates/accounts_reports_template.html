@@ -65,6 +65,12 @@
         <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Payable" %}
       </button>
       {% endif %}
+      {% if features.accounts_reports.subs.expenses and perms.auth.view_accounts_reports_page and perms.auth.view_trial_balance %}
+      <button class="report-btn" id="btn-expenses" data-report="expenses" type="button"
+              onclick="selectReport('expenses')">
+        <i class="fa-solid fa-receipt" aria-hidden="true" style="margin-right:7px;font-size:0.78rem;"></i>{% translate "Expenses" %}
+      </button>
+      {% endif %}
       {% if features.accounts_reports.subs.bank_accounts and perms.auth.view_accounts_reports_page and perms.auth.view_receivable and perms.auth.view_payable %}
       <button class="report-btn" id="btn-bank-accounts" data-report="bank-accounts" type="button"
               onclick="selectReport('bank-accounts')">

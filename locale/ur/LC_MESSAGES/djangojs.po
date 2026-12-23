@@ -5338,3 +5338,15 @@ msgstr "پیس"
 
 msgid "piece held"
 msgstr "پیس روکا ہوا"
+
+msgid "Current balances"
+msgstr "موجودہ بیلنس"
+
+msgid "One day"
+msgstr "ایک دن"
+
+msgid "Spent"
+msgstr "خرچ شدہ رقم"
+
+msgid "Unable to load expenses."
+msgstr "اخراجات لوڈ نہیں ہو سکے۔"

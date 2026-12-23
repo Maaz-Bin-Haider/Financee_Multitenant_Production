@@ -66,6 +66,7 @@ MODULES = [
     "test_reports.py",
     "test_report_figures.py",
     "test_report_rows.py",
+    "test_expense_report.py",
     "test_attachments.py",
     "test_document_files_http.py",
     "test_drafts.py",

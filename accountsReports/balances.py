@@ -57,3 +57,10 @@ def bank_balances():
         "debit_total": sum((row["debit_balance"] for row in accounts), Decimal(0)),
         "credit_total": sum((row["credit_balance"] for row in accounts), Decimal(0)),
     }
+
+
+def expense_balances(start=None, end=None):
+    """Every expense party: its current balance, or what was spent in the period and the balance at its end."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT expense_balances_json(%s, %s)", [start, end])
+        return cursor.fetchone()[0]

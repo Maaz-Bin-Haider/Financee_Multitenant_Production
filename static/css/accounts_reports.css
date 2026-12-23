@@ -162,6 +162,19 @@
   transition: border-color 0.18s, box-shadow 0.18s;
 }
 
+/* The choice of a period (Expenses), drawn as the date fields beside it */
+.filter-field select {
+  height: 2.4rem;              /* the height a date field comes to */
+  min-width: 148px;
+  padding: 0 0.65rem;
+  border: 1.5px solid var(--input-border);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--input-text);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+}
+
 /* Party / item search — a bit wider */
 #report-form-container #search_name,
 #report-form-container #item_name,
