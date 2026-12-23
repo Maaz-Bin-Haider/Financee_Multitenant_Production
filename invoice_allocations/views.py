@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection, transaction
 from django.http import Http404, HttpResponseForbidden, HttpResponseNotFound, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.translation import gettext as _, gettext_noop
@@ -323,7 +323,7 @@ def outstanding(request):
             ORDER BY d.posted_on DESC, d.id DESC LIMIT 51 OFFSET %s
         """, [kind, query, query, query, status_filter, status_filter, status_filter, (page - 1) * 50])
         rows = cursor.fetchall()
-    return render(request, "invoice_allocations/outstanding.html", {
+    return TemplateResponse(request, "invoice_allocations/outstanding.html", {
         "kind": kind, "kinds": kinds, "query": query, "status_filter": status_filter,
         "status_options": [("outstanding", _("Outstanding")),
                            *((key, _(label)) for key, label in DOCUMENT_STATUSES.items()),

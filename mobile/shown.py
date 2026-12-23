@@ -34,8 +34,17 @@ def _linked_stock(page):
     }
 
 
+def _outstanding(page):
+    return {
+        "rows": [{name: row[name] for name in (
+            "id", "party", "date", "total", "returned", "verified", "applied", "due", "status_key")} for row in page["rows"]],
+        **{name: page[name] for name in ("kind", "kinds", "page", "next_page")},
+    }
+
+
 PAGES = {
     "invoice_allocations/entry.html": _allocations,
+    "invoice_allocations/outstanding.html": _outstanding,
     "landed_cost/entry.html": _linked_stock,
 }
 

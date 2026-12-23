@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import logging
+from urllib.parse import quote
 import uuid
 
 from django.contrib.messages import SUCCESS, get_messages
@@ -42,18 +43,20 @@ GIVEN_UP = ""  # the fingerprint of a key that nothing was, or ever will be, sav
 @dataclass(frozen=True)
 class Kind:
     """A document the app saves, by the names the website has for it."""
-    key: str      # in mobile_requests, and among the documents of spotlight/policy.py
+    key: str      # in mobile_requests, and among what spotlight/policy.py has a page for
     table: str = ""
     column: str = ""
     sent_as: str = ""  # its number in what the page sends, and in most answers to a new one
     reader: str | None = None  # the route that opens it, None for a save that leaves no document to open
     asked: str = "action=current&current_id={}"  # how the reader is asked for one
+    named: str = ""  # the column of its name, for one whose reader is asked by name
     called: str = ""  # its number in what the reader gives, where that is not the column's name
     within: str = ""  # where an answer has the document under a name, beside other things
     only_asks: tuple = ()  # actions at the same address that save nothing
-    beside: tuple = ()  # (route, first arguments) of what is part of it and has a reader of its own
+    beside: tuple = ()  # what is part of it and has a reader of its own: (route, first arguments, or its question)
     alone: str = ""  # taken before the save, where nothing else keeps two of them apart
-    form: bool = False  # the page sends a form, and says in a message of the next page what became of it
+    form: bool = False  # the page sends a form
+    paged: bool = False  # and is answered with a page, whose message says what became of it
     about: str = ""  # for a save about an entry that is no document itself: its number in the address
     addressed: str = ""  # for a document whose number stands in the address, of its reader as well
 
@@ -79,12 +82,12 @@ OPENING_STOCK = Kind("opening_stock", "purchaseinvoices", "purchase_invoice_id",
 # Moves whatever is on one account to another, so two at once would both move it.
 OPENING_BALANCE = Kind("opening_balance", "journalentries", "journal_id", "journal_id",
                        alone="SELECT 1 FROM chartofaccounts WHERE account_name = 'Opening Balance' FOR UPDATE")
-RECEIPT = Kind("receipt", "receipts", "receipt_id", "current_id", "receipts:get_receipt", form=True)
-PAYMENT = Kind("payment", "payments", "payment_id", "current_id", "payments:get_payment", form=True)
-CONTRA = Kind("contra", "contra_entries", "contra_id", "current_id", "contra:get_contra", form=True)
+RECEIPT = Kind("receipt", "receipts", "receipt_id", "current_id", "receipts:get_receipt", form=True, paged=True)
+PAYMENT = Kind("payment", "payments", "payment_id", "current_id", "payments:get_payment", form=True, paged=True)
+CONTRA = Kind("contra", "contra_entries", "contra_id", "current_id", "contra:get_contra", form=True, paged=True)
 # What of a receipt or a payment goes to which invoice, and what of an expense to which stock. Each
 # sends the amounts the screen showed, and the website refuses it when they are not those any more.
-ALLOCATION = Kind("allocation", form=True, about="entry_id")
+ALLOCATION = Kind("allocation", form=True, paged=True, about="entry_id")
 LINKED_EXPENSE = Kind("linked_expense", about="entry_id")
 # Whatever is done to a draft is a change of it, also the sale that is made from it.
 DRAFT = Kind("draft", "draftinvoices", "draft_invoice_id", "draft_invoice_id", "draft:get_draft",
@@ -93,6 +96,11 @@ DRAFT_RETURN = Kind("draft_return", "draftreturns", "draft_return_id", "draft_re
                     asked="nav=current&draft_return_id={}", within="draft_return")
 TRANSFER = Kind("transfer", "stock_location_transfers", "transfer_id", reader="stock_locations:transfer", called="id",
                 within="transfer", addressed="transfer_id")
+PARTY = Kind("party", "parties", "party_id", "party_id", "parties:update_party", asked="search_name={}",
+             named="party_name", within="party", form=True)
+# How its stock is kept, where a company has that choice, is chosen on the same page.
+ITEM = Kind("item", "items", "item_id", "item_id", "items:update_item", asked="search_name={}", named="item_name",
+            within="item", form=True, beside=(("items:stock_kept", "id={}"),))
 
 # By the route that saves it.
 KINDS = {
@@ -117,6 +125,10 @@ KINDS = {
     "draft:delete_draft_return": DRAFT_RETURN,
     "stock_locations:create_transfer": TRANSFER,
     "stock_locations:transfer_step": TRANSFER,
+    "parties:add_new_party": PARTY,
+    "parties:update_party": PARTY,
+    "items:add_new_item": ITEM,
+    "items:update_item": ITEM,
 }
 READERS = {kind.reader: kind for kind in KINDS.values() if kind.reader}
 BY_KEY = {kind.key: kind for kind in KINDS.values()}
@@ -130,6 +142,9 @@ WITHOUT_KEY = {
     "stock_locations:save_location",  # and a name is given once: a second location of that name is refused
     "stock_locations:check_serials", "stock_locations:sale_serials", "draft:serial_lookup", "draft:draft_return_lookup",
     "draft:draft_summary", "draft:draft_return_summary", "draft:pending_report",
+    *(f"accountsReports:{report}" for report in (
+        "detailed_ledger", "detailed_ledger2", "cash_ledger", "trial_balance", "accounts_receivable", "accounts_payable",
+        "bank_accounts", "expenses")),
 }
 
 
@@ -228,8 +243,9 @@ def _said(response):
 
 
 # What an answer says beside the document: whether its pieces are still in stock,
-# which of them was on the way to another location, and where a voucher opens.
-NOT_ITS_OWN = {"in_stock", "locked_by", "url"}
+# which of them was on the way to another location, where a voucher opens, and
+# whether an item was bought yet.
+NOT_ITS_OWN = {"in_stock", "locked_by", "url", "bought"}
 
 
 def _in_order(value):
@@ -253,15 +269,31 @@ def _read(request, kind, number):
     """The document as the website opens it, or None when it is not there."""
     if kind.addressed:
         return kind.found_in(_view_of(request, kind.reader, (number,)))
-    return kind.found_in(_view_of(request, kind.reader, query=kind.asked.format(number)))
+    asked = number
+    if kind.named:
+        row = _run(f"SELECT {kind.named} FROM {kind.table} WHERE {kind.column} = %s", [number])
+        if row is None:
+            return None
+        # The reader takes the name for a pattern, in which these three stand for something else.
+        asked = quote(row[0].translate({ord(sign): f"\\{sign}" for sign in "\\%_"}))
+    document = kind.found_in(_view_of(request, kind.reader, query=kind.asked.format(asked)))
+    # Two names may differ in their capitals only, and are one to that reader.
+    return document if document and (not kind.named or document[kind.name] == number) else None
+
+
+def _beside(request, kind, number):
+    """What else is part of the document. A part the company does not have is refused, in the words of the
+    person's language: None in its place."""
+    for route, how in kind.beside:
+        said = (_view_of(request, route, query=how.format(number)) if isinstance(how, str)
+                else _view_of(request, route, (*how, number)))
+        yield said if said and said.get("ok") is not False and said.get("status") != "error" else None
 
 
 def version_of(request, kind, document):
     """Names a document exactly as it is. Two people may have it open: the one
     who saves second is stopped, and the first one's work is not written over."""
-    beside = [_view_of(request, route, (*args, document[kind.name])) for route, args in kind.beside]
-    # A part the company does not have is refused in the words of the person's language.
-    whole = [document, *(said if said.get("ok") else None for said in beside)]
+    whole = [document, *_beside(request, kind, document[kind.name])]
     return hashlib.sha256(json.dumps([_in_order(one) for one in whole], sort_keys=True).encode()).hexdigest()[:32]
 
 
@@ -367,7 +399,7 @@ def _save(request, kind, view, args, kwargs):
             # Messages of the website that nobody has seen yet are not the answer to this.
             before = len(list(get_messages(request)))
             response = view(request, *args, **kwargs)
-            if kind.form:
+            if kind.paged:
                 said = _in_words(request, response, before)
             else:
                 said = _said(response)
@@ -385,7 +417,7 @@ def _save(request, kind, view, args, kwargs):
             if _run("UPDATE mobile_requests SET document_id = %s WHERE request_key = %s", [number, key]) != 1:
                 raise RuntimeError(f"The key of a {kind.key} was lost while it was saved")
             answer = JsonResponse(said)
-            answer.saved_before = kind.form  # the views that answer a form have recorded it themselves
+            answer.saved_before = kind.paged  # the views that answer with a page have recorded it themselves
             return answer
     except Undone as undone:
         return undone.response

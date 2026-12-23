@@ -20,7 +20,7 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from financee.security import SUBSCRIPTION_BLOCKED_MESSAGE
-from spotlight.policy import DOCUMENTS
+from spotlight.policy import DOCUMENTS, MASTERS
 
 from . import access, saving, screens
 
@@ -127,7 +127,7 @@ def settle(request):
         # The save was this person's own, so they may know its number. The
         # document itself is for who may see such documents today.
         # A transfer is not among them: its reader asks for the right and the company's setting itself.
-        page = DOCUMENTS.get(kind.key)
+        page = (DOCUMENTS | MASTERS).get(kind.key)
         seen = kind.reader and (page is None or page.allowed(request))
         answer["entry"] = (saving.entry_of(request, kind, number) if seen
                            else {"id": number, "document": None, "version": None})

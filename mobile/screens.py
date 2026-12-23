@@ -18,7 +18,7 @@ from auto_serials.state import auto_serials_enabled
 from invoice_allocations.views import has_workspace
 from invoice_pdf.notes import notes_on, pdf_settings
 from landed_cost.purchase import page_data as shipping_data
-from landed_cost.reports import can_see_bill_cost, linked_costs_visible
+from landed_cost.reports import can_see_bill_cost, linked_costs_visible, report_available, report_page_data
 from landed_cost.views import can_view as attaches, workspace_state
 from sale.walk_in import payment_context
 from spotlight.policy import DOCUMENTS, PAGES, Target
@@ -42,6 +42,11 @@ class LocationsPage:
         return can_open(request) and location_state(request)[0]
 
 
+class LinkedExpensesTab:
+    """Nor has this one: it stands where the company links expenses, or did."""
+    allowed = staticmethod(report_available)
+
+
 def items_by_quantity(request):
     """[{"item_name", "in_stock"}]: every item of a company with automatic
     serials, the ones kept by quantity of a mixed one, none of any other."""
@@ -53,14 +58,13 @@ def items_by_quantity(request):
     return (json.loads(stock) if isinstance(stock, str) else stock) or []
 
 
-def parties(request, only=""):
-    """The names of /parties/autocomplete-party without a cash account, or None for
-    who may not ask it (PROTECTED_PREFIX_PERMS in financee/security.py)."""
+def parties(request, only="WHERE COALESCE(is_cash, false) = false"):
+    """The names of /parties/autocomplete-party, or None for who may not ask it
+    (PROTECTED_PREFIX_PERMS in financee/security.py). No cash account, unless [only] lets it in."""
     if not request.user.has_perm("auth.view_party"):
         return None
     with connection.cursor() as cursor:
-        cursor.execute("SELECT party_name FROM Parties WHERE COALESCE(is_cash, false) = false "
-                       f"{only} ORDER BY party_name")
+        cursor.execute(f"SELECT party_name FROM Parties {only} ORDER BY party_name")
         return [name for name, in cursor.fetchall()]
 
 
@@ -99,7 +103,8 @@ def _places(request, screen):
 
 def _draft(request):
     """A draft is for whoever can be billed on credit (?receivable=1 of the same box)."""
-    return {"parties": parties(request, "AND party_type IN ('Customer', 'Both')"), "places": _places(request, "draft")}
+    return {"parties": parties(request, "WHERE party_type IN ('Customer', 'Both') AND COALESCE(is_cash, false) = false"),
+            "places": _places(request, "draft")}
 
 
 def _transfers(request):
@@ -144,6 +149,11 @@ def _return(request):
     return {"parties": parties(request), "releases": has_workspace(request)}
 
 
+def _ledger(request):
+    """Of any party, and of the cash accounts too (?include_cash=1 of the same box)."""
+    return {"parties": parties(request, only="")}
+
+
 SCREENS = {
     "sale": Screen(DOCUMENTS["sale"], _sale),
     "purchase": Screen(DOCUMENTS["purchase"], _purchase),
@@ -155,4 +165,6 @@ SCREENS = {
     "confirm": Screen(PAGES["confirm"], lambda request: {"places": _places(request, "convert")}),
     "draft_return": Screen(DOCUMENTS["draft_return"], _return),
     "transfer": Screen(LocationsPage, _transfers),
+    **{name: Screen(PAGES[name], _ledger) for name in ("ledger", "ledger2")},
+    "list_linked_expenses": Screen(LinkedExpensesTab, lambda request: without_labels(report_page_data(request)["report"])),
 }

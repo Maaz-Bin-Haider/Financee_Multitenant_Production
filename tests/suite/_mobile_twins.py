@@ -84,7 +84,11 @@ class Form(dict):
     """What a page sends as a form."""
 
     def __or__(self, other):
-        return Form({**self, **other})
+        return type(self)({**self, **other})
+
+
+class Plain(Form):
+    """And as one the website answers in JSON, not with a page."""
 
 
 def in_words(client, path, form, **headers):
@@ -136,7 +140,7 @@ class Person:
         if version:
             headers[VERSION] = version
         if isinstance(body, Form):
-            if APP_HEADER not in self.headers:
+            if APP_HEADER not in self.headers and not isinstance(body, Plain):
                 return in_words(self.client, path, body, **self.headers, **headers)
             return self.client.post(path, body, **self.headers, **headers)
         return self.client.post(path, json.dumps(body), content_type="application/json", **self.headers, **headers)
@@ -218,9 +222,13 @@ class Twin:
                 for name in names:
                     if re.search(r"user|actor|_by", name) and kept[name] in (self.t.user_id, str(self.t.user_id)):
                         kept[name] = "the owner"
-                    elif name == "payload" and isinstance(kept[name], list) and kept[name][-1] == self.t.user_id:
-                        # What a request asked, and at the end who did. A transfer may have the same number.
-                        kept[name] = [*kept[name][:-1], "the owner"]
+                    elif name == "payload" and isinstance(kept[name], list):
+                        # What a request asked, and who did: at the end, or before the reason. A document in it
+                        # may have the same number, so only that place is looked at.
+                        who = -1 if table == "stock_location_requests" else -2
+                        if kept[name][who] == self.t.user_id:
+                            kept[name] = [*kept[name]]
+                            kept[name][who] = "the owner"
                 rows.append(kept)
             if table == "journallines":
                 rows = lines_in_order(rows)
@@ -239,7 +247,9 @@ class Twin:
 
 
 def opened(person, reader, number, asked="current_id"):
-    """A saved document, asked for the way its own reader is: in the address, or beside it."""
+    """A saved document, asked for the way its own reader is: in the address, beside it, or by its name."""
+    if callable(reader):
+        return reader(person, number)
     return person.get(reader.format(number)) if "{}" in reader else person.get(reader, action="current", **{asked: number})
 
 
@@ -325,7 +335,7 @@ class Paper:
     """One of the documents, for the checks every one of them has to pass."""
     kind: str  # as mobile/saving.py calls it
     path: str
-    reader: str
+    reader: str | Callable
     count: str  # a query: how many there are
     right: str  # view_<right>, create_<right>
     number: str  # its number in the saved document
@@ -415,7 +425,8 @@ def meanwhile(twins, paper, number, other):
     chk(f"{kind}: opened twice, the same version", version and version == paper.open(app, number)[1], document)
     if paper.changed:
         theirs = site.post(paper.change(number), paper.changed(1, number)).json()
-        chk(f"{kind}: somebody changes it on the website", theirs.get("success") or theirs.get("ok"), theirs)
+        chk(f"{kind}: somebody changes it on the website",
+            theirs.get("success") or theirs.get("ok") or theirs.get("status") == "success", theirs)
         now = paper.open(app, number)
         chk(f"{kind}: which gives it another version", now[1] != version, now)
         mine = app.post(paper.change(number), paper.new(1) | paper.changed(1, number), key=str(uuid4()), version=version)
