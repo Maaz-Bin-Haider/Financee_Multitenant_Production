@@ -1,0 +1,37 @@
+{% load static i18n %}<link rel="stylesheet" href="{% static 'css/invoice_pdf.css' %}">
+<div class="settings-card" id="invoice-pdf">
+  <div class="settings-section-heading">
+    <span class="settings-icon"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span>
+    <div><h2>{% translate "Invoice PDF" %}</h2><p>{% translate "What prints on your company's sale invoices. The same for everyone in the company." %}</p></div>
+  </div>
+  <form id="invoicePdfForm" class="invoice-pdf-form" data-url="{% url 'user_settings:invoice_pdf' %}">
+    {% csrf_token %}
+    <p class="invoice-pdf-company"><span>{% translate "Company name" %}</span> <strong dir="auto">{{ company_name }}</strong></p>
+    <div class="invoice-pdf-field">
+      <label for="invoicePdfAddress">{% translate "Address" %}</label>
+      <textarea id="invoicePdfAddress" rows="2" maxlength="200" dir="auto"></textarea>
+    </div>
+    <div class="invoice-pdf-pair">
+      <div class="invoice-pdf-field">
+        <label for="invoicePdfPhone">{% translate "Phone" %}</label>
+        <input id="invoicePdfPhone" type="text" maxlength="80" autocomplete="off">
+      </div>
+      <div class="invoice-pdf-field">
+        <label for="invoicePdfEmail">{% translate "Email" %}</label>
+        <input id="invoicePdfEmail" type="email" maxlength="120" autocomplete="off">
+      </div>
+    </div>
+    <p class="settings-help">{% translate "A line left empty is not printed." %}</p>
+    {% if with_texts %}
+    <div class="invoice-pdf-texts" id="invoicePdfTexts">
+      <h3>{% translate "Ready texts" %}</h3>
+      <p class="settings-help">{% translate "Write them once, for example Warranty, Returns or Bank details, and tick the ones to print on each sale. An invoice that is already saved keeps the wording it was saved with." %}</p>
+      <div id="invoicePdfList"></div>
+      <button type="button" class="invoice-pdf-add" id="invoicePdfAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i> {% translate "Add a text" %}</button>
+    </div>
+    {% endif %}
+    <button type="submit" class="settings-save">{% translate "Save invoice PDF" %}</button>
+  </form>
+</div>
+{{ page_data|json_script:"invoice-pdf-data" }}
+<script src="{% static 'js/invoice_pdf_settings.js' %}" defer></script>

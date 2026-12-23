@@ -58,6 +58,9 @@ AUTO_SERIAL_TABLES = ("auto_serial_settings", "auto_serial_settings_history", "a
 AUTO_SERIAL_ITEMS_TABLES = ("auto_serial_items_settings", "auto_serial_items_settings_history", "auto_serial_items")
 
 
+INVOICE_PDF_TABLES = ("invoice_pdf_settings", "invoice_pdf_texts", "invoice_pdf_sale_notes")
+
+
 def remove_entry_groups(cursor, schema_name):
     """Return a new schema to the shape it had before entries could be saved together."""
     schema = connection.ops.quote_name(schema_name)
@@ -79,6 +82,20 @@ def remove_entry_groups(cursor, schema_name):
                  WHERE n.nspname = %(schema)s AND p.proname LIKE '%%entry_group%%')
     """, {"schema": schema_name})
     assert cursor.fetchone() == (0,), "The historical fixture still holds entry group objects"
+
+
+def remove_invoice_pdf(cursor, schema_name):
+    """Return a new schema to the shape it had before the invoice PDF's own texts existed."""
+    schema = connection.ops.quote_name(schema_name)
+    for table in reversed(INVOICE_PDF_TABLES):
+        cursor.execute(f"DROP TABLE {schema}.{table}")
+    cursor.execute("""
+        SELECT format('DROP FUNCTION %%s', p.oid::regprocedure)
+          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+         WHERE n.nspname = %s AND p.proname LIKE '%%invoice_pdf%%'
+    """, [schema_name])
+    for (statement,) in cursor.fetchall():
+        cursor.execute(statement)
 
 
 def remove_auto_serials(cursor, schema_name):
@@ -195,6 +212,7 @@ def main():
                 FROM {schema}.parties p JOIN {schema}.journallines l USING (party_id) JOIN {schema}.journalentries e USING (journal_id)
                 WHERE l.account_id = p.ar_account_id GROUP BY p.party_id HAVING sum(l.debit) - sum(l.credit) > 0""")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
+            remove_invoice_pdf(cursor, company.schema_name)
             remove_entry_groups(cursor, company.schema_name)
             remove_auto_serials(cursor, company.schema_name)
             remove_stock_locations(cursor, company.schema_name)
@@ -230,8 +248,9 @@ def main():
                 f"{company.schema_name}.auto_serial_settings",
             ])
             assert cursor.fetchone() == (None, None, None, None, None)
-            cursor.execute("SELECT to_regclass(%s)", [f"{company.schema_name}.auto_serial_items"])
-            assert cursor.fetchone() == (None,)
+            cursor.execute("SELECT to_regclass(%s), to_regclass(%s)", [
+                f"{company.schema_name}.auto_serial_items", f"{company.schema_name}.invoice_pdf_texts"])
+            assert cursor.fetchone() == (None, None)
         assert not verify_company_schema(company).ok, "The baseline must not cache a relaxed runtime check"
 
         with transaction.atomic():
@@ -245,7 +264,7 @@ def main():
         with io.StringIO() as stdout:
             for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql",
                           "add_stock_locations.sql", "add_auto_serials.sql", "add_entry_groups.sql",
-                          "add_auto_serial_items.sql"):
+                          "add_auto_serial_items.sql", "add_invoice_pdf.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,
@@ -299,6 +318,10 @@ def main():
             chosen = json.loads(chosen) if isinstance(chosen, str) else chosen
             cursor.execute("SET LOCAL search_path TO public")
             assert chosen["enabled"] is False and chosen["items_by_quantity"] == 0, chosen
+            # The invoice PDF installs empty: no details, no ready text and no note on any invoice.
+            for table in INVOICE_PDF_TABLES:
+                cursor.execute(f"SELECT count(*) FROM {schema}.{table}")
+                assert cursor.fetchone() == (0,), f"{table} is not empty after the upgrade"
             # Entries saved before they could be saved together stay as they were, each on its own.
             cursor.execute(f"SELECT to_jsonb(p) - 'entry_group_id' FROM {schema}.payments p ORDER BY payment_id")
             assert cursor.fetchall() == old_payments

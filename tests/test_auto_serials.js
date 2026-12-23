@@ -172,7 +172,7 @@ assert.ok(openingScript.includes("if (window.AutoSerials) AutoSerials.row(row, n
 assert.ok(saleScript.includes("if (window.AutoSerials) AutoSerials.row(row, null, calculateTotal);\n  else addSerial(row, false);"));
 assert.ok(saleScript.includes("if (window.AutoSerials) AutoSerials.row(row, item, calculateTotal);\n      else updateQty(row);"));
 assert.ok(saleScript.includes("if (window.AutoSerials) { calculateTotal(); return; }"));
-assert.ok(saleScript.includes("const perLine = window.AutoSerials ? 1 : 4;"));
+assert.ok(saleScript.includes("ownLines: Boolean(window.AutoSerials)"));
 // The lines render in one place on each screen, on their neighbour's line, and bring their own script.
 for (const [template, screen, after] of [
   [read("templates", "purchase_templates", "purchasing_template.html"), "purchase", "\n"],

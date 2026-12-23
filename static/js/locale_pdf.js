@@ -1,16 +1,20 @@
 /* jsPDF's built-in fonts cannot shape Arabic/Indic text. Draw those text runs
    with the browser's shaping engine; keep ordinary numbers/Latin text native.
    Non-Latin runs are embedded as transparent images, so they remain legible
-   without depending on fonts installed on the PDF reader's device. */
+   without depending on fonts installed on the PDF reader's device. With
+   everyCharacter, so is any other text those fonts have no letters for, such as
+   a symbol typed in a note, and the caller marks what reads from right to left. */
 (function (root) {
   'use strict';
-  function attach(doc) {
+  function attach(doc, everyCharacter) {
     if (doc.financeeUnicodeText || !root.document) return doc;
     doc.financeeUnicodeText = true;
     var originalText = doc.text, originalWidth = doc.getTextWidth;
     var originalUnits = doc.getStringUnitWidth, originalSplit = doc.splitTextToSize;
+    // What the built-in fonts print: Latin letters and the signs of the Windows Latin set.
+    var printed = /[^\x00-\xff\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013\u2014\u2018-\u201a\u201c-\u201e\u2020-\u2022\u2026\u2030\u2039\u203a\u20ac\u2122]/;
     function unicode(text) {
-      return /[\u0600-\u08ff\u0900-\u097f\ufb50-\ufdff\ufe70-\ufeff]/.test(String(text));
+      return (everyCharacter ? printed : /[\u0600-\u08ff\u0900-\u097f\ufb50-\ufdff\ufe70-\ufeff]/).test(String(text));
     }
     function measure(text, size) {
       var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
@@ -18,7 +22,7 @@
       var pixels = size * 4 / 3;
       ctx.font = (style.indexOf('italic') >= 0 ? 'italic ' : '') +
         (style.indexOf('bold') >= 0 ? 'bold ' : '') + pixels + 'px Tahoma, Arial, sans-serif';
-      ctx.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+      ctx.direction = document.documentElement.dir === 'rtl' && !everyCharacter ? 'rtl' : 'ltr';
       return {canvas: canvas, ctx: ctx, pixels: pixels, metrics: ctx.measureText(String(text))};
     }
     function width(text, size) { return measure(text, size).metrics.width * .75 / doc.internal.scaleFactor; }

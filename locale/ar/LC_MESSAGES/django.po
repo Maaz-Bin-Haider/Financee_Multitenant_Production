@@ -7517,3 +7517,90 @@ msgstr "لا يُربط المصروف بقطعة واحدة إلا لصنف م�
 
 msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
 msgstr "مواقع المخزون والأصناف المحفوظة بالكمية مفعّلتان معًا. أوقف إحداهما."
+
+msgid "Notes on the PDF"
+msgstr "ملاحظات على ملف PDF"
+
+msgid "Printed on the customer's invoice…"
+msgstr "يُطبع على فاتورة العميل…"
+
+msgid "Ready texts to print"
+msgstr "نصوص جاهزة للطباعة"
+
+msgid "The customer sees these on the PDF. The Description above is never printed."
+msgstr "يرى العميل هذه على ملف PDF. أما الوصف أعلاه فلا يُطبع أبدًا."
+
+msgid "Add ready texts in Settings"
+msgstr "أضف نصوصًا جاهزة في الإعدادات"
+
+msgid "Invoice PDF"
+msgstr "فاتورة PDF"
+
+msgid "What prints on your company's sale invoices. The same for everyone in the company."
+msgstr "ما يُطبع على فواتير بيع شركتك. هو نفسه لجميع من في الشركة."
+
+msgid "Company name"
+msgstr "اسم الشركة"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "A line left empty is not printed."
+msgstr "السطر المتروك فارغًا لا يُطبع."
+
+msgid "Ready texts"
+msgstr "النصوص الجاهزة"
+
+msgid "Write them once, for example Warranty, Returns or Bank details, and tick the ones to print on each sale. An invoice that is already saved keeps the wording it was saved with."
+msgstr "اكتبها مرة واحدة، مثل الضمان أو الإرجاع أو بيانات البنك، وحدد ما يُطبع منها في كل عملية بيع. الفاتورة المحفوظة سابقًا تبقى بالصيغة التي حُفظت بها."
+
+msgid "Add a text"
+msgstr "إضافة نص"
+
+msgid "Save invoice PDF"
+msgstr "حفظ فاتورة PDF"
+
+msgid "Someone else changed these settings in the meantime. Open the page again and repeat your change."
+msgstr "غيّر شخص آخر هذه الإعدادات في هذه الأثناء. افتح الصفحة مجددًا وأعد التغيير."
+
+msgid "The address can have at most 200 characters on 3 lines."
+msgstr "يمكن أن يتكون العنوان من 200 حرف كحد أقصى في 3 أسطر."
+
+msgid "The phone line can have at most 80 characters."
+msgstr "يمكن أن يحتوي سطر الهاتف على 80 حرفًا كحد أقصى."
+
+msgid "Enter a valid email address, or leave it empty."
+msgstr "أدخل عنوان بريد إلكتروني صالحًا أو اتركه فارغًا."
+
+msgid "At most 12 ready texts can be kept."
+msgstr "يمكن الاحتفاظ بـ 12 نصًا جاهزًا كحد أقصى."
+
+msgid "Each ready text needs a title and its wording."
+msgstr "يحتاج كل نص جاهز إلى عنوان ومحتوى."
+
+msgid "The title of a ready text can have at most 40 characters."
+msgstr "يمكن أن يتكون عنوان النص الجاهز من 40 حرفًا كحد أقصى."
+
+msgid "A ready text can have at most 1000 characters."
+msgstr "يمكن أن يتكون النص الجاهز من 1000 حرف كحد أقصى."
+
+msgid "Two ready texts have the same title."
+msgstr "يوجد نصان جاهزان بالعنوان نفسه."
+
+msgid "The notes on the PDF can have at most 1000 characters."
+msgstr "يمكن أن تتكون الملاحظات على ملف PDF من 1000 حرف كحد أقصى."
+
+msgid "A ready text you ticked was deleted in Settings. Untick it and save again."
+msgstr "حُذف من الإعدادات نص جاهز حددته. ألغِ تحديده واحفظ مجددًا."
+
+msgid "You do not have permission to change the invoice PDF."
+msgstr "ليس لديك إذن لتغيير فاتورة PDF."
+
+msgid "Invoice PDF settings saved."
+msgstr "تم حفظ إعدادات فاتورة PDF."
+
+msgid "Choose the ready texts from the list."
+msgstr "اختر النصوص الجاهزة من القائمة."

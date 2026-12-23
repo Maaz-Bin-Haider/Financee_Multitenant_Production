@@ -7517,3 +7517,90 @@ msgstr "هزینه فقط برای کالایی که با شمارهٔ سریا�
 
 msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
 msgstr "مکان‌های موجودی و کالاهای نگهداری‌شده به‌صورت تعدادی هر دو روشن‌اند. یکی را خاموش کنید."
+
+msgid "Notes on the PDF"
+msgstr "یادداشت‌های روی PDF"
+
+msgid "Printed on the customer's invoice…"
+msgstr "روی فاکتور مشتری چاپ می‌شود…"
+
+msgid "Ready texts to print"
+msgstr "متن‌های آماده برای چاپ"
+
+msgid "The customer sees these on the PDF. The Description above is never printed."
+msgstr "مشتری این‌ها را روی PDF می‌بیند. شرح بالا هرگز چاپ نمی‌شود."
+
+msgid "Add ready texts in Settings"
+msgstr "افزودن متن‌های آماده در تنظیمات"
+
+msgid "Invoice PDF"
+msgstr "فاکتور PDF"
+
+msgid "What prints on your company's sale invoices. The same for everyone in the company."
+msgstr "آنچه روی فاکتورهای فروش شرکت شما چاپ می‌شود. برای همهٔ افراد شرکت یکسان است."
+
+msgid "Company name"
+msgstr "نام شرکت"
+
+msgid "Phone"
+msgstr "تلفن"
+
+msgid "Email"
+msgstr "ایمیل"
+
+msgid "A line left empty is not printed."
+msgstr "سطری که خالی بماند چاپ نمی‌شود."
+
+msgid "Ready texts"
+msgstr "متن‌های آماده"
+
+msgid "Write them once, for example Warranty, Returns or Bank details, and tick the ones to print on each sale. An invoice that is already saved keeps the wording it was saved with."
+msgstr "آن‌ها را یک بار بنویسید، مثلاً گارانتی، مرجوعی یا مشخصات بانکی، و در هر فروش موارد چاپی را علامت بزنید. فاکتوری که پیش‌تر ذخیره شده همان متنِ زمان ذخیره را نگه می‌دارد."
+
+msgid "Add a text"
+msgstr "افزودن متن"
+
+msgid "Save invoice PDF"
+msgstr "ذخیرهٔ فاکتور PDF"
+
+msgid "Someone else changed these settings in the meantime. Open the page again and repeat your change."
+msgstr "در این فاصله شخص دیگری این تنظیمات را تغییر داده است. صفحه را دوباره باز کنید و تغییر خود را تکرار کنید."
+
+msgid "The address can have at most 200 characters on 3 lines."
+msgstr "نشانی می‌تواند حداکثر ۲۰۰ نویسه در ۳ سطر داشته باشد."
+
+msgid "The phone line can have at most 80 characters."
+msgstr "سطر تلفن می‌تواند حداکثر ۸۰ نویسه داشته باشد."
+
+msgid "Enter a valid email address, or leave it empty."
+msgstr "یک نشانی ایمیل معتبر وارد کنید یا آن را خالی بگذارید."
+
+msgid "At most 12 ready texts can be kept."
+msgstr "حداکثر ۱۲ متن آماده قابل نگهداری است."
+
+msgid "Each ready text needs a title and its wording."
+msgstr "هر متن آماده به عنوان و متن نیاز دارد."
+
+msgid "The title of a ready text can have at most 40 characters."
+msgstr "عنوان متن آماده می‌تواند حداکثر ۴۰ نویسه داشته باشد."
+
+msgid "A ready text can have at most 1000 characters."
+msgstr "متن آماده می‌تواند حداکثر ۱۰۰۰ نویسه داشته باشد."
+
+msgid "Two ready texts have the same title."
+msgstr "دو متن آماده عنوان یکسان دارند."
+
+msgid "The notes on the PDF can have at most 1000 characters."
+msgstr "یادداشت‌های روی PDF می‌توانند حداکثر ۱۰۰۰ نویسه داشته باشند."
+
+msgid "A ready text you ticked was deleted in Settings. Untick it and save again."
+msgstr "یکی از متن‌های آمادهٔ انتخاب‌شده در تنظیمات حذف شده است. علامت آن را بردارید و دوباره ذخیره کنید."
+
+msgid "You do not have permission to change the invoice PDF."
+msgstr "شما اجازهٔ تغییر فاکتور PDF را ندارید."
+
+msgid "Invoice PDF settings saved."
+msgstr "تنظیمات فاکتور PDF ذخیره شد."
+
+msgid "Choose the ready texts from the list."
+msgstr "متن‌های آماده را از فهرست انتخاب کنید."

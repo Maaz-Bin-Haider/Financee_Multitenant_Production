@@ -22,6 +22,7 @@ from django.utils.translation import gettext
 
 from attachments.utils import save_document_attachments
 from financee.entry_dates import too_early
+from invoice_pdf.notes import sale_notes_differ, save_sale_notes
 from landed_cost.reports import linked_costs_visible
 
 from .purchase import MAX_LINES, SERIALS_REFUSED, _price, _quantity, _refused, _view_only
@@ -223,15 +224,20 @@ def sale_submit(request, data, sale_id):
                     invoice_id = cursor.fetchone()[0]
                     cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                    [description or None, invoice_id])
+                    save_sale_notes(request, data, invoice_id)
                     save_document_attachments(request, "sale", invoice_id)
                 return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
 
             # update_sale_invoice matches the customer's name exactly, so it gets the name as stored.
             sale_party = CASH_PARTY if is_cash else party[2]
-            if request.FILES and _unchanged(cursor, sale_id, sale_party, sale_date, description, lines):
+            notes_differ = sale_notes_differ(request, data, sale_id)
+            if (request.FILES or notes_differ) and _unchanged(cursor, sale_id, sale_party, sale_date, description, lines):
                 # The invoice itself is unchanged, so its lines and journal are not rewritten.
-                save_document_attachments(request, "sale", sale_id)
-                return JsonResponse({"success": True, "message": gettext("Sale attachments saved successfully.")})
+                with transaction.atomic():
+                    save_sale_notes(request, data, sale_id)
+                    save_document_attachments(request, "sale", sale_id)
+                return JsonResponse({"success": True, "message": gettext("Update Successfull") if notes_differ
+                                     else gettext("Sale attachments saved successfully.")})
             # An invoice with a returned piece keeps its lines, but not its note.
             cursor.execute("SELECT sale_invoice_has_returns(%s)", [sale_id])
             note_only = cursor.fetchone()[0] and _unchanged(cursor, sale_id, sale_party, sale_date, None, lines)
@@ -241,6 +247,7 @@ def sale_submit(request, data, sale_id):
                                    [sale_id, lines_json, sale_party, sale_date, request.user.id])
                 cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                [description or None, sale_id])
+                save_sale_notes(request, data, sale_id)
                 save_document_attachments(request, "sale", sale_id)
             return JsonResponse({"success": True, "message": gettext("Update Successfull")})
     except ValidationError as exc:

@@ -80,6 +80,9 @@ python manage.py apply_sql_all_tenants tenancy/sql/add_entry_groups.sql --family
 echo "[entrypoint] applying items kept by quantity schema ..."
 python manage.py apply_sql_all_tenants tenancy/sql/add_auto_serial_items.sql --family serial
 
+echo "[entrypoint] applying invoice PDF schema ..."
+python manage.py apply_sql_all_tenants tenancy/sql/add_invoice_pdf.sql --family serial
+
 echo "[entrypoint] applying required tenant indexes ..."
 python manage.py apply_sql_all_tenants tenancy/sql/tenant_indexes.sql --family serial
 

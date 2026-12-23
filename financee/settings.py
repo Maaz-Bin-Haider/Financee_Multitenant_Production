@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     'spotlight',
     'activity',
     'user_settings',
+    'invoice_pdf',
 ]
 
 MIDDLEWARE = [

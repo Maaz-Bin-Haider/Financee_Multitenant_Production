@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n %}
+{% load static i18n invoice_pdf_ui %}
 {% block title %}{% translate "Settings" %} | Financee{% endblock %}
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/user_settings.css' %}">
@@ -55,6 +55,7 @@
       {% if settings_error %}<p class="settings-error" id="languageError" role="alert">{{ settings_error }}</p>{% endif %}
     </form>
   </div>
+  {% invoice_pdf_settings %}
   <p class="settings-footnote"><i class="fa-solid fa-laptop" aria-hidden="true"></i> {% translate "Display preferences are saved in this browser." %}</p>
 </section>
 <script src="{% static 'js/user_settings.js' %}" defer></script>

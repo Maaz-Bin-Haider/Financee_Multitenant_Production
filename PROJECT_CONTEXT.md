@@ -640,7 +640,7 @@ For any tenant business database change:
 
 1. Update `tenancy/sql/tenant_template.sql` for new tenants.
 2. Add or update an idempotent patch SQL file under `tenancy/sql/` for existing tenants.
-3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (20 of the 29 are registered today).
+3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (21 of the 30 are registered today).
 4. Apply with `python manage.py apply_sql_all_tenants <sql-file>`.
 5. Fold critical changes into `tenancy/sql/production_hardening.sql` and the example-tenant section of `build_multitenant_db.sql`, and re-pin the Phase 2 byte-identity contract (`tests/phase2_serial_runtime_removal_contracts.py`) in the same commit.
 6. Leave the tenant schema version at 6 unless code depends on the change — the Phase 3B restore guard requires exactly 6.

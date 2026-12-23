@@ -1,36 +1,25 @@
-/* Run the real sale PDF function against an invoice with persisted allocations, the sale and
-   purchase PDFs of a line whose serial numbers are longer than a page, and all four papers in the
-   company's own currency. */
+/* Run the real PDF functions of a purchase and of both returns: a line whose serial numbers are longer
+   than a page, and every paper in the company's own currency. The sale invoice has a drawing of its own:
+   tests/test_sale_invoice_pdf.js. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
 const fields = {
-  search_name: { value: "Cash Sale" },
-  sale_date: { value: "2025-07-03" },
-  current_sale_id: { value: "42" },
+  search_name: { value: "A vendor" },
   totalAmount: { textContent: "150.00" },
   totalQtyCount: { textContent: "1" },
 };
-const row = {
-  querySelector: selector => ({
-    "input.item_name": { value: "Test phone" },
-    ".unit_price": { value: "150" },
-    ".qty-box": { value: "1" },
-  })[selector],
-  querySelectorAll: () => [{ value: "TEST-IMEI" }],
-};
-const recorded = [];
-let filename, page, drawn;
+let page, drawn, rows = [];
 const document = {
   getElementById: id => fields[id],
   querySelector: () => null,
-  querySelectorAll: selector => selector === ".item-row" ? [row] : [],
+  querySelectorAll: selector => selector === ".item-row" ? rows : [],
 };
 class PDF {
   constructor() { page = 1; drawn = []; }
-  text(value, x, y) { recorded.push(value); drawn.push({ value, x, y, page }); }
-  save(value) { filename = value; }
+  text(value, x, y) { drawn.push({ value, x, y, page }); }
+  save() {}
   addPage() { page += 1; }
   getTextWidth(value) { return value.length * 1.3; }
   splitTextToSize(value, width) { return value.match(new RegExp(`.{1,${Math.floor(width / 1.3)}}`, "g")); }
@@ -38,28 +27,7 @@ class PDF {
 for (const method of ["setFillColor", "rect", "setTextColor", "setFont", "setFontSize",
   "setDrawColor", "setLineWidth", "line"]) PDF.prototype[method] = () => {};
 
-const context = vm.createContext({
-  document,
-  window: { addEventListener() {}, jspdf: { jsPDF: PDF } },
-  $: () => ({ ready() {} }),
-  financeeGettext: text => text,
-  financeeFormat: (text, fields) => text.replace(/%\((\w+)\)s/g, (whole, name) => fields[name] ?? whole),
-});
-vm.runInContext(fs.readFileSync("static/js/sales_script.js", "utf8"), context);
-vm.runInContext(`
-  savedSalePayments = [
-    {method: "cash", amount: "50.00"},
-    {method: "bank", bank_name: "Meezan Bank", amount: "100.00", reference: "BANK-TEST"}
-  ];
-  downloadInvoicePDF();
-`, context);
-assert.match(filename, /42.*\.pdf$/);
-for (const line of ["Paid in full", "Balance due 0.00", "Cash · 50.00",
-  "Meezan Bank · 100.00 · BANK-TEST", "TEST-IMEI"]) assert.ok(recorded.includes(line), line);
-recorded.length = 0;
-vm.runInContext("savedSalePayments = []; downloadInvoicePDF();", context);
-assert.ok(!recorded.includes("Paid in full"));
-assert.ok(!recorded.includes("Balance due 0.00"));
+const format = (text, fields) => text.replace(/%\((\w+)\)s/g, (whole, name) => fields[name] ?? whole);
 
 // ── A line with more serial numbers than a page holds ────────────────────────
 fields.purchase_date = { value: "2025-07-03" };
@@ -69,7 +37,7 @@ const purchase = vm.createContext({
   window: { addEventListener() {}, jspdf: { jsPDF: PDF } },
   $: () => ({ ready() {}, on() {} }),
   financeeGettext: text => text, financeeHtml: text => text,
-  financeeFormat: (text, fields) => text.replace(/%\((\w+)\)s/g, (whole, name) => fields[name] ?? whole),
+  financeeFormat: format,
 });
 vm.runInContext(fs.readFileSync("static/js/purchasing_script.js", "utf8"), purchase);
 const line = (name, serials, comment) => ({
@@ -79,9 +47,7 @@ const line = (name, serials, comment) => ({
     : serials.map(value => ({ value })),
 });
 const many = count => Array.from({ length: count }, (_, index) => `S${index}X`);
-let rows;
-document.querySelectorAll = purchase.document.querySelectorAll = selector => selector === ".item-row" ? rows : [];
-for (const [name, screen] of [["purchase", purchase], ["sale", context]]) {
+for (const [name, screen] of [["purchase", purchase]]) {
   for (const [count, comment, pages] of [[60, "All Ok", 1], [97, "All Ok", 1], [110, "Box open", 1], [273, "All Ok", 2], [1000, "All Ok", 5]]) {
     const label = `${name} with ${count} pieces on a line`;
     rows = [line("FIRST", ["A1"], comment), line("BIG", many(count), comment), line("LAST", ["B1"], comment)];
@@ -106,14 +72,12 @@ Object.assign(fields, { current_return_id: { value: "7" }, return_date: { value:
 const returns = (script) => {
   const screen = vm.createContext({ document: { ...document, addEventListener() {} }, setTimeout() {},
     window: { addEventListener() {}, jspdf: { jsPDF: PDF } }, $: () => ({ ready() {}, on() {} }),
-    financeeGettext: text => text, financeeHtml: text => text, financeeFormat: context.financeeFormat });
+    financeeGettext: text => text, financeeHtml: text => text, financeeFormat: format });
   vm.runInContext(fs.readFileSync(`static/js/${script}`, "utf8"), screen);
   return screen;
 };
 rows = [line("PHONE", ["A1"], "All Ok")];
-const papers = [["sale", context, "downloadInvoicePDF", ["TOTAL AMOUNT:  PKR 150.00", "PKR 150.00",
-    "Total Qty: 1   ·   Total Items: 1   ·   Invoice Amount: PKR 150.00"]],
-  ["purchase", purchase, "downloadInvoicePDF", ["TOTAL AMOUNT:  PKR 150.00", "PKR 150.00",
+const papers = [["purchase", purchase, "downloadInvoicePDF", ["TOTAL AMOUNT:  PKR 150.00", "PKR 150.00",
     "Total Qty: 1   ·   Total Items: 1   ·   Invoice Amount: PKR 150.00"]],
   ["sale return", returns("sale_return_script.js"), "downloadReturnPDF", ["PKR 300.00"]],
   ["purchase return", returns("purchase_return_script.js"), "downloadReturnPDF", ["PKR 300.00"]]];
@@ -126,4 +90,4 @@ for (const [name, screen, print, amounts] of papers) {
     assert.equal(words.some(word => word.includes("PKR")), code !== "AED", `${name} in ${code} names no other currency`);
   }
 }
-console.log("Split invoices print both saved amounts and legacy sales keep their existing PDF.");
+console.log("Purchase and return PDFs keep long serial lists on the page and name the company's currency.");

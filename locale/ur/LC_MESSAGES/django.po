@@ -7517,3 +7517,90 @@ msgstr "خرچ صرف اسی آئٹم کے ایک پیس سے منسلک کیا 
 
 msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
 msgstr "اسٹاک کے مقامات اور تعداد سے رکھے جانے والے آئٹمز دونوں چالو ہیں۔ ان میں سے ایک بند کریں۔"
+
+msgid "Notes on the PDF"
+msgstr "PDF پر نوٹس"
+
+msgid "Printed on the customer's invoice…"
+msgstr "گاہک کی انوائس پر چھپے گا…"
+
+msgid "Ready texts to print"
+msgstr "چھاپنے کے لیے تیار عبارتیں"
+
+msgid "The customer sees these on the PDF. The Description above is never printed."
+msgstr "گاہک یہ PDF پر دیکھتا ہے۔ اوپر دی گئی تفصیل کبھی نہیں چھپتی۔"
+
+msgid "Add ready texts in Settings"
+msgstr "ترتیبات میں تیار عبارتیں شامل کریں"
+
+msgid "Invoice PDF"
+msgstr "انوائس PDF"
+
+msgid "What prints on your company's sale invoices. The same for everyone in the company."
+msgstr "آپ کی کمپنی کی فروخت کی انوائسز پر کیا چھپتا ہے۔ کمپنی میں سب کے لیے یکساں۔"
+
+msgid "Company name"
+msgstr "کمپنی کا نام"
+
+msgid "Phone"
+msgstr "فون"
+
+msgid "Email"
+msgstr "ای میل"
+
+msgid "A line left empty is not printed."
+msgstr "خالی چھوڑی گئی سطر نہیں چھپتی۔"
+
+msgid "Ready texts"
+msgstr "تیار عبارتیں"
+
+msgid "Write them once, for example Warranty, Returns or Bank details, and tick the ones to print on each sale. An invoice that is already saved keeps the wording it was saved with."
+msgstr "انہیں ایک بار لکھیں، مثلاً وارنٹی، واپسی یا بینک کی تفصیلات، اور ہر فروخت پر چھپنے والی عبارتوں پر نشان لگائیں۔ جو انوائس محفوظ ہو چکی ہے اس کے الفاظ وہی رہتے ہیں جن کے ساتھ وہ محفوظ ہوئی تھی۔"
+
+msgid "Add a text"
+msgstr "عبارت شامل کریں"
+
+msgid "Save invoice PDF"
+msgstr "انوائس PDF محفوظ کریں"
+
+msgid "Someone else changed these settings in the meantime. Open the page again and repeat your change."
+msgstr "اس دوران کسی اور نے یہ ترتیبات بدل دی ہیں۔ صفحہ دوبارہ کھولیں اور اپنی تبدیلی دہرائیں۔"
+
+msgid "The address can have at most 200 characters on 3 lines."
+msgstr "پتہ زیادہ سے زیادہ 3 سطروں میں 200 حروف کا ہو سکتا ہے۔"
+
+msgid "The phone line can have at most 80 characters."
+msgstr "فون کی سطر زیادہ سے زیادہ 80 حروف کی ہو سکتی ہے۔"
+
+msgid "Enter a valid email address, or leave it empty."
+msgstr "درست ای میل پتہ درج کریں، یا اسے خالی چھوڑ دیں۔"
+
+msgid "At most 12 ready texts can be kept."
+msgstr "زیادہ سے زیادہ 12 تیار عبارتیں رکھی جا سکتی ہیں۔"
+
+msgid "Each ready text needs a title and its wording."
+msgstr "ہر تیار عبارت کے لیے عنوان اور متن ضروری ہیں۔"
+
+msgid "The title of a ready text can have at most 40 characters."
+msgstr "تیار عبارت کا عنوان زیادہ سے زیادہ 40 حروف کا ہو سکتا ہے۔"
+
+msgid "A ready text can have at most 1000 characters."
+msgstr "تیار عبارت زیادہ سے زیادہ 1000 حروف کی ہو سکتی ہے۔"
+
+msgid "Two ready texts have the same title."
+msgstr "دو تیار عبارتوں کا عنوان ایک ہی ہے۔"
+
+msgid "The notes on the PDF can have at most 1000 characters."
+msgstr "PDF کے نوٹس زیادہ سے زیادہ 1000 حروف کے ہو سکتے ہیں۔"
+
+msgid "A ready text you ticked was deleted in Settings. Untick it and save again."
+msgstr "آپ کی نشان زد کردہ ایک تیار عبارت ترتیبات میں حذف ہو چکی ہے۔ اس کا نشان ہٹائیں اور دوبارہ محفوظ کریں۔"
+
+msgid "You do not have permission to change the invoice PDF."
+msgstr "آپ کو انوائس PDF بدلنے کی اجازت نہیں ہے۔"
+
+msgid "Invoice PDF settings saved."
+msgstr "انوائس PDF کی ترتیبات محفوظ ہو گئیں۔"
+
+msgid "Choose the ready texts from the list."
+msgstr "تیار عبارتیں فہرست سے منتخب کریں۔"

@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load static i18n stock_locations_ui auto_serials_ui auto_serial_items_ui %}
+{% load static i18n invoice_pdf_ui stock_locations_ui auto_serials_ui auto_serial_items_ui %}
 
 {% block title %}{% translate "Sale Invoice" %}{% endblock title %}
 
@@ -155,6 +155,7 @@
           <textarea id="sale_description" name="description" class="sale-input" data-smart-description
                     rows="2" maxlength="1000" placeholder="{% translate "Add a note for this invoice…" %}"></textarea>
         </div>
+        {% invoice_pdf_sale_notes %}
 
         {% if features.attachments.enabled %}
         {% include "components/document_attachments.html" %}
@@ -238,5 +239,6 @@
 <script src="{% static 'js/smart_description.js' %}"></script>
 <script src="{% static 'js/document_attachments.js' %}"></script>
 <script src="{% static 'js/older_history.js' %}"></script>
+<script src="{% static 'js/sale_invoice_pdf.js' %}"></script>
 <script src="{% static 'js/sales_script.js' %}"></script>
 {% endblock body %}

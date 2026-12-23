@@ -1,0 +1,16 @@
+{% load static i18n %}<link rel="stylesheet" href="{% static 'css/invoice_pdf.css' %}">
+<div class="sale-field-group invoice-notes" id="invoiceNotes">
+  <label class="sale-field-label" for="invoice_note">
+    <i class="fa-solid fa-file-pdf"></i> {% translate "Notes on the PDF" %} <span class="invoice-notes-optional">{% translate "(optional)" %}</span>
+  </label>
+  <textarea id="invoice_note" class="sale-input" rows="2" maxlength="1000" dir="auto" aria-describedby="invoiceNoteHelp"
+            placeholder="{% translate "Printed on the customer's invoice…" %}"></textarea>
+  <fieldset class="invoice-notes-texts" id="invoiceNoteTexts" hidden>
+    <legend>{% translate "Ready texts to print" %}</legend>
+    <div id="invoiceNoteList"></div>
+  </fieldset>
+  <p class="invoice-notes-help" id="invoiceNoteHelp">{% translate "The customer sees these on the PDF. The Description above is never printed." %}{% if add_in_settings %}
+    <a href="{% url 'user_settings:settings' %}#invoice-pdf">{% translate "Add ready texts in Settings" %}</a>{% endif %}</p>
+</div>
+{{ page_data|json_script:"invoice-notes-data" }}
+<script src="{% static 'js/invoice_notes.js' %}"></script>

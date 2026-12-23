@@ -1,0 +1,38 @@
+/* The notes for the invoice PDF: their box on the sale screen and their card on the Settings page. */
+.invoice-notes { margin-top: 14px; }
+.invoice-notes [hidden], .invoice-notes-texts[hidden] { display: none; }
+.invoice-notes-optional { opacity: .6; font-weight: 400; }
+.invoice-notes-texts { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 4px 12px 10px; margin: 4px 0 0; min-inline-size: 0; }
+.invoice-notes-texts legend { float: none; width: auto; margin: 0; padding: 0 6px; font-size: .78rem; font-weight: 600; color: var(--text-secondary); }
+#invoiceNoteList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 4px 16px; }
+.invoice-notes-text { display: flex; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; padding: 4px 0; cursor: pointer; }
+.invoice-notes-text input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--brand-primary); }
+.invoice-notes-text span { min-width: 0; }
+.invoice-notes-text strong, .invoice-notes-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.invoice-notes-text strong { font-size: .85rem; font-weight: 600; color: var(--text-primary); }
+.invoice-notes-text small { font-size: .76rem; color: var(--text-secondary); }
+.invoice-notes-help { margin: 0; font-size: .76rem; color: var(--text-secondary); }
+.invoice-notes-help a { color: var(--ink-blue); }
+
+.invoice-pdf-form { display: grid; gap: 1rem; }
+.invoice-pdf-form > * { min-width: 0; margin: 0; }
+.invoice-pdf-company { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+.invoice-pdf-company span { color: var(--text-secondary); }
+.invoice-pdf-company strong { overflow-wrap: anywhere; }
+.invoice-pdf-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem; }
+.invoice-pdf-field label { display: block; font-weight: 600; font-size: .9rem; margin-block-end: .4rem; }
+.invoice-pdf-form input:not([type="checkbox"]), .invoice-pdf-form textarea { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--input-text); border-radius: var(--radius-sm); padding: .7rem .8rem; font: inherit; }
+.invoice-pdf-form textarea { resize: vertical; }
+.invoice-pdf-form input:focus-visible, .invoice-pdf-form textarea:focus-visible, .invoice-pdf-form button:focus-visible { outline: 3px solid var(--input-focus-ring); outline-offset: 2px; }
+.invoice-pdf-texts { border-block-start: 1px solid var(--border-color); padding-block-start: 1.25rem; }
+.invoice-pdf-texts h3 { font-size: 1rem; font-weight: 700; margin: 0; }
+.invoice-pdf-texts > .settings-help { margin-block: .3rem 1rem; }
+.invoice-pdf-text { display: grid; gap: .6rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: .9rem; margin-block-end: .8rem; }
+.invoice-pdf-text-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.invoice-pdf-text-foot label { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: .88rem; cursor: pointer; }
+.invoice-pdf-text-foot input { width: 17px; height: 17px; margin: 0; accent-color: var(--brand-primary); }
+.invoice-pdf-remove, .invoice-pdf-add { border: 1px solid var(--border-color); background: transparent; border-radius: var(--radius-sm); padding: .5rem .85rem; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.invoice-pdf-remove { color: var(--ink-red); }
+.invoice-pdf-add { color: var(--ink-blue); }
+.invoice-pdf-form .settings-save { justify-self: start; }
+@media (max-width: 540px) { .invoice-pdf-form .settings-save { justify-self: stretch; } }

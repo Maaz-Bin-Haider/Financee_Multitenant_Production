@@ -180,9 +180,14 @@ sales_sidebar_condition = next(
 # (fill_return); _serial_get_sale_return and _serial_get_purchase_return
 # reopen those pieces as lines of invoice or bill, item and quantity
 # (return_by_kind). For every other company each call returns at once.
+# Re-pinned 2026-12-23 for the notes on the invoice PDF: sale/views.py. Each
+# path of _serial_sales that saves a sale also saves what prints on its PDF, in
+# the same transaction, and a save that changes nothing else no longer rewrites
+# the invoice; _serial_get_sale returns the note and texts of the invoice. A
+# request without them, and a company with the switch off, runs what it ran.
 SERIAL_FUNCTION_BASELINES = {
     "purchase/views.py": "64d2eb274d67ae701b2d98d6f1615a63b1a262613d2c458a4923f369bf6de237",
-    "sale/views.py": "6ab2d7fb2540dc91f0b8a47e54f0c395f36af29467163f1b53a29b9af0f6ef9e",
+    "sale/views.py": "9c5ebd7a1570b0a9e3c9b33f43b7a718c4f795d112ce7fd1d9faa42327dd5a6c",
     "purchaseReturn/views.py": "14adf86e6fa0b028ba1472f89a9fe9f239e0a36e71375221fd33e660c64df5bc",
     "saleReturn/views.py": "5e950ce61a0ff4f0cef0c853580736ae82f0804acf32983c893af3a927f45ac9",
 }
@@ -416,9 +421,17 @@ checks = {
     # its form and request (accounts_reports.js, and the selector detailed_ledger2.js
     # puts in its place), two column names (locale_ui.js) and the style of a choice
     # in a report's form (accounts_reports.css). No other report changed.
-    "294 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 294
-        and files_hash(serial_ui_paths) == "86eb2750d8566bb0179e3dc5624bf7cb0bfc01738cc75038a5af09a4a4f4dc22",
+    # Re-pinned 2026-12-23 for the sale invoice PDF (294 -> 300): new
+    # sale_invoice_pdf.js draws it, new invoice_notes.js and
+    # invoice_pdf/sale_notes.html are the notes on the sale screen, new
+    # invoice_pdf_settings.js and invoice_pdf/settings_card.html the company's
+    # details and ready texts on the Settings page, and new invoice_pdf.css styles
+    # both. sales_script.js gathers and sends them, locale_pdf.js can draw every
+    # character when it is asked to, and the sale and Settings templates load one
+    # tag each. The purchase, return, draft and report PDFs are unchanged.
+    "300 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 300
+        and files_hash(serial_ui_paths) == "ea61dc016efaba218b6cf2298b932fe3e7f1508068648565f24e151d2a3e791c",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -522,9 +535,11 @@ checks = {
     # same one file.
     # Re-pinned 2026-12-23 for the Expenses report: new read-only
     # expense_balances_json in tenant_template.sql and production_hardening.sql.
-    "29 tenant SQL files match the reviewed December corrections baseline":
-        len(serial_sql_paths) == 29
-        and files_hash(serial_sql_paths) == "9d650d09dc161177738ee85d4ee7536ac5e88f4f52c01e8bb174b95f30b1d13a",
+    # Re-pinned 2026-12-23 for the sale invoice PDF: one new file,
+    # tenancy/sql/add_invoice_pdf.sql. No existing tenant SQL file changed.
+    "30 tenant SQL files match the reviewed December corrections baseline":
+        len(serial_sql_paths) == 30
+        and files_hash(serial_sql_paths) == "08c0e8482a651c355485d7dc16d78f61ddce6ef13c480b1a9ebe4126715b9ccd",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -598,6 +613,23 @@ checks = {
         and len(re.findall(r"(?im)^CREATE ", read("tenancy/sql/add_auto_serial_items.sql")))
         == len(re.findall(r"(?im)^CREATE (?:OR REPLACE FUNCTION|TABLE IF NOT EXISTS) \w+",
                           read("tenancy/sql/add_auto_serial_items.sql"))),
+    # The invoice PDF adds tables and functions of its own for a company's
+    # details, its ready texts and the notes of each invoice: no trigger, and
+    # nothing that exists is altered, replaced or dropped.
+    "invoice PDF SQL follows items kept by quantity on startup and provisioning":
+        'SQL_DIR / "add_invoice_pdf.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_invoice_pdf.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_auto_serial_items.sql")
+        < entrypoint.index("tenancy/sql/add_invoice_pdf.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and "CREATE TRIGGER" not in read("tenancy/sql/add_invoice_pdf.sql")
+        and not re.search(r"(?i)^(ALTER|DROP) ", read("tenancy/sql/add_invoice_pdf.sql"), re.M)
+        and all(re.fullmatch(r"(save_)?invoice_pdf_\w+", name) for name in re.findall(
+            r"(?im)^CREATE (?:OR REPLACE FUNCTION|TABLE IF NOT EXISTS) (\w+)",
+            read("tenancy/sql/add_invoice_pdf.sql")))
+        and len(re.findall(r"(?im)^CREATE ", read("tenancy/sql/add_invoice_pdf.sql")))
+        == len(re.findall(r"(?im)^CREATE (?:OR REPLACE FUNCTION|TABLE IF NOT EXISTS) \w+",
+                          read("tenancy/sql/add_invoice_pdf.sql"))),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

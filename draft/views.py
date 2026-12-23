@@ -31,6 +31,7 @@ from django.views.decorators.http import require_GET, require_POST
 from draft.feature import draft_age_warning_days, draft_sales_enabled
 from financee.db_errors import user_db_error
 from financee.entry_dates import date_refusal
+from invoice_pdf.notes import save_new_sale_texts
 from landed_cost.selling import add_final_costs
 from sale.walk_in import database_message
 
@@ -385,11 +386,12 @@ def convert_draft(request):
         return JsonResponse({"success": False, "message": refusal})
 
     try:
-        with connection.cursor() as cursor:
+        with transaction.atomic(), connection.cursor() as cursor:
             cursor.execute(
                 "SELECT convert_draft_tranche(%s::bigint, %s::jsonb, %s::date, %s)",
                 [draft_id, json.dumps(items), invoice_date, request.user.id])
             invoice_id = cursor.fetchone()[0]
+            save_new_sale_texts(request, invoice_id)
         return JsonResponse({"success": True, "sales_invoice_id": invoice_id,
                              "message": gettext('Sale invoice %(value0)s created from this draft.') % {'value0': f'{invoice_id}'}})
     except Exception as exc:

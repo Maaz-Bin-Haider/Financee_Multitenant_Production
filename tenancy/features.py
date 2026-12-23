@@ -142,6 +142,7 @@ FEATURE_GROUPS = {
         "label": "PDF generation",
         "subs": {
             "documents": "Document PDFs (sale, purchase, returns, draft proforma)",
+            "invoice_notes": "Notes and ready texts on the sale invoice PDF",
             "reports": "Report PDFs & print (reports, owner equity, month close, dashboard)",
         },
     },

@@ -29,6 +29,7 @@ MODULES = [
     "test_entry_groups.py",
     "test_entry_groups_http.py",
     "test_saving_screens_http.py",
+    "test_invoice_pdf_http.py",
     "test_invoice_allocations.py",
     "test_invoice_allocations_http.py",
     "test_invoice_allocation_switch.py",

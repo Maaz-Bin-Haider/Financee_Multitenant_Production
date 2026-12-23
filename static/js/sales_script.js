@@ -1572,6 +1572,7 @@ function buildAndSubmit(event) {
       action: "save_payment_note",
       sale_id: document.getElementById("current_sale_id").value,
       description: document.getElementById("sale_description").value.trim(),
+      ...(window.InvoiceNotes ? { pdf_notes: InvoiceNotes.sent() } : {}),
     });
     return;
   }
@@ -1634,6 +1635,7 @@ function buildAndSubmit(event) {
   const saleType = (document.querySelector('input[name="sale_type"]:checked')?.value || "credit");
   const payload   = { sale_id: currentId, party_name: partyName,
                       sale_date: saleDate, items, action, description, sale_type: saleType };
+  if (window.InvoiceNotes) payload.pdf_notes = InvoiceNotes.sent();
 
   if (saleType === "cash" && action !== "delete" && !currentId) {
     try {
@@ -1852,6 +1854,7 @@ function renderSaleData(data) {
   const _descEl = document.getElementById("sale_description");
   if (_descEl) _descEl.value = data.description || "";
   if (window.SmartDescriptions) SmartDescriptions.refreshAll();
+  if (window.InvoiceNotes) InvoiceNotes.show(data.pdf_notes || { note: "", texts: [] });
   savedSalePayments = data.walk_in_payments || [];
   if (typeof reflectSaleType === "function") reflectSaleType(data.Party || "");
   renderSalePayments();
@@ -1967,187 +1970,54 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 // ── PDF Download ─────────────────────────────────────────────────────────────
-function downloadInvoicePDF() {
+// What the screen shows is printed (static/js/sale_invoice_pdf.js draws it); the company's own lines and the
+// customer's phone and address are asked for, so an invoice is never printed without them.
+async function downloadInvoicePDF() {
   const partyName  = document.getElementById("search_name").value.trim();
-  const saleDate   = document.getElementById("sale_date").value;
   const invoiceId  = document.getElementById("current_sale_id").value;
-  const amount     = document.getElementById("totalAmount").textContent;
-  const totalQty   = document.getElementById("totalQtyCount").textContent;
-  const currency   = window.FINANCEE_CURRENCY || "PKR";
 
   if (!partyName) {
-    // Swal.fire({ icon: "warning", title: "No Customer", text: "Please fill in the customer name before downloading." });
     Alerts.warning(financeeGettext("Please fill in the customer name before downloading."), { title: financeeGettext("No Customer") });
     return;
   }
 
-  // Gather items
   const items = [];
-  document.querySelectorAll(".item-row").forEach((row, i) => {
-    const name   = getItemNameFromRow(row);
-    const price  = parseFloat(row.querySelector(".unit_price")?.value) || 0;
-    const qty    = parseInt(row.querySelector(".qty-box")?.value) || 0;
+  document.querySelectorAll(".item-row").forEach(row => {
+    const name  = getItemNameFromRow(row);
+    const price = parseFloat(row.querySelector(".unit_price")?.value) || 0;
+    const qty   = parseInt(row.querySelector(".qty-box")?.value) || 0;
     const serials = window.AutoSerials ? AutoSerials.notes(row) : Array.from(row.querySelectorAll(".serials input"))
       .map(s => s.value.trim()).filter(Boolean);
-    if (name && qty > 0) items.push({ no: i + 1, name, price, qty, serials, subtotal: price * qty });
+    if (name && qty > 0) items.push({ name, price, qty, serials, ownLines: Boolean(window.AutoSerials), amount: price * qty });
   });
-
   if (items.length === 0) {
-    // Swal.fire({ icon: "warning", title: "Nothing to Export", text: "Add at least one item with serials and price." });
     Alerts.warning(window.AutoSerials ? AutoSerials.text("no_export")
       : financeeGettext("Add at least one item with serials and price."), { title: financeeGettext("Nothing to Export") });
     return;
   }
+  const invoice = {
+    id: invoiceId, date: document.getElementById("sale_date").value || financeeToday(), items,
+    currency: window.FINANCEE_CURRENCY || "PKR",
+    total: document.getElementById("totalAmount").textContent,
+    quantity: document.getElementById("totalQtyCount").textContent,
+    payments: savedSalePayments.map(payment => ({ label: [salePaymentTitle(payment), payment.reference].filter(Boolean).join("\n"), amount: payment.amount })),
+    ...(window.InvoiceNotes ? InvoiceNotes.printed() : { note: "", texts: [] }),
+  };
 
-  // Use jsPDF
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  if (typeof FinanceePdfText !== "undefined") FinanceePdfText.attach(doc);
-
-  const W = 210, PL = 14, PR = 196;
-  let y = 0;
-
-  // ── Header background ──
-  doc.setFillColor(30, 58, 95);
-  doc.rect(0, 0, W, 42, "F");
-
-  // Logo placeholder + title
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.text(financeeGettext("SALE INVOICE"), PL, 18);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(financeeGettext("Financee Accounting System"), PL, 26);
-
-  // Invoice meta (top-right)
-  doc.setFontSize(9);
-  doc.text(financeeGettext("Invoice #") + ": " + (invoiceId || financeeGettext("DRAFT")), PR, 14, { align: "right" });
-  doc.text(financeeGettext("Date") + ": " + (saleDate || new Date().toLocaleDateString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK"))), PR, 22, { align: "right" });
-  doc.text(financeeGettext("Customer:") + " " + partyName, PR, 30, { align: "right" });
-
-  y = 52;
-
-  // ── Summary band ──
-  doc.setFillColor(239, 246, 255);
-  doc.rect(PL - 2, y - 6, W - (PL - 2) * 2, 12, "F");
-  doc.setTextColor(30, 58, 95);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  doc.text(financeeFormat("Total Qty: %(value0)s   ·   Total Items: %(value1)s   ·   Invoice Amount: %(currency)s %(value2)s", {value0: (totalQty), value1: (items.length), currency, value2: (amount)}), PL, y + 1);
-
-  y += 12;
-
-  // ── Table header ──
-  doc.setFillColor(37, 99, 235);
-  doc.rect(PL - 2, y, W - (PL - 2) * 2, 8, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text("#",    PL,  y + 5.5);
-  doc.text(financeeGettext("ITEM"), PL + 10, y + 5.5);
-  doc.text(financeeGettext("QTY"),  PL + 80, y + 5.5);
-  doc.text(financeeGettext("UNIT PRICE"), PL + 100, y + 5.5);
-  doc.text(financeeGettext("SUBTOTAL"),   PR, y + 5.5, { align: "right" });
-
-  y += 10;
-
-  // ── Table rows ──
-  doc.setTextColor(30, 30, 30);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-
-  // Serials print four to a line; a serial note, already broken into lines, one.
-  const perLine = window.AutoSerials ? 1 : 4;
-  items.forEach((item, idx) => {
-    // A line wider than the page is broken.
-    const lines = [], room = PR - PL - 10;
-    doc.setFontSize(7);
-    for (let i = 0; i < item.serials.length; i += perLine) {
-      const text = item.serials.slice(i, i + perLine).join("   ");
-      if (doc.getTextWidth(text) > room) lines.push(...doc.splitTextToSize(text, room));
-      else lines.push(text);
-    }
-    doc.setFontSize(8);
-
-    // A row that fits on one page stays together; a longer one goes on over the next pages.
-    const wholeH = 7 + lines.length * 4;
-    if (y + wholeH > 270 && (20 + wholeH <= 270 || y > 240)) { doc.addPage(); y = 20; }
-
-    let done = 0;
-    do {
-      if (done) { doc.addPage(); y = 20; }
-      const part = lines.slice(done, done + Math.floor((270 - y - 7) / 4));
-      const rowH = 7 + part.length * 4;
-
-      // Alternating row bg
-      if (idx % 2 === 0) {
-        doc.setFillColor(249, 250, 251);
-        doc.rect(PL - 2, y - 2, W - (PL - 2) * 2, rowH, "F");
-      }
-
-      doc.text(String(item.no), PL, y + 3.5);
-      doc.setFont("helvetica", "bold");
-      doc.text(item.name, PL + 10, y + 3.5);
-      doc.setFont("helvetica", "normal");
-      if (!done) {
-        doc.text(String(item.qty), PL + 80, y + 3.5);
-        doc.text(`${currency} ${item.price.toFixed(2)}`, PL + 100, y + 3.5);
-        doc.text(`${currency} ${item.subtotal.toFixed(2)}`, PR, y + 3.5, { align: "right" });
-      }
-
-      // Serials in small gray text
-      if (part.length) {
-        doc.setFontSize(7);
-        doc.setTextColor(107, 114, 128);
-        part.forEach((text, i) => doc.text(text, PL + 10, y + 7 + i * 4));
-        doc.setFontSize(8);
-        doc.setTextColor(30, 30, 30);
-      }
-
-      // Row separator
-      doc.setDrawColor(229, 231, 235);
-      doc.setLineWidth(0.2);
-      doc.line(PL - 2, y + rowH - 2, PR + 2, y + rowH - 2);
-
-      y += rowH;
-      done += part.length;
-    } while (done < lines.length);
-  });
-
-  // ── Total band ──
-  y += 4;
-  if (y > 260) { doc.addPage(); y = 20; }
-  doc.setFillColor(30, 58, 95);
-  doc.rect(PL - 2, y, W - (PL - 2) * 2, 10, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text(financeeFormat("TOTAL AMOUNT:  %(currency)s %(value0)s", {currency, value0: (amount)}), PR, y + 7, { align: "right" });
-
-  if (savedSalePayments.length) {
-    y += 18;
-    if (y > 243) { doc.addPage(); y = 20; }
-    doc.setTextColor(30, 58, 95);
-    doc.setFontSize(9);
-    doc.text(financeeGettext("Paid in full"), PL, y);
-    doc.text(financeeGettext("Balance due") + " 0.00", PR, y, { align: "right" });
-    doc.setFont("helvetica", "normal");
-    savedSalePayments.forEach(payment => {
-      y += 6;
-      doc.text(salePaymentLabel(payment), PL, y, { maxWidth: PR - PL });
-    });
+  try {
+    const response = await fetch(`/sale/invoice-pdf/?party=${encodeURIComponent(partyName)}`,
+      { headers: { "X-Requested-With": "XMLHttpRequest" } });
+    const details = await response.json();
+    if (!details.success) throw new Error("The details of the invoice did not come.");
+    invoice.company = details.company;
+    invoice.customer = { name: partyName, ...details.customer };
+    SaleInvoicePdf.build(window.jspdf.jsPDF, invoice)
+      .save(invoiceId ? `Sale_Invoice_${invoiceId}.pdf` : `Sale_Invoice_DRAFT_${Date.now()}.pdf`);
+  } catch (error) {
+    console.error(error);
+    Alerts.error(financeeGettext("The PDF could not be made. Check your connection and try again."));
+    return;
   }
-
-  // ── Footer ──
-  doc.setFontSize(7.5);
-  doc.setTextColor(150, 150, 150);
-  doc.setFont("helvetica", "normal");
-  doc.text(financeeGettext("Generated by Financee Developed by Maaz Rehan"), W / 2, 290, { align: "center" });
-  doc.text(financeeFormat("Printed on %(value0)s", {value0: (new Date().toLocaleString((typeof window !== "undefined" && window.financeeDisplayLocale ? window.financeeDisplayLocale() : "en-PK")))}), W / 2, 294, { align: "center" });
-
-  const filename = invoiceId ? `Sale_Invoice_${invoiceId}.pdf` : `Sale_Invoice_DRAFT_${Date.now()}.pdf`;
-  doc.save(filename);
   if (globalThis.FinanceeActivity) globalThis.FinanceeActivity.exported("pdf");
 }
 
@@ -2316,10 +2186,13 @@ let savedSalePayments = [];
 let walkInRequestKey = null;
 let previousWalkInBankAmount = null;
 
+function salePaymentTitle(payment) {
+  return payment.method === "bank" ? payment.bank_name : financeeGettext("Cash");
+}
+
 function salePaymentLabel(payment) {
-  const title = payment.method === "bank" ? payment.bank_name : financeeGettext("Cash");
   const reference = payment.reference ? " · " + payment.reference : "";
-  return title + " · " + Number(payment.amount).toFixed(2) + reference;
+  return salePaymentTitle(payment) + " · " + Number(payment.amount).toFixed(2) + reference;
 }
 
 function renderSalePayments() {

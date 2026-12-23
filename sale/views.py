@@ -20,6 +20,7 @@ from financee.history import latest_documents
 from financee.save_once import save_once
 from . import walk_in
 from landed_cost.selling import final_cost_for_warning
+from invoice_pdf.notes import sale_notes, sale_notes_differ, save_sale_notes
 from auto_serials.sale import delete_refusal, sale_submit, sale_without_serials
 from auto_serials.state import auto_serials_enabled, database_refusal
 from auto_serial_items.documents import (check_sale, fill_sale, kept_by_quantity, sale_by_kind, sale_delete_refusal,
@@ -110,6 +111,7 @@ def _serial_sales(request):
                     )
                     if not cursor.rowcount:
                         return JsonResponse({"success": False, "message": gettext("No Sale Found")}, status=404)
+                    save_sale_notes(request, data, sale_id)
                     save_document_attachments(request, "sale", sale_id)
                 return JsonResponse({"success": True, "message": gettext("Sale note saved.")})
             except ValidationError as exc:
@@ -339,6 +341,7 @@ def _serial_sales(request):
                         if payment_requested:
                             with transaction.atomic(), connection.cursor() as cursor:
                                 invoice_id = walk_in.post_sale(cursor, payment_params)
+                                save_sale_notes(request, data, invoice_id)
                                 save_document_attachments(request, "sale", invoice_id)
                             return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
 
@@ -386,6 +389,7 @@ def _serial_sales(request):
                                     "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                     [(data.get("description") or "").strip() or None, invoice_id],
                                 )
+                                save_sale_notes(request, data, invoice_id)
                                 save_document_attachments(request, "sale", invoice_id)
                             return JsonResponse({"success": True, "message": gettext("Sale Successfull"), "sale_id": invoice_id})
                     except ValidationError as e:
@@ -449,9 +453,14 @@ def _serial_sales(request):
                                 "message": gettext("You do not have permission to Update Sale")
                             })
 
-                        if request.FILES and _sale_payload_matches_current(sale_id, data, sale_date):
-                            save_document_attachments(request, "sale", sale_id)
-                            return JsonResponse({"success": True, "message": gettext("Sale attachments saved successfully.")})
+                        # Only the files or what prints on the PDF changed: the invoice is not rewritten.
+                        notes_differ = sale_notes_differ(request, data, sale_id)
+                        if (request.FILES or notes_differ) and _sale_payload_matches_current(sale_id, data, sale_date):
+                            with transaction.atomic():
+                                save_sale_notes(request, data, sale_id)
+                                save_document_attachments(request, "sale", sale_id)
+                            return JsonResponse({"success": True, "message": gettext("Update Successfull") if notes_differ
+                                                 else gettext("Sale attachments saved successfully.")})
 
                         # An invoice with a returned piece keeps its lines, but not its note.
                         with transaction.atomic(), connection.cursor() as cursor:
@@ -459,6 +468,7 @@ def _serial_sales(request):
                             if cursor.fetchone()[0] and _sale_payload_matches_current(sale_id, data, sale_date, with_note=False):
                                 cursor.execute("UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                                [(data.get("description") or "").strip() or None, sale_id])
+                                save_sale_notes(request, data, sale_id)
                                 save_document_attachments(request, "sale", sale_id)
                                 return JsonResponse({"success": True, "message": gettext("Update Successfull")})
 
@@ -499,6 +509,7 @@ def _serial_sales(request):
                                     "UPDATE salesinvoices SET description=%s WHERE sales_invoice_id=%s",
                                     [(data.get("description") or "").strip() or None, sale_id],
                                 )
+                                save_sale_notes(request, data, sale_id)
                                 save_document_attachments(request, "sale", sale_id)
                             return JsonResponse({"success": True, "message": gettext("Update Successfull")})
 
@@ -685,6 +696,9 @@ def _serial_get_sale(request):
         invoice_id = invoice.get("sales_invoice_id")
         if invoice_id:
             invoice["walk_in_payments"] = walk_in.sale_payments(invoice_id)
+            printed = sale_notes(request, invoice_id)
+            if printed is not None:
+                invoice["pdf_notes"] = printed
         return JsonResponse(invoice)
     except Exception:
         return JsonResponse({"success": False, "message": gettext("Invalid sale data format.")})

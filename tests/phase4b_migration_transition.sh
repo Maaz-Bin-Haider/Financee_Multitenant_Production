@@ -29,6 +29,8 @@ report_permission_expected=0
 stock_location_permissions="'view_stock_transfer','create_stock_transfer','receive_stock_transfer','manage_stock_locations'"
 stock_location_permission_expected=0
 [[ -f ../stock_locations/apps.py ]] && stock_location_permission_expected=4
+invoice_pdf_permission_expected=0
+[[ -f ../invoice_pdf/apps.py ]] && invoice_pdf_permission_expected=1
 
 check() { if [ "$2" = "$3" ]; then printf 'PASS: %s\n' "$1"
   else printf 'FAIL: %s (got %s, want %s)\n' "$1" "$2" "$3"; FAILED=1; fi; }
@@ -56,9 +58,9 @@ rows() { psql "SELECT count(*) FROM django_migrations WHERE app IN ('tenancy','a
 # migration), so any later release adds them on its first migrate. The
 # retention checks below compare every OTHER permission. Report Email adds
 # send_reports the same way; assert its seed separately without masking changes
-# to any preexisting permission or grant. Team Activity and stock locations
-# seed theirs the same way and are asserted separately below.
-perms() { psql "SELECT count(*) FROM auth_permission WHERE codename NOT LIKE '%draft%' AND codename NOT IN ('send_reports','view_team_activity',$stock_location_permissions)"; }
+# to any preexisting permission or grant. Team Activity, stock locations and
+# the invoice PDF seed theirs the same way and are asserted separately below.
+perms() { psql "SELECT count(*) FROM auth_permission WHERE codename NOT LIKE '%draft%' AND codename NOT IN ('send_reports','view_team_activity','manage_invoice_pdf',$stock_location_permissions)"; }
 
 echo "== Part 1: fresh install on the 4B release =="
 mkproj fresh; trap teardown EXIT
@@ -81,6 +83,8 @@ check "fresh install seeds the team-activity capability" "$(psql "SELECT count(*
 check "team-activity capability is not automatically granted" "$(psql "SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename='view_team_activity'")" 0
 check "fresh install seeds the stock location capabilities" "$(psql "SELECT count(*) FROM auth_permission WHERE codename IN ($stock_location_permissions)")" "$stock_location_permission_expected"
 check "stock location capabilities are not automatically granted" "$(psql "SELECT (SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename IN ($stock_location_permissions)) + (SELECT count(*) FROM auth_group_permissions gp JOIN auth_permission p ON p.id=gp.permission_id WHERE p.codename IN ($stock_location_permissions))")" 0
+check "fresh install seeds the invoice PDF capability" "$(psql "SELECT count(*) FROM auth_permission WHERE codename='manage_invoice_pdf'")" "$invoice_pdf_permission_expected"
+check "invoice PDF capability is not automatically granted" "$(psql "SELECT (SELECT count(*) FROM auth_user_user_permissions up JOIN auth_permission p ON p.id=up.permission_id WHERE p.codename='manage_invoice_pdf') + (SELECT count(*) FROM auth_group_permissions gp JOIN auth_permission p ON p.id=gp.permission_id WHERE p.codename='manage_invoice_pdf')")" 0
 check "fresh install has nothing left to migrate" \
   "$(WEB_IMAGE="$IMG_4B" dc exec -T web python manage.py migrate --plan 2>/dev/null | grep -c 'No planned migration operations.')" 1
 teardown; trap - EXIT

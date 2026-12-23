@@ -7517,3 +7517,90 @@ msgstr "खर्च किसी एक पीस से तभी जोड़
 
 msgid "Stock locations and items kept by quantity are both switched on. Switch one of them off."
 msgstr "स्टॉक स्थान और मात्रा से रखे जाने वाले आइटम दोनों चालू हैं। इनमें से एक बंद करें।"
+
+msgid "Notes on the PDF"
+msgstr "PDF पर नोट"
+
+msgid "Printed on the customer's invoice…"
+msgstr "ग्राहक के चालान पर छपेगा…"
+
+msgid "Ready texts to print"
+msgstr "छापने के लिए तैयार पाठ"
+
+msgid "The customer sees these on the PDF. The Description above is never printed."
+msgstr "ग्राहक इन्हें PDF पर देखता है। ऊपर का विवरण कभी नहीं छपता।"
+
+msgid "Add ready texts in Settings"
+msgstr "सेटिंग्स में तैयार पाठ जोड़ें"
+
+msgid "Invoice PDF"
+msgstr "चालान PDF"
+
+msgid "What prints on your company's sale invoices. The same for everyone in the company."
+msgstr "आपकी कंपनी के बिक्री चालानों पर क्या छपता है। कंपनी में सबके लिए एक जैसा।"
+
+msgid "Company name"
+msgstr "कंपनी का नाम"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "A line left empty is not printed."
+msgstr "खाली छोड़ी गई पंक्ति नहीं छपती।"
+
+msgid "Ready texts"
+msgstr "तैयार पाठ"
+
+msgid "Write them once, for example Warranty, Returns or Bank details, and tick the ones to print on each sale. An invoice that is already saved keeps the wording it was saved with."
+msgstr "इन्हें एक बार लिखें, जैसे वारंटी, वापसी या बैंक विवरण, और हर बिक्री पर छपने वाले पाठ चुनें। जो चालान सहेजा जा चुका है, उसके शब्द वही रहते हैं जिनके साथ वह सहेजा गया था।"
+
+msgid "Add a text"
+msgstr "पाठ जोड़ें"
+
+msgid "Save invoice PDF"
+msgstr "चालान PDF सहेजें"
+
+msgid "Someone else changed these settings in the meantime. Open the page again and repeat your change."
+msgstr "इस बीच किसी और ने ये सेटिंग्स बदल दीं। पृष्ठ दोबारा खोलें और अपना बदलाव दोहराएँ।"
+
+msgid "The address can have at most 200 characters on 3 lines."
+msgstr "पता अधिकतम 3 पंक्तियों में 200 अक्षरों का हो सकता है।"
+
+msgid "The phone line can have at most 80 characters."
+msgstr "फ़ोन की पंक्ति में अधिकतम 80 अक्षर हो सकते हैं।"
+
+msgid "Enter a valid email address, or leave it empty."
+msgstr "सही ईमेल पता दर्ज करें, या इसे खाली छोड़ दें।"
+
+msgid "At most 12 ready texts can be kept."
+msgstr "अधिकतम 12 तैयार पाठ रखे जा सकते हैं।"
+
+msgid "Each ready text needs a title and its wording."
+msgstr "हर तैयार पाठ के लिए शीर्षक और शब्द ज़रूरी हैं।"
+
+msgid "The title of a ready text can have at most 40 characters."
+msgstr "तैयार पाठ के शीर्षक में अधिकतम 40 अक्षर हो सकते हैं।"
+
+msgid "A ready text can have at most 1000 characters."
+msgstr "तैयार पाठ में अधिकतम 1000 अक्षर हो सकते हैं।"
+
+msgid "Two ready texts have the same title."
+msgstr "दो तैयार पाठों का शीर्षक एक ही है।"
+
+msgid "The notes on the PDF can have at most 1000 characters."
+msgstr "PDF के नोट में अधिकतम 1000 अक्षर हो सकते हैं।"
+
+msgid "A ready text you ticked was deleted in Settings. Untick it and save again."
+msgstr "आपका चुना हुआ एक तैयार पाठ सेटिंग्स में हटा दिया गया है। उसका चुनाव हटाएँ और दोबारा सहेजें।"
+
+msgid "You do not have permission to change the invoice PDF."
+msgstr "आपको चालान PDF बदलने की अनुमति नहीं है।"
+
+msgid "Invoice PDF settings saved."
+msgstr "चालान PDF की सेटिंग्स सहेजी गईं।"
+
+msgid "Choose the ready texts from the list."
+msgstr "तैयार पाठ सूची से चुनें।"
