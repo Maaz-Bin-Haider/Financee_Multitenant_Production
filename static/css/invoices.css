@@ -127,10 +127,10 @@
 .invoices-table [data-column="date"] { white-space: nowrap; }
 .invoices-table tfoot td { font-weight: 700; background: var(--bg-surface-alt); border-bottom: 0; }
 .invoices-table table.invoices-list { font-size: .8rem; }
-.invoices-table .invoices-list :is(th, td) { padding-inline: .4rem; }
+.invoices-table .invoices-list :is(th, td) { padding-inline: .32rem; }
 .invoices-table .invoices-list th { font-size: .74rem; white-space: normal; vertical-align: bottom; }
 .invoices-table .invoices-list [data-column="party"] { min-width: 6.5rem; }
-.invoices-list .invoices-status { padding-inline: .45rem; font-size: .72rem; }
+.invoices-list .invoices-status { padding-inline: .45rem; font-size: .72rem; line-height: 1.25; text-align: center; white-space: normal; }
 .invoices-row { cursor: pointer; }
 .invoices-row:hover > td { background: var(--bg-surface-alt); }
 .invoices-page .invoices-link { color: var(--ink-blue); font-weight: 600; text-decoration: none; }

@@ -443,7 +443,7 @@ checks = {
     # The sale and purchase screens open the document a link names (?invoice=).
     "306 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 306
-        and files_hash(serial_ui_paths) == "6c81a7b3d42dcdb09ebeee93e102dc74cb1689e8a98d34a24f8f634d94214349",
+        and files_hash(serial_ui_paths) == "a33d2c78d7e13b5a0f8a6e452a0325727b2c1c6fdfac39dee1bfc1f9a357d133",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

@@ -135,14 +135,16 @@ def run(t):
                 and b'<input type="hidden" name="kind" value="sale">' in report.content
                 and b'<select name="kind"' not in report.content
                 and f'href="?kind=purchase&amp;status=outstanding&amp;q={a}"'.encode() in report.content)
+        # Whoever may see sales has the page for its Sales Invoices, and no Allocations tab there.
+        hidden = f'href="{report_url}"'.encode() if moved else sidebar_icon
         t.check(GROUP, "report permissions hide the sidebar link and block direct access",
-                sidebar_icon not in restricted.get(url).content
+                hidden not in restricted.get(reverse("invoices:sale_page") if moved else url).content
                 and restricted.get(report_url).status_code == 404)
         if moved:
             t.check(GROUP, "Allocations is a tab of Invoices & Bills, at the address it always had",
                     f'href="{report_url}" aria-current="page"'.encode() in report.content
-                    and client.get(menu_url).headers.get("Location") == report_url
-                    and restricted.get(menu_url).headers.get("Location") == reverse("home:home"))
+                    and client.get(menu_url).headers.get("Location") == reverse("invoices:sale_page")
+                    and restricted.get(menu_url).headers.get("Location") == reverse("invoices:sale_page"))
         client.post(url, submission("70", "60", "75", "55", "correct distribution"))
         client.post(url, submission("75", "50", "75", "55", "outdated form"))
         t.check(GROUP, "stale form preserves the newer distribution",
