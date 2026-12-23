@@ -15,6 +15,7 @@ import threading
 from uuid import uuid4
 
 from _auto_serial_items import (GENERATED, PURCHASE, REOPEN_SALE, SALE, Screens, counted, main, phones, sold)
+from _invoice_notes import check_notes
 
 GROUP = "items kept by quantity: sales"
 LOOKUP = "/sale/lookup/"
@@ -269,6 +270,9 @@ def run(t, other_schema):
     held = sell([sold(phone, 40000, ["SP-1"]), counted(cable, 9, 450), counted(case, 3, 600)], sale=sale)
     t.check(g, "nor are its lines changed",
             held.get("success") is False and "customer return" in str(held.get("message")), held)
+
+    check_notes(t, g, lambda price, sale, notes, action: sell([counted(case, 1, price)], sale=sale, action=action,
+                                                              pdf_notes=notes), reopen, 600)
 
     # ── Who may ─────────────────────────────────────────────────────────
     reader = s.member("view_sale")

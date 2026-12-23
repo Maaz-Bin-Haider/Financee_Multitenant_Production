@@ -20,6 +20,8 @@ import sys
 import threading
 from uuid import uuid4
 
+from _invoice_notes import check_notes
+
 ROOT = Path(__file__).resolve().parents[2]
 GROUP = "automatic serials sale screen"
 PATCH = ROOT / "tenancy/sql/add_auto_serials.sql"
@@ -319,6 +321,9 @@ def run(t, other_schema):
     t.check(g, "a sale is deleted by its number and its pieces go back to stock",
             gone.get("success") is True and in_stock(case) == 2
             and t.one("SELECT count(*) FROM salesinvoices WHERE sales_invoice_id = %s", [cash_sale]) == 0, str(gone))
+    check_notes(t, g, lambda price, sale, notes, action: sell(owner, {**sale_body(
+        buyer, [{"item_name": case, "qty": 1, "unit_price": price}], sale=sale, action=action), "pdf_notes": notes}),
+                lambda sale: reopen(owner, sale), 1200)
     returned = t.one("SELECT auto_serial_create_sale_return(%s, %s::jsonb, %s)",
                      [buyer, json.dumps([{"invoice_id": first, "item_name": phone, "qty": 1}]), t.user_id])
     blocked = sell(owner, sale_body(buyer, [], sale=first, action="delete"))
