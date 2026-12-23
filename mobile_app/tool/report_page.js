@@ -303,4 +303,38 @@ async function log({ kind, answer, today }, { JsPDF } = {}) {
   return { csv: shown.files.at(-1), name: shown.name() };
 }
 
-module.exports = { log, sheet, page, accounts, ledger, invoices, rowsOf, stock, transfers, filed, sales, monthly };
+/* The Team Activity page: its own script over made-up answers, with each of its files asked for.
+   `api` is what it lends out (FinanceeTeamActivity), `files` what it made. */
+async function activity({ carried, answers }) {
+  const boxes = {}, lists = [], given = [], ready = [];
+  const element = (id) => new Proxy({ id, dataset: {}, value: "", on: {}, style: { setProperty() {} }, classList: { add() {}, remove() {} } }, {
+    get: (own, name) => (name in own ? own[name] : name === "closest" ? () => null : name === "querySelectorAll" ? () => []
+      : name === "querySelector" ? () => element("inside") : name === "addEventListener" ? (type, run) => { own.on[type] = run; } : () => {}),
+  });
+  const box = (id) => boxes[id] ??= element(id);
+  Object.assign(box("activity-page"), { textContent: JSON.stringify({ ...carried, urls: { year: "year", day: "day", team: "team", watch: "watch" } }) });
+  box("taWatchDays").value = "30";
+  const context = vm.createContext({ console, Intl, Date, Promise, URLSearchParams, setTimeout, jspdf: {}, addEventListener() {},
+    document: { getElementById: box, createElement: () => (lists.link = element("made")), body: element("body"), querySelector: () => null, addEventListener: (type, run) => ready.push([type, run]) },
+    Blob: class { constructor(made) { lists.push(made.join("")); } }, URL: { createObjectURL: () => "", revokeObjectURL() {} },
+    fetch: async (address) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(answers[address.split("?")[0]])) }) });
+  for (const name of ["report_pdf.js", "team_activity.js"]) vm.runInContext(script(name), context);
+  const { filename } = context.FinanceePdf;
+  context.FinanceePdf = { save: ({ jsPDF, ...file }) => given.push(JSON.parse(JSON.stringify(file))) };
+  ready.filter(([type]) => type === "DOMContentLoaded").at(-1)[1]();
+  const settled = async () => { for (let turn = 0; turn < 12; turn++) await new Promise(setImmediate); };
+  await settled();
+  const files = {};
+  const take = (name, what) => {
+    box(`ta${what}Pdf`).on.click();
+    box(`ta${what}Csv`).on.click();
+    const pdf = given.at(-1);
+    files[name] = { pdf: { ...pdf, filename: filename(pdf.title, new Date(`${answers.team.today}T12:00`)) }, csv: lists.at(-1), name: lists.link.download };
+  };
+  take("day", "Day"); take("team", "Team"); take("watch", "Watch");
+  box("taWatchTypes").on.click({ target: { closest: () => ({ dataset: { type: "delete" } }) } });
+  take("deleted", "Watch");
+  return { api: context.FinanceeTeamActivity, files };
+}
+
+module.exports = { activity, log, sheet, page, accounts, ledger, invoices, rowsOf, stock, transfers, filed, sales, monthly };

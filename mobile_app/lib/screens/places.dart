@@ -5,6 +5,7 @@ import '../language.dart';
 import '../reports.dart' show Report;
 import '../session.dart';
 import '../unsaved.dart' show Doc;
+import 'activity.dart';
 import 'confirm.dart';
 import 'draft.dart';
 import 'equity.dart';
@@ -181,13 +182,16 @@ void openPage(BuildContext context, Widget page) =>
     // again after the address changes.
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-/// The app's own screen of a place, or the way to the website until it has one.
-void openPlace(BuildContext context, Desk desk, Place place) => openPage(context, switch (place) {
+/// The screen of a place.
+void openPlace(BuildContext context, Desk desk, Place place) => openPage(context, pageOf(desk, place));
+
+Widget pageOf(Desk desk, Place place) => switch (place) {
   Place.openingStock => HistoryPage(desk: desk, doc: Doc.openingStock, head: [EquityCard(desk)]),
   Place.openingCash => SettingPage(desk: desk, doc: Doc.openingCash),
   Place.invoicePdf => SettingPage(desk: desk, doc: Doc.invoicePdf),
   Place.ownerEquity => EquityPage(desk: desk),
   Place.monthClose => MonthsPage(desk: desk),
+  Place.activity => ActivityPage(desk: desk),
   Place.pending => PendingPage(desk: desk),
   Place.locations => LocationsPage(desk: desk),
   Place.listSale => InvoicesPage(desk: desk, doc: Doc.sale),
@@ -204,17 +208,11 @@ void openPlace(BuildContext context, Desk desk, Place place) => openPage(context
     (_, final report?, _, _) => ReportPage(desk: desk, report: report),
     (_, _, final report?, _) => StockReportPage(desk: desk, report: report),
     (_, _, _, final report?) => SalesReportPage(desk: desk, report: report),
-    _ => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
+    _ => throw StateError(place.key), // every place has one of these
   },
-});
-
-void startNew(BuildContext context, Desk desk, Making making) => switch (Doc.of(making.place.key)) {
-  final doc? => start(context, desk, doc),
-  null => openPage(
-    context,
-    LaterPage(desk: desk, title: making.label.now, address: desk.stage.pages[making.key] ?? ''),
-  ),
 };
+
+void startNew(BuildContext context, Desk desk, Making making) => start(context, desk, Doc.of(making.place.key)!);
 
 /// A party or an item is opened by its [name].
 void openDocument(BuildContext context, Desk desk, Doc doc, int number, {String name = ''}) =>
@@ -270,28 +268,3 @@ Future<void> showSheet(BuildContext context, String title, List<Widget> Function
         ),
       ),
     );
-
-/// A screen of the website whose turn in the app is still to come.
-class LaterPage extends StatelessWidget {
-  const LaterPage({super.key, required this.desk, required this.title, required this.address});
-
-  final Desk desk;
-  final String title;
-  final String address;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: PageBody(
-      children: [
-        Notice(tr('This screen is not in the app yet. Until it is, use it on the website.'), tone: Tone.plain),
-        if (address.isNotEmpty)
-          FilledButton.icon(
-            onPressed: () => desk.phone.openWebsite(address),
-            icon: const Icon(Icons.open_in_new),
-            label: Text(tr('Open on the website')),
-          ),
-      ],
-    ),
-  );
-}

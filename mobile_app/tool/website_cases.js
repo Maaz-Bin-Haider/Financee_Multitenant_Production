@@ -208,6 +208,7 @@ async function cases() {
     sales: await salesReports(),
     monthly: monthlyReports(),
     logs: await logs(),
+    activity: await activity(),
     invoices: invoices(),
     numbers,
     spans: DAYS.map((today) => ({ today, spans: Object.fromEntries(Object.entries(SPANS).map(([span, range]) => [span, own(page.rangeToParams(range, today))])) })),
@@ -451,6 +452,52 @@ async function logs() {
     found.push({ ...one, today: TODAY, name, csv, pdf: { title: drawn.find(([call]) => call === "text")[1], head: rows.head[0], figures: Object.keys(columnStyles).map(Number), rows: rows.body, sums: sums.body } });
   }
   return found;
+}
+
+/* What the Team Activity page says, the squares it draws and its files. */
+async function activity() {
+  const event = (time, action, kind, record_id, label, more = {}) => ({ time, action, kind, record_id, label, source: "live", href: "", ...more });
+  const work = [
+    event("09:03", "create", "sale", 12, "Sale #12", { href: "/sale/sales/?open=12" }), event("09:10", "update", "sale_return", 4, "Sale return #4"),
+    event("09:12", "create", "purchase_return", 2, "Purchase return #2"), event("10:00", "convert", "draft", 5, "Draft #5 to Sale #13"),
+    event("10:30", "release", "draft", 6, "Draft #6"), event("10:31", "cancel", "draft", 7, "Draft #7"), event("11:00", "delete", "contra", 3, "Contra #3"),
+    event("11:05", "delete", "draft_return", 8, "Confirmed draft return #8"), event("11:30", "run", "report", null, "Trial Balance"),
+    event("11:31", "export", "report", null, "PDF \u00b7 Trial Balance", { source: "browser" }), event("12:00", "create", "month_close", null, "Month Close \u00b7 2026-11"),
+    event("12:10", "update", "opening_cash", null, "Opening Cash"), event("13:00", "create", "payment", 40, "Payment #40", { source: "backfill" }),
+    event("21:14", "create", "receipt", 41, "Receipt #41"),
+  ];
+  const sessions = [event("08:59", "sign_in", "session", null, "Signed in", { ip: "10.0.0.7" }), event("09:03", "sign_in_failed", "session", null, "Failed sign-in", { ip: "" }),
+    event("21:20", "sign_out", "session", null, "Signed out", { ip: "10.0.0.7" })];
+  const days = [
+    { day: "2026-01-02", work: 1, level: 1, approximate: 1, sign_ins: 0, failed_sign_ins: 0, what: { payment: 1 } },
+    { day: "2026-12-20", work: 14, level: 3, approximate: 1, sign_ins: 1, failed_sign_ins: 1, what: { draft: 3, sale: 1, contra: 1, run: 1, export: 1, receipt: 3, shelf: 4 } },
+    { day: "2026-12-21", work: 0, level: 0, approximate: 0, sign_ins: 1, failed_sign_ins: 0, what: {} },
+  ];
+  const user = { id: 5, username: "sara k.", active: true }, today = "2026-12-22";
+  const person = (id, username, active, last7, last30, days30, last_work, last_sign_in, idle) => ({ id, username, active, last7, last30, days30, last_work, last_sign_in, weeks: Array.from({ length: 12 }, (_, n) => n * last7), idle });
+  const seen = (type, at, username, kind, record_id, label, more = {}) => ({ type, at, username, kind, record_id, label, dated: null, attempts: null, ip: "", href: "", ...more });
+  const answers = {
+    year: { user, year: null, start: "2025-12-23", end: today, today, days, mix: [{ what: "sale", n: 9 }, { what: "run", n: 1 }], hours: [[0, 9, 4], [6, 21, 1]],
+      summary: { actions: 15, active_days: 2, per_active_day: 7.5, current_streak: 0, longest_streak: 1, approximate: 2, last_work: "2026-12-20T21:14", last_sign_in: "2026-12-21T09:00" } },
+    day: { user, day: "2026-12-20", work, sessions, truncated: false, first: "09:03", last: "21:14", approximate: true },
+    team: { today, idle_days: 7, weeks: [], users: [person(5, "sara k.", true, 12, 58, 14, "2026-12-22T21:14", "2026-12-21T09:00", false),
+      person(6, "=nadia", true, 0, 0, 0, null, null, true), person(7, "omar", false, 0, 1, 1, "2026-09-01T07:05", null, false)] },
+    watch: { days: 30, from: "2026-11-23", today, rules: {}, items: [
+      seen("delete", "2026-12-22T11:00", "sara k.", "contra", 3, "Contra #3", { ip: "10.0.0.7" }), seen("old_edit", "2026-12-21T12:00", "omar", "purchase", 9, "Purchase #9", { dated: "2026-08-14" }),
+      seen("late", "2026-12-01T08:15", "sara k.", "opening_stock", 2, "Opening Stock #2"), seen("failed_sign_in", "2026-11-30T23:59", "omar", "session", null, "Failed sign-in", { attempts: 3, ip: "10.0.0.9" })] },
+  };
+  const carried = { company: "Sample Mobile Traders", company_id: 2, timezone: "Asia/Karachi", users: [user], years: [2026, 2025], today, user: 5, thresholds: [1, 5, 11, 26] };
+  const { api, files } = await reportPage.activity({ carried, answers });
+  const spans = [["2025-12-23", today], ["2026-01-01", "2026-12-31"], ["2024-01-01", "2024-12-31"], ["2026-12-20", "2026-12-20"]];
+  const kinds = [...fs.readFileSync(path.join(ROOT, "static", "js", "team_activity.js"), "utf8").match(/const NOUNS = \{([\s\S]*?)\n  \};/)[1].matchAll(/(\w+): \[/g)].map(([, kind]) => kind);
+  return own({
+    carried, answers, files, kinds: kinds.map((kind) => [kind, api.counted(1, kind), api.counted(2, kind)]),
+    events: [...work, ...sessions].map(api.eventText), watched: answers.watch.items.map(api.watchText), happened: answers.watch.items.map((item) => api.WATCH_TYPES[item.type]),
+    tooltips: days.map((day) => api.tooltip(day.day, day)),
+    moments: [null, "2026-12-22T21:14", "2026-12-21T09:03", "2026-12-20T00:00", "2025-01-05T07:00"].map((local) => [local, api.whenText(local, today), api.whenText(local)]),
+    spans: spans.map(([start, end]) => { const weeks = api.weeks(start, end); return { start, end, weeks: weeks.map((week) => week.cells), months: api.monthMarks(weeks).map((mark) => [mark.column, mark.label]) }; }),
+    shades: [[0, 0], [0, 9], [1, 100], [25, 100], [26, 100], [50, 100], [75, 100], [76, 100], [100, 100], [1, 1]].map(([n, most]) => [n, most, api.relativeLevel(n, most)]),
+  });
 }
 
 /* The files of the Sales Invoices and Purchase Bills, for companies that do and do not allocate. */

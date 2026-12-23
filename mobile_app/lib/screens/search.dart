@@ -102,21 +102,22 @@ class _SearchPageState extends State<SearchPage> {
       ?named(Names.parties),
       ?named(Names.items),
       for (final finds in finder.found)
-        Section(
-          title: finds.title,
-          icon: finds.kind == 'serial' ? Icons.qr_code_2 : iconOfKind(finds.kind),
-          children: [
-            for (final row in finds.rows)
-              finds.kind == 'serial' ? _serial(row, words) : _document(finds.kind, row, words),
-            if (finds.asking)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (finds.next != null)
-              MoreLine(tr('Show more'), () => finder.more(finds), down: true),
-          ],
-        ),
+        if (finds.kind == 'serial' || Doc.of(finds.kind) != null)
+          Section(
+            title: finds.title,
+            icon: finds.kind == 'serial' ? Icons.qr_code_2 : iconOfKind(finds.kind),
+            children: [
+              for (final row in finds.rows)
+                finds.kind == 'serial' ? _serial(row, words) : _document(finds.kind, row, words),
+              if (finds.asking)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (finds.next != null)
+                MoreLine(tr('Show more'), () => finder.more(finds), down: true),
+            ],
+          ),
       if (pages.isNotEmpty)
         Section(
           title: tr('Pages & reports'),
@@ -256,7 +257,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _document(String kind, Json row, List<String> words) {
-    final day = dayIn(row['date']), size = row['amount'], doc = Doc.of(kind);
+    final day = dayIn(row['date']), size = row['amount'];
     return _Hit(
       icon: iconOfKind(kind),
       name: '${row['name']}',
@@ -272,47 +273,13 @@ class _SearchPageState extends State<SearchPage> {
         'payment' => Tone.bad,
         _ => null,
       },
-      open: () => doc != null
-          ? openDocument(context, widget.desk, doc, units(row['id']))
-          : showFound(context, widget.desk, '${row['name']}', [
-              (tr('Date'), day == null ? '' : fullDay(day)),
-              (tr('Party'), '${row['party'] ?? ''}'),
-              (tr('Amount'), size == null ? '' : _money(size)),
-              (tr('Reference'), '${row['reference'] ?? ''}'),
-              (tr('Description'), '${row['description'] ?? ''}'),
-            ], address: '${row['href'] ?? ''}'),
+      open: () => openDocument(context, widget.desk, Doc.of(kind)!, units(row['id'])),
     );
   }
 }
 
 /// The picture of a kind of document, as its page has it.
 IconData iconOfKind(String kind) => Place.of(kind)?.icon ?? Icons.description_outlined;
-
-/// What is known of a result, and the way to its page on the website until the
-/// app has one.
-Future<void> showFound(
-  BuildContext context,
-  Desk desk,
-  String title,
-  List<(String, String)> facts, {
-  String address = '',
-}) => showSheet(
-  context,
-  title,
-  (sheet) => [
-    for (final (name, value) in facts)
-      if (value.isNotEmpty) Line(name, figure: value),
-    if (address.isNotEmpty)
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: OutlinedButton.icon(
-          onPressed: () => desk.phone.openWebsite(address),
-          icon: const Icon(Icons.open_in_new),
-          label: Text(tr('Open on the website')),
-        ),
-      ),
-  ],
-);
 
 class _Hit extends StatelessWidget {
   const _Hit({

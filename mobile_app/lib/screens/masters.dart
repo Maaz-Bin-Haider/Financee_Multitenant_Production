@@ -11,6 +11,7 @@ import '../matcher.dart';
 import '../session.dart';
 import '../stock_reports.dart' show StockReport;
 import '../unsaved.dart';
+import 'asking.dart';
 import 'document.dart';
 import 'entering.dart';
 import 'parts.dart';
@@ -184,6 +185,51 @@ List<(IconData, String, VoidCallback)> _entriesWith(BuildContext context, Desk d
   ])
     if (kinds.contains(kind) && desk.mayAdd(doc)) (icon, doc.fresh.now, () => start(context, desk, doc, party: name)),
 ];
+
+/// A party or an item that is known by its number alone, as Team Activity keeps
+/// it: the server opens one by its name.
+class NumberedMaster extends StatefulWidget {
+  const NumberedMaster({super.key, required this.desk, required this.doc, required this.number});
+
+  final Desk desk;
+  final Doc doc;
+  final int number;
+
+  @override
+  State<NumberedMaster> createState() => _NumberedMasterState();
+}
+
+class _NumberedMasterState extends State<NumberedMaster> with Asking {
+  @override
+  Desk get desk => widget.desk;
+
+  String? _name;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  @override
+  void load() {
+    if (_name != null) return; // its own page asks for the rest
+    final names = widget.doc == Doc.party ? Names.parties : Names.items;
+    hear((until) => desk.session.ask(widget.doc.history, until: until), (answer) {
+      final one = rowsOf(answer.body[names.name]).where((row) => units(row[names.id]) == widget.number).firstOrNull;
+      if (one != null) _name = '${one[names.called]}';
+      return answer.done && one != null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => _name != null
+      ? MasterPage(desk: desk, doc: widget.doc, number: widget.number, name: _name!)
+      : Scaffold(
+          appBar: AppBar(title: Text('${widget.doc.named.now} ${ltr('#${widget.number}')}')),
+          body: PageBody(children: [why == null ? const Waiting() : Retry(load)]),
+        );
+}
 
 /// One party or item: what is known of it, what can be entered for it, and the
 /// way to change it.
