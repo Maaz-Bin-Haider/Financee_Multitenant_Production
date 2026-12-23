@@ -145,6 +145,42 @@ void main() {
     expect(made.askedFor('/sale/get-sale/').single.url.queryParameters, {'action': 'current', 'current_id': '12'});
   });
 
+  testWidgets('a customer that was found is sold to, and received from', (tester) async {
+    Future<void> look(Map<String, Object?> answers) async {
+      await open(tester, {
+        ...answers,
+        '/mobile/api/screen/receipt/': {
+          'status': 'success',
+          'parties': ['Ali & Sons'],
+          'allocates': false,
+          'attaches': false,
+        },
+        '/receipts/party-balance/': {'found': true, 'balance': '5'},
+      });
+      await tab(tester, 'Search');
+      await type(tester, 'ali');
+      await tester.tap(find.byType(ListTile).first);
+      await tester.pumpAndSettle();
+    }
+
+    await look(
+      site(
+        also: {
+          start: all(without: {'create_sale', 'create_receipt'}),
+        },
+      ),
+    );
+    expect(find.text('New Payment'), findsOneWidget);
+    expect(find.textContaining(RegExp('^New (Sale|Receipt)')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await look(site());
+    expect(find.text('New Purchase'), findsNothing); // a customer, who sells nothing
+    expect(find.text('New Sale'), findsOneWidget);
+    await tap(tester, 'New Receipt');
+    expect(find.text('Save Receipt'), findsOneWidget);
+    expect(find.byTooltip('Edit'), findsOneWidget); // its party is in it
+  });
+
   testWidgets('names are found with the first letter, and without asking the website', (tester) async {
     final (made, _) = await open(tester, site(off: {'spotlight'}));
     await tab(tester, 'Search');

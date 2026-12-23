@@ -141,6 +141,10 @@ DateTime _day(String iso) => DateTime.parse(iso);
 String shortDay(String iso) => apart(DateFormat('EEE, d MMM', _now.name).format(_day(iso)));
 String fullDay(String iso) => apart(DateFormat('d MMMM y', _now.name).format(_day(iso)));
 
+/// "23 December 2026, 14:05": a moment, by the phone's own clock.
+String moment(DateTime at) =>
+    [apart(DateFormat('d MMMM y', _now.name).format(at)), ltr(DateFormat('HH:mm').format(at))].join(', ');
+
 /// "Wed", "Dec" and "December 2026": the names of a chart's bars.
 String weekDay(String iso) => DateFormat('EEE', _now.name).format(_day(iso));
 String shortMonth(String iso) => DateFormat('MMM', _now.name).format(_day(iso));

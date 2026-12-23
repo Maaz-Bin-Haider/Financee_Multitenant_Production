@@ -39,6 +39,7 @@ Json keeper({String stock = 'serial', Set<String> without = const {}, bool pdf =
       'features': {
         for (final doc in Doc.values) doc == Doc.sale ? 'sales' : '${doc.key}s': true,
         'opening_stock': true,
+        'contra': true,
         'pdf_export.documents': pdf,
       },
       'pages': {for (final doc in Doc.values) doc.key: doc.save},
@@ -289,6 +290,9 @@ Future<void> openAll(WidgetTester tester, Doc doc) async {
     Doc.saleReturn => 'Sale Return',
     Doc.purchaseReturn => 'Purchase Return',
     Doc.openingStock => 'Opening Stock',
+    Doc.receipt => 'Receive Money',
+    Doc.payment => 'Pay Money',
+    Doc.contra => 'Transfer Money',
   });
 }
 

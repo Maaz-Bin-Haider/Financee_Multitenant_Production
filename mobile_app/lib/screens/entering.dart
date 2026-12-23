@@ -10,34 +10,50 @@ import '../language.dart';
 import '../returns.dart';
 import '../sale.dart';
 import '../unsaved.dart';
+import '../vouchers.dart';
 import 'entry_parts.dart';
 import 'intake_entry.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
 import 'return_entry.dart';
 import 'sale_entry.dart';
+import 'voucher_entry.dart';
 
 Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (entry) {
   final SaleEntry sale => SaleEntryPage(desk: desk, entry: sale, again: again),
   final IntakeEntry intake => IntakeEntryPage(desk: desk, entry: intake, again: again),
   final ReturnEntry back => ReturnEntryPage(desk: desk, entry: back, again: again),
+  final MoneyEntry money => MoneyEntryPage(desk: desk, entry: money, again: again),
   _ => throw ArgumentError(entry.doc),
 };
 
-/// One with nothing in it, of today.
-Unsaved newEntry(Desk desk, Doc doc) {
+/// One of today, with nothing in it but its [party], where that is known.
+Unsaved newEntry(Desk desk, Doc doc, {String party = ''}) {
   final session = desk.session, stock = desk.stage.stock, today = desk.stage.today;
   return switch (doc) {
-    Doc.sale => SaleEntry(session, stock, day: today),
-    Doc.purchase || Doc.openingStock => IntakeEntry(session, doc, stock, day: today),
+    Doc.sale => SaleEntry(session, stock, day: today)..party = party,
+    Doc.purchase || Doc.openingStock => IntakeEntry(session, doc, stock, day: today)..party = party,
     Doc.saleReturn || Doc.purchaseReturn => ReturnEntry(session, doc, stock, day: today),
+    Doc.receipt || Doc.payment || Doc.contra => MoneyEntry(doc, day: today, party: party),
   };
 }
 
-/// A new entry, or the one that was not finished.
-void start(BuildContext context, Desk desk, Doc doc) {
-  final entry = newEntry(desk, doc), left = desk.unfinished[entry.slot];
-  left != null && !left.empty ? goOn(context, desk, left) : openPage(context, _entryPage(desk, entry));
+/// A new entry, or the one that was not finished. Where it is for a [party]
+/// already, the unfinished one gives way only when its user says so.
+Future<void> start(BuildContext context, Desk desk, Doc doc, {String party = ''}) async {
+  final entry = newEntry(desk, doc, party: party), left = desk.unfinished[entry.slot];
+  if (left != null && !left.empty) {
+    if (party.isEmpty || left.key != null) return goOn(context, desk, left);
+    final yes = await sure(
+      context,
+      [titleOf(left), left.about].where((one) => one.isNotEmpty).join(' · '),
+      tr('You began this and did not save it. It is lost when you start another.'),
+      tr('Start another'),
+    );
+    if (!yes || !context.mounted) return;
+    desk.unfinished.drop(left);
+  }
+  openPage(context, _entryPage(desk, entry));
 }
 
 /// An entry that was not finished.

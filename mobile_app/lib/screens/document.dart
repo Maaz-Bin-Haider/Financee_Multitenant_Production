@@ -10,13 +10,14 @@ import 'entry_parts.dart';
 import 'parts.dart';
 
 /// What a document's own part of its page is given: the document, whether
-/// something is on its way, the way to delete it, after a question, and the way
-/// to open it again after its page has changed something about it: the document
-/// is another one then, and only the new one may be deleted.
+/// something is on its way, the way to delete it, after a question and with
+/// other data than usual, and the way to open it again after its page has
+/// changed something about it: the document is another one then, and only the
+/// new one may be deleted.
 typedef Shown = ({
   Opened opened,
   bool busy,
-  void Function(String question, {String? also}) delete,
+  void Function(String question, {String? also, Json? data}) delete,
   void Function(String said) again,
 });
 
@@ -32,11 +33,16 @@ class DocumentPage extends StatefulWidget {
     required this.shown,
     this.opened,
     this.said,
+    this.title,
   });
 
   final Desk desk;
   final Doc doc;
   final int number;
+
+  /// For a page that is about more than the one document: it has none before
+  /// or after it.
+  final String? title;
 
   /// What it says.
   final List<Widget> Function(BuildContext context, Shown shown) shown;
@@ -113,11 +119,11 @@ class _DocumentPageState extends State<DocumentPage> {
     });
   }
 
-  Future<void> _delete(String question, {String? also}) async {
+  Future<void> _delete(String question, {String? also, Json? data}) async {
     final version = _opened!.version;
-    final text = [?also, tr('This action cannot be undone.')].join(' ');
+    final text = [?also, tr('This action cannot be undone.')].join('\n');
     if (!await sure(context, question, text, tr('Yes, delete')) || !mounted) return;
-    await _errand.run(widget.doc.remove, widget.doc.removal(_number), version: version);
+    await _errand.run(widget.doc.remove, data ?? widget.doc.removal(_number), version: version, form: widget.doc.form);
   }
 
   void _drawn() {
@@ -152,9 +158,9 @@ class _DocumentPageState extends State<DocumentPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: FittedBox(fit: BoxFit.scaleDown, child: Text(numbered(widget.doc, _number))),
+      title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title ?? numbered(widget.doc, _number))),
       actions: [
-        if (!widget.doc.whole) ...[
+        if (!widget.doc.whole && widget.title == null) ...[
           _beside('previous', tr('Previous'), Icons.chevron_left),
           _beside('next', tr('Next'), Icons.chevron_right),
         ],
@@ -194,12 +200,22 @@ class _DocumentPageState extends State<DocumentPage> {
 
 /// The top of a document: who, when, and how much.
 class Heading extends StatelessWidget {
-  const Heading({super.key, required this.name, required this.about, required this.amount, required this.currency});
+  const Heading({
+    super.key,
+    required this.name,
+    required this.about,
+    required this.amount,
+    required this.currency,
+    this.tone,
+  });
 
   final String name;
   final String about;
   final int amount;
   final String currency;
+
+  /// Money in, or money out.
+  final Tone? tone;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +237,7 @@ class Heading extends StatelessWidget {
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
+                  color: theme.colorScheme.ink(tone),
                 ),
               ),
             ),

@@ -8,7 +8,9 @@ import '../figures.dart';
 import '../language.dart';
 import '../matcher.dart' show fold;
 import '../unsaved.dart' show Doc;
+import '../vouchers.dart' show Money;
 import 'all.dart' show CompanyTitle;
+import 'entering.dart' show start;
 import 'motion.dart';
 import 'parts.dart';
 import 'places.dart';
@@ -80,10 +82,53 @@ class Ranked extends StatelessWidget {
   }
 }
 
+/// A line, and at its end what can be done about it at once: a new entry of
+/// [doc], with its [party] in it. Only the line, for who may not make one.
+class Acting extends StatelessWidget {
+  const Acting(this.desk, this.doc, this.child, {super.key, this.party = ''});
+
+  final Desk desk;
+  final Doc doc;
+  final String party;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => !desk.mayAdd(doc)
+      ? child
+      : Row(
+          children: [
+            Expanded(child: child),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: IconButton.filledTonal(
+                onPressed: () => start(context, desk, doc, party: party),
+                tooltip: switch (doc) {
+                  Doc.receipt => tr('Receive'),
+                  Doc.payment => tr('Pay'),
+                  Doc.purchase => tr('Buy'),
+                  _ => tr('Sell'),
+                },
+                icon: Pic(
+                  switch (doc) {
+                    Doc.receipt => Icons.call_received,
+                    Doc.payment => Icons.call_made,
+                    Doc.purchase => Icons.add_shopping_cart,
+                    _ => Icons.point_of_sale,
+                  },
+                  size: 20,
+                  color: Theme.of(context).colorScheme.ink(doc.tone),
+                ),
+              ),
+            ),
+          ],
+        );
+}
+
 /// Who owes, or is owed, how much, and for how long.
 class OwedLine extends StatelessWidget {
-  const OwedLine(this.one, {super.key, required this.collect, this.days});
+  const OwedLine(this.desk, this.one, {super.key, required this.collect, this.days});
 
+  final Desk desk;
   final Owed one;
   final bool collect;
 
@@ -93,34 +138,47 @@ class OwedLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wait = waitOf(one.days ?? days), long = wait != null && wait.tone != Tone.plain;
-    return Line(
-      one.name,
-      icon: long ? Icons.schedule : Icons.person_outline,
-      iconTone: long ? wait.tone : null,
-      about: wait?.text,
-      figure: ltr(whole(one.balance.abs())),
-      tone: collect ? Tone.good : Tone.bad,
+    return Acting(
+      desk,
+      collect ? Doc.receipt : Doc.payment,
+      party: one.name,
+      Line(
+        one.name,
+        icon: long ? Icons.schedule : Icons.person_outline,
+        iconTone: long ? wait.tone : null,
+        about: wait?.text,
+        figure: ltr(whole(one.balance.abs())),
+        tone: collect ? Tone.good : Tone.bad,
+      ),
     );
   }
 }
 
 class ItemLine extends StatelessWidget {
-  const ItemLine(this.item, {super.key});
+  const ItemLine(this.desk, this.item, {super.key, this.low = false});
 
+  final Desk desk;
   final Item item;
 
+  /// In the list of those running out, whatever their number.
+  final bool low;
+
   @override
-  Widget build(BuildContext context) => Line(
-    item.name,
-    icon: Icons.smartphone,
-    about: [if (item.category.isNotEmpty) item.category, '${tr('Sale price')} ${ltr(whole(item.price))}'].join(' · '),
-    figure: counted(item.pieces, const Phrase('1 piece'), const Phrase('%(n)s pieces')),
-    below: switch (item.shelf) {
-      Shelf.out => tr('Out of stock'),
-      Shelf.low => tr('Only %(n)s left', {'n': grouped(item.pieces)}),
-      Shelf.enough => null,
-    },
-    belowTone: item.shelf == Shelf.out ? Tone.bad : Tone.warn,
+  Widget build(BuildContext context) => Acting(
+    desk,
+    low || item.shelf != Shelf.enough ? Doc.purchase : Doc.sale,
+    Line(
+      item.name,
+      icon: Icons.smartphone,
+      about: [if (item.category.isNotEmpty) item.category, '${tr('Sale price')} ${ltr(whole(item.price))}'].join(' · '),
+      figure: counted(item.pieces, const Phrase('1 piece'), const Phrase('%(n)s pieces')),
+      below: switch (item.shelf) {
+        Shelf.out => tr('Out of stock'),
+        Shelf.low => tr('Only %(n)s left', {'n': grouped(item.pieces)}),
+        Shelf.enough => null,
+      },
+      belowTone: item.shelf == Shelf.out ? Tone.bad : Tone.warn,
+    ),
   );
 }
 
@@ -237,7 +295,7 @@ class NeedLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final open = _open(context);
-    return ListTile(
+    final line = ListTile(
       leading: Icon(
         need.tone == Tone.plain ? Icons.info_outline : Icons.warning_amber,
         color: Theme.of(context).colorScheme.ink(need.tone),
@@ -247,6 +305,7 @@ class NeedLine extends StatelessWidget {
       trailing: open == null ? null : const Icon(Icons.chevron_right),
       onTap: open,
     );
+    return need.party.isEmpty ? line : Acting(board.desk, Doc.receipt, party: need.party, line);
   }
 
   VoidCallback? _open(BuildContext context) {
@@ -703,7 +762,7 @@ class _OwedPageState extends State<OwedPage> {
             ..._rest(figures, ask, known && list.isEmpty ? _none(collect) : null),
           ],
           count: list.length,
-          line: (n) => OwedLine(list[n], collect: collect, days: days[list[n].name]),
+          line: (n) => OwedLine(widget.board.desk, list[n], collect: collect, days: days[list[n].name]),
         );
       },
     );
@@ -794,13 +853,18 @@ class _BalancesPageState extends State<BalancesPage> {
             ),
           ],
           count: list.length,
-          line: (n) => Line(
-            list[n].name,
-            icon: list[n].balance > 0 ? Icons.south_west : Icons.north_east,
-            iconTone: list[n].balance > 0 ? Tone.good : Tone.bad,
-            about: list[n].balance > 0 ? tr('Owes you') : tr('You owe'),
-            figure: ltr(whole(list[n].balance.abs())),
-            tone: list[n].balance > 0 ? Tone.good : Tone.bad,
+          line: (n) => Acting(
+            widget.board.desk,
+            list[n].balance > 0 ? Doc.receipt : Doc.payment,
+            party: list[n].name,
+            Line(
+              list[n].name,
+              icon: list[n].balance > 0 ? Icons.south_west : Icons.north_east,
+              iconTone: list[n].balance > 0 ? Tone.good : Tone.bad,
+              about: list[n].balance > 0 ? tr('Owes you') : tr('You owe'),
+              figure: ltr(whole(list[n].balance.abs())),
+              tone: list[n].balance > 0 ? Tone.good : Tone.bad,
+            ),
           ),
         );
       },
@@ -887,7 +951,7 @@ class _StockPageState extends State<StockPage> {
             ),
           ],
           count: list.length,
-          line: (n) => ItemLine(list[n]),
+          line: (n) => ItemLine(widget.board.desk, list[n]),
         );
       },
     );

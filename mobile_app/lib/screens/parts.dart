@@ -572,7 +572,10 @@ class _FindBoxState extends State<FindBox> {
     super.dispose();
   }
 
-  void _typed(String text) => setState(() => widget.typed(text));
+  void _typed(String text) {
+    widget.typed(text);
+    setState(() {}); // the cross that clears it comes and goes
+  }
 
   void _clear() {
     _text.clear();

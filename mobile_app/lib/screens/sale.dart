@@ -13,6 +13,7 @@ import 'entering.dart';
 import 'parts.dart';
 import 'sale_entry.dart';
 import 'share.dart';
+import 'standing.dart';
 
 /// A saved sale: what it says, its PDF, and what this user may do to it.
 class SalePage extends StatelessWidget {
@@ -96,6 +97,7 @@ class SalePage extends StatelessWidget {
           (tr('Note'), '${printed['note'] ?? ''}'),
           for (final text in rowsOf(printed['texts'])) ('${text['title']}', '${text['body']}'),
         ]),
+      Standing(key: ObjectKey(document), desk: desk, doc: Doc.sale, number: Doc.sale.numberOf(document)),
       Details(tr('Details'), [
         (tr('Description'), '${document['description'] ?? ''}'),
         (tr('Entry By'), '${document['created_by'] ?? ''}'),

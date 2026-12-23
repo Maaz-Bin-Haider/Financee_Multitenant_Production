@@ -69,6 +69,7 @@ const sales = {
   "/sale/get-sale-summary/": () => [got.save ? [] : [{ sales_invoice_id: 41, invoice_date: "2026-12-20", customer: "AL NOOR MOBILE", total_amount: 2901 }]],
   "/sale/get-sale/": () => [sale, { "X-Financee-Go-Version": "v1", "X-Activity-Export": "ticket-41" }],
   "/sale/invoice-pdf/": () => [{ success: true, company: { name: "Sample Mobile Traders", address: "", phone: "", email: "" }, customer: { phone: "", address: "" } }],
+  "/mobile/api/screen/sale/": () => [{ status: "success", parties: null, items: [], banks: [], texts: null, allocates: false }],
   "/activity/record/": (request, body) => { got.record = body; return [{ success: true }]; },
   "/sale/sales/": (request, body) => {
     got.save = [body, request.headers["x-financee-go-version"], (request.headers["x-financee-go-key"] || "").length];
@@ -90,7 +91,40 @@ const purchases = {
     return [{ success: true, message: "Saved", purchase_id: 7, entry: { id: 7, document, version: "v1" } }];
   },
 };
-const sites = { sale: sales, purchase: purchases }; // whose server answers more
+
+/* And one who pays two amounts of rent in one go, and ties one to a piece. */
+const payer = () => ({
+  ...person(false), features: { payments: true, landed_cost: true }, pages: { payment: "/payments/payment/" },
+  rights: ["use_mobile_app", "view_party", "view_payment", "create_payment"],
+});
+const rent = { payment_id: 27, payment_date: "2026-12-23", party_name: "RENT", amount: "60.0000", description: "", reference_no: "PMT-27",
+  created_by: "sara", entry_group_id: null };
+const tied = (attached) => ({ status: "success", enabled: true, can_edit: true, can_remove: false, can_add: true, fully_attached: false, history: [],
+  voucher: { eligible: true, expense_party: "RENT", posted_on: "2026-12-23", paid_from: "Cash", reference_no: "PMT-27", amount: 60, attached,
+    remaining: `${60 - attached}`, from_bill: false, shipping_bill_id: null, links: [] } });
+const payments = {
+  "/mobile/api/screen/payment/": () => [{ status: "success", parties: ["RENT"], allocates: false, attaches: true }],
+  "/payments/party-balance/": () => [{ found: true, balance: "0" }],
+  "/payments/payment/": (request, body) => {
+    got.paid = [body.search_name, body.line_amount, body.line_note];
+    return [{ success: true, status: "success", message: "Paid", entry: { id: 27, document: rent, version: "v1" } }];
+  },
+  "/payments/payment/get/": () => [rent, { "X-Financee-Go-Version": "v1" }],
+  "/payments/payment/group/": () => [{ group: { kind: "payment", entry_date: "2026-12-23", party_name: "RENT", to_party_name: null, count: 2,
+    total: "100", version: "g1", entries: [{ entry_id: 27, amount: "60", note: "" }, { entry_id: 28, amount: "40", note: "" }] } }],
+  "/landed-cost/payment/27/": (request, body) => {
+    if (request.method === "GET") return [request.url.includes("availability") ? { available: true, editable: true, status: got.tied ? "partial" : "unattached" } : tied(0)];
+    got.tied = body.links;
+    // Its status is how much of the expense is attached, and not that it was saved.
+    return [{ ok: true, status: "partial", message: "Tied", voucher: {}, entry: { id: 27, document: null, version: null } }];
+  },
+  "/landed-cost/payment/27/lookup/serials/": () => [{ ok: true, serials: [{ entered: "P1", found: true, serial: "P1", item_name: "PHONE X", bill_id: 7, opening: false, state: "in_stock" }] }],
+};
+const people = { sale: seller, purchase: buyer, payment: payer };
+const sites = { sale: sales, purchase: purchases, payment: payments }; // whose server answers more
+/* What a page sends: JSON, or a form in which a field may come many times. */
+const read = (request, body) => !body ? "" : request.headers["content-type"].includes("json") ? JSON.parse(body)
+  : [...new URLSearchParams(body)].reduce((all, [name, value]) => ({ ...all, [name]: name in all ? [all[name], value].flat() : value }), {});
 
 /* The server. The language, or who is signed in, is the first part of the host:
  * ur.localhost. */
@@ -106,13 +140,13 @@ const server = http.createServer(async (request, response) => {
   }
   if (url === "/mobile/manifest.json") return send(200, "application/json", fs.readFileSync(path.join(DIST, "manifest.json")));
   if (url === "/mobile/api/start/") {
-    return send(200, "application/json", JSON.stringify(language === "sale" ? seller() : language === "purchase" ? buyer()
+    return send(200, "application/json", JSON.stringify(people[language] ? people[language]()
       : ["scan", "home"].includes(language) ? person(language === "home") : { status: "signed_out", language, build }));
   }
   if (sites[language]?.[url]) {
     let body = "";
     for await (const part of request) body += part;
-    const [answer, headers] = sites[language][url](request, body && JSON.parse(body));
+    const [answer, headers] = sites[language][url](request, read(request, body));
     return send(200, "application/json", JSON.stringify(answer), headers);
   }
   if (sites[language] && url === "/i18n/catalog.js") return send(200, TYPES[".js"], "globalThis.gettext = (text) => text;");
@@ -233,9 +267,28 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
+  const typed = async (text) => { await wait(500); await ask("Input.insertText", { text }); await wait(300); };
+  if (language === "payment") {
+    for (const text of ["New", "Pay Money", "Party Name"]) await press(text);
+    await typed("ren");
+    await press("RENT");
+    await typed("60"); // the page goes on to the amount by itself
+    await press("Add another amount");
+    await typed("40");
+    await press("Save 2 Payments");
+    await press("Yes, save");
+    for (const text of ["Payment #27", "Attach to stock", "Serials", "Type a serial, or paste a list"]) await press(text);
+    await typed("P1");
+    for (const text of ["Add", "All"]) await press(text);
+    await press("Attach to these serials");
+    await says("Tied", "Part. attached");
+    const sent = JSON.stringify([got.paid, got.tied]);
+    const expected = JSON.stringify([["RENT", ["60.00", "40.00"], ["", ""]], [{ target: "serial", serial: "P1", amount: "60.00", expected: "0.00" }]]);
+    if (sent !== expected) wrong.push(`it sent ${sent}`);
+    return wrong;
+  }
   if (language === "purchase") {
     // Each box takes what is typed into it, and not one for the whole card.
-    const typed = async (text) => { await wait(500); await ask("Input.insertText", { text }); await wait(300); };
     for (const text of ["New", "New Purchase"]) await press(text);
     for (const [box, text, chosen] of [["Vendor / Party", "prime", "PRIME WHOLESALE"], ["Item Name", "cab", "CABLE"], ["Quantity", "12"], ["Unit Price", "450.50"]]) {
       await press(box);
@@ -267,8 +320,13 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase"];
-    const found = await Promise.all(languages.map((language) => open(chrome, language, port)));
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment"];
+    // Five at a time: ten apps loading in the same moment can use up what a
+    // computer has for its network, and a file is then cut off on its way.
+    const found = [], left = [...languages.keys()];
+    await Promise.all(Array.from({ length: 5 }, async () => {
+      for (let n; (n = left.shift()) !== undefined;) found[n] = await open(chrome, languages[n], port);
+    }));
     languages.forEach((language, n) => {
       if (found[n].length) { failed++; console.error(`  FAIL: ${language}\n    ${[...new Set(found[n])].join("\n    ")}`); }
     });

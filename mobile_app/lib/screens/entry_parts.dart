@@ -650,7 +650,14 @@ class Saver extends ChangeNotifier {
     if (!_desk.phone.mine) return; // the window that has them now goes on with it
     await _hear(
       key,
-      send(_desk.session, work.doc.save, key, {...work.data, if (force) ...work.agreed}, version: work.version),
+      send(
+        _desk.session,
+        work.doc.save,
+        key,
+        {...work.data, if (force) ...work.agreed},
+        version: work.version,
+        form: work.doc.form,
+      ),
     );
     // Of a page that was left, the next one asks.
     if (_key != null && !_gone) await ask();
@@ -725,10 +732,12 @@ class Errand extends ChangeNotifier {
   /// Sent, and even asking what became of it brought no answer.
   bool get unsure => _key != null;
 
-  Future<void> run(String path, Json data, {String? version}) async {
+  /// With [named], the page has a key of its own for this, and sends it by that
+  /// name.
+  Future<void> run(String path, Json data, {String? version, bool form = false, String? named}) async {
     if (_busy || unsure) return;
     final key = newKey();
-    await _hear(key, send(_desk.session, path, key, data, version: version));
+    await _hear(key, send(_desk.session, path, key, {...data, ?named: key}, version: version, form: form));
     if (unsure && !_gone) await ask();
   }
 

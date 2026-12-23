@@ -184,8 +184,8 @@ class Session extends ChangeNotifier {
 
   Future<void>? _checking;
 
-  /// A page's own question; with [send], sent as JSON, and with a [key] too it
-  /// is a save (lib/unsaved.dart); with [form], as a form of the website. When
+  /// A page's own question; with [send], sent as JSON, or with [form], as a form
+  /// of the website; with a [key] too it is a save (lib/unsaved.dart). When
   /// the answer is that the session has ended, that someone else has signed in,
   /// or that the app is no longer switched on, the server is asked for the whole
   /// state, whichever page asked.
@@ -195,11 +195,11 @@ class Session extends ChangeNotifier {
     Object? send,
     String? key,
     String? version,
-    Map<String, String>? form,
+    Json? form,
     Future<void>? until,
   }) async {
     final answer = await (form != null
-        ? _api.post(path, form)
+        ? _api.post(path, fields: form, key: key, version: version)
         : send != null
         ? _api.postJson(path, send, key: key, version: version)
         : _api.get(path, query: query, until: until));
@@ -255,7 +255,7 @@ class Session extends ChangeNotifier {
   /// Null, or what to tell the user.
   Future<String?> signIn(String name, String password) async {
     try {
-      final answer = await _api.post('/authentication/login/', {'username': name.trim(), 'password': password});
+      final answer = await _api.post('/authentication/login/', fields: {'username': name.trim(), 'password': password});
       // An answer without JSON is a page: someone signed in on another tab, or
       // the token was refused. Asking again settles which, and brings a new
       // token.
@@ -288,7 +288,7 @@ class Session extends ChangeNotifier {
   /// user.
   Future<String?> choose(Language wanted) async {
     try {
-      await _api.post('/settings/', {'language': wanted.name});
+      await _api.post('/settings/', fields: {'language': wanted.name});
       final answer = await _api.get(_start);
       if (Language.of(answer.body['language'] as String?) != wanted) return _went;
       _go(await _stageOf(answer));

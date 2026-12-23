@@ -10,6 +10,7 @@ import 'phone.dart';
 import 'returns.dart';
 import 'sale.dart';
 import 'session.dart';
+import 'vouchers.dart';
 
 /// The documents this app opens and saves, at the website's own addresses.
 enum Doc {
@@ -85,6 +86,60 @@ enum Doc {
     delete: '/opening-stock/api/delete/',
     whole: true,
     rights: (add: 'create_opening_stock', change: null, delete: 'delete_opening_stock'),
+  ),
+
+  // The three that move money (lib/vouchers.dart).
+  receipt(
+    'receipt',
+    fresh: Phrase('New Receipt'),
+    named: Phrase('Receipt'),
+    past: Phrase('Receipts'),
+    save: '/receipts/receipt/',
+    open: '/receipts/receipt/get/',
+    history: '/receipts/get-old-receipts/',
+    days: '/receipts/get-receipts-date-wise/',
+    number: 'receipt_id',
+    sent: 'current_id',
+    party: 'party_name',
+    dated: 'receipt_date',
+    amount: 'amount',
+    form: true,
+    rights: (add: 'create_receipt', change: 'update_receipt', delete: 'delete_receipt'),
+  ),
+  payment(
+    'payment',
+    fresh: Phrase('New Payment'),
+    named: Phrase('Payment'),
+    past: Phrase('Payments'),
+    save: '/payments/payment/',
+    open: '/payments/payment/get/',
+    history: '/payments/get-old-payments/',
+    days: '/payments/get-payments-date-wise/',
+    number: 'payment_id',
+    sent: 'current_id',
+    party: 'party_name',
+    dated: 'payment_date',
+    amount: 'amount',
+    form: true,
+    rights: (add: 'create_payment', change: 'update_payment', delete: 'delete_payment'),
+  ),
+  contra(
+    'contra',
+    fresh: Phrase('New Transfer'),
+    named: Phrase('Transfer'),
+    past: Phrase('Transfers'),
+    save: '/contra/contra/',
+    open: '/contra/contra/get/',
+    history: '/contra/get-old-contras/',
+    days: '/contra/get-contras-date-wise/',
+    number: 'contra_id',
+    sent: 'current_id',
+    party: 'from_party_name',
+    to: 'to_party_name',
+    dated: 'contra_date',
+    amount: 'amount',
+    form: true,
+    rights: (add: 'create_contra_entry', change: 'update_contra_entry', delete: 'delete_contra_entry'),
   );
 
   const Doc(
@@ -101,8 +156,11 @@ enum Doc {
     required this.rights,
     this.dated = 'invoice_date',
     this.amount = 'total_amount',
+    this.to,
+    this.days,
     this._delete,
     this.whole = false,
+    this.form = false,
   });
 
   /// As the server calls it (mobile/saving.py), and its page (places.dart).
@@ -119,21 +177,28 @@ enum Doc {
   final String open;
 
   /// The latest twenty; with `skip` those before them, with `from` and `to`
-  /// all of these days.
+  /// all of these days. Where these have an address of their own, [days], there
+  /// are only the latest twenty.
   final String history;
+  final String? days;
 
   /// Its number in a saved one, and in what is sent to save it.
   final String number;
   final String sent;
 
-  /// Whom it is with, its day and what it comes to, in a line of the history.
+  /// Whom it is with, its day and what it comes to, in a line of the history;
+  /// [to] is who gets it, where that is another one.
   final String party;
+  final String? to;
   final String dated;
   final String amount;
 
   /// Whether the history comes whole, and a saved one is opened by its number
   /// alone.
   final bool whole;
+
+  /// Whether its page sends a form.
+  final bool form;
 
   final String? _delete;
 
@@ -148,6 +213,11 @@ enum Doc {
   Json removal(int number) => {if (_delete == null) 'action': 'delete', sent: number};
 
   int numberOf(Json document) => (document[number] as num).toInt();
+
+  /// Whom it is with: one name, or two.
+  List<String> namesIn(Json row) => [
+    for (final side in [party, ?to]) '${row[side] ?? ''}',
+  ];
 
   static Doc? of(String key) => values.where((one) => one.key == key).firstOrNull;
 }
@@ -220,6 +290,7 @@ class Unfinished extends ChangeNotifier {
           Doc.sale => SaleEntry.kept(_session, now, kept as Json),
           Doc.purchase || Doc.openingStock => IntakeEntry.kept(_session, now, doc, kept as Json),
           Doc.saleReturn || Doc.purchaseReturn => ReturnEntry.kept(_session, now, doc, kept as Json),
+          Doc.receipt || Doc.payment || Doc.contra => MoneyEntry.kept(doc, kept as Json),
         };
         if (one.slot == slot) _all[slot] = one;
       } catch (_) {
@@ -352,15 +423,18 @@ String newKey() {
   ].join('-');
 }
 
-/// Sends a save or a delete to one of the website's addresses, under [key].
+/// Sends a save or a delete to one of the website's addresses, under [key]: as
+/// JSON, or as a [form] where its page has one.
 ///
 /// What was saved comes back with a success as its `entry`. A refusal is read
 /// only from an answer that is certainly one: without JSON, or from a server in
 /// trouble, it may have been done all the same.
-Future<Outcome> send(Session session, String path, String key, Json data, {String? version}) async {
-  final answer = await _asked(session, path, data, key: key, version: version);
+Future<Outcome> send(Session session, String path, String key, Json data, {String? version, bool form = false}) async {
+  final answer = await _asked(session, path, data, key: key, version: version, form: form);
   if (answer == null || answer.json == null || answer.code >= 500) return const NoWord();
-  if (answer.body['entry'] case final Json entry when answer.done) {
+  // Only what was saved is named (mobile/saving.py). Its `status` can be about
+  // something else, such as how much of an expense is attached.
+  if (answer.body['entry'] case final Json entry when answer.code < 400) {
     return Saved(entry, ticket: answer.ticket, message: answer.message);
   }
   if (answer.flag('confirm')) return Question(answer.message);
@@ -398,9 +472,16 @@ Future<Outcome> settle(Session session, String kind, String key) async {
 }
 
 /// The server's answer; null when none came.
-Future<Answer?> _asked(Session session, String path, Json body, {String? key, String? version}) async {
+Future<Answer?> _asked(
+  Session session,
+  String path,
+  Json body, {
+  String? key,
+  String? version,
+  bool form = false,
+}) async {
   try {
-    return await session.ask(path, send: body, key: key, version: version);
+    return await session.ask(path, send: form ? null : body, form: form ? body : null, key: key, version: version);
   } on NoAnswer {
     return null;
   }

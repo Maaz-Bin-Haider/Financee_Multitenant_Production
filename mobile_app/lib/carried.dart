@@ -64,6 +64,13 @@ class Carried extends ChangeNotifier {
   /// Whether payments stand on invoices and bills: a return may set some free.
   bool releases = false;
 
+  /// Whether one of these documents may have payments that stand on it, or
+  /// stand on others, and an expense may have stock it was spent on; and whether
+  /// a bill tells what its pieces cost with these.
+  bool allocates = false;
+  bool attaches = false;
+  bool costs = false;
+
   Future<void> ask() => _asking ??= _ask().whenComplete(() {
     _asking = null;
     notifyListeners();
@@ -98,6 +105,9 @@ class Carried extends ChangeNotifier {
     };
     shipping = body['shipping'] is Json ? ShippingWays.of(body['shipping'] as Json) : null;
     releases = body['releases'] == true;
+    allocates = body['allocates'] == true;
+    attaches = body['attaches'] == true;
+    costs = body['costs'] == true;
   }
 
   static List<Entry<String>>? _named(Object? names) =>

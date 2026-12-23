@@ -9,9 +9,11 @@ import 'unsaved.dart';
 /// Something an entry still needs: what to say, and where it goes.
 typedef Need = ({String text, Object spot});
 
-enum Spot { party, items, serials, payment, notes }
+enum Spot { party, to, items, serials, payment, notes }
 
 String piecesText(int n) => counted(n, const Phrase('1 piece'), const Phrase('%(n)s pieces'));
+
+String alreadyThere(int n) => n == 1 ? tr('Already entered.') : tr('%(n)s already entered.', {'n': n});
 
 /// Serials that come in one by one or as a list, each of which the server is
 /// asked about before it has its place: those of a whole entry, or of one of
@@ -51,7 +53,7 @@ mixin Taking {
   /// left out, with the reason.
   Future<Said> add(String text) async {
     final (:add, :twice) = pasted(text, there);
-    if (add.isEmpty) return (text: _already(twice), tone: Tone.plain);
+    if (add.isEmpty) return (text: alreadyThere(twice), tone: Tone.plain);
     waiting.addAll(add); // there from now on, whatever happens to the phone
     // Refused before, and asked about again: what counts is the new answer.
     leftOut.removeWhere((one) => add.any((serial) => _same(serial, one.serial)));
@@ -71,7 +73,7 @@ mixin Taking {
     return (
       text: [
         counted(good, const Phrase('1 serial added.'), const Phrase('%(n)s serials added.')),
-        if (twice > 0) _already(twice),
+        if (twice > 0) alreadyThere(twice),
         if (out.isNotEmpty) tr('%(n)s left out.', {'n': out.length}),
         if (asked > 0) tr('%(n)s could not be checked yet.', {'n': asked}),
       ].join(' '),
@@ -82,8 +84,6 @@ mixin Taking {
           : Tone.good,
     );
   }
-
-  static String _already(int n) => n == 1 ? tr('Already entered.') : tr('%(n)s already entered.', {'n': n});
 
   /// Whether a serial is part of this already, by the rule of [pasted].
   bool has(String serial) => there.any((one) => _same(one, serial));

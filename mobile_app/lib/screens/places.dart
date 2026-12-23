@@ -11,6 +11,7 @@ import 'parts.dart';
 import 'purchase.dart';
 import 'return.dart';
 import 'sale.dart';
+import 'voucher.dart';
 
 /// The parts of the menus, in the order of the website's side panel
 /// (templates/base/new_look_side_panel.html).
@@ -183,6 +184,7 @@ void openDocument(BuildContext context, Desk desk, Doc doc, int number) => openP
   Doc.purchase => PurchasePage(desk: desk, number: number),
   Doc.saleReturn || Doc.purchaseReturn => ReturnPage(desk: desk, doc: doc, number: number),
   Doc.openingStock => OpeningStockPage(desk: desk, number: number),
+  Doc.receipt || Doc.payment || Doc.contra => VoucherPage(desk: desk, doc: doc, number: number),
 });
 
 /// What the "New" button starts.

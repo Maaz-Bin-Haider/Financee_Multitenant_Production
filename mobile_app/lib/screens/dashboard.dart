@@ -197,7 +197,7 @@ class _Cards {
                   : tr('Showing one box. Press it again to see everyone.'),
             ),
             if (list.isEmpty) Nothing(tr('Nobody in this box.')),
-            for (final one in full ? list : list.take(_few)) OwedLine(one, collect: true),
+            for (final one in full ? list : list.take(_few)) OwedLine(board.desk, one, collect: true),
             if (list.length > _few && !full)
               MoreLine(
                 tr('See all %(n)s customers', {'n': grouped(list.length)}),
@@ -320,7 +320,7 @@ class _Cards {
           final found = list();
           if (found.isEmpty) return [Nothing(tr('Nothing is this low.'))];
           return [
-            for (final item in found.take(_few)) ItemLine(item),
+            for (final item in found.take(_few)) ItemLine(board.desk, item, low: true),
             if (found.length > _few)
               MoreLine(
                 tr('and %(n)s more', {'n': grouped(found.length - _few)}),

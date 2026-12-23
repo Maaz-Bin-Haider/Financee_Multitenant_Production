@@ -103,19 +103,31 @@ class Api {
     ),
   );
 
-  Future<Answer> post(String path, [Map<String, String> fields = const {}]) => _send(
-    http.Request('POST', Uri.parse(path))
-      ..headers['X-CSRFToken'] = _csrfToken() ?? ''
-      ..bodyFields = fields,
+  /// As a form of the website sends its fields; one that holds a list is sent
+  /// once for each. With [key] it is a save, which is made once however often it
+  /// is sent.
+  Future<Answer> post(String path, {Json fields = const {}, String? key, String? version}) => _post(
+    path,
+    'application/x-www-form-urlencoded; charset=utf-8',
+    Uri(
+      queryParameters: {
+        for (final MapEntry(key: name, :value) in fields.entries)
+          name: value is Iterable ? [for (final one in value) '$one'] : '$value',
+      },
+    ).query,
+    key,
+    version,
   );
 
-  /// With [key] it is a save, which is made once however often it is sent.
-  Future<Answer> postJson(String path, Object body, {String? key, String? version}) => _send(
+  Future<Answer> postJson(String path, Object body, {String? key, String? version}) =>
+      _post(path, 'application/json', jsonEncode(body), key, version);
+
+  Future<Answer> _post(String path, String type, String body, String? key, String? version) => _send(
     http.Request('POST', Uri.parse(path))
       ..headers.addAll({'X-Financee-Go-Key': ?key, 'X-Financee-Go-Version': ?version})
       ..headers['X-CSRFToken'] = _csrfToken() ?? ''
-      ..headers['Content-Type'] = 'application/json'
-      ..body = jsonEncode(body),
+      ..headers['Content-Type'] = type
+      ..body = body,
   );
 
   Future<Answer> _send(http.Request request) async {

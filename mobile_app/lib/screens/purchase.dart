@@ -11,8 +11,10 @@ import '../shipping.dart';
 import '../unsaved.dart';
 import 'document.dart';
 import 'entering.dart';
+import 'linked.dart' show BillCost;
 import 'parts.dart';
 import 'share.dart';
+import 'standing.dart';
 
 /// Asks for what stands beside a saved bill: null when that is not known.
 Future<Beside?> besideOf(Desk desk, Doc doc, int number) async {
@@ -121,6 +123,8 @@ class PurchasePage extends StatelessWidget {
             ),
           ],
         ),
+      BillCost(key: ValueKey((document, 'cost')), desk: desk, number: Doc.purchase.numberOf(document)),
+      Standing(key: ObjectKey(document), desk: desk, doc: Doc.purchase, number: Doc.purchase.numberOf(document)),
       Details(tr('Details'), [
         (tr('Location'), '${beside.where?['location'] ?? ''}'),
         (tr('Description'), '${document['description'] ?? ''}'),

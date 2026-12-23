@@ -7,6 +7,7 @@ import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../matcher.dart';
 import '../unsaved.dart';
+import '../vouchers.dart';
 import 'entering.dart' show start;
 import 'entry_parts.dart';
 import 'opening_stock.dart' show stockLeft;
@@ -79,7 +80,7 @@ class _HistoryPageState extends State<HistoryPage> {
     Answer? answer;
     try {
       answer = await widget.desk.session.ask(
-        _doc.history,
+        days == null ? _doc.history : _doc.days ?? _doc.history,
         query: {
           if (_doc.whole)
             ...const {}
@@ -98,10 +99,10 @@ class _HistoryPageState extends State<HistoryPage> {
       _asking = false;
       if (answer?.json case final List<dynamic> list) {
         final rows = [
-          for (final row in rowsOf(list)) Entry(row, '${row[_doc.party] ?? ''}', also: ['#${row[_doc.number]}']),
+          for (final row in rowsOf(list)) Entry(row, whom(_doc.namesIn(row)), also: ['#${row[_doc.number]}']),
         ];
         _rows = skip == 0 ? rows : [..._rows, ...rows];
-        _more = days == null && !_doc.whole && rows.length == _page;
+        _more = days == null && !_doc.whole && _doc.days == null && rows.length == _page;
         _none = '';
       } else if (answer != null && answer.code == 200 && answer.message.isNotEmpty) {
         _rows = const [];
@@ -146,7 +147,7 @@ class _HistoryPageState extends State<HistoryPage> {
                   ? _none
                   : _doc.whole && _rows.isEmpty
                   ? tr('No opening stock loaded yet.')
-                  : tr('No matches. Try a name, serial or document number.'),
+                  : tr('No entries match this query.'),
               icon: Icons.receipt_long_outlined,
             ),
         ],
@@ -160,7 +161,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
   Widget _line(Json row, List<String> words) {
     final number = units(row[_doc.number]), day = dayIn(row[_doc.dated]), theme = Theme.of(context);
-    final party = '${row[_doc.party] ?? ''}'; // opening stock may have none
+    final party = whom(_doc.namesIn(row)); // opening stock may have none
     return ListTile(
       title: party.isEmpty ? Text(_doc.named.now) : Marked(party, words),
       subtitle: Text(
@@ -172,7 +173,10 @@ class _HistoryPageState extends State<HistoryPage> {
       ),
       trailing: Text(
         ltr(exact(amount(row[_doc.amount]))),
-        style: theme.textTheme.bodyLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        style: theme.textTheme.bodyLarge?.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+          color: theme.colorScheme.ink(_doc.tone),
+        ),
       ),
       onTap: () => openDocument(context, widget.desk, _doc, number),
     );
