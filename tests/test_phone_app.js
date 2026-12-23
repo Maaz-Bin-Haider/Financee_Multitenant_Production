@@ -1,0 +1,287 @@
+/* Node tests for mobile_app/web/phone.js — the phone app's camera, language, PDF
+ * and share window. The browser is a handful of plain objects; the camera, the
+ * reader and the share window themselves are proved on real phones
+ * (MOBILE_APP_PLAN.md).   node tests/test_phone_app.js */
+
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+
+const FILES = "/static/financee-go/b1/", WORDS = "/i18n/catalog.js?language=en";
+const WEB = path.join(__dirname, "../mobile_app/web");
+
+let passed = 0, failed = 0;
+const waiting = [];
+function test(name, run) { waiting.push([name, run]); }
+
+/* A browser as phone.js sees one, and what happened to it. */
+function browser(changes = {}) {
+  const log = { scripts: [], stopped: 0, asked: null, shared: null, clicked: null, broken: new Set(), fonts: [], stored: {} };
+  const stream = {
+    getTracks: () => [{ stop: () => log.stopped++ }],
+    getVideoTracks: () => [{ getCapabilities: () => ({ torch: true }), applyConstraints: async (c) => { log.torch = c; } }],
+  };
+  const root = {
+    navigator: {
+      mediaDevices: { getUserMedia: async (asked) => { log.asked = asked; return stream; } },
+      canShare: ({ files }) => files[0].type === "application/pdf",
+      share: async (what) => { log.shared = what; },
+    },
+    document: {
+      documentElement: {
+        dataset: { files: "/static/financee-go/b1/", build: "b1" }, marks: {},
+        getAttribute(name) { return name in this.marks ? this.marks[name] : null; },
+        setAttribute(name, value) { this.marks[name] = value; },
+        removeAttribute(name) { delete this.marks[name]; },
+      },
+      fonts: { add: (font) => log.fonts.push(font) },
+      head: { append: (tag) => { log.scripts.push(tag.src); setImmediate(log.broken.has(tag.src) ? tag.onerror : tag.onload); } },
+      createElement: (kind) => (kind === "canvas"
+        ? { getContext: () => ({ drawImage: (...how) => { log.drawn = how; }, getImageData: (x, y, w, h) => ({ w, h }) }) }
+        : { remove() {}, click() { log.clicked = this; } }),
+    },
+    FontFace: class { constructor(name, bytes, how) { Object.assign(this, { name, bytes, ...how }); } async load() { return this; } },
+    localStorage: { setItem: (name, value) => { log.stored[name] = value; } },
+    ZXingWASM: {
+      prepareZXingModule: async (how) => { log.reader = how; },
+      readBarcodes: async (image, how) => { log.read = { image, how }; return log.results || []; },
+    },
+    FinanceePdf: { build: (o) => { log.built = o; log.dir = root.document.documentElement.getAttribute("dir"); return { output: () => "%PDF" }; } },
+    FinanceeEntry: { invoicePaper: (invoice) => ({ title: "Sale Invoice", filename: `Sale_Invoice_${invoice.number}.pdf`, draw() {} }) },
+    jspdf: { jsPDF: function () {} },
+    File: class { constructor(parts, name, { type }) { Object.assign(this, { parts, name, type }); } },
+    URL: { createObjectURL: () => "blob:1", revokeObjectURL() {} },
+    setTimeout() {},
+    isSecureContext: true,
+    matchMedia: () => ({ matches: true }),
+    ...changes,
+  };
+  const keep = globalThis.FinanceePhone;
+  const file = path.join(WEB, "phone.js");
+  const make = new Function("globalThis", "module", fs.readFileSync(file, "utf8"));
+  make(root, undefined);
+  globalThis.FinanceePhone = keep;
+  return { phone: root.FinanceePhone, log, root };
+}
+const video = (size = {}) => ({ videoWidth: 1920, videoHeight: 1080, clientWidth: 390, clientHeight: 400, play: async () => {}, ...size });
+const refusing = (name) => ({ navigator: { mediaDevices: { getUserMedia: async () => { throw Object.assign(new Error(), { name }); } } } });
+
+// ── The camera ──────────────────────────────────────────────
+
+test("the back camera opens, and the reader comes from this server", async () => {
+  const { phone, log } = browser();
+  const scanner = phone.scanner(video());
+  assert.strictEqual(await scanner.ready, "");
+  assert.strictEqual(log.asked.audio, false);
+  assert.deepStrictEqual(log.asked.video.facingMode, { ideal: "environment" });
+  assert.deepStrictEqual(log.scripts, [FILES + "vendor/zxing-wasm-3.1.9/zxing_reader.js"]);
+  assert.strictEqual(log.reader.overrides.locateFile("zxing_reader.wasm", "https://elsewhere/"), FILES + "vendor/zxing-wasm-3.1.9/zxing_reader.wasm");
+});
+
+test("each refusal has its own word", async () => {
+  for (const [name, word] of [["NotAllowedError", "refused"], ["NotFoundError", "none"], ["NotReadableError", "busy"], ["TypeError", "failed"]]) {
+    assert.strictEqual(await browser(refusing(name)).phone.scanner(video()).ready, word, name);
+  }
+  assert.strictEqual(await browser({ navigator: {} }).phone.scanner(video()).ready, "none", "no HTTPS, no camera");
+});
+
+test("a camera closed while it opens is stopped", async () => {
+  const { phone, log } = browser();
+  const scanner = phone.scanner(video());
+  scanner.close();
+  assert.strictEqual(await scanner.ready, "");
+  assert.strictEqual(log.stopped, 1);
+  assert.deepStrictEqual(await scanner.read(), []);
+});
+
+test("without its reader the camera does not stay on", async () => {
+  const { phone, log } = browser();
+  log.broken.add(FILES + "vendor/zxing-wasm-3.1.9/zxing_reader.js");
+  assert.strictEqual(await phone.scanner(video()).ready, "reader");
+  assert.strictEqual(log.stopped, 1);
+  log.broken.clear();
+  assert.strictEqual(await phone.scanner(video()).ready, "", "the next try loads it again");
+});
+
+test("only what is in the picture is read", () => {
+  const { inView } = browser().phone;
+  const part = inView({ width: 1920, height: 1080 }, { width: 400, height: 400 });
+  assert.deepStrictEqual(part, { x: 420, y: 0, width: 1080, height: 1080, toWidth: 1080, toHeight: 1080 });
+  const tall = inView({ width: 1080, height: 1920 }, { width: 400, height: 300 });
+  assert.deepStrictEqual([tall.x, tall.y, tall.width, tall.height], [0, 555, 1080, 810]);
+  const large = inView({ width: 3840, height: 2160 }, { width: 1600, height: 900 });
+  assert.deepStrictEqual([large.toWidth, large.toHeight], [1600, 900]);
+});
+
+test("a read gives the text a hand scanner types, and marks a shop's own code", async () => {
+  const { phone, log } = browser();
+  const scanner = phone.scanner(video());
+  await scanner.ready;
+  log.results = [{ text: "\u001dSN1001 ", symbology: "Code128" }, { text: "6291041500213", symbology: "EANUPC" }, { text: "\u0000", symbology: "Code39" }];
+  assert.deepStrictEqual(await scanner.read(), [{ text: "SN1001", product: false }, { text: "6291041500213", product: true }]);
+  assert.strictEqual(await browser().phone.scanner(video({ videoWidth: 0 })).read().then((all) => all.length), 0, "no picture yet");
+});
+
+test("the light", async () => {
+  const { phone, log } = browser();
+  const scanner = phone.scanner(video());
+  assert.strictEqual(scanner.hasTorch(), false, "not before the camera");
+  await scanner.ready;
+  assert.strictEqual(scanner.hasTorch(), true);
+  assert.strictEqual(await scanner.torch(true), true);
+  assert.deepStrictEqual(log.torch, { advanced: [{ torch: true }] });
+});
+
+// ── The PDF and the share window ────────────────────────────
+
+const DESIGN = ["/static/js/report_pdf.abc.js", "/static/js/entry_page.abc.js"];
+const DOCUMENT = JSON.stringify({ filename: "Sample.pdf", title: "Sample", company: "Sample Mobile Traders" });
+
+test("a PDF is drawn by the website's own design, and shared alone", async () => {
+  const { phone, log, root } = browser();
+  const file = await phone.pdf(DESIGN, DOCUMENT);
+  assert.deepStrictEqual(log.scripts, [FILES + "vendor/jspdf-2.5.1/jspdf.umd.min.js",
+    FILES + "vendor/jspdf-autotable-3.5.31/jspdf.plugin.autotable.min.js", WORDS, ...DESIGN]);
+  assert.strictEqual(log.built.jsPDF, root.jspdf.jsPDF);
+  assert.strictEqual(log.built.company, "Sample Mobile Traders");
+  assert.ok(!("filename" in log.built));
+  assert.strictEqual(file.canShare, true);
+  assert.strictEqual(await file.share(), "shared");
+  assert.deepStrictEqual(Object.keys(log.shared), ["files"]);
+  assert.deepStrictEqual([log.shared.files[0].name, log.shared.files[0].type], ["Sample.pdf", "application/pdf"]);
+  await phone.pdf(DESIGN, DOCUMENT);
+  assert.strictEqual(log.scripts.length, 5, "each script once");
+});
+
+test("an invoice is drawn by the website's own hand, under the company's name", async () => {
+  const { phone, log } = browser();
+  const file = await phone.pdf(DESIGN, JSON.stringify({
+    made: ["FinanceeEntry", "invoicePaper", [{ number: 41 }]], company: "Sample Mobile Traders" }));
+  assert.strictEqual(file.name, "Sale_Invoice_41.pdf");
+  assert.deepStrictEqual([log.built.title, log.built.company, typeof log.built.draw], ["Sale Invoice", "Sample Mobile Traders", "function"]);
+});
+
+test("a list for Excel is the website's own, marked as UTF-8", async () => {
+  const { phone, log, root } = browser();
+  root.Lists = { csv: (rows) => rows.join("\n") };
+  const file = await phone.csv(["/static/js/lists.js"], JSON.stringify({ filename: "list.csv", made: ["Lists", "csv", [["a,b", "1,2"]]] }));
+  assert.deepStrictEqual(log.scripts, [WORDS, "/static/js/lists.js"], "and no PDF library");
+  await file.share();
+  const [sent] = log.shared.files;
+  assert.deepStrictEqual([sent.name, sent.type, sent.parts], ["list.csv", "text/csv", ["\uFEFFa,b\n1,2"]]);
+});
+
+test("a workbook is the website's own, made by the library it uses", async () => {
+  const { phone, log, root } = browser();
+  root.Books = { made: (name) => ({ xlsx: { writeBuffer: async () => `the bytes of ${name}` } }) };
+  const file = await phone.xlsx(["/static/js/books.js"], JSON.stringify({ filename: "Profit.xlsx", made: ["Books", "made", ["profit"]] }));
+  assert.deepStrictEqual(log.scripts, [FILES + "vendor/exceljs-4.3.0/exceljs.min.js", WORDS, "/static/js/books.js"]);
+  await file.share();
+  const [sent] = log.shared.files;
+  assert.deepStrictEqual([sent.name, sent.type, sent.parts], ["Profit.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ["the bytes of profit"]]);
+});
+
+// ── The language ────────────────────────────────────────────
+
+test("a document is drawn in the app's language and direction, the page stays", async () => {
+  const { phone, log, root } = browser();
+  const page = root.document.documentElement;
+  await phone.speak("ur", true, ["light", "bold"]);
+  assert.strictEqual(page.lang, "ur");
+  assert.strictEqual(log.stored["financee-go-language"], "ur", "for the opening page");
+  assert.deepStrictEqual(log.fonts.map((font) => [font.name, font.bytes, font.weight]), [["Tahoma", "light", "100 500"], ["Tahoma", "bold", "600 900"]]);
+  assert.ok(log.fonts.every((font) => !/U\+00/.test(font.unicodeRange)), "Latin letters stay the phone's own");
+  root.gettext = (text) => ({ "Page %(n)s of %(all)s": "صفحہ %(n)s از %(all)s" }[text] || text);
+  await phone.pdf(DESIGN, DOCUMENT);
+  assert.ok(log.scripts.includes("/i18n/catalog.js?language=ur"));
+  assert.strictEqual(root.financeeFormat("Page %(n)s of %(all)s", { n: 1, all: 2 }), "صفحہ 1 از 2");
+  assert.strictEqual(log.dir, "rtl", "while it is drawn");
+  assert.strictEqual(page.getAttribute("dir"), null, "and not after it");
+  root.FinanceePdf.build = () => { throw new Error("no"); };
+  await assert.rejects(phone.pdf(DESIGN, DOCUMENT));
+  assert.strictEqual(page.getAttribute("dir"), null, "nor after a failure");
+});
+
+test("the marks that keep a figure in order do not reach what cannot print them", async () => {
+  const { phone, log } = browser();
+  await phone.pdf(DESIGN, JSON.stringify({ filename: "a.pdf", title: "\u2066PKR 5,250.00\u2069", body: [["\u2066SN1001\u2069", "رقم \u2066SN1\u2069"]] }));
+  assert.strictEqual(log.built.title, "PKR 5,250.00");
+  assert.deepStrictEqual(log.built.body, [["SN1001", "رقم \u2066SN1\u2069"]]);
+});
+
+test("the letters go to the drawing of the website under the name it asks for", () => {
+  const drawing = fs.readFileSync(path.join(__dirname, "../static/js/locale_pdf.js"), "utf8");
+  assert.ok(drawing.includes("'px Tahoma, Arial, sans-serif'"));
+});
+
+test("closing the share window is not a failure", async () => {
+  for (const [name, word] of [["AbortError", "closed"], ["NotAllowedError", "failed"]]) {
+    const { phone, root } = browser();
+    root.navigator.share = async () => { throw Object.assign(new Error(), { name }); };
+    assert.strictEqual(await (await phone.pdf(["t.js"], DOCUMENT)).share(), word);
+  }
+});
+
+test("a phone that cannot share files is told so, and downloads", async () => {
+  const { phone, log, root } = browser();
+  root.navigator.canShare = () => false;
+  const file = await phone.pdf(["t.js"], DOCUMENT);
+  assert.strictEqual(file.canShare, false);
+  file.download();
+  assert.deepStrictEqual([log.clicked.href, log.clicked.download], ["blob:1", "Sample.pdf"]);
+});
+
+test("Android shares a CSV and a PDF, but no workbook, whatever it says", async () => {
+  const { phone, root } = browser();
+  Object.assign(root.navigator, { userAgent: "Mozilla/5.0 (Linux; Android 16) Chrome/149", canShare: () => true });
+  Object.assign(root, { Books: { book: () => ({ xlsx: { writeBuffer: async () => "" } }), text: () => "a,b" } });
+  const made = (kind, name) => phone[kind]([], JSON.stringify({ filename: `Profit.${kind}`, made: ["Books", name, []] }));
+  assert.strictEqual((await made("xlsx", "book")).canShare, false);
+  assert.strictEqual((await made("csv", "text")).canShare, true);
+  assert.strictEqual((await phone.pdf(["t.js"], DOCUMENT)).canShare, true);
+  root.navigator.userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X)";
+  assert.strictEqual((await made("xlsx", "book")).canShare, true);
+});
+
+test("what the phone can do", () => {
+  assert.deepStrictEqual({ ...browser().phone.facts() }, { homeScreen: true, secure: true, camera: true, sharing: true });
+  assert.deepStrictEqual({ ...browser({ navigator: {}, matchMedia: undefined, isSecureContext: false }).phone.facts() },
+    { homeScreen: false, secure: false, camera: false, sharing: false });
+});
+
+// ── The files it asks for ───────────────────────────────────
+
+test("every vendor file it names is there, in a version the website loads", () => {
+  const source = fs.readFileSync(path.join(WEB, "phone.js"), "utf8");
+  const names = [...source.matchAll(/VENDOR \+ "([^"]+\.js)"/g)].map((found) => found[1]);
+  assert.strictEqual(names.length, 3);
+  for (const name of [...names, "zxing-wasm-3.1.9/zxing_reader.js", "zxing-wasm-3.1.9/zxing_reader.wasm"]) {
+    assert.ok(fs.existsSync(path.join(WEB, "vendor", name)), name);
+    assert.ok(fs.existsSync(path.join(WEB, "vendor", path.dirname(name), "LICENSE.txt")), `the licence of ${name}`);
+  }
+  const templates = path.join(__dirname, "../templates");
+  const pages = fs.readdirSync(templates, { recursive: true }).filter((name) => name.endsWith(".html"))
+    .map((name) => fs.readFileSync(path.join(templates, name), "utf8")).join("");
+  for (const name of names) {
+    const [, library, version] = name.match(/^(.+)-([\d.]+)\//);
+    assert.ok(new RegExp(`/${library}/${version.replace(/\./g, "\\.")}/`).test(pages), `${library} ${version}`);
+  }
+});
+
+test("nothing the app loads is on another site", () => {
+  for (const name of ["phone.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
+    const source = fs.readFileSync(path.join(WEB, name), "utf8").replace(/\/\/ .*|\/\*[\s\S]*?\*\//g, "");
+    assert.ok(!/https?:/.test(source), name);
+  }
+  const start = fs.readFileSync(path.join(WEB, "flutter_bootstrap.js"), "utf8");
+  assert.ok(start.includes("fontFallbackBaseUrl: `${files}no-letters/`"), "nor the letters Flutter misses");
+});
+
+(async () => {
+  for (const [name, run] of waiting) {
+    try { await run(); passed++; }
+    catch (error) { failed++; console.error(`  FAIL: ${name}\n    ${error.message}`); }
+  }
+  console.log(`phone app script: ${passed} passed, ${failed} failed`);
+  if (failed) process.exit(1);
+})();

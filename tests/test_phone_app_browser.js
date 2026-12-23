@@ -1,0 +1,190 @@
+/* The finished phone app (mobile_dist/, made by scripts/build_mobile_app.sh) in
+ * a real browser, once in each language, against a made-up server. Flutter's
+ * own tests run outside a browser; this one proves that the built app starts,
+ * says its words in the right letters, reads a barcode through the camera, and
+ * asks no other site for anything.
+ *
+ *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
+ */
+
+const { spawn } = require("child_process");
+const fs = require("fs");
+const http = require("http");
+const os = require("os");
+const path = require("path");
+
+const DIST = path.join(__dirname, "../mobile_dist"), APP = path.join(__dirname, "../mobile_app");
+const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome", "/usr/bin/chromium"].find(fs.existsSync);
+const TYPES = { ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".html": "text/html" };
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+if (!CHROME || !fs.existsSync(path.join(DIST, "index.html"))) {
+  console.error(CHROME ? "There is no finished app: run scripts/build_mobile_app.sh first." : "There is no Chrome here.");
+  process.exit(1);
+}
+const build = fs.readFileSync(path.join(DIST, "build.txt"), "utf8").trim();
+
+/* What the camera sees: SN1001 as a barcode (Code 39), one picture again and again. */
+function film(file) {
+  const bars = { "*": "010010100", S: "001000110", N: "000010011", 1: "100100001", 0: "000110100" };
+  const row = Buffer.alloc(640, 235), [narrow, wide] = [2, 5];
+  let x = 204; // in the middle: the app reads only what the user sees of the picture
+  for (const letter of "*SN1001*") {
+    [...bars[letter]].forEach((one, n) => {
+      const width = one === "1" ? wide : narrow;
+      if (n % 2 === 0) row.fill(16, x, x + width);
+      x += width;
+    });
+    x += narrow;
+  }
+  const white = Buffer.alloc(640, 235);
+  const picture = Buffer.concat(Array.from({ length: 480 }, (_, y) => (y > 160 && y < 320 ? row : white)));
+  fs.writeFileSync(file, Buffer.concat([Buffer.from("YUV4MPEG2 W640 H480 F10:1 Ip A1:1 C420jpeg\nFRAME\n"), picture, Buffer.alloc(640 * 480 / 2, 128)]));
+}
+
+/* The server. The language is the first part of the host: ur.localhost. */
+const asked = {}; // by language
+const server = http.createServer((request, response) => {
+  const language = request.headers.host.split(".")[0], url = new URL(request.url, "http://localhost").pathname;
+  const send = (code, type, body, more = {}) => { response.writeHead(code, { "Content-Type": type, ...more }); response.end(body); };
+  (asked[language] ??= []).push(url);
+  if (url === "/mobile/") {
+    // The browser itself refuses, and reports, whatever is not from here.
+    return send(200, "text/html", fs.readFileSync(path.join(DIST, "index.html")), {
+      "Content-Security-Policy": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:" });
+  }
+  if (url === "/mobile/manifest.json") return send(200, "application/json", fs.readFileSync(path.join(DIST, "manifest.json")));
+  if (url === "/mobile/api/start/") return send(200, "application/json", JSON.stringify(language !== "scan" ? { status: "signed_out", language, build } : {
+    status: "ok", language: "en", build, name: "sara", company: "Sample Mobile Traders", currency: { code: "PKR", decimals: 2 },
+    today: "2026-12-23", subscription: null, stock: "serial", features: {}, rights: ["use_mobile_app"], read_only: false,
+    scope: "a", owner: "b", scripts: { pdf: [] } }));
+  const file = path.join(DIST, "files", decodeURIComponent(url.replace("/static/financee-go/", "")));
+  if (url.startsWith("/static/financee-go/") && fs.existsSync(file)) {
+    return send(200, TYPES[path.extname(file)] || "application/octet-stream", fs.readFileSync(file));
+  }
+  return send(404, "text/plain", "");
+});
+
+/* Chrome, spoken to over its own socket. */
+async function browser() {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "financee-go-"));
+  film(path.join(profile, "camera.y4m"));
+  const chrome = spawn(CHROME, ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+    `--use-file-for-fake-video-capture=${path.join(profile, "camera.y4m")}`,
+    "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
+    "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
+    "--no-default-browser-check", "--disable-background-networking", "--enable-unsafe-swiftshader", ...(process.env.CI ? ["--no-sandbox"] : []),
+    "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const address = await new Promise((found, failed) => {
+    let said = "";
+    chrome.stderr.on("data", (part) => { said += part; const at = said.match(/ws:\/\/\S+/); if (at) found(at[0]); });
+    chrome.on("exit", () => failed(new Error(`Chrome stopped: ${said.slice(-400)}`)));
+  });
+  const socket = new WebSocket(address);
+  await new Promise((open, failed) => { socket.onopen = open; socket.onerror = failed; });
+  let last = 0;
+  const answers = new Map(), heard = [];
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) {
+      const { done, failed } = answers.get(message.id);
+      answers.delete(message.id);
+      if (message.error) failed(new Error(message.error.message)); else done(message.result);
+    } else heard.forEach((listen) => listen(message));
+  };
+  const ask = (method, params = {}, sessionId) => new Promise((done, failed) => {
+    answers.set(++last, { done, failed });
+    socket.send(JSON.stringify({ id: last, method, params, sessionId }));
+  });
+  const close = async () => {
+    const gone = new Promise((done) => { chrome.removeAllListeners("exit"); chrome.once("exit", done); });
+    ask("Browser.close").catch(() => {}); // it may close before it answers
+    await Promise.race([gone, wait(5000)]);
+    chrome.kill();
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  };
+  return { ask, heard, close };
+}
+
+/* The app in one language: what is wrong with it. */
+async function open(chrome, language, port) {
+  const wrong = [];
+  const { browserContextId } = await chrome.ask("Target.createBrowserContext"); // a phone of its own
+  const { targetId } = await chrome.ask("Target.createTarget", { url: "about:blank", browserContextId, newWindow: true });
+  const { sessionId } = await chrome.ask("Target.attachToTarget", { targetId, flatten: true });
+  const ask = (method, params) => chrome.ask(method, params, sessionId);
+  const see = async (expression) => (await ask("Runtime.evaluate", { expression, returnByValue: true })).result.value;
+  chrome.heard.push(({ sessionId: from, method, params }) => {
+    if (from !== sessionId) return;
+    if (method === "Runtime.exceptionThrown") wrong.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+    if (method === "Network.requestWillBeSent" && !/^(data|blob):/.test(params.request.url) && new URL(params.request.url).port !== `${port}`) {
+      wrong.push(`asked another site: ${params.request.url}`);
+    }
+    if (method === "Log.entryAdded" && params.entry.level === "error") wrong.push(`${params.entry.text} ${params.entry.url || ""}`);
+  });
+  await Promise.all(["Runtime.enable", "Network.enable", "Log.enable", "Page.enable"].map((name) => ask(name)));
+  await ask("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await ask("Page.navigate", { url: `http://${language}.localhost:${port}/mobile/` });
+
+  let shown = "";
+  /* Waits until the page says all of these. */
+  async function says(...expected) {
+    for (const end = Date.now() + 20000; Date.now() < end; await wait(100)) {
+      // What a screen reader is told, once it is asked for.
+      await see(`document.querySelector("flt-semantics-placeholder")?.click()`);
+      shown = await see(`[...document.querySelectorAll("flt-semantics-host *")].map((one) => one.getAttribute("aria-label") || (one.children.length ? "" : one.textContent)).join("\\n")`) || "";
+      if (wrong.length || expected.every((text) => shown.includes(text))) break;
+    }
+    for (const text of expected) if (!shown.includes(text)) wrong.push(`"${text}" is not on the page: ${shown.slice(0, 200)}`);
+  }
+  async function press(text) {
+    await says(text);
+    if (wrong.length) return;
+    await wait(400); // the page has slid in
+    const [x, y] = await see(`(() => {
+      const all = [...document.querySelectorAll("flt-semantics-host *")].filter((one) => (one.getAttribute("aria-label") || (one.children.length ? "" : one.textContent)).split("\\n").includes(${JSON.stringify(text)}));
+      const box = all.map((one) => one.getBoundingClientRect()).filter((one) => one.width).sort((a, b) => a.width * a.height - b.width * b.height)[0];
+      return [box.x + box.width / 2, box.y + box.height / 2]; })()`);
+    for (const type of ["mousePressed", "mouseReleased"]) await ask("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  }
+
+  if (language === "scan") {
+    for (const text of ["Check this phone", "Scan serials", "Scan with the camera"]) await press(text);
+    await says("SN1001 added.", "Serials on the list: 1");
+    await press("Done");
+    await says("SN1001");
+    return wrong;
+  }
+  const words = language === "en" ? {} : JSON.parse(fs.readFileSync(path.join(APP, "assets/words", `${language}.json`)));
+  await says(...["Username", "Password", "Sign in"].map((text) => words[text] || text));
+  if (await see(`!!document.getElementById("opening")`)) wrong.push("the logo is still there");
+  await wait(500);
+  const files = asked[language] || [];
+  if (files.some((url) => url.includes("no-letters/"))) wrong.push("letters are missing from the packed fonts");
+  if (language !== "en" && !files.some((url) => url.includes(`/words/${language}.`))) wrong.push("its words were not asked for");
+  if (process.env.PICTURES) {
+    const { data } = await ask("Page.captureScreenshot");
+    fs.writeFileSync(path.join(process.env.PICTURES, `sign_in_${language}.png`), Buffer.from(data, "base64"));
+  }
+  return wrong;
+}
+
+(async () => {
+  await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+  const { port } = server.address(), chrome = await browser();
+  let failed = 0;
+  try {
+    const languages = ["en", "ur", "ar", "hi", "fa", "scan"];
+    const found = await Promise.all(languages.map((language) => open(chrome, language, port)));
+    languages.forEach((language, n) => {
+      if (found[n].length) { failed++; console.error(`  FAIL: ${language}\n    ${[...new Set(found[n])].join("\n    ")}`); }
+    });
+    console.log(`phone app in a browser: ${languages.length - failed} passed, ${failed} failed`);
+  } finally {
+    await chrome.close();
+    server.close();
+    server.closeAllConnections();
+  }
+  process.exit(failed ? 1 : 0);
+})().catch((error) => { console.error(error); process.exit(1); });

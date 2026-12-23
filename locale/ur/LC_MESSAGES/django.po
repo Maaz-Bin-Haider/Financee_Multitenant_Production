@@ -7652,3 +7652,6 @@ msgstr "یہ دستاویز نہیں ملی۔ ہو سکتا ہے اسے حذف �
 
 msgid "Not settled"
 msgstr "غیر ادا شدہ"
+
+msgid "The phone app is not switched on for you."
+msgstr "فون ایپ آپ کے لیے آن نہیں کی گئی۔"

@@ -73,6 +73,7 @@ MODULES = [
     "test_document_files_http.py",
     "test_drafts.py",
     "test_subscription.py",
+    "test_mobile_app.py",
     "test_subscription_emails.py",
     "test_report_email.py",
     "test_spotlight.py",

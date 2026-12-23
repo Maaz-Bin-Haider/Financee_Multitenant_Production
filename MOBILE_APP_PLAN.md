@@ -1,6 +1,6 @@
 # Financee Go: the phone app for the multitenant Financee
 
-> **Status, 23 December 2026: waiting for the owner's approval.** Nothing is built yet. Based on the code at `331b6a5`. The live server was not looked at.
+> **Status, 23 December 2026: approved by the owner.** Phase 0 is built; the progress is in section "Progress". Based on the code at `331b6a5`. The live server was not looked at.
 
 ## Summary for the owner
 
@@ -333,6 +333,14 @@ All tests use containers of their own and made-up data.
 | 7 | Stock, sales and monthly reports | The same |
 | 8 | Attached files, Team Activity, owner equity, opening cash, month-end close, invoice PDF settings, "Sign out of all devices" | The same |
 | 9 | Acceptance: every company kind, right and language | Section 10 is green |
+
+### Progress
+
+| Phase | State | Proved | Not proved yet |
+|---|---|---|---|
+| 0 | Done, 23 December 2026 | Locks 69/69; app 60/60; script 20/20; the built app in Chrome in five languages, a barcode read through a made-up camera, nothing asked of another site; iPhone simulator: opening, sign-in, light and dark, the phone's own share window with the PDF; the PDF in five languages | Android (its Chrome asks for Google's terms, which need the owner's yes); a real camera; WhatsApp itself; the app's own translations read by a speaker of each language |
+
+Found on the way, in the website itself and left as it is: in Urdu, Arabic and Persian its report PDFs print "Generated 23 Dec 2026 at 19:12" with the day in the wrong place.
 
 After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.
 

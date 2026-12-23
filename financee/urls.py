@@ -80,4 +80,5 @@ urlpatterns = [
     path('activity/', include('activity.urls', namespace='activity')),
     path('spotlight/', include('spotlight.urls', namespace='spotlight')),
     path('report-email/', include('reportmailer.urls', namespace='reportmailer')),
+    path('mobile/', include('mobile.urls', namespace='mobile')),
 ]

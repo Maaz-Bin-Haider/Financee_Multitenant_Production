@@ -86,6 +86,12 @@ class TenantSchemaMiddleware(MiddlewareMixin):
         if user is None or not user.is_authenticated:
             return None
 
+        # The phone app's start page and start answer (mobile/views.py), and nothing
+        # else. They hold no business data, and they must open for a person without a
+        # company or with a blocked subscription in order to say so.
+        if getattr(view_func, "answers_in_every_state", False):
+            return None
+
         if not getattr(request, "tenant_is_active", False):
             if request.path.startswith(TENANT_GUARD_EXEMPT_PREFIXES):
                 return None

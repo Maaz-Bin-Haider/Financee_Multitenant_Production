@@ -56,3 +56,6 @@ phase27-artifacts/
 phase28-artifacts/
 phase29-artifacts/phase3a-local/
 phase29-artifacts/phase3a-exact/
+
+# The finished phone app (scripts/build_mobile_app.sh)
+mobile_dist/

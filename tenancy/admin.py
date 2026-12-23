@@ -43,6 +43,7 @@ from .features import (
     feature_on_by_default,
     switched_off_count,
     with_look,
+    with_phone_app,
 )
 from .models import (
     SUBSCRIPTION_ACTIVE,
@@ -186,6 +187,32 @@ def _look_form_fields():
                 "changes: every figure, screen, permission and record stays as it is."
             ),
             widget=forms.CheckboxInput(attrs={"data-feature-single": "look_new"}),
+        ),
+    }
+
+
+PHONE_APP_FIELD = "phone__app"
+PHONE_APP_FIELDSET = "Phone app"
+
+
+def _phone_app_form_fields():
+    """The one tick for the phone app (``tenancy.features.PHONE_APP``).
+
+    It starts unticked, for a new company as well. A company with the tick still
+    needs the server's own switch and, person by person, the right to use the app.
+    """
+    return {
+        PHONE_APP_FIELD: forms.BooleanField(
+            required=False,
+            initial=False,
+            label="Phone app (Financee Go)",
+            help_text=(
+                "Ticked = people of this company may use the phone app at /mobile/, if "
+                "they also have the permission “Can use the phone app”. Unticked = "
+                "nobody of this company can. The website is the same either way. Off by "
+                "default."
+            ),
+            widget=forms.CheckboxInput(attrs={"data-feature-single": "phone_app"}),
         ),
     }
 
@@ -363,6 +390,7 @@ class _CompanyAdminFormBase(forms.ModelForm):
             for key in all_feature_keys():
                 self.fields[_feature_field_name(key)].initial = key not in disabled
             self.fields[LOOK_FIELD].initial = self.instance.new_look
+            self.fields[PHONE_APP_FIELD].initial = self.instance.phone_app
         self._load_modules()
 
     def _load_modules(self):
@@ -494,13 +522,16 @@ class _CompanyAdminFormBase(forms.ModelForm):
 
     def save(self, commit=True):
         obj = super().save(commit=False)
-        obj.disabled_features = with_look(
-            [
-                key
-                for key in all_feature_keys()
-                if not self.cleaned_data.get(_feature_field_name(key), False)
-            ],
-            bool(self.cleaned_data.get(LOOK_FIELD, False)),
+        obj.disabled_features = with_phone_app(
+            with_look(
+                [
+                    key
+                    for key in all_feature_keys()
+                    if not self.cleaned_data.get(_feature_field_name(key), False)
+                ],
+                bool(self.cleaned_data.get(LOOK_FIELD, False)),
+            ),
+            bool(self.cleaned_data.get(PHONE_APP_FIELD, False)),
         )
         if commit:
             obj.save()
@@ -509,7 +540,7 @@ class _CompanyAdminFormBase(forms.ModelForm):
 
 CompanyAdminForm = type(
     "CompanyAdminForm", (_CompanyAdminFormBase,),
-    {**_feature_form_fields(), **_module_form_fields(), **_look_form_fields()}
+    {**_feature_form_fields(), **_module_form_fields(), **_look_form_fields(), **_phone_app_form_fields()}
 )
 
 
@@ -557,6 +588,17 @@ def _look_fieldset():
     )
 
 
+def _phone_app_fieldset():
+    return (
+        PHONE_APP_FIELDSET,
+        {
+            "fields": (PHONE_APP_FIELD,),
+            "classes": ("feature-switches",),
+            "description": "Whether this company's users may use the system from the phone app.",
+        },
+    )
+
+
 def _module_fieldset():
     return (
         MODULES_FIELDSET,
@@ -587,6 +629,7 @@ class CompanyAdmin(admin.ModelAdmin):
         "paid_until",
         "features_off",
         "new_look",
+        "phone_app",
         "member_count",
         "created_at",
     )
@@ -637,7 +680,7 @@ class CompanyAdmin(admin.ModelAdmin):
                 ),
             },
         ),
-    ) + (_look_fieldset(), _module_fieldset()) + _feature_fieldsets()
+    ) + (_look_fieldset(), _phone_app_fieldset(), _module_fieldset()) + _feature_fieldsets()
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
@@ -667,14 +710,18 @@ class CompanyAdmin(admin.ModelAdmin):
     def new_look(self, obj):
         return obj.new_look
 
+    @admin.display(boolean=True, description="Phone app")
+    def phone_app(self, obj):
+        return obj.phone_app
+
     @staticmethod
     def _set_features(queryset, disabled):
-        """Give each selected company these switches. Each keeps the look it has."""
+        """Give each selected company these switches. Each keeps its look and its phone app."""
         updated = 0
         for company in queryset:
             # An update, not a save: nothing else about the company is rewritten.
             updated += Company.objects.filter(pk=company.pk).update(
-                disabled_features=with_look(disabled, company.new_look)
+                disabled_features=with_phone_app(with_look(disabled, company.new_look), company.phone_app)
             )
         return updated
 
@@ -707,7 +754,7 @@ class CompanyAdmin(admin.ModelAdmin):
             request,
             f"Default feature set applied to {updated} company(ies). Everything "
             "outside the default plan is now off until you switch it on. Each "
-            "company keeps the Dashboard and side panel it has.",
+            "company keeps the Dashboard and side panel it has, and its phone app.",
         )
 
     @admin.action(description="Enable every feature for selected companies")

@@ -7652,3 +7652,6 @@ msgstr "لم يتم العثور على هذا المستند. ربما تم ح�
 
 msgid "Not settled"
 msgstr "غير مسدد"
+
+msgid "The phone app is not switched on for you."
+msgstr "تطبيق الهاتف غير مفعّل لك."

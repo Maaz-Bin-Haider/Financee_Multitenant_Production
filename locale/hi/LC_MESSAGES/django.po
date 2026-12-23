@@ -7652,3 +7652,6 @@ msgstr "यह दस्तावेज़ नहीं मिला। हो �
 
 msgid "Not settled"
 msgstr "चुकता नहीं"
+
+msgid "The phone app is not switched on for you."
+msgstr "फ़ोन ऐप आपके लिए चालू नहीं है।"

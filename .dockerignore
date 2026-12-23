@@ -28,3 +28,6 @@ deploy/.env
 
 # Docs / tests not needed at runtime
 *.md
+
+# The phone app's source. The image takes the finished app from mobile_dist/.
+mobile_app/

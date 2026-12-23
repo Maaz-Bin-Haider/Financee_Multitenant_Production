@@ -1,0 +1,44 @@
+name: financee_go
+description: "Financee Go, the phone app of the multitenant Financee system (MOBILE_APP_PLAN.md)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  http: ^1.7.0
+  intl: ^0.20.3
+  material_ui: ^1.14.0
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    # Loaded when their language is chosen (lib/language.dart), so a phone
+    # fetches only what it needs.
+    - assets/words/
+    - assets/fonts/NotoSansArabic_400Regular.ttf
+    - assets/fonts/NotoSansArabic_600SemiBold.ttf
+    - assets/fonts/NotoSansDevanagari_400Regular.ttf
+    - assets/fonts/NotoSansDevanagari_600SemiBold.ttf
+  fonts:
+    # Inter, under the name Flutter looks for first. Without a font of this name
+    # it would fetch one from Google each time the app opens.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Inter_400Regular.ttf
+        - asset: assets/fonts/Inter_600SemiBold.ttf
+          weight: 600

@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'user_settings',
     'invoice_pdf',
     'invoices',
+    'mobile',
 ]
 
 MIDDLEWARE = [
@@ -88,6 +89,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'mobile.middleware.PhoneAppMiddleware',
     'tenancy.middleware.TenantSchemaMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'activity.middleware.ActivityMiddleware',
@@ -293,3 +295,12 @@ REPORT_EMAIL_SMTP_HOSTS = env.list("REPORT_EMAIL_SMTP_HOSTS", default=["smtp.gma
 TEAM_ACTIVITY_ENABLED = env.bool("TEAM_ACTIVITY_ENABLED", default=True)
 TEAM_ACTIVITY_RECORDING_ENABLED = env.bool("TEAM_ACTIVITY_RECORDING_ENABLED", default=True)
 ACTIVITY_TIMEZONE = env("ACTIVITY_TIMEZONE", default="Asia/Karachi")
+
+# --- 9. The phone app, Financee Go ------------------------------------------
+# The main switch, off until the owner's release. While it is off /mobile/ leads
+# to the website. While it is on, a person still needs a company with the tick
+# "Phone app" and the right "Can use the phone app" (mobile/access.py).
+MOBILE_APP_ENABLED = env.bool("MOBILE_APP_ENABLED", default=False)
+# The app as scripts/build_mobile_app.sh made it. An image without it still runs
+# the website; /mobile/ then says that the app is not installed.
+MOBILE_APP_DIR = BASE_DIR / "mobile_dist"

@@ -1474,6 +1474,18 @@ were not ported.
   a closed month (pre-existing, as for any document; the walk-in bank refund is
   the exception and refuses one).
 
+## The phone app: Financee Go (in progress)
+
+`MOBILE_APP_PLAN.md` holds the owner's decisions, the design and the progress; this is what a change elsewhere must know.
+
+- **What it is.** A Flutter web app (`mobile_app/`), opened from the Home Screen at `/mobile/`. It calls the website's own addresses with the website's session, so rights, switches, rate limits and Team Activity are the website's. The Django side is the `mobile` app: the start page, its manifest and the start answer `/mobile/api/start/`.
+- **Three locks, all shut at first.** `MOBILE_APP_ENABLED` (environment, default off), the company's tick "Phone app (Financee Go)" on the admin's company page, and the right `auth.use_mobile_app`, seeded after each migrate and given to nobody. The tick is kept in `disabled_features` as `phone_app` and, like `classic_look`, means the opposite of a switch: the key there means the company HAS the app. It is no feature, is not counted as one, and no company row is written for it at a release.
+- **A request of the app** carries the header `X-Financee-Go` with the code of this person, company and sign-in. `mobile.middleware.PhoneAppMiddleware` answers it in JSON: 401 `signed_out`, 403 with `phone_app` when a lock is shut, 409 `changed` when somebody else has signed in since. Requests without the header are not touched.
+- **Every state.** Only the three views marked `answers_in_every_state` pass the company and subscription checks of `TenantSchemaMiddleware`; they give no business data. Never add `/mobile/` to `TENANT_GUARD_EXEMPT_PREFIXES`.
+- **Its files.** `scripts/build_mobile_app.sh` makes `mobile_dist/` (not in git); the Dockerfile puts its files under `/static/financee-go/<build>/`. An image without it runs the website as before. Every file, letter and script comes from this server.
+- **Languages.** `mobile_app/tool/words.py` takes the app's sentences from the website's catalogues, and what they lack from `mobile_app/words/own.json`. Letters for all five languages are packed in the app. A PDF is drawn by the website's own scripts, `locale_pdf.js` before `report_pdf.js`.
+- **Tests.** `scripts/run_mobile_tests.sh` (no server; opens the built app in Chrome) and `tests/suite/test_mobile_app.py`.
+
 ## Tenant Schema Drift (fully healed)
 
 The `tests/suite/` run surfaced idempotent `tenancy/sql/` patches applied to one tenant but not the other. Most were healed by `tenancy/sql/fix_tenant_drift.sql` (tenant schema version 4); the final deferred item — the cash-party feature — was ported by `tenancy/sql/fix_cash_party_port.sql` (tenant schema version 5, 2026-07-03). See `FIXED_ISSUES.md` and `tests/suite/RESULTS.md`.

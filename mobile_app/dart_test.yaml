@@ -1,0 +1,2 @@
+# A test that waits for something that never comes fails soon, and says which.
+timeout: 30s

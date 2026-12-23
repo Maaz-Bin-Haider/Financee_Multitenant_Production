@@ -28,8 +28,8 @@ The example "Company One" created on a fresh install keeps every feature.
 
 No tenant SQL is involved: like subscription control, this is registry data.
 
-The look of the Dashboard and the side panel is kept in the same list but is
-not a feature: see ``CLASSIC_LOOK`` below.
+The look of the Dashboard and the side panel and the phone app are kept in the
+same list but are not features: see ``CLASSIC_LOOK`` and ``PHONE_APP`` below.
 """
 
 # ── Feature registry ────────────────────────────────────────────────────────
@@ -217,9 +217,32 @@ def with_look(disabled, new_look):
     return kept + [CLASSIC_LOOK] if new_look else kept
 
 
+# ── The phone app ───────────────────────────────────────────────────────────
+# Whether a company may use the phone app (Financee Go, the ``mobile`` app).
+# A missing key means "on" for every feature, so a plain switch would open the
+# app for every company that is there already. It is therefore kept like the
+# look: a company whose ``disabled_features`` holds PHONE_APP HAS the app, and
+# every other company, old or new, does not. No company row is written for it.
+#
+# Like the look it is not in FEATURE_GROUPS, is not counted as a feature that
+# is off, and is left as it is by the admin's two bulk actions.
+PHONE_APP = "phone_app"
+
+
+def has_phone_app(disabled):
+    """Whether a company with this ``disabled_features`` may use the phone app."""
+    return PHONE_APP in (disabled or ())
+
+
+def with_phone_app(disabled, on):
+    """The same switches and look with the phone app set."""
+    kept = [key for key in (disabled or ()) if key != PHONE_APP]
+    return [PHONE_APP] + kept if on else kept
+
+
 def switched_off_count(disabled):
-    """How many features are off: the look is not one of them."""
-    return sum(1 for key in (disabled or ()) if key != CLASSIC_LOOK)
+    """How many features are off: the look and the phone app are not among them."""
+    return sum(1 for key in (disabled or ()) if key not in (CLASSIC_LOOK, PHONE_APP))
 
 
 def all_feature_keys():

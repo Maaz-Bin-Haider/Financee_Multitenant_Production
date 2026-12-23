@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- scripts/build_mobile_app.sh fills in data-files, the folder on this server
+     that holds this very build of the app, and data-build, its name. -->
+<html lang="en" data-files="" data-build="">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#17254c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Financee Go">
+  <title>Financee Go</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root { color-scheme: light; --page: #f0f4f8; }
+    @media (prefers-color-scheme: dark) { :root:not([data-look="light"]) { color-scheme: dark; --page: #0a0f1e; } }
+    :root[data-look="dark"] { color-scheme: dark; --page: #0a0f1e; }
+    html, body { background: var(--page); }
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+    /* What shows until the app has loaded, and if it cannot: the logo. */
+    #opening {
+      position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 16px;
+      padding: 24px; text-align: center; color: #fff;
+      background: linear-gradient(135deg, transparent 62%, rgba(5, 10, 28, .5)),
+        radial-gradient(circle at 50% 43%, #1d2f61 0, #1c2c5b 130px, #17254c 200px, #141f43 285px, #111a39 400px, #101731 520px);
+    }
+    #opening img { width: 190px; height: auto; }
+    #opening button { padding: 12px 24px; border: 0; border-radius: 12px; background: #2563eb; color: #fff; font: inherit; }
+  </style>
+  <script>
+    // Light or dark, as chosen in the app (lib/phone_web.dart), before anything is drawn.
+    try { document.documentElement.dataset.look = localStorage.getItem("financee-go-look") || ""; } catch {}
+  </script>
+</head>
+<body>
+  <div id="opening" role="status" aria-label="Financee Go">
+    <img src="icons/opening.svg" alt="" width="190">
+  </div>
+  <script>
+    // A file that does not arrive must not leave the user looking at the logo.
+    // The app's words are not here yet, so these are, in each of its languages.
+    const openingWords = {
+      en: ["The app could not be opened. Check your internet connection.", "Try again"],
+      ur: ["ایپ نہیں کھل سکی۔ انٹرنیٹ کنکشن جانچیں۔", "دوبارہ کوشش کریں"],
+      ar: ["تعذّر فتح التطبيق. تحقق من اتصال الإنترنت.", "حاول مجددًا"],
+      hi: ["ऐप नहीं खुला। इंटरनेट कनेक्शन जाँचें।", "फिर प्रयास करें"],
+      fa: ["برنامه باز نشد. اتصال اینترنت را بررسی کنید.", "دوباره تلاش کنید"],
+    };
+    function openingFailed() {
+      const opening = document.getElementById("opening");
+      if (!opening || document.getElementById("openingAgain")) return;
+      let language = navigator.language;
+      try { language = localStorage.getItem("financee-go-language") || language; } catch {}
+      language = (language || "").slice(0, 2);
+      const [why, next] = openingWords[language] || openingWords.en;
+      const said = document.createElement("div"), again = document.createElement("button");
+      said.textContent = why;
+      said.dir = "auto";
+      again.id = "openingAgain";
+      again.textContent = next;
+      again.onclick = () => location.reload();
+      opening.append(said, again);
+    }
+    window.addEventListener("error", (event) => { if (event.target instanceof HTMLScriptElement) openingFailed(); }, true);
+    window.addEventListener("unhandledrejection", openingFailed); // the app stopped before its first page
+    window.addEventListener("flutter-first-frame", () => {
+      document.getElementById("opening")?.remove();
+      // An iPhone gives its bars the logo's blue, and looks again only when the
+      // page has been out of sight: two frames are enough (lib/phone_web.dart).
+      document.body.style.visibility = "hidden";
+      requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.visibility = ""; }));
+    });
+    setTimeout(openingFailed, 45000);
+  </script>
+  <script src="phone.js"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -342,6 +342,17 @@ class Company(models.Model):
 
         return has_new_look(self.disabled_features)
 
+    @property
+    def phone_app(self):
+        """
+        Whether this company may use the phone app. Kept in
+        ``disabled_features`` as ``tenancy.features.PHONE_APP``; a company
+        without that key may not.
+        """
+        from .features import has_phone_app
+
+        return has_phone_app(self.disabled_features)
+
 
 class Membership(models.Model):
     """Links a user to exactly one company (business rule #1)."""

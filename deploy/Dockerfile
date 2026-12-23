@@ -45,6 +45,9 @@ RUN SECRET_KEY="build-time-dummy-not-used-at-runtime" \
     && SECRET_KEY="build-time-dummy-not-used-at-runtime" DEBUG=False \
     DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=x DB_PORT=5432 \
     python manage.py collectstatic --no-input --clear \
+    # The finished phone app (scripts/build_mobile_app.sh), where the image is
+    # given one: its files under /static/financee-go/<build>/, as they are.
+    && if [ -d mobile_dist/files ]; then mv mobile_dist/files staticfiles/financee-go; fi \
     # Keep an immutable copy OUTSIDE the eventual volume mount point so the
     # entrypoint can refresh the shared `staticfiles` volume on every deploy
     # (named volumes are only seeded from the image on first creation).
