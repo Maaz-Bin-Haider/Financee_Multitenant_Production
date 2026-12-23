@@ -44,21 +44,51 @@ class Kind:
     key: str      # in mobile_requests, and among the documents of spotlight/policy.py
     table: str
     column: str
-    sent_as: str  # its number in what the page sends, and in the answer to a new one
-    reader: str   # the route that opens it: ?action=current&current_id=
+    sent_as: str  # its number in what the page sends, and in most answers to a new one
+    reader: str | None = None  # the route that opens it, None for a save that leaves no document to open
+    asked: str = "action=current&current_id={}"  # how the reader is asked for one
+    called: str = ""  # its number in what the reader gives, where that is not the column's name
+    only_asks: tuple = ()  # actions at the same address that save nothing
+    beside: tuple = ()  # (route, first arguments) of what is part of it and has a reader of its own
+    alone: str = ""  # taken before the save, where nothing else keeps two of them apart
 
+    @property
+    def name(self):
+        return self.called or self.column
+
+
+SALE = Kind("sale", "salesinvoices", "sales_invoice_id", "sale_id", "sale:get_sale")
+PURCHASE = Kind("purchase", "purchaseinvoices", "purchase_invoice_id", "purchase_id", "purchase:get_purchase",
+                beside=(("landed_cost:bill_shipping", ()), ("stock_locations:bill", ("purchase",))))
+SALE_RETURN = Kind("sale_return", "salesreturns", "sales_return_id", "return_id", "saleReturn:get_sale_return",
+                   only_asks=("returnable", "refund_preview"))
+PURCHASE_RETURN = Kind("purchase_return", "purchasereturns", "purchase_return_id", "return_id",
+                       "purchaseReturn:get_purchase_return", only_asks=("returnable",))
+OPENING_STOCK = Kind("opening_stock", "purchaseinvoices", "purchase_invoice_id", "id", "opening_stock:details",
+                     asked="id={}", called="opening_stock_id", beside=(("stock_locations:bill", ("opening",)),))
+# Moves whatever is on one account to another, so two at once would both move it.
+OPENING_BALANCE = Kind("opening_balance", "journalentries", "journal_id", "journal_id",
+                       alone="SELECT 1 FROM chartofaccounts WHERE account_name = 'Opening Balance' FOR UPDATE")
 
 # By the route that saves it.
 KINDS = {
-    "sale:sales": Kind("sale", "salesinvoices", "sales_invoice_id", "sale_id", "sale:get_sale"),
+    "sale:sales": SALE,
+    "purchase:purchasing": PURCHASE,
+    "saleReturn:create_sale_return": SALE_RETURN,
+    "purchaseReturn:create_purchase_return": PURCHASE_RETURN,
+    "opening_stock:create": OPENING_STOCK,
+    "opening_stock:delete": OPENING_STOCK,
+    "opening_stock:reclassify": OPENING_BALANCE,
 }
-READERS = {kind.reader: kind for kind in KINDS.values()}
+READERS = {kind.reader: kind for kind in KINDS.values() if kind.reader}
 BY_KEY = {kind.key: kind for kind in KINDS.values()}
 
 # Where the app posts something that is not a document, or only asks.
 WITHOUT_KEY = {
     "authentication:login", "authentication:logout", "user_settings:settings", "activity:record",
-    "sale:sale_bulk_serial_lookup", "mobile:settle",
+    "sale:sale_bulk_serial_lookup", "purchase:purchase_serial_check", "opening_stock:check_serials",
+    "invoice_allocations:release_preview", "mobile:settle",
+    "stock_locations:opening_location",  # the location of a load: chosen twice, it is still that one
 }
 
 
@@ -156,30 +186,55 @@ def _said(response):
     return said if isinstance(said, dict) else {}
 
 
-def version_of(document):
-    """Names a document exactly as it is. Two people may have it open: the one
-    who saves second is stopped, and the first one's work is not written over.
-    The lines come in no fixed order, and what is left in stock is not the
-    document's own."""
-    lines = sorted(json.dumps({name: sorted(value, key=json.dumps) if name == "serials" else value
-                               for name, value in line.items() if name != "in_stock"}, sort_keys=True)
-                   for line in document.get("items") or [])
-    return hashlib.sha256(json.dumps({**document, "items": lines}, sort_keys=True).encode()).hexdigest()[:32]
+# What an answer says beside the document: whether its pieces are still in stock,
+# which of them was on the way to another location, and where a voucher opens.
+NOT_ITS_OWN = {"in_stock", "locked_by", "url"}
+
+
+def _in_order(value):
+    """The lines and the serials come in no fixed order."""
+    if isinstance(value, dict):
+        return {name: _in_order(one) for name, one in value.items() if name not in NOT_ITS_OWN}
+    if isinstance(value, list):
+        return sorted((_in_order(one) for one in value), key=lambda one: json.dumps(one, sort_keys=True))
+    return value
+
+
+def _view_of(request, route, args=(), query=""):
+    """What the website answers at one of its own addresses, inside this request."""
+    asked = copy.copy(request)
+    asked.method, asked.GET = "GET", QueryDict(query)
+    match = resolve(reverse(route, args=args))
+    return _said(match.func(asked, *match.args, **match.kwargs))
 
 
 def _read(request, kind, number):
     """The document as the website opens it, or None when it is not there."""
-    asked = copy.copy(request)
-    asked.method, asked.GET = "GET", QueryDict(f"action=current&current_id={number}")
-    document = _said(resolve(reverse(kind.reader)).func(asked))
-    return document if document.get(kind.column) else None
+    document = _view_of(request, kind.reader, query=kind.asked.format(number))
+    return document if document.get(kind.name) else None
+
+
+def version_of(request, kind, document):
+    """Names a document exactly as it is. Two people may have it open: the one
+    who saves second is stopped, and the first one's work is not written over."""
+    beside = [_view_of(request, route, (*args, document[kind.name])) for route, args in kind.beside]
+    # A part the company does not have is refused in the words of the person's language.
+    whole = [document, *(said if said.get("ok") else None for said in beside)]
+    return hashlib.sha256(json.dumps([_in_order(one) for one in whole], sort_keys=True).encode()).hexdigest()[:32]
 
 
 def entry_of(request, kind, number):
     """What was saved, as it is now: the app shows and shares this, not what it
-    sent. No document: it was deleted, by this save or since."""
-    document = _read(request, kind, number)
-    return {"id": number, "document": document, "version": version_of(document) if document else None}
+    sent. No document: it was deleted, by this save or since, or there is none."""
+    document = _read(request, kind, number) if kind.reader else None
+    return {"id": number, "document": document,
+            "version": version_of(request, kind, document) if document else None}
+
+
+def _newest(kind):
+    """The number this very connection has just given out. Most answers to a new
+    document do not name it (Team Activity reads it the same way, activity/work.py)."""
+    return _run("SELECT currval(pg_get_serial_sequence(%s, %s))", [kind.table, kind.column])[0]
 
 
 def _check_version(request, kind, number, version):
@@ -189,7 +244,7 @@ def _check_version(request, kind, number, version):
     document = _read(request, kind, number)
     if document is None:
         raise Undone(refusal(gettext("This entry was deleted meanwhile, so nothing was saved."), 409, "deleted"))
-    if version_of(document) != version:
+    if version_of(request, kind, document) != version:
         raise Undone(refusal(gettext("Someone changed this entry after you opened it, so nothing was saved. Open it "
                                       "again to see it as it is now."), 409, "stale"))
 
@@ -228,13 +283,15 @@ def _save(request, kind, view, args, kwargs):
                 # when it is done (auto_serial_items/documents.py), which is before this commits: held
                 # here as well, it lasts until the document can be seen by the next one.
                 _run("SELECT auto_serial_lock()")
+            if kind.alone:
+                _run(kind.alone)
             if number:
                 _check_version(request, kind, number, version)
             response = view(request, *args, **kwargs)
             said = _said(response)
             if response.status_code != 200 or not (said.get("success") is True or said.get("status") == "success"):
                 raise Undone(response)
-            number = number or said.get(kind.sent_as) or said.get(kind.column)
+            number = number or said.get(kind.sent_as) or said.get(kind.name) or _newest(kind)
             # What the database would only check at the end, while it can still be told in its own words.
             _run("SET CONSTRAINTS ALL IMMEDIATE")
             said["entry"] = entry_of(request, kind, number)
@@ -255,6 +312,17 @@ def _save(request, kind, view, args, kwargs):
         # A view that could not give a lock back closes the connection. The next one starts without a company.
         if connection.connection is None:
             set_search_path(request.tenant_schema)
+
+
+def _only_asks(request, kind):
+    """The return screens ask what can come back at the address they save at."""
+    if not kind.only_asks:
+        return False
+    try:
+        sent = parse_json_or_multipart_payload(request)
+    except ValueError:
+        return False
+    return isinstance(sent, dict) and sent.get("action") in kind.only_asks
 
 
 def settled(request, kind, key):
@@ -280,7 +348,7 @@ class SavingMiddleware(MiddlewareMixin):
             return None
         name = request.resolver_match.view_name
         if name in KINDS:
-            return _save(request, KINDS[name], view, args, kwargs)
+            return None if _only_asks(request, KINDS[name]) else _save(request, KINDS[name], view, args, kwargs)
         if name in WITHOUT_KEY:
             return None
         logger.error("The phone app sent a save to %s, which is not on the list of mobile/saving.py", name)
@@ -290,7 +358,7 @@ class SavingMiddleware(MiddlewareMixin):
         match = getattr(request, "resolver_match", None)
         if (match and match.view_name in READERS and request.method == "GET" and access.HEADER in request.headers
                 and response.status_code == 200):
-            document = _said(response)
-            if document.get(READERS[match.view_name].column):
-                response[VERSION] = version_of(document)
+            kind, document = READERS[match.view_name], _said(response)
+            if document.get(kind.name):
+                response[VERSION] = version_of(request, kind, document)
         return response

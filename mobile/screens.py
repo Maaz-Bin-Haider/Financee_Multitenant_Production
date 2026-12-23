@@ -15,9 +15,12 @@ from django.db import connection
 
 from auto_serial_items.state import quantity_items
 from auto_serials.state import auto_serials_enabled
+from invoice_allocations.views import has_workspace
 from invoice_pdf.notes import notes_on, pdf_settings
+from landed_cost.purchase import page_data as shipping_data
 from sale.walk_in import payment_context
 from spotlight.policy import DOCUMENTS, Target
+from stock_locations.purchase import page_data as location_data
 
 
 @dataclass(frozen=True)
@@ -47,6 +50,20 @@ def parties(request):
         return [name for name, in cursor.fetchall()]
 
 
+def item_names(request):
+    """The names of /items/autocomplete-item/, or None for who may not ask it."""
+    if not request.user.has_perm("auth.view_item"):
+        return None
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT item_name FROM Items ORDER BY item_name")
+        return [name for name, in cursor.fetchall()]
+
+
+def without_labels(data):
+    """The page's data for its script, without the words: the app has its own."""
+    return data and {name: value for name, value in data.items() if name != "labels" and not name.endswith("_url")}
+
+
 def _sale(request):
     # A bank payment names the pieces it sells, so a company without serials never has one.
     banks = [] if auto_serials_enabled(request) else payment_context().get("walk_in_banks", [])
@@ -59,4 +76,31 @@ def _sale(request):
     }
 
 
-SCREENS = {"sale": Screen(DOCUMENTS["sale"], _sale)}
+def _bought(request, screen):
+    """A bill and a load of opening stock: any item by its name, with the ones kept by quantity told apart."""
+    return {
+        "parties": parties(request),
+        "names": item_names(request),
+        "items": items_by_quantity(request),
+        # None where the company does not keep its stock by location.
+        "location": without_labels(location_data(request, screen)),
+    }
+
+
+def _purchase(request):
+    # None where the company does not enter shipping on its bills.
+    return {**_bought(request, "purchase"), "shipping": without_labels(shipping_data(request))}
+
+
+def _return(request):
+    # Whether payments stand on invoices and bills: then a return asks first which of them it would release.
+    return {"parties": parties(request), "releases": has_workspace(request)}
+
+
+SCREENS = {
+    "sale": Screen(DOCUMENTS["sale"], _sale),
+    "purchase": Screen(DOCUMENTS["purchase"], _purchase),
+    "sale_return": Screen(DOCUMENTS["sale_return"], _return),
+    "purchase_return": Screen(DOCUMENTS["purchase_return"], _return),
+    "opening_stock": Screen(DOCUMENTS["opening_stock"], lambda request: _bought(request, "opening")),
+}

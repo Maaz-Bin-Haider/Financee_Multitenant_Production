@@ -16,16 +16,14 @@ Run inside the web container:
     docker compose -f deploy/docker-compose.yml exec -e PYTHONPATH=/app web \
         python tests/suite/test_mobile_sale_http.py [serial|quantity|mixed]
 """
-from concurrent.futures import ThreadPoolExecutor
 import html
 import json
 import re
 from unittest import mock
 from uuid import uuid4
 
-from _mobile_twins import APP_HEADER, BANK, CABLE, CUSTOMER, GENERATED, PHONE, Person, chk, twins_run
+from _mobile_twins import APP_HEADER, BANK, CABLE, CUSTOMER, GENERATED, PHONE, Person, alongside, chk, twins_run
 from django.contrib.auth.models import Permission
-from django.db import connection
 from tenancy.features import with_phone_app
 from tenancy.models import Company
 
@@ -36,17 +34,6 @@ def sale(lines, number=None, action="submit", date="2025-12-12", kind="credit", 
     """What the website's sale screen sends."""
     return {"sale_id": number, "party_name": party, "sale_date": date, "items": lines, "action": action,
             "description": description, "sale_type": kind, **more}
-
-
-def alongside(*jobs):
-    """Runs them at the same moment, each with a connection of its own."""
-    def one(job):
-        try:
-            return job()
-        finally:
-            connection.close()
-    with ThreadPoolExecutor(len(jobs)) as pool:
-        return [future.result() for future in [pool.submit(one, job) for job in jobs]]
 
 
 def same_as_the_website(twins):

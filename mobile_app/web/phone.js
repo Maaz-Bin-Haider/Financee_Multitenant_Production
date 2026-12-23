@@ -20,7 +20,8 @@
                    given; {made: [script, function, [arguments]]} has one of
                    the website's own scripts say it, so that a document is the
                    same from both; {filename, drawn: [script, function,
-                   [arguments]]} has one draw it that has a design of its own.
+                   [arguments]]} has one draw it that has a design of its own,
+                   or return_pdf.js beside this file.
                    Made BEFORE the user taps Share: a phone opens its share
                    window only straight after a tap
    csv(scripts, json)  the same for a list to open in Excel: {filename, made}
@@ -49,11 +50,13 @@
   "use strict";
 
   const page = root.document && root.document.documentElement;
-  const VENDOR = ((page && page.dataset && page.dataset.files) || "") + "vendor/";
+  const FILES = (page && page.dataset && page.dataset.files) || "";
+  const VENDOR = FILES + "vendor/";
   const READER = VENDOR + "zxing-wasm-3.1.9/";
   const PDF = [VENDOR + "jspdf-2.5.1/jspdf.umd.min.js",
                VENDOR + "jspdf-autotable-3.5.31/jspdf.plugin.autotable.min.js"];
   const EXCEL = VENDOR + "exceljs-4.3.0/exceljs.min.js";
+  const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js" };   // what the website has no script of its own for
   const LONGEST = 1600;   // pixels of a frame the reader looks at: small print needs many, each costs time
   const READING = { formats: ["AllIndustrial", "EANUPC", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8 };
 
@@ -237,6 +240,7 @@
     for (const script of PDF) await load(script);
     await website(scripts);
     const { made: by, drawn: own, ...rest } = given(json);
+    if (own && OWN[own[0]]) await load(OWN[own[0]]);
     const { filename, ...document } = { ...rest, ...(by && made(by)) };
     const library = root.jspdf.jsPDF;
     const file = drawn(() => (own ? made([own[0], own[1], [library, ...own[2]]])

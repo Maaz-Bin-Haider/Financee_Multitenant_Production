@@ -145,7 +145,8 @@ def check_states(one, two, dist):
     chk("no company number, schema or email is in it",
         not any(word in json.dumps(said) for word in (one.schema_name, "schema", "@", "company_id")), said)
     chk("a PDF is made with the script that draws every language's letters, and that one comes first",
-        [url.split("/")[-1].split(".")[0] for url in said["scripts"]["pdf"]] == ["locale_pdf", "report_pdf", "sale_invoice_pdf"],
+        [url.split("/")[-1].split(".")[0] for url in said["scripts"]["pdf"]] == [
+            "locale_pdf", "report_pdf", "sale_invoice_pdf", "purchase_invoice_pdf"],
         said["scripts"])
     chk("the scripts it names are files of the website", all(url.startswith("/static/js/") for urls in
         said["scripts"].values() for url in urls), said["scripts"])

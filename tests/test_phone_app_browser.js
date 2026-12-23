@@ -59,7 +59,7 @@ const person = (all) => ({
 const seller = () => ({
   ...person(false), features: { sales: true, "pdf_export.documents": true }, pages: { sale: "/sale/sales/" },
   rights: ["use_mobile_app", "view_sale", "delete_sale"],
-  scripts: { pdf: ["locale_pdf", "report_pdf", "sale_invoice_pdf"].map((name) => `/static/js/${name}.js`) },
+  scripts: { pdf: ["locale_pdf", "report_pdf", "sale_invoice_pdf", "purchase_invoice_pdf"].map((name) => `/static/js/${name}.js`) },
 });
 const sale = { sales_invoice_id: 41, Party: "AL NOOR MOBILE", invoice_date: "2026-12-20", total_amount: 2901, description: null, created_by: "sara",
   items: [{ item_name: "PHONE X", qty: 2, unit_price: 1450.5, serials: ["A1", "A2"] }], walk_in_payments: [], pdf_notes: { note: "", texts: [] } };

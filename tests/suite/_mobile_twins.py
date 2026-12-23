@@ -6,8 +6,10 @@ table of the two companies. ``Twins`` makes them, sends to them and compares the
 them at the end.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from copy import copy
+from dataclasses import dataclass
 from io import StringIO
 import json
 import os
@@ -15,6 +17,8 @@ from pathlib import Path
 import re
 import sys
 import traceback
+from collections.abc import Callable
+from unittest import mock
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,6 +53,29 @@ RESULTS, PEOPLE = [], []
 def chk(name, ok, detail=""):
     RESULTS.append((name, bool(ok), "" if ok else str(detail)[:1500]))
     return bool(ok)
+
+
+@contextmanager
+def one_at_a_time():
+    """Making a company, dropping one and deleting users all lock what the companies share. Two runs side by side
+    would each wait for the other."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_lock(hashtext('twins'))")
+        try:
+            yield
+        finally:
+            cursor.execute("SELECT pg_advisory_unlock(hashtext('twins'))")
+
+
+def alongside(*jobs):
+    """Runs them at the same moment, each with a connection of its own."""
+    def one(job):
+        try:
+            return job()
+        finally:
+            connection.close()
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        return [future.result() for future in [pool.submit(one, job) for job in jobs]]
 
 
 class Person:
@@ -113,7 +140,8 @@ class Twin:
     def __init__(self, kind, name, in_app):
         self.kind, self.in_app = kind, in_app
         label = f"Twin {name} {kind} {RUN_TAG}"
-        call_command("provision_tenant", label, all_features=True, stdout=StringIO())
+        with one_at_a_time():
+            call_command("provision_tenant", label, all_features=True, stdout=StringIO())
         self.company = Company.objects.get(name=label)
         Company.objects.filter(pk=self.company.pk).update(disabled_features=with_phone_app(
             ["draft_invoices.drafts"] if kind == "mixed" else [], True))
@@ -133,6 +161,14 @@ class Twin:
         self.t.add_item(sale_price=90, name=CABLE)
         if kind == "mixed":
             self.t.exec("SELECT set_auto_serial_items_kind(%s, true, %s)", [self.t.item_id(CABLE), self.t.user_id])
+
+    def beforehand(self, path, body):
+        """Something both companies already have: their owner saves it on the website."""
+        owner = Client(SERVER_NAME=HOST)
+        owner.force_login(self.owner.user)
+        said = owner.post(path, json.dumps(body), content_type="application/json").json()
+        assert said.get("success") or said.get("status") == "success", said
+        return said
 
     def books(self):
         """Every table of the company, without what differs by its nature: hours, random keys and who the
@@ -167,17 +203,18 @@ class Twin:
         reset_search_path()
         assert self.company.name.startswith("Twin ")
         # The schema goes first: its opening cash row refers to the member who set it.
-        with connection.cursor() as cursor:
+        with one_at_a_time(), connection.cursor() as cursor:
             cursor.execute(f'DROP SCHEMA "{self.company.schema_name}" CASCADE')
-        self.company.delete()
+            self.company.delete()
 
 
 def priced_as_text(body):
-    """The website sends a price as a number and the app as text: "900.00"."""
+    """The website sends a price as a number and the app as text: "900.00". A price that is none is sent as it is."""
     lines = body.get("items")
     if not isinstance(lines, list):
         return body
-    return {**body, "items": [{**line, "unit_price": f"{line['unit_price']:.2f}"} if "unit_price" in line else line
+    return {**body, "items": [{**line, "unit_price": f"{line['unit_price']:.2f}"}
+                              if isinstance(line.get("unit_price"), (int, float)) else line
                               for line in lines]}
 
 
@@ -199,12 +236,9 @@ class Twins:
         for twin in self.both:
             bill = [{**line, "serials": [{"serial": serial, "comment": ""} for serial in line["serials"]]}
                     if "serials" in line else line for line in lines]
-            answer = Client(SERVER_NAME=HOST)
-            answer.force_login(twin.owner.user)
-            said = answer.post("/purchase/purchasing/", json.dumps({
+            twin.beforehand("/purchase/purchasing/", {
                 "party_name": VENDOR, "purchase_date": date, "items": bill, "action": "submit", "description": "",
-                "purchase_type": "credit"}), content_type="application/json").json()
-            assert said.get("success"), said
+                "purchase_type": "credit"})
 
     def same_books(self, name):
         one, two = self.site.books(), self.app.books()
@@ -213,14 +247,14 @@ class Twins:
                  for table in one if one[table] != two[table]}
         return chk(f"{self.kind}: {name}: the same books", one.keys() == two.keys() and not other, other)
 
-    def save(self, name, path, body, reader=None, number=None, saved=None):
+    def save(self, name, path, body, reader=None, number=None, saved=None, asked="current_id"):
         """Sends it to both, the app with a key and the version it opened. Compares what each answers, then
         everything they hold. ``saved`` says what should have come of it."""
         said = []
         for twin in self.both:
             more = {}
             if number:
-                opened = twin.owner.get(reader, action="current", current_id=number)
+                opened = twin.owner.get(reader, **{"action": "current", asked: number})
                 more = {"version": opened.headers.get("X-Financee-Go-Version")} if twin.in_app else {}
             if twin.in_app:
                 more["key"] = str(uuid4())
@@ -233,10 +267,213 @@ class Twins:
         if saved is not None:
             chk(f"{self.kind}: {name}: {'saved' if saved else 'refused'}", done == saved, site)
         chk(f"{self.kind}: {name}: the app gets the document as it is now",
-            (entry is not None) == done and (not done or "delete" == body.get("action") or
-                                             (entry["document"] and entry["version"])), entry)
+            (entry is not None) == done and (not done or bool(entry["document"] and entry["version"]) == (
+                "delete" not in (body.get("action"), path.strip("/").rsplit("/", 1)[-1]))), entry)
         self.same_books(name)
         return app, entry
+
+
+# ── What holds for every document the app saves ─────────────────────
+
+@dataclass(frozen=True)
+class Paper:
+    """One of the documents, for the checks every one of them has to pass."""
+    kind: str  # as mobile/saving.py calls it
+    path: str
+    reader: str
+    count: str  # a query: how many there are
+    right: str  # view_<right>, create_<right>
+    number: str  # its number in the saved document
+    new: Callable  # n -> what the page sends for the nth one
+    changed: Callable | None  # (n, number) -> the same one with something else in it; None where nothing can be
+    gone: Callable  # number -> (address, what the page sends to delete it)
+    asked: str = "current_id"
+
+    def open(self, person, number):
+        """(document, version)"""
+        answer = person.get(self.reader, **{"action": "current", self.asked: number})
+        return answer.json(), answer.headers.get("X-Financee-Go-Version")
+
+
+def once(twins, paper):
+    """One press of Save makes one entry, whatever happens on the way."""
+    app, t, kind = twins.app.owner, twins.app.t, f"{twins.kind}, {paper.kind}"
+
+    def held():
+        return t.q(f"SELECT ({paper.count}), (SELECT count(*) FROM activity_events), (SELECT count(*) FROM mobile_requests), "
+                   "(SELECT count(*) FROM journallines), (SELECT count(*) FROM purchaseunits WHERE in_stock)")[0]
+
+    def grew(before):
+        return [now - then for now, then in zip(held(), before)]
+
+    key, before = str(uuid4()), held()
+    one = app.post(paper.path, paper.new(1), key=key).json()
+    after = held()
+    chk(f"{kind}: one save makes one document, one activity and one key", grew(before)[:3] == [1, 1, 1], (one, grew(before)))
+    number = (one.get("entry") or {}).get("id")
+    chk(f"{kind}: the app is told its number and what was saved",
+        number and one["entry"]["document"][paper.number] == number and one["entry"]["version"], one)
+    again = app.post(paper.path, paper.new(1), key=key).json()
+    chk(f"{kind}: the same save sent again is answered with the same document",
+        again.get("success") and again["entry"] == one["entry"], again)
+    chk(f"{kind}: and saves nothing", held() == after, grew(after))
+    other = app.post(paper.path, paper.new(2), key=key)
+    chk(f"{kind}: another one with the same key is refused", other.status_code == 409 and held() == after, other.content)
+    told = app.settle(paper.kind, key).json()
+    chk(f"{kind}: asked after a lost answer, the server knows it", told.get("saved") is True and told["entry"] == one["entry"],
+        told)
+
+    phones = [app.again() for _ in range(3)]
+    key, before = str(uuid4()), held()
+    said = alongside(*[lambda phone=phone: phone.post(paper.path, paper.new(2), key=key).json() for phone in phones])
+    chk(f"{kind}: three copies at the same moment make one", len({(one.get("entry") or {}).get("id") for one in said}) == 1
+        and all(one.get("entry") for one in said) and grew(before)[:3] == [1, 1, 1], (said, grew(before)))
+
+    key, before = str(uuid4()), held()
+    told = app.settle(paper.kind, key).json()
+    chk(f"{kind}: a key nothing was saved with: not saved", told == {"status": "success", "saved": False}, told)
+    late = app.post(paper.path, paper.new(3), key=key)
+    chk(f"{kind}: a late copy of it can then save nothing", late.status_code == 409 and grew(before) == [0, 0, 1, 0, 0],
+        (late.content, grew(before)))
+
+    # The worker dies after the website's own code has finished, before the end of the transaction.
+    key, before = str(uuid4()), held()
+    with mock.patch("mobile.saving.entry_of", side_effect=RuntimeError("the worker died")):
+        died = app.post(paper.path, paper.new(3), key=key)
+    chk(f"{kind}: a worker that dies in the middle leaves nothing", died.status_code == 500 and held() == before,
+        (died.content, grew(before)))
+    third = app.post(paper.path, paper.new(3), key=key).json()
+    chk(f"{kind}: and the entry can be sent again", third.get("entry"), third)
+
+    before, (path, gone) = held(), paper.gone(number)
+    for name, response in (("without a key", app.post(paper.path, paper.new(4))),
+                           ("of a delete without a version", app.post(path, gone, key=str(uuid4()))),
+                           ("that is no entry", app.post(paper.path, [1], key=str(uuid4())))):
+        chk(f"{kind}: a save {name} is refused", response.status_code == 400 and held() == before,
+            (response.status_code, response.content))
+    return number, third["entry"]["id"]
+
+
+def meanwhile(twins, paper, number, other):
+    """What somebody else did to a document after it was opened is not written over."""
+    app, site, t = twins.app.owner, Person(twins.app.company, superuser=True), twins.app.t
+    kind = f"{twins.kind}, {paper.kind}"
+    document, version = paper.open(app, number)
+    chk(f"{kind}: opened twice, the same version", version and version == paper.open(app, number)[1], document)
+    if paper.changed:
+        theirs = site.post(paper.path, paper.changed(1, number)).json()
+        chk(f"{kind}: somebody changes it on the website", theirs.get("success"), theirs)
+        now = paper.open(app, number)
+        chk(f"{kind}: which gives it another version", now[1] != version, now)
+        mine = app.post(paper.path, paper.new(1) | paper.changed(1, number), key=str(uuid4()), version=version)
+        chk(f"{kind}: a change made from the old one is refused",
+            mine.status_code == 409 and mine.json()["status"] == "stale", mine.content)
+        path, gone = paper.gone(number)
+        mine = app.post(path, gone, key=str(uuid4()), version=version)
+        chk(f"{kind}: so is deleting it", mine.status_code == 409 and paper.open(app, number) == now, mine.content)
+    path, gone = paper.gone(other)
+    version = paper.open(app, other)[1]
+    theirs = site.post(path, gone).json()
+    chk(f"{kind}: somebody deletes another", theirs.get("success") or theirs.get("status") == "success", theirs)
+    mine = app.post(path, gone, key=str(uuid4()), version=version)
+    chk(f"{kind}: deleting it once more says so", mine.status_code == 409 and mine.json()["status"] == "deleted", mine.content)
+    if paper.changed:
+        mine = app.post(paper.path, paper.changed(3, other), key=str(uuid4()), version=version)
+        chk(f"{kind}: and a change does not make it again", mine.status_code == 409 and mine.json()["status"] == "deleted",
+            mine.content)
+    chk(f"{kind}: it is not among them any more",
+        paper.open(app, other)[0].get(paper.number) is None and paper.open(app, other)[1] is None)
+
+
+def apart(twins, paper, number):
+    """One person's key and documents are out of reach of everybody else."""
+    company, app, t = twins.app.company, twins.app.owner, twins.app.t
+    kind = f"{twins.kind}, {paper.kind}"
+    key = str(uuid4())
+    mine = app.post(paper.path, paper.new(4), key=key).json()
+    chk(f"{kind}: saved, to be asked about", mine.get("entry"), mine)
+    colleague = Person(company, in_app=True, superuser=True)
+    for name, said in (("ask about my save", colleague.settle(paper.kind, key)),
+                       ("be answered with it", colleague.post(paper.path, paper.new(4), key=key))):
+        chk(f"{kind}: a colleague cannot {name}", said.status_code == 409 and b"entry" not in said.content, said.content)
+    # The other company has one with this number too.
+    stranger = Person(twins.site.company, in_app=True, superuser=True)
+    chk(f"{kind}: in another company the key was never used", stranger.settle(paper.kind, key).json().get("saved") is False)
+    before = t.q(paper.count)
+    path, gone = paper.gone(mine["entry"]["id"])
+    stranger.post(path, gone, key=str(uuid4()), version=mine["entry"]["version"])
+    chk(f"{kind}: a stranger with my number and version touches nothing of mine", t.q(paper.count) == before)
+
+    look, make = f"view_{paper.right}", f"create_{paper.right}"
+    n = 5
+    for name, person, allowed in (
+            ("no right to it", Person(company, in_app=True), False),
+            ("only the right to look", Person(company, look, in_app=True), False),
+            ("the right, in the group that may only look",
+             Person(company, look, make, in_app=True, groups=("view_only_users",)), False),
+            ("the right to make one", Person(company, look, make, in_app=True), True)):
+        said = person.post(paper.path, paper.new(n), key=str(uuid4()))
+        chk(f"{kind}: somebody with {name} {'can' if allowed else 'cannot'}", (b'"entry"' in said.content) == allowed,
+            said.content)
+        if allowed:
+            entry = said.json()["entry"]
+            path, gone = paper.gone(entry["id"])
+            said = person.post(path, gone, key=str(uuid4()), version=entry["version"])
+            chk(f"{kind}: but not delete it", b'"entry"' not in said.content, said.content)
+            key = str(uuid4())
+            person.post(paper.path, paper.new(6), key=key)
+            person.user.user_permissions.remove(*Permission.objects.filter(codename__in=(look, make)))
+            told = person.settle(paper.kind, key).json()
+            chk(f"{kind}: who may no longer see it is told the number, not the document",
+                told.get("saved") is True and told["entry"]["id"] and told["entry"]["document"] is None, told)
+    before = t.one("SELECT count(*) FROM mobile_requests")
+    plain = Person(company, superuser=True).post(paper.path, paper.new(7), key=str(uuid4())).json()
+    chk(f"{kind}: the website's own requests do not come through here", "entry" not in plain
+        and (plain.get("success") or plain.get("status") == "success")
+        and t.one("SELECT count(*) FROM mobile_requests") == before, plain)
+
+
+def every_document(twins, paper):
+    number, other = once(twins, paper)
+    meanwhile(twins, paper, number, other)
+    apart(twins, paper, number)
+
+
+def written(page, name):
+    """What the website wrote into a page of its own for the page's script."""
+    found = re.search(rf'<script id="{name}" type="application/json">(.*?)</script>', page, re.S)
+    return json.loads(found[1]) if found else None
+
+
+def the_screen(twins, name, path, right, website, switch):
+    """The app's screen is given what the page carries, and only for whoever may open that page. ``website`` makes
+    it out of the page."""
+    company, owner, kind = twins.app.company, twins.app.owner, f"{twins.kind}, {name}"
+    address = f"/mobile/api/screen/{name}/"
+    page = Person(company, superuser=True).get(path).content.decode()
+    told, expected = owner.get(address), {"status": "success", **website(page)}
+    chk(f"{kind}: the app is given what the page carries", told.status_code == 200 and told.json() == expected,
+        (told.content, expected))
+    chk(f"{kind}: and never a generated serial", not GENERATED.search(told.content))
+    for who, person in (("may open the page", Person(company, right, in_app=True)), ("may not", Person(company, in_app=True))):
+        opens, said = person.get(path).status_code == 200, person.get(address)
+        chk(f"{kind}: somebody who {who} gets it as they get the page",
+            (said.status_code == 200) == opens == (who != "may not"), said.content)
+        if opens:
+            chk(f"{kind}: without the names they may not see there either",
+                said.json()["parties"] is None and said.json().get("names") is None, said.content)
+    before = company.disabled_features
+    Company.objects.filter(pk=company.pk).update(disabled_features=with_phone_app([switch], True))
+    closed = owner.get(address)
+    Company.objects.filter(pk=company.pk).update(disabled_features=before)
+    chk(f"{kind}: switched off for the company, it is refused", closed.status_code == 403 and b"parties" not in closed.content,
+        closed.content)
+
+
+def names_of(t):
+    """(the parties, the items) a box of the website offers."""
+    return (t.one("SELECT json_agg(party_name ORDER BY party_name) FROM parties WHERE NOT COALESCE(is_cash, false)"),
+            t.one("SELECT json_agg(item_name ORDER BY item_name) FROM items"))
 
 
 @contextmanager
@@ -261,7 +498,8 @@ def twins_run(run, title):
                     chk(f"{kind}: the module ran to its end", False,
                         f"{type(error).__name__}: {error} | {traceback.format_exc()[-1200:]}")
     finally:
-        get_user_model().objects.filter(pk__in=PEOPLE).delete()
+        with one_at_a_time():
+            get_user_model().objects.filter(pk__in=PEOPLE).delete()
     failed = [name for name, ok, _ in RESULTS if not ok]
     for name, ok, detail in RESULTS:
         print(f"{'PASS' if ok else 'FAIL'}: {name}{' :: ' + detail if detail else ''}")

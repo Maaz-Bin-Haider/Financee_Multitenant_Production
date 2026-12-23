@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 # The website's scripts the app makes its files with, in the order they load.
 # locale_pdf draws what is not written in Latin letters.
 SCRIPTS = {
-    "pdf": ("locale_pdf", "report_pdf", "sale_invoice_pdf"),
+    "pdf": ("locale_pdf", "report_pdf", "sale_invoice_pdf", "purchase_invoice_pdf"),
 }
 
 
@@ -125,7 +125,8 @@ def settle(request):
     if number is not None:
         # The save was this person's own, so they may know its number. The
         # document itself is for who may see such documents today.
-        answer["entry"] = (saving.entry_of(request, kind, number) if DOCUMENTS[kind.key].allowed(request)
+        seen = kind.reader and DOCUMENTS[kind.key].allowed(request)
+        answer["entry"] = (saving.entry_of(request, kind, number) if seen
                            else {"id": number, "document": None, "version": None})
     return JsonResponse(answer)
 

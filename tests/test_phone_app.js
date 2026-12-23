@@ -184,6 +184,92 @@ test("a document with a design of its own is drawn by it, with the words it asks
   }
 });
 
+/* Every call that writes on a document, in order. */
+function pen(calls) {
+  return class {
+    constructor(...how) { calls.push(["new", ...how]); return new Proxy(this, { get: (_, name) => (...given) => { calls.push([name, ...given]); } }); }
+  };
+}
+
+/* One function of a script of the website, as it stands there: up to the line that closes it. */
+function theirs(script, name) {
+  const source = fs.readFileSync(path.join(__dirname, "../static/js", script), "utf8");
+  const found = source.match(new RegExp(`^( *)function ${name}\\([\\s\\S]*?\\n\\1\\}\\n`, "m"));
+  assert.ok(found, `${name} in ${script}`);
+  return found[0];
+}
+
+/* The website's downloadReturnPDF, on a page with this return on it. */
+function websiteReturn(side, stock, paper) {
+  const calls = [], say = (text) => `~${text}`;
+  const box = (value) => ({ value, textContent: value });
+  const boxes = { current_return_id: box(String(paper.number)), search_name: box(paper.party), return_date: box(paper.date),
+    totalQty: box(String(paper.pieces)), totalReturnAmount: box(paper.total) };
+  const rows = paper.serials.map((one) => ({ querySelector: (name) => box({ ".serial-input": one.serial, ".item-name-input": one.item,
+    ".item-price-input": one.price }[name]) }));
+  const lines = paper.lines.map((one) => ({ number: one.number, item: one.item, qty: String(one.qty), savedQty: String(one.qty), savedAmount: one.amount }));
+  const module = stock === "serial" ? null : stock === "quantity" ? "auto_serial_returns.js" : "auto_serial_items_returns.js";
+  const table = module && new Function("rowsNow", "text", "only", `${["wholeQuantity", "money", "lineAmount", "pdfTable"]
+    .map((name) => theirs(module, name)).join("")} return pdfTable;`)(() => lines, (name) => paper.words[name.replace("pdf_", "")],
+    () => lines.length > 0 && !rows.length);
+  const parts = table && { pdfTable: table, text: (name) => paper.words[name.replace("pdf_", "")], only: () => lines.length > 0 && !rows.length };
+  const window = { jspdf: { jsPDF: pen(calls) }, FINANCEE_CURRENCY: paper.currency,
+    ...(stock === "quantity" && { AutoSerialReturns: parts }), ...(stock === "mixed" && { AutoSerialItemReturns: parts }) };
+  const script = side === "sale" ? "sale_return_script.js" : "purchase_return_script.js";
+  new Function("window", "document", "financeeGettext", "financeeFormat", "Alerts", "postedWalkInRefunds", "AutoSerialReturns",
+    "AutoSerialItemReturns", `${theirs(script, "downloadReturnPDF")} downloadReturnPDF();`)(window,
+    { getElementById: (id) => boxes[id], querySelectorAll: () => rows }, say, (text, values) => `~${text} ${values.value0}`, {},
+    paper.refunds.map((one) => ({ method: "bank", bank_name: one.to, amount: one.amount })), parts, parts);
+  const [, filename] = calls.pop();
+  return { calls, filename };
+}
+
+test("a return is drawn as the website draws it, for every way of keeping stock", async () => {
+  const words = { total: "Total Quantity:", document: "Invoice", item: "Item", qty: "Qty", amount: "Amount" };
+  const serials = (count) => Array.from({ length: count }, (_, n) => ({ serial: `SN-${n}`, item: n % 9 ? "PHONE X" : "", price: n % 7 ? "1450.5" : "" }));
+  const lines = (count) => Array.from({ length: count }, (_, n) => ({ number: 40 + n, item: `CABLE ${n}`, qty: n + 1, amount: `${n + 1}50.00` }));
+  const refunds = [{ to: "Cash", amount: "400.00" }, { to: "HBL", amount: "600.00" }];
+  const paper = { number: 7, party: "AL NOOR", date: "2026-12-20", currency: "AED", pieces: 3, total: "4351.50", serials: [], lines: [], refunds: [], words };
+  const cases = [
+    ["serial", { serials: serials(3) }], ["serial", { serials: serials(70), refunds }], ["serial", { serials: serials(23), refunds }],
+    ["quantity", { lines: lines(2) }], ["quantity", { lines: lines(65) }],
+    ["mixed", { serials: serials(2), lines: lines(2), refunds }], ["mixed", { lines: lines(3) }], ["mixed", { serials: serials(4) }]];
+  let compared = 0;
+  for (const side of ["sale", "purchase"]) {
+    for (const [stock, more] of cases) {
+      if (side === "purchase") delete more.refunds;
+      const said = { ...paper, ...more, side, words: stock === "serial" ? { ...words, total: "" } : words }, calls = [];
+      const site = websiteReturn(side, stock, said);
+      globalThis.financeeGettext = (text) => `~${text}`;
+      globalThis.financeeFormat = (text, values) => `~${text} ${values.value0}`;
+      require(path.join(WEB, "return_pdf.js")).build(pen(calls), said);
+      delete globalThis.financeeGettext; delete globalThis.financeeFormat;
+      // The website sets a colour or a size again here and there, which draws nothing, and doubles a word in one place.
+      const drawing = (all) => {
+        const now = {}, done = [];
+        for (const [name, ...given] of all) {
+          if (/^set/.test(name)) now[name] = given;
+          else done.push([name, ...given.filter((one) => one !== undefined), { ...now }]);
+        }
+        return JSON.stringify(done, null, 1).replace("Generated Generated", "Generated");
+      };
+      assert.strictEqual(drawing(calls), drawing(site.calls), `${side}, ${stock}`);
+      assert.strictEqual(site.filename, `${side === "sale" ? "SaleReturn" : "PurchaseReturn"}_7.pdf`);
+      compared++;
+    }
+  }
+  assert.strictEqual(compared, 16);
+});
+
+test("the app's own drawing of a return is asked for beside phone.js", async () => {
+  const { phone, log, root } = browser();
+  root.FinanceeReturnPdf = { build: () => ({ output: () => "%PDF" }) };
+  await phone.pdf(DESIGN, JSON.stringify({ filename: "SaleReturn_7.pdf", drawn: ["FinanceeReturnPdf", "build", [{}]] }));
+  assert.ok(log.scripts.includes(`${FILES}return_pdf.js`), log.scripts.join());
+  await phone.pdf(DESIGN, JSON.stringify({ filename: "SaleReturn_7.pdf", drawn: ["FinanceeReturnPdf", "build", [{}]] }));
+  assert.strictEqual(log.scripts.filter((one) => one.endsWith("return_pdf.js")).length, 1, "once");
+});
+
 test("a list for Excel is the website's own, marked as UTF-8", async () => {
   const { phone, log, root } = browser();
   root.Lists = { csv: (rows) => rows.join("\n") };
@@ -292,7 +378,7 @@ test("every vendor file it names is there, in a version the website loads", () =
 });
 
 test("nothing the app loads is on another site", () => {
-  for (const name of ["phone.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
+  for (const name of ["phone.js", "return_pdf.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
     const source = fs.readFileSync(path.join(WEB, name), "utf8").replace(/\/\/ .*|\/\*[\s\S]*?\*\//g, "");
     assert.ok(!/https?:/.test(source), name);
   }
