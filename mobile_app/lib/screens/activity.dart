@@ -559,7 +559,7 @@ IconData _iconOf(Json event) => switch (event['action']) {
 };
 
 /// So many lines are shown before the rest is asked for.
-const _first = 25;
+const _first = 10;
 
 /// What one person did on one day.
 class _Day extends StatefulWidget {
@@ -603,13 +603,20 @@ class _DayState extends State<_Day> with Asking, _Part {
   @override
   Map<String, String> get asked => {'user': '${widget.user}', 'date': widget.day};
 
-  bool _all = false;
+  /// The lists that are shown in full: what lies below a long one stays near.
+  final _full = <String>{};
 
   @override
   void didUpdateWidget(_Day old) {
-    if (old.day != widget.day || old.user != widget.user) _all = false;
+    if (old.day != widget.day || old.user != widget.user) _full.clear();
     super.didUpdateWidget(old);
   }
+
+  List<Widget> _list(String name, List<Json> events, int first) => [
+    for (final event in _full.contains(name) ? events : events.take(first)) _event(event),
+    if (!_full.contains(name) && events.length > first)
+      MoreLine(tr('Show all %(n)s', {'n': grouped(events.length)}), () => setState(() => _full.add(name)), down: true),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -673,9 +680,7 @@ class _DayState extends State<_Day> with Asking, _Part {
             ),
           if (work.isEmpty && sessions.isEmpty)
             Nothing(tr('Nothing recorded on this day.'), icon: Icons.event_busy_outlined),
-          for (final event in _all ? work : work.take(_first)) _event(event),
-          if (!_all && work.length > _first)
-            MoreLine(tr('Show all %(n)s', {'n': grouped(work.length)}), () => setState(() => _all = true), down: true),
+          ..._list('work', work, _first),
           if (sessions.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
@@ -687,7 +692,7 @@ class _DayState extends State<_Day> with Asking, _Part {
                 ),
               ),
             ),
-            for (final event in sessions) _event(event),
+            ..._list('sessions', sessions, 3),
           ],
         ],
       ],

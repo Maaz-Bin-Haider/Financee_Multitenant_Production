@@ -171,6 +171,34 @@ void main() {
     expect(phone.kept, null);
   });
 
+  testWidgets('a busy day is short at first, and shown in full when asked', (tester) async {
+    final busy = answers['day'] as Json, one = rows(busy['work']).first, entry = rows(busy['sessions']).first;
+    await visit(
+      tester,
+      office(
+        also: {
+          day: {
+            ...busy,
+            'work': [
+              for (var n = 1; n <= 40; n++) {...one, 'id': n, 'time': '10:${10 + n}'},
+            ],
+            'sessions': [
+              for (var n = 1; n <= 12; n++) {...entry, 'id': 100 + n, 'time': '09:${10 + n}'},
+            ],
+          },
+        },
+      ),
+    );
+    await seek(tester, find.text('Show all 40'));
+    expect((seen('10:20'), seen('10:21')), (true, false));
+    await seek(tester, find.text('Show all 12'));
+    expect((seen('09:13'), seen('09:14')), (true, false));
+    await tap(tester, 'Show all 12');
+    await seek(tester, find.text('09:22'));
+    expect((seen('Show all 12'), seen('10:21')), (false, false));
+    await seek(tester, find.text('The team'));
+  });
+
   testWidgets('a square opens its day, also where the page runs from right to left', (tester) async {
     addTearDown(() => speak(Language.en));
     for (final tongue in [Language.en, Language.ur]) {

@@ -240,7 +240,6 @@ List<FileOffer> _files(
       format: Format.pdf,
       needs: 'pdf_export.reports',
       name: pdf,
-      scripts: 'table',
       document: {
         'filename': pdf,
         'title': title,

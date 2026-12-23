@@ -190,8 +190,23 @@ const counts = {
     { "X-Activity-Export": "ticket-11" }],
   "/activity/record/": (request, body) => { (got.counted ??= []).push([body.format, body.token]); return [{ success: true }]; },
 };
-const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper, figures: counter };
-const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books, figures: counts }; // whose server answers more
+/* And one who looks at what the people of the company did. */
+const manager = () => ({
+  ...person(false), features: { "pdf_export.reports": true }, pages: { team_activity: "/activity/" },
+  rights: ["use_mobile_app"], scripts: seller().scripts,
+});
+const worked = JSON.parse(fs.readFileSync(path.join(APP, "test/website_cases.json"), "utf8")).activity;
+const deeds = {
+  "/mobile/api/screen/team_activity/": () => [{ status: "ok", ...worked.carried }],
+  ...Object.fromEntries(["year", "team", "watch"].map((part) => [`/activity/api/${part}/`, () => [worked.answers[part]]])),
+  "/activity/api/day/": (request) => {
+    const day = new URL(request.url, "http://localhost").searchParams.get("date");
+    return [day === worked.answers.day.day ? worked.answers.day : { ...worked.answers.day, day, work: [], sessions: [], first: null, last: null, approximate: false }, { "X-Activity-Export": "ticket-12" }];
+  },
+  "/activity/record/": (request, body) => { (got.told ??= []).push([body.format, body.token]); return [{ success: true }]; },
+};
+const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper, figures: counter, activity: manager };
+const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books, figures: counts, activity: deeds }; // whose server answers more
 /* What a page sends: JSON, or a form in which a field may come many times. */
 async function read(request, body) {
   const type = request.headers["content-type"] || "";
@@ -336,9 +351,16 @@ async function open(chrome, language, port) {
     await wait(400); // the page has slid in
     const [x, y] = await see(`(() => {
       const all = [...document.querySelectorAll("flt-semantics-host *")].filter((one) => (one.getAttribute("aria-label") || (one.children.length ? "" : one.textContent)).split("\\n").includes(${JSON.stringify(text)}));
-      const box = all.map((one) => one.getBoundingClientRect()).filter((one) => one.width).sort((a, b) => a.width * a.height - b.width * b.height)[0];
+      const boxes = all.map((one) => one.getBoundingClientRect()).filter((one) => one.width).sort((a, b) => a.width * a.height - b.width * b.height);
+      const box = boxes.find((one) => one.y >= 0 && one.bottom <= innerHeight) || boxes[0];
       return [box.x + box.width / 2, box.y + box.height / 2]; })()`);
     for (const type of ["mousePressed", "mouseReleased"]) await ask("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+  }
+
+  /* As a finger moves the page up by so many points. */
+  async function down(points) {
+    await ask("Input.dispatchMouseEvent", { type: "mouseWheel", x: 195, y: 420, deltaX: 0, deltaY: points });
+    await wait(600);
   }
 
   if (language === "scan") {
@@ -433,6 +455,26 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`its files hold ${sent}`);
     return wrong;
   }
+  if (language === "activity") {
+    await see(`(() => { window.files = []; const url = URL.createObjectURL;
+      URL.createObjectURL = (file) => { file.text().then((text) => files.push(text)); return url.call(URL, file); }; })()`);
+    for (const text of ["All", "Team Activity"]) await press(text);
+    await says("Activity by day", "Per active day");
+    await down(700);
+    await says("The day", "Created Sale #12");
+    await press("The day before");
+    await says("Sat 19 Dec 2026", "Nothing recorded on this day.");
+    await press("The day after");
+    await says("Created Sale #12");
+    await press("Share");
+    await says("Ready to send");
+    await press("Download");
+    let paper = "";
+    for (let n = 0; n < 50 && !(got.told && paper); n++, await wait(100)) paper = (await see(`files.find((one) => one.startsWith("%PDF"))`)) || "";
+    const missing = ["Activity of sara k.", "Created Sale #12", "Deleted Contra Entry #3"].filter((one) => !paper.includes(`(${one})`));
+    if (missing.length || `${got.told}` !== "pdf,ticket-12") wrong.push(`its paper lacks ${missing}, and it told ${got.told}`);
+    return wrong;
+  }
   if (language === "purchase") {
     // Each box takes what is typed into it, and not one for the whole card.
     for (const text of ["New", "New Purchase"]) await press(text);
@@ -474,7 +516,7 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures"];
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures", "activity"];
     // Five at a time: more apps loading in the same moment can use up what a
     // computer has for its network, and a file is then cut off on its way.
     const found = [], left = [...languages.keys()];
