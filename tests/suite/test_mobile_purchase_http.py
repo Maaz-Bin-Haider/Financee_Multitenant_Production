@@ -184,6 +184,7 @@ def the_last_checks(twins):
                 [] if kind == "serial" else twins.app.t.one("SELECT auto_serial_stock_json()")),
             "shipping": shipping and {name: shipping[name] for name in ("shipping_party", "default", "banks", "can")},
             "location": location and {name: location[name] for name in ("screen", "locations", "default_id")},
+            "allocates": "data-allocation-lookup" in page, "costs": "data-landed-cost-bill-panel" in page,
         }
     the_screen(twins, "purchase", BUY, "view_purchase", website, "purchases")
 

@@ -18,6 +18,7 @@ import json
 import logging
 import uuid
 
+from django.contrib.messages import SUCCESS, get_messages
 from django.db import DatabaseError, connection, transaction
 from django.http import Http404, JsonResponse, QueryDict
 from django.urls import resolve, reverse
@@ -42,15 +43,17 @@ GIVEN_UP = ""  # the fingerprint of a key that nothing was, or ever will be, sav
 class Kind:
     """A document the app saves, by the names the website has for it."""
     key: str      # in mobile_requests, and among the documents of spotlight/policy.py
-    table: str
-    column: str
-    sent_as: str  # its number in what the page sends, and in most answers to a new one
+    table: str = ""
+    column: str = ""
+    sent_as: str = ""  # its number in what the page sends, and in most answers to a new one
     reader: str | None = None  # the route that opens it, None for a save that leaves no document to open
     asked: str = "action=current&current_id={}"  # how the reader is asked for one
     called: str = ""  # its number in what the reader gives, where that is not the column's name
     only_asks: tuple = ()  # actions at the same address that save nothing
     beside: tuple = ()  # (route, first arguments) of what is part of it and has a reader of its own
     alone: str = ""  # taken before the save, where nothing else keeps two of them apart
+    form: bool = False  # the page sends a form, and says in a message of the next page what became of it
+    about: str = ""  # for a save about an entry that is no document itself: its number in the address
 
     @property
     def name(self):
@@ -69,6 +72,13 @@ OPENING_STOCK = Kind("opening_stock", "purchaseinvoices", "purchase_invoice_id",
 # Moves whatever is on one account to another, so two at once would both move it.
 OPENING_BALANCE = Kind("opening_balance", "journalentries", "journal_id", "journal_id",
                        alone="SELECT 1 FROM chartofaccounts WHERE account_name = 'Opening Balance' FOR UPDATE")
+RECEIPT = Kind("receipt", "receipts", "receipt_id", "current_id", "receipts:get_receipt", form=True)
+PAYMENT = Kind("payment", "payments", "payment_id", "current_id", "payments:get_payment", form=True)
+CONTRA = Kind("contra", "contra_entries", "contra_id", "current_id", "contra:get_contra", form=True)
+# What of a receipt or a payment goes to which invoice, and what of an expense to which stock. Each
+# sends the amounts the screen showed, and the website refuses it when they are not those any more.
+ALLOCATION = Kind("allocation", form=True, about="entry_id")
+LINKED_EXPENSE = Kind("linked_expense", about="entry_id")
 
 # By the route that saves it.
 KINDS = {
@@ -79,6 +89,11 @@ KINDS = {
     "opening_stock:create": OPENING_STOCK,
     "opening_stock:delete": OPENING_STOCK,
     "opening_stock:reclassify": OPENING_BALANCE,
+    "receipts:receipt": RECEIPT,
+    "payments:payment": PAYMENT,
+    "contra:contra": CONTRA,
+    "invoice_allocations:entry": ALLOCATION,
+    "landed_cost:entry": LINKED_EXPENSE,
 }
 READERS = {kind.reader: kind for kind in KINDS.values() if kind.reader}
 BY_KEY = {kind.key: kind for kind in KINDS.values()}
@@ -87,7 +102,7 @@ BY_KEY = {kind.key: kind for kind in KINDS.values()}
 WITHOUT_KEY = {
     "authentication:login", "authentication:logout", "user_settings:settings", "activity:record",
     "sale:sale_bulk_serial_lookup", "purchase:purchase_serial_check", "opening_stock:check_serials",
-    "invoice_allocations:release_preview", "mobile:settle",
+    "invoice_allocations:release_preview", "landed_cost:check_serials", "mobile:settle",
     "stock_locations:opening_location",  # the location of a load: chosen twice, it is still that one
 }
 
@@ -257,21 +272,55 @@ def _again(request, kind, key, fingerprint):
     if before is None or before[0] != fingerprint:
         raise Undone(unreadable(409))
     response = JsonResponse({"success": True, "status": "success", "message": gettext("This was already saved."),
-                             kind.sent_as: before[1], "entry": entry_of(request, kind, before[1])})
+                             **({kind.sent_as: before[1]} if kind.sent_as else {}),
+                             "entry": entry_of(request, kind, before[1])})
     response.saved_before = True  # Team Activity has it already
     return response
+
+
+def _sent(request, kind):
+    """(what the page sends, the number of the document it changes), or ValueError."""
+    if kind.form:
+        sent = dict(request.POST.lists())
+        number = request.POST.get(kind.sent_as) or None
+        if not sent or number and not (number.isascii() and number.isdigit() and len(number) < 19):
+            raise ValueError
+        return sent, number and int(number)
+    sent = parse_json_or_multipart_payload(request)
+    if not isinstance(sent, dict):
+        raise ValueError
+    number = sent.get(kind.sent_as)
+    if number and type(number) is not int:
+        raise ValueError
+    return sent, number
+
+
+def _in_words(request, response, before):
+    """The answer to a form, which is a page or the way to one, with its messages."""
+    told = list(get_messages(request))[before:]
+    text = " ".join(str(one) for one in told)
+    if response.status_code == 403:
+        raise Undone(refusal(text or response.content.decode(), 403, "denied"))
+    if not any(one.level == SUCCESS for one in told):
+        raise Undone(refusal(text or gettext("Nothing was changed.")))
+    return {"success": True, "status": "success", "message": text}
+
+
+def _kept(kind, sent, number):
+    """The entry to show after several were changed together: the one that was open may have been taken out."""
+    if not kind.form or "line_amount" not in sent:
+        return number
+    lines = [int(one) for one in sent.get("line_id", ()) if one.isascii() and one.isdigit()]
+    return number if number in lines else lines[0] if lines else _newest(kind)
 
 
 def _save(request, kind, view, args, kwargs):
     key, version = key_of(request.headers.get(KEY)), request.headers.get(VERSION, "")
     try:
-        sent = parse_json_or_multipart_payload(request)
+        sent, number = _sent(request, kind)
     except ValueError:
-        sent = None
-    if key is None or not isinstance(sent, dict):
         return unreadable()
-    number = sent.get(kind.sent_as)
-    if number and not (type(number) is int and version):
+    if key is None or (number and not version):
         return unreadable()
     fingerprint = _fingerprint(request, sent, version)
     try:
@@ -287,18 +336,29 @@ def _save(request, kind, view, args, kwargs):
                 _run(kind.alone)
             if number:
                 _check_version(request, kind, number, version)
+            # Messages of the website that nobody has seen yet are not the answer to this.
+            before = len(list(get_messages(request)))
             response = view(request, *args, **kwargs)
-            said = _said(response)
-            if response.status_code != 200 or not (said.get("success") is True or said.get("status") == "success"):
-                raise Undone(response)
-            number = number or said.get(kind.sent_as) or said.get(kind.name) or _newest(kind)
+            if kind.form:
+                said = _in_words(request, response, before)
+            else:
+                said = _said(response)
+                if response.status_code != 200 or not (said.get("success") is True or said.get("status") == "success"
+                                                       or said.get("ok") is True):
+                    raise Undone(response)
+                list(get_messages(request))  # nor does the website show it later what the app has shown
+            number = (_kept(kind, sent, number) if number else
+                      kwargs[kind.about] if kind.about else
+                      said.get(kind.sent_as) or said.get(kind.name) or _newest(kind))
             # What the database would only check at the end, while it can still be told in its own words.
             _run("SET CONSTRAINTS ALL IMMEDIATE")
             said["entry"] = entry_of(request, kind, number)
             # Last, so that nothing after it can undo the transaction unseen: this fails if anything did.
             if _run("UPDATE mobile_requests SET document_id = %s WHERE request_key = %s", [number, key]) != 1:
                 raise RuntimeError(f"The key of a {kind.key} was lost while it was saved")
-            return JsonResponse(said)
+            answer = JsonResponse(said)
+            answer.saved_before = kind.form  # the views that answer a form have recorded it themselves
+            return answer
     except Undone as undone:
         return undone.response
     except (BadLink, Http404) as error:

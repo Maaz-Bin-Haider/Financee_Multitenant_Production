@@ -18,6 +18,8 @@ from auto_serials.state import auto_serials_enabled
 from invoice_allocations.views import has_workspace
 from invoice_pdf.notes import notes_on, pdf_settings
 from landed_cost.purchase import page_data as shipping_data
+from landed_cost.reports import can_see_bill_cost, linked_costs_visible
+from landed_cost.views import can_view as attaches, workspace_state
 from sale.walk_in import payment_context
 from spotlight.policy import DOCUMENTS, Target
 from stock_locations.purchase import page_data as location_data
@@ -73,6 +75,7 @@ def _sale(request):
         "banks": [{"key": key, "name": name} for key, name in banks],
         # None where the sale has no notes for its PDF at all.
         "texts": pdf_settings()["texts"] if notes_on(request) else None,
+        "allocates": has_workspace(request),
     }
 
 
@@ -89,7 +92,19 @@ def _bought(request, screen):
 
 def _purchase(request):
     # None where the company does not enter shipping on its bills.
-    return {**_bought(request, "purchase"), "shipping": without_labels(shipping_data(request))}
+    return {**_bought(request, "purchase"), "shipping": without_labels(shipping_data(request)),
+            "allocates": has_workspace(request),
+            # What the pieces of a bill cost in the end, under the bill.
+            "costs": linked_costs_visible(request) and can_see_bill_cost(request)}
+
+
+def _money(kind):
+    """A receipt, a payment or a contra entry. An allocation stands on one document, an attached
+    expense on one voucher: the app asks for either only where the company has any."""
+    def carried(request):
+        return {"parties": parties(request), "allocates": has_workspace(request),
+                "attaches": kind != "receipt" and attaches(request, kind) and workspace_state(request)[0]}
+    return carried
 
 
 def _return(request):
@@ -102,5 +117,6 @@ SCREENS = {
     "purchase": Screen(DOCUMENTS["purchase"], _purchase),
     "sale_return": Screen(DOCUMENTS["sale_return"], _return),
     "purchase_return": Screen(DOCUMENTS["purchase_return"], _return),
+    **{kind: Screen(DOCUMENTS[kind], _money(kind)) for kind in ("receipt", "payment", "contra")},
     "opening_stock": Screen(DOCUMENTS["opening_stock"], lambda request: _bought(request, "opening")),
 }

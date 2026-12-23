@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection, transaction
 from django.http import Http404, HttpResponseForbidden, HttpResponseNotFound, JsonResponse
 from django.shortcuts import redirect, render
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
@@ -276,16 +277,16 @@ def entry(request, kind, entry_id):
     if record:
         record["applied"] = applied
         record["available"] = record["amount" if voucher else "net_amount"] - applied
-    return render(request, "invoice_allocations/entry.html", {
+    return TemplateResponse(request, "invoice_allocations/entry.html", {
         "record": record, "options": options, "document_query": document_query, "enabled": enabled,
         "can_edit": can_edit, "can_remove": can_remove and bool(options), "voucher": voucher,
         "entry_name": _(NAMES[kind]), "entry_id": entry_id, "source_url": source_url(kind, entry_id),
         "request_key": uuid4(),
         "applied_elsewhere": applied - sum(row["mine"] for row in options),
-        "active": [{"name": _(NAMES[other]), "id": other_id, "amount": amount,
+        "active": [{"kind": other, "name": _(NAMES[other]), "id": other_id, "amount": amount,
                     "url": reverse("invoice_allocations:entry", args=(other, other_id))}
                    for other, other_id, amount in active if can_view(request, other)],
-        "history": [{"name": _(NAMES[other]), "id": other_id, "old": old, "new": new,
+        "history": [{"kind": other, "name": _(NAMES[other]), "id": other_id, "old": old, "new": new,
                      "date": effective, "actor": actor, "reason": reason}
                     for event_id, other, other_id, old, new, effective, actor, reason in history if can_view(request, other)],
     })

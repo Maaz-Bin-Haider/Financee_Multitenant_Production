@@ -13,7 +13,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection, transaction
 from django.http import HttpResponseNotFound, JsonResponse
-from django.shortcuts import render
+from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.translation import gettext as _, gettext_noop
 from django.views.decorators.cache import never_cache
@@ -254,7 +254,7 @@ def entry(request, kind, entry_id):
     can_remove = bool(not enabled and can_attach(request, kind)
                       and any(link["source"] == "manual" for link in voucher["links"]))
     left = Decimal(str(voucher.get("remaining") or 0)) > 0
-    return render(request, "landed_cost/entry.html", {
+    return TemplateResponse(request, "landed_cost/entry.html", {
         "kind": kind, "entry_id": entry_id, "entry_name": _(VOUCHERS[kind].name),
         "auto_serials": auto_serials_enabled(request),
         # Some items kept by quantity: a bill's expense is shared over pieces, not all of them serials.

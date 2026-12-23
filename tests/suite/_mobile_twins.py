@@ -32,8 +32,10 @@ import psycopg2  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.contrib.auth import get_user_model  # noqa: E402
 from django.contrib.auth.models import Group, Permission  # noqa: E402
+from django.contrib.messages import SUCCESS, get_messages  # noqa: E402
 from django.core.management import call_command  # noqa: E402
 from django.db import connection  # noqa: E402
+from django.http import JsonResponse  # noqa: E402
 from django.test import Client, override_settings  # noqa: E402
 from tenancy.features import with_phone_app  # noqa: E402
 from tenancy.models import Company, Membership  # noqa: E402
@@ -78,6 +80,26 @@ def alongside(*jobs):
         return [future.result() for future in [pool.submit(one, job) for job in jobs]]
 
 
+class Form(dict):
+    """What a page sends as a form."""
+
+    def __or__(self, other):
+        return Form({**self, **other})
+
+
+def in_words(client, path, form, **headers):
+    """The website answers a form with a page, or the way to one, that says in a message what became of it. Here it
+    is said the way the other screens are answered."""
+    client.cookies.pop("messages", None)  # what no page has shown yet
+    response = client.post(path, form, **headers)
+    told = list(get_messages(response.wsgi_request))
+    done = any(one.level == SUCCESS for one in told)
+    said = {"success": done, "status": "success" if done else "error", "message": " ".join(str(one) for one in told)}
+    answer = JsonResponse(said, status=response.status_code if response.status_code >= 400 else 200 if done else 400)
+    answer.json = lambda: said
+    return answer
+
+
 class Person:
     """Somebody signed in to a company, on the website or in the phone app."""
 
@@ -113,6 +135,10 @@ class Person:
             headers[KEY] = key
         if version:
             headers[VERSION] = version
+        if isinstance(body, Form):
+            if APP_HEADER not in self.headers:
+                return in_words(self.client, path, body, **self.headers, **headers)
+            return self.client.post(path, body, **self.headers, **headers)
         return self.client.post(path, json.dumps(body), content_type="application/json", **self.headers, **headers)
 
     def settle(self, kind, key):
@@ -166,7 +192,8 @@ class Twin:
         """Something both companies already have: their owner saves it on the website."""
         owner = Client(SERVER_NAME=HOST)
         owner.force_login(self.owner.user)
-        said = owner.post(path, json.dumps(body), content_type="application/json").json()
+        said = (in_words(owner, path, body) if isinstance(body, Form) else
+                owner.post(path, json.dumps(body), content_type="application/json")).json()
         assert said.get("success") or said.get("status") == "success", said
         return said
 
@@ -191,6 +218,8 @@ class Twin:
                 for name in names:
                     if re.search(r"user|actor|_by", name) and kept[name] in (self.t.user_id, str(self.t.user_id)):
                         kept[name] = "the owner"
+                    elif name == "payload" and isinstance(kept[name], list):  # what a request asked, and who did
+                        kept[name] = ["the owner" if one == self.t.user_id else one for one in kept[name]]
                 rows.append(kept)
             if table == "journallines":
                 rows = lines_in_order(rows)
@@ -247,9 +276,9 @@ class Twins:
                  for table in one if one[table] != two[table]}
         return chk(f"{self.kind}: {name}: the same books", one.keys() == two.keys() and not other, other)
 
-    def save(self, name, path, body, reader=None, number=None, saved=None, asked="current_id"):
+    def save(self, name, path, body, reader=None, number=None, saved=None, asked="current_id", opens=True):
         """Sends it to both, the app with a key and the version it opened. Compares what each answers, then
-        everything they hold. ``saved`` says what should have come of it."""
+        everything they hold. ``saved`` says what should have come of it, ``opens`` that a document did."""
         said = []
         for twin in self.both:
             more = {}
@@ -267,8 +296,8 @@ class Twins:
         if saved is not None:
             chk(f"{self.kind}: {name}: {'saved' if saved else 'refused'}", done == saved, site)
         chk(f"{self.kind}: {name}: the app gets the document as it is now",
-            (entry is not None) == done and (not done or bool(entry["document"] and entry["version"]) == (
-                "delete" not in (body.get("action"), path.strip("/").rsplit("/", 1)[-1]))), entry)
+            (entry is not None) == done and (not done or bool(entry["document"] and entry["version"]) == (opens and not any(
+                str(one).startswith("delete") for one in (body.get("action"), path.strip("/").rsplit("/", 1)[-1])))), entry)
         self.same_books(name)
         return app, entry
 

@@ -11,7 +11,7 @@ from django.http import JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 from django.utils.translation import gettext
 
-from . import access
+from . import access, shown
 
 
 class PhoneAppMiddleware(MiddlewareMixin):
@@ -33,6 +33,9 @@ class PhoneAppMiddleware(MiddlewareMixin):
             return JsonResponse({"status": "denied", "phone_app": access.NOT_ALLOWED,
                                  "message": gettext("The phone app is not switched on for you.")}, status=403)
         return None
+
+    def process_template_response(self, request, response):
+        return shown.as_data(response) if access.HEADER in request.headers else response
 
     def process_response(self, request, response):
         if access.HEADER in request.headers:
