@@ -200,6 +200,10 @@ class MoneyEntry extends Unsaved {
       ? 0
       : rowsOf(group!['entries']).where((one) => !rows.any((row) => row.entry == units(one['entry_id']))).length;
 
+  /// The website attaches nothing to several that are changed together.
+  @override
+  bool get takesFiles => number == null || !several;
+
   @override
   Json toJson() => {...super.toJson(), 'group': group, 'day': day, 'party': party, 'to': to, 'rows': rows};
 

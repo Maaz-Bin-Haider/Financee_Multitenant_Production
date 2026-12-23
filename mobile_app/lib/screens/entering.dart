@@ -16,6 +16,7 @@ import '../settings.dart';
 import '../transfers.dart';
 import '../unsaved.dart';
 import '../vouchers.dart';
+import 'attached.dart';
 import 'confirm.dart';
 import 'draft_entry.dart';
 import 'entry_parts.dart';
@@ -247,6 +248,9 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
   int get total;
   String get figure => ltr('${signOf(desk.stage.currency)} ${exact(total)}');
 
+  /// Whether one save makes several documents.
+  bool get severalAtOnce => false;
+
   /// The lists of the page: what is sent may depend on them.
   Carried get lists;
 
@@ -362,6 +366,8 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
                             label: Text(tr('Open it as it is now')),
                           ),
                         ...form(context),
+                        if (entry.takesFiles && (desk.stage.on('attachments') || entry.chosen.isNotEmpty))
+                          FilesCard(key: ValueKey((entry, 'files')), desk: desk, entry: entry, first: severalAtOnce),
                       ],
                     ),
                   ),
@@ -371,7 +377,7 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
             ? null
             : SaveBar(
                 label: label,
-                about: about,
+                about: saver.busy && entry.chosen.isNotEmpty ? tr('Sending the files…') : about,
                 figure: figure,
                 busy: busy,
                 onSave: save,

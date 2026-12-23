@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
+import 'attached.dart';
 import 'language.dart';
 
 /// Where the user is between opening the app and being let in. The server says
@@ -185,7 +186,8 @@ class Session extends ChangeNotifier {
   Future<void>? _checking;
 
   /// A page's own question; with [send], sent as JSON, or with [form], as a form
-  /// of the website; with a [key] too it is a save (lib/unsaved.dart). When
+  /// of the website; with a [key] too it is a save (lib/unsaved.dart), with its
+  /// [files]. A [raw] answer is a file. When
   /// the answer is that the session has ended, that someone else has signed in,
   /// or that the app is no longer switched on, the server is asked for the whole
   /// state, whichever page asked.
@@ -196,13 +198,15 @@ class Session extends ChangeNotifier {
     String? key,
     String? version,
     Json? form,
+    List<(FileKind, AttachedFile)> files = const [],
+    bool raw = false,
     Future<void>? until,
   }) async {
     final answer = await (form != null
-        ? _api.post(path, fields: form, key: key, version: version)
+        ? _api.post(path, fields: form, key: key, version: version, files: files)
         : send != null
-        ? _api.postJson(path, send, key: key, version: version)
-        : _api.get(path, query: query, until: until));
+        ? _api.postJson(path, send, key: key, version: version, files: files)
+        : _api.get(path, query: query, until: until, raw: raw));
     if (_stage is SignedIn && _unsure(answer)) {
       // Several figures ask at once, and one question settles it for all.
       await (_checking ??= refresh(quietly: true).whenComplete(() => _checking = null));

@@ -3,8 +3,8 @@
  * own tests run outside a browser; this one proves that the built app starts,
  * says its words in the right letters, shows the day's figures, reads a barcode
  * through the camera, opens, prints and deletes a saved sale with what the
- * headers of an answer say, saves a purchase typed into its boxes, and asks no
- * other site for anything.
+ * headers of an answer say, saves a purchase typed into its boxes with a picture
+ * made smaller, and asks no other site for anything.
  *
  *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
  */
@@ -79,17 +79,22 @@ const sales = {
 
 /* And one who buys, for a company that keeps its stock by quantity. */
 const buyer = () => ({
-  ...person(false), stock: "quantity", features: { purchases: true, "pdf_export.documents": true }, pages: { purchase: "/purchase/purchasing/" },
+  ...person(false), stock: "quantity", features: { purchases: true, "pdf_export.documents": true, attachments: true }, pages: { purchase: "/purchase/purchasing/" },
   rights: ["use_mobile_app", "view_party", "view_purchase", "create_purchase"], scripts: seller().scripts,
 });
 const purchases = {
   "/mobile/api/screen/purchase/": () => [{ status: "success", parties: ["PRIME WHOLESALE"], names: ["CABLE"], items: [], location: null, shipping: null }],
   "/purchase/purchasing/": (request, body) => {
+    const { photo, ...deal } = body;
+    got.photo = photo && { name: photo.name, type: photo.type, bytes: photo.bytes };
+    body = JSON.parse(deal.payload);
     got.bought = [body.party_name, body.purchase_type, body.items];
     const document = { purchase_invoice_id: 7, Party: body.party_name, invoice_date: body.purchase_date, total_amount: 5406, description: "",
       created_by: "sara", items: [{ item_name: "CABLE", qty: 12, unit_price: 450.5 }] };
     return [{ success: true, message: "Saved", purchase_id: 7, entry: { id: 7, document, version: "v1" } }];
   },
+  "/attachments/purchase/7/": () => [{ success: true, attachments: { image: { file_name: got.photo.name, content_type: got.photo.type, file_size: got.photo.bytes.length } } }],
+  "/attachments/purchase/7/image/download/": () => [got.photo.bytes],
 };
 
 /* And one who pays two amounts of rent in one go, and ties one to a piece. */
@@ -188,8 +193,33 @@ const counts = {
 const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper, figures: counter };
 const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books, figures: counts }; // whose server answers more
 /* What a page sends: JSON, or a form in which a field may come many times. */
-const read = (request, body) => !body ? "" : request.headers["content-type"].includes("json") ? JSON.parse(body)
-  : [...new URLSearchParams(body)].reduce((all, [name, value]) => ({ ...all, [name]: name in all ? [all[name], value].flat() : value }), {});
+async function read(request, body) {
+  const type = request.headers["content-type"] || "";
+  if (!body.length) return "";
+  if (type.includes("json")) return JSON.parse(body);
+  if (type.startsWith("multipart/")) {
+    const form = await new Response(body, { headers: { "Content-Type": type } }).formData(), photo = form.get("attachment_image");
+    return { payload: form.get("payload"), photo: photo && { name: photo.name, type: photo.type, bytes: Buffer.from(await photo.arrayBuffer()) } };
+  }
+  return [...new URLSearchParams(body.toString())].reduce((all, [name, value]) => ({ ...all, [name]: name in all ? [all[name], value].flat() : value }), {});
+}
+
+/* A picture of 3200 × 300 points that no two of are alike, as a phone's camera may give it: some 3 MB, of a kind the website does not take. */
+function snapshot(file) {
+  const [width, height] = [3200, 300], points = require("crypto").randomBytes(width * height * 3), head = Buffer.alloc(54);
+  head.write("BM");
+  for (const [at, value] of [[2, 54 + points.length], [10, 54], [14, 40], [18, width], [22, height], [34, points.length]]) head.writeUInt32LE(value, at);
+  head.writeUInt16LE(1, 26);
+  head.writeUInt16LE(24, 28);
+  fs.writeFileSync(file, Buffer.concat([head, points]));
+}
+
+/* How large a JPEG is, as it says itself. */
+function sizeOf(jpeg) {
+  for (let at = 2; at < jpeg.length; at += 2 + jpeg.readUInt16BE(at + 2)) {
+    if (jpeg[at + 1] >= 0xc0 && jpeg[at + 1] <= 0xc2) return [jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)];
+  }
+}
 
 /* The server. The language, or who is signed in, is the first part of the host:
  * ur.localhost. */
@@ -209,9 +239,10 @@ const server = http.createServer(async (request, response) => {
       : ["scan", "home"].includes(language) ? person(language === "home") : { status: "signed_out", language, build }));
   }
   if (sites[language]?.[url]) {
-    let body = "";
-    for await (const part of request) body += part;
-    const [answer, headers] = sites[language][url](request, read(request, body));
+    const parts = [];
+    for await (const part of request) parts.push(part);
+    const [answer, headers] = sites[language][url](request, await read(request, Buffer.concat(parts)));
+    if (Buffer.isBuffer(answer)) return send(200, "image/jpeg", answer);
     return send(200, "application/json", JSON.stringify(answer), headers);
   }
   if (sites[language] && url === "/i18n/catalog.js") return send(200, TYPES[".js"], "globalThis.gettext = (text) => text;");
@@ -229,6 +260,7 @@ const server = http.createServer(async (request, response) => {
 async function browser() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "financee-go-"));
   film(path.join(profile, "camera.y4m"));
+  snapshot(path.join(profile, "IMG_1.bmp"));
   const chrome = spawn(CHROME, ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
     `--use-file-for-fake-video-capture=${path.join(profile, "camera.y4m")}`,
     "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
@@ -263,7 +295,7 @@ async function browser() {
     chrome.kill();
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   };
-  return { ask, heard, close };
+  return { ask, heard, close, photo: path.join(profile, "IMG_1.bmp") };
 }
 
 /* The app in one language: what is wrong with it. */
@@ -276,6 +308,7 @@ async function open(chrome, language, port) {
   const see = async (expression) => (await ask("Runtime.evaluate", { expression, returnByValue: true })).result.value;
   chrome.heard.push(({ sessionId: from, method, params }) => {
     if (from !== sessionId) return;
+    if (method === "Page.fileChooserOpened") ask("DOM.setFileInputFiles", { files: [chrome.photo], backendNodeId: params.backendNodeId });
     if (method === "Runtime.exceptionThrown") wrong.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
     if (method === "Network.requestWillBeSent" && !/^(data|blob):/.test(params.request.url) && new URL(params.request.url).port !== `${port}`) {
       wrong.push(`asked another site: ${params.request.url}`);
@@ -408,8 +441,16 @@ async function open(chrome, language, port) {
       await typed(text);
       if (chosen) await press(chosen);
     }
+    await ask("Page.setInterceptFileChooserDialog", { enabled: true });
+    for (const text of ["Photo", "Choose a picture"]) await press(text);
+    await says("IMG_1.jpg");
     await press("Save Purchase");
-    await says("Purchase saved successfully.", "Purchase Invoice #7", "Ready to send");
+    await says("Purchase saved successfully.", "Purchase Invoice #7", "Ready to send", "IMG_1.jpg");
+    const { type, bytes } = got.photo || { bytes: [] };
+    if (type !== "image/jpeg" || bytes.length > 2.8e6 || `${sizeOf(bytes)}` !== "3000,281") wrong.push(`it sent a picture of ${bytes.length} bytes, ${type}`);
+    await wait(1000); // it slides away over the list
+    await press("IMG_1.jpg");
+    await says("Enlarge", "Share JPG");
     const sent = JSON.stringify(got.bought), expected = JSON.stringify(["PRIME WHOLESALE", "credit", [{ item_name: "CABLE", qty: 12, unit_price: "450.50" }]]);
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;

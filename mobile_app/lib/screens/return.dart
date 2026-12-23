@@ -8,6 +8,7 @@ import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../returns.dart';
 import '../unsaved.dart';
+import 'attached.dart' show StoredFiles;
 import 'document.dart';
 import 'entering.dart';
 import 'parts.dart';
@@ -93,6 +94,7 @@ class ReturnPage extends StatelessWidget {
             ),
           ],
         ),
+      StoredFiles(key: ValueKey((document, 'files')), desk: desk, doc: doc, number: doc.numberOf(document)),
       Details(tr('Details'), [
         (tr('Description'), '${document['description'] ?? ''}'),
         (tr('Entry By'), '${document['created_by'] ?? ''}'),

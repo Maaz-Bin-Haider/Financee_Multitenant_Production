@@ -137,6 +137,56 @@ test("the light", async () => {
 const DESIGN = ["/static/js/report_pdf.abc.js", "/static/js/entry_page.abc.js"];
 const DOCUMENT = JSON.stringify({ filename: "Sample.pdf", title: "Sample", company: "Sample Mobile Traders" });
 
+// ── A file of the phone's ───────────────────────────────────
+
+/* A phone whose user takes this file, or closes the window without one. */
+function chooser(file, { redrawn = 1000, readable = true } = {}) {
+  const made = browser(), { root, log } = made, plain = root.document.createElement;
+  log.boxes = [];
+  root.document.body = { append: (box) => log.boxes.push(box) };
+  root.Image = class { naturalWidth = 6000; naturalHeight = 4000; async decode() { if (!readable) throw new Error("not a picture"); } };
+  root.document.createElement = (kind) => (kind === "canvas"
+    ? { getContext: () => ({ fillRect() {}, drawImage: (picture, ...at) => { log.drawn = at; } }),
+        toBlob: (done, type) => done({ size: redrawn, type, arrayBuffer: async () => new ArrayBuffer(3) }) }
+    : kind === "input" ? { style: {}, marks: {}, heard: {}, files: [file], gone: 0, remove() { this.gone++; },
+        setAttribute(name, value) { this.marks[name] = value; }, addEventListener(name, tell) { this.heard[name] = tell; },
+        click() { setImmediate(this.heard[file ? "change" : "cancel"]); } }
+    : plain(kind));
+  return made;
+}
+const held = (name, type, size) => ({ name, type, size, arrayBuffer: async () => new ArrayBuffer(size > 9 ? 9 : size) });
+
+test("a file is taken as it is, the camera opens when it is asked for, and closing is no choice", async () => {
+  const { phone, log } = chooser(held("bill.pdf", "application/pdf", 5));
+  assert.deepStrictEqual(await phone.choose("application/pdf", false), { name: "bill.pdf", type: "application/pdf", bytes: new Uint8Array(5) });
+  assert.deepStrictEqual([log.boxes[0].accept, log.boxes[0].marks, log.boxes[0].gone], ["application/pdf", {}, 1]);
+  await phone.choose("image/png", true);
+  assert.deepStrictEqual(log.boxes[1].marks, { capture: "environment" });
+  assert.strictEqual(await chooser(null).phone.choose("image/png", false), null);
+});
+
+test("a large picture, and one the website does not take, is sent as a smaller JPEG", async () => {
+  const mega = 1024 * 1024, chosen = async (file, how) => {
+    const { phone, log } = chooser(file, how), { name, type } = await phone.choose("image/png", false);
+    return [name, type, log.drawn && log.drawn.slice(2)];
+  };
+  assert.deepStrictEqual(await chosen(held("IMG.PNG", "image/png", 3 * mega)), ["IMG.jpg", "image/jpeg", [3000, 2000]]);
+  assert.deepStrictEqual(await chosen(held("a.heic", "image/heic", 5000), { redrawn: 9000 }), ["a.jpg", "image/jpeg", [3000, 2000]]);
+  assert.deepStrictEqual(await chosen(held("a.png", "image/png", 3 * mega), { redrawn: 4 * mega }), ["a.png", "image/png", [3000, 2000]], "no smaller");
+  assert.deepStrictEqual(await chosen(held("a.png", "image/png", 2 * mega)), ["a.png", "image/png", undefined], "small enough");
+  assert.deepStrictEqual(await chosen(held("a.gif", "image/gif", 9 * mega)), ["a.gif", "image/gif", undefined], "it may move");
+  assert.deepStrictEqual(await chosen(held("a.heic", "image/heic", 9), { readable: false }), ["a.heic", "image/heic", undefined], "the website refuses it");
+  // Some phones give no ending, or no type.
+  assert.deepStrictEqual(await chosen(held("1000012", "image/jpeg", 9)), ["1000012.jpg", "image/jpeg", undefined]);
+  assert.deepStrictEqual(await chosen(held("a.JPEG", "", 9)), ["a.JPEG", "image/jpeg", undefined]);
+});
+
+test("a file of the website's is shared under its own name", async () => {
+  const { phone, log } = browser(), file = phone.prepared("old.pdf", "application/pdf", new Uint8Array(3));
+  assert.deepStrictEqual([file.name, file.canShare, await file.share()], ["old.pdf", true, "shared"]);
+  assert.strictEqual(log.shared.files[0].parts[0].length, 3);
+});
+
 test("a PDF is drawn by the website's own design, and shared alone", async () => {
   const { phone, log, root } = browser();
   const file = await phone.pdf(DESIGN, DOCUMENT);

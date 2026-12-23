@@ -14,9 +14,12 @@ class ShareBox extends StatefulWidget {
   const ShareBox({
     super.key,
     required this.desk,
-    required this.document,
+    this.document = const {},
     required this.name,
     this.format = Format.pdf,
+    this.make,
+    this.word,
+    this.icon,
     this.scripts,
     this.ticket,
   });
@@ -34,6 +37,12 @@ class ShareBox extends StatefulWidget {
   /// What the file is called until it is made.
   final String name;
 
+  /// The file itself, where it is not made of a [document], with its [word]
+  /// and its [icon].
+  final Future<PreparedFile> Function()? make;
+  final String? word;
+  final IconData? icon;
+
   /// With this the website notes in Team Activity that the file left the app
   /// (activity/exports.py); it came with the figures the file is made of.
   final String? ticket;
@@ -43,7 +52,7 @@ class ShareBox extends StatefulWidget {
 }
 
 class _ShareBoxState extends State<ShareBox> {
-  Map<String, Object> get _what => {'file': widget.format.word};
+  Map<String, Object> get _what => {'file': widget.word ?? widget.format.word};
   PreparedFile? _file;
   Said? _said;
 
@@ -53,15 +62,17 @@ class _ShareBoxState extends State<ShareBox> {
     _prepare();
   }
 
+  Future<PreparedFile> _draw() => widget.desk.phone.file(
+    widget.format,
+    widget.desk.stage.scripts[widget.scripts ?? widget.format.name] ?? const [],
+    // The website's page names the company's currency to its scripts.
+    {'currency': widget.desk.stage.currency, 'company': widget.desk.stage.company, ...widget.document},
+  );
+
   Future<void> _prepare() async {
     PreparedFile? file;
     try {
-      file = await widget.desk.phone.file(
-        widget.format,
-        widget.desk.stage.scripts[widget.scripts ?? widget.format.name] ?? const [],
-        // The website's page names the company's currency to its scripts.
-        {'currency': widget.desk.stage.currency, 'company': widget.desk.stage.company, ...widget.document},
-      );
+      file = await (widget.make ?? _draw)();
     } catch (_) {
       // Said below: a script that did not load, or could not draw.
     }
@@ -119,7 +130,7 @@ class _ShareBoxState extends State<ShareBox> {
       children: [
         Card(
           child: ListTile(
-            leading: Icon(fileIcon(widget.format), size: 32),
+            leading: Icon(widget.icon ?? fileIcon(widget.format), size: 32),
             title: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,

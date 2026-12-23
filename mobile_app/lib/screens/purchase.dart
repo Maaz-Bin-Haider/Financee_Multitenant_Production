@@ -9,6 +9,7 @@ import '../intake.dart';
 import '../language.dart';
 import '../shipping.dart';
 import '../unsaved.dart';
+import 'attached.dart' show StoredFiles;
 import 'document.dart';
 import 'entering.dart';
 import 'linked.dart' show BillCost;
@@ -125,6 +126,12 @@ class PurchasePage extends StatelessWidget {
         ),
       BillCost(key: ValueKey((document, 'cost')), desk: desk, number: Doc.purchase.numberOf(document)),
       Standing(key: ObjectKey(document), desk: desk, doc: Doc.purchase, number: Doc.purchase.numberOf(document)),
+      StoredFiles(
+        key: ValueKey((document, 'files')),
+        desk: desk,
+        doc: Doc.purchase,
+        number: Doc.purchase.numberOf(document),
+      ),
       Details(tr('Details'), [
         (tr('Location'), '${beside.where?['location'] ?? ''}'),
         (tr('Description'), '${document['description'] ?? ''}'),

@@ -640,8 +640,17 @@ class Saver extends ChangeNotifier {
     _lifecycle = AppLifecycleListener(onShow: ask);
     if (locked) {
       _key = work.key;
-      _lost = true;
-      ask();
+      if (work.sending case final sending?) {
+        // Its page was left while it was on its way. Asking now would stop it.
+        _busy = true;
+        sending.whenComplete(() {
+          _busy = false;
+          ask();
+        });
+      } else {
+        _lost = true;
+        ask();
+      }
     }
   }
 
@@ -676,17 +685,18 @@ class Saver extends ChangeNotifier {
     final key = _key = work.key = newKey();
     _desk.unfinished.keep(work); // on the phone before it is on its way
     if (!_desk.phone.mine) return; // the window that has them now goes on with it
-    await _hear(
+    final sent = send(
+      _desk.session,
+      work.path,
       key,
-      send(
-        _desk.session,
-        work.path,
-        key,
-        {...work.data, if (force) ...work.agreed},
-        version: work.version,
-        form: work.doc.form,
-      ),
+      {...work.data, if (force) ...work.agreed},
+      version: work.version,
+      form: work.doc.form,
+      files: work.chosen,
     );
+    work.sending = sent;
+    await _hear(key, sent);
+    work.sending = null;
     // Of a page that was left, the next one asks.
     if (_key != null && !_gone) await ask();
   }

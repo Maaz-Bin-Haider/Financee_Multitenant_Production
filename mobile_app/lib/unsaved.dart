@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
+import 'attached.dart';
 import 'drafts.dart';
 import 'equity.dart';
 import 'intake.dart';
@@ -30,6 +31,7 @@ enum Doc {
     number: 'sales_invoice_id',
     sent: 'sale_id',
     partner: 'customer',
+    files: true,
     rights: (add: 'create_sale', change: 'update_sale', delete: 'delete_sale'),
   ),
   purchase(
@@ -43,6 +45,7 @@ enum Doc {
     number: 'purchase_invoice_id',
     sent: 'purchase_id',
     partner: 'vendor',
+    files: true,
     rights: (add: 'create_purchase', change: 'update_purchase', delete: 'delete_purchase'),
   ),
   saleReturn(
@@ -57,6 +60,7 @@ enum Doc {
     sent: 'return_id',
     partner: 'customer',
     dated: 'return_date',
+    files: true,
     rights: (add: 'create_sale_return', change: 'update_sale_return', delete: 'delete_sale_return'),
   ),
   purchaseReturn(
@@ -71,6 +75,7 @@ enum Doc {
     sent: 'return_id',
     partner: 'vendor',
     dated: 'return_date',
+    files: true,
     rights: (add: 'create_purchase_return', change: 'update_purchase_return', delete: 'delete_purchase_return'),
   ),
 
@@ -110,6 +115,7 @@ enum Doc {
     dated: 'receipt_date',
     amount: 'amount',
     form: true,
+    files: true,
     rights: (add: 'create_receipt', change: 'update_receipt', delete: 'delete_receipt'),
   ),
   payment(
@@ -127,6 +133,7 @@ enum Doc {
     dated: 'payment_date',
     amount: 'amount',
     form: true,
+    files: true,
     rights: (add: 'create_payment', change: 'update_payment', delete: 'delete_payment'),
   ),
   contra(
@@ -145,6 +152,7 @@ enum Doc {
     dated: 'contra_date',
     amount: 'amount',
     form: true,
+    files: true,
     rights: (add: 'create_contra_entry', change: 'update_contra_entry', delete: 'delete_contra_entry'),
   ),
 
@@ -321,6 +329,7 @@ enum Doc {
     this.whole = false,
     this.alone = false,
     this.form = false,
+    this.files = false,
     this.rows,
     this.within,
   });
@@ -362,6 +371,9 @@ enum Doc {
 
   /// Whether its page sends a form.
   final bool form;
+
+  /// Whether a picture and a PDF can be attached to it.
+  final bool files;
 
   /// Where the list and a saved one stand in their answers, unless they are the
   /// whole of it. Such a list is asked for with a POST.
@@ -419,7 +431,11 @@ abstract class Unsaved extends ChangeNotifier {
   Unsaved.kept(this.doc, Json kept)
     : number = (kept['number'] as num?)?.toInt(),
       version = kept['version'] as String?,
-      key = kept['key'] as String?;
+      key = kept['key'] as String? {
+    if (kept['files'] case final Json names) {
+      gone = {for (final kind in FileKind.values) kind: ?(names[kind.name] as String?)};
+    }
+  }
 
   final Doc doc;
 
@@ -450,8 +466,40 @@ abstract class Unsaved extends ChangeNotifier {
   Json get data;
   Json get agreed => const {'force': true};
 
+  // ── Its files ──────────────────────────────────────────────
+
+  final Map<FileKind, AttachedFile> _files = {};
+
+  /// The names of those that were chosen before the phone closed the app. It
+  /// keeps no file, so they are chosen again.
+  Map<FileKind, String> gone = const {};
+
+  /// Whether a picture and a PDF can go with it.
+  bool get takesFiles => doc.files;
+
+  List<(FileKind, AttachedFile)> get chosen => [for (final MapEntry(:key, :value) in _files.entries) (key, value)];
+  AttachedFile? fileOf(FileKind kind) => _files[kind];
+
+  void attach(FileKind kind, AttachedFile? file) {
+    file == null ? _files.remove(kind) : _files[kind] = file;
+    gone = {...gone}..remove(kind);
+    changed();
+  }
+
+  /// While it is on its way: a file takes its time.
+  Future<void>? sending;
+
   @mustCallSuper
-  Json toJson() => {'number': number, 'version': version, 'key': key};
+  Json toJson() => {
+    'number': number,
+    'version': version,
+    'key': key,
+    if (_files.isNotEmpty || gone.isNotEmpty)
+      'files': {
+        for (final MapEntry(key: kind, value: name) in gone.entries) kind.name: name,
+        for (final (kind, file) in chosen) kind.name: file.name,
+      },
+  };
 
   void changed() => notifyListeners();
 }
@@ -630,8 +678,16 @@ String newKey() {
 /// What was saved comes back with a success as its `entry`. A refusal is read
 /// only from an answer that is certainly one: without JSON, or from a server in
 /// trouble, it may have been done all the same.
-Future<Outcome> send(Session session, String path, String key, Json data, {String? version, bool form = false}) async {
-  final answer = await _asked(session, path, data, key: key, version: version, form: form);
+Future<Outcome> send(
+  Session session,
+  String path,
+  String key,
+  Json data, {
+  String? version,
+  bool form = false,
+  List<(FileKind, AttachedFile)> files = const [],
+}) async {
+  final answer = await _asked(session, path, data, key: key, version: version, form: form, files: files);
   if (answer == null || answer.json == null || answer.code >= 500) return const NoWord();
   // Only what was saved is named (mobile/saving.py). Its `status` can be about
   // something else, such as how much of an expense is attached.
@@ -680,9 +736,17 @@ Future<Answer?> _asked(
   String? key,
   String? version,
   bool form = false,
+  List<(FileKind, AttachedFile)> files = const [],
 }) async {
   try {
-    return await session.ask(path, send: form ? null : body, form: form ? body : null, key: key, version: version);
+    return await session.ask(
+      path,
+      send: form ? null : body,
+      form: form ? body : null,
+      key: key,
+      version: version,
+      files: files,
+    );
   } on NoAnswer {
     return null;
   }

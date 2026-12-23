@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
+import 'attached.dart';
 import 'language.dart';
 import 'serials.dart';
 
@@ -21,6 +22,13 @@ abstract interface class Phone {
   /// A document of the website, ready to send: web/phone.js says what [document]
   /// holds, and [scripts] are the addresses of those that make it.
   Future<PreparedFile> file(Format format, List<String> scripts, Map<String, Object?> document);
+
+  /// A picture or a PDF of this phone's, or a new photo; null when its user
+  /// closes the window without one. Only straight after a tap.
+  Future<AttachedFile?> choose(FileKind kind, {bool camera});
+
+  /// One of the website's own files, ready to send.
+  PreparedFile prepared(AttachedFile file);
 
   /// What one of the website's scripts says: [made] names it, its function and
   /// what that is given. A report's lines and totals come from there.

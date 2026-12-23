@@ -7,6 +7,7 @@ import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../unsaved.dart';
 import '../vouchers.dart';
+import 'attached.dart' show StoredFiles;
 import 'document.dart';
 import 'entering.dart';
 import 'parts.dart';
@@ -82,6 +83,7 @@ class VoucherPage extends StatelessWidget {
         number: number,
         offer: offer && number == this.number,
       ),
+      StoredFiles(key: ValueKey((document, 'files')), desk: desk, doc: doc, number: number),
       Details(tr('Details'), [
         (tr('Description'), note.replaceAll('\r\n', '\n')),
         (tr('Reference'), '${document['reference_no'] ?? ''}'),

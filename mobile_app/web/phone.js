@@ -30,6 +30,11 @@
    xlsx(scripts, json) and for a workbook, where `made` gives an ExcelJS one
    say(scripts, json)  what one of the website's scripts says, as JSON:
                    [script, function, [arguments]]. A report is drawn from it
+   choose(accept, camera)  a file of the phone's, or null when its user closes
+                   the window: {name, type, bytes}. A large picture is made
+                   smaller, as it is sent over a phone's signal. Only straight
+                   after a tap
+   prepared(name, type, bytes)  a file of the website's, ready to send
    facts()         what this phone can do, for the page that checks it
    build           which finished app this window runs (web/index.html)
    speak(language, rtl, letters)  the app's language, for the website's
@@ -311,6 +316,63 @@
     };
   }
 
+  // ── A file of the phone's ─────────────────────────────────
+
+  const ENDS = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "application/pdf": ".pdf" };
+  const HEAVY = 2 * 1024 * 1024, WIDEST = 3000;   // small print of a bill stays readable
+  let chooser = null;
+
+  /* Some phones give a picture without an ending or a type; the website asks for both. */
+  function whole({ name, type }) {
+    const end = (/\.\w+$/.exec(name.toLowerCase()) || [""])[0].replace(".jpeg", ".jpg");
+    const known = type || Object.keys(ENDS).find((one) => ENDS[one] === end) || "";
+    return { name: ENDS[known] && end !== ENDS[known] ? name + ENDS[known] : name, type: known };
+  }
+
+  /* What is no picture to this browser goes as it is: the website says what it takes. */
+  async function lighter(file) {
+    const { name, type } = whole(file);
+    const taken = !!ENDS[type];
+    if (!/^image\//.test(type) || type === "image/gif" || (taken && file.size <= HEAVY)) return { name, type, content: file };
+    const address = root.URL.createObjectURL(file), picture = new root.Image();
+    try {
+      picture.src = address;
+      await picture.decode();
+      const { naturalWidth: width, naturalHeight: height } = picture, by = Math.min(1, WIDEST / Math.max(width, height));
+      const canvas = root.document.createElement("canvas");
+      canvas.width = Math.round(width * by);
+      canvas.height = Math.round(height * by);
+      const pen = canvas.getContext("2d");
+      pen.fillStyle = "#fff";   // a JPEG has no clear parts
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
+      const made = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+      if (made && (made.size < file.size || !taken)) return { name: name.replace(/\.\w+$/, "") + ".jpg", type: "image/jpeg", content: made };
+    } catch { /* as it is */ } finally { root.URL.revokeObjectURL(address); }
+    return { name, type, content: file };
+  }
+
+  async function choose(accept, camera) {
+    if (chooser) chooser.remove();   // one that said nothing when it was closed
+    const box = chooser = root.document.createElement("input");
+    box.type = "file";
+    box.accept = accept;
+    if (camera) box.setAttribute("capture", "environment");
+    box.style.display = "none";
+    root.document.body.append(box);   // an iPhone says nothing of one that is not on the page
+    const file = await new Promise((resolve) => {
+      box.addEventListener("change", () => resolve(box.files[0]));
+      box.addEventListener("cancel", () => resolve(null));
+      box.click();
+    });
+    box.remove();
+    if (!file) return null;
+    const { name, type, content } = await lighter(file);
+    return { name, type, bytes: new Uint8Array(await content.arrayBuffer()) };
+  }
+
+  const prepared = (name, type, bytes) => ready(asFile(bytes, name, type));
+
   // ── What this phone can do ────────────────────────────────
 
   function facts() {
@@ -325,5 +387,5 @@
   }
 
   const build = (page && page.dataset && page.dataset.build) || "";
-  return { scanner, pdf, csv, xlsx, say, facts, speak, build, trouble, inView, codes };
+  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, build, trouble, inView, codes };
 });

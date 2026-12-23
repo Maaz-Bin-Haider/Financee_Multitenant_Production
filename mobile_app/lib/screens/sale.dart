@@ -8,6 +8,7 @@ import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../sale.dart';
 import '../unsaved.dart';
+import 'attached.dart' show StoredFiles;
 import 'document.dart';
 import 'entering.dart';
 import 'parts.dart';
@@ -98,6 +99,7 @@ class SalePage extends StatelessWidget {
           for (final text in rowsOf(printed['texts'])) ('${text['title']}', '${text['body']}'),
         ]),
       Standing(key: ObjectKey(document), desk: desk, doc: Doc.sale, number: Doc.sale.numberOf(document)),
+      StoredFiles(key: ValueKey((document, 'files')), desk: desk, doc: Doc.sale, number: Doc.sale.numberOf(document)),
       Details(tr('Details'), [
         (tr('Description'), '${document['description'] ?? ''}'),
         (tr('Entry By'), '${document['created_by'] ?? ''}'),

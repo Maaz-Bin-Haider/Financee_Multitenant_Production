@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:financee_go/api.dart';
+import 'package:financee_go/attached.dart';
 import 'package:financee_go/language.dart';
 import 'package:financee_go/phone.dart';
 import 'package:financee_go/serials.dart';
@@ -81,6 +82,7 @@ class Site {
     return switch (answer) {
       final int refused => http.Response('{"status": "denied", "message": "Access denied."}', refused),
       final String page => http.Response(page, 200),
+      final Uint8List file => http.Response.bytes(file, 200),
       null => http.Response('{"status": "signed_out", "message": "Sign in again."}', 401),
       Told(:final body, :final version, :final code) => http.Response.bytes(
         utf8.encode(jsonEncode(body)),
@@ -148,6 +150,23 @@ class FakePhone implements Phone {
     return _File(this);
   }
 
+  /// What its user chooses next, and how each was asked for.
+  final List<AttachedFile?> chooses = [];
+  final List<(FileKind, bool)> chosen = [];
+  final List<AttachedFile> given = [];
+
+  @override
+  Future<AttachedFile?> choose(FileKind kind, {bool camera = false}) async {
+    chosen.add((kind, camera));
+    return chooses.removeAt(0);
+  }
+
+  @override
+  PreparedFile prepared(AttachedFile file) {
+    given.add(file);
+    return _File(this, file.name);
+  }
+
   /// What the website's scripts would say, by function.
   final Map<String, Object? Function(List<Object?> given)> says = {};
 
@@ -177,12 +196,12 @@ class FakeScanner implements Scanner {
 }
 
 class _File implements PreparedFile {
-  _File(this._phone);
+  _File(this._phone, [this.name = 'Sample_Invoice.pdf']);
 
   final FakePhone _phone;
 
   @override
-  String get name => 'Sample_Invoice.pdf';
+  final String name;
   @override
   bool get canShare => _phone.canShare;
   @override

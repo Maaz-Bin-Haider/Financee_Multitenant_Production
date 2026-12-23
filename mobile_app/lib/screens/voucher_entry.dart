@@ -166,6 +166,8 @@ class _MoneyEntryPageState extends State<MoneyEntryPage> with Entering<MoneyEntr
       ? tr('Amount')
       : entry.party;
   @override
+  bool get severalAtOnce => entry.several;
+  @override
   int get total => entry.total;
 
   /// Whether one may be taken off: the last of a group stays, and to take a

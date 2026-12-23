@@ -8,8 +8,9 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:web/web.dart' as web;
 
-import 'language.dart';
 import 'api.dart' show Answer;
+import 'attached.dart';
+import 'language.dart';
 import 'phone.dart';
 import 'serials.dart';
 
@@ -22,6 +23,8 @@ extension type _Phone(JSObject _) implements JSObject {
   external JSPromise<_File> pdf(JSArray<JSString> scripts, String json);
   external JSPromise<_File> csv(JSArray<JSString> scripts, String json);
   external JSPromise<_File> xlsx(JSArray<JSString> scripts, String json);
+  external JSPromise<_Chosen?> choose(String accept, bool camera);
+  external _File prepared(String name, String type, JSUint8Array bytes);
   external JSPromise<JSString> say(JSArray<JSString> scripts, String json);
   external String get build;
   external JSPromise<JSAny?> speak(String language, bool rtl, JSArray<JSUint8Array> letters);
@@ -45,6 +48,12 @@ extension type _Scanner(JSObject _) implements JSObject {
 extension type _Code(JSObject _) implements JSObject {
   external String get text;
   external bool get product;
+}
+
+extension type _Chosen(JSObject _) implements JSObject {
+  external String get name;
+  external String get type;
+  external JSUint8Array get bytes;
 }
 
 extension type _File(JSObject _) implements JSObject {
@@ -122,6 +131,15 @@ class WebPhone implements Phone {
     };
     return _WebFile(await made.toDart);
   }
+
+  @override
+  Future<AttachedFile?> choose(FileKind kind, {bool camera = false}) async {
+    final file = await _phone.choose(kind.types.keys.join(','), camera).toDart;
+    return file == null ? null : (name: file.name, type: file.type, bytes: file.bytes.toDart);
+  }
+
+  @override
+  PreparedFile prepared(AttachedFile file) => _WebFile(_phone.prepared(file.name, file.type, file.bytes.toJS));
 
   static JSArray<JSString> _addresses(List<String> scripts) => [for (final script in scripts) script.toJS].toJS;
 
