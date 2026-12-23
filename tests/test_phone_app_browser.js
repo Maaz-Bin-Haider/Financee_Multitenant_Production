@@ -120,8 +120,30 @@ const payments = {
   },
   "/landed-cost/payment/27/lookup/serials/": () => [{ ok: true, serials: [{ entered: "P1", found: true, serial: "P1", item_name: "PHONE X", bill_id: 7, opening: false, state: "in_stock" }] }],
 };
-const people = { sale: seller, purchase: buyer, payment: payer };
-const sites = { sale: sales, purchase: purchases, payment: payments }; // whose server answers more
+
+/* And one who receives stock in the second shop, and prints its slip. */
+const shipper = () => ({
+  ...person(false), features: { "pdf_export.documents": true }, pages: { stock_locations: "/stock-locations/" },
+  rights: ["use_mobile_app", "view_stock_transfer", "receive_stock_transfer"], scripts: seller().scripts,
+});
+const places = [[1, "Main Shop"], [2, "Second Shop"]].map(([id, name]) => ({ id, name, active: true, default: id === 1, starting: id === 1,
+  pieces: 4, leaving: 0, arriving: 0 }));
+const shipped = (state) => ({ id: 5, transfer_no: "TR-12", from_id: 1, from: "Main Shop", to_id: 2, to: "Second Shop", ship_date: "2026-12-18",
+  note: "", created_by: "sara", created_at: "2026-12-18T10:00:00", status: state, pieces: 2, waiting: state === "received" ? 0 : 2,
+  received: state === "received" ? 2 : 0, cancelled: 0, dropped: 0, can_add: false,
+  lines: ["A1", "A2"].map((serial) => ({ serial, item_name: "PHONE X", state, sold: false, received_on: null, received_by: null })) });
+const transfers = {
+  "/mobile/api/screen/transfer/": () => [{ status: "success", enabled: true, manages: false, locations: places,
+    transfers: { can_ship: false, can_receive: true, company: "Sample Mobile Traders", limit: 200 } }],
+  "/stock-locations/lookup/transfers/": () => [{ ok: true, transfers: [shipped("in_shipping")] }],
+  "/stock-locations/lookup/transfer/5/": () => [{ ok: true, transfer: shipped("in_shipping") }, { "X-Financee-Go-Version": "v1" }],
+  "/stock-locations/transfers/5/receive/": (request, body) => {
+    got.received = [body.serials, body.received_on, request.headers["x-financee-go-version"]];
+    return [{ ok: true, transfer: shipped("received"), locations: places, entry: { id: 5, document: shipped("received"), version: "v2" } }];
+  },
+};
+const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper };
+const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers }; // whose server answers more
 /* What a page sends: JSON, or a form in which a field may come many times. */
 const read = (request, body) => !body ? "" : request.headers["content-type"].includes("json") ? JSON.parse(body)
   : [...new URLSearchParams(body)].reduce((all, [name, value]) => ({ ...all, [name]: name in all ? [all[name], value].flat() : value }), {});
@@ -267,6 +289,15 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
+  if (language === "transfer") {
+    for (const text of ["All", "Stock Locations", "Main Shop to Second Shop"]) await press(text);
+    await says("Transfer TR-12", "Ready to send"); // its slip is drawn by the app's own script
+    for (const text of ["Receive", "Receive (2)"]) await press(text);
+    await says("Receipt saved.");
+    const sent = JSON.stringify(got.received), expected = JSON.stringify([null, shop.today, "v1"]);
+    if (sent !== expected) wrong.push(`it sent ${sent}`);
+    return wrong;
+  }
   const typed = async (text) => { await wait(500); await ask("Input.insertText", { text }); await wait(300); };
   if (language === "payment") {
     for (const text of ["New", "Pay Money", "Party Name"]) await press(text);
@@ -320,8 +351,8 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment"];
-    // Five at a time: ten apps loading in the same moment can use up what a
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer"];
+    // Five at a time: eleven apps loading in the same moment can use up what a
     // computer has for its network, and a file is then cut off on its way.
     const found = [], left = [...languages.keys()];
     await Promise.all(Array.from({ length: 5 }, async () => {

@@ -2,16 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../amounts.dart';
 import '../api.dart';
+import '../deals.dart' show piecesText;
 import '../desk.dart';
+import '../drafts.dart';
 import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../matcher.dart';
+import '../phone.dart' show Format;
 import '../unsaved.dart';
 import '../vouchers.dart';
-import 'entering.dart' show start;
+import 'entering.dart' show numbered, start;
 import 'entry_parts.dart';
+import 'files.dart';
 import 'opening_stock.dart' show stockLeft;
 import 'parts.dart';
+import 'pending.dart' show daysText;
 import 'places.dart';
 
 /// The documents of one kind, the latest first: twenty, and twenty more as
@@ -54,6 +59,9 @@ class _HistoryPageState extends State<HistoryPage> {
   String _none = '';
   int _asked = 0;
 
+  /// For the PDF of a list that has one.
+  String? _ticket;
+
   Doc get _doc => widget.doc;
 
   @override
@@ -81,6 +89,7 @@ class _HistoryPageState extends State<HistoryPage> {
     try {
       answer = await widget.desk.session.ask(
         days == null ? _doc.history : _doc.days ?? _doc.history,
+        send: _doc.rows == null ? null : const {},
         query: {
           if (_doc.whole)
             ...const {}
@@ -97,10 +106,14 @@ class _HistoryPageState extends State<HistoryPage> {
     if (!mounted || asking != _asked) return;
     setState(() {
       _asking = false;
-      if (answer?.json case final List<dynamic> list) {
+      if (_doc.rows == null ? answer?.json : answer?.body[_doc.rows] case final List<dynamic> list) {
         final rows = [
-          for (final row in rowsOf(list)) Entry(row, whom(_doc.namesIn(row)), also: ['#${row[_doc.number]}']),
+          for (final row in rowsOf(list))
+            // Only what still holds something can be invoiced.
+            if (_doc != Doc.confirm || units(row['reserved_units']) > 0)
+              Entry(row, whom(_doc.namesIn(row)), also: ['#${row[_doc.number]}']),
         ];
+        _ticket = answer!.ticket;
         _rows = skip == 0 ? rows : [..._rows, ...rows];
         _more = days == null && !_doc.whole && _doc.days == null && rows.length == _page;
         _none = '';
@@ -125,8 +138,11 @@ class _HistoryPageState extends State<HistoryPage> {
     final shown = _shown, words = wordsOf(_typed);
     final rows = _typed.trim().isEmpty ? shown : find(shown, _typed);
     return Scaffold(
-      appBar: AppBar(title: Text(_doc.past.now)),
-      floatingActionButton: widget.desk.mayAdd(_doc)
+      appBar: AppBar(
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(_doc.past.now)),
+        actions: [if (_shown.isNotEmpty) ..._files()],
+      ),
+      floatingActionButton: _doc != Doc.confirm && widget.desk.mayAdd(_doc)
           ? FloatingActionButton.extended(
               onPressed: () => start(context, widget.desk, _doc),
               icon: const Icon(Icons.add),
@@ -145,9 +161,13 @@ class _HistoryPageState extends State<HistoryPage> {
             Nothing(
               _none.isNotEmpty
                   ? _none
-                  : _doc.whole && _rows.isEmpty
-                  ? tr('No opening stock loaded yet.')
-                  : tr('No entries match this query.'),
+                  : _rows.isNotEmpty || !_doc.whole
+                  ? tr('No entries match this query.')
+                  : switch (_doc) {
+                      Doc.openingStock => tr('No opening stock loaded yet.'),
+                      Doc.confirm => tr('No draft has anything still reserved.'),
+                      _ => tr('Nothing here yet.'),
+                    },
               icon: Icons.receipt_long_outlined,
             ),
         ],
@@ -155,6 +175,24 @@ class _HistoryPageState extends State<HistoryPage> {
         line: (n) => n == rows.length ? _older() : _line(rows[n].record, words),
       ),
     );
+  }
+
+  /// The drafts and their returns can go out as a list: all of those shown, not
+  /// only the ones found in it.
+  List<Widget> _files() {
+    if (_doc != Doc.draft && _doc != Doc.draftReturn) return const [];
+    final days = _days;
+    final list = draftList(_doc, [
+      for (final one in _shown) one.record,
+    ], days == null ? null : (from: isoDay(days.start), to: isoDay(days.end)));
+    return [
+      FilesButton(
+        widget.desk,
+        title: _doc.past.now,
+        ticket: _ticket,
+        files: [(format: Format.pdf, needs: 'pdf_export.documents', name: list.name, document: list.document)],
+      ),
+    ];
   }
 
   Widget _older() => _asking ? const Waiting() : MoreLine(tr('Show older'), () => _ask(_rows.length), down: true);
@@ -169,10 +207,18 @@ class _HistoryPageState extends State<HistoryPage> {
           ltr('#$number'),
           if (day != null) fullDay(day),
           if (row['unit_count'] != null) stockLeft(units(row['in_stock_count']), units(row['unit_count'])),
+          if (_doc == Doc.draft) draftState(row['status_label'] ?? row['status']),
+          if (units(row['reserved_units']) case final held when held > 0) tr('%(n)s held', {'n': piecesText(held)}),
+          if (_doc == Doc.confirm) daysText(units(row['days_outstanding'])),
+          if (_doc == Doc.draftReturn) numbered(Doc.draft, units(row['draft_invoice_id'])),
         ].join(' · '),
+        style: _doc == Doc.confirm && units(row['days_outstanding']) >= 30
+            ? TextStyle(color: theme.colorScheme.ink(Tone.warn))
+            : null,
       ),
       trailing: Text(
-        ltr(exact(amount(row[_doc.amount]))),
+        // What is held without a price makes the rest no total.
+        units(row['unpriced_lines']) > 0 ? '—' : ltr(exact(amount(row[_doc.amount]))),
         style: theme.textTheme.bodyLarge?.copyWith(
           fontFeatures: const [FontFeature.tabularFigures()],
           color: theme.colorScheme.ink(_doc.tone),

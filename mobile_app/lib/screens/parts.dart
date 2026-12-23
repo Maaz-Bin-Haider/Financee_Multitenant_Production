@@ -86,6 +86,13 @@ class PageBody extends StatelessWidget {
   }
 }
 
+/// Back to the top of a page, where it says what was just done.
+void toTop(BuildContext context) {
+  final scroll = PrimaryScrollController.maybeOf(context);
+  if (scroll == null || !scroll.hasClients) return;
+  scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+}
+
 /// Two to a line, or one where the user's text is large.
 class Pairs extends StatelessWidget {
   const Pairs(this.children, {super.key});

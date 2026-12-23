@@ -31,7 +31,7 @@ class SalePage extends StatelessWidget {
       DocumentPage(desk: desk, doc: Doc.sale, number: number, opened: opened, said: said, shown: _shown);
 
   List<Widget> _shown(BuildContext context, Shown shown) {
-    final (:opened, :busy, :delete, again: _) = shown;
+    final (:opened, :busy, :delete, change: _, again: _) = shown;
     final document = opened.document, stage = desk.stage, paid = paidOf(document), printed = document['pdf_notes'];
     final rows = rowsOf(document['items']);
     final pieces = rows.fold(0, (sum, row) => sum + units(row['qty']));

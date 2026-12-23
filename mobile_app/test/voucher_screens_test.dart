@@ -342,7 +342,7 @@ void main() {
     testWidgets('shows no button to who may only look', (tester) async {
       final person = keeper(
         without: {
-          for (final doc in Doc.values) ...[doc.rights.add, ?doc.rights.change, doc.rights.delete],
+          for (final doc in Doc.values) ...[doc.rights.add, ?doc.rights.change, ?doc.rights.delete],
         },
       );
       await open(tester, moneyShop(person: person));

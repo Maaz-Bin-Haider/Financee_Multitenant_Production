@@ -36,10 +36,11 @@ Future<(Site, FakePhone)> open(
   return (site, phone);
 }
 
-Future<void> tap(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
+Future<void> tap(WidgetTester tester, String text, {bool first = false, bool last = false}) async {
+  final found = find.text(text), at = first ? found.first : (last ? found.last : found);
+  await tester.ensureVisible(at);
   await tester.pump(); // a page of slivers moves with its next frame
-  await tester.tap(find.text(text));
+  await tester.tap(at);
   await tester.pumpAndSettle();
 }
 
@@ -107,7 +108,7 @@ final everyRight = {
   'use_mobile_app',
   for (final part in Part.values) ...part.rights,
   for (final making in Making.values) making.right,
-  for (final doc in Doc.values) ...[doc.rights.add, ?doc.rights.change, doc.rights.delete],
+  for (final doc in Doc.values) ...[doc.rights.add, ?doc.rights.change, ?doc.rights.delete],
 };
 
 /// Someone who may do everything, in a company that has every part, on the day

@@ -43,6 +43,7 @@ def carried(twins, person, name):
     data = written(page.content.decode(), "stock-locations-data") if opens else None
     expected = opens and {
         "status": "success", "enabled": "stock-locations-notice" not in page.content.decode(), "manages": data["can_manage"],
+        "locations": data["locations"],
         "transfers": data["transfers"] and {key: data["transfers"][key] for key in ("can_ship", "can_receive", "company", "limit")}}
     chk(f"{twins.kind}: {name} is given what the page carries, or neither", (told.status_code == 200) == opens
         and (not opens or told.json() == expected), (page.status_code, told.content, expected))

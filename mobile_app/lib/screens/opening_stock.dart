@@ -39,7 +39,7 @@ class OpeningStockPage extends StatelessWidget {
       DocumentPage(desk: desk, doc: Doc.openingStock, number: number, opened: opened, said: said, shown: _shown);
 
   List<Widget> _shown(BuildContext context, Shown shown) {
-    final (:opened, :busy, :delete, :again) = shown;
+    final (:opened, :busy, :delete, change: _, :again) = shown;
     final document = opened.document, rows = rowsOf(document['items']);
     final vendor = '${document['vendor'] ?? ''}';
     return [

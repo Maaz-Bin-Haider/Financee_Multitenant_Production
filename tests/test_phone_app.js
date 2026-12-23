@@ -270,6 +270,76 @@ test("the app's own drawing of a return is asked for beside phone.js", async () 
   assert.strictEqual(log.scripts.filter((one) => one.endsWith("return_pdf.js")).length, 1, "once");
 });
 
+test("a transfer's slip is drawn as the website draws it", () => {
+  // The website's words for it, and the page's own script beside the app's.
+  const python = fs.readFileSync(path.join(__dirname, "../stock_locations/transfers.py"), "utf8");
+  const labels = Object.fromEntries([...python.matchAll(/"(\w+)": gettext_noop\("([^"]*)"\)/g)].map(([, key, text]) => [key, `~${text}`]));
+  const { drawSlip } = require("../static/js/stock_location_transfers.js");
+  const paper = (draw) => {
+    const calls = [];
+    class Page {
+      constructor(how) {
+        return new Proxy(this, { get: (_, name) => (name === "splitTextToSize" ? (text, width) => String(text).match(new RegExp(`.{1,${Math.floor(width / 2)}}`, "g"))
+          : (...given) => { calls.push([name, ...given]); }) });
+      }
+    }
+    draw(Page);
+    const now = {}, done = [];
+    for (const [name, ...given] of calls) {
+      if (/^set/.test(name)) now[name] = given; else done.push([name, ...given, { ...now }]);
+    }
+    return done;
+  };
+  const lines = (count, more = {}) => Array.from({ length: count }, (_, n) => ({ item_name: `PHONE ${n % 4}`, serial: `SN${n}`, state: "in_shipping", ...more }));
+  let compared = 0;
+  for (const [transfer, company] of [
+    [{ lines: lines(5) }, "Sample Mobile Traders"],
+    [{ lines: lines(5).concat(lines(3, { state: "cancelled" }), lines(2, { state: "received", item_name: "CASE" })), note: "By van, before noon. ".repeat(12) }, ""],
+    [{ lines: lines(400) }, "A"], [{ lines: lines(60, { serial: "S".repeat(40) }) }, "B"], [{ lines: lines(9, { serial: "S".repeat(60), item_name: "LONG NAME ".repeat(20) }) }, "C"],
+  ]) {
+    const full = { transfer_no: "TR-12", ship_date: "2026-12-20", from: "Main Shop", to: "Second Shop", note: "", ...transfer };
+    for (const right of [false, true]) {
+      const say = right ? (text) => `سند ${text}` : (text) => text, said = Object.fromEntries(Object.entries(labels).map(([key, text]) => [key, say(text)]));
+      const count = full.lines.filter((line) => line.state !== "cancelled").length;
+      const words = { title: said.slip_title, transfer: said.transfer, date: said.ship_date, from: said.from, to: said.to, note: said.note,
+        item: said.slip_item, serials: said.slip_serials, quantity: said.slip_quantity, total: said.slip_total.replace("%(count)s", count),
+        sender: said.slip_sender, receiver: said.slip_receiver };
+      const ours = paper((Page) => require(path.join(WEB, "transfer_pdf.js")).build(Page, full, company, words));
+      const site = paper((Page) => drawSlip(new Page(), full, said, company));
+      assert.ok(site.length > 20);
+      assert.deepStrictEqual(ours, site);
+      compared++;
+    }
+  }
+  assert.strictEqual(compared, 10);
+  // The app gives it the words the website's page has.
+  const dart = fs.readFileSync(path.join(__dirname, "../mobile_app/lib/transfers.dart"), "utf8");
+  const keys = { title: "slip_title", transfer: "transfer", date: "ship_date", from: "from", to: "to", note: "note", item: "slip_item",
+    serials: "slip_serials", quantity: "slip_quantity", total: "slip_total", sender: "slip_sender", receiver: "slip_receiver" };
+  for (const [key, name] of Object.entries(keys)) assert.ok(dart.includes(`'${key}': tr('${labels[name].slice(1)}'`), key);
+}); // the slip
+
+test("a file names the money of the company that asks for it, and no other's", async () => {
+  const { phone, log, root } = browser();
+  root.DraftReports = { proformaPdfOptions: () => ({ title: "Proforma", money: root.FINANCEE_CURRENCY }), pendingCsv: () => root.FINANCEE_CURRENCY };
+  const asked = (more) => JSON.stringify({ filename: "P.pdf", made: ["DraftReports", "proformaPdfOptions", [{}, {}]], ...more });
+  await phone.pdf(DESIGN, asked({ currency: "AED" }));
+  assert.deepStrictEqual([log.built.money, "currency" in log.built], ["AED", false]);
+  await phone.pdf(DESIGN, asked({}));
+  assert.strictEqual(log.built.money, undefined, "nothing is left of the last company's");
+  const file = await phone.csv(["/static/js/draft_reports.js"], JSON.stringify({ filename: "P.csv", currency: "OMR", made: ["DraftReports", "pendingCsv", [{}]] }));
+  await file.share();
+  assert.deepStrictEqual(log.shared.files[0].parts, ["\uFEFFOMR"]);
+});
+
+test("the files of drafts are made by functions the website still has", () => {
+  const { DraftReports } = { DraftReports: require("../static/js/draft_reports.js") };
+  const dart = ["drafts.dart", "screens/pending.dart"].map((name) => fs.readFileSync(path.join(__dirname, "../mobile_app/lib", name), "utf8")).join("");
+  const named = [...new Set([...dart.matchAll(/'((?:proforma|history|returnHistory|pending)(?:PdfOptions|Csv))'/g)].map(([, name]) => name))].sort();
+  assert.deepStrictEqual(named, ["historyPdfOptions", "pendingCsv", "pendingPdfOptions", "proformaPdfOptions", "returnHistoryPdfOptions"]);
+  for (const name of named) assert.strictEqual(typeof DraftReports[name], "function", name);
+});
+
 test("a list for Excel is the website's own, marked as UTF-8", async () => {
   const { phone, log, root } = browser();
   root.Lists = { csv: (rows) => rows.join("\n") };
@@ -378,7 +448,7 @@ test("every vendor file it names is there, in a version the website loads", () =
 });
 
 test("nothing the app loads is on another site", () => {
-  for (const name of ["phone.js", "return_pdf.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
+  for (const name of ["phone.js", "return_pdf.js", "transfer_pdf.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
     const source = fs.readFileSync(path.join(WEB, name), "utf8").replace(/\/\/ .*|\/\*[\s\S]*?\*\//g, "");
     assert.ok(!/https?:/.test(source), name);
   }

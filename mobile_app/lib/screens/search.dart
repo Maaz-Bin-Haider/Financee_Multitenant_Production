@@ -207,6 +207,7 @@ class _SearchPageState extends State<SearchPage> {
       (Doc.payment, Icons.call_made, ['Customer', 'Vendor', 'Both', 'Expense']),
       (Doc.sale, Icons.shopping_cart_checkout, ['Customer', 'Both']),
       (Doc.purchase, Icons.shopping_bag_outlined, ['Vendor', 'Both']),
+      (Doc.draft, Icons.edit_note, ['Customer', 'Both']),
     ])
       if (kinds.contains(kind) && widget.desk.mayAdd(doc))
         (icon, doc.fresh.now, () => start(context, widget.desk, doc, party: name)),

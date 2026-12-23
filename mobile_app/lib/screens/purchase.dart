@@ -90,7 +90,7 @@ class PurchasePage extends StatelessWidget {
   }
 
   List<Widget> _whole(BuildContext context, Shown shown, Beside beside, Widget items) {
-    final (:opened, :busy, :delete, again: _) = shown;
+    final (:opened, :busy, :delete, change: _, again: _) = shown;
     final document = opened.document, stage = desk.stage;
     final shipping = switch ((beside.shipped, desk.carried(Doc.purchase.key).shipping)) {
       (final shipped?, final ways?) => Shipping.of(shipped, ways: ways, vendor: '${document['Party'] ?? ''}'),

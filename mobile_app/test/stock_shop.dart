@@ -23,6 +23,12 @@ String placeOf(String screen, int number) => '/stock-locations/lookup/bill/$scre
 String released(String side) => '/invoice-allocations/return-preview/$side/';
 String listsOf(Doc doc) => '/mobile/api/screen/${doc.key}/';
 
+/// The documents of this shop: it has no drafts and one location only.
+final stocked = [
+  for (final doc in Doc.values)
+    if (doc.within == null) doc,
+];
+
 /// Someone who may do everything with stock.
 Json keeper({String stock = 'serial', Set<String> without = const {}, bool pdf = true, Set<String> also = const {}}) =>
     {
@@ -31,18 +37,18 @@ Json keeper({String stock = 'serial', Set<String> without = const {}, bool pdf =
         'use_mobile_app',
         'view_party',
         ...{
-          for (final doc in Doc.values) ...['view_${doc.key}', doc.rights.add, ?doc.rights.change, doc.rights.delete],
+          for (final doc in stocked) ...['view_${doc.key}', doc.rights.add, ?doc.rights.change, ?doc.rights.delete],
           'reclassify_opening_balance',
           ...also,
         }.difference(without),
       ],
       'features': {
-        for (final doc in Doc.values) doc == Doc.sale ? 'sales' : '${doc.key}s': true,
+        for (final doc in stocked) doc == Doc.sale ? 'sales' : '${doc.key}s': true,
         'opening_stock': true,
         'contra': true,
         'pdf_export.documents': pdf,
       },
-      'pages': {for (final doc in Doc.values) doc.key: doc.save},
+      'pages': {for (final doc in stocked) doc.key: doc.save},
     };
 
 const shops = {
@@ -293,6 +299,7 @@ Future<void> openAll(WidgetTester tester, Doc doc) async {
     Doc.receipt => 'Receive Money',
     Doc.payment => 'Pay Money',
     Doc.contra => 'Transfer Money',
+    _ => throw ArgumentError(doc), // test/draft_shop.dart
   });
 }
 

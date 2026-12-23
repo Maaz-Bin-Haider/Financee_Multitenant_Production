@@ -165,6 +165,90 @@ List<Paid> paidOf(Json document) => [
     ),
 ];
 
+// ── Lines whose serials say what they are ────────────────────────
+
+/// The lines of an entry that serials come into: each goes to the line of its
+/// own item.
+mixin SerialLines on SerialEntry {
+  final List<SaleLine> lines = [];
+  int _uses = 0;
+
+  /// What stands there when nothing else does.
+  SaleLine? get blank => null;
+
+  Iterable<SerialLine> get serialLines => lines.whereType<SerialLine>();
+
+  @override
+  Iterable<String> get placed => serialLines.expand((line) => line.serials);
+
+  @override
+  int get pieces => lines.fold(0, (sum, line) => sum + line.pieces);
+
+  @override
+  int get total => lines.fold(0, (sum, line) => sum + line.cents);
+
+  @override
+  String? itemOf(String serial) => serialLines.where((line) => line.serials.contains(serial)).firstOrNull?.item;
+
+  /// Of several lines of one item, which differ in price, the one used last.
+  @override
+  void place(String serial, String item) {
+    final same = serialLines.where((line) => line.item == item);
+    final line = same.isEmpty ? SerialLine(item) : same.reduce((a, b) => b._used > a._used ? b : a);
+    if (same.isEmpty) lines.add(line);
+    line.serials.add(serial);
+    line._used = ++_uses;
+  }
+
+  /// A line goes with its last serial.
+  @override
+  void takeOut(String serial) {
+    for (final line in serialLines) {
+      line.serials.remove(serial);
+    }
+    lines.removeWhere((line) => line is SerialLine && line.serials.isEmpty);
+  }
+
+  void setPrice(SaleLine line, String value) {
+    line
+      ..price = value
+      .._used = ++_uses;
+    changed();
+  }
+
+  /// Takes a line off, and gives the way to put it back.
+  void Function() removeLine(SaleLine line) {
+    final at = lines.indexOf(line);
+    lines.remove(line);
+    if (lines.isEmpty) lines.addAll([?blank]);
+    changed();
+    return () {
+      if (line is SerialLine) {
+        line.serials.removeWhere(has); // what was scanned again since is there already
+        if (line.serials.isEmpty) return;
+      }
+      lines
+        ..removeWhere((one) => one is CountedLine && one.untouched)
+        ..insert(at.clamp(0, lines.length), line);
+      changed();
+    };
+  }
+
+  /// Moves these serials to a line of their own, for another price.
+  void split(SerialLine line, Set<String> serials) {
+    final other = SerialLine(line.item, serials: line.serials.where(serials.contains)).._used = ++_uses;
+    line.serials.removeWhere(serials.contains);
+    lines.insert(lines.indexOf(line) + 1, other);
+    changed();
+  }
+}
+
+/// A list of texts in something the server sent.
+List<String> textsOf(Object? value) => [
+  if (value is List)
+    for (final one in value) '${one ?? ''}',
+];
+
 // ── A sale being entered ─────────────────────────────────────────
 
 /// The party the website books a cash sale to.
@@ -175,9 +259,9 @@ const cashParty = 'Cash Sale';
 const longestNote = 200;
 const longestPdfNote = 1000;
 
-class SaleEntry extends SerialEntry {
+class SaleEntry extends SerialEntry with SerialLines {
   SaleEntry(Session session, this.stock, {required super.day}) : super(session, Doc.sale) {
-    if (stock == Stock.quantity) lines.add(CountedLine());
+    lines.addAll([?blank]);
   }
 
   /// A saved one, to change it.
@@ -198,10 +282,10 @@ class SaleEntry extends SerialEntry {
       final item = '${row['item_name']}', price = priceText(amount(row['unit_price']));
       if (stock == Stock.quantity || row['by_quantity'] == true) {
         final pieces = units(row['qty']);
-        lines.add(CountedLine(item: item, price: price, quantity: '$pieces', notes: _texts(row['notes'])));
+        lines.add(CountedLine(item: item, price: price, quantity: '$pieces', notes: textsOf(row['notes'])));
         held[itemKey(item)] = (held[itemKey(item)] ?? 0) + pieces;
       } else {
-        lines.add(SerialLine(item, price: price, serials: _texts(row['serials'])));
+        lines.add(SerialLine(item, price: price, serials: textsOf(row['serials'])));
       }
     }
     if (document['pdf_notes'] case final Json printed) {
@@ -220,8 +304,13 @@ class SaleEntry extends SerialEntry {
       final item = line['item'] as String, price = line['price'] as String;
       lines.add(
         line['serials'] is List
-            ? SerialLine(item, price: price, serials: _texts(line['serials']))
-            : CountedLine(item: item, price: price, quantity: line['quantity'] as String, notes: _texts(line['notes'])),
+            ? SerialLine(item, price: price, serials: textsOf(line['serials']))
+            : CountedLine(
+                item: item,
+                price: price,
+                quantity: line['quantity'] as String,
+                notes: textsOf(line['notes']),
+              ),
       );
     }
     held.addAll((kept['held'] as Json).cast<String, int>());
@@ -232,14 +321,10 @@ class SaleEntry extends SerialEntry {
     ticked = (kept['ticked'] as List?)?.cast<int>().toSet();
   }
 
-  static List<String> _texts(Object? value) => [
-    if (value is List)
-      for (final one in value) '${one ?? ''}',
-  ];
-
   final Stock stock;
-  final List<SaleLine> lines = [];
-  int _uses = 0;
+
+  @override
+  SaleLine? get blank => stock == Stock.quantity ? CountedLine() : null;
 
   /// The pieces a saved one holds of each item kept by quantity: it may keep
   /// them on top of what is in stock.
@@ -293,32 +378,19 @@ class SaleEntry extends SerialEntry {
 
   // ── Lines ──────────────────────────────────────────────────
 
-  Iterable<SerialLine> get _serialLines => lines.whereType<SerialLine>();
   Iterable<CountedLine> get counted => lines.whereType<CountedLine>();
-
-  @override
-  Iterable<String> get placed => _serialLines.expand((line) => line.serials);
-
-  @override
-  int get pieces => lines.fold(0, (sum, line) => sum + line.pieces);
-
-  @override
-  int get total => lines.fold(0, (sum, line) => sum + line.cents);
 
   @override
   bool get empty => super.empty && counted.every((line) => line.untouched) && pdfNote.trim().isEmpty && ticked == null;
 
   @override
   void changed() {
-    checkout._check(total);
+    checkout._check(this.total);
     super.changed();
   }
 
   @override
-  String? itemOf(String serial) => _serialLines.where((line) => line.serials.contains(serial)).firstOrNull?.item;
-
-  @override
-  Future<({Map<String, String> items, Map<String, String> why})> look(List<String> serials) async {
+  Future<Looked> look(List<String> serials) async {
     final answer = await session.ask('/sale/bulk-lookup/', send: {'serials': serials, 'sale_id': number});
     final items = <String, String>{}, why = <String, String>{};
     if (!answer.done) return (items: items, why: why);
@@ -334,33 +406,6 @@ class SaleEntry extends SerialEntry {
       why[serial] = reasons[serial] ?? reasons['AS-…'] ?? answer.message;
     }
     return (items: items, why: why);
-  }
-
-  /// Each serial goes to the line of its own item: of several, which differ in
-  /// price, the one used last.
-  @override
-  void place(String serial, String item) {
-    final same = _serialLines.where((line) => line.item == item);
-    final line = same.isEmpty ? SerialLine(item) : same.reduce((a, b) => b._used > a._used ? b : a);
-    if (same.isEmpty) lines.add(line);
-    line.serials.add(serial);
-    line._used = ++_uses;
-  }
-
-  /// A line goes with its last serial.
-  @override
-  void takeOut(String serial) {
-    for (final line in _serialLines) {
-      line.serials.remove(serial);
-    }
-    lines.removeWhere((line) => line is SerialLine && line.serials.isEmpty);
-  }
-
-  void setPrice(SaleLine line, String value) {
-    line
-      ..price = value
-      .._used = ++_uses;
-    changed();
   }
 
   CountedLine addCounted() {
@@ -404,32 +449,6 @@ class SaleEntry extends SerialEntry {
   /// Every serial typed as a note, whichever line it is on.
   Iterable<String> get allNotes => counted.expand((line) => line.shownNotes).where((note) => note.isNotEmpty);
 
-  /// Takes a line off, and gives the way to put it back.
-  void Function() removeLine(SaleLine line) {
-    final at = lines.indexOf(line);
-    lines.remove(line);
-    if (lines.isEmpty && stock == Stock.quantity) lines.add(CountedLine());
-    changed();
-    return () {
-      if (line is SerialLine) {
-        line.serials.removeWhere(has); // what was scanned again since is there already
-        if (line.serials.isEmpty) return;
-      }
-      lines
-        ..removeWhere((one) => one is CountedLine && one.untouched)
-        ..insert(at.clamp(0, lines.length), line);
-      changed();
-    };
-  }
-
-  /// Moves these serials to a line of their own, for another price.
-  void split(SerialLine line, Set<String> serials) {
-    final other = SerialLine(line.item, serials: line.serials.where(serials.contains)).._used = ++_uses;
-    line.serials.removeWhere(serials.contains);
-    lines.insert(lines.indexOf(line) + 1, other);
-    changed();
-  }
-
   // ── What stands in the way, and what is sent ───────────────
 
   @override
@@ -448,7 +467,7 @@ class SaleEntry extends SerialEntry {
           if (note.isNotEmpty && !seen.add(itemKey(note)))
             (text: tr('The serial "%(serial)s" is typed more than once on this sale.', {'serial': note}), spot: line),
       if (cash && number == null)
-        if (checkout.problem(total) case final problem?) (text: problem, spot: Spot.payment),
+        if (checkout.problem(this.total) case final problem?) (text: problem, spot: Spot.payment),
     ];
   }
 
@@ -495,7 +514,7 @@ class SaleEntry extends SerialEntry {
       'description': note.trim(),
       'sale_type': cash ? 'cash' : 'credit',
       'pdf_notes': ?notes,
-      if (cash && number == null) 'walk_in_payment': ?checkout.sent(total),
+      if (cash && number == null) 'walk_in_payment': ?checkout.sent(this.total),
     };
   }
 
@@ -632,11 +651,11 @@ Map<String, Object?> salePaper(Json document, Json details, SignedIn stage) {
                 'serials': byQuantity
                     ? noteLines(
                         [
-                          for (final note in SaleEntry._texts(row['notes']))
+                          for (final note in textsOf(row['notes']))
                             if (note.trim().isNotEmpty) note.trim(),
                         ].join(', '),
                       )
-                    : SaleEntry._texts(row['serials']),
+                    : textsOf(row['serials']),
                 'ownLines': byQuantity,
               },
           ],

@@ -17,7 +17,7 @@ import 'unsaved.dart';
 typedef Returnable = ({int document, String day, String item, int? cents, int left});
 
 /// Whether these are pieces from a customer, and not on their way to a vendor.
-bool fromCustomer(Doc doc) => doc == Doc.saleReturn;
+bool fromCustomer(Doc doc) => doc != Doc.purchaseReturn;
 
 /// "Invoice #41 · USB CHARGER".
 String choiceText(Doc doc, int document, String item) => fromCustomer(doc)
@@ -179,7 +179,15 @@ class ReturnEntry extends SerialEntry {
 
   // ── How each side calls them ───────────────────────────────
 
-  static String partyOf(Doc doc, Json document) => '${document[fromCustomer(doc) ? 'Customer' : 'Vendor'] ?? ''}';
+  static String partyOf(Doc doc, Json document) {
+    final name = switch (doc) {
+      Doc.saleReturn => 'Customer',
+      Doc.purchaseReturn => 'Vendor',
+      _ => 'Party',
+    };
+    return '${document[name] ?? ''}';
+  }
+
   static String priceIn(Doc doc) => fromCustomer(doc) ? 'sold_price' : 'unit_price';
   static String sourceIn(Doc doc) => fromCustomer(doc) ? 'invoice_id' : 'bill_id';
   static String cashOf(Doc doc) => fromCustomer(doc) ? cashParty : 'Cash Purchase';
@@ -207,42 +215,28 @@ class ReturnEntry extends SerialEntry {
   @override
   String? itemOf(String serial) => back[serial]?.item;
 
-  /// The website asks about one serial at a time, and so does this: a few at
-  /// once, so that a long list does not use up what one person may ask.
   @override
-  Future<({Map<String, String> items, Map<String, String> why})> look(List<String> serials) async {
-    final items = <String, String>{}, why = <String, String>{}, left = [...serials];
-    Future<void> some() async {
-      while (left.isNotEmpty) {
-        final serial = left.removeAt(0);
-        if (own[serial] case (:final item, :final cents)) {
-          items[serial] = item;
-          _prices[serial] = cents;
-          continue;
-        }
-        final page = fromCustomer(doc) ? 'saleReturn' : 'purchaseReturn';
-        final Answer answer;
-        try {
-          answer = await session.ask('/$page/lookup/${Uri.encodeComponent(serial)}/');
-        } on NoAnswer {
-          left.clear(); // no connection: the rest is not asked in vain
-          return;
-        }
-        if (answer.done) {
-          items[serial] = '${answer.body['item_name'] ?? ''}';
-          _prices[serial] = amount(answer.body['item_price']);
-        } else if (answer.code == 200 && answer.message.isNotEmpty) {
-          why[serial] = _named(serial, answer.message);
-        }
+  Future<Looked> look(List<String> serials) async {
+    final others = [
+      for (final serial in serials)
+        if (!own.containsKey(serial)) serial,
+    ];
+    final looked = await lookEach(others, askOf);
+    for (final serial in serials) {
+      if (own[serial] case (:final item, :final cents)) {
+        looked.items[serial] = item;
+        _prices[serial] = cents;
       }
     }
-
-    await Future.wait([for (var n = 0; n < 4; n++) some()]);
-    return (items: items, why: why);
+    return looked;
   }
 
-  /// In a list of refusals each has to say which serial it is about.
-  static String _named(String serial, String why) => why.contains(serial) ? why : '${ltr(serial)}: $why';
+  /// Asks whether one serial can come back, and at what.
+  Future<Answer> askOf(String serial) =>
+      session.ask('/${fromCustomer(doc) ? 'saleReturn' : 'purchaseReturn'}/lookup/${Uri.encodeComponent(serial)}/');
+
+  @override
+  void heard(String serial, Json said) => _prices[serial] = amount(said['item_price'] ?? said['sold_price']);
 
   @override
   void place(String serial, String item) => back[serial] = (item: item, cents: _prices[serial] ?? 0);
@@ -265,9 +259,9 @@ class ReturnEntry extends SerialEntry {
 
   /// What this party can still return; null until the server has said it. It is
   /// no part of the entry: hearing it changes nothing that has to be saved.
-  List<Returnable>? get choices => heard.value.choices;
-  bool get choicesFailed => heard.value.failed;
-  final heard = ValueNotifier<({List<Returnable>? choices, bool failed})>((choices: null, failed: false));
+  List<Returnable>? get choices => returnable.value.choices;
+  bool get choicesFailed => returnable.value.failed;
+  final returnable = ValueNotifier<({List<Returnable>? choices, bool failed})>((choices: null, failed: false));
   String? _askedFor;
 
   Iterable<BackLine> get _real => lines.where((line) => !line.untouched);
@@ -277,7 +271,7 @@ class ReturnEntry extends SerialEntry {
     if (stock == Stock.serial || refunded) return;
     final whom = partyName;
     if (whom == _askedFor && !again) return;
-    heard.value = (choices: whom.isEmpty ? const [] : null, failed: false);
+    returnable.value = (choices: whom.isEmpty ? const [] : null, failed: false);
     _askedFor = whom;
     if (whom.isEmpty) return;
     Answer? answer;
@@ -291,7 +285,7 @@ class ReturnEntry extends SerialEntry {
     }
     if (whom != _askedFor) return; // another party was chosen since
     final day = fromCustomer(doc) ? 'invoice_date' : 'bill_date';
-    heard.value = (
+    returnable.value = (
       failed: answer == null || !answer.done,
       choices: answer == null || !answer.done
           ? null
@@ -487,7 +481,11 @@ class ReturnEntry extends SerialEntry {
   /// Asks which payments it sets free.
   Future<({List<Json> releases, String? refused})> askReleases() async {
     final answer = await session.ask(
-      '/invoice-allocations/return-preview/${fromCustomer(doc) ? 'sale' : 'purchase'}/',
+      '/invoice-allocations/return-preview/${switch (doc) {
+        Doc.saleReturn => 'sale',
+        Doc.purchaseReturn => 'purchase',
+        _ => 'draft',
+      }}/',
       send: {..._moved, 'return_id': number, if (_real.isNotEmpty) 'party_name': partyName},
     );
     if (answer.body['releases'] case final List rows) return (releases: rowsOf(rows).toList(), refused: null);

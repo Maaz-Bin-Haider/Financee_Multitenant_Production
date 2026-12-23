@@ -15,6 +15,7 @@ import 'entry_parts.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
 import 'sale.dart';
+import 'whereabouts.dart';
 
 void changeSale(BuildContext context, Desk desk, Opened opened) =>
     startChange(context, desk, SaleEntry.edit(desk.session, desk.stage.stock, opened));
@@ -152,6 +153,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
         ..._head(),
         if (!byQuantity) ...[SerialBox(key: _box, phone: desk.phone, focus: _serials, add: entry.add), ..._asides()],
         ..._lines(),
+        if (lists.places) WhereBox(desk, 'sale', [...entry.placed]),
         if (entry.stock != Stock.serial)
           OutlinedButton.icon(
             key: _itemsAt,
@@ -263,7 +265,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   }
 }
 
-/// One line of a sale: an item at one price.
+/// One line of a sale or a draft: an item at one price.
 class LineCard extends StatefulWidget {
   const LineCard({
     super.key,
@@ -271,18 +273,22 @@ class LineCard extends StatefulWidget {
     required this.entry,
     required this.line,
     required this.lists,
-    required this.hint,
+    this.hint,
     required this.tried,
     required this.remove,
+    this.expected = false,
   });
 
   final Desk desk;
-  final SaleEntry entry;
+  final SerialLines entry;
   final SaleLine line;
   final Carried lists;
   final Hint? hint;
   final bool tried;
   final VoidCallback remove;
+
+  /// Its price is only an expected one, and may be left out.
+  final bool expected;
 
   @override
   State<LineCard> createState() => LineCardState();
@@ -310,8 +316,11 @@ class LineCardState extends State<LineCard> {
     _ => _price,
   };
 
+  /// Only a sale has lines by quantity.
+  SaleEntry get _sale => widget.entry as SaleEntry;
+
   void _pickItem(String name) {
-    widget.entry.setItem(widget.line as CountedLine, name);
+    _sale.setItem(widget.line as CountedLine, name);
     if (name.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) wanted.requestFocus();
@@ -354,7 +363,7 @@ class LineCardState extends State<LineCard> {
                       Expanded(
                         child: QuantityBox(
                           text: line.quantity,
-                          changed: (text) => widget.entry.setQuantity(line, text),
+                          changed: (text) => _sale.setQuantity(line, text),
                           focus: _quantity,
                           tried: widget.tried && !line.untouched,
                         ),
@@ -375,9 +384,9 @@ class LineCardState extends State<LineCard> {
   Widget _priceBox(SaleLine line, {required bool tried}) => FigureBox(
     text: line.price,
     changed: (text) => widget.entry.setPrice(line, text),
-    label: tr('Unit Price'),
+    label: widget.expected ? tr('Expected Rate') : tr('Unit Price'),
     focus: _price,
-    problem: priceProblem(line.price, tried: tried),
+    problem: priceProblem(line.price, tried: tried && !widget.expected),
   );
 
   Widget _serials(BuildContext context, SerialLine line) => ListTile(
@@ -394,7 +403,7 @@ class LineCardState extends State<LineCard> {
   );
 
   List<Widget> _counted(BuildContext context, CountedLine line) {
-    final colours = Theme.of(context).colorScheme, lists = widget.lists, entry = widget.entry, hint = widget.hint;
+    final colours = Theme.of(context).colorScheme, lists = widget.lists, entry = _sale, hint = widget.hint;
     Hint of(Stocked one) {
       final mine = entry.held[itemKey(one.name)] ?? 0;
       return (key: mine > 0 ? 'more_in_stock' : 'in_stock', count: one.count, short: one.count == 0 && mine == 0);
@@ -449,7 +458,7 @@ class LineCardState extends State<LineCard> {
 class _SerialsPage extends StatefulWidget {
   const _SerialsPage({required this.entry, required this.line});
 
-  final SaleEntry entry;
+  final SerialLines entry;
   final SerialLine line;
 
   @override

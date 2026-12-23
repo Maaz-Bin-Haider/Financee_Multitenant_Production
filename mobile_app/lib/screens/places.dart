@@ -4,13 +4,18 @@ import '../desk.dart';
 import '../language.dart';
 import '../session.dart';
 import '../unsaved.dart' show Doc;
+import 'confirm.dart';
+import 'draft.dart';
 import 'entering.dart' show start;
 import 'history.dart';
+import 'locations.dart';
 import 'opening_stock.dart';
 import 'parts.dart';
+import 'pending.dart';
 import 'purchase.dart';
 import 'return.dart';
 import 'sale.dart';
+import 'transfer.dart';
 import 'voucher.dart';
 
 /// The parts of the menus, in the order of the website's side panel
@@ -121,7 +126,7 @@ enum Making {
   contra(Place.contra, Phrase('Transfer'), Phrase('Transfer Money'), 'create_contra_entry'),
   saleReturn(Place.saleReturn, Phrase('Sale Return'), Phrase('Sale Return'), 'create_sale_return'),
   purchaseReturn(Place.purchaseReturn, Phrase('Purchase Return'), Phrase('Purchase Return'), 'create_purchase_return'),
-  draft(Place.draft, Phrase('Draft Invoice'), Phrase('New draft'), 'create_draft_invoice'),
+  draft(Place.draft, Phrase('Draft Invoice'), Phrase('New Draft'), 'create_draft_invoice'),
   party(Place.party, Phrase('Add Party'), Phrase('Add Customer or Supplier'), 'create_party', 'add_party'),
   item(Place.item, Phrase('Add Item'), Phrase('Add Item'), 'create_item', 'add_item');
 
@@ -165,6 +170,8 @@ void openPage(BuildContext context, Widget page) =>
 /// The app's own screen of a place, or the way to the website until it has one.
 void openPlace(BuildContext context, Desk desk, Place place) => openPage(context, switch (place) {
   Place.openingStock => HistoryPage(desk: desk, doc: Doc.openingStock, head: [EquityCard(desk)]),
+  Place.pending => PendingPage(desk: desk),
+  Place.locations => LocationsPage(desk: desk),
   _ => switch (Doc.of(place.key)) {
     final doc? => HistoryPage(desk: desk, doc: doc),
     null => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
@@ -182,7 +189,10 @@ void startNew(BuildContext context, Desk desk, Making making) => switch (Doc.of(
 void openDocument(BuildContext context, Desk desk, Doc doc, int number) => openPage(context, switch (doc) {
   Doc.sale => SalePage(desk: desk, number: number),
   Doc.purchase => PurchasePage(desk: desk, number: number),
-  Doc.saleReturn || Doc.purchaseReturn => ReturnPage(desk: desk, doc: doc, number: number),
+  Doc.saleReturn || Doc.purchaseReturn || Doc.draftReturn => ReturnPage(desk: desk, doc: doc, number: number),
+  Doc.draft => DraftPage(desk: desk, number: number),
+  Doc.confirm => ConfirmPage(desk: desk, number: number),
+  Doc.transfer => TransferPage(desk: desk, number: number),
   Doc.openingStock => OpeningStockPage(desk: desk, number: number),
   Doc.receipt || Doc.payment || Doc.contra => VoucherPage(desk: desk, doc: doc, number: number),
 });

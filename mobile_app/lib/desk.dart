@@ -36,14 +36,22 @@ class Desk extends ChangeNotifier {
   Carried carried(String page) => _carried[page] ??= Carried(session, page);
 
   /// Whether they may open such documents, and make, change or delete one.
-  bool maySee(Doc doc) => stage.pages.containsKey(doc.key);
+  bool maySee(Doc doc) =>
+      stage.pages.containsKey(doc.page) && (doc != Doc.transfer || stage.may('view_stock_transfer'));
   bool mayAdd(Doc doc) => _may(doc, doc.rights.add);
   bool mayChange(Doc doc) => doc.rights.change != null && _may(doc, doc.rights.change!);
-  bool mayDelete(Doc doc) => _may(doc, doc.rights.delete);
+  bool mayDelete(Doc doc) => doc.rights.delete != null && _may(doc, doc.rights.delete!);
   bool _may(Doc doc, String right) => maySee(doc) && stage.may(right) && !stage.readOnly;
 
+  /// The document whose new page is about to open; its old one gives way.
+  (String kind, int number)? replaced;
+
   /// Something was saved or deleted.
-  void posted() => notifyListeners();
+  void posted([(String, int)? document]) {
+    replaced = document;
+    notifyListeners();
+    replaced = null;
+  }
 
   @override
   void dispose() {

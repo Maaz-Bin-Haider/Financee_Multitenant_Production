@@ -5,18 +5,23 @@ import '../api.dart' show NoAnswer;
 import '../carried.dart';
 import '../deals.dart' show Need;
 import '../desk.dart';
+import '../drafts.dart';
 import '../intake.dart';
 import '../language.dart';
 import '../returns.dart';
 import '../sale.dart';
+import '../transfers.dart';
 import '../unsaved.dart';
 import '../vouchers.dart';
+import 'confirm.dart';
+import 'draft_entry.dart';
 import 'entry_parts.dart';
 import 'intake_entry.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
 import 'return_entry.dart';
 import 'sale_entry.dart';
+import 'transfer_entry.dart';
 import 'voucher_entry.dart';
 
 Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (entry) {
@@ -24,6 +29,9 @@ Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (ent
   final IntakeEntry intake => IntakeEntryPage(desk: desk, entry: intake, again: again),
   final ReturnEntry back => ReturnEntryPage(desk: desk, entry: back, again: again),
   final MoneyEntry money => MoneyEntryPage(desk: desk, entry: money, again: again),
+  final DraftEntry draft => DraftEntryPage(desk: desk, entry: draft, again: again),
+  final ConfirmEntry confirm => ConfirmEntryPage(desk: desk, entry: confirm, again: again),
+  final TransferEntry transfer => TransferEntryPage(desk: desk, entry: transfer, again: again),
   _ => throw ArgumentError(entry.doc),
 };
 
@@ -35,6 +43,10 @@ Unsaved newEntry(Desk desk, Doc doc, {String party = ''}) {
     Doc.purchase || Doc.openingStock => IntakeEntry(session, doc, stock, day: today)..party = party,
     Doc.saleReturn || Doc.purchaseReturn => ReturnEntry(session, doc, stock, day: today),
     Doc.receipt || Doc.payment || Doc.contra => MoneyEntry(doc, day: today, party: party),
+    Doc.draft => DraftEntry(session, day: today)..party = party,
+    Doc.draftReturn => DraftReturnEntry(session, day: today),
+    Doc.transfer => TransferEntry(session, day: today),
+    Doc.confirm => throw ArgumentError(doc), // it begins with a draft
   };
 }
 
@@ -79,7 +91,11 @@ Future<void> startChange(BuildContext context, Desk desk, Unsaved entry) async {
 }
 
 /// "New Sale", or "Sale Invoice #41".
-String titleOf(Unsaved entry) => entry.number == null ? entry.doc.fresh.now : numbered(entry.doc, entry.number!);
+String titleOf(Unsaved entry) => switch (entry) {
+  Unsaved(number: null) => entry.doc.fresh.now,
+  TransferEntry(:final called) => '${entry.doc.named.now} ${ltr(called)}',
+  _ => numbered(entry.doc, entry.number!),
+};
 
 String numbered(Doc doc, int number) => '${doc.named.now} ${ltr('#$number')}';
 
@@ -214,6 +230,7 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
   String get label;
   String get about;
   int get total;
+  String get figure => ltr('${signOf(desk.stage.currency)} ${exact(total)}');
 
   /// The lists of the page: what is sent may depend on them.
   Carried get lists;
@@ -340,7 +357,7 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
             : SaveBar(
                 label: label,
                 about: about,
-                figure: ltr('${signOf(desk.stage.currency)} ${exact(total)}'),
+                figure: figure,
                 busy: busy,
                 onSave: save,
                 problems: [

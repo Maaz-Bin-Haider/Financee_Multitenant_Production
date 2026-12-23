@@ -145,6 +145,10 @@ String fullDay(String iso) => apart(DateFormat('d MMMM y', _now.name).format(_da
 String moment(DateTime at) =>
     [apart(DateFormat('d MMMM y', _now.name).format(at)), ltr(DateFormat('HH:mm').format(at))].join(', ');
 
+/// "03 Sep 2026", as the website's draft papers have a day, in English in every
+/// language.
+String printedDay(String iso) => DateFormat('dd MMM y', 'en').format(_day(iso));
+
 /// "Wed", "Dec" and "December 2026": the names of a chart's bars.
 String weekDay(String iso) => DateFormat('EEE', _now.name).format(_day(iso));
 String shortMonth(String iso) => DateFormat('MMM', _now.name).format(_day(iso));

@@ -51,7 +51,7 @@ class VoucherPage extends StatelessWidget {
       DocumentPage(desk: desk, doc: doc, number: number, opened: opened, said: said, shown: _shown);
 
   List<Widget> _shown(BuildContext context, Shown shown) {
-    final (:opened, :busy, :delete, again: _) = shown;
+    final (:opened, :busy, :delete, change: _, again: _) = shown;
     final document = opened.document, stage = desk.stage, number = doc.numberOf(document);
     final day = dayIn(document[doc.dated]) ?? '', note = '${document['description'] ?? ''}';
     return [
@@ -192,7 +192,7 @@ class TogetherPage extends StatelessWidget {
   ];
 
   List<Widget> _all(BuildContext context, Shown shown, Json group) {
-    final (:opened, :busy, :delete, again: _) = shown;
+    final (:opened, :busy, :delete, change: _, again: _) = shown;
     final stage = desk.stage, entries = rowsOf(group['entries']), day = '${group['entry_date']}';
     final names = ['${group['party_name']}', if (doc.to != null) '${group['to_party_name']}'];
     final count = {'count': entries.length};

@@ -331,9 +331,9 @@ void main() {
           if (one != Making.payment && one != Making.item) one.name,
       ],
     );
-    await tap(tester, 'New draft');
+    await tap(tester, 'Add Customer or Supplier');
     await tap(tester, 'Open on the website');
-    expect(phone.opened, ['/website/draft/']);
+    expect(phone.opened, ['/website/add_party/']);
   });
 
   testWidgets('a sale in the list of entries opens, for who may see sales', (tester) async {

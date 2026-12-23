@@ -218,8 +218,9 @@ class Twin:
                 for name in names:
                     if re.search(r"user|actor|_by", name) and kept[name] in (self.t.user_id, str(self.t.user_id)):
                         kept[name] = "the owner"
-                    elif name == "payload" and isinstance(kept[name], list):  # what a request asked, and who did
-                        kept[name] = ["the owner" if one == self.t.user_id else one for one in kept[name]]
+                    elif name == "payload" and isinstance(kept[name], list) and kept[name][-1] == self.t.user_id:
+                        # What a request asked, and at the end who did. A transfer may have the same number.
+                        kept[name] = [*kept[name][:-1], "the owner"]
                 rows.append(kept)
             if table == "journallines":
                 rows = lines_in_order(rows)

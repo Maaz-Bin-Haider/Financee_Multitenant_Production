@@ -45,7 +45,7 @@ class _ReturnEntryPageState extends State<ReturnEntryPage> with Entering<ReturnE
   @override
   late final Carried lists = desk.carried(widget.entry.doc.key);
   @override
-  Listenable get heard => entry.heard;
+  Listenable get heard => entry.returnable;
 
   @override
   void initState() {
@@ -192,12 +192,16 @@ class _ReturnEntryPageState extends State<ReturnEntryPage> with Entering<ReturnE
 
   /// Credit or cash, with whom, and the day.
   List<Widget> _head() => [
-    if (entry.number != null)
+    if (_doc == Doc.draftReturn && entry.party.isEmpty)
+      Notice(tr('Scan what comes back: the first piece says whose return it is.'), tone: Tone.plain)
+    else if (entry.number != null || _doc == Doc.draftReturn)
       InputDecorator(
         decoration: InputDecoration(
           labelText: _sale ? tr('Customer / Party') : tr('Vendor / Party'),
           prefixIcon: const Icon(Icons.person_outline),
-          helperText: _sale
+          helperText: entry.number == null
+              ? tr('From the first piece. Another customer needs a return of their own.')
+              : _sale
               ? tr('The customer of a saved return cannot be changed.')
               : tr('The vendor of a saved return cannot be changed.'),
           helperMaxLines: 2,

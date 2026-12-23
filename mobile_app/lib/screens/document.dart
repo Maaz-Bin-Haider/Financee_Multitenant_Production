@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../amounts.dart';
 import '../api.dart';
+import '../deals.dart' show piecesText;
 import '../desk.dart';
 import '../language.dart';
 import '../unsaved.dart';
@@ -11,13 +12,15 @@ import 'parts.dart';
 
 /// What a document's own part of its page is given: the document, whether
 /// something is on its way, the way to delete it, after a question and with
-/// other data than usual, and the way to open it again after its page has
-/// changed something about it: the document is another one then, and only the
-/// new one may be deleted.
+/// other data than usual, the way to change something else about it, with what
+/// to say then, and the way to open it again after its page has changed
+/// something about it: the document is another one then, and only the new one
+/// may be deleted.
 typedef Shown = ({
   Opened opened,
   bool busy,
   void Function(String question, {String? also, Json? data}) delete,
+  void Function(String path, Json data, {String? named, required String said}) change,
   void Function(String said) again,
 });
 
@@ -34,15 +37,19 @@ class DocumentPage extends StatefulWidget {
     this.opened,
     this.said,
     this.title,
+    this.called,
   });
 
   final Desk desk;
   final Doc doc;
   final int number;
 
-  /// For a page that is about more than the one document: it has none before
+  /// For a page that is about more than the one document, and has none before
   /// or after it.
   final String? title;
+
+  /// What it is called, where that is not its number.
+  final String Function(Json document)? called;
 
   /// What it says.
   final List<Widget> Function(BuildContext context, Shown shown) shown;
@@ -63,7 +70,10 @@ class _DocumentPageState extends State<DocumentPage> {
   bool _opening = false;
   int _asked = 0;
 
-  late final _errand = Errand(_desk, widget.doc.key, told: _told)..addListener(_drawn);
+  /// What to say of the change that is on its way; null while it is a delete.
+  String? _changing;
+
+  late final _errand = Errand(_desk, widget.doc.kind, told: _told)..addListener(_drawn);
 
   Desk get _desk => widget.desk;
   bool get _busy => _opening || _errand.busy;
@@ -86,6 +96,7 @@ class _DocumentPageState extends State<DocumentPage> {
   /// very document. Its old figures, and its old PDF, are not shown again.
   void _posted() {
     if (_errand.busy) return;
+    if (_desk.replaced == (widget.doc.kind, _number)) return _close();
     _opened = null;
     _open('current');
   }
@@ -99,31 +110,46 @@ class _DocumentPageState extends State<DocumentPage> {
     });
     Answer? answer;
     try {
-      answer = await _desk.session.ask(widget.doc.open, query: widget.doc.asked(which, _number));
+      answer = await _desk.session.ask(widget.doc.openAt(_number), query: widget.doc.asked(which, _number));
     } on NoAnswer {
       // Told below.
     }
     if (!mounted || asking != _asked) return; // something was saved since: it is asked again
+    final found = answer == null ? null : widget.doc.read(answer.body);
     setState(() {
       _opening = false;
-      if (answer case Answer(:final body, :final version?, :final ticket) when body[widget.doc.number] != null) {
-        _opened = (document: body, version: version, ticket: ticket);
-        _number = widget.doc.numberOf(body);
+      if ((found, answer) case (final document?, Answer(:final version?, :final ticket))) {
+        _opened = (document: document, version: version, ticket: ticket);
+        _number = widget.doc.numberOf(document);
         _said = said == null ? null : (text: said, tone: Tone.good);
       } else if (answer != null && answer.message.isNotEmpty) {
         if (which == 'current') _opened = null;
         _said = (text: answer.message, tone: Tone.plain); // there is none before it, or it was deleted
+      } else if (answer != null && answer.done && widget.doc.within != null) {
+        // The same, without a word of the website's.
+        if (which == 'current') _opened = null;
+        _said = (
+          text: which == 'current' ? tr('It is no longer there.') : tr('There is no other one that way.'),
+          tone: Tone.plain,
+        );
       } else {
         _failed = true;
       }
     });
+    if (said != null || _opened == null) toTop(context);
   }
 
   Future<void> _delete(String question, {String? also, Json? data}) async {
     final version = _opened!.version;
     final text = [?also, tr('This action cannot be undone.')].join('\n');
     if (!await sure(context, question, text, tr('Yes, delete')) || !mounted) return;
+    _changing = null;
     await _errand.run(widget.doc.remove, data ?? widget.doc.removal(_number), version: version, form: widget.doc.form);
+  }
+
+  void _change(String path, Json data, {String? named, required String said}) {
+    _changing = said;
+    _errand.run(path, data, version: _opened!.version, named: named);
   }
 
   void _drawn() {
@@ -137,9 +163,15 @@ class _DocumentPageState extends State<DocumentPage> {
         if (gone) _opened = null;
       } else if (outcome case Question(:final message)) {
         _said = (text: message, tone: Tone.bad);
+      } else if (outcome case Saved(:final opened, :final message) when _changing != null) {
+        _opened = opened;
+        _said = (text: message.isEmpty ? _changing! : message, tone: Tone.good);
       }
     });
-    if (outcome is Saved) {
+    toTop(context);
+    if (outcome is Saved && _changing != null) {
+      if (outcome.opened == null) _open('current', said: _said!.text);
+    } else if (outcome is Saved) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Deleted Successfully'))));
       _close();
     }
@@ -152,15 +184,20 @@ class _DocumentPageState extends State<DocumentPage> {
     route.isCurrent ? Navigator.of(context).pop() : Navigator.of(context).removeRoute(route);
   }
 
+  String get _title => switch (widget.called) {
+    final called? => _opened == null ? widget.doc.named.now : called(_opened!.document),
+    null => widget.title ?? numbered(widget.doc, _number),
+  };
+
   Widget _beside(String which, String word, IconData icon) =>
       IconButton(onPressed: _busy || _errand.unsure ? null : () => _open(which), tooltip: word, icon: Icon(icon));
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title ?? numbered(widget.doc, _number))),
+      title: FittedBox(fit: BoxFit.scaleDown, child: Text(_title)),
       actions: [
-        if (!widget.doc.whole && widget.title == null) ...[
+        if (!widget.doc.alone && widget.title == null) ...[
           _beside('previous', tr('Previous'), Icons.chevron_left),
           _beside('next', tr('Next'), Icons.chevron_right),
         ],
@@ -170,7 +207,9 @@ class _DocumentPageState extends State<DocumentPage> {
       children: _errand.unsure
           ? [
               Notice(
-                tr('No answer from the server. It may be deleted already, or may still be there.'),
+                _changing == null
+                    ? tr('No answer from the server. It may be deleted already, or may still be there.')
+                    : tr('No answer from the server. The change may be saved already, or may not be.'),
                 tone: Tone.warn,
               ),
               BusyButton(label: tr('Ask now'), icon: Icons.refresh, busy: _busy, onPressed: _errand.ask),
@@ -189,6 +228,7 @@ class _DocumentPageState extends State<DocumentPage> {
                       opened: opened,
                       busy: _busy,
                       delete: _delete,
+                      change: _change,
                       again: (said) => _open('current', said: said),
                     )),
                   ),
@@ -198,20 +238,13 @@ class _DocumentPageState extends State<DocumentPage> {
   );
 }
 
-/// The top of a document: who, when, and how much.
+/// The top of a document: who, when, and how much, where it is about money.
 class Heading extends StatelessWidget {
-  const Heading({
-    super.key,
-    required this.name,
-    required this.about,
-    required this.amount,
-    required this.currency,
-    this.tone,
-  });
+  const Heading({super.key, required this.name, required this.about, this.amount, this.currency = '', this.tone});
 
   final String name;
   final String about;
-  final int amount;
+  final int? amount;
   final String currency;
 
   /// Money in, or money out.
@@ -229,18 +262,19 @@ class Heading extends StatelessWidget {
           children: [
             Text(name, style: theme.textTheme.titleLarge),
             Text(about),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                ltr('${signOf(currency)} ${exact(amount)}'),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  color: theme.colorScheme.ink(tone),
+            if (amount case final amount?)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  ltr('${signOf(currency)} ${exact(amount)}'),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: theme.colorScheme.ink(tone),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -319,15 +353,21 @@ class Piece extends StatelessWidget {
     required this.price,
     this.serials = const [],
     this.about,
+    this.plain = false,
   });
 
   final String item;
   final int pieces;
-  final int price;
+
+  /// Null where none is agreed yet.
+  final int? price;
   final List<String> serials;
 
   /// More to say of it.
   final String? about;
+
+  /// Whether it is only counted here, and its price is of no matter.
+  final bool plain;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -335,8 +375,12 @@ class Piece extends StatelessWidget {
     children: [
       Line(
         item,
-        about: [ltr('${grouped(pieces)} × ${exact(price)}'), ?about].join(' · '),
-        figure: ltr(exact(price * pieces)),
+        about: [price == null ? piecesText(pieces) : ltr('${grouped(pieces)} × ${exact(price!)}'), ?about].join(' · '),
+        figure: plain
+            ? null
+            : price == null
+            ? '—'
+            : ltr(exact(price! * pieces)),
       ),
       if (serials.isNotEmpty)
         Padding(

@@ -700,10 +700,12 @@ void main() {
       site.answers[save] = saved(now, version: 'v2');
       site.answers[opened] = Told(now, version: 'v2');
       await tap(tester, 'Update Sale');
-      await back(tester);
       expect(find.text('Rs 3,000'), findsOneWidget);
-      expect(find.text('Rs 2,901'), findsNothing);
       expect(paper(phone.documents.last)['total'], '3000.00');
+      final read = asked(site, history);
+      await back(tester); // to the list, which was read again; the old page is gone
+      expect((find.text('Search this list…').evaluate().length, asked(site, history)), (1, read));
+      expect(find.textContaining('Rs 2,901'), findsNothing);
     });
 
     testWidgets('an unfinished change does not stand in the way of a new sale, and can be dropped', (tester) async {

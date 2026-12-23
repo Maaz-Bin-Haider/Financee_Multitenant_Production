@@ -25,7 +25,7 @@ from spotlight.policy import DOCUMENTS, PAGES, Target
 from stock_locations.purchase import page_data as location_data
 from stock_locations.reports import sale_page_data
 from stock_locations.transfers import page_data as transfer_data
-from stock_locations.views import can_manage, can_open, location_state
+from stock_locations.views import _locations, can_manage, can_open, location_state
 
 
 @dataclass(frozen=True)
@@ -103,9 +103,11 @@ def _draft(request):
 
 
 def _transfers(request):
-    """Who may manage the locations, ship between them and receive. The locations themselves have an address."""
+    """The locations with the stock at each, and who may manage them, ship between them and receive."""
     enabled = location_state(request)[1]
-    return {"enabled": enabled, "manages": enabled and can_manage(request),
+    with connection.cursor() as cursor:
+        locations = _locations(cursor)
+    return {"enabled": enabled, "manages": enabled and can_manage(request), "locations": locations,
             "transfers": without_labels(transfer_data(request, enabled))}
 
 

@@ -54,7 +54,8 @@ class _ShareBoxState extends State<ShareBox> {
       file = await widget.desk.phone.file(
         widget.format,
         widget.desk.stage.scripts[widget.format.name] ?? const [],
-        widget.document,
+        // The website's page names the company's currency to its scripts.
+        {'currency': widget.desk.stage.currency, ...widget.document},
       );
     } catch (_) {
       // Said below: a script that did not load, or could not draw.

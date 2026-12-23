@@ -21,7 +21,9 @@
                    the website's own scripts say it, so that a document is the
                    same from both; {filename, drawn: [script, function,
                    [arguments]]} has one draw it that has a design of its own,
-                   or return_pdf.js beside this file.
+                   or return_pdf.js or transfer_pdf.js beside this file.
+                   {currency} is the company's, which the website's page names
+                   to its scripts: it is never left from another company
                    Made BEFORE the user taps Share: a phone opens its share
                    window only straight after a tap
    csv(scripts, json)  the same for a list to open in Excel: {filename, made}
@@ -56,7 +58,8 @@
   const PDF = [VENDOR + "jspdf-2.5.1/jspdf.umd.min.js",
                VENDOR + "jspdf-autotable-3.5.31/jspdf.plugin.autotable.min.js"];
   const EXCEL = VENDOR + "exceljs-4.3.0/exceljs.min.js";
-  const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js" };   // what the website has no script of its own for
+  // What the website has no script of its own for.
+  const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js", FinanceeTransferPdf: FILES + "transfer_pdf.js" };
   const LONGEST = 1600;   // pixels of a frame the reader looks at: small print needs many, each costs time
   const READING = { formats: ["AllIndustrial", "EANUPC", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8 };
 
@@ -239,7 +242,8 @@
   async function pdf(scripts, json) {
     for (const script of PDF) await load(script);
     await website(scripts);
-    const { made: by, drawn: own, ...rest } = given(json);
+    const { made: by, drawn: own, currency, ...rest } = given(json);
+    root.FINANCEE_CURRENCY = currency;
     if (own && OWN[own[0]]) await load(OWN[own[0]]);
     const { filename, ...document } = { ...rest, ...(by && made(by)) };
     const library = root.jspdf.jsPDF;
@@ -250,7 +254,8 @@
 
   async function csv(scripts, json) {
     await website(scripts);
-    const { filename, made: by } = given(json);
+    const { filename, made: by, currency } = given(json);
+    root.FINANCEE_CURRENCY = currency;
     // The mark in front tells Excel that it is UTF-8.
     return ready(asFile("\uFEFF" + made(by), filename, "text/csv"));
   }
@@ -258,7 +263,8 @@
   async function xlsx(scripts, json) {
     await load(EXCEL);
     await website(scripts);
-    const { filename, made: by } = given(json);
+    const { filename, made: by, currency } = given(json);
+    root.FINANCEE_CURRENCY = currency;
     return ready(asFile(await made(by).xlsx.writeBuffer(), filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
   }
 

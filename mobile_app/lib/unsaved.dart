@@ -4,12 +4,14 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
+import 'drafts.dart';
 import 'intake.dart';
 import 'language.dart';
 import 'phone.dart';
 import 'returns.dart';
 import 'sale.dart';
 import 'session.dart';
+import 'transfers.dart';
 import 'vouchers.dart';
 
 /// The documents this app opens and saves, at the website's own addresses.
@@ -85,6 +87,7 @@ enum Doc {
     amount: 'total_cost',
     delete: '/opening-stock/api/delete/',
     whole: true,
+    alone: true,
     rights: (add: 'create_opening_stock', change: null, delete: 'delete_opening_stock'),
   ),
 
@@ -140,6 +143,87 @@ enum Doc {
     amount: 'amount',
     form: true,
     rights: (add: 'create_contra_entry', change: 'update_contra_entry', delete: 'delete_contra_entry'),
+  ),
+
+  // Pieces held for a customer until they are invoiced (lib/drafts.dart). Their
+  // lists come whole, in an answer of their own, and so does a saved one.
+  draft(
+    'draft',
+    fresh: Phrase('New Draft'),
+    named: Phrase('Draft Invoice'),
+    past: Phrase('Draft Invoices'),
+    save: '/draft/save/',
+    open: '/draft/get/',
+    history: '/draft/summary/',
+    number: 'draft_invoice_id',
+    sent: 'draft_invoice_id',
+    party: 'customer',
+    dated: 'draft_date',
+    amount: 'indicative_value',
+    delete: '/draft/delete/',
+    whole: true,
+    rows: 'drafts',
+    within: 'draft',
+    rights: (add: 'create_draft_invoice', change: 'update_draft_invoice', delete: 'delete_draft_invoice'),
+  ),
+
+  /// The sale of what a draft holds: for the server, a change of the draft.
+  confirm(
+    'confirm',
+    fresh: Phrase('Confirm Draft'),
+    named: Phrase('Confirm Draft'),
+    past: Phrase('Confirm Draft'),
+    save: '/draft/convert/',
+    open: '/draft/get/',
+    history: '/draft/summary/',
+    number: 'draft_invoice_id',
+    sent: 'draft_invoice_id',
+    party: 'customer',
+    dated: 'draft_date',
+    amount: 'indicative_value',
+    whole: true,
+    rows: 'drafts',
+    within: 'draft',
+    alone: true,
+    rights: (add: 'confirm_draft_invoice', change: null, delete: null),
+  ),
+  draftReturn(
+    'draft_return',
+    fresh: Phrase('New Return'),
+    named: Phrase('Confirmed Draft Return'),
+    past: Phrase('Confirmed Draft Return History'),
+    save: '/draft/return/save/',
+    open: '/draft/return/get/',
+    history: '/draft/return/summary/',
+    number: 'draft_return_id',
+    sent: 'draft_return_id',
+    party: 'customer',
+    dated: 'return_date',
+    delete: '/draft/return/delete/',
+    whole: true,
+    rows: 'returns',
+    within: 'draft_return',
+    rights: (add: 'create_draft_return', change: 'update_draft_return', delete: 'delete_draft_return'),
+  ),
+
+  /// Stock on its way between two of the company's locations
+  /// (lib/transfers.dart). Its list has a page of its own.
+  transfer(
+    'transfer',
+    fresh: Phrase('New stock transfer'),
+    named: Phrase('Stock transfer'),
+    past: Phrase('Stock transfers'),
+    save: '/stock-locations/transfers/create/',
+    open: '/stock-locations/lookup/transfer/',
+    history: '/stock-locations/lookup/transfers/',
+    number: 'id',
+    sent: 'id',
+    party: 'from',
+    to: 'to',
+    dated: 'ship_date',
+    within: 'transfer',
+    alone: true,
+    rights: (add: 'create_stock_transfer', change: null, delete: null),
   );
 
   const Doc(
@@ -160,7 +244,10 @@ enum Doc {
     this.days,
     this._delete,
     this.whole = false,
+    this.alone = false,
     this.form = false,
+    this.rows,
+    this.within,
   });
 
   /// As the server calls it (mobile/saving.py), and its page (places.dart).
@@ -193,20 +280,42 @@ enum Doc {
   final String dated;
   final String amount;
 
-  /// Whether the history comes whole, and a saved one is opened by its number
-  /// alone.
+  /// Whether the history comes whole, and whether a saved one is opened by its
+  /// number alone: there is none before or after it.
   final bool whole;
+  final bool alone;
 
   /// Whether its page sends a form.
   final bool form;
 
+  /// Where the list and a saved one stand in their answers, unless they are the
+  /// whole of it. Such a list is asked for with a POST.
+  final String? rows;
+  final String? within;
+
   final String? _delete;
 
-  final ({String add, String? change, String delete}) rights;
+  final ({String add, String? change, String? delete}) rights;
+
+  /// As the server knows a save of it (mobile/saving.py), and the page of the
+  /// website it is on (mobile/pages.py).
+  String get kind => this == confirm ? draft.key : key;
+  String get page => this == transfer ? 'stock_locations' : key;
 
   /// To open the one of this number, or the one before or after it.
-  Map<String, String> asked(String which, int number) =>
-      whole ? {sent: '$number'} : {'action': which, 'current_id': '$number'};
+  String openAt(int number) => this == transfer ? '$open$number/' : open;
+  Map<String, String> asked(String which, int number) => switch (this) {
+    transfer => const {},
+    openingStock => {sent: '$number'},
+    draft || confirm || draftReturn => {'nav': which, sent: '$number'},
+    _ => {'action': which, 'current_id': '$number'},
+  };
+
+  /// The document in the answer to that; null when there is none.
+  Json? read(Json body) => switch (within == null ? body : body[within]) {
+    final Json document when document[number] != null => document,
+    _ => null,
+  };
 
   /// Where one is deleted, and with what.
   String get remove => _delete ?? save;
@@ -241,6 +350,9 @@ abstract class Unsaved extends ChangeNotifier {
   /// Its place among the unfinished: a new sale is never kept from by a
   /// change of an old one.
   String get slot => number == null ? doc.key : '${doc.key} change';
+
+  /// Where it is sent.
+  String get path => doc.save;
 
   /// The key of a save that has no answer yet. Until there is one nobody
   /// knows whether it was done, and nothing may be changed or sent again.
@@ -291,6 +403,10 @@ class Unfinished extends ChangeNotifier {
           Doc.purchase || Doc.openingStock => IntakeEntry.kept(_session, now, doc, kept as Json),
           Doc.saleReturn || Doc.purchaseReturn => ReturnEntry.kept(_session, now, doc, kept as Json),
           Doc.receipt || Doc.payment || Doc.contra => MoneyEntry.kept(doc, kept as Json),
+          Doc.draft => DraftEntry.kept(_session, kept as Json),
+          Doc.confirm => ConfirmEntry.kept(kept as Json),
+          Doc.draftReturn => DraftReturnEntry.kept(_session, now, kept as Json),
+          Doc.transfer => TransferEntry.kept(_session, kept as Json),
         };
         if (one.slot == slot) _all[slot] = one;
       } catch (_) {

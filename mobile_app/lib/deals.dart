@@ -11,6 +11,10 @@ typedef Need = ({String text, Object spot});
 
 enum Spot { party, to, items, serials, payment, notes }
 
+/// What the server said of some serials: the item of each that can be here, and
+/// why another cannot. One in neither has no answer yet.
+typedef Looked = ({Map<String, String> items, Map<String, String> why});
+
 String piecesText(int n) => counted(n, const Phrase('1 piece'), const Phrase('%(n)s pieces'));
 
 String alreadyThere(int n) => n == 1 ? tr('Already entered.') : tr('%(n)s already entered.', {'n': n});
@@ -38,9 +42,39 @@ mixin Taking {
   /// The item of one that has its place.
   String? itemOf(String serial);
 
-  /// What the server says of these serials: the item of each that can be here,
-  /// and why another cannot. One in neither has no answer yet.
-  Future<({Map<String, String> items, Map<String, String> why})> look(List<String> serials);
+  Future<Looked> look(List<String> serials);
+
+  /// Where the website asks about one serial at a time, and so does this: a few
+  /// at once, so that a long list does not use up what one person may ask.
+  Future<Looked> lookEach(List<String> serials, Future<Answer> Function(String serial) ask) async {
+    final items = <String, String>{}, why = <String, String>{}, left = [...serials];
+    Future<void> some() async {
+      while (left.isNotEmpty) {
+        final serial = left.removeAt(0);
+        final Answer answer;
+        try {
+          answer = await ask(serial);
+        } on NoAnswer {
+          left.clear(); // no connection: the rest is not asked in vain
+          return;
+        }
+        if (answer.done) {
+          items[serial] = '${answer.body['item_name'] ?? ''}';
+          heard(serial, answer.body);
+        } else if (answer.code == 200 && answer.message.isNotEmpty) {
+          // In a list of refusals each has to say which serial it is about.
+          final said = answer.message;
+          why[serial] = said.contains(serial) ? said : '${ltr(serial)}: $said';
+        }
+      }
+    }
+
+    await Future.wait([for (var n = 0; n < 4; n++) some()]);
+    return (items: items, why: why);
+  }
+
+  /// What else [lookEach] heard of one that can be here.
+  void heard(String serial, Json said) {}
 
   /// Gives a serial its place in a line of [item].
   void place(String serial, String item);
@@ -96,19 +130,19 @@ mixin Taking {
     if (ask.isEmpty) return;
     _asking++;
     changed();
-    var (:items, :why) = (items: const <String, String>{}, why: const <String, String>{});
+    Looked looked = (items: const {}, why: const {});
     try {
-      (:items, :why) = await look(ask);
+      looked = await look(ask);
     } on NoAnswer {
       // They wait: the page says so, and saving asks again.
     }
     _asking--;
     for (final serial in ask) {
       if (!waiting.contains(serial)) continue; // taken off meanwhile
-      if (items[serial] case final item?) {
+      if (looked.items[serial] case final item?) {
         waiting.remove(serial);
         place(serial, item);
-      } else if (why[serial] case final why?) {
+      } else if (looked.why[serial] case final why?) {
         waiting.remove(serial);
         leftOut.add((serial: serial, why: why));
       }

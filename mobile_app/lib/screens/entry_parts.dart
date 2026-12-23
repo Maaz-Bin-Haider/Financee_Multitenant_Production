@@ -18,7 +18,15 @@ import 'parts.dart';
 import 'scanner.dart';
 
 /// Asks before something that cannot be taken back.
-Future<bool> sure(BuildContext context, String title, String text, String yes, {bool grave = true}) async {
+Future<bool> sure(
+  BuildContext context,
+  String title,
+  String text,
+  String yes, {
+  bool grave = true,
+  String? no,
+  IconData? icon,
+}) async {
   final answer = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
@@ -28,12 +36,12 @@ Future<bool> sure(BuildContext context, String title, String text, String yes, {
         TextButton.icon(
           onPressed: () => Navigator.of(dialog).pop(false),
           icon: const Icon(Icons.close),
-          label: Text(tr('Cancel')),
+          label: Text(no ?? tr('Cancel')),
         ),
         FilledButton.icon(
           style: grave ? deletesStyle : savesStyle,
           onPressed: () => Navigator.of(dialog).pop(true),
-          icon: Icon(grave ? Icons.delete_outline : Icons.check),
+          icon: Icon(icon ?? (grave ? Icons.delete_outline : Icons.check)),
           label: Text(yes),
         ),
       ],
@@ -232,22 +240,36 @@ class _PickBoxState<T> extends State<PickBox<T>> {
   }
 }
 
-/// A day, never a later one than the server's today: it refuses those.
+/// A day, never a later one than the server's today: it refuses those, but where
+/// one may be [ahead].
 class DayBox extends StatelessWidget {
-  const DayBox({super.key, required this.label, required this.day, required this.today, required this.pick});
+  const DayBox({
+    super.key,
+    required this.label,
+    required this.day,
+    required this.today,
+    required this.pick,
+    this.first,
+    this.ahead = false,
+  });
 
   final String label;
   final String day;
   final String today;
   final ValueChanged<String> pick;
 
+  /// The earliest one it can be.
+  final String? first;
+  final bool ahead;
+
   Future<void> _choose(BuildContext context) async {
-    final last = DateTime.parse(today), now = DateTime.parse(day);
+    final last = ahead ? DateTime(2100) : DateTime.parse(today), now = DateTime.parse(day);
     final chosen = await showDatePicker(
       context: context,
       initialDate: now.isAfter(last) ? last : now,
-      firstDate: DateTime(2000),
+      firstDate: first == null ? DateTime(2000) : DateTime.parse(first!),
       lastDate: last,
+      currentDate: DateTime.parse(today),
     );
     if (chosen != null) pick(isoDay(chosen));
   }
@@ -323,6 +345,7 @@ class FigureBox extends StatefulWidget {
     this.problem,
     this.whole = false,
     this.end,
+    this.help,
     this.fixed = false,
   });
 
@@ -335,6 +358,9 @@ class FigureBox extends StatefulWidget {
   /// A quantity, which has no point.
   final bool whole;
   final String? end;
+
+  /// What to say under it while nothing is wrong.
+  final String? help;
 
   /// It is shown, and cannot be changed.
   final bool fixed;
@@ -368,6 +394,8 @@ class _FigureBoxState extends State<FigureBox> {
         labelText: widget.label,
         errorText: widget.problem,
         errorMaxLines: 2,
+        helperText: widget.help,
+        helperMaxLines: 2,
         suffixText: widget.end,
       ),
     ),
@@ -652,7 +680,7 @@ class Saver extends ChangeNotifier {
       key,
       send(
         _desk.session,
-        work.doc.save,
+        work.path,
         key,
         {...work.data, if (force) ...work.agreed},
         version: work.version,
@@ -667,7 +695,7 @@ class Saver extends ChangeNotifier {
   Future<void> ask() async {
     final key = _key;
     if (_busy || _gone || key == null) return;
-    await _hear(key, settle(_desk.session, work.doc.key, key));
+    await _hear(key, settle(_desk.session, work.doc.kind, key));
     if (_key != null && !_lost && !_gone) {
       _lost = true;
       notifyListeners();
@@ -689,7 +717,7 @@ class Saver extends ChangeNotifier {
     if (outcome is! NoWord && work.key == key) {
       work.key = null;
       outcome is Saved ? _desk.unfinished.drop(work) : work.changed();
-      if (outcome is Saved) _desk.posted();
+      if (outcome is Saved) _desk.posted(_gone ? null : (work.doc.kind, outcome.number));
     }
     if (_gone) return;
     if (outcome is NoWord) {
@@ -886,6 +914,7 @@ class NoteBox extends StatelessWidget {
     this.icon = Icons.notes,
     this.hint,
     this.help,
+    this.problem,
     this.most,
   });
 
@@ -895,6 +924,7 @@ class NoteBox extends StatelessWidget {
   final IconData icon;
   final String? hint;
   final String? help;
+  final String? problem;
 
   /// The longest the website takes; null where it takes any.
   final int? most;
@@ -914,6 +944,7 @@ class NoteBox extends StatelessWidget {
         hintText: hint,
         helperText: help,
         helperMaxLines: 3,
+        errorText: problem,
         prefixIcon: Icon(icon),
       ),
     ),

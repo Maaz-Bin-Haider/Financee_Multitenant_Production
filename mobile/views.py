@@ -29,7 +29,8 @@ logger = logging.getLogger(__name__)
 # The website's scripts the app makes its files with, in the order they load.
 # locale_pdf draws what is not written in Latin letters.
 SCRIPTS = {
-    "pdf": ("locale_pdf", "report_pdf", "sale_invoice_pdf", "purchase_invoice_pdf"),
+    "pdf": ("locale_pdf", "report_pdf", "sale_invoice_pdf", "purchase_invoice_pdf", "draft_reports"),
+    "csv": ("draft_reports",),
 }
 
 

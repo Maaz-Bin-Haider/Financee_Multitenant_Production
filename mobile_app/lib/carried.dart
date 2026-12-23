@@ -6,6 +6,7 @@ import 'figures.dart' show rowsOf;
 import 'matcher.dart';
 import 'session.dart';
 import 'shipping.dart';
+import 'transfers.dart' show Location, locationOf;
 
 /// An item kept by quantity, and how many pieces of it are in stock.
 typedef Stocked = ({String name, int count});
@@ -71,6 +72,29 @@ class Carried extends ChangeNotifier {
   bool attaches = false;
   bool costs = false;
 
+  /// Whether the page says at which location the entered pieces are.
+  bool places = false;
+
+  /// Of the page of the stock locations: these, and whether its user may change
+  /// them, ship between them and receive. All of it stays to be read after the
+  /// company has switched them off.
+  List<Location> locations = const [];
+  bool enabled = false;
+  bool manages = false;
+  bool ships = false;
+  bool receives = false;
+
+  /// Whether they may see what is on its way, and how many of these come at once.
+  bool moves = false;
+  int most = 0;
+
+  /// A change of the locations answers with all of them as they are then.
+  void located(Object? rows) {
+    if (rows is! List) return;
+    locations = [for (final row in rowsOf(rows)) locationOf(row)];
+    notifyListeners();
+  }
+
   Future<void> ask() => _asking ??= _ask().whenComplete(() {
     _asking = null;
     notifyListeners();
@@ -108,6 +132,18 @@ class Carried extends ChangeNotifier {
     allocates = body['allocates'] == true;
     attaches = body['attaches'] == true;
     costs = body['costs'] == true;
+    places = body['places'] == true;
+    locations = [for (final row in rowsOf(body['locations'])) locationOf(row)];
+    enabled = body['enabled'] == true;
+    manages = body['manages'] == true;
+    moves = body['transfers'] is Json;
+    if (body['transfers'] case final Json transfers) {
+      ships = transfers['can_ship'] == true;
+      receives = transfers['can_receive'] == true;
+      most = units(transfers['limit']);
+    } else {
+      ships = receives = false;
+    }
   }
 
   static List<Entry<String>>? _named(Object? names) =>

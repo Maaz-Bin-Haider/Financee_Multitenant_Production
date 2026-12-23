@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../amounts.dart';
 import '../deals.dart' show piecesText;
 import '../desk.dart';
+import '../drafts.dart' show DraftReturnEntry;
 import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../returns.dart';
@@ -33,7 +34,7 @@ class ReturnPage extends StatelessWidget {
       DocumentPage(desk: desk, doc: doc, number: number, opened: opened, said: said, shown: _shown);
 
   List<Widget> _shown(BuildContext context, Shown shown) {
-    final (:opened, :busy, :delete, again: _) = shown;
+    final (:opened, :busy, :delete, change: _, again: _) = shown;
     final document = opened.document, stage = desk.stage, party = ReturnEntry.partyOf(doc, document);
     final refunds = refundsOf(document), source = fromCustomer(doc) ? Doc.sale : Doc.purchase;
     return [
@@ -46,7 +47,8 @@ class ReturnPage extends StatelessWidget {
         amount: amountBack(doc, document),
         currency: stage.currency,
       ),
-      if (stage.on('pdf_export.documents'))
+      // The website has no paper of a single draft return.
+      if (doc != Doc.draftReturn && stage.on('pdf_export.documents'))
         ShareBox(
           key: ValueKey(opened.version),
           desk: desk,
@@ -80,6 +82,17 @@ class ReturnPage extends StatelessWidget {
           icon: Icons.account_balance_wallet_outlined,
           children: [for (final one in refunds) Line(one.how, about: one.reference, figure: ltr(exact(one.amount)))],
         ),
+      if (units(document['draft_invoice_id']) case final draft when draft > 0)
+        Section(
+          title: tr('From draft'),
+          icon: Icons.edit_note,
+          children: [
+            Line(
+              numbered(Doc.draft, draft),
+              tap: desk.maySee(Doc.draft) ? () => openDocument(context, desk, Doc.draft, draft) : null,
+            ),
+          ],
+        ),
       Details(tr('Details'), [
         (tr('Description'), '${document['description'] ?? ''}'),
         (tr('Entry By'), '${document['created_by'] ?? ''}'),
@@ -88,7 +101,13 @@ class ReturnPage extends StatelessWidget {
         PageButton(
           Icons.edit_outlined,
           tr('Edit'),
-          () => startChange(context, desk, ReturnEntry.edit(desk.session, doc, stage.stock, opened)),
+          () => startChange(
+            context,
+            desk,
+            doc == Doc.draftReturn
+                ? DraftReturnEntry.edit(desk.session, opened)
+                : ReturnEntry.edit(desk.session, doc, stage.stock, opened),
+          ),
           busy: busy,
         ),
       // One that was paid back through a bank stays, as on the website.
@@ -96,11 +115,14 @@ class ReturnPage extends StatelessWidget {
         PageButton(
           Icons.delete_outline,
           tr('Delete'),
-          () => delete(
-            fromCustomer(doc)
-                ? tr('This sale return will be permanently deleted!')
-                : tr('This purchase return will be permanently deleted!'),
-          ),
+          () => switch (doc) {
+            Doc.draftReturn => delete(
+              tr('Delete this return?'),
+              also: tr("The serials go back to the customer's sale and leave free stock again."),
+            ),
+            Doc.saleReturn => delete(tr('This sale return will be permanently deleted!')),
+            _ => delete(tr('This purchase return will be permanently deleted!')),
+          },
           busy: busy,
           grave: true,
         ),
