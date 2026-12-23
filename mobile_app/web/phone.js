@@ -19,8 +19,10 @@
                    of what else it takes. The json is what report_pdf.js is
                    given; {made: [script, function, [arguments]]} has one of
                    the website's own scripts say it, so that a document is the
-                   same from both. Made BEFORE the user taps Share: a phone
-                   opens its share window only straight after a tap
+                   same from both; {filename, drawn: [script, function,
+                   [arguments]]} has one draw it that has a design of its own.
+                   Made BEFORE the user taps Share: a phone opens its share
+                   window only straight after a tap
    csv(scripts, json)  the same for a list to open in Excel: {filename, made}
    xlsx(scripts, json) and for a workbook, where `made` gives an ExcelJS one
    say(scripts, json)  what one of the website's scripts says, as JSON:
@@ -96,11 +98,14 @@
   }
 
   /* The website's scripts, with what its own page gives them: the words of its
-     catalogue, and the function that puts values into a sentence. */
+     catalogue, the function that puts values into a sentence, and how a day is
+     written (static/js/locale_ui.js). */
   async function website(scripts) {
     await load(`/i18n/catalog.js?language=${spoken}`);
-    root.financeeFormat = (message, values) => (root.gettext ? root.gettext(message) : message)
+    root.financeeGettext = (message) => (root.gettext ? root.gettext(message) : message);
+    root.financeeFormat = (message, values) => root.financeeGettext(message)
       .replace(/%\((\w+)\)s/g, (_, name) => (values[name] == null ? "" : values[name]));
+    root.financeeDisplayLocale = () => `${spoken === "en" ? "en-GB" : spoken}-u-ca-gregory-nu-latn`;
     for (const script of scripts) await load(script);
   }
 
@@ -231,9 +236,11 @@
   async function pdf(scripts, json) {
     for (const script of PDF) await load(script);
     await website(scripts);
-    const { made: by, ...rest } = given(json);
+    const { made: by, drawn: own, ...rest } = given(json);
     const { filename, ...document } = { ...rest, ...(by && made(by)) };
-    const file = drawn(() => root.FinanceePdf.build({ ...document, jsPDF: root.jspdf.jsPDF }));
+    const library = root.jspdf.jsPDF;
+    const file = drawn(() => (own ? made([own[0], own[1], [library, ...own[2]]])
+      : root.FinanceePdf.build({ ...document, jsPDF: library })));
     return ready(asFile(file.output("blob"), filename, "application/pdf"));
   }
 

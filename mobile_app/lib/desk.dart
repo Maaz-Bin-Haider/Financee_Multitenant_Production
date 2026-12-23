@@ -1,16 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import 'carried.dart';
 import 'phone.dart';
 import 'session.dart';
+import 'unsaved.dart';
 
-/// What every page works with: this phone, the session, and what its user may
-/// do. It tells its listeners when something was saved or deleted, so that they
-/// ask for their figures again.
+/// What every page works with: this phone, the session, what its user may do,
+/// and their unfinished entries. It tells its listeners when something was
+/// saved or deleted, so that they ask for their figures again.
 class Desk extends ChangeNotifier {
-  Desk(this.phone, this.session);
+  Desk(this.phone, this.session) : unfinished = Unfinished(phone, session);
 
   final Phone phone;
   final Session session;
+  final Unfinished unfinished;
 
   /// Light or dark; null is as the phone is.
   late final look = ValueNotifier<Brightness?>(phone.look)..addListener(_lookChosen);
@@ -19,8 +22,28 @@ class Desk extends ChangeNotifier {
 
   /// Who is signed in; the last one, while a sign-out closes the pages.
   late SignedIn stage;
+  String? _owner;
+  final Map<String, Carried> _carried = {};
 
-  void signedIn(SignedIn now) => stage = now;
+  void signedIn(SignedIn now) {
+    stage = now;
+    if (_owner != now.owner) _carried.clear(); // nothing of one company's is there for another
+    _owner = now.owner;
+    unfinished.belongTo(now);
+  }
+
+  /// The lists of one of the website's pages.
+  Carried carried(String page) => _carried[page] ??= Carried(session, page);
+
+  /// Whether they may open such documents, and make, change or delete one.
+  bool maySee(Doc doc) => stage.pages.containsKey(doc.key);
+  bool mayAdd(Doc doc) => _may(doc, doc.rights.add);
+  bool mayChange(Doc doc) => _may(doc, doc.rights.change);
+  bool mayDelete(Doc doc) => _may(doc, doc.rights.delete);
+  bool _may(Doc doc, String right) => maySee(doc) && stage.may(right) && !stage.readOnly;
+
+  /// Something was saved or deleted.
+  void posted() => notifyListeners();
 
   @override
   void dispose() {

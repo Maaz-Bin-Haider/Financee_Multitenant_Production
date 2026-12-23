@@ -33,6 +33,13 @@ void main() {
     expect(tr('Serials on the list: %(count)s', {'count': 3}), contains('\u20663\u2069'));
   });
 
+  test('a typed text reads as it was written, line by line', () async {
+    await speak(Language.en);
+    expect(written('Seven days.\nسات دن۔'), 'Seven days.\n\u2068سات دن۔\u2069');
+    await speak(Language.ar);
+    expect(written('Seven days.\n\nسات دن۔'), '\u2068Seven days.\u2069\n\n\u2068سات دن۔\u2069');
+  });
+
   test('digits are Western in every language, in dates and in Flutter\'s calendar', () async {
     for (final one in Language.values) {
       await speak(one);

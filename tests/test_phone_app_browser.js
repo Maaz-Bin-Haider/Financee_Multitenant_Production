@@ -2,7 +2,8 @@
  * a real browser, once in each language, against a made-up server. Flutter's
  * own tests run outside a browser; this one proves that the built app starts,
  * says its words in the right letters, shows the day's figures, reads a barcode
- * through the camera, and asks no other site for anything.
+ * through the camera, opens, prints and deletes a saved sale with what the
+ * headers of an answer say, and asks no other site for anything.
  *
  *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
  */
@@ -54,10 +55,30 @@ const person = (all) => ({
   pages: {}, read_only: false, scope: "a", owner: "b", scripts: { pdf: [] },
 });
 
+/* The same person sells: one saved sale, which only its own version may delete. */
+const seller = () => ({
+  ...person(false), features: { sales: true, "pdf_export.documents": true }, pages: { sale: "/sale/sales/" },
+  rights: ["use_mobile_app", "view_sale", "delete_sale"],
+  scripts: { pdf: ["locale_pdf", "report_pdf", "sale_invoice_pdf"].map((name) => `/static/js/${name}.js`) },
+});
+const sale = { sales_invoice_id: 41, Party: "AL NOOR MOBILE", invoice_date: "2026-12-20", total_amount: 2901, description: null, created_by: "sara",
+  items: [{ item_name: "PHONE X", qty: 2, unit_price: 1450.5, serials: ["A1", "A2"] }], walk_in_payments: [], pdf_notes: { note: "", texts: [] } };
+const got = {}; // what was sent to save and to record
+const sales = {
+  "/sale/get-sale-summary/": () => [got.save ? [] : [{ sales_invoice_id: 41, invoice_date: "2026-12-20", customer: "AL NOOR MOBILE", total_amount: 2901 }]],
+  "/sale/get-sale/": () => [sale, { "X-Financee-Go-Version": "v1", "X-Activity-Export": "ticket-41" }],
+  "/sale/invoice-pdf/": () => [{ success: true, company: { name: "Sample Mobile Traders", address: "", phone: "", email: "" }, customer: { phone: "", address: "" } }],
+  "/activity/record/": (request, body) => { got.record = body; return [{ success: true }]; },
+  "/sale/sales/": (request, body) => {
+    got.save = [body, request.headers["x-financee-go-version"], (request.headers["x-financee-go-key"] || "").length];
+    return [{ success: true, message: "Deleted", entry: { id: 41, document: null, version: null } }];
+  },
+};
+
 /* The server. The language, or who is signed in, is the first part of the host:
  * ur.localhost. */
 const asked = {}; // by language
-const server = http.createServer((request, response) => {
+const server = http.createServer(async (request, response) => {
   const language = request.headers.host.split(".")[0], url = new URL(request.url, "http://localhost").pathname;
   const send = (code, type, body, more = {}) => { response.writeHead(code, { "Content-Type": type, ...more }); response.end(body); };
   (asked[language] ??= []).push(url);
@@ -68,8 +89,17 @@ const server = http.createServer((request, response) => {
   }
   if (url === "/mobile/manifest.json") return send(200, "application/json", fs.readFileSync(path.join(DIST, "manifest.json")));
   if (url === "/mobile/api/start/") {
-    return send(200, "application/json", JSON.stringify(["scan", "home"].includes(language) ? person(language === "home") : { status: "signed_out", language, build }));
+    return send(200, "application/json", JSON.stringify(language === "sale" ? seller()
+      : ["scan", "home"].includes(language) ? person(language === "home") : { status: "signed_out", language, build }));
   }
+  if (language === "sale" && sales[url]) {
+    let body = "";
+    for await (const part of request) body += part;
+    const [answer, headers] = sales[url](request, body && JSON.parse(body));
+    return send(200, "application/json", JSON.stringify(answer), headers);
+  }
+  if (language === "sale" && url === "/i18n/catalog.js") return send(200, TYPES[".js"], "globalThis.gettext = (text) => text;");
+  if (language === "sale" && url.startsWith("/static/js/")) return send(200, TYPES[".js"], fs.readFileSync(path.join(__dirname, "..", url)));
   const figure = language === "home" && { "dash/sales/today/": { sales_today: "125360.40", profit_today: "8560.35", invoice_count: 3 }, ...shop.answers }[url.replace("/home/api/", "")];
   if (figure) return send(200, "application/json", JSON.stringify(figure));
   const file = path.join(DIST, "files", decodeURIComponent(url.replace("/static/financee-go/", "")));
@@ -173,6 +203,19 @@ async function open(chrome, language, port) {
     await says("Sales today", "Sale each day", "Best day");
     return wrong;
   }
+  if (language === "sale") {
+    for (const text of ["All", "Sales"]) await press(text);
+    await press("#41 · 20 December 2026");
+    await says("Sale Invoice #41", "PHONE X", "Ready to send");
+    await press("Download");
+    for (let n = 0; n < 50 && !got.record; n++) await wait(100);
+    for (const text of ["Delete", "Yes, delete"]) await press(text);
+    await says("Deleted Successfully");
+    const sent = JSON.stringify([got.record, got.save]);
+    const expected = JSON.stringify([{ format: "pdf", token: "ticket-41" }, [{ action: "delete", sale_id: 41 }, "v1", 36]]);
+    if (sent !== expected) wrong.push(`it sent ${sent}`);
+    return wrong;
+  }
   const words = language === "en" ? {} : JSON.parse(fs.readFileSync(path.join(APP, "assets/words", `${language}.json`)));
   await says(...["Username", "Password", "Sign in"].map((text) => words[text] || text));
   if (await see(`!!document.getElementById("opening")`)) wrong.push("the logo is still there");
@@ -192,7 +235,7 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan"];
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale"];
     const found = await Promise.all(languages.map((language) => open(chrome, language, port)));
     languages.forEach((language, n) => {
       if (found[n].length) { failed++; console.error(`  FAIL: ${language}\n    ${[...new Set(found[n])].join("\n    ")}`); }

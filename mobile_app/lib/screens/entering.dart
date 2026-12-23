@@ -1,0 +1,257 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../amounts.dart';
+import '../deals.dart' show Need;
+import '../desk.dart';
+import '../language.dart';
+import '../sale.dart';
+import '../unsaved.dart';
+import 'entry_parts.dart';
+import 'parts.dart';
+import 'places.dart' show openPage;
+import 'sale_entry.dart';
+
+Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (entry) {
+  final SaleEntry sale => SaleEntryPage(desk: desk, entry: sale, again: again),
+  _ => throw ArgumentError(entry.doc),
+};
+
+/// A new entry, or the one that was not finished.
+void start(BuildContext context, Desk desk, Unsaved entry) {
+  final left = desk.unfinished[entry.slot];
+  left != null && !left.empty ? goOn(context, desk, left) : openPage(context, _entryPage(desk, entry));
+}
+
+/// An entry that was not finished.
+void goOn(BuildContext context, Desk desk, Unsaved left) => openPage(context, _entryPage(desk, left, again: true));
+
+/// A change of a saved document. An unfinished change of another gives way only
+/// when its user says so.
+Future<void> startChange(BuildContext context, Desk desk, Unsaved entry) async {
+  final left = desk.unfinished[entry.slot];
+  if (left != null) {
+    // The same one, or first what became of the other.
+    if (left.number == entry.number || left.key != null) return goOn(context, desk, left);
+    final yes = await sure(
+      context,
+      titleOf(left),
+      tr('The changes of this one are not saved. They are lost when you go on with the other.'),
+      tr('Drop the changes'),
+    );
+    if (!yes || !context.mounted) return;
+    desk.unfinished.drop(left);
+  }
+  openPage(context, _entryPage(desk, entry));
+}
+
+/// "New Sale", or "Sale Invoice #41".
+String titleOf(Unsaved entry) => entry.number == null ? entry.doc.fresh.now : numbered(entry.doc, entry.number!);
+
+String numbered(Doc doc, int number) => '${doc.named.now} ${ltr('#$number')}';
+
+/// What every page does on which something is entered or changed: it keeps the
+/// entry on the phone, saves it once, and says why it was not saved.
+mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
+  Desk get desk;
+
+  late E entry;
+  late Saver saver;
+
+  bool again = false; // it was begun before, and left
+  bool preparing = false; // Save was pressed, and is not on its way yet
+  bool tried = false; // Save was pressed and refused: what is missing is marked
+  String? refused; // the server's words, or what holds the save back
+  bool changed = false; // someone else changed the document
+
+  /// Another in its place, with nothing in it.
+  E fresh();
+
+  /// The page's own boxes are to show the new one.
+  void emptied() {}
+
+  /// It was saved, or the server asks something first.
+  void told(Outcome outcome);
+
+  /// The document as someone else left it, in place of this entry.
+  Widget reopened();
+
+  void begin(E one, {bool again = false}) {
+    this.again = again;
+    entry = one..addListener(_touched);
+    saver = Saver(desk, one)..told = _told;
+  }
+
+  bool get _kept => desk.unfinished[entry.slot] == entry;
+
+  /// Kept on the phone from its first change on.
+  void _touched() {
+    if (!_kept) desk.unfinished.keep(entry);
+  }
+
+  void _end() {
+    saver.dispose();
+    entry.removeListener(_touched);
+  }
+
+  @override
+  void dispose() {
+    _end();
+    super.dispose();
+  }
+
+  void _told(Outcome outcome) {
+    if (!mounted) return;
+    if (outcome case NotSaved(:final message, :final changed)) {
+      setState(() {
+        refused = message;
+        this.changed = changed;
+      });
+    }
+    told(outcome);
+  }
+
+  /// The page of what was saved, in place of this one.
+  void replace(Widget page) => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => page));
+
+  /// Saved, but it cannot be shown.
+  void leave() {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(tr('Saved, but it cannot be shown. It may have been deleted since.'))));
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _dropChanges() async {
+    if (!await sure(
+          context,
+          titleOf(entry),
+          tr('Your changes are not saved, and are forgotten.'),
+          tr('Drop the changes'),
+        ) ||
+        !mounted) {
+      return;
+    }
+    desk.unfinished.drop(entry);
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _startOver() async {
+    if (!await sure(context, tr('Start over'), tr('What you entered here is removed.'), tr('Start over')) || !mounted) {
+      return;
+    }
+    desk.unfinished.drop(entry);
+    _end();
+    setState(() {
+      begin(fresh());
+      tried = changed = false;
+      refused = null;
+      emptied();
+    });
+  }
+
+  void _reopen() {
+    desk.unfinished.drop(entry);
+    replace(reopened());
+  }
+
+  /// Something was taken off, with the way back.
+  void removed(String what, VoidCallback back) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(tr('%(what)s removed.', {'what': what})),
+        action: SnackBarAction(
+          label: tr('Undo'),
+          onPressed: () {
+            if (!preparing && !saver.locked) back();
+          },
+        ),
+      ),
+    );
+
+  // ── The page around the entry's own boxes ──────────────────
+
+  List<Widget> form(BuildContext context);
+
+  /// What still stands in the way of a save.
+  List<Need> get needs;
+
+  /// The foot: its button, and what is saved with it.
+  String get label;
+  String get about;
+  int get total;
+  Future<void> save();
+
+  /// What it is drawn from, beside the entry.
+  List<Listenable> get also => const [];
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([entry, saver, ...also]),
+    builder: (context, _) {
+      final fresh = entry.number == null, busy = preparing || saver.busy;
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(titleOf(entry)),
+          actions: [
+            if (!busy && !saver.locked && !entry.empty && (fresh || _kept))
+              IconButton(
+                onPressed: fresh ? _startOver : _dropChanges,
+                tooltip: fresh ? tr('Start over') : tr('Drop the changes'),
+                color: Theme.of(context).colorScheme.ink(Tone.bad),
+                icon: const Icon(Icons.delete_sweep_outlined),
+              ),
+          ],
+        ),
+        body: PageBody(
+          children: saver.lost
+              ? [Unanswered(saver, '${titleOf(entry)} · ${entry.about}')]
+              : [
+                  AbsorbPointer(
+                    absorbing: busy,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 16,
+                      children: [
+                        if (again)
+                          Notice(
+                            tr('You began this before and did not save it. Go on where you left off.'),
+                            tone: Tone.plain,
+                          ),
+                        if (changed)
+                          OutlinedButton.icon(
+                            onPressed: _reopen,
+                            icon: const Icon(Icons.refresh),
+                            label: Text(tr('Open it as it is now')),
+                          ),
+                        ...form(context),
+                      ],
+                    ),
+                  ),
+                ],
+        ),
+        bottomNavigationBar: saver.lost
+            ? null
+            : SaveBar(
+                label: label,
+                about: about,
+                figure: ltr('${signOf(desk.stage.currency)} ${exact(total)}'),
+                busy: busy,
+                onSave: save,
+                problems: [
+                  if (refused case final refused?)
+                    refused
+                  else if (tried)
+                    for (final need in needs) need.text,
+                ],
+              ),
+      );
+    },
+  );
+}
+
+/// Brings what is missing into view, with the cursor in it.
+void goTo(BuildContext? at, FocusNode? focus) {
+  if (at == null || !at.mounted) return;
+  Scrollable.ensureVisible(at, alignment: .1, duration: const Duration(milliseconds: 250));
+  focus?.requestFocus();
+}

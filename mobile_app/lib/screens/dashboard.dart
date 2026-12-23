@@ -543,7 +543,7 @@ class _Cards {
           final list = _figures[ask].rows;
           return [
             if (list.isEmpty) noEntries(),
-            ...entryLines(list.take(8).toList(), _today),
+            ...entryLines(board.desk, list.take(8).toList(), _today),
             if (list.isNotEmpty)
               MoreLine(tr('See more entries'), () => openPage(context, EntriesPage(board: board, kind: _kind))),
           ];

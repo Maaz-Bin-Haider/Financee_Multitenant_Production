@@ -39,6 +39,15 @@ const signedIn = {
   },
 };
 
+/// An answer with the name of the document's state, or with another code.
+class Told {
+  const Told(this.body, {this.version, this.code = 200});
+
+  final Json body;
+  final String? version;
+  final int code;
+}
+
 /// The website: what each address answers, and what it was asked. An answer is
 /// JSON, a page (text), a refusal (a number), or a function of the request.
 class Site {
@@ -73,6 +82,11 @@ class Site {
       final int refused => http.Response('{"status": "denied", "message": "Access denied."}', refused),
       final String page => http.Response(page, 200),
       null => http.Response('{"status": "signed_out", "message": "Sign in again."}', 401),
+      Told(:final body, :final version, :final code) => http.Response.bytes(
+        utf8.encode(jsonEncode(body)),
+        code,
+        headers: {'x-activity-export': ?ticket, 'x-financee-go-version': ?version},
+      ),
       final body => http.Response.bytes(utf8.encode(jsonEncode(body)), 200, headers: {'x-activity-export': ?ticket}),
     };
   }

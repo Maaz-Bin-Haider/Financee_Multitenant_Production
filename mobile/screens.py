@@ -3,7 +3,9 @@
 The items with their stock, the banks and the ready texts are written into the
 page when the website draws it, and have no address of their own. The app asks for
 them here. Each is read by the very function that fills the page, and only for
-whoever may open that page (spotlight/policy.py, which mirrors its checks).
+whoever may open that page (spotlight/policy.py, which mirrors its checks). With
+them come the names its box for a party offers, all at once: a phone searches them
+as each letter is typed, without waiting for the server.
 """
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -35,13 +37,25 @@ def items_by_quantity(request):
     return (json.loads(stock) if isinstance(stock, str) else stock) or []
 
 
+def parties(request):
+    """The names of /parties/autocomplete-party without a cash account, or None for
+    who may not ask it (PROTECTED_PREFIX_PERMS in financee/security.py)."""
+    if not request.user.has_perm("auth.view_party"):
+        return None
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT party_name FROM Parties WHERE COALESCE(is_cash, false) = false ORDER BY party_name")
+        return [name for name, in cursor.fetchall()]
+
+
 def _sale(request):
     # A bank payment names the pieces it sells, so a company without serials never has one.
     banks = [] if auto_serials_enabled(request) else payment_context().get("walk_in_banks", [])
     return {
+        "parties": parties(request),
         "items": items_by_quantity(request),
         "banks": [{"key": key, "name": name} for key, name in banks],
-        "texts": pdf_settings()["texts"] if notes_on(request) else [],
+        # None where the sale has no notes for its PDF at all.
+        "texts": pdf_settings()["texts"] if notes_on(request) else None,
     }
 
 

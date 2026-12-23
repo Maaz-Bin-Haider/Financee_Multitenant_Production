@@ -4,6 +4,7 @@ import '../desk.dart';
 import '../language.dart';
 import '../serials.dart';
 import '../session.dart';
+import 'entry_parts.dart' show sure;
 import 'icons.dart';
 import 'menu.dart';
 import 'parts.dart';
@@ -79,6 +80,32 @@ class _AllPageState extends State<AllPage> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (problem != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
+  }
+
+  /// What is unfinished goes with its user: the next one must not find it. It
+  /// goes only once they are signed out.
+  Future<void> _signOut() async {
+    final Desk(:unfinished, :session) = widget.desk;
+    final left = unfinished.all.where((one) => !one.empty);
+    if (left.isNotEmpty) {
+      final yes = await sure(
+        context,
+        tr('Sign out'),
+        left.any((one) => one.key != null)
+            ? tr(
+                'Nobody knows yet whether your last entry was saved. If you sign out now, look for it in the list '
+                'before you enter it again.',
+              )
+            : tr('What you entered and did not save is removed from this phone.'),
+        tr('Sign out'),
+      );
+      if (!yes || !mounted) return;
+    }
+    await _ask(() async {
+      final problem = await session.signOut();
+      if (problem == null) unfinished.clear();
+      return problem;
+    });
   }
 
   /// Smaller rather than broken in two, where three share a line.
@@ -172,12 +199,7 @@ class _AllPageState extends State<AllPage> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openPage(context, PhoneCheckPage(desk: desk, serials: widget.serials)),
               ),
-              ListTile(
-                leading: const Icon(signOutIcon),
-                title: Text(tr('Sign out')),
-                enabled: !_busy,
-                onTap: () => _ask(desk.session.signOut),
-              ),
+              ListTile(leading: const Icon(signOutIcon), title: Text(tr('Sign out')), enabled: !_busy, onTap: _signOut),
             ],
           ),
         ],

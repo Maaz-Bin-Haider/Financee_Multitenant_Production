@@ -118,6 +118,13 @@ String apart(String text) => !_now.rtl || text.isEmpty
 /// What always reads from left to right: an amount, a date, a serial.
 String ltr(String text) => _now.rtl && text.isNotEmpty ? '\u2066$text\u2069' : text;
 
+/// What someone typed, a note or a ready text: each line reads as it was
+/// written, whichever way the app does.
+String written(String text) => [
+  for (final line in text.split('\n'))
+    line.isNotEmpty && (_now.rtl || _rightToLeft.hasMatch(line)) ? '\u2068$line\u2069' : line,
+].join('\n');
+
 /// What Flutter itself says (its calendar, "Paste"), and which way a page is
 /// written. Digits are Western in every language, as on the website.
 List<LocalizationsDelegate<Object?>> get wordsOfFlutter {

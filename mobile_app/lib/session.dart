@@ -184,21 +184,24 @@ class Session extends ChangeNotifier {
 
   Future<void>? _checking;
 
-  /// A page's own question; with [send], sent as JSON; with [form], as a form
-  /// of the website. When the answer is that the session has ended, that
-  /// someone else has signed in, or that the app is no longer switched on, the
-  /// server is asked for the whole state, whichever page asked.
+  /// A page's own question; with [send], sent as JSON, and with a [key] too it
+  /// is a save (lib/unsaved.dart); with [form], as a form of the website. When
+  /// the answer is that the session has ended, that someone else has signed in,
+  /// or that the app is no longer switched on, the server is asked for the whole
+  /// state, whichever page asked.
   Future<Answer> ask(
     String path, {
     Map<String, String>? query,
     Object? send,
+    String? key,
+    String? version,
     Map<String, String>? form,
     Future<void>? until,
   }) async {
     final answer = await (form != null
         ? _api.post(path, form)
         : send != null
-        ? _api.postJson(path, send)
+        ? _api.postJson(path, send, key: key, version: version)
         : _api.get(path, query: query, until: until));
     if (_stage is SignedIn && _unsure(answer)) {
       // Several figures ask at once, and one question settles it for all.

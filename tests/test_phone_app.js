@@ -161,6 +161,29 @@ test("an invoice is drawn by the website's own hand, under the company's name", 
   assert.deepStrictEqual([log.built.title, log.built.company, typeof log.built.draw], ["Sale Invoice", "Sample Mobile Traders", "function"]);
 });
 
+test("a document with a design of its own is drawn by it, with the words it asks for", async () => {
+  const { phone, log, root } = browser();
+  let given;
+  root.gettext = (text) => (text === "Sale Invoice" ? "سیل انوائس" : text);
+  root.SaleInvoicePdf = { build: (...what) => { given = what; log.dir = root.document.documentElement.getAttribute("dir"); return { output: () => "%PDF" }; } };
+  await phone.speak("ur", true, []);
+  const file = await phone.pdf(DESIGN, JSON.stringify({
+    filename: "Sale_Invoice_41.pdf", drawn: ["SaleInvoicePdf", "build", [{ id: 41, note: "\u2066A-1\u2069" }]] }));
+  assert.strictEqual(file.name, "Sale_Invoice_41.pdf");
+  assert.deepStrictEqual(given, [root.jspdf.jsPDF, { id: 41, note: "A-1" }]);
+  assert.strictEqual(log.dir, "rtl");
+  assert.strictEqual(log.built, undefined, "and not by the design of the reports");
+  assert.strictEqual(root.financeeGettext("Sale Invoice"), "سیل انوائس");
+  // As static/js/locale_ui.js has it on the website's own page.
+  const site = fs.readFileSync(path.join(__dirname, "../static/js/locale_ui.js"), "utf8");
+  const [, words] = site.match(/financeeDisplayLocale = function \(\) \{([\s\S]*?)\n  \};/);
+  for (const language of ["en", "ur", "ar"]) {
+    await phone.speak(language, language !== "en", []);
+    await phone.pdf(DESIGN, DOCUMENT);
+    assert.strictEqual(root.financeeDisplayLocale(), new Function("document", words)({ documentElement: { lang: language } }));
+  }
+});
+
 test("a list for Excel is the website's own, marked as UTF-8", async () => {
   const { phone, log, root } = browser();
   root.Lists = { csv: (rows) => rows.join("\n") };

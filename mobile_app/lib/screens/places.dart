@@ -3,7 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../desk.dart';
 import '../language.dart';
 import '../session.dart';
+import '../unsaved.dart' show Doc;
+import 'entering.dart' show start;
+import 'history.dart';
 import 'parts.dart';
+import 'sale.dart';
+import 'sale_entry.dart';
 
 /// The parts of the menus, in the order of the website's side panel
 /// (templates/base/new_look_side_panel.html).
@@ -155,11 +160,19 @@ void openPage(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
 /// The app's own screen of a place, or the way to the website until it has one.
-void openPlace(BuildContext context, Desk desk, Place place) =>
-    openPage(context, LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''));
+void openPlace(BuildContext context, Desk desk, Place place) => openPage(context, switch (place) {
+  Place.sale => HistoryPage(desk: desk, doc: Doc.sale),
+  _ => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
+});
 
-void startNew(BuildContext context, Desk desk, Making making) =>
-    openPage(context, LaterPage(desk: desk, title: making.label.now, address: desk.stage.pages[making.key] ?? ''));
+void startNew(BuildContext context, Desk desk, Making making) => switch (making) {
+  Making.sale => start(context, desk, newSale(desk)),
+  _ => openPage(context, LaterPage(desk: desk, title: making.label.now, address: desk.stage.pages[making.key] ?? '')),
+};
+
+void openDocument(BuildContext context, Desk desk, Doc doc, int number) => openPage(context, switch (doc) {
+  Doc.sale => SalePage(desk: desk, number: number),
+});
 
 /// What the "New" button starts.
 Future<void> showNew(BuildContext context, Desk desk) => showSheet(

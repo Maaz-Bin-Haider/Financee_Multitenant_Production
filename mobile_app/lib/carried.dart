@@ -1,0 +1,79 @@
+import 'package:flutter/foundation.dart';
+
+import 'amounts.dart' show units;
+import 'api.dart';
+import 'figures.dart' show rowsOf;
+import 'matcher.dart';
+import 'session.dart';
+
+/// An item kept by quantity, and how many pieces of it are in stock.
+typedef Stocked = ({String name, int count});
+typedef Bank = ({String key, String name});
+
+/// A text of the company's for the PDF of a sale, and whether a new sale has it
+/// ticked.
+typedef ReadyText = ({int id, String title, String body, bool always});
+
+ReadyText readyText(Json row) =>
+    (id: units(row['text_id']), title: '${row['title']}', body: '${row['body']}', always: row['on_new_sales'] == true);
+
+/// An item by its name, as the website compares them: in capitals.
+String itemKey(String name) => name.trim().toUpperCase();
+
+/// What the website writes into one of its pages for the page's script, and has
+/// no address for (mobile/screens.py). Held while the app is open, and asked for
+/// again whenever the page is opened: the pieces in stock change.
+class Carried extends ChangeNotifier {
+  Carried(this._session, this.page);
+
+  final Session _session;
+  final String page;
+  Future<void>? _asking;
+
+  bool get asking => _asking != null;
+
+  /// Whether it ever came, and whether the last try did not.
+  bool known = false;
+  bool failed = false;
+
+  /// Null for someone who may not see the names of parties.
+  List<Entry<String>>? parties = const [];
+
+  /// The items a line may name with a quantity: all of them, some or none, by
+  /// how the company keeps its stock.
+  List<Entry<Stocked>> items = const [];
+  Map<String, int> stock = const {};
+  List<Bank> banks = const [];
+
+  /// Null where the PDF of a sale has no notes.
+  List<ReadyText>? texts;
+
+  Future<void> ask() => _asking ??= _ask().whenComplete(() {
+    _asking = null;
+    notifyListeners();
+  });
+
+  Future<void> _ask() async {
+    Json body = const {};
+    try {
+      final answer = await _session.ask('/mobile/api/screen/$page/');
+      if (answer.code == 200 && answer.done) body = answer.body;
+    } on NoAnswer {
+      // Told where it is missed.
+    }
+    failed = body.isEmpty;
+    if (failed) return;
+    known = true;
+    parties = switch (body['parties']) {
+      final List names => [for (final name in names.cast<String>()) Entry(name, name)],
+      _ => null,
+    };
+    final stocked = <Stocked>[
+      for (final row in rowsOf(body['items'])) (name: '${row['item_name']}', count: units(row['in_stock'])),
+    ];
+    items = [for (final one in stocked) Entry(one, one.name)];
+    stock = {for (final one in stocked) itemKey(one.name): one.count};
+    banks = [for (final row in rowsOf(body['banks'])) (key: '${row['key']}', name: '${row['name']}')];
+    texts = body['texts'] is List ? [for (final row in rowsOf(body['texts'])) readyText(row)] : null;
+  }
+}

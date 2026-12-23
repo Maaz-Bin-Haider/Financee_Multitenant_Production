@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../amounts.dart';
 import '../api.dart' show Json;
 import '../board.dart';
+import '../desk.dart';
 import '../figures.dart';
 import '../language.dart';
 import '../matcher.dart' show fold;
+import '../unsaved.dart' show Doc;
 import 'all.dart' show CompanyTitle;
 import 'motion.dart';
 import 'parts.dart';
@@ -131,13 +133,13 @@ IconData kindIcon(Kind? kind) => switch (kind) {
 };
 
 /// Entries under a small heading for each day.
-List<Widget> entryLines(List<Json> rows, String today) {
+List<Widget> entryLines(Desk desk, List<Json> rows, String today) {
   final lines = <Widget>[];
   String? last;
   for (final row in rows) {
     final day = dayIn(row['txn_date']);
     if (day != null && day != last) lines.add(DayLine(dayLabel(last = day, today)));
-    lines.add(EntryLine(row));
+    lines.add(EntryLine(desk, row));
   }
   return lines;
 }
@@ -160,13 +162,15 @@ class DayLine extends StatelessWidget {
 }
 
 class EntryLine extends StatelessWidget {
-  const EntryLine(this.row, {super.key});
+  const EntryLine(this.desk, this.row, {super.key});
 
+  final Desk desk;
   final Json row;
 
   @override
   Widget build(BuildContext context) {
     final kind = Kind.of(row['type']), size = whole(amount(row['amount']).abs());
+    final doc = kind == null ? null : Doc.of(kind.name);
     return Line(
       '${row['party_name'] ?? ''}',
       icon: kindIcon(kind),
@@ -181,6 +185,9 @@ class EntryLine extends StatelessWidget {
         _ => size,
       }),
       tone: kind?.tone,
+      tap: doc != null && row['ref_id'] != null && desk.maySee(doc)
+          ? () => openDocument(context, desk, doc, units(row['ref_id']))
+          : null,
     );
   }
 }
@@ -393,7 +400,7 @@ class SalesPage extends StatelessWidget {
                   ];
                   return [
                     if (list.isEmpty) Nothing(tr('No sale yet today'), icon: Icons.receipt_long_outlined),
-                    for (final row in list) EntryLine(row),
+                    for (final row in list) EntryLine(board.desk, row),
                   ];
                 }),
               ],
@@ -922,7 +929,7 @@ class _EntriesPageState extends State<EntriesPage> {
         about: _kind?.many.now ?? '',
       ),
       made: (context, refresh) {
-        final lines = entryLines(figures[ask].rows, figures.today);
+        final lines = entryLines(board.desk, figures[ask].rows, figures.today);
         return LongPage(
           refresh: refresh,
           head: [

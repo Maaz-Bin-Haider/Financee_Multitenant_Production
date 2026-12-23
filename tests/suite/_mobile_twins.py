@@ -172,6 +172,15 @@ class Twin:
         self.company.delete()
 
 
+def priced_as_text(body):
+    """The website sends a price as a number and the app as text: "900.00"."""
+    lines = body.get("items")
+    if not isinstance(lines, list):
+        return body
+    return {**body, "items": [{**line, "unit_price": f"{line['unit_price']:.2f}"} if "unit_price" in line else line
+                              for line in lines]}
+
+
 class Twins:
     def __init__(self, kind):
         self.kind = kind
@@ -215,7 +224,7 @@ class Twins:
                 more = {"version": opened.headers.get("X-Financee-Go-Version")} if twin.in_app else {}
             if twin.in_app:
                 more["key"] = str(uuid4())
-            response = twin.owner.post(path, body, **more)
+            response = twin.owner.post(path, priced_as_text(body) if twin.in_app else body, **more)
             said.append((response.status_code, response.json()))
         (site_code, site), (app_code, app) = said
         entry = app.pop("entry", None)

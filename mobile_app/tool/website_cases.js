@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* What the website's Dashboard makes of the server's answers, kept in test/website_cases.json.
+/* What the website's Dashboard makes of the server's answers, and what its sale screens say about a
+   line by quantity, kept in test/website_cases.json.
    It runs static/js/home_dashboard.js itself over made-up answers; test/board_test.dart gives the
    app the same answers and asks for the same figures, orders, words and PDF tables.
 
@@ -196,6 +197,7 @@ async function cases() {
   }
   const page = website({ today: DAYS[0], currency: "PKR", answers: NOTHING });
   return {
+    lines: saleLines(),
     numbers,
     spans: DAYS.map((today) => ({ today, spans: Object.fromEntries(Object.entries(SPANS).map(([span, range]) => [span, own(page.rangeToParams(range, today))])) })),
     books: [
@@ -207,14 +209,37 @@ async function cases() {
   };
 }
 
+/* What the sale screens of a company that keeps stock by quantity say about a line. */
+function saleLines() {
+  const quantity = require(path.join(ROOT, "static", "js", "auto_serial_lines.js"));
+  const mixed = require(path.join(ROOT, "static", "js", "auto_serial_items.js"));
+  const stock = { CHARGER: 5, CASE: 0, "GLASS 9H": 1200 };
+  const rows = [
+    [["Charger", 3]], [["charger", 6]], [["CHARGER", 3], [" charger ", 3]], [["CASE", 0]], [["CASE", 1]], [["GLASS 9H", 1200]],
+    [["", 4], ["CHARGER", 0]], [["CHARGER", 5], ["CASE", 2], ["GLASS 9H", 1201]],
+  ];
+  return {
+    stock,
+    hints: rows.flatMap((lines) => [{}, { CHARGER: 2 }, { CASE: 2 }].map((held) => {
+      const typed = lines.map(([name, qty]) => ({ name, qty })), said = own(quantity.stockHints(typed, stock, held));
+      if (JSON.stringify(said) !== JSON.stringify(own(mixed.stockHints(typed, stock, held)))) throw new Error("the two screens differ");
+      return { lines, held, said };
+    })),
+    pieces: ["", " ", "3", " 3 ", "03", "3.0", "2.5", "0", "-1", "abc", "9999", "10000", "10001", "1e3"].map((typed) => [typed, quantity.wholeQuantity(typed)]),
+    most: quantity.MAX_QTY,
+    notes: ["", "  ", "A1, A2", "one two  three", "x".repeat(200), `${"a".repeat(60)}, ${"b".repeat(40)}, c`,
+      Array.from({ length: 40 }, (_, n) => `SN-${1000 + n}`).join(", ")].map((note) => [note, quantity.noteLines(note, quantity.NOTE_LINE)]),
+  };
+}
+
 cases().then((made) => {
   const text = JSON.stringify(made, null, 1) + "\n";
   if (!process.argv.includes("--check")) {
     fs.writeFileSync(OUT, text);
     console.log(`${path.relative(ROOT, OUT)}: ${made.books.length} books, ${made.numbers.PKR.length} amounts`);
   } else if (fs.readFileSync(OUT, "utf8") !== text) {
-    console.error("The website's Dashboard works its figures out differently now. Run node mobile_app/tool/website_cases.js, "
-      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart and lib/amounts.dart in line.");
+    console.error("The website works its figures or its sale lines out differently now. Run node mobile_app/tool/website_cases.js, "
+      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart and lib/sale.dart in line.");
     process.exit(1);
   }
 }).catch((error) => { console.error(error); process.exit(1); });

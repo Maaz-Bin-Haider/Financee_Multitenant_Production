@@ -1,0 +1,192 @@
+import 'amounts.dart';
+import 'api.dart';
+import 'language.dart';
+import 'said.dart';
+import 'serials.dart';
+import 'session.dart';
+import 'unsaved.dart';
+
+/// Something an entry still needs: what to say, and where it goes.
+typedef Need = ({String text, Object spot});
+
+enum Spot { party, items, serials, payment, notes }
+
+String piecesText(int n) => counted(n, const Phrase('1 piece'), const Phrase('%(n)s pieces'));
+
+/// A document that moves pieces, being entered: whom it is with, its day, and
+/// serials the server is asked about.
+abstract class DealEntry extends Unsaved {
+  DealEntry(this.session, super.doc, {required this.day, super.number, super.version});
+
+  DealEntry.kept(this.session, Doc doc, Json kept)
+    : day = kept['day'] as String,
+      cash = kept['cash'] as bool,
+      party = kept['party'] as String,
+      note = kept['note'] as String,
+      super.kept(doc, kept) {
+    waiting.addAll((kept['waiting'] as List).cast<String>());
+  }
+
+  final Session session;
+
+  bool cash = false;
+
+  /// By name, as the website sends it; empty until it is picked.
+  String party = '';
+  String day;
+  String note = '';
+
+  /// Serials the server has not said anything about yet: asked right now, or
+  /// asked without an answer.
+  final List<String> waiting = [];
+
+  /// Those it said cannot be here, and why, until the user has read it.
+  final List<({String serial, String why})> leftOut = [];
+
+  int _asking = 0;
+  bool get asking => _asking > 0;
+
+  // ── What each document has of its own ──────────────────────
+
+  /// The serials that have their place.
+  Iterable<String> get placed;
+
+  /// The item of one of them.
+  String? itemOf(String serial);
+
+  /// What the server says of these serials: the item of each that can be here,
+  /// and why another cannot. One in neither has no answer yet.
+  Future<({Map<String, String> items, Map<String, String> why})> look(List<String> serials);
+
+  /// Gives a serial its place in a line of [item].
+  void place(String serial, String item);
+
+  void takeOut(String serial);
+
+  /// All its pieces, by serial or by quantity.
+  int get pieces;
+
+  /// What it comes to, in hundredths, as far as it is typed. What is saved is
+  /// worked out by the server.
+  int get total;
+  List<Need> get needs;
+
+  @override
+  Json toJson() => {...super.toJson(), 'day': day, 'cash': cash, 'party': party, 'note': note, 'waiting': waiting};
+
+  @override
+  bool get empty => number == null && party.isEmpty && pieces == 0 && waiting.isEmpty && note.trim().isEmpty;
+
+  @override
+  String get about =>
+      [if (cash) tr('Cash') else if (party.isNotEmpty) party, if (pieces > 0) piecesText(pieces)].join(' · ');
+
+  void setCash(bool value) {
+    cash = value;
+    if (cash) party = ''; // a cash deal has none
+    changed();
+  }
+
+  void setParty(String value) {
+    party = value;
+    changed();
+  }
+
+  void setDay(String value) {
+    day = value;
+    changed();
+  }
+
+  void setNote(String value) {
+    note = value;
+    changed();
+  }
+
+  // ── Serials ────────────────────────────────────────────────
+
+  /// Serials that were scanned, typed or pasted. Those that cannot be here are
+  /// left out, with the reason.
+  Future<Said> add(String text) async {
+    final (:add, :twice) = pasted(text, placed.followedBy(waiting));
+    if (add.isEmpty) return (text: _already(twice), tone: Tone.plain);
+    waiting.addAll(add); // there from now on, whatever happens to the phone
+    // Refused before, and asked about again: what counts is the new answer.
+    leftOut.removeWhere((one) => add.any((serial) => _same(serial, one.serial)));
+    changed();
+    await check();
+    final out = [
+      for (final one in leftOut)
+        if (add.contains(one.serial)) one,
+    ];
+    final asked = add.where(waiting.contains).length, good = add.where(placed.contains).length;
+    if (add case [final one]) {
+      if (out.isNotEmpty) return (text: '${out.first.why} ${tr('It was left out.')}', tone: Tone.bad);
+      if (asked > 0) return (text: tr('%(serial)s could not be checked yet.', {'serial': one}), tone: Tone.warn);
+      if (good == 0) return (text: tr('%(what)s removed.', {'what': one}), tone: Tone.plain); // meanwhile
+      return (text: tr('%(serial)s added: %(item)s', {'serial': one, 'item': itemOf(one) ?? ''}), tone: Tone.good);
+    }
+    return (
+      text: [
+        counted(good, const Phrase('1 serial added.'), const Phrase('%(n)s serials added.')),
+        if (twice > 0) _already(twice),
+        if (out.isNotEmpty) tr('%(n)s left out.', {'n': out.length}),
+        if (asked > 0) tr('%(n)s could not be checked yet.', {'n': asked}),
+      ].join(' '),
+      tone: out.isNotEmpty
+          ? Tone.bad
+          : asked > 0
+          ? Tone.warn
+          : Tone.good,
+    );
+  }
+
+  static String _already(int n) => n == 1 ? tr('Already entered.') : tr('%(n)s already entered.', {'n': n});
+
+  /// Whether a serial is part of this already, by the rule of [pasted].
+  bool has(String serial) => placed.followedBy(waiting).any((one) => _same(one, serial));
+
+  static bool _same(String one, String other) => one.toUpperCase() == other.toUpperCase();
+
+  /// Asks about every serial there is no answer for.
+  Future<void> check() async {
+    final ask = [...waiting];
+    if (ask.isEmpty) return;
+    _asking++;
+    changed();
+    var (:items, :why) = (items: const <String, String>{}, why: const <String, String>{});
+    try {
+      (:items, :why) = await look(ask);
+    } on NoAnswer {
+      // They wait: the page says so, and saving asks again.
+    }
+    _asking--;
+    for (final serial in ask) {
+      if (!waiting.contains(serial)) continue; // taken off meanwhile
+      if (items[serial] case final item?) {
+        waiting.remove(serial);
+        place(serial, item);
+      } else if (why[serial] case final why?) {
+        waiting.remove(serial);
+        leftOut.add((serial: serial, why: why));
+      }
+    }
+    changed();
+  }
+
+  void remove(String serial) {
+    waiting.remove(serial);
+    takeOut(serial);
+    changed();
+  }
+
+  void leftOutSeen() {
+    leftOut.clear();
+    changed();
+  }
+
+  /// Serials nobody could look at stand in the way of a save.
+  List<Need> get unchecked => [
+    for (final serial in waiting)
+      (text: tr('%(serial)s could not be checked yet.', {'serial': serial}), spot: Spot.serials),
+  ];
+}

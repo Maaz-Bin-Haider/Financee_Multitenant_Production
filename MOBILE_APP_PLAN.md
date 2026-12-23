@@ -165,6 +165,7 @@ All accounts reports also need `view_accounts_reports_page`, all stock reports `
 | `/mobile/manifest.json` | Name, icons, colours | Open to all |
 | `/mobile/api/start/` | Who is signed in and what they may do | Answers in every state; gives business data in none |
 | `/mobile/api/settle/` | What became of a save | Every guard; only the person's own key |
+| `/mobile/api/screen/<name>/` | The lists a page of the website carries inside itself: for Sale the customers, the items with their stock, the banks and the ready texts | Every guard; each list by the website's own right and switch for it |
 
 `/mobile/` is **not** added to `TENANT_GUARD_EXEMPT_PREFIXES`. The first three views carry a mark the middleware knows. A test asserts that no other `/mobile/` address has it.
 
@@ -245,7 +246,7 @@ A 403 `denied` can mean no right, switched off or suspended. The app then asks t
 
 ### Steps for the table, as `CLAUDE.md` asks
 
-`tenant_template.sql`; idempotent `tenancy/sql/add_mobile_requests.sql`, also in `production_hardening.sql`; `rollout_files` and `bootstrap_paths`; its line in `deploy/entrypoint.sh`; new pins; the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`. `build_multitenant_db.sql` is left alone. The schema version stays 6. About 12 MB for 100,000 saves.
+Idempotent `tenancy/sql/add_mobile_requests.sql`, a file of its own like the newest modules: `rollout_files` and `bootstrap_paths` in `tenancy/schema_families.py` give it to a new company, its line in `deploy/entrypoint.sh` to the existing ones; it is not copied into `tenant_template.sql` or `production_hardening.sql`; new pins; the table sets in `tests/phase24_serial_matrix.py` and `tests/phase30_additive_upgrade.py`. `build_multitenant_db.sql` is left alone. The schema version stays 6. About 12 MB for 100,000 saves.
 
 ## 6. Generated serials
 
@@ -340,8 +341,11 @@ All tests use containers of their own and made-up data.
 |---|---|---|---|
 | 0 | Done, 23 December 2026 | Locks 69/69; app 60/60; script 20/20; the built app in Chrome in five languages, a barcode read through a made-up camera, nothing asked of another site; iPhone simulator: opening, sign-in, light and dark, the phone's own share window with the PDF; the PDF in five languages | Android (its Chrome asks for Google's terms, which need the owner's yes); a real camera; WhatsApp itself; the app's own translations read by a speaker of each language |
 | 1 | Done, 23 December 2026 | App 134 tests; script 21/21; the built app in Chrome 7/7; locks 77/77, website pages 160/160, switches 298/298, subscription 40/40, search 14/14, activity 19/19; nine figures of Home equal to the website's Dashboard, read live by one person in each of the three kinds of company; the lists, orders, words and PDF tables equal to what the website's own script makes of the same answers; every page of figures in five languages at two letter sizes | The whole server suite with the app's middleware (comes with phase 2); each figure of the dashboard's lower cards live against the website (only by the shared cases); the pages behind the menu still say that they come later |
+| 2 | Done, 23 December 2026 | Every module of the server suite (73), each in a clean database of its own; Sale saved in the app and on the website equal table by table for the three kinds of company (157, 151 and 159 checks); app 214 tests; script 22/22; the built app in Chrome 8/8; 21 real invoices equal to the website's, the 18 in English byte by byte; the release checks of `ci.yml` except the one named beside | `tests/phase4b_migration_transition.sh` (needs two older published images; it runs with the release); a sale on a real phone, with a real camera and a lost signal; files attached to a sale (phase 8) |
 
 Found on the way, in the website itself and left as it is: in Urdu, Arabic and Persian its report PDFs print "Generated 23 Dec 2026 at 19:12" with the day in the wrong place.
+
+Learned in phase 2: the app's own tests run outside a browser, and missed that its browser client dropped the headers of an answer. What only a browser can show belongs in `tests/test_phone_app_browser.js`.
 
 After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.
 

@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../language.dart';
+import '../matcher.dart' show pieces;
 import '../said.dart';
 
 export '../said.dart';
@@ -265,7 +266,13 @@ class BusyButton extends StatelessWidget {
           onPressed: null,
           child: const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
         )
-      : FilledButton.icon(style: saves ? savesStyle : null, onPressed: onPressed, icon: Pic(icon), label: Text(label));
+      : FilledButton.icon(
+          style: saves ? savesStyle : null,
+          onPressed: onPressed,
+          icon: Pic(icon),
+          // Smaller rather than broken in two.
+          label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+        );
 }
 
 /// One of a menu's choices, with its picture.
@@ -649,6 +656,26 @@ class MoreLine extends StatelessWidget {
       title: Text(text, style: TextStyle(color: blue)),
       trailing: Icon(down ? Icons.expand_more : Icons.chevron_right, color: blue),
       onTap: open,
+    );
+  }
+}
+
+/// A name with the letters it was found by marked.
+class Marked extends StatelessWidget {
+  const Marked(this.name, this.words, {super.key});
+
+  final String name;
+  final List<String> words;
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = TextStyle(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary);
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final (:text, mark: found) in pieces(name, words)) TextSpan(text: text, style: found ? mark : null),
+        ],
+      ),
     );
   }
 }

@@ -16,13 +16,23 @@ typedef Json = Map<String, dynamic>;
 
 /// What a route of the website said.
 class Answer {
-  const Answer(this.code, this.json, {this.ticket});
+  const Answer(this.code, this.json, {this.ticket, this.version});
 
   final int code;
 
   /// What the website gives with a report it may be told a file was made of
   /// (activity/exports.py).
   final String? ticket;
+
+  /// Names a document exactly as it was opened (mobile/saving.py). A change of
+  /// it is sent with this, and refused when it is another by then.
+  final String? version;
+
+  static const _ticket = 'x-activity-export', _version = 'x-financee-go-version';
+
+  /// What is read of an answer beside its text. The browser's client hands on
+  /// these alone.
+  static const headers = [_ticket, _version];
 
   /// Null for a page instead of JSON: a proxy's error, a refused token, or the
   /// website's own page in place of an answer. Never read as a success.
@@ -99,8 +109,10 @@ class Api {
       ..bodyFields = fields,
   );
 
-  Future<Answer> postJson(String path, Object body) => _send(
+  /// With [key] it is a save, which is made once however often it is sent.
+  Future<Answer> postJson(String path, Object body, {String? key, String? version}) => _send(
     http.Request('POST', Uri.parse(path))
+      ..headers.addAll({'X-Financee-Go-Key': ?key, 'X-Financee-Go-Version': ?version})
       ..headers['X-CSRFToken'] = _csrfToken() ?? ''
       ..headers['Content-Type'] = 'application/json'
       ..body = jsonEncode(body),
@@ -120,7 +132,12 @@ class Api {
     } on TimeoutException {
       throw const NoAnswer();
     }
-    return Answer(response.statusCode, _json(response), ticket: response.headers['x-activity-export']);
+    return Answer(
+      response.statusCode,
+      _json(response),
+      ticket: response.headers[Answer._ticket],
+      version: response.headers[Answer._version],
+    );
   }
 
   static Object? _json(http.Response response) {

@@ -127,6 +127,10 @@ def paid_by_bank(twins, line):
     chk(f"{twins.kind}: the app is told how it was paid",
         entry and [row["amount"] for row in entry["document"]["walk_in_payments"]], entry)
     twins.same_books("a cash sale paid by bank")
+    # Its lines stay as they are: only what is written on it may change.
+    save_note = {"action": "save_payment_note", "sale_id": entry["id"], "description": "paid in two parts",
+                 "pdf_notes": {"note": "Thank you", "text_ids": []}}
+    twins.save("the description of a sale paid by bank", SALE, save_note, reader=OPEN, number=entry["id"], saved=True)
 
 
 def once_and_only_once(twins):
@@ -315,6 +319,7 @@ def the_screen(twins):
         return json.loads(found[1]) if found else {}
     website = {
         "status": "success",
+        "parties": t.one("SELECT json_agg(party_name ORDER BY party_name) FROM parties WHERE NOT COALESCE(is_cash, false)"),
         "items": written("auto-serials-data").get("stock") or written("auto-serial-items-data").get("items") or [],
         "banks": [] if kind == "quantity" else [
             {"key": html.unescape(key), "name": html.unescape(name)} for key, name in re.findall(
@@ -326,12 +331,17 @@ def the_screen(twins):
     chk(f"{kind}: which is something", website["texts"] and (website["items"] or kind == "serial")
         and (website["banks"] or kind == "quantity"), website)
     chk(f"{kind}: and never a generated serial", not GENERATED.search(told.content))
+    offered = twins.app.owner.get("/parties/autocomplete-party", term="").json()
+    chk(f"{kind}: its parties are those the page's box offers", offered and offered == website["parties"][:10], offered)
 
     for name, person in (("may look at sales", Person(company, "view_sale", in_app=True)),
                          ("may not", Person(company, in_app=True))):
         opens, said = person.get(SALE).status_code == 200, person.get(SCREEN)
         chk(f"{kind}: somebody who {name} gets it as they get the page",
             (said.status_code == 200) == opens and ("items" in said.json()) == opens == (name != "may not"), said.content)
+        if opens:
+            chk(f"{kind}: without the parties, which they may not see there either", said.json()["parties"] is None
+                and person.get("/parties/autocomplete-party", term="").status_code == 403, said.content)
     outside = Person(company, superuser=True)
     outside.user.is_superuser = False
     outside.user.save()

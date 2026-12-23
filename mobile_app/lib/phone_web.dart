@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:web/web.dart' as web;
 
 import 'language.dart';
+import 'api.dart' show Answer;
 import 'phone.dart';
 import 'serials.dart';
 
@@ -77,7 +78,12 @@ class PrivateClient extends http.BaseClient {
           )
           .toDart;
       final bytes = (await response.arrayBuffer().toDart).toDart.asUint8List();
-      return http.StreamedResponse(http.ByteStream.fromBytes(bytes), response.status, request: request);
+      return http.StreamedResponse(
+        http.ByteStream.fromBytes(bytes),
+        response.status,
+        request: request,
+        headers: {for (final name in Answer.headers) name: ?response.headers.get(name)},
+      );
     } catch (_) {
       throw http.ClientException('No answer', request.url);
     }

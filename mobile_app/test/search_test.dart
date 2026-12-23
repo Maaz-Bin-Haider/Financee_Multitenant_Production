@@ -3,13 +3,13 @@
 import 'dart:async';
 
 import 'package:financee_go/screens/parts.dart';
-import 'package:financee_go/screens/search.dart';
 import 'package:flutter_test/flutter_test.dart' hide Retry;
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 import 'open.dart';
+import 'sale_shop.dart' show document;
 
 const spotlight = '/spotlight/search/';
 
@@ -134,6 +134,16 @@ List<String> found(WidgetTester tester) => [
 
 void main() {
   setUpAll(realLetters);
+
+  testWidgets('a sale that was found opens in the app', (tester) async {
+    final (made, _) = await open(tester, site(also: {'/sale/get-sale/': Told(document(id: 12), version: 'v1')}));
+    await tab(tester, 'Search');
+    await type(tester, '12');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Sale #12');
+    expect(find.text('Sale Invoice #12'), findsOneWidget);
+    expect(made.askedFor('/sale/get-sale/').single.url.queryParameters, {'action': 'current', 'current_id': '12'});
+  });
 
   testWidgets('names are found with the first letter, and without asking the website', (tester) async {
     final (made, _) = await open(tester, site(off: {'spotlight'}));

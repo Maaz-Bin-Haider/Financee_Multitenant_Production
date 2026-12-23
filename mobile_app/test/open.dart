@@ -10,6 +10,7 @@ import 'package:financee_go/figures.dart';
 import 'package:financee_go/language.dart';
 import 'package:financee_go/screens/places.dart';
 import 'package:financee_go/serials.dart';
+import 'package:financee_go/unsaved.dart' show Doc;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,6 +107,7 @@ final everyRight = {
   'use_mobile_app',
   for (final part in Part.values) ...part.rights,
   for (final making in Making.values) making.right,
+  for (final doc in Doc.values) ...[doc.rights.add, doc.rights.change, doc.rights.delete],
 };
 
 /// Someone who may do everything, in a company that has every part, on the day

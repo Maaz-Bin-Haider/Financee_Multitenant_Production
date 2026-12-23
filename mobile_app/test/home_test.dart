@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:financee_go/amounts.dart' show Span;
+import 'package:financee_go/api.dart' show Json;
 import 'package:financee_go/figures.dart';
 import 'package:financee_go/language.dart';
 import 'package:financee_go/screens/chart.dart';
@@ -16,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'board_test.dart' show bare;
 import 'fakes.dart';
 import 'open.dart';
+import 'sale_shop.dart' show document;
 
 /// The tiles as they stand: {name: [figure, what is under it]}.
 Map<String, List<String>> tiles(WidgetTester tester) => {
@@ -329,9 +331,31 @@ void main() {
           if (one != Making.payment && one != Making.item) one.name,
       ],
     );
-    await tap(tester, 'New Sale');
+    await tap(tester, 'New Purchase');
     await tap(tester, 'Open on the website');
-    expect(phone.opened, ['/website/sale/']);
+    expect(phone.opened, ['/website/purchase/']);
+  });
+
+  testWidgets('a sale in the list of entries opens, for who may see sales', (tester) async {
+    for (final (rights, opens) in [
+      (<String>{}, true),
+      ({'view_sale'}, false),
+    ]) {
+      final person = all(without: rights),
+          listed = {
+            ...person,
+            'pages': {...person['pages'] as Json},
+          };
+      if (!opens) (listed['pages'] as Json).remove('sale');
+      final (made, _) = await open(tester, website(listed));
+      made.answers['/sale/get-sale/'] = Told(document(id: 91), version: 'v1');
+      await seek(tester, find.text('Recent entries'));
+      await seek(tester, find.textContaining('#91'));
+      await tester.tap(find.textContaining('#91').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Sale Invoice #91'), opens ? findsOneWidget : findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('the menus hold every page the server names, each once', (tester) async {

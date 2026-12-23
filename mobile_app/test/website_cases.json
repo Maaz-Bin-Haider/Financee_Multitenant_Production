@@ -1,4 +1,630 @@
 {
+ "lines": {
+  "stock": {
+   "CHARGER": 5,
+   "CASE": 0,
+   "GLASS 9H": 1200
+  },
+  "hints": [
+   {
+    "lines": [
+     [
+      "Charger",
+      3
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "Charger",
+      3
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "more_in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "Charger",
+      3
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "charger",
+      6
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "over_stock",
+      "count": 5,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "charger",
+      6
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "more_in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "charger",
+      6
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "over_stock",
+      "count": 5,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CHARGER",
+      3
+     ],
+     [
+      " charger ",
+      3
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "over_stock",
+      "count": 5,
+      "short": true
+     },
+     {
+      "key": "over_stock",
+      "count": 5,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CHARGER",
+      3
+     ],
+     [
+      " charger ",
+      3
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "more_in_stock",
+      "count": 5,
+      "short": false
+     },
+     {
+      "key": "more_in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CHARGER",
+      3
+     ],
+     [
+      " charger ",
+      3
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "over_stock",
+      "count": 5,
+      "short": true
+     },
+     {
+      "key": "over_stock",
+      "count": 5,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CASE",
+      0
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 0,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CASE",
+      0
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 0,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CASE",
+      0
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "more_in_stock",
+      "count": 0,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CASE",
+      1
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "over_stock",
+      "count": 0,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CASE",
+      1
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "over_stock",
+      "count": 0,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CASE",
+      1
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "more_in_stock",
+      "count": 0,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "GLASS 9H",
+      1200
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 1200,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "GLASS 9H",
+      1200
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 1200,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "GLASS 9H",
+      1200
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 1200,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "",
+      4
+     ],
+     [
+      "CHARGER",
+      0
+     ]
+    ],
+    "held": {},
+    "said": [
+     null,
+     {
+      "key": "in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "",
+      4
+     ],
+     [
+      "CHARGER",
+      0
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     null,
+     {
+      "key": "more_in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "",
+      4
+     ],
+     [
+      "CHARGER",
+      0
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     null,
+     {
+      "key": "in_stock",
+      "count": 5,
+      "short": false
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CHARGER",
+      5
+     ],
+     [
+      "CASE",
+      2
+     ],
+     [
+      "GLASS 9H",
+      1201
+     ]
+    ],
+    "held": {},
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 5,
+      "short": false
+     },
+     {
+      "key": "over_stock",
+      "count": 0,
+      "short": true
+     },
+     {
+      "key": "over_stock",
+      "count": 1200,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CHARGER",
+      5
+     ],
+     [
+      "CASE",
+      2
+     ],
+     [
+      "GLASS 9H",
+      1201
+     ]
+    ],
+    "held": {
+     "CHARGER": 2
+    },
+    "said": [
+     {
+      "key": "more_in_stock",
+      "count": 5,
+      "short": false
+     },
+     {
+      "key": "over_stock",
+      "count": 0,
+      "short": true
+     },
+     {
+      "key": "over_stock",
+      "count": 1200,
+      "short": true
+     }
+    ]
+   },
+   {
+    "lines": [
+     [
+      "CHARGER",
+      5
+     ],
+     [
+      "CASE",
+      2
+     ],
+     [
+      "GLASS 9H",
+      1201
+     ]
+    ],
+    "held": {
+     "CASE": 2
+    },
+    "said": [
+     {
+      "key": "in_stock",
+      "count": 5,
+      "short": false
+     },
+     {
+      "key": "more_in_stock",
+      "count": 0,
+      "short": false
+     },
+     {
+      "key": "over_stock",
+      "count": 1200,
+      "short": true
+     }
+    ]
+   }
+  ],
+  "pieces": [
+   [
+    "",
+    0
+   ],
+   [
+    " ",
+    0
+   ],
+   [
+    "3",
+    3
+   ],
+   [
+    " 3 ",
+    3
+   ],
+   [
+    "03",
+    3
+   ],
+   [
+    "3.0",
+    0
+   ],
+   [
+    "2.5",
+    0
+   ],
+   [
+    "0",
+    0
+   ],
+   [
+    "-1",
+    0
+   ],
+   [
+    "abc",
+    0
+   ],
+   [
+    "9999",
+    9999
+   ],
+   [
+    "10000",
+    10000
+   ],
+   [
+    "10001",
+    10001
+   ],
+   [
+    "1e3",
+    0
+   ]
+  ],
+  "most": 10000,
+  "notes": [
+   [
+    "",
+    []
+   ],
+   [
+    "  ",
+    []
+   ],
+   [
+    "A1, A2",
+    [
+     "A1, A2"
+    ]
+   ],
+   [
+    "one two  three",
+    [
+     "one two three"
+    ]
+   ],
+   [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    [
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "xxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, c",
+    [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,",
+     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, c"
+    ]
+   ],
+   [
+    "SN-1000, SN-1001, SN-1002, SN-1003, SN-1004, SN-1005, SN-1006, SN-1007, SN-1008, SN-1009, SN-1010, SN-1011, SN-1012, SN-1013, SN-1014, SN-1015, SN-1016, SN-1017, SN-1018, SN-1019, SN-1020, SN-1021, SN-1022, SN-1023, SN-1024, SN-1025, SN-1026, SN-1027, SN-1028, SN-1029, SN-1030, SN-1031, SN-1032, SN-1033, SN-1034, SN-1035, SN-1036, SN-1037, SN-1038, SN-1039",
+    [
+     "SN-1000, SN-1001, SN-1002, SN-1003, SN-1004, SN-1005, SN-1006, SN-1007, SN-1008, SN-1009,",
+     "SN-1010, SN-1011, SN-1012, SN-1013, SN-1014, SN-1015, SN-1016, SN-1017, SN-1018, SN-1019,",
+     "SN-1020, SN-1021, SN-1022, SN-1023, SN-1024, SN-1025, SN-1026, SN-1027, SN-1028, SN-1029,",
+     "SN-1030, SN-1031, SN-1032, SN-1033, SN-1034, SN-1035, SN-1036, SN-1037, SN-1038, SN-1039"
+    ]
+   ]
+  ]
+ },
  "numbers": {
   "PKR": [
    {

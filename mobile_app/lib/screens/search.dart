@@ -7,6 +7,7 @@ import '../finder.dart';
 import '../language.dart';
 import '../matcher.dart';
 import '../session.dart';
+import '../unsaved.dart' show Doc;
 import 'all.dart' show CompanyTitle;
 import 'parts.dart';
 import 'places.dart';
@@ -221,7 +222,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _document(String kind, Json row, List<String> words) {
-    final day = dayIn(row['date']), size = row['amount'];
+    final day = dayIn(row['date']), size = row['amount'], doc = Doc.of(kind);
     return _Hit(
       icon: iconOfKind(kind),
       name: '${row['name']}',
@@ -237,13 +238,15 @@ class _SearchPageState extends State<SearchPage> {
         'payment' => Tone.bad,
         _ => null,
       },
-      open: () => showFound(context, widget.desk, '${row['name']}', [
-        (tr('Date'), day == null ? '' : fullDay(day)),
-        (tr('Party'), '${row['party'] ?? ''}'),
-        (tr('Amount'), size == null ? '' : _money(size)),
-        (tr('Reference'), '${row['reference'] ?? ''}'),
-        (tr('Description'), '${row['description'] ?? ''}'),
-      ], address: '${row['href'] ?? ''}'),
+      open: () => doc != null
+          ? openDocument(context, widget.desk, doc, units(row['id']))
+          : showFound(context, widget.desk, '${row['name']}', [
+              (tr('Date'), day == null ? '' : fullDay(day)),
+              (tr('Party'), '${row['party'] ?? ''}'),
+              (tr('Amount'), size == null ? '' : _money(size)),
+              (tr('Reference'), '${row['reference'] ?? ''}'),
+              (tr('Description'), '${row['description'] ?? ''}'),
+            ], address: '${row['href'] ?? ''}'),
     );
   }
 }
@@ -285,26 +288,6 @@ Future<void> showFound(
       ),
   ],
 );
-
-/// A name with the letters it was found by marked.
-class Marked extends StatelessWidget {
-  const Marked(this.name, this.words, {super.key});
-
-  final String name;
-  final List<String> words;
-
-  @override
-  Widget build(BuildContext context) {
-    final mark = TextStyle(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary);
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (final (:text, mark: found) in pieces(name, words)) TextSpan(text: text, style: found ? mark : null),
-        ],
-      ),
-    );
-  }
-}
 
 class _Hit extends StatelessWidget {
   const _Hit({

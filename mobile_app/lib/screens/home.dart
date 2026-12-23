@@ -7,8 +7,10 @@ import '../board.dart';
 import '../desk.dart';
 import '../figures.dart';
 import '../language.dart';
+import '../unsaved.dart';
 import 'all.dart' show CompanyTitle, RenewalNotice;
 import 'dashboard.dart';
+import 'entering.dart' show goOn, numbered;
 import 'lists.dart';
 import 'parts.dart';
 import 'places.dart';
@@ -30,7 +32,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: board,
+    listenable: Listenable.merge([board, _desk.unfinished]),
     builder: (context, _) {
       final sections = dashboard(board), stage = _figures.stage;
       final side = ((MediaQuery.sizeOf(context).width - 480) / 2).clamp(16.0, double.infinity);
@@ -88,6 +90,8 @@ class HomePage extends StatelessWidget {
     ];
     return [
       if (stage.renewal case final renewal?) RenewalNotice(renewal),
+      for (final entry in _desk.unfinished.all)
+        if (!entry.empty) _Unfinished(_desk, entry),
       if (buttons.isNotEmpty) Pairs(buttons),
       if (tiles.isEmpty && alone)
         Notice(tr('Your account has no figures to show here.'), tone: Tone.plain)
@@ -310,6 +314,33 @@ class _Loaded extends StatelessWidget {
               : const Icon(Icons.refresh),
         ),
       ],
+    );
+  }
+}
+
+/// An entry that was begun and not saved, or one nobody knows the fate of.
+class _Unfinished extends StatelessWidget {
+  const _Unfinished(this.desk, this.entry);
+
+  final Desk desk;
+  final Unsaved entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).colorScheme, unsure = entry.key != null;
+    final what = entry.number == null ? entry.doc.fresh.now : numbered(entry.doc, entry.number!);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      color: colours.ground(Tone.warn),
+      child: ListTile(
+        textColor: colours.ink(Tone.warn),
+        iconColor: colours.ink(Tone.warn),
+        leading: Icon(unsure ? Icons.cloud_off_outlined : Icons.edit_note),
+        title: Text('$what · ${unsure ? tr('Was it saved?') : tr('Unfinished')}'),
+        subtitle: entry.about.isEmpty ? null : Text(entry.about),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => goOn(context, desk, entry),
+      ),
     );
   }
 }
