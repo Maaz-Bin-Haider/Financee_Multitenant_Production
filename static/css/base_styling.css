@@ -452,9 +452,13 @@ textarea {
   opacity: 1;
 }
 
+/* A long name (Urdu, Persian) runs onto a second line instead of being cut at the panel's edge. */
 .nav-links .nav-group > a {
   margin-top: 2px;
   margin-inline-start: 1.25rem;
+  padding-inline-end: 0.25rem;
+  white-space: normal;
+  line-height: 1.5;
 }
 
 /* The group that holds the open page says so while it is shut. */

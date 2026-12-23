@@ -410,9 +410,11 @@ checks = {
     # earlier one now includes too. new_look_side_panel.html and base_styling.css
     # hold the group, financee_icons.css has its flag, and base_new_look.css sets the
     # links a little closer on a short laptop screen. No other screen changed.
+    # Re-pinned 2026-12-23 for the earlier look's Draft Bills group: base_styling.css
+    # lets a long name in a group take a second line. base.html is not pinned.
     "294 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 294
-        and files_hash(serial_ui_paths) == "71b95610c4e95ed5a5a4450eb0262396584d6d590a26c0f2f9699db1d2555863",
+        and files_hash(serial_ui_paths) == "d0d03f1a589b953c3004693dee0d49245f34d26ae05dd3dc72ce515111942f12",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
