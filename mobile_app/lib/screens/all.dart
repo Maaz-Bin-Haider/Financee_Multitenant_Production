@@ -1,18 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../app.dart' show appName;
 import '../desk.dart';
 import '../language.dart';
 import '../serials.dart';
 import '../session.dart';
 import 'icons.dart';
+import 'menu.dart';
 import 'parts.dart';
 import 'phone_check.dart';
-
-void openPage(BuildContext context, Widget page) =>
-    // No name: the address stays as it is. An iPhone may ask for the camera
-    // again after the address changes.
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+import 'places.dart';
 
 /// The name of the page, and under it the company everything on it is of.
 class CompanyTitle extends StatelessWidget {
@@ -61,8 +57,8 @@ class RenewalNotice extends StatelessWidget {
   );
 }
 
-/// Everything that is no page of the business: the language, the look, the
-/// account and the phone.
+/// Every page but the reports, then the language, the look, the account and the
+/// phone.
 class AllPage extends StatefulWidget {
   const AllPage({super.key, required this.desk, required this.serials});
 
@@ -92,10 +88,10 @@ class _AllPageState extends State<AllPage> {
   Widget build(BuildContext context) {
     final desk = widget.desk, stage = desk.stage;
     return Scaffold(
-      appBar: AppBar(title: CompanyTitle(appName, stage.company)),
+      appBar: AppBar(title: CompanyTitle(tr('All'), stage.company)),
       body: PageBody(
         children: [
-          if (stage.renewal case final renewal?) RenewalNotice(renewal),
+          PlaceList(desk, reports: false),
           Section(
             title: tr('Language'),
             icon: Icons.translate,

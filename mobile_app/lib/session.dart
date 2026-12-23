@@ -78,6 +78,7 @@ class SignedIn extends Stage {
       renewal = body['subscription'] == null ? null : Renewal._(body['subscription'] as Json),
       stock = Stock.values.byName(body['stock'] as String),
       _switches = (body['features'] as Json).cast<String, bool>(),
+      pages = (body['pages'] as Json).cast<String, String>(),
       _rights = {...(body['rights'] as List).cast<String>()},
       readOnly = body['read_only'] == true,
       scope = body['scope'] as String,
@@ -98,6 +99,10 @@ class SignedIn extends Stage {
   final String today;
   final Renewal? renewal;
   final Stock stock;
+
+  /// The pages this person may open, each with its address on the website
+  /// (mobile/pages.py). The app draws those it knows (lib/screens/places.dart).
+  final Map<String, String> pages;
   final Map<String, bool> _switches;
   final Set<String> _rights;
 

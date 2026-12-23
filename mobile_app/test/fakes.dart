@@ -29,6 +29,7 @@ const signedIn = {
   'subscription': null,
   'stock': 'serial',
   'features': {'sales': true, 'sales_reports': true, 'sales_reports.trend': false},
+  'pages': <String, String>{},
   'rights': ['use_mobile_app'],
   'read_only': false,
   'scope': 'scope-sara',
@@ -47,6 +48,9 @@ class Site {
   final List<http.Request> asked = [];
   String token = 'token-1';
   bool offline = false;
+
+  /// What the website sends with an answer that a file may be made of.
+  String? ticket;
   final spoken = <Language>[];
   int lettersAsked = 0;
   int restarts = 0;
@@ -69,7 +73,7 @@ class Site {
       final int refused => http.Response('{"status": "denied", "message": "Access denied."}', refused),
       final String page => http.Response(page, 200),
       null => http.Response('{"status": "signed_out", "message": "Sign in again."}', 401),
-      final body => http.Response.bytes(utf8.encode(jsonEncode(body)), 200),
+      final body => http.Response.bytes(utf8.encode(jsonEncode(body)), 200, headers: {'x-activity-export': ?ticket}),
     };
   }
 }

@@ -1,8 +1,8 @@
 /* The finished phone app (mobile_dist/, made by scripts/build_mobile_app.sh) in
  * a real browser, once in each language, against a made-up server. Flutter's
  * own tests run outside a browser; this one proves that the built app starts,
- * says its words in the right letters, reads a barcode through the camera, and
- * asks no other site for anything.
+ * says its words in the right letters, shows the day's figures, reads a barcode
+ * through the camera, and asks no other site for anything.
  *
  *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
  */
@@ -43,7 +43,19 @@ function film(file) {
   fs.writeFileSync(file, Buffer.concat([Buffer.from("YUV4MPEG2 W640 H480 F10:1 Ip A1:1 C420jpeg\nFRAME\n"), picture, Buffer.alloc(640 * 480 / 2, 128)]));
 }
 
-/* The server. The language is the first part of the host: ur.localhost. */
+/* Someone signed in: "scan" may only open the app, "home" also sees the sales of
+ * the made-up shop the app's own tests use. */
+const shop = JSON.parse(fs.readFileSync(path.join(APP, "test/website_cases.json"), "utf8")).books[0];
+const person = (all) => ({
+  status: "ok", language: "en", build, name: "sara", company: "Sample Mobile Traders",
+  currency: { code: shop.currency, decimals: 2 }, today: shop.today, subscription: null, stock: "serial",
+  features: all ? { dashboard: true, "dashboard.sales_overview": true } : {},
+  rights: ["use_mobile_app", ...(all ? ["view_dash_sales_profit"] : [])],
+  pages: {}, read_only: false, scope: "a", owner: "b", scripts: { pdf: [] },
+});
+
+/* The server. The language, or who is signed in, is the first part of the host:
+ * ur.localhost. */
 const asked = {}; // by language
 const server = http.createServer((request, response) => {
   const language = request.headers.host.split(".")[0], url = new URL(request.url, "http://localhost").pathname;
@@ -55,10 +67,11 @@ const server = http.createServer((request, response) => {
       "Content-Security-Policy": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:" });
   }
   if (url === "/mobile/manifest.json") return send(200, "application/json", fs.readFileSync(path.join(DIST, "manifest.json")));
-  if (url === "/mobile/api/start/") return send(200, "application/json", JSON.stringify(language !== "scan" ? { status: "signed_out", language, build } : {
-    status: "ok", language: "en", build, name: "sara", company: "Sample Mobile Traders", currency: { code: "PKR", decimals: 2 },
-    today: "2026-12-23", subscription: null, stock: "serial", features: {}, rights: ["use_mobile_app"], read_only: false,
-    scope: "a", owner: "b", scripts: { pdf: [] } }));
+  if (url === "/mobile/api/start/") {
+    return send(200, "application/json", JSON.stringify(["scan", "home"].includes(language) ? person(language === "home") : { status: "signed_out", language, build }));
+  }
+  const figure = language === "home" && { "dash/sales/today/": { sales_today: "125360.40", profit_today: "8560.35", invoice_count: 3 }, ...shop.answers }[url.replace("/home/api/", "")];
+  if (figure) return send(200, "application/json", JSON.stringify(figure));
   const file = path.join(DIST, "files", decodeURIComponent(url.replace("/static/financee-go/", "")));
   if (url.startsWith("/static/financee-go/") && fs.existsSync(file)) {
     return send(200, TYPES[path.extname(file)] || "application/octet-stream", fs.readFileSync(file));
@@ -150,10 +163,14 @@ async function open(chrome, language, port) {
   }
 
   if (language === "scan") {
-    for (const text of ["Check this phone", "Scan serials", "Scan with the camera"]) await press(text);
+    for (const text of ["All", "Check this phone", "Scan serials", "Scan with the camera"]) await press(text);
     await says("SN1001 added.", "Serials on the list: 1");
     await press("Done");
     await says("SN1001");
+    return wrong;
+  }
+  if (language === "home") {
+    await says("Sales today", "Sale each day", "Best day");
     return wrong;
   }
   const words = language === "en" ? {} : JSON.parse(fs.readFileSync(path.join(APP, "assets/words", `${language}.json`)));
@@ -175,7 +192,7 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "scan"];
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan"];
     const found = await Promise.all(languages.map((language) => open(chrome, language, port)));
     languages.forEach((language, n) => {
       if (found[n].length) { failed++; console.error(`  FAIL: ${language}\n    ${[...new Set(found[n])].join("\n    ")}`); }

@@ -1,0 +1,6198 @@
+{
+ "numbers": {
+  "PKR": [
+   {
+    "value": "0",
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "Rs 0",
+    "lakh": "",
+    "printed": "PKR 0.00"
+   },
+   {
+    "value": "0.4",
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "Rs 0.40",
+    "lakh": "",
+    "printed": "PKR 0.40"
+   },
+   {
+    "value": "-0.4",
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "−Rs 0.40",
+    "lakh": "",
+    "printed": "-PKR 0.40"
+   },
+   {
+    "value": "0.5",
+    "whole": "1",
+    "said": "Rs 1",
+    "exact": "Rs 0.50",
+    "lakh": "",
+    "printed": "PKR 0.50"
+   },
+   {
+    "value": "-0.5",
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "−Rs 0.50",
+    "lakh": "",
+    "printed": "-PKR 0.50"
+   },
+   {
+    "value": "0.49",
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "Rs 0.49",
+    "lakh": "",
+    "printed": "PKR 0.49"
+   },
+   {
+    "value": "1.5",
+    "whole": "2",
+    "said": "Rs 2",
+    "exact": "Rs 1.50",
+    "lakh": "",
+    "printed": "PKR 1.50"
+   },
+   {
+    "value": "-1.5",
+    "whole": "−1",
+    "said": "−Rs 1",
+    "exact": "−Rs 1.50",
+    "lakh": "",
+    "printed": "-PKR 1.50"
+   },
+   {
+    "value": "25",
+    "whole": "25",
+    "said": "Rs 25",
+    "exact": "Rs 25",
+    "lakh": "",
+    "printed": "PKR 25.00"
+   },
+   {
+    "value": "1250",
+    "whole": "1,250",
+    "said": "Rs 1,250",
+    "exact": "Rs 1,250",
+    "lakh": "",
+    "printed": "PKR 1,250.00"
+   },
+   {
+    "value": "-1250",
+    "whole": "−1,250",
+    "said": "−Rs 1,250",
+    "exact": "−Rs 1,250",
+    "lakh": "",
+    "printed": "-PKR 1,250.00"
+   },
+   {
+    "value": "1250.50",
+    "whole": "1,251",
+    "said": "Rs 1,251",
+    "exact": "Rs 1,250.50",
+    "lakh": "",
+    "printed": "PKR 1,250.50"
+   },
+   {
+    "value": "99999.99",
+    "whole": "100,000",
+    "said": "Rs 100,000",
+    "exact": "Rs 99,999.99",
+    "lakh": "",
+    "printed": "PKR 99,999.99"
+   },
+   {
+    "value": "100000",
+    "whole": "100,000",
+    "said": "Rs 100,000",
+    "exact": "Rs 100,000",
+    "lakh": "1 lakh",
+    "printed": "PKR 100,000.00"
+   },
+   {
+    "value": "535600.40",
+    "whole": "535,600",
+    "said": "Rs 535,600",
+    "exact": "Rs 535,600.40",
+    "lakh": "5.36 lakh",
+    "printed": "PKR 535,600.40"
+   },
+   {
+    "value": "-535600.40",
+    "whole": "−535,600",
+    "said": "−Rs 535,600",
+    "exact": "−Rs 535,600.40",
+    "lakh": "5.36 lakh",
+    "printed": "-PKR 535,600.40"
+   },
+   {
+    "value": "999999.99",
+    "whole": "1,000,000",
+    "said": "Rs 1,000,000",
+    "exact": "Rs 999,999.99",
+    "lakh": "10 lakh",
+    "printed": "PKR 999,999.99"
+   },
+   {
+    "value": "9999999",
+    "whole": "9,999,999",
+    "said": "Rs 9,999,999",
+    "exact": "Rs 9,999,999",
+    "lakh": "100 lakh",
+    "printed": "PKR 9,999,999.00"
+   },
+   {
+    "value": "10000000",
+    "whole": "10,000,000",
+    "said": "Rs 10,000,000",
+    "exact": "Rs 10,000,000",
+    "lakh": "1 crore",
+    "printed": "PKR 10,000,000.00"
+   },
+   {
+    "value": "12500000",
+    "whole": "12,500,000",
+    "said": "Rs 12,500,000",
+    "exact": "Rs 12,500,000",
+    "lakh": "1.25 crore",
+    "printed": "PKR 12,500,000.00"
+   },
+   {
+    "value": "-123456789.10",
+    "whole": "−123,456,789",
+    "said": "−Rs 123,456,789",
+    "exact": "−Rs 123,456,789.10",
+    "lakh": "12.35 crore",
+    "printed": "-PKR 123,456,789.10"
+   },
+   {
+    "value": "1005000",
+    "whole": "1,005,000",
+    "said": "Rs 1,005,000",
+    "exact": "Rs 1,005,000",
+    "lakh": "10.05 lakh",
+    "printed": "PKR 1,005,000.00"
+   },
+   {
+    "value": "104900",
+    "whole": "104,900",
+    "said": "Rs 104,900",
+    "exact": "Rs 104,900",
+    "lakh": "1.05 lakh",
+    "printed": "PKR 104,900.00"
+   },
+   {
+    "value": "",
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "Rs 0",
+    "lakh": "",
+    "printed": "PKR 0.00"
+   },
+   {
+    "value": null,
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "Rs 0",
+    "lakh": "",
+    "printed": "PKR 0.00"
+   },
+   {
+    "value": 0,
+    "whole": "0",
+    "said": "Rs 0",
+    "exact": "Rs 0",
+    "lakh": "",
+    "printed": "PKR 0.00"
+   },
+   {
+    "value": 12.1,
+    "whole": "12",
+    "said": "Rs 12",
+    "exact": "Rs 12.10",
+    "lakh": "",
+    "printed": "PKR 12.10"
+   },
+   {
+    "value": -320.55,
+    "whole": "−321",
+    "said": "−Rs 321",
+    "exact": "−Rs 320.55",
+    "lakh": "",
+    "printed": "-PKR 320.55"
+   },
+   {
+    "value": 10000000,
+    "whole": "10,000,000",
+    "said": "Rs 10,000,000",
+    "exact": "Rs 10,000,000",
+    "lakh": "1 crore",
+    "printed": "PKR 10,000,000.00"
+   }
+  ],
+  "KWD": [
+   {
+    "value": "0",
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "KWD 0",
+    "lakh": "",
+    "printed": "KWD 0.00"
+   },
+   {
+    "value": "0.4",
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "KWD 0.40",
+    "lakh": "",
+    "printed": "KWD 0.40"
+   },
+   {
+    "value": "-0.4",
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "−KWD 0.40",
+    "lakh": "",
+    "printed": "-KWD 0.40"
+   },
+   {
+    "value": "0.5",
+    "whole": "1",
+    "said": "KWD 1",
+    "exact": "KWD 0.50",
+    "lakh": "",
+    "printed": "KWD 0.50"
+   },
+   {
+    "value": "-0.5",
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "−KWD 0.50",
+    "lakh": "",
+    "printed": "-KWD 0.50"
+   },
+   {
+    "value": "0.49",
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "KWD 0.49",
+    "lakh": "",
+    "printed": "KWD 0.49"
+   },
+   {
+    "value": "1.5",
+    "whole": "2",
+    "said": "KWD 2",
+    "exact": "KWD 1.50",
+    "lakh": "",
+    "printed": "KWD 1.50"
+   },
+   {
+    "value": "-1.5",
+    "whole": "−1",
+    "said": "−KWD 1",
+    "exact": "−KWD 1.50",
+    "lakh": "",
+    "printed": "-KWD 1.50"
+   },
+   {
+    "value": "25",
+    "whole": "25",
+    "said": "KWD 25",
+    "exact": "KWD 25",
+    "lakh": "",
+    "printed": "KWD 25.00"
+   },
+   {
+    "value": "1250",
+    "whole": "1,250",
+    "said": "KWD 1,250",
+    "exact": "KWD 1,250",
+    "lakh": "",
+    "printed": "KWD 1,250.00"
+   },
+   {
+    "value": "-1250",
+    "whole": "−1,250",
+    "said": "−KWD 1,250",
+    "exact": "−KWD 1,250",
+    "lakh": "",
+    "printed": "-KWD 1,250.00"
+   },
+   {
+    "value": "1250.50",
+    "whole": "1,251",
+    "said": "KWD 1,251",
+    "exact": "KWD 1,250.50",
+    "lakh": "",
+    "printed": "KWD 1,250.50"
+   },
+   {
+    "value": "99999.99",
+    "whole": "100,000",
+    "said": "KWD 100,000",
+    "exact": "KWD 99,999.99",
+    "lakh": "",
+    "printed": "KWD 99,999.99"
+   },
+   {
+    "value": "100000",
+    "whole": "100,000",
+    "said": "KWD 100,000",
+    "exact": "KWD 100,000",
+    "lakh": "1 lakh",
+    "printed": "KWD 100,000.00"
+   },
+   {
+    "value": "535600.40",
+    "whole": "535,600",
+    "said": "KWD 535,600",
+    "exact": "KWD 535,600.40",
+    "lakh": "5.36 lakh",
+    "printed": "KWD 535,600.40"
+   },
+   {
+    "value": "-535600.40",
+    "whole": "−535,600",
+    "said": "−KWD 535,600",
+    "exact": "−KWD 535,600.40",
+    "lakh": "5.36 lakh",
+    "printed": "-KWD 535,600.40"
+   },
+   {
+    "value": "999999.99",
+    "whole": "1,000,000",
+    "said": "KWD 1,000,000",
+    "exact": "KWD 999,999.99",
+    "lakh": "10 lakh",
+    "printed": "KWD 999,999.99"
+   },
+   {
+    "value": "9999999",
+    "whole": "9,999,999",
+    "said": "KWD 9,999,999",
+    "exact": "KWD 9,999,999",
+    "lakh": "100 lakh",
+    "printed": "KWD 9,999,999.00"
+   },
+   {
+    "value": "10000000",
+    "whole": "10,000,000",
+    "said": "KWD 10,000,000",
+    "exact": "KWD 10,000,000",
+    "lakh": "1 crore",
+    "printed": "KWD 10,000,000.00"
+   },
+   {
+    "value": "12500000",
+    "whole": "12,500,000",
+    "said": "KWD 12,500,000",
+    "exact": "KWD 12,500,000",
+    "lakh": "1.25 crore",
+    "printed": "KWD 12,500,000.00"
+   },
+   {
+    "value": "-123456789.10",
+    "whole": "−123,456,789",
+    "said": "−KWD 123,456,789",
+    "exact": "−KWD 123,456,789.10",
+    "lakh": "12.35 crore",
+    "printed": "-KWD 123,456,789.10"
+   },
+   {
+    "value": "1005000",
+    "whole": "1,005,000",
+    "said": "KWD 1,005,000",
+    "exact": "KWD 1,005,000",
+    "lakh": "10.05 lakh",
+    "printed": "KWD 1,005,000.00"
+   },
+   {
+    "value": "104900",
+    "whole": "104,900",
+    "said": "KWD 104,900",
+    "exact": "KWD 104,900",
+    "lakh": "1.05 lakh",
+    "printed": "KWD 104,900.00"
+   },
+   {
+    "value": "",
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "KWD 0",
+    "lakh": "",
+    "printed": "KWD 0.00"
+   },
+   {
+    "value": null,
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "KWD 0",
+    "lakh": "",
+    "printed": "KWD 0.00"
+   },
+   {
+    "value": 0,
+    "whole": "0",
+    "said": "KWD 0",
+    "exact": "KWD 0",
+    "lakh": "",
+    "printed": "KWD 0.00"
+   },
+   {
+    "value": 12.1,
+    "whole": "12",
+    "said": "KWD 12",
+    "exact": "KWD 12.10",
+    "lakh": "",
+    "printed": "KWD 12.10"
+   },
+   {
+    "value": -320.55,
+    "whole": "−321",
+    "said": "−KWD 321",
+    "exact": "−KWD 320.55",
+    "lakh": "",
+    "printed": "-KWD 320.55"
+   },
+   {
+    "value": 10000000,
+    "whole": "10,000,000",
+    "said": "KWD 10,000,000",
+    "exact": "KWD 10,000,000",
+    "lakh": "1 crore",
+    "printed": "KWD 10,000,000.00"
+   }
+  ]
+ },
+ "spans": [
+  {
+   "today": "2026-12-19",
+   "spans": {
+    "week": {
+     "from": "2026-12-13",
+     "to": "2026-12-19"
+    },
+    "days30": {
+     "from": "2026-11-20",
+     "to": "2026-12-19"
+    },
+    "month": {
+     "from": "2026-12-01",
+     "to": "2026-12-19"
+    },
+    "year": {
+     "from": "2026-01-01",
+     "to": "2026-12-19"
+    },
+    "all": {}
+   }
+  },
+  {
+   "today": "2026-12-01",
+   "spans": {
+    "week": {
+     "from": "2026-11-25",
+     "to": "2026-12-01"
+    },
+    "days30": {
+     "from": "2026-11-02",
+     "to": "2026-12-01"
+    },
+    "month": {
+     "from": "2026-12-01",
+     "to": "2026-12-01"
+    },
+    "year": {
+     "from": "2026-01-01",
+     "to": "2026-12-01"
+    },
+    "all": {}
+   }
+  },
+  {
+   "today": "2027-01-01",
+   "spans": {
+    "week": {
+     "from": "2026-12-26",
+     "to": "2027-01-01"
+    },
+    "days30": {
+     "from": "2026-12-03",
+     "to": "2027-01-01"
+    },
+    "month": {
+     "from": "2027-01-01",
+     "to": "2027-01-01"
+    },
+    "year": {
+     "from": "2027-01-01",
+     "to": "2027-01-01"
+    },
+    "all": {}
+   }
+  },
+  {
+   "today": "2028-03-01",
+   "spans": {
+    "week": {
+     "from": "2028-02-24",
+     "to": "2028-03-01"
+    },
+    "days30": {
+     "from": "2028-02-01",
+     "to": "2028-03-01"
+    },
+    "month": {
+     "from": "2028-03-01",
+     "to": "2028-03-01"
+    },
+    "year": {
+     "from": "2028-01-01",
+     "to": "2028-03-01"
+    },
+    "all": {}
+   }
+  }
+ ],
+ "books": [
+  {
+   "name": "a busy shop",
+   "today": "2026-12-19",
+   "currency": "PKR",
+   "answers": {
+    "dash/sales/chart/": [
+     {
+      "date": "2026-11-30",
+      "revenue": "9000.00",
+      "profit": "999.50"
+     },
+     {
+      "date": "2026-12-01",
+      "revenue": 500.25,
+      "profit": 100.1
+     },
+     {
+      "date": "2026-12-05",
+      "revenue": "125000.00",
+      "profit": "-1200.75"
+     },
+     {
+      "date": "2026-12-17",
+      "revenue": "125000.00",
+      "profit": "8400.00"
+     },
+     {
+      "date": "2026-12-18",
+      "revenue": "360.40",
+      "profit": 160.35
+     },
+     {
+      "date": "2026-12-19",
+      "revenue": "1.00",
+      "profit": null
+     },
+     {
+      "date": "2026-02-28",
+      "revenue": "42000.00",
+      "profit": "6100.05"
+     },
+     {
+      "date": "2026-12-20",
+      "revenue": "77.00",
+      "profit": "7.00"
+     }
+    ],
+    "dash/expenses/kpi/": {
+     "today": "1250.50",
+     "this_month": "13400.75",
+     "this_year": 98000
+    },
+    "dash/expenses/descriptions/": [
+     {
+      "description": "Tea",
+      "category": "Kitchen",
+      "total": "250.25",
+      "count": 2
+     },
+     {
+      "description": "",
+      "category": "Rent",
+      "total": 900,
+      "count": "1"
+     },
+     {
+      "description": "Refund",
+      "category": null,
+      "total": "-20.00",
+      "count": null
+     }
+    ],
+    "dash/expenses/categories/": [
+     {
+      "category": "Rent",
+      "total": "45000.00"
+     },
+     {
+      "category": "Tea",
+      "total": 1200.5
+     },
+     {
+      "category": "Fuel",
+      "total": "1200.50"
+     },
+     {
+      "category": "Salaries",
+      "total": "60000"
+     },
+     {
+      "category": "Repairs",
+      "total": "310.40"
+     },
+     {
+      "category": "Money back",
+      "total": "-500.00"
+     },
+     {
+      "category": "Printing",
+      "total": "90"
+     },
+     {
+      "category": "Water",
+      "total": 75
+     },
+     {
+      "category": "Internet",
+      "total": "3500.00"
+     },
+     {
+      "category": "Taxi",
+      "total": "20.15"
+     },
+     {
+      "category": null,
+      "total": "5.00"
+     }
+    ],
+    "dash/stock/kpi/": {
+     "total_units": 1234,
+     "total_items": 9,
+     "low_stock_count": 4,
+     "out_of_stock": "1"
+    },
+    "dash/stock/worth/": {
+     "purchase_value": "2345678.90"
+    },
+    "dash/stock/low/": [
+     {
+      "item_name": "Phone A 128GB",
+      "units_in_stock": 3,
+      "sale_price": "45999.00",
+      "category": "Phones"
+     },
+     {
+      "item_name": "Cable <2m>",
+      "units_in_stock": "1",
+      "sale_price": 250.5,
+      "category": "N/A"
+     },
+     {
+      "item_name": "Case & Cover",
+      "units_in_stock": 0,
+      "sale_price": null,
+      "category": null
+     },
+     {
+      "item_name": "Charger",
+      "units_in_stock": 4,
+      "sale_price": "1500",
+      "category": "Parts"
+     },
+     {
+      "item_name": "Glass",
+      "units_in_stock": 1,
+      "sale_price": "99.99",
+      "category": "Parts"
+     },
+     {
+      "item_name": "Phone B",
+      "units_in_stock": 1225,
+      "sale_price": "20000.00",
+      "category": "Phones"
+     }
+    ],
+    "dash/stock/fast/": [
+     {
+      "item_name": "Phone A 128GB",
+      "units_sold": 42,
+      "revenue": "1931958.00"
+     },
+     {
+      "item_name": "Glass",
+      "units_sold": "7",
+      "revenue": 699.93
+     }
+    ],
+    "dash/stock/stale/": [
+     {
+      "item_name": "Charger",
+      "last_sold_date": "2026-10-01",
+      "days_stale": 79,
+      "units_in_stock": 4
+     },
+     {
+      "item_name": "Case & Cover",
+      "last_sold_date": null,
+      "days_stale": null,
+      "units_in_stock": 12
+     }
+    ],
+    "dash/customers/top/": [
+     {
+      "party_name": "Ali & Sons",
+      "invoice_count": 12,
+      "last_purchase": "2026-12-18",
+      "total_purchases": "540000.00"
+     },
+     {
+      "party_name": "Bilal \"Mobile\"",
+      "invoice_count": 1,
+      "last_purchase": null,
+      "total_purchases": 1200
+     }
+    ],
+    "dash/vendors/top/": [
+     {
+      "party_name": "City Wholesale",
+      "invoice_count": 3,
+      "last_purchase": "2026-12-02",
+      "total_purchased": "910000.50"
+     }
+    ],
+    "dash/receivables/aging/": {
+     "overdue": [
+      {
+       "party_id": 7,
+       "party_name": "Ali & Sons",
+       "balance": "108900.00",
+       "days_overdue": 72
+      },
+      {
+       "party_id": 8,
+       "party_name": "Zain",
+       "balance": "50.40",
+       "days_overdue": null
+      }
+     ],
+     "medium_risk": [
+      {
+       "party_id": 9,
+       "party_name": "Bilal \"Mobile\"",
+       "balance": "3000",
+       "days_overdue": "45"
+      },
+      {
+       "party_id": 12,
+       "party_name": "Noor",
+       "balance": "9000.10",
+       "days_overdue": 45
+      }
+     ],
+     "fresh": [
+      {
+       "party_id": 10,
+       "party_name": "Sana",
+       "balance": 700.75,
+       "days_overdue": 0
+      },
+      {
+       "party_id": 11,
+       "party_name": "Umar",
+       "balance": "701",
+       "days_overdue": 1
+      }
+     ],
+     "total_overdue_amount": "108950.40",
+     "total_medium_amount": "12000.10",
+     "total_fresh_amount": 1401.75
+    },
+    "dash/alerts/": [
+     {
+      "title": "No Sales Today",
+      "message": "No sales recorded today.",
+      "type": "warning"
+     },
+     {
+      "title": "Stale Receivable: Ali & Sons",
+      "message": "Balance PKR 108900.00 — last activity 72 days ago.",
+      "type": "warning"
+     },
+     {
+      "title": "Stale Receivable: Noor",
+      "message": "Balance PKR 9000.10 — last activity 45 days ago.",
+      "type": "warning"
+     },
+     {
+      "title": "Risky Customer: Ali & Sons",
+      "message": "Balance PKR 108900.00 with no payment in 45 days.",
+      "type": "danger"
+     },
+     {
+      "title": "Risky Customer: Umar",
+      "message": "Balance PKR 701.00 with no payment in 45 days.",
+      "type": "danger"
+     },
+     {
+      "title": "Negative Cash Balance",
+      "message": "Cash balance is PKR -5250.40.",
+      "type": "danger"
+     },
+     {
+      "title": "Large Expense",
+      "message": "PKR 9000 was paid today. PKR in a name stays.",
+      "type": "info"
+     },
+     {
+      "title": "Books Differ",
+      "message": "Look at PKR -12.50 now",
+      "type": "danger"
+     }
+    ],
+    "dash/drafts/": {
+     "open_drafts": 2,
+     "reserved_units": 1500,
+     "oldest_days": 33,
+     "recent": [
+      {
+       "draft_invoice_id": 14,
+       "customer": "Sana",
+       "draft_date": "2026-12-10",
+       "reserved_units": 1499,
+       "days_outstanding": 9
+      },
+      {
+       "draft_invoice_id": 3,
+       "customer": "Umar",
+       "draft_date": "2026-11-16",
+       "reserved_units": 1,
+       "days_outstanding": 33
+      }
+     ]
+    },
+    "cash/": {
+     "cash_balance": "-5250.40"
+    },
+    "bank-accounts/": {
+     "accounts": [
+      {
+       "account": "Meezan",
+       "debit_balance": "150000.75",
+       "credit_balance": 0
+      },
+      {
+       "account": "HBL",
+       "debit_balance": 0,
+       "credit_balance": "2500.25"
+      }
+     ],
+     "debit_total": "150000.75",
+     "credit_total": "2500.25"
+    },
+    "receivable/": [
+     {
+      "party_name": "Sana",
+      "balance": 700.75
+     },
+     {
+      "party_name": "Ali & Sons",
+      "balance": "108900.00"
+     },
+     {
+      "name": "Umar",
+      "receivable": "701"
+     },
+     {
+      "party_name": "Zain",
+      "balance": "700.75"
+     }
+    ],
+    "payable/": {
+     "1": {
+      "party_name": "City Wholesale",
+      "balance": "-910000.50"
+     },
+     "2": {
+      "party_name": "Depot",
+      "payable": 12.4
+     }
+    },
+    "party-balances/": [
+     {
+      "party_name": "Sana",
+      "balance": 700.75
+     },
+     {
+      "party_name": "City Wholesale",
+      "balance": "-910000.50"
+     },
+     {
+      "party_name": "Nil",
+      "balance": "0.49"
+     },
+     {
+      "name": "Minus nil",
+      "balance": "-0.50"
+     },
+     {
+      "party_name": "Half",
+      "balance": "0.50"
+     },
+     {
+      "party_name": "Ali & Sons",
+      "balance": "108900.00"
+     },
+     {
+      "party_name": "Depot",
+      "balance": "-700.75"
+     }
+    ],
+    "expense-party-balances/": [
+     {
+      "party_name": "Rent",
+      "balance": "45000.00"
+     },
+     {
+      "name": "Tea",
+      "balance": -20.5
+     }
+    ],
+    "dash/transactions/recent/": [
+     {
+      "type": "Sale",
+      "party_name": "Sana",
+      "amount": "1.00",
+      "txn_date": "2026-12-19",
+      "ref_id": 91
+     },
+     {
+      "type": "Receipt",
+      "party_name": "Ali & Sons",
+      "amount": 5000.5,
+      "txn_date": "2026-12-18",
+      "ref_id": 40
+     },
+     {
+      "type": "Payment",
+      "party_name": "Rent",
+      "amount": "900.00",
+      "txn_date": "2026-12-18",
+      "ref_id": 41
+     },
+     {
+      "type": "Purchase",
+      "party_name": "City Wholesale",
+      "amount": "910000.50",
+      "txn_date": "2026-12-02",
+      "ref_id": 12
+     }
+    ]
+   },
+   "month": {
+    "profit": 746670,
+    "yesterday": "Rs 360"
+   },
+   "trends": {
+    "week": {
+     "bars": [
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       12500000,
+       840000
+      ],
+      [
+       "2026-12-18",
+       36040,
+       16035
+      ],
+      [
+       "2026-12-19",
+       100,
+       0
+      ]
+     ],
+     "days": 7,
+     "sale": 12536140,
+     "profit": 856035,
+     "average": "Rs 17,909",
+     "best": [
+      "2026-12-17",
+      12500000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 125,000.00",
+        "PKR 8,400.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 360.40",
+        "PKR 160.35"
+       ],
+       [
+        "2026-12-19",
+        "PKR 1.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 125,361.40",
+        "PKR 8,560.35"
+       ]
+      ]
+     }
+    },
+    "days30": {
+     "bars": [
+      [
+       "2026-11-20",
+       0,
+       0
+      ],
+      [
+       "2026-11-21",
+       0,
+       0
+      ],
+      [
+       "2026-11-22",
+       0,
+       0
+      ],
+      [
+       "2026-11-23",
+       0,
+       0
+      ],
+      [
+       "2026-11-24",
+       0,
+       0
+      ],
+      [
+       "2026-11-25",
+       0,
+       0
+      ],
+      [
+       "2026-11-26",
+       0,
+       0
+      ],
+      [
+       "2026-11-27",
+       0,
+       0
+      ],
+      [
+       "2026-11-28",
+       0,
+       0
+      ],
+      [
+       "2026-11-29",
+       0,
+       0
+      ],
+      [
+       "2026-11-30",
+       900000,
+       99950
+      ],
+      [
+       "2026-12-01",
+       50025,
+       10010
+      ],
+      [
+       "2026-12-02",
+       0,
+       0
+      ],
+      [
+       "2026-12-03",
+       0,
+       0
+      ],
+      [
+       "2026-12-04",
+       0,
+       0
+      ],
+      [
+       "2026-12-05",
+       12500000,
+       -120075
+      ],
+      [
+       "2026-12-06",
+       0,
+       0
+      ],
+      [
+       "2026-12-07",
+       0,
+       0
+      ],
+      [
+       "2026-12-08",
+       0,
+       0
+      ],
+      [
+       "2026-12-09",
+       0,
+       0
+      ],
+      [
+       "2026-12-10",
+       0,
+       0
+      ],
+      [
+       "2026-12-11",
+       0,
+       0
+      ],
+      [
+       "2026-12-12",
+       0,
+       0
+      ],
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       12500000,
+       840000
+      ],
+      [
+       "2026-12-18",
+       36040,
+       16035
+      ],
+      [
+       "2026-12-19",
+       100,
+       0
+      ]
+     ],
+     "days": 30,
+     "sale": 25986165,
+     "profit": 845920,
+     "average": "Rs 8,662",
+     "best": [
+      "2026-12-05",
+      12500000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-11-20",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-21",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-22",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-23",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-24",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-25",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-26",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-27",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-28",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-29",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-30",
+        "PKR 9,000.00",
+        "PKR 999.50"
+       ],
+       [
+        "2026-12-01",
+        "PKR 500.25",
+        "PKR 100.10"
+       ],
+       [
+        "2026-12-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-05",
+        "PKR 125,000.00",
+        "-PKR 1,200.75"
+       ],
+       [
+        "2026-12-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 125,000.00",
+        "PKR 8,400.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 360.40",
+        "PKR 160.35"
+       ],
+       [
+        "2026-12-19",
+        "PKR 1.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 259,861.65",
+        "PKR 8,459.20"
+       ]
+      ]
+     }
+    },
+    "month": {
+     "bars": [
+      [
+       "2026-12-01",
+       50025,
+       10010
+      ],
+      [
+       "2026-12-02",
+       0,
+       0
+      ],
+      [
+       "2026-12-03",
+       0,
+       0
+      ],
+      [
+       "2026-12-04",
+       0,
+       0
+      ],
+      [
+       "2026-12-05",
+       12500000,
+       -120075
+      ],
+      [
+       "2026-12-06",
+       0,
+       0
+      ],
+      [
+       "2026-12-07",
+       0,
+       0
+      ],
+      [
+       "2026-12-08",
+       0,
+       0
+      ],
+      [
+       "2026-12-09",
+       0,
+       0
+      ],
+      [
+       "2026-12-10",
+       0,
+       0
+      ],
+      [
+       "2026-12-11",
+       0,
+       0
+      ],
+      [
+       "2026-12-12",
+       0,
+       0
+      ],
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       12500000,
+       840000
+      ],
+      [
+       "2026-12-18",
+       36040,
+       16035
+      ],
+      [
+       "2026-12-19",
+       100,
+       0
+      ]
+     ],
+     "days": 19,
+     "sale": 25086165,
+     "profit": 745970,
+     "average": "Rs 13,203",
+     "best": [
+      "2026-12-05",
+      12500000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-01",
+        "PKR 500.25",
+        "PKR 100.10"
+       ],
+       [
+        "2026-12-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-05",
+        "PKR 125,000.00",
+        "-PKR 1,200.75"
+       ],
+       [
+        "2026-12-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 125,000.00",
+        "PKR 8,400.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 360.40",
+        "PKR 160.35"
+       ],
+       [
+        "2026-12-19",
+        "PKR 1.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 250,861.65",
+        "PKR 7,459.70"
+       ]
+      ]
+     }
+    },
+    "year": {
+     "bars": [
+      [
+       "2026-01-01",
+       0,
+       0
+      ],
+      [
+       "2026-02-01",
+       4200000,
+       610005
+      ],
+      [
+       "2026-03-01",
+       0,
+       0
+      ],
+      [
+       "2026-04-01",
+       0,
+       0
+      ],
+      [
+       "2026-05-01",
+       0,
+       0
+      ],
+      [
+       "2026-06-01",
+       0,
+       0
+      ],
+      [
+       "2026-07-01",
+       0,
+       0
+      ],
+      [
+       "2026-08-01",
+       0,
+       0
+      ],
+      [
+       "2026-09-01",
+       0,
+       0
+      ],
+      [
+       "2026-10-01",
+       0,
+       0
+      ],
+      [
+       "2026-11-01",
+       900000,
+       99950
+      ],
+      [
+       "2026-12-01",
+       25086165,
+       745970
+      ]
+     ],
+     "days": 353,
+     "sale": 30186165,
+     "profit": 1455925,
+     "average": "Rs 855",
+     "best": [
+      "2026-12-05",
+      12500000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-02",
+        "PKR 42,000.00",
+        "PKR 6,100.05"
+       ],
+       [
+        "2026-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11",
+        "PKR 9,000.00",
+        "PKR 999.50"
+       ],
+       [
+        "2026-12",
+        "PKR 250,861.65",
+        "PKR 7,459.70"
+       ],
+       [
+        "Total",
+        "PKR 301,861.65",
+        "PKR 14,559.25"
+       ]
+      ]
+     }
+    }
+   },
+   "collect": [
+    [
+     "Ali & Sons",
+     10890000
+    ],
+    [
+     "Umar",
+     70100
+    ],
+    [
+     "Sana",
+     70075
+    ],
+    [
+     "Zain",
+     70075
+    ]
+   ],
+   "pay": [
+    [
+     "City Wholesale",
+     91000050
+    ],
+    [
+     "Depot",
+     1240
+    ]
+   ],
+   "balances": [
+    [
+     "City Wholesale",
+     -91000050
+    ],
+    [
+     "Ali & Sons",
+     10890000
+    ],
+    [
+     "Sana",
+     70075
+    ],
+    [
+     "Depot",
+     -70075
+    ],
+    [
+     "Half",
+     50
+    ]
+   ],
+   "expenseBalances": [
+    [
+     "Rent",
+     4500000
+    ],
+    [
+     "Tea",
+     -2050
+    ]
+   ],
+   "ages": {
+    "all": [
+     [
+      8,
+      "Zain",
+      5040,
+      null
+     ],
+     [
+      7,
+      "Ali & Sons",
+      10890000,
+      72
+     ],
+     [
+      12,
+      "Noor",
+      900010,
+      45
+     ],
+     [
+      9,
+      "Bilal \"Mobile\"",
+      300000,
+      45
+     ],
+     [
+      11,
+      "Umar",
+      70100,
+      1
+     ],
+     [
+      10,
+      "Sana",
+      70075,
+      0
+     ]
+    ],
+    "old": [
+     [
+      8,
+      "Zain",
+      5040,
+      null
+     ],
+     [
+      7,
+      "Ali & Sons",
+      10890000,
+      72
+     ]
+    ],
+    "mid": [
+     [
+      12,
+      "Noor",
+      900010,
+      45
+     ],
+     [
+      9,
+      "Bilal \"Mobile\"",
+      300000,
+      45
+     ]
+    ],
+    "fresh": [
+     [
+      11,
+      "Umar",
+      70100,
+      1
+     ],
+     [
+      10,
+      "Sana",
+      70075,
+      0
+     ]
+    ]
+   },
+   "waits": [
+    "",
+    "No entry for 72 days",
+    "No entry for 45 days",
+    "No entry for 45 days",
+    "Last entry yesterday",
+    "Last entry today"
+   ],
+   "ranks": [
+    [
+     "Salaries",
+     "Rs 60,000",
+     "54%"
+    ],
+    [
+     "Rent",
+     "Rs 45,000",
+     "40%"
+    ],
+    [
+     "Internet",
+     "Rs 3,500",
+     "3%"
+    ],
+    [
+     "Tea",
+     "Rs 1,201",
+     "1%"
+    ],
+    [
+     "Fuel",
+     "Rs 1,201",
+     "1%"
+    ],
+    [
+     "Repairs",
+     "Rs 310",
+     "0%"
+    ],
+    [
+     "Printing",
+     "Rs 90",
+     "0%"
+    ],
+    [
+     "Everything else",
+     "Rs 100",
+     "0%"
+    ],
+    [
+     "Total",
+     "Rs 111,402",
+     ""
+    ]
+   ],
+   "expensesToday": {
+    "list": [
+     [
+      "Tea",
+      "Kitchen",
+      25025,
+      2
+     ],
+     [
+      "",
+      "Rent",
+      90000,
+      1
+     ],
+     [
+      "Refund",
+      "",
+      -2000,
+      1
+     ],
+     [
+      "Other entries",
+      "",
+      12025,
+      0
+     ]
+    ],
+    "total": 125050
+   },
+   "stock": [
+    [
+     "Phone A 128GB",
+     "Phones",
+     3,
+     4599900,
+     "low"
+    ],
+    [
+     "Cable <2m>",
+     "",
+     1,
+     25050,
+     "low"
+    ],
+    [
+     "Case & Cover",
+     "",
+     0,
+     0,
+     "out"
+    ],
+    [
+     "Charger",
+     "Parts",
+     4,
+     150000,
+     "low"
+    ],
+    [
+     "Glass",
+     "Parts",
+     1,
+     9999,
+     "low"
+    ],
+    [
+     "Phone B",
+     "Phones",
+     1225,
+     2000000,
+     "ok"
+    ]
+   ],
+   "banks": [
+    [
+     "Meezan",
+     15000075
+    ],
+    [
+     "HBL",
+     -250025
+    ]
+   ],
+   "attention": [
+    [
+     "danger",
+     "Ali & Sons has not paid for over 45 days",
+     "Owes you Rs 108,900. No entry for 72 days."
+    ],
+    [
+     "danger",
+     "Umar has not paid for over 45 days",
+     "Owes you Rs 701."
+    ],
+    [
+     "danger",
+     "Cash in hand is below zero",
+     "It shows −Rs 5,250. Check the cash entries."
+    ],
+    [
+     "danger",
+     "Books Differ",
+     "Look at PKR -12.50 now"
+    ],
+    [
+     "warn",
+     "No sale yet today",
+     "The first bill of the day shows here."
+    ],
+    [
+     "warn",
+     "Noor: no entry for 45 days",
+     "Owes you Rs 9,000."
+    ],
+    [
+     "warn",
+     "Large Expense",
+     "PKR 9000 was paid today. PKR in a name stays."
+    ],
+    [
+     "warn",
+     "4 items are running out",
+     "Cable <2m> (1), Glass (1), Phone A 128GB (3)…"
+    ],
+    [
+     "info",
+     "1 item is out of stock",
+     "Buy more before customers ask."
+    ],
+    [
+     "info",
+     "2 draft bills are holding 1,500 pieces",
+     "Confirm or cancel them so the pieces can be sold."
+    ]
+   ],
+   "sheets": {
+    "low5": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": [
+      [
+       "Phone A 128GB",
+       "3",
+       "PKR 45,999.00"
+      ],
+      [
+       "Cable <2m>",
+       "1",
+       "PKR 250.50"
+      ],
+      [
+       "Charger",
+       "4",
+       "PKR 1,500.00"
+      ],
+      [
+       "Glass",
+       "1",
+       "PKR 99.99"
+      ],
+      [
+       "Phone B",
+       "1225",
+       "PKR 20,000.00"
+      ]
+     ]
+    },
+    "low1": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": [
+      [
+       "Phone A 128GB",
+       "3",
+       "PKR 45,999.00"
+      ],
+      [
+       "Cable <2m>",
+       "1",
+       "PKR 250.50"
+      ],
+      [
+       "Case & Cover",
+       "0",
+       "PKR 0.00"
+      ],
+      [
+       "Charger",
+       "4",
+       "PKR 1,500.00"
+      ],
+      [
+       "Glass",
+       "1",
+       "PKR 99.99"
+      ],
+      [
+       "Phone B",
+       "1225",
+       "PKR 20,000.00"
+      ]
+     ]
+    },
+    "age": {
+     "title": "Money to collect, by age",
+     "head": [
+      "Customer",
+      "Balance",
+      "Days since the last entry"
+     ],
+     "body": [
+      [
+       "Zain",
+       "PKR 50.40",
+       ""
+      ],
+      [
+       "Ali & Sons",
+       "PKR 108,900.00",
+       "72"
+      ],
+      [
+       "Noor",
+       "PKR 9,000.10",
+       "45"
+      ],
+      [
+       "Bilal \"Mobile\"",
+       "PKR 3,000.00",
+       "45"
+      ],
+      [
+       "Umar",
+       "PKR 701.00",
+       "1"
+      ],
+      [
+       "Sana",
+       "PKR 700.75",
+       "0"
+      ]
+     ]
+    },
+    "exp": {
+     "title": "Expenses",
+     "head": [
+      "Category",
+      "Amount"
+     ],
+     "body": [
+      [
+       "Rent",
+       "PKR 45,000.00"
+      ],
+      [
+       "Tea",
+       "PKR 1,200.50"
+      ],
+      [
+       "Fuel",
+       "PKR 1,200.50"
+      ],
+      [
+       "Salaries",
+       "PKR 60,000.00"
+      ],
+      [
+       "Repairs",
+       "PKR 310.40"
+      ],
+      [
+       "Money back",
+       "-PKR 500.00"
+      ],
+      [
+       "Printing",
+       "PKR 90.00"
+      ],
+      [
+       "Water",
+       "PKR 75.00"
+      ],
+      [
+       "Internet",
+       "PKR 3,500.00"
+      ],
+      [
+       "Taxi",
+       "PKR 20.15"
+      ],
+      [
+       "",
+       "PKR 5.00"
+      ]
+     ]
+    },
+    "topc": {
+     "title": "Top customers",
+     "head": [
+      "#",
+      "Customer",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": [
+      [
+       "1",
+       "Ali & Sons",
+       "12",
+       "2026-12-18",
+       "PKR 540,000.00"
+      ],
+      [
+       "2",
+       "Bilal \"Mobile\"",
+       "1",
+       "",
+       "PKR 1,200.00"
+      ]
+     ]
+    },
+    "tops": {
+     "title": "Top suppliers",
+     "head": [
+      "#",
+      "Supplier",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": [
+      [
+       "1",
+       "City Wholesale",
+       "3",
+       "2026-12-02",
+       "PKR 910,000.50"
+      ]
+     ]
+    },
+    "fast": {
+     "title": "Selling fast",
+     "head": [
+      "#",
+      "Item",
+      "Pieces",
+      "Sale"
+     ],
+     "body": [
+      [
+       "1",
+       "Phone A 128GB",
+       "42",
+       "PKR 1,931,958.00"
+      ],
+      [
+       "2",
+       "Glass",
+       "7",
+       "PKR 699.93"
+      ]
+     ]
+    },
+    "stale": {
+     "title": "Not selling",
+     "head": [
+      "Item",
+      "Last sold",
+      "Days",
+      "Pieces"
+     ],
+     "body": [
+      [
+       "Charger",
+       "2026-10-01",
+       "79",
+       "4"
+      ],
+      [
+       "Case & Cover",
+       "Never sold",
+       "",
+       "12"
+      ]
+     ]
+    },
+    "drafts": {
+     "title": "Draft bills",
+     "head": [
+      "Draft #",
+      "Customer",
+      "Date",
+      "Pieces held",
+      "Days open"
+     ],
+     "body": [
+      [
+       "14",
+       "Sana",
+       "2026-12-10",
+       "1499",
+       "9"
+      ],
+      [
+       "3",
+       "Umar",
+       "2026-11-16",
+       "1",
+       "33"
+      ]
+     ]
+    },
+    "parties": {
+     "title": "Every balance",
+     "head": [
+      "Name",
+      "They owe you",
+      "You owe them"
+     ],
+     "body": [
+      [
+       "City Wholesale",
+       "",
+       "PKR 910,000.50"
+      ],
+      [
+       "Ali & Sons",
+       "PKR 108,900.00",
+       ""
+      ],
+      [
+       "Sana",
+       "PKR 700.75",
+       ""
+      ],
+      [
+       "Depot",
+       "",
+       "PKR 700.75"
+      ],
+      [
+       "Half",
+       "PKR 0.50",
+       ""
+      ]
+     ]
+    },
+    "tx": {
+     "title": "Recent entries",
+     "head": [
+      "Date",
+      "Type",
+      "Name",
+      "Amount"
+     ],
+     "body": [
+      [
+       "2026-12-19",
+       "Sale",
+       "Sana",
+       "PKR 1.00"
+      ],
+      [
+       "2026-12-18",
+       "Money received",
+       "Ali & Sons",
+       "PKR 5,000.50"
+      ],
+      [
+       "2026-12-18",
+       "Money paid",
+       "Rent",
+       "PKR 900.00"
+      ],
+      [
+       "2026-12-02",
+       "Purchase",
+       "City Wholesale",
+       "PKR 910,000.50"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "the first of a month, in another currency",
+   "today": "2026-12-01",
+   "currency": "AED",
+   "answers": {
+    "dash/sales/chart/": [
+     {
+      "date": "2026-11-30",
+      "revenue": "9000.00",
+      "profit": "999.50"
+     },
+     {
+      "date": "2026-12-01",
+      "revenue": 500.25,
+      "profit": 100.1
+     },
+     {
+      "date": "2026-12-05",
+      "revenue": "125000.00",
+      "profit": "-1200.75"
+     },
+     {
+      "date": "2026-12-17",
+      "revenue": "125000.00",
+      "profit": "8400.00"
+     },
+     {
+      "date": "2026-12-18",
+      "revenue": "360.40",
+      "profit": 160.35
+     },
+     {
+      "date": "2026-12-19",
+      "revenue": "1.00",
+      "profit": null
+     },
+     {
+      "date": "2026-02-28",
+      "revenue": "42000.00",
+      "profit": "6100.05"
+     },
+     {
+      "date": "2026-12-20",
+      "revenue": "77.00",
+      "profit": "7.00"
+     }
+    ],
+    "dash/expenses/kpi/": {
+     "today": "1250.50",
+     "this_month": "13400.75",
+     "this_year": 98000
+    },
+    "dash/expenses/descriptions/": [
+     {
+      "description": "Tea",
+      "category": "Kitchen",
+      "total": "250.25",
+      "count": 2
+     },
+     {
+      "description": "",
+      "category": "Rent",
+      "total": 900,
+      "count": "1"
+     },
+     {
+      "description": "Refund",
+      "category": null,
+      "total": "-20.00",
+      "count": null
+     }
+    ],
+    "dash/expenses/categories/": [
+     {
+      "category": "Rent",
+      "total": "45000.00"
+     },
+     {
+      "category": "Tea",
+      "total": 1200.5
+     },
+     {
+      "category": "Fuel",
+      "total": "1200.50"
+     },
+     {
+      "category": "Salaries",
+      "total": "60000"
+     },
+     {
+      "category": "Repairs",
+      "total": "310.40"
+     },
+     {
+      "category": "Money back",
+      "total": "-500.00"
+     },
+     {
+      "category": "Printing",
+      "total": "90"
+     },
+     {
+      "category": "Water",
+      "total": 75
+     },
+     {
+      "category": "Internet",
+      "total": "3500.00"
+     },
+     {
+      "category": "Taxi",
+      "total": "20.15"
+     },
+     {
+      "category": null,
+      "total": "5.00"
+     }
+    ],
+    "dash/stock/kpi/": {
+     "total_units": 1234,
+     "total_items": 9,
+     "low_stock_count": 4,
+     "out_of_stock": "1"
+    },
+    "dash/stock/worth/": {
+     "purchase_value": "2345678.90"
+    },
+    "dash/stock/low/": [
+     {
+      "item_name": "Phone A 128GB",
+      "units_in_stock": 3,
+      "sale_price": "45999.00",
+      "category": "Phones"
+     },
+     {
+      "item_name": "Cable <2m>",
+      "units_in_stock": "1",
+      "sale_price": 250.5,
+      "category": "N/A"
+     },
+     {
+      "item_name": "Case & Cover",
+      "units_in_stock": 0,
+      "sale_price": null,
+      "category": null
+     },
+     {
+      "item_name": "Charger",
+      "units_in_stock": 4,
+      "sale_price": "1500",
+      "category": "Parts"
+     },
+     {
+      "item_name": "Glass",
+      "units_in_stock": 1,
+      "sale_price": "99.99",
+      "category": "Parts"
+     },
+     {
+      "item_name": "Phone B",
+      "units_in_stock": 1225,
+      "sale_price": "20000.00",
+      "category": "Phones"
+     }
+    ],
+    "dash/stock/fast/": [
+     {
+      "item_name": "Phone A 128GB",
+      "units_sold": 42,
+      "revenue": "1931958.00"
+     },
+     {
+      "item_name": "Glass",
+      "units_sold": "7",
+      "revenue": 699.93
+     }
+    ],
+    "dash/stock/stale/": [
+     {
+      "item_name": "Charger",
+      "last_sold_date": "2026-10-01",
+      "days_stale": 79,
+      "units_in_stock": 4
+     },
+     {
+      "item_name": "Case & Cover",
+      "last_sold_date": null,
+      "days_stale": null,
+      "units_in_stock": 12
+     }
+    ],
+    "dash/customers/top/": [
+     {
+      "party_name": "Ali & Sons",
+      "invoice_count": 12,
+      "last_purchase": "2026-12-18",
+      "total_purchases": "540000.00"
+     },
+     {
+      "party_name": "Bilal \"Mobile\"",
+      "invoice_count": 1,
+      "last_purchase": null,
+      "total_purchases": 1200
+     }
+    ],
+    "dash/vendors/top/": [
+     {
+      "party_name": "City Wholesale",
+      "invoice_count": 3,
+      "last_purchase": "2026-12-02",
+      "total_purchased": "910000.50"
+     }
+    ],
+    "dash/receivables/aging/": {
+     "overdue": [
+      {
+       "party_id": 7,
+       "party_name": "Ali & Sons",
+       "balance": "108900.00",
+       "days_overdue": 72
+      },
+      {
+       "party_id": 8,
+       "party_name": "Zain",
+       "balance": "50.40",
+       "days_overdue": null
+      }
+     ],
+     "medium_risk": [
+      {
+       "party_id": 9,
+       "party_name": "Bilal \"Mobile\"",
+       "balance": "3000",
+       "days_overdue": "45"
+      },
+      {
+       "party_id": 12,
+       "party_name": "Noor",
+       "balance": "9000.10",
+       "days_overdue": 45
+      }
+     ],
+     "fresh": [
+      {
+       "party_id": 10,
+       "party_name": "Sana",
+       "balance": 700.75,
+       "days_overdue": 0
+      },
+      {
+       "party_id": 11,
+       "party_name": "Umar",
+       "balance": "701",
+       "days_overdue": 1
+      }
+     ],
+     "total_overdue_amount": "108950.40",
+     "total_medium_amount": "12000.10",
+     "total_fresh_amount": 1401.75
+    },
+    "dash/alerts/": [
+     {
+      "title": "No Sales Today",
+      "message": "No sales recorded today.",
+      "type": "warning"
+     },
+     {
+      "title": "Stale Receivable: Ali & Sons",
+      "message": "Balance PKR 108900.00 — last activity 72 days ago.",
+      "type": "warning"
+     },
+     {
+      "title": "Stale Receivable: Noor",
+      "message": "Balance PKR 9000.10 — last activity 45 days ago.",
+      "type": "warning"
+     },
+     {
+      "title": "Risky Customer: Ali & Sons",
+      "message": "Balance PKR 108900.00 with no payment in 45 days.",
+      "type": "danger"
+     },
+     {
+      "title": "Risky Customer: Umar",
+      "message": "Balance PKR 701.00 with no payment in 45 days.",
+      "type": "danger"
+     },
+     {
+      "title": "Negative Cash Balance",
+      "message": "Cash balance is PKR -5250.40.",
+      "type": "danger"
+     },
+     {
+      "title": "Large Expense",
+      "message": "PKR 9000 was paid today. PKR in a name stays.",
+      "type": "info"
+     },
+     {
+      "title": "Books Differ",
+      "message": "Look at PKR -12.50 now",
+      "type": "danger"
+     }
+    ],
+    "dash/drafts/": {
+     "open_drafts": 2,
+     "reserved_units": 1500,
+     "oldest_days": 33,
+     "recent": [
+      {
+       "draft_invoice_id": 14,
+       "customer": "Sana",
+       "draft_date": "2026-12-10",
+       "reserved_units": 1499,
+       "days_outstanding": 9
+      },
+      {
+       "draft_invoice_id": 3,
+       "customer": "Umar",
+       "draft_date": "2026-11-16",
+       "reserved_units": 1,
+       "days_outstanding": 33
+      }
+     ]
+    },
+    "cash/": {
+     "cash_balance": "-5250.40"
+    },
+    "bank-accounts/": {
+     "accounts": [
+      {
+       "account": "Meezan",
+       "debit_balance": "150000.75",
+       "credit_balance": 0
+      },
+      {
+       "account": "HBL",
+       "debit_balance": 0,
+       "credit_balance": "2500.25"
+      }
+     ],
+     "debit_total": "150000.75",
+     "credit_total": "2500.25"
+    },
+    "receivable/": [
+     {
+      "party_name": "Sana",
+      "balance": 700.75
+     },
+     {
+      "party_name": "Ali & Sons",
+      "balance": "108900.00"
+     },
+     {
+      "name": "Umar",
+      "receivable": "701"
+     },
+     {
+      "party_name": "Zain",
+      "balance": "700.75"
+     }
+    ],
+    "payable/": {
+     "1": {
+      "party_name": "City Wholesale",
+      "balance": "-910000.50"
+     },
+     "2": {
+      "party_name": "Depot",
+      "payable": 12.4
+     }
+    },
+    "party-balances/": [
+     {
+      "party_name": "Sana",
+      "balance": 700.75
+     },
+     {
+      "party_name": "City Wholesale",
+      "balance": "-910000.50"
+     },
+     {
+      "party_name": "Nil",
+      "balance": "0.49"
+     },
+     {
+      "name": "Minus nil",
+      "balance": "-0.50"
+     },
+     {
+      "party_name": "Half",
+      "balance": "0.50"
+     },
+     {
+      "party_name": "Ali & Sons",
+      "balance": "108900.00"
+     },
+     {
+      "party_name": "Depot",
+      "balance": "-700.75"
+     }
+    ],
+    "expense-party-balances/": [
+     {
+      "party_name": "Rent",
+      "balance": "45000.00"
+     },
+     {
+      "name": "Tea",
+      "balance": -20.5
+     }
+    ],
+    "dash/transactions/recent/": [
+     {
+      "type": "Sale",
+      "party_name": "Sana",
+      "amount": "1.00",
+      "txn_date": "2026-12-19",
+      "ref_id": 91
+     },
+     {
+      "type": "Receipt",
+      "party_name": "Ali & Sons",
+      "amount": 5000.5,
+      "txn_date": "2026-12-18",
+      "ref_id": 40
+     },
+     {
+      "type": "Payment",
+      "party_name": "Rent",
+      "amount": "900.00",
+      "txn_date": "2026-12-18",
+      "ref_id": 41
+     },
+     {
+      "type": "Purchase",
+      "party_name": "City Wholesale",
+      "amount": "910000.50",
+      "txn_date": "2026-12-02",
+      "ref_id": 12
+     }
+    ]
+   },
+   "month": {
+    "profit": 746670,
+    "yesterday": "AED 9,000"
+   },
+   "trends": {
+    "week": {
+     "bars": [
+      [
+       "2026-11-25",
+       0,
+       0
+      ],
+      [
+       "2026-11-26",
+       0,
+       0
+      ],
+      [
+       "2026-11-27",
+       0,
+       0
+      ],
+      [
+       "2026-11-28",
+       0,
+       0
+      ],
+      [
+       "2026-11-29",
+       0,
+       0
+      ],
+      [
+       "2026-11-30",
+       900000,
+       99950
+      ],
+      [
+       "2026-12-01",
+       50025,
+       10010
+      ]
+     ],
+     "days": 7,
+     "sale": 950025,
+     "profit": 109960,
+     "average": "AED 1,357",
+     "best": [
+      "2026-11-30",
+      900000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-11-25",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-26",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-27",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-28",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-29",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-30",
+        "AED 9,000.00",
+        "AED 999.50"
+       ],
+       [
+        "2026-12-01",
+        "AED 500.25",
+        "AED 100.10"
+       ],
+       [
+        "Total",
+        "AED 9,500.25",
+        "AED 1,099.60"
+       ]
+      ]
+     }
+    },
+    "days30": {
+     "bars": [
+      [
+       "2026-11-02",
+       0,
+       0
+      ],
+      [
+       "2026-11-03",
+       0,
+       0
+      ],
+      [
+       "2026-11-04",
+       0,
+       0
+      ],
+      [
+       "2026-11-05",
+       0,
+       0
+      ],
+      [
+       "2026-11-06",
+       0,
+       0
+      ],
+      [
+       "2026-11-07",
+       0,
+       0
+      ],
+      [
+       "2026-11-08",
+       0,
+       0
+      ],
+      [
+       "2026-11-09",
+       0,
+       0
+      ],
+      [
+       "2026-11-10",
+       0,
+       0
+      ],
+      [
+       "2026-11-11",
+       0,
+       0
+      ],
+      [
+       "2026-11-12",
+       0,
+       0
+      ],
+      [
+       "2026-11-13",
+       0,
+       0
+      ],
+      [
+       "2026-11-14",
+       0,
+       0
+      ],
+      [
+       "2026-11-15",
+       0,
+       0
+      ],
+      [
+       "2026-11-16",
+       0,
+       0
+      ],
+      [
+       "2026-11-17",
+       0,
+       0
+      ],
+      [
+       "2026-11-18",
+       0,
+       0
+      ],
+      [
+       "2026-11-19",
+       0,
+       0
+      ],
+      [
+       "2026-11-20",
+       0,
+       0
+      ],
+      [
+       "2026-11-21",
+       0,
+       0
+      ],
+      [
+       "2026-11-22",
+       0,
+       0
+      ],
+      [
+       "2026-11-23",
+       0,
+       0
+      ],
+      [
+       "2026-11-24",
+       0,
+       0
+      ],
+      [
+       "2026-11-25",
+       0,
+       0
+      ],
+      [
+       "2026-11-26",
+       0,
+       0
+      ],
+      [
+       "2026-11-27",
+       0,
+       0
+      ],
+      [
+       "2026-11-28",
+       0,
+       0
+      ],
+      [
+       "2026-11-29",
+       0,
+       0
+      ],
+      [
+       "2026-11-30",
+       900000,
+       99950
+      ],
+      [
+       "2026-12-01",
+       50025,
+       10010
+      ]
+     ],
+     "days": 30,
+     "sale": 950025,
+     "profit": 109960,
+     "average": "AED 317",
+     "best": [
+      "2026-11-30",
+      900000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-11-02",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-03",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-04",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-05",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-06",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-07",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-08",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-09",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-10",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-11",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-12",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-13",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-14",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-15",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-16",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-17",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-18",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-19",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-20",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-21",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-22",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-23",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-24",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-25",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-26",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-27",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-28",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-29",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11-30",
+        "AED 9,000.00",
+        "AED 999.50"
+       ],
+       [
+        "2026-12-01",
+        "AED 500.25",
+        "AED 100.10"
+       ],
+       [
+        "Total",
+        "AED 9,500.25",
+        "AED 1,099.60"
+       ]
+      ]
+     }
+    },
+    "month": {
+     "bars": [
+      [
+       "2026-12-01",
+       50025,
+       10010
+      ]
+     ],
+     "days": 1,
+     "sale": 50025,
+     "profit": 10010,
+     "average": "AED 500",
+     "best": [
+      "2026-12-01",
+      50025
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-01",
+        "AED 500.25",
+        "AED 100.10"
+       ],
+       [
+        "Total",
+        "AED 500.25",
+        "AED 100.10"
+       ]
+      ]
+     }
+    },
+    "year": {
+     "bars": [
+      [
+       "2026-01-01",
+       0,
+       0
+      ],
+      [
+       "2026-02-01",
+       4200000,
+       610005
+      ],
+      [
+       "2026-03-01",
+       0,
+       0
+      ],
+      [
+       "2026-04-01",
+       0,
+       0
+      ],
+      [
+       "2026-05-01",
+       0,
+       0
+      ],
+      [
+       "2026-06-01",
+       0,
+       0
+      ],
+      [
+       "2026-07-01",
+       0,
+       0
+      ],
+      [
+       "2026-08-01",
+       0,
+       0
+      ],
+      [
+       "2026-09-01",
+       0,
+       0
+      ],
+      [
+       "2026-10-01",
+       0,
+       0
+      ],
+      [
+       "2026-11-01",
+       900000,
+       99950
+      ],
+      [
+       "2026-12-01",
+       50025,
+       10010
+      ]
+     ],
+     "days": 335,
+     "sale": 5150025,
+     "profit": 719965,
+     "average": "AED 154",
+     "best": [
+      "2026-02-28",
+      4200000
+     ],
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-01",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-02",
+        "AED 42,000.00",
+        "AED 6,100.05"
+       ],
+       [
+        "2026-03",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-04",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-05",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-06",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-07",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-08",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-09",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-10",
+        "AED 0.00",
+        "AED 0.00"
+       ],
+       [
+        "2026-11",
+        "AED 9,000.00",
+        "AED 999.50"
+       ],
+       [
+        "2026-12",
+        "AED 500.25",
+        "AED 100.10"
+       ],
+       [
+        "Total",
+        "AED 51,500.25",
+        "AED 7,199.65"
+       ]
+      ]
+     }
+    }
+   },
+   "collect": [
+    [
+     "Ali & Sons",
+     10890000
+    ],
+    [
+     "Umar",
+     70100
+    ],
+    [
+     "Sana",
+     70075
+    ],
+    [
+     "Zain",
+     70075
+    ]
+   ],
+   "pay": [
+    [
+     "City Wholesale",
+     91000050
+    ],
+    [
+     "Depot",
+     1240
+    ]
+   ],
+   "balances": [
+    [
+     "City Wholesale",
+     -91000050
+    ],
+    [
+     "Ali & Sons",
+     10890000
+    ],
+    [
+     "Sana",
+     70075
+    ],
+    [
+     "Depot",
+     -70075
+    ],
+    [
+     "Half",
+     50
+    ]
+   ],
+   "expenseBalances": [
+    [
+     "Rent",
+     4500000
+    ],
+    [
+     "Tea",
+     -2050
+    ]
+   ],
+   "ages": {
+    "all": [
+     [
+      8,
+      "Zain",
+      5040,
+      null
+     ],
+     [
+      7,
+      "Ali & Sons",
+      10890000,
+      72
+     ],
+     [
+      12,
+      "Noor",
+      900010,
+      45
+     ],
+     [
+      9,
+      "Bilal \"Mobile\"",
+      300000,
+      45
+     ],
+     [
+      11,
+      "Umar",
+      70100,
+      1
+     ],
+     [
+      10,
+      "Sana",
+      70075,
+      0
+     ]
+    ],
+    "old": [
+     [
+      8,
+      "Zain",
+      5040,
+      null
+     ],
+     [
+      7,
+      "Ali & Sons",
+      10890000,
+      72
+     ]
+    ],
+    "mid": [
+     [
+      12,
+      "Noor",
+      900010,
+      45
+     ],
+     [
+      9,
+      "Bilal \"Mobile\"",
+      300000,
+      45
+     ]
+    ],
+    "fresh": [
+     [
+      11,
+      "Umar",
+      70100,
+      1
+     ],
+     [
+      10,
+      "Sana",
+      70075,
+      0
+     ]
+    ]
+   },
+   "waits": [
+    "",
+    "No entry for 72 days",
+    "No entry for 45 days",
+    "No entry for 45 days",
+    "Last entry yesterday",
+    "Last entry today"
+   ],
+   "ranks": [
+    [
+     "Salaries",
+     "AED 60,000",
+     "54%"
+    ],
+    [
+     "Rent",
+     "AED 45,000",
+     "40%"
+    ],
+    [
+     "Internet",
+     "AED 3,500",
+     "3%"
+    ],
+    [
+     "Tea",
+     "AED 1,201",
+     "1%"
+    ],
+    [
+     "Fuel",
+     "AED 1,201",
+     "1%"
+    ],
+    [
+     "Repairs",
+     "AED 310",
+     "0%"
+    ],
+    [
+     "Printing",
+     "AED 90",
+     "0%"
+    ],
+    [
+     "Everything else",
+     "AED 100",
+     "0%"
+    ],
+    [
+     "Total",
+     "AED 111,402",
+     ""
+    ]
+   ],
+   "expensesToday": {
+    "list": [
+     [
+      "Tea",
+      "Kitchen",
+      25025,
+      2
+     ],
+     [
+      "",
+      "Rent",
+      90000,
+      1
+     ],
+     [
+      "Refund",
+      "",
+      -2000,
+      1
+     ],
+     [
+      "Other entries",
+      "",
+      12025,
+      0
+     ]
+    ],
+    "total": 125050
+   },
+   "stock": [
+    [
+     "Phone A 128GB",
+     "Phones",
+     3,
+     4599900,
+     "low"
+    ],
+    [
+     "Cable <2m>",
+     "",
+     1,
+     25050,
+     "low"
+    ],
+    [
+     "Case & Cover",
+     "",
+     0,
+     0,
+     "out"
+    ],
+    [
+     "Charger",
+     "Parts",
+     4,
+     150000,
+     "low"
+    ],
+    [
+     "Glass",
+     "Parts",
+     1,
+     9999,
+     "low"
+    ],
+    [
+     "Phone B",
+     "Phones",
+     1225,
+     2000000,
+     "ok"
+    ]
+   ],
+   "banks": [
+    [
+     "Meezan",
+     15000075
+    ],
+    [
+     "HBL",
+     -250025
+    ]
+   ],
+   "attention": [
+    [
+     "danger",
+     "Ali & Sons has not paid for over 45 days",
+     "Owes you AED 108,900. No entry for 72 days."
+    ],
+    [
+     "danger",
+     "Umar has not paid for over 45 days",
+     "Owes you AED 701."
+    ],
+    [
+     "danger",
+     "Cash in hand is below zero",
+     "It shows −AED 5,250. Check the cash entries."
+    ],
+    [
+     "danger",
+     "Books Differ",
+     "Look at AED -12.50 now"
+    ],
+    [
+     "warn",
+     "No sale yet today",
+     "The first bill of the day shows here."
+    ],
+    [
+     "warn",
+     "Noor: no entry for 45 days",
+     "Owes you AED 9,000."
+    ],
+    [
+     "warn",
+     "Large Expense",
+     "AED 9000 was paid today. PKR in a name stays."
+    ],
+    [
+     "warn",
+     "4 items are running out",
+     "Cable <2m> (1), Glass (1), Phone A 128GB (3)…"
+    ],
+    [
+     "info",
+     "1 item is out of stock",
+     "Buy more before customers ask."
+    ],
+    [
+     "info",
+     "2 draft bills are holding 1,500 pieces",
+     "Confirm or cancel them so the pieces can be sold."
+    ]
+   ],
+   "sheets": {
+    "low5": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": [
+      [
+       "Phone A 128GB",
+       "3",
+       "AED 45,999.00"
+      ],
+      [
+       "Cable <2m>",
+       "1",
+       "AED 250.50"
+      ],
+      [
+       "Charger",
+       "4",
+       "AED 1,500.00"
+      ],
+      [
+       "Glass",
+       "1",
+       "AED 99.99"
+      ],
+      [
+       "Phone B",
+       "1225",
+       "AED 20,000.00"
+      ]
+     ]
+    },
+    "low1": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": [
+      [
+       "Phone A 128GB",
+       "3",
+       "AED 45,999.00"
+      ],
+      [
+       "Cable <2m>",
+       "1",
+       "AED 250.50"
+      ],
+      [
+       "Case & Cover",
+       "0",
+       "AED 0.00"
+      ],
+      [
+       "Charger",
+       "4",
+       "AED 1,500.00"
+      ],
+      [
+       "Glass",
+       "1",
+       "AED 99.99"
+      ],
+      [
+       "Phone B",
+       "1225",
+       "AED 20,000.00"
+      ]
+     ]
+    },
+    "age": {
+     "title": "Money to collect, by age",
+     "head": [
+      "Customer",
+      "Balance",
+      "Days since the last entry"
+     ],
+     "body": [
+      [
+       "Zain",
+       "AED 50.40",
+       ""
+      ],
+      [
+       "Ali & Sons",
+       "AED 108,900.00",
+       "72"
+      ],
+      [
+       "Noor",
+       "AED 9,000.10",
+       "45"
+      ],
+      [
+       "Bilal \"Mobile\"",
+       "AED 3,000.00",
+       "45"
+      ],
+      [
+       "Umar",
+       "AED 701.00",
+       "1"
+      ],
+      [
+       "Sana",
+       "AED 700.75",
+       "0"
+      ]
+     ]
+    },
+    "exp": {
+     "title": "Expenses",
+     "head": [
+      "Category",
+      "Amount"
+     ],
+     "body": [
+      [
+       "Rent",
+       "AED 45,000.00"
+      ],
+      [
+       "Tea",
+       "AED 1,200.50"
+      ],
+      [
+       "Fuel",
+       "AED 1,200.50"
+      ],
+      [
+       "Salaries",
+       "AED 60,000.00"
+      ],
+      [
+       "Repairs",
+       "AED 310.40"
+      ],
+      [
+       "Money back",
+       "-AED 500.00"
+      ],
+      [
+       "Printing",
+       "AED 90.00"
+      ],
+      [
+       "Water",
+       "AED 75.00"
+      ],
+      [
+       "Internet",
+       "AED 3,500.00"
+      ],
+      [
+       "Taxi",
+       "AED 20.15"
+      ],
+      [
+       "",
+       "AED 5.00"
+      ]
+     ]
+    },
+    "topc": {
+     "title": "Top customers",
+     "head": [
+      "#",
+      "Customer",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": [
+      [
+       "1",
+       "Ali & Sons",
+       "12",
+       "2026-12-18",
+       "AED 540,000.00"
+      ],
+      [
+       "2",
+       "Bilal \"Mobile\"",
+       "1",
+       "",
+       "AED 1,200.00"
+      ]
+     ]
+    },
+    "tops": {
+     "title": "Top suppliers",
+     "head": [
+      "#",
+      "Supplier",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": [
+      [
+       "1",
+       "City Wholesale",
+       "3",
+       "2026-12-02",
+       "AED 910,000.50"
+      ]
+     ]
+    },
+    "fast": {
+     "title": "Selling fast",
+     "head": [
+      "#",
+      "Item",
+      "Pieces",
+      "Sale"
+     ],
+     "body": [
+      [
+       "1",
+       "Phone A 128GB",
+       "42",
+       "AED 1,931,958.00"
+      ],
+      [
+       "2",
+       "Glass",
+       "7",
+       "AED 699.93"
+      ]
+     ]
+    },
+    "stale": {
+     "title": "Not selling",
+     "head": [
+      "Item",
+      "Last sold",
+      "Days",
+      "Pieces"
+     ],
+     "body": [
+      [
+       "Charger",
+       "2026-10-01",
+       "79",
+       "4"
+      ],
+      [
+       "Case & Cover",
+       "Never sold",
+       "",
+       "12"
+      ]
+     ]
+    },
+    "drafts": {
+     "title": "Draft bills",
+     "head": [
+      "Draft #",
+      "Customer",
+      "Date",
+      "Pieces held",
+      "Days open"
+     ],
+     "body": [
+      [
+       "14",
+       "Sana",
+       "2026-12-10",
+       "1499",
+       "9"
+      ],
+      [
+       "3",
+       "Umar",
+       "2026-11-16",
+       "1",
+       "33"
+      ]
+     ]
+    },
+    "parties": {
+     "title": "Every balance",
+     "head": [
+      "Name",
+      "They owe you",
+      "You owe them"
+     ],
+     "body": [
+      [
+       "City Wholesale",
+       "",
+       "AED 910,000.50"
+      ],
+      [
+       "Ali & Sons",
+       "AED 108,900.00",
+       ""
+      ],
+      [
+       "Sana",
+       "AED 700.75",
+       ""
+      ],
+      [
+       "Depot",
+       "",
+       "AED 700.75"
+      ],
+      [
+       "Half",
+       "AED 0.50",
+       ""
+      ]
+     ]
+    },
+    "tx": {
+     "title": "Recent entries",
+     "head": [
+      "Date",
+      "Type",
+      "Name",
+      "Amount"
+     ],
+     "body": [
+      [
+       "2026-12-19",
+       "Sale",
+       "Sana",
+       "AED 1.00"
+      ],
+      [
+       "2026-12-18",
+       "Money received",
+       "Ali & Sons",
+       "AED 5,000.50"
+      ],
+      [
+       "2026-12-18",
+       "Money paid",
+       "Rent",
+       "AED 900.00"
+      ],
+      [
+       "2026-12-02",
+       "Purchase",
+       "City Wholesale",
+       "AED 910,000.50"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "one of each",
+   "today": "2026-12-19",
+   "currency": "PKR",
+   "answers": {
+    "dash/sales/chart/": [],
+    "dash/expenses/kpi/": {
+     "today": 0,
+     "this_month": 0,
+     "this_year": 0
+    },
+    "dash/expenses/descriptions/": [
+     {
+      "description": "Tea",
+      "category": "Kitchen",
+      "total": "50.00",
+      "count": 1
+     }
+    ],
+    "dash/expenses/categories/": [],
+    "dash/stock/kpi/": {
+     "total_units": 1,
+     "total_items": 1,
+     "low_stock_count": 1,
+     "out_of_stock": 0
+    },
+    "dash/stock/worth/": {},
+    "dash/stock/low/": [
+     {
+      "item_name": "Phone A",
+      "units_in_stock": 1,
+      "sale_price": "5",
+      "category": ""
+     }
+    ],
+    "dash/stock/fast/": [],
+    "dash/stock/stale/": [],
+    "dash/customers/top/": [],
+    "dash/vendors/top/": [],
+    "dash/receivables/aging/": {},
+    "dash/alerts/": [],
+    "dash/drafts/": {
+     "open_drafts": 1,
+     "reserved_units": 1,
+     "oldest_days": 0,
+     "recent": [
+      {
+       "draft_invoice_id": 1,
+       "customer": "Sana",
+       "draft_date": "2026-12-19",
+       "reserved_units": 1,
+       "days_outstanding": 0
+      }
+     ]
+    },
+    "cash/": {},
+    "bank-accounts/": {},
+    "receivable/": [],
+    "payable/": {},
+    "party-balances/": [],
+    "expense-party-balances/": [],
+    "dash/transactions/recent/": []
+   },
+   "month": {
+    "profit": 0,
+    "yesterday": "Rs 0"
+   },
+   "trends": {
+    "week": {
+     "bars": [
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       0,
+       0
+      ],
+      [
+       "2026-12-18",
+       0,
+       0
+      ],
+      [
+       "2026-12-19",
+       0,
+       0
+      ]
+     ],
+     "days": 7,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-19",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    },
+    "days30": {
+     "bars": [
+      [
+       "2026-11-20",
+       0,
+       0
+      ],
+      [
+       "2026-11-21",
+       0,
+       0
+      ],
+      [
+       "2026-11-22",
+       0,
+       0
+      ],
+      [
+       "2026-11-23",
+       0,
+       0
+      ],
+      [
+       "2026-11-24",
+       0,
+       0
+      ],
+      [
+       "2026-11-25",
+       0,
+       0
+      ],
+      [
+       "2026-11-26",
+       0,
+       0
+      ],
+      [
+       "2026-11-27",
+       0,
+       0
+      ],
+      [
+       "2026-11-28",
+       0,
+       0
+      ],
+      [
+       "2026-11-29",
+       0,
+       0
+      ],
+      [
+       "2026-11-30",
+       0,
+       0
+      ],
+      [
+       "2026-12-01",
+       0,
+       0
+      ],
+      [
+       "2026-12-02",
+       0,
+       0
+      ],
+      [
+       "2026-12-03",
+       0,
+       0
+      ],
+      [
+       "2026-12-04",
+       0,
+       0
+      ],
+      [
+       "2026-12-05",
+       0,
+       0
+      ],
+      [
+       "2026-12-06",
+       0,
+       0
+      ],
+      [
+       "2026-12-07",
+       0,
+       0
+      ],
+      [
+       "2026-12-08",
+       0,
+       0
+      ],
+      [
+       "2026-12-09",
+       0,
+       0
+      ],
+      [
+       "2026-12-10",
+       0,
+       0
+      ],
+      [
+       "2026-12-11",
+       0,
+       0
+      ],
+      [
+       "2026-12-12",
+       0,
+       0
+      ],
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       0,
+       0
+      ],
+      [
+       "2026-12-18",
+       0,
+       0
+      ],
+      [
+       "2026-12-19",
+       0,
+       0
+      ]
+     ],
+     "days": 30,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-11-20",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-21",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-22",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-23",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-24",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-25",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-26",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-27",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-28",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-29",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-30",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-19",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    },
+    "month": {
+     "bars": [
+      [
+       "2026-12-01",
+       0,
+       0
+      ],
+      [
+       "2026-12-02",
+       0,
+       0
+      ],
+      [
+       "2026-12-03",
+       0,
+       0
+      ],
+      [
+       "2026-12-04",
+       0,
+       0
+      ],
+      [
+       "2026-12-05",
+       0,
+       0
+      ],
+      [
+       "2026-12-06",
+       0,
+       0
+      ],
+      [
+       "2026-12-07",
+       0,
+       0
+      ],
+      [
+       "2026-12-08",
+       0,
+       0
+      ],
+      [
+       "2026-12-09",
+       0,
+       0
+      ],
+      [
+       "2026-12-10",
+       0,
+       0
+      ],
+      [
+       "2026-12-11",
+       0,
+       0
+      ],
+      [
+       "2026-12-12",
+       0,
+       0
+      ],
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       0,
+       0
+      ],
+      [
+       "2026-12-18",
+       0,
+       0
+      ],
+      [
+       "2026-12-19",
+       0,
+       0
+      ]
+     ],
+     "days": 19,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-19",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    },
+    "year": {
+     "bars": [
+      [
+       "2026-01-01",
+       0,
+       0
+      ],
+      [
+       "2026-02-01",
+       0,
+       0
+      ],
+      [
+       "2026-03-01",
+       0,
+       0
+      ],
+      [
+       "2026-04-01",
+       0,
+       0
+      ],
+      [
+       "2026-05-01",
+       0,
+       0
+      ],
+      [
+       "2026-06-01",
+       0,
+       0
+      ],
+      [
+       "2026-07-01",
+       0,
+       0
+      ],
+      [
+       "2026-08-01",
+       0,
+       0
+      ],
+      [
+       "2026-09-01",
+       0,
+       0
+      ],
+      [
+       "2026-10-01",
+       0,
+       0
+      ],
+      [
+       "2026-11-01",
+       0,
+       0
+      ],
+      [
+       "2026-12-01",
+       0,
+       0
+      ]
+     ],
+     "days": 353,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    }
+   },
+   "collect": [],
+   "pay": [],
+   "balances": [],
+   "expenseBalances": [],
+   "ages": {
+    "all": [],
+    "old": [],
+    "mid": [],
+    "fresh": []
+   },
+   "waits": [],
+   "ranks": [],
+   "expensesToday": {
+    "list": [
+     [
+      "Tea",
+      "Kitchen",
+      5000,
+      1
+     ],
+     [
+      "Money back",
+      "",
+      -5000,
+      0
+     ]
+    ],
+    "total": 0
+   },
+   "stock": [
+    [
+     "Phone A",
+     "",
+     1,
+     500,
+     "low"
+    ]
+   ],
+   "banks": [],
+   "attention": [
+    [
+     "warn",
+     "1 item is running out",
+     "Phone A (1)"
+    ],
+    [
+     "info",
+     "1 draft bill is holding 1 pieces",
+     "Confirm or cancel them so the pieces can be sold."
+    ]
+   ],
+   "sheets": {
+    "low5": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": [
+      [
+       "Phone A",
+       "1",
+       "PKR 5.00"
+      ]
+     ]
+    },
+    "low1": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": [
+      [
+       "Phone A",
+       "1",
+       "PKR 5.00"
+      ]
+     ]
+    },
+    "age": {
+     "title": "Money to collect, by age",
+     "head": [
+      "Customer",
+      "Balance",
+      "Days since the last entry"
+     ],
+     "body": []
+    },
+    "exp": {
+     "title": "Expenses",
+     "head": [
+      "Category",
+      "Amount"
+     ],
+     "body": []
+    },
+    "topc": {
+     "title": "Top customers",
+     "head": [
+      "#",
+      "Customer",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": []
+    },
+    "tops": {
+     "title": "Top suppliers",
+     "head": [
+      "#",
+      "Supplier",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": []
+    },
+    "fast": {
+     "title": "Selling fast",
+     "head": [
+      "#",
+      "Item",
+      "Pieces",
+      "Sale"
+     ],
+     "body": []
+    },
+    "stale": {
+     "title": "Not selling",
+     "head": [
+      "Item",
+      "Last sold",
+      "Days",
+      "Pieces"
+     ],
+     "body": []
+    },
+    "drafts": {
+     "title": "Draft bills",
+     "head": [
+      "Draft #",
+      "Customer",
+      "Date",
+      "Pieces held",
+      "Days open"
+     ],
+     "body": [
+      [
+       "1",
+       "Sana",
+       "2026-12-19",
+       "1",
+       "0"
+      ]
+     ]
+    },
+    "parties": {
+     "title": "Every balance",
+     "head": [
+      "Name",
+      "They owe you",
+      "You owe them"
+     ],
+     "body": []
+    },
+    "tx": {
+     "title": "Recent entries",
+     "head": [
+      "Date",
+      "Type",
+      "Name",
+      "Amount"
+     ],
+     "body": []
+    }
+   }
+  },
+  {
+   "name": "a new shop",
+   "today": "2026-12-19",
+   "currency": "PKR",
+   "answers": {
+    "dash/sales/chart/": [],
+    "dash/expenses/kpi/": {},
+    "dash/expenses/descriptions/": [],
+    "dash/expenses/categories/": [],
+    "dash/stock/kpi/": {},
+    "dash/stock/worth/": {},
+    "dash/stock/low/": [],
+    "dash/stock/fast/": [],
+    "dash/stock/stale/": [],
+    "dash/customers/top/": [],
+    "dash/vendors/top/": [],
+    "dash/receivables/aging/": {},
+    "dash/alerts/": [],
+    "dash/drafts/": {},
+    "cash/": {},
+    "bank-accounts/": {},
+    "receivable/": [],
+    "payable/": {},
+    "party-balances/": [],
+    "expense-party-balances/": [],
+    "dash/transactions/recent/": []
+   },
+   "month": {
+    "profit": 0,
+    "yesterday": "Rs 0"
+   },
+   "trends": {
+    "week": {
+     "bars": [
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       0,
+       0
+      ],
+      [
+       "2026-12-18",
+       0,
+       0
+      ],
+      [
+       "2026-12-19",
+       0,
+       0
+      ]
+     ],
+     "days": 7,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-19",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    },
+    "days30": {
+     "bars": [
+      [
+       "2026-11-20",
+       0,
+       0
+      ],
+      [
+       "2026-11-21",
+       0,
+       0
+      ],
+      [
+       "2026-11-22",
+       0,
+       0
+      ],
+      [
+       "2026-11-23",
+       0,
+       0
+      ],
+      [
+       "2026-11-24",
+       0,
+       0
+      ],
+      [
+       "2026-11-25",
+       0,
+       0
+      ],
+      [
+       "2026-11-26",
+       0,
+       0
+      ],
+      [
+       "2026-11-27",
+       0,
+       0
+      ],
+      [
+       "2026-11-28",
+       0,
+       0
+      ],
+      [
+       "2026-11-29",
+       0,
+       0
+      ],
+      [
+       "2026-11-30",
+       0,
+       0
+      ],
+      [
+       "2026-12-01",
+       0,
+       0
+      ],
+      [
+       "2026-12-02",
+       0,
+       0
+      ],
+      [
+       "2026-12-03",
+       0,
+       0
+      ],
+      [
+       "2026-12-04",
+       0,
+       0
+      ],
+      [
+       "2026-12-05",
+       0,
+       0
+      ],
+      [
+       "2026-12-06",
+       0,
+       0
+      ],
+      [
+       "2026-12-07",
+       0,
+       0
+      ],
+      [
+       "2026-12-08",
+       0,
+       0
+      ],
+      [
+       "2026-12-09",
+       0,
+       0
+      ],
+      [
+       "2026-12-10",
+       0,
+       0
+      ],
+      [
+       "2026-12-11",
+       0,
+       0
+      ],
+      [
+       "2026-12-12",
+       0,
+       0
+      ],
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       0,
+       0
+      ],
+      [
+       "2026-12-18",
+       0,
+       0
+      ],
+      [
+       "2026-12-19",
+       0,
+       0
+      ]
+     ],
+     "days": 30,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-11-20",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-21",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-22",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-23",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-24",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-25",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-26",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-27",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-28",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-29",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11-30",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-19",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    },
+    "month": {
+     "bars": [
+      [
+       "2026-12-01",
+       0,
+       0
+      ],
+      [
+       "2026-12-02",
+       0,
+       0
+      ],
+      [
+       "2026-12-03",
+       0,
+       0
+      ],
+      [
+       "2026-12-04",
+       0,
+       0
+      ],
+      [
+       "2026-12-05",
+       0,
+       0
+      ],
+      [
+       "2026-12-06",
+       0,
+       0
+      ],
+      [
+       "2026-12-07",
+       0,
+       0
+      ],
+      [
+       "2026-12-08",
+       0,
+       0
+      ],
+      [
+       "2026-12-09",
+       0,
+       0
+      ],
+      [
+       "2026-12-10",
+       0,
+       0
+      ],
+      [
+       "2026-12-11",
+       0,
+       0
+      ],
+      [
+       "2026-12-12",
+       0,
+       0
+      ],
+      [
+       "2026-12-13",
+       0,
+       0
+      ],
+      [
+       "2026-12-14",
+       0,
+       0
+      ],
+      [
+       "2026-12-15",
+       0,
+       0
+      ],
+      [
+       "2026-12-16",
+       0,
+       0
+      ],
+      [
+       "2026-12-17",
+       0,
+       0
+      ],
+      [
+       "2026-12-18",
+       0,
+       0
+      ],
+      [
+       "2026-12-19",
+       0,
+       0
+      ]
+     ],
+     "days": 19,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-12-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-13",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-14",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-15",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-16",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-17",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-18",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12-19",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    },
+    "year": {
+     "bars": [
+      [
+       "2026-01-01",
+       0,
+       0
+      ],
+      [
+       "2026-02-01",
+       0,
+       0
+      ],
+      [
+       "2026-03-01",
+       0,
+       0
+      ],
+      [
+       "2026-04-01",
+       0,
+       0
+      ],
+      [
+       "2026-05-01",
+       0,
+       0
+      ],
+      [
+       "2026-06-01",
+       0,
+       0
+      ],
+      [
+       "2026-07-01",
+       0,
+       0
+      ],
+      [
+       "2026-08-01",
+       0,
+       0
+      ],
+      [
+       "2026-09-01",
+       0,
+       0
+      ],
+      [
+       "2026-10-01",
+       0,
+       0
+      ],
+      [
+       "2026-11-01",
+       0,
+       0
+      ],
+      [
+       "2026-12-01",
+       0,
+       0
+      ]
+     ],
+     "days": 353,
+     "sale": 0,
+     "profit": 0,
+     "average": "Rs 0",
+     "best": null,
+     "sheet": {
+      "title": "Sale and profit",
+      "head": [
+       "Date",
+       "Sale",
+       "Profit on goods"
+      ],
+      "body": [
+       [
+        "2026-01",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-02",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-03",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-04",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-05",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-06",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-07",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-08",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-09",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-10",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-11",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "2026-12",
+        "PKR 0.00",
+        "PKR 0.00"
+       ],
+       [
+        "Total",
+        "PKR 0.00",
+        "PKR 0.00"
+       ]
+      ]
+     }
+    }
+   },
+   "collect": [],
+   "pay": [],
+   "balances": [],
+   "expenseBalances": [],
+   "ages": {
+    "all": [],
+    "old": [],
+    "mid": [],
+    "fresh": []
+   },
+   "waits": [],
+   "ranks": [],
+   "expensesToday": {
+    "list": [],
+    "total": 0
+   },
+   "stock": [],
+   "banks": [],
+   "attention": [],
+   "sheets": {
+    "low5": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": []
+    },
+    "low1": {
+     "title": "Running out",
+     "head": [
+      "Item",
+      "Pieces",
+      "Sale price"
+     ],
+     "body": []
+    },
+    "age": {
+     "title": "Money to collect, by age",
+     "head": [
+      "Customer",
+      "Balance",
+      "Days since the last entry"
+     ],
+     "body": []
+    },
+    "exp": {
+     "title": "Expenses",
+     "head": [
+      "Category",
+      "Amount"
+     ],
+     "body": []
+    },
+    "topc": {
+     "title": "Top customers",
+     "head": [
+      "#",
+      "Customer",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": []
+    },
+    "tops": {
+     "title": "Top suppliers",
+     "head": [
+      "#",
+      "Supplier",
+      "Bills",
+      "Last",
+      "Total"
+     ],
+     "body": []
+    },
+    "fast": {
+     "title": "Selling fast",
+     "head": [
+      "#",
+      "Item",
+      "Pieces",
+      "Sale"
+     ],
+     "body": []
+    },
+    "stale": {
+     "title": "Not selling",
+     "head": [
+      "Item",
+      "Last sold",
+      "Days",
+      "Pieces"
+     ],
+     "body": []
+    },
+    "drafts": {
+     "title": "Draft bills",
+     "head": [
+      "Draft #",
+      "Customer",
+      "Date",
+      "Pieces held",
+      "Days open"
+     ],
+     "body": []
+    },
+    "parties": {
+     "title": "Every balance",
+     "head": [
+      "Name",
+      "They owe you",
+      "You owe them"
+     ],
+     "body": []
+    },
+    "tx": {
+     "title": "Recent entries",
+     "head": [
+      "Date",
+      "Type",
+      "Name",
+      "Amount"
+     ],
+     "body": []
+    }
+   }
+  }
+ ]
+}

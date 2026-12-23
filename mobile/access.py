@@ -13,8 +13,11 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 
 from auto_serial_items.reports import auto_serial_items_enabled
 from auto_serials.state import auto_serials_enabled
+from draft.feature import draft_sales_enabled
 from tenancy.context_processors import company_features, subscription_notice
 from tenancy.models import BLOCKED_STATES, Membership
+
+from .pages import pages_of
 
 PERMISSION = "auth.use_mobile_app"
 
@@ -94,7 +97,10 @@ def switches(request):
     for group, spec in company_features(request)["features"].items():
         flat[group] = spec["enabled"]
         flat.update({f"{group}.{sub}": bool(spec["enabled"] and on) for sub, on in spec["subs"].items()})
-    return flat
+    # Two parts the server can switch off for every company at once.
+    off = [group for group, on in (("draft_invoices", draft_sales_enabled()),
+                                   ("team_activity", settings.TEAM_ACTIVITY_ENABLED)) if not on]
+    return {key: on and key.partition(".")[0] not in off for key, on in flat.items()}
 
 
 def rights_of(user):
@@ -128,6 +134,8 @@ def access_for(request):
         "subscription": notice_of(request),
         "stock": stock_kind(request),
         "features": switches(request),
+        # The pages this person may open, by the names the app has for them.
+        "pages": pages_of(request),
         "rights": rights_of(user),
         # This group is refused every change, whatever rights it holds.
         "read_only": user.groups.filter(name="view_only_users").exists(),

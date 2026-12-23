@@ -339,6 +339,7 @@ All tests use containers of their own and made-up data.
 | Phase | State | Proved | Not proved yet |
 |---|---|---|---|
 | 0 | Done, 23 December 2026 | Locks 69/69; app 60/60; script 20/20; the built app in Chrome in five languages, a barcode read through a made-up camera, nothing asked of another site; iPhone simulator: opening, sign-in, light and dark, the phone's own share window with the PDF; the PDF in five languages | Android (its Chrome asks for Google's terms, which need the owner's yes); a real camera; WhatsApp itself; the app's own translations read by a speaker of each language |
+| 1 | Done, 23 December 2026 | App 134 tests; script 21/21; the built app in Chrome 7/7; locks 77/77, website pages 160/160, switches 298/298, subscription 40/40, search 14/14, activity 19/19; nine figures of Home equal to the website's Dashboard, read live by one person in each of the three kinds of company; the lists, orders, words and PDF tables equal to what the website's own script makes of the same answers; every page of figures in five languages at two letter sizes | The whole server suite with the app's middleware (comes with phase 2); each figure of the dashboard's lower cards live against the website (only by the shared cases); the pages behind the menu still say that they come later |
 
 Found on the way, in the website itself and left as it is: in Urdu, Arabic and Persian its report PDFs print "Generated 23 Dec 2026 at 19:12" with the day in the wrong place.
 

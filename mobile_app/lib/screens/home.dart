@@ -1,0 +1,315 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../amounts.dart';
+import '../api.dart' show Json;
+import '../app.dart' show appName;
+import '../board.dart';
+import '../desk.dart';
+import '../figures.dart';
+import '../language.dart';
+import 'all.dart' show CompanyTitle, RenewalNotice;
+import 'dashboard.dart';
+import 'lists.dart';
+import 'parts.dart';
+import 'places.dart';
+import 'tiles.dart';
+
+/// The four entries made most and the day's figures, then all the rest of the
+/// website's dashboard as the page is scrolled. Every figure is the
+/// dashboard's own, and opens what it is made of.
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.board, required this.refresh});
+
+  final Board board;
+  final Future<void> Function() refresh;
+
+  static const _four = [Making.sale, Making.purchase, Making.receipt, Making.payment];
+
+  Desk get _desk => board.desk;
+  Figures get _figures => board.figures;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: board,
+    builder: (context, _) {
+      final sections = dashboard(board), stage = _figures.stage;
+      final side = ((MediaQuery.sizeOf(context).width - 480) / 2).clamp(16.0, double.infinity);
+      return Scaffold(
+        appBar: AppBar(title: CompanyTitle(appName, stage.company), actions: [LookButton(_desk)]),
+        body: Reaching(
+          _figures,
+          _tileAsks,
+          child: SafeArea(
+            child: RefreshIndicator(
+              onRefresh: refresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                // A section is asked for this long before it is seen.
+                scrollCacheExtent: const ScrollCacheExtent.pixels(300),
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, 16, side, 16),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: _head(context, alone: sections.isEmpty),
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: side),
+                    sliver: SliverList.list(
+                      children: [
+                        for (final section in sections)
+                          Padding(key: section.key, padding: const EdgeInsets.only(bottom: 24), child: section),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  List<Widget> _head(BuildContext context, {required bool alone}) {
+    final stage = _figures.stage, tiles = _tiles(context);
+    final buttons = [
+      for (final one in _four)
+        if (one.shownTo(stage))
+          FilledButton.icon(
+            onPressed: () => startNew(context, _desk, one),
+            icon: Pic(one.icon),
+            label: Text(one.short.now),
+          ),
+    ];
+    return [
+      if (stage.renewal case final renewal?) RenewalNotice(renewal),
+      if (buttons.isNotEmpty) Pairs(buttons),
+      if (tiles.isEmpty && alone)
+        Notice(tr('Your account has no figures to show here.'), tone: Tone.plain)
+      else ...[
+        _Loaded(_figures, _tileAsks, refresh),
+        if (tiles.isNotEmpty) Pairs(tiles),
+      ],
+    ];
+  }
+
+  Asks get _asks => _figures.asks;
+  bool _may(Part part) => _figures.may(part);
+
+  /// What the tiles are made of.
+  List<Ask> get _tileAsks => [
+    if (_may(Part.sales)) _asks.sold,
+    if (_may(Part.expenses)) _asks.spent,
+    if (_may(Part.sales) && _may(Part.expenses)) _asks.soldThisMonth,
+    if (_may(Part.cash)) _asks.cash,
+    if (_may(Part.balances)) ...[_asks.banks, _asks.collect, _asks.pay],
+    if (_may(Part.stock)) _asks.stock,
+    if (_may(Part.worth)) _asks.worth,
+  ];
+
+  /// One of the day's figures: what it is made of, and what it says once all
+  /// of that has come.
+  Widget _tile(
+    BuildContext context,
+    String title,
+    IconData icon,
+    List<Ask> asks,
+    ({int value, String about, Tone? tone}) Function() told,
+    Widget Function() page,
+  ) {
+    final held = [for (final ask in asks) _figures[ask]], lost = held.any((one) => one.failed && !one.asking);
+    if (held.any((one) => one.data == null)) {
+      return Tile(
+        title,
+        icon: icon,
+        again: lost ? () => asks.where((ask) => _figures[ask].failed).toList().forEach(_figures.again) : null,
+      );
+    }
+    final (:value, :about, :tone) = told();
+    return Tile(
+      title,
+      icon: icon,
+      value: value,
+      about: lost ? OldLine.text(held.map((one) => one.at!).reduce((a, b) => a.isBefore(b) ? a : b)) : about,
+      old: lost,
+      tone: tone,
+      open: () => openPage(context, page()),
+    );
+  }
+
+  Json _said(Ask ask) => _figures[ask].data! as Json;
+
+  List<Widget> _tiles(BuildContext context) {
+    final currency = _figures.stage.currency;
+    return [
+      if (_may(Part.sales)) ...[
+        _tile(context, tr('Sales today'), Icons.shopping_cart_checkout, [_asks.sold], () {
+          final bills = units(_said(_asks.sold)['invoice_count']);
+          return (
+            value: amount(_said(_asks.sold)['sales_today']),
+            about: bills == 0 ? tr('No sale yet today') : billsOf(bills),
+            tone: null,
+          );
+        }, () => SalesPage(board: board)),
+        _tile(context, tr('Profit today'), Icons.trending_up, [_asks.sold], () {
+          final sale = amount(_said(_asks.sold)['sales_today']), profit = amount(_said(_asks.sold)['profit_today']);
+          return (
+            value: profit,
+            about: sale > 0
+                ? tr('%(part)s of the sale', {'part': '${(profit * 100 / sale).toStringAsFixed(1)}%'})
+                : tr('sale price minus cost'),
+            tone: Tone.good,
+          );
+        }, () => SalesPage(board: board)),
+      ],
+      if (_may(Part.expenses))
+        _tile(context, tr('Expenses today'), Icons.account_balance_wallet_outlined, [_asks.spent], () {
+          final spent = _said(_asks.spent);
+          return (
+            value: amount(spent['today']),
+            about: tr('This month: %(amt)s', {'amt': whole(amount(spent['this_month']))}),
+            tone: Tone.bad,
+          );
+        }, () => SpentPage(board: board)),
+      if (_may(Part.sales) && _may(Part.expenses))
+        _tile(
+          context,
+          tr('Net profit this month'),
+          Icons.calendar_month_outlined,
+          [_asks.soldThisMonth, _asks.spent],
+          () {
+            final net = netOf(_figures)!.net;
+            return (
+              value: net,
+              about: net < 0 ? tr('Expenses are ahead of profit so far') : tr('Profit on goods minus expenses, so far'),
+              tone: net < 0 ? Tone.warn : Tone.good,
+            );
+          },
+          () => NetPage(board: board),
+        ),
+      if (_may(Part.cash))
+        _tile(context, tr('Cash'), Icons.payments_outlined, [_asks.cash], () {
+          final cash = amount(_said(_asks.cash)['cash_balance']);
+          return (value: cash, about: cash < 0 ? tr('Below zero') : withLakh(cash, tr('in the shop')), tone: null);
+        }, () => MoneyPage(board: board)),
+      if (_may(Part.balances)) ...[
+        _tile(context, tr('In bank'), Icons.account_balance_outlined, [_asks.banks], () {
+          final banks = _said(_asks.banks), owe = amount(banks['credit_total']);
+          final all = amount(banks['debit_total']) - owe;
+          return (
+            value: all,
+            about: owe > 0
+                ? tr('%(amt)s owed to the bank is taken off', {'amt': whole(owe)})
+                : withLakh(
+                    all,
+                    counted(
+                      accounts(banks).length,
+                      const Phrase('1 bank account'),
+                      const Phrase('%(n)s bank accounts'),
+                    ),
+                  ),
+            tone: null,
+          );
+        }, () => MoneyPage(board: board)),
+        for (final collect in [true, false])
+          _tile(
+            context,
+            collect ? tr('Receivable') : tr('Payable'),
+            collect ? Icons.south_west : Icons.north_east,
+            [collect ? _asks.collect : _asks.pay],
+            () {
+              final list = owed(_figures[collect ? _asks.collect : _asks.pay].data, collect: collect);
+              final all = owedInAll(list);
+              return (
+                value: all,
+                about: withLakh(
+                  all,
+                  collect
+                      ? counted(list.length, const Phrase('from 1 customer'), const Phrase('from %(n)s customers'))
+                      : counted(list.length, const Phrase('to 1 supplier'), const Phrase('to %(n)s suppliers')),
+                ),
+                tone: collect ? Tone.good : Tone.bad,
+              );
+            },
+            () => OwedPage(board: board, collect: collect),
+          ),
+      ],
+      if (_may(Part.stock))
+        _tile(context, tr('Available stock'), Icons.inventory_2_outlined, [_asks.stock], () {
+          final cost = _may(Part.worth) ? _figures[_asks.worth].data as Json? : null;
+          return (
+            value: units(_said(_asks.stock)['total_units']) * 100,
+            about: cost == null
+                ? tr('pieces')
+                : tr('pieces, worth %(amt)s', {'amt': _worth(amount(cost['purchase_value']), currency)}),
+            tone: null,
+          );
+        }, () => StockPage(board: board)),
+    ];
+  }
+
+  static String _worth(int size, String currency) => '${signOf(currency)} ${short(size)}';
+}
+
+/// From light to dark, or back. It stays so on this phone.
+class LookButton extends StatelessWidget {
+  const LookButton(this.desk, {super.key});
+
+  final Desk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return IconButton(
+      onPressed: () => desk.look.value = dark ? Brightness.light : Brightness.dark,
+      tooltip: dark ? tr('Light Mode') : tr('Dark Mode'),
+      icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+    );
+  }
+}
+
+/// The day the figures are for, when they came, and a way to ask again.
+class _Loaded extends StatelessWidget {
+  const _Loaded(this.figures, this.asks, this.refresh);
+
+  final Figures figures;
+  final List<Ask> asks;
+  final Future<void> Function() refresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final held = [for (final ask in asks) figures[ask]], asking = held.any((one) => one.asking);
+    final times = [for (final one in held) ?one.at]..sort();
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(shortDay(figures.today), style: theme.textTheme.titleMedium),
+              if (times.isNotEmpty)
+                Text(
+                  tr('Updated %(time)s', {'time': clock(times.first)}),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: asking ? null : refresh,
+          tooltip: tr('Refresh'),
+          icon: asking
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+              : const Icon(Icons.refresh),
+        ),
+      ],
+    );
+  }
+}

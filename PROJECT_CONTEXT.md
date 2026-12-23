@@ -1484,6 +1484,9 @@ were not ported.
 - **Every state.** Only the three views marked `answers_in_every_state` pass the company and subscription checks of `TenantSchemaMiddleware`; they give no business data. Never add `/mobile/` to `TENANT_GUARD_EXEMPT_PREFIXES`.
 - **Its files.** `scripts/build_mobile_app.sh` makes `mobile_dist/` (not in git); the Dockerfile puts its files under `/static/financee-go/<build>/`. An image without it runs the website as before. Every file, letter and script comes from this server.
 - **Languages.** `mobile_app/tool/words.py` takes the app's sentences from the website's catalogues, and what they lack from `mobile_app/words/own.json`. Letters for all five languages are packed in the app. A PDF is drawn by the website's own scripts, `locale_pdf.js` before `report_pdf.js`.
+- **Its dashboard.** Home asks the same `/home/api/` addresses as the website and shows a card by the same right and switch (`mobile_app/lib/figures.dart`). What `static/js/home_dashboard.js` makes of those answers is written again in `mobile_app/lib/board.dart`; `mobile_app/tool/website_cases.js` runs the website's script over made-up answers into `mobile_app/test/website_cases.json`, and both are held to it. After a change to that script: run the tool, then the app's tests.
+- **Its menu.** `mobile/pages.py` lists the pages this person may open, by the website's own guards; the app shows what is in that list and nothing else.
+- **Its search.** Parties and items for whoever may see them; serials and documents come from Spotlight and only where the company has it.
 - **Tests.** `scripts/run_mobile_tests.sh` (no server; opens the built app in Chrome) and `tests/suite/test_mobile_app.py`.
 
 ## Tenant Schema Drift (fully healed)

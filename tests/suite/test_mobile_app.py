@@ -195,6 +195,112 @@ def check_states(one, two, dist):
     chk("the app speaks the language chosen on the website", start(member).json()["language"] == "ur")
 
 
+# ── The pages of the app, against the website's own addresses ────
+
+# Where each of the website's addresses is in the app: beside a page the app names (mobile/pages.py),
+# on its Home, in its search or its frame. A page of the website that is on neither list fails here.
+IN_THE_APP = {
+    "": "home", "home/": "home", "settings/": "settings", "settings/invoice-pdf/": "invoice_pdf",
+    "i18n/": "frame", "authentication/": "frame", "activity/": "team_activity", "spotlight/": "search",
+    "parties/": "party", "items/": "item", "payments/": "payment", "receipts/": "receipt", "contra/": "contra",
+    "purchase/": "purchase", "sale/": "sale", "purchaseReturn/": "purchase_return", "saleReturn/": "sale_return",
+    "set-opening/": "opening_cash", "owner-equity/": "owner_equity", "month-close/": "month_close",
+    "opening-stock/": "opening_stock", "stock-locations/": "stock_locations",
+    "attachments/<str:document_type>/": "files of a document",
+    "invoice-allocations/": "list_allocations", "invoices-and-bills/sales/": "list_sale",
+    "invoices-and-bills/purchases/": "list_purchase", "invoices-and-bills/linked-expenses/": "list_linked_expenses",
+    "landed-cost/": "list_linked_expenses",
+    "draft/": "draft", "draft/convert/": "confirm", "draft/return/": "draft_return", "draft/pending/": "pending",
+    "mobile/": "the app itself",
+}
+# These have a list of reports each, so a new report is found by its own address.
+REPORTS = ("accountsReports/", "sales-reports/api/")
+LEFT_OUT = ("admin/", "report-email/")
+BARE = ("invoices-and-bills/", "sales-reports/")  # each leads to its first page
+
+
+def addresses(patterns, prefix=""):
+    for one in patterns:
+        where = prefix + str(one.pattern)
+        if hasattr(one, "url_patterns"):
+            yield from addresses(one.url_patterns, where)
+        else:
+            yield where
+
+
+def check_scope():
+    from mobile.pages import BANKS
+    from spotlight.policy import PAGES
+    # A sales report's own request is named like its switch: sales_reports.sale_wise, api/sale-wise/.
+    reports = {target.path.lstrip("/") for target in (*PAGES.values(), BANKS)} | {
+        "sales-reports/api/" + target.report.replace("_", "-") + "/" for target in PAGES.values() if target.report}
+    found, lost, parts = 0, [], [one for one in IN_THE_APP if one]
+    for where in addresses(get_resolver().url_patterns):
+        if where.startswith(LEFT_OUT):
+            continue
+        found += 1
+        if where.startswith(REPORTS):
+            if where not in reports:
+                lost.append(where)
+        elif where not in BARE and where not in IN_THE_APP and not where.startswith(tuple(parts)):
+            lost.append(where)
+    chk("every address of the website is in the app, or named as left out", found > 150 and not lost, lost)
+
+
+def opens(client, address):
+    """Whether the website opens a page for this person: it shows it, and leads nowhere else. The eight
+    sales reports share one page, so there the question each of them asks is what counts."""
+    page, _, report = address.partition("?report=")
+    if page == "/sales-reports/":
+        address = f"{page}api/{report.replace('_', '-')}/?from={date.today()}&to={date.today()}"
+    return client.get(address).status_code == 200
+
+
+def check_pages(one):
+    from mobile.pages import BANKS, LEFT_OUT as named, OWN
+    from spotlight.policy import PAGES
+    setup(one)
+    rights = [right.codename for right in Permission.objects.filter(content_type__app_label="auth")]
+    everything, nothing = person(one, *rights), person(one)
+    pages = start(everything).json()["pages"]
+    asked = {**{key: target for key, target in PAGES.items() if key not in named + OWN}, "banks": BANKS}
+    chk("whoever may do everything has every page of the website's list", not set(asked) - set(pages),
+        set(asked) - set(pages))
+    chk("the report by email, and what is the app's own, are not in it", not set(pages) & set(named + OWN), pages)
+    wrong = [key for key, address in pages.items() if not opens(everything, address)]
+    chk("each of them opens on the website", not wrong, wrong)
+    chk("whoever has no right has no page", start(nothing).json()["pages"] == {}, start(nothing).json()["pages"])
+
+    # One right less, one page after another: listed here exactly when the website opens it.
+    listed, wrong = 0, []
+    for right in sorted({perm for target in asked.values() for perm in target.perms}):
+        less = person(one, *(name for name in rights if name != right))
+        now = start(less).json()["pages"]
+        for key, target in asked.items():
+            if right in target.perms:
+                listed += 1
+                # The website shows the form to add one also to those whose saving it refuses.
+                if key in now or (not right.startswith("create_") and opens(less, pages[key])):
+                    wrong.append((right, key, key in now))
+    chk("without one of its rights a page is neither listed nor opened", listed > 50 and not wrong, wrong)
+
+    wrong = []
+    for switch in sorted({registry.feature_for_path(target.path) or "" for target in asked.values()} - {""}):
+        setup(one, switch)
+        now = start(everything).json()["pages"]
+        for key, target in asked.items():
+            if registry.feature_for_path(target.path) == switch and (key in now or opens(everything, pages[key])):
+                wrong.append((switch, key, key in now))
+    setup(one)
+    chk("a page whose part is switched off is neither listed nor opened", not wrong, wrong)
+
+    looker = person(one, *rights, groups=("view_only_users",))
+    now = start(looker).json()["pages"]
+    chk("who may only look is offered no page to add on, and no draft",
+        not {"add_party", "add_item", "draft", "confirm", "pending", "invoice_pdf"} & set(now)
+        and {"sale", "party", "ledger"} <= set(now), sorted(now))
+
+
 def check_main_switch(one, dist):
     setup(one)
     member = person(one, "view_sale")
@@ -329,10 +435,12 @@ def main():
             (dist / "build.txt").write_text("0123456789abcdef\n")
             check_views()
             check_seed()
+            check_scope()
             with override_settings(MOBILE_APP_ENABLED=True, MOBILE_APP_DIR=dist):
                 check_states(one, two, dist)
                 check_main_switch(one, dist)
                 check_requests(one, two)
+                check_pages(one)
             check_company_page(one)
     finally:
         for pk, fields in before.items():

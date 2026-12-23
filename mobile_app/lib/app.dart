@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'desk.dart';
 import 'language.dart';
 import 'phone.dart';
-import 'screens/all.dart';
+import 'screens/shell.dart';
 import 'screens/sign_in.dart';
 import 'serials.dart';
 import 'session.dart';
@@ -131,7 +131,7 @@ class _PhoneAppState extends State<PhoneApp> {
       fontFamily: 'Roboto', // Inter, by the name pubspec.yaml gives it
       fontFamilyFallback: letterFonts,
       scaffoldBackgroundColor: dark ? const Color(0xFF0A0F1E) : const Color(0xFFF0F4F8),
-      appBarTheme: AppBarTheme(backgroundColor: colours.surface, scrolledUnderElevation: 1),
+      appBarTheme: AppBarTheme(backgroundColor: colours.surface, scrolledUnderElevation: 1, centerTitle: false),
       navigationBarTheme: NavigationBarThemeData(backgroundColor: colours.surface),
       bottomSheetTheme: BottomSheetThemeData(backgroundColor: colours.surface),
       cardTheme: CardThemeData(elevation: 0, color: colours.surface, margin: EdgeInsets.zero, shape: card),
@@ -183,7 +183,7 @@ class _PhoneAppState extends State<PhoneApp> {
           final Shut stage => ShutPage(phone: widget.phone, session: widget.session, stage: stage),
           final SignedOut stage => SignInPage(session: widget.session, stage: stage),
           // Nothing of one person's is left for the next.
-          final SignedIn stage => AllPage(key: ValueKey(stage.scope), desk: _desk, serials: _serials),
+          final SignedIn stage => Shell(key: ValueKey(stage.scope), desk: _desk, serials: _serials),
         },
       ),
     ),

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../api.dart';
 import '../desk.dart';
 import '../language.dart';
 import '../phone.dart';
@@ -8,7 +11,14 @@ import 'parts.dart';
 
 /// A document as a file, made while its page is read, and the ways to send it.
 class ShareBox extends StatefulWidget {
-  const ShareBox({super.key, required this.desk, required this.document, required this.name, this.format = Format.pdf});
+  const ShareBox({
+    super.key,
+    required this.desk,
+    required this.document,
+    required this.name,
+    this.format = Format.pdf,
+    this.ticket,
+  });
 
   final Desk desk;
   final Format format;
@@ -18,6 +28,10 @@ class ShareBox extends StatefulWidget {
 
   /// What the file is called until it is made.
   final String name;
+
+  /// With this the website notes in Team Activity that the file left the app
+  /// (activity/exports.py); it came with the figures the file is made of.
+  final String? ticket;
 
   @override
   State<ShareBox> createState() => _ShareBoxState();
@@ -57,8 +71,26 @@ class _ShareBoxState extends State<ShareBox> {
     });
   }
 
+  /// As static/js/activity_ping.js does. Nobody waits for it, and a refusal
+  /// takes nothing from the user.
+  Future<void> _left() async {
+    if (widget.ticket case final ticket?) {
+      try {
+        await widget.desk.session.ask('/activity/record/', send: {'format': widget.format.name, 'token': ticket});
+      } on NoAnswer {
+        // The file is made all the same.
+      }
+    }
+  }
+
+  void _download(PreparedFile file) {
+    file.download();
+    _left();
+  }
+
   Future<void> _share(PreparedFile file) async {
     final how = await file.share();
+    if (how == Shared.sent) unawaited(_left());
     if (!mounted) return;
     setState(() {
       _said = switch (how) {
@@ -96,7 +128,11 @@ class _ShareBoxState extends State<ShareBox> {
             ),
             trailing: file == null || !file.canShare
                 ? null
-                : IconButton(onPressed: file.download, tooltip: tr('Download'), icon: const Icon(Icons.download)),
+                : IconButton(
+                    onPressed: () => _download(file),
+                    tooltip: tr('Download'),
+                    icon: const Icon(Icons.download),
+                  ),
           ),
         ),
         if (file != null)
@@ -114,7 +150,11 @@ class _ShareBoxState extends State<ShareBox> {
               ),
               tone: Tone.plain,
             ),
-            FilledButton.icon(onPressed: file.download, icon: const Icon(Icons.download), label: Text(tr('Download'))),
+            FilledButton.icon(
+              onPressed: () => _download(file),
+              icon: const Icon(Icons.download),
+              label: Text(tr('Download')),
+            ),
           ]
         else if (_said != null)
           OutlinedButton.icon(

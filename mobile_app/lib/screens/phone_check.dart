@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../desk.dart';
 import '../language.dart';
 import '../serials.dart';
-import 'all.dart' show openPage;
+import 'places.dart' show openPage;
 import 'parts.dart';
 import 'serials.dart';
 import 'share.dart';

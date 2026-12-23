@@ -16,9 +16,13 @@ typedef Json = Map<String, dynamic>;
 
 /// What a route of the website said.
 class Answer {
-  const Answer(this.code, this.json);
+  const Answer(this.code, this.json, {this.ticket});
 
   final int code;
+
+  /// What the website gives with a report it may be told a file was made of
+  /// (activity/exports.py).
+  final String? ticket;
 
   /// Null for a page instead of JSON: a proxy's error, a refused token, or the
   /// website's own page in place of an answer. Never read as a success.
@@ -36,6 +40,19 @@ class Answer {
     {'success': final bool done} || {'ok': final bool done} => done ? 'success' : 'error',
     _ => '',
   };
+
+  /// What the dashboard asked for, or null for no answer: some of its routes
+  /// put it beside a "status", and some send it as text that is JSON itself.
+  Object? get data {
+    if (code != 200) return null;
+    final inside = json is Json && body.containsKey('status') && body.containsKey('data') ? body['data'] : json;
+    if (inside is! String) return inside;
+    try {
+      return jsonDecode(inside);
+    } on FormatException {
+      return null;
+    }
+  }
 
   /// Whether the server says that it did what was asked.
   bool get done => code < 400 && const {'ok', 'success'}.contains(status);
@@ -71,7 +88,7 @@ class Api {
   Future<Answer> get(String path, {Map<String, String>? query, Future<void>? until}) => _send(
     http.AbortableRequest(
       'GET',
-      Uri(path: path, queryParameters: query),
+      query == null ? Uri.parse(path) : Uri(path: path, queryParameters: query),
       abortTrigger: until,
     ),
   );
@@ -103,7 +120,7 @@ class Api {
     } on TimeoutException {
       throw const NoAnswer();
     }
-    return Answer(response.statusCode, _json(response));
+    return Answer(response.statusCode, _json(response), ticket: response.headers['x-activity-export']);
   }
 
   static Object? _json(http.Response response) {

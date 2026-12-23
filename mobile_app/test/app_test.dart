@@ -1,69 +1,14 @@
-import 'dart:io';
-
-import 'package:financee_go/app.dart';
 import 'package:financee_go/language.dart';
 import 'package:financee_go/phone.dart';
 import 'package:financee_go/screens/icons.dart';
 import 'package:financee_go/screens/parts.dart';
 import 'package:financee_go/serials.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
-
-/// The app on a small phone, against a made-up website.
-Future<(Site, FakePhone)> open(
-  WidgetTester tester,
-  Map<String, Object?> answers, {
-  FakePhone? phone,
-  bool offline = false,
-}) async {
-  tester.view
-    ..physicalSize = const Size(360, 640)
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  final site = Site(answers)..offline = offline;
-  phone ??= FakePhone();
-  await tester.pumpWidget(PhoneApp(phone: phone, session: site.session..refresh()));
-  await tester.pumpAndSettle();
-  return (site, phone);
-}
-
-Future<void> tap(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
-  await tester.pump(); // a page of slivers moves with its next frame
-  await tester.tap(find.text(text));
-  await tester.pumpAndSettle();
-}
-
-/// The scanner reads for as long as it is open, so it never settles.
-Future<void> openScanner(WidgetTester tester) async {
-  await tester.ensureVisible(find.text(tr('Scan with the camera')));
-  await tester.tap(find.text(tr('Scan with the camera')));
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
-}
-
-Future<void> look(WidgetTester tester, FakePhone phone, List<Code> codes, {int times = 12}) async {
-  phone.scanners.last.inView = codes;
-  for (var i = 0; i < times; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
-/// The app's own letters, in place of a test's boxes. Before the first test: a
-/// test's clock stands still, and a file asked for in it never comes.
-Future<void> realLetters() async {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  final loader = FontLoader('Roboto');
-  for (final weight in ['400Regular', '600SemiBold']) {
-    loader.addFont(Future.value(File('assets/fonts/Inter_$weight.ttf').readAsBytesSync().buffer.asByteData()));
-  }
-  await loader.load();
-  await loadAllLetters();
-}
+import 'open.dart';
 
 ColorScheme colours(WidgetTester tester) => Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme;
 
@@ -94,6 +39,7 @@ void main() {
       ..answers[start] = signedIn;
     await tap(tester, 'Sign in');
     expect(find.text('Sample Mobile Traders'), findsWidgets);
+    await tab(tester, 'All');
     expect(find.text('Signed in as sara'), findsOneWidget);
   });
 
@@ -104,7 +50,7 @@ void main() {
       ..offline = false
       ..answers[start] = signedIn;
     await tap(tester, 'Try again');
-    expect(find.text('Signed in as sara'), findsOneWidget);
+    expect(find.text('Financee Go'), findsOneWidget);
   });
 
   testWidgets('each closed door says why, and what can be done', (tester) async {
@@ -145,7 +91,7 @@ void main() {
 
   testWidgets('typing, pasting and scanning fill one list', (tester) async {
     final (_, phone) = await open(tester, {start: signedIn});
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     await tap(tester, 'Scan serials');
     await tester.enterText(find.byType(TextField), 'SN1001\nSN1002');
     await tap(tester, 'Add');
@@ -168,7 +114,7 @@ void main() {
 
   testWidgets('a refused camera leaves typing', (tester) async {
     final (_, phone) = await open(tester, {start: signedIn}, phone: FakePhone()..trouble = CameraTrouble.refused);
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     await tap(tester, 'Scan serials');
     await openScanner(tester);
     expect(find.text(CameraTrouble.refused.message.now), findsOneWidget);
@@ -179,7 +125,7 @@ void main() {
 
   testWidgets('the camera is let go while the app is away', (tester) async {
     final (_, phone) = await open(tester, {start: signedIn});
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     await tap(tester, 'Scan serials');
     await openScanner(tester);
     for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
@@ -197,7 +143,7 @@ void main() {
 
   testWidgets('coming back to the front asks whether everything is still so', (tester) async {
     final (site, _) = await open(tester, {start: signedIn});
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     site.answers[start] = {
       ...signedOut,
       'status': 'blocked',
@@ -220,7 +166,7 @@ void main() {
   testWidgets('nothing of the last person is there for the next, nor after signing out', (tester) async {
     final (site, _) = await open(tester, {start: signedIn});
     Future<void> fill() async {
-      await tap(tester, 'Check this phone');
+      await phoneCheck(tester);
       await tap(tester, 'Scan serials');
       await tester.enterText(find.byType(TextField), 'SN1001');
       await tap(tester, 'Add');
@@ -234,8 +180,9 @@ void main() {
     await site.session.refresh(quietly: true);
     await tester.pumpAndSettle();
     expect(find.text('Sample Mobile Traders'), findsNothing);
+    await tab(tester, 'All');
     expect(find.text('Signed in as bilal'), findsOneWidget);
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     expect(find.text('Scan a real box, type a serial, or paste a list.'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -276,7 +223,7 @@ void main() {
 
   testWidgets('the sample PDF names the company and goes to the share window', (tester) async {
     final (_, phone) = await open(tester, {start: signedIn});
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     await tap(tester, 'Share a sample PDF');
     expect(phone.documents.single['context'], 'Sample Mobile Traders   ·   Not a real sale   ·   23 December 2026');
     expect(phone.scripts.single.last, '/static/js/report_pdf.js');
@@ -291,7 +238,7 @@ void main() {
 
   testWidgets('a phone that cannot share still downloads', (tester) async {
     await open(tester, {start: signedIn}, phone: FakePhone()..canShare = false);
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     await tap(tester, 'Share a sample PDF');
     expect(find.text('Share PDF'), findsNothing);
     expect(find.text('Download'), findsOneWidget);
@@ -299,7 +246,7 @@ void main() {
 
   testWidgets('a PDF that could not be made is tried again', (tester) async {
     final (_, phone) = await open(tester, {start: signedIn}, phone: FakePhone()..pdfFails = true);
-    await tap(tester, 'Check this phone');
+    await phoneCheck(tester);
     await tap(tester, 'Share a sample PDF');
     expect(find.textContaining('could not be made'), findsOneWidget);
     phone.pdfFails = false;
@@ -315,6 +262,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     final (_, phone) = await open(tester, {start: signedIn}, phone: FakePhone()..look = Brightness.dark);
     expect(colours(tester).brightness, Brightness.dark);
+    await tab(tester, 'All');
     await tap(tester, 'Light');
     expect((colours(tester).brightness, phone.look), (Brightness.light, Brightness.light));
     await tap(tester, 'Automatic');
@@ -358,7 +306,7 @@ void main() {
         expect(spaced.map((text) => text.text.toPlainText()), isEmpty);
         final way = Directionality.of(tester.element(find.byType(Scaffold).first));
         expect(way, one.rtl ? TextDirection.rtl : TextDirection.ltr);
-        await tap(tester, tr('Check this phone'));
+        await phoneCheck(tester);
         await tap(tester, tr('Share a sample PDF'));
         await tap(tester, tr('Share %(file)s', {'file': tr('PDF')}));
         await tester.tap(find.byType(BackButton));

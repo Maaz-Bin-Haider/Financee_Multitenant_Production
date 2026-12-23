@@ -101,7 +101,7 @@ extension type const Phrase(String english) {
   String get now => tr(english);
 }
 
-final _figure = RegExp(r'^[-+(]?[A-Z]{0,3}[\s\u00a0]?[-+]?[0-9]');
+final _figure = RegExp(r'^[-−+(]?[A-Za-z]{0,3}[\s\u00a0]?[-−+]?[0-9]');
 final _rightToLeft = RegExp('[\u0600-\u08ff\ufb50-\ufdff\ufe70-\ufeff]');
 
 /// A name, a figure or a serial inside a sentence. In a language written from
@@ -133,3 +133,8 @@ DateTime _day(String iso) => DateTime.parse(iso);
 /// "Wed, 23 Dec" and "23 December 2026", of a day the server wrote as 2026-12-23.
 String shortDay(String iso) => apart(DateFormat('EEE, d MMM', _now.name).format(_day(iso)));
 String fullDay(String iso) => apart(DateFormat('d MMMM y', _now.name).format(_day(iso)));
+
+/// "Wed", "Dec" and "December 2026": the names of a chart's bars.
+String weekDay(String iso) => DateFormat('EEE', _now.name).format(_day(iso));
+String shortMonth(String iso) => DateFormat('MMM', _now.name).format(_day(iso));
+String fullMonth(String iso) => apart(DateFormat('MMMM y', _now.name).format(_day(iso)));

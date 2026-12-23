@@ -277,6 +277,12 @@ test("nothing the app loads is on another site", () => {
   assert.ok(start.includes("fontFallbackBaseUrl: `${files}no-letters/`"), "nor the letters Flutter misses");
 });
 
+test("the figures the app is tested against are still the website's own", () => {
+  const { status, stdout, stderr } = require("child_process").spawnSync(process.execPath,
+    [path.join(__dirname, "../mobile_app/tool/website_cases.js"), "--check"], { encoding: "utf8" });
+  assert.strictEqual(status, 0, (stdout + stderr).trim());
+});
+
 (async () => {
   for (const [name, run] of waiting) {
     try { await run(); passed++; }

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../language.dart';
@@ -300,6 +301,7 @@ class Line extends StatelessWidget {
     this.strong = false,
     this.inside = false,
     this.open,
+    this.tap,
   });
 
   final String title;
@@ -325,68 +327,80 @@ class Line extends StatelessWidget {
   /// Whether the lines under this one are shown; null for a line with none.
   final bool? open;
 
+  /// What a tap on it opens.
+  final VoidCallback? tap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final main = theme.textTheme.bodyLarge?.copyWith(fontWeight: strong ? FontWeight.w600 : null);
     final quiet = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     const figures = [FontFeature.tabularFigures()];
+    Widget tapped(Widget line) => tap == null
+        ? line
+        : Semantics(
+            button: true,
+            child: InkWell(onTap: tap, child: line),
+          );
     return MergeSemantics(
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(inside ? 32 : 16, 10, 16, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            Row(
-              spacing: 12,
-              children: [
-                if (icon != null) Pic(icon!, size: 20, color: theme.colorScheme.ink(iconTone) ?? quiet?.color),
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(child: Text(title, style: main)),
-                          if (open != null)
-                            Icon(open! ? Icons.expand_less : Icons.expand_more, size: 20, color: quiet?.color),
-                        ],
-                      ),
-                      if (about != null && about != '') Text(about!, style: quiet),
-                    ],
-                  ),
-                ),
-                if (figure != null)
+      child: tapped(
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(inside ? 32 : 16, 10, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  if (icon != null) Pic(icon!, size: 20, color: theme.colorScheme.ink(iconTone) ?? quiet?.color),
                   Expanded(
-                    flex: 2,
+                    flex: 3,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Each on its own: a long line below does not make the figure small.
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            figure!,
-                            style: main?.copyWith(fontFeatures: figures, color: theme.colorScheme.ink(tone)),
-                          ),
+                        Row(
+                          children: [
+                            Flexible(child: Text(title, style: main)),
+                            if (open != null)
+                              Icon(open! ? Icons.expand_less : Icons.expand_more, size: 20, color: quiet?.color),
+                          ],
                         ),
-                        if (below != null)
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              below!,
-                              style: quiet?.copyWith(fontFeatures: figures, color: theme.colorScheme.ink(belowTone)),
-                            ),
-                          ),
+                        if (about != null && about != '') Text(about!, style: quiet),
                       ],
                     ),
                   ),
-              ],
-            ),
-            ?meter,
-          ],
+                  if (figure != null)
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          // Each on its own: a long line below does not make the figure small.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              figure!,
+                              style: main?.copyWith(fontFeatures: figures, color: theme.colorScheme.ink(tone)),
+                            ),
+                          ),
+                          if (below != null)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                below!,
+                                style: quiet?.copyWith(fontFeatures: figures, color: theme.colorScheme.ink(belowTone)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  if (tap != null) Icon(Icons.chevron_right, size: 18, color: quiet?.color),
+                ],
+              ),
+              ?meter,
+            ],
+          ),
         ),
       ),
     );
@@ -441,50 +455,200 @@ class Retry extends StatelessWidget {
 
 /// A page with more lines than are worth drawing at once.
 class LongPage extends StatelessWidget {
-  const LongPage({super.key, required this.head, required this.count, required this.line});
+  const LongPage({super.key, required this.head, required this.count, required this.line, this.refresh});
 
   final List<Widget> head;
   final int count;
   final Widget Function(int) line;
 
+  /// What pulling the page down does.
+  final Future<void> Function()? refresh;
+
   @override
   Widget build(BuildContext context) {
     final side = ((MediaQuery.sizeOf(context).width - 480) / 2).clamp(16.0, double.infinity);
+    Widget pulled(Widget page) => refresh == null ? page : RefreshIndicator(onRefresh: refresh!, child: page);
     return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(side, 16, side, 16),
-            sliver: SliverToBoxAdapter(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: head),
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(side, 0, side, 16),
-            sliver: DecoratedSliver(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Theme.of(context).brightness == Brightness.dark
-                    ? null
-                    : Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-              ),
-              sliver: SliverList.builder(
-                itemCount: count,
-                // A heading at the top has a ground of its own.
-                itemBuilder: (_, n) => n > 0
-                    ? line(n)
-                    : ClipRRect(
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                        child: line(n),
-                      ),
+      child: pulled(
+        CustomScrollView(
+          physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(side, 16, side, 16),
+              sliver: SliverToBoxAdapter(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: head),
               ),
             ),
-          ),
-          // Under a button that lies over the page.
-          const SliverToBoxAdapter(child: SizedBox(height: 72)),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(side, 0, side, 16),
+              sliver: DecoratedSliver(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Theme.of(context).brightness == Brightness.dark
+                      ? null
+                      : Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                ),
+                sliver: SliverList.builder(
+                  itemCount: count,
+                  // A heading at the top has a ground of its own.
+                  itemBuilder: (_, n) => n > 0
+                      ? line(n)
+                      : ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                          child: line(n),
+                        ),
+                ),
+              ),
+            ),
+            // Under a button that lies over the page.
+            const SliverToBoxAdapter(child: SizedBox(height: 72)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A few answers to one question, all in view: which days, which kind.
+class Choices<T> extends StatelessWidget {
+  const Choices(this.all, {super.key, required this.now, required this.label, required this.choose, this.inset = 12});
+
+  final List<T> all;
+  final T now;
+  final String Function(T) label;
+  final ValueChanged<T> choose;
+
+  /// From the edges of the card it is in.
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: inset, vertical: inset == 0 ? 0 : 8),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final one in all)
+            ChoiceChip(
+              label: Text(label(one)),
+              selected: one == now,
+              showCheckmark: false,
+              onSelected: (_) => choose(one),
+            ),
         ],
       ),
+    ),
+  );
+}
+
+/// A box that finds names in the list under it, letter by letter.
+class FindBox extends StatefulWidget {
+  const FindBox(this.hint, this.typed, {super.key, this.focus});
+
+  final String hint;
+  final ValueChanged<String> typed;
+  final FocusNode? focus;
+
+  @override
+  State<FindBox> createState() => _FindBoxState();
+}
+
+class _FindBoxState extends State<FindBox> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _typed(String text) => setState(() => widget.typed(text));
+
+  void _clear() {
+    _text.clear();
+    _typed('');
+    final box = widget.focus;
+    if (box == null) return;
+    if (SemanticsBinding.instance.semanticsEnabled) {
+      // With a screen reader the button takes the browser's focus, and the
+      // browser's own box would keep the old words. Without one, letting go
+      // would close the keyboard, and an iPhone would not open it again.
+      box.unfocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) => box.requestFocus());
+    } else {
+      box.requestFocus();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _text,
+    focusNode: widget.focus,
+    onChanged: _typed,
+    onSubmitted: (_) => FocusScope.of(context).unfocus(),
+    autocorrect: false,
+    enableSuggestions: false,
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(
+      labelText: widget.hint,
+      prefixIcon: const Icon(Icons.search),
+      suffixIcon: _text.text.isEmpty
+          ? null
+          : IconButton(onPressed: _clear, tooltip: tr('Clear'), icon: const Icon(Icons.close)),
+    ),
+  );
+}
+
+/// What a list says when it has nothing in it.
+class Nothing extends StatelessWidget {
+  const Nothing(this.text, {super.key, this.about = '', this.icon = Icons.check_circle_outline});
+
+  final String text;
+  final String about;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context), quiet = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        spacing: 6,
+        children: [
+          Pic(icon, color: quiet),
+          Text(text, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+          if (about.isNotEmpty)
+            Text(
+              about,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: quiet),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A line that leads on: to all of a list, or to its page.
+class MoreLine extends StatelessWidget {
+  const MoreLine(this.text, this.open, {super.key, this.down = false});
+
+  final String text;
+  final VoidCallback open;
+
+  /// More of the same list, under it, and not another page.
+  final bool down;
+
+  @override
+  Widget build(BuildContext context) {
+    final blue = Theme.of(context).colorScheme.primary;
+    return ListTile(
+      title: Text(text, style: TextStyle(color: blue)),
+      trailing: Icon(down ? Icons.expand_more : Icons.chevron_right, color: blue),
+      onTap: open,
     );
   }
 }
