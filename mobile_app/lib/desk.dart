@@ -38,7 +38,7 @@ class Desk extends ChangeNotifier {
   /// Whether they may open such documents, and make, change or delete one.
   bool maySee(Doc doc) => stage.pages.containsKey(doc.key);
   bool mayAdd(Doc doc) => _may(doc, doc.rights.add);
-  bool mayChange(Doc doc) => _may(doc, doc.rights.change);
+  bool mayChange(Doc doc) => doc.rights.change != null && _may(doc, doc.rights.change!);
   bool mayDelete(Doc doc) => _may(doc, doc.rights.delete);
   bool _may(Doc doc, String right) => maySee(doc) && stage.may(right) && !stage.readOnly;
 

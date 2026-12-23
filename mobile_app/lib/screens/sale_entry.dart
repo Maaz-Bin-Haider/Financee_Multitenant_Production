@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../amounts.dart' show counted, exact;
-import '../api.dart' show NoAnswer;
 import '../carried.dart';
 import '../deals.dart';
 import '../desk.dart';
@@ -16,8 +15,6 @@ import 'entry_parts.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
 import 'sale.dart';
-
-SaleEntry newSale(Desk desk) => SaleEntry(desk.session, desk.stage.stock, day: desk.stage.today);
 
 void changeSale(BuildContext context, Desk desk, Opened opened) =>
     startChange(context, desk, SaleEntry.edit(desk.session, desk.stage.stock, opened));
@@ -48,11 +45,10 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   final _paymentAt = GlobalKey();
   final _box = GlobalKey<SerialBoxState>();
 
-  Set<Object> _held = const {}; // what was left out when the save was held back
-
   @override
   Desk get desk => widget.desk;
-  late final Carried _lists = desk.carried(Doc.sale.key);
+  @override
+  late final Carried lists = desk.carried(Doc.sale.key);
 
   @override
   void initState() {
@@ -62,8 +58,8 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   }
 
   void _prepare() {
-    entry.carried = _lists;
-    _lists.ask();
+    entry.carried = lists;
+    lists.ask();
     if (entry.waiting.isNotEmpty && entry.key == null) entry.check();
   }
 
@@ -76,14 +72,13 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   }
 
   @override
-  SaleEntry fresh() => newSale(desk);
+  SaleEntry fresh() => newEntry(desk, Doc.sale) as SaleEntry;
 
   @override
   void emptied() {
     for (final text in [_note, _pdfNote, _reference]) {
       text.clear();
     }
-    _held = const {};
     _prepare();
   }
 
@@ -94,49 +89,23 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   List<Need> get needs => entry.needs;
 
   @override
-  Future<void> save({bool force = false}) async {
-    if (preparing) return;
-    FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    setState(() {
-      refused = null;
-      preparing = true;
-    });
-    // Typed and not added: it belongs to the entry, or its user hears why not.
-    final all = await _box.currentState?.finish() ?? true;
-    if (entry.waiting.isNotEmpty) await entry.check();
-    // The texts a new sale has ticked come with the lists of the page.
-    if (!_lists.known) await _lists.ask();
-    if (!mounted) return;
-    final needs = entry.needs, out = entry.leftOut.toSet();
-    // Its user counts on what was entered: a save without it is held back once.
-    final hold = needs.isEmpty && out.isNotEmpty && (!all || out.difference(_held).isNotEmpty);
-    setState(() {
-      preparing = false;
-      tried = needs.isNotEmpty;
-      if (hold) {
-        _held = out;
-        refused = tr('Not saved yet: some serials were left out. Save again to go on without them.');
-      } else if (!_lists.known && needs.isEmpty) {
-        refused = NoAnswer.message;
-      }
-    });
-    if (needs.isEmpty && !hold) {
-      if (_lists.known) await saver.save(force: force);
-      return;
-    }
-    await WidgetsBinding.instance.endOfFrame; // a line just added is on the page only then
-    if (mounted) _goTo(needs.isEmpty ? Spot.serials : needs.first.spot);
-  }
+  Future<bool> finish() async => await _box.currentState?.finish() ?? true;
+  @override
+  Future<void> check() async => entry.waiting.isEmpty ? null : await entry.check();
+  @override
+  Set<Object> get leftOut => entry.leftOut.toSet();
 
-  void _goTo(Object spot) {
-    final line = GlobalObjectKey<LineCardState>(spot);
-    final (at, focus) = switch (spot) {
+  @override
+  void show(Object? spot) {
+    final (at, focus) = switch (spot ?? Spot.serials) {
       Spot.party => (_partyAt.currentContext, _party),
       Spot.items => (_itemsAt.currentContext, null),
       Spot.payment => (_paymentAt.currentContext, null),
       Spot.serials => (_asideAt.currentContext ?? _box.currentContext, null),
-      _ => (line.currentContext, line.currentState?.wanted),
+      final line => switch (GlobalObjectKey<LineCardState>(line).currentState) {
+        final card? => (card.context, card.wanted),
+        null => (null, null),
+      },
     };
     goTo(at, focus);
   }
@@ -162,8 +131,6 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   );
 
   @override
-  List<Listenable> get also => [_lists];
-  @override
   String get label => entry.paidByBank
       ? tr('Save Note')
       : entry.number == null
@@ -178,7 +145,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
   List<Widget> form(BuildContext context) {
     final byQuantity = entry.stock == Stock.quantity;
     return [
-      if (_lists.failed && !_lists.known) Retry(_lists.ask, text: tr('The lists of this page could not be loaded.')),
+      if (lists.failed && !lists.known) Retry(lists.ask, text: tr('The lists of this page could not be loaded.')),
       if (entry.paidByBank)
         Notice(tr('Part of this sale was paid to a bank. Only what is written on it can change.'), tone: Tone.plain)
       else ...[
@@ -193,12 +160,12 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
             label: Text(byQuantity ? tr('Add another item') : tr('Add an item by quantity')),
           ),
         if (entry.cash && entry.number == null)
-          _lists.banks.isEmpty
+          lists.banks.isEmpty
               ? Text(tr('● Paid (Cash)'), textAlign: TextAlign.center)
-              : PaymentCard(key: _paymentAt, entry: entry, banks: _lists.banks, reference: _reference, tried: tried),
+              : PaymentCard(key: _paymentAt, entry: entry, banks: lists.banks, reference: _reference, tried: tried),
       ],
       NoteBox(text: _note, changed: entry.setNote, label: '${tr('Description')} ${tr('(optional)')}'),
-      if (_lists.texts != null) ..._printed(_lists),
+      if (lists.texts != null) ..._printed(),
     ];
   }
 
@@ -206,7 +173,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
     // One at a time: the last one may not be filled in yet.
     final line = entry.counted.where((line) => line.item.isEmpty).firstOrNull ?? entry.addCounted();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _goTo(line);
+      if (mounted) show(line);
     });
   }
 
@@ -224,12 +191,12 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
       PickBox<String>(
         key: _partyAt,
         label: tr('Customer / Party'),
-        entries: _lists.parties,
+        entries: lists.parties,
         picked: entry.party,
         pick: entry.setParty,
         focus: _party,
-        waiting: !_lists.known && _lists.asking,
-        again: _lists.failed && !_lists.known ? _lists.ask : null,
+        waiting: !lists.known && lists.asking,
+        again: lists.failed && !lists.known ? lists.ask : null,
         missing: tried && entry.party.isEmpty ? tr('Pick one from the list') : null,
       ),
     DayBox(label: tr('Sale Date'), day: entry.day, today: desk.stage.today, pick: entry.setDay),
@@ -244,7 +211,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
     final counted = [...entry.counted];
     final hints = stockHints(
       [for (final line in counted) (name: line.item, pieces: line.pieces)],
-      _lists.stock,
+      lists.stock,
       entry.held,
     );
     return [
@@ -254,7 +221,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
           desk: desk,
           entry: entry,
           line: line,
-          lists: _lists,
+          lists: lists,
           hint: line is CountedLine ? hints[counted.indexOf(line)] : null,
           tried: tried,
           remove: () => _remove(line),
@@ -262,7 +229,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
     ];
   }
 
-  List<Widget> _printed(Carried lists) {
+  List<Widget> _printed() {
     final texts = entry.textsIn(lists), ticked = entry.tickedIn(lists);
     return [
       NoteBox(
@@ -339,7 +306,7 @@ class LineCardState extends State<LineCard> {
   /// The first box that still needs something.
   FocusNode get wanted => switch (widget.line) {
     CountedLine(item: '') => _item,
-    final CountedLine line when line.pieces < 1 || line.pieces > mostPieces => _quantity,
+    final CountedLine line when !rightQuantity(line.pieces) => _quantity,
     _ => _price,
   };
 
@@ -384,7 +351,14 @@ class LineCardState extends State<LineCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 12,
                     children: [
-                      Expanded(child: _quantityBox(line, tried: widget.tried && !line.untouched)),
+                      Expanded(
+                        child: QuantityBox(
+                          text: line.quantity,
+                          changed: (text) => widget.entry.setQuantity(line, text),
+                          focus: _quantity,
+                          tried: widget.tried && !line.untouched,
+                        ),
+                      ),
                       Expanded(child: _priceBox(line, tried: widget.tried && !line.untouched)),
                     ],
                   ),
@@ -397,19 +371,6 @@ class LineCardState extends State<LineCard> {
       ),
     );
   }
-
-  Widget _quantityBox(CountedLine line, {required bool tried}) => FigureBox(
-    text: line.quantity,
-    changed: (text) => widget.entry.setQuantity(line, text),
-    label: tr('Quantity'),
-    focus: _quantity,
-    whole: true,
-    problem: line.quantity.trim().isEmpty
-        ? (tried ? tr('How many?') : null)
-        : line.pieces < 1 || line.pieces > mostPieces
-        ? tr('1 to 10,000')
-        : null,
-  );
 
   Widget _priceBox(SaleLine line, {required bool tried}) => FigureBox(
     text: line.price,

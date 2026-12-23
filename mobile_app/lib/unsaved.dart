@@ -4,8 +4,10 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
+import 'intake.dart';
 import 'language.dart';
 import 'phone.dart';
+import 'returns.dart';
 import 'sale.dart';
 import 'session.dart';
 
@@ -23,6 +25,66 @@ enum Doc {
     sent: 'sale_id',
     party: 'customer',
     rights: (add: 'create_sale', change: 'update_sale', delete: 'delete_sale'),
+  ),
+  purchase(
+    'purchase',
+    fresh: Phrase('New Purchase'),
+    named: Phrase('Purchase Invoice'),
+    past: Phrase('Purchase History'),
+    save: '/purchase/purchasing/',
+    open: '/purchase/get-purchase/',
+    history: '/purchase/get-purchase-summary/',
+    number: 'purchase_invoice_id',
+    sent: 'purchase_id',
+    party: 'vendor',
+    rights: (add: 'create_purchase', change: 'update_purchase', delete: 'delete_purchase'),
+  ),
+  saleReturn(
+    'sale_return',
+    fresh: Phrase('New Sale Return'),
+    named: Phrase('Sale Return'),
+    past: Phrase('Sale Return History'),
+    save: '/saleReturn/create-sale-return/',
+    open: '/saleReturn/get-sale-return/',
+    history: '/saleReturn/get-sale-return-summary/',
+    number: 'sales_return_id',
+    sent: 'return_id',
+    party: 'customer',
+    dated: 'return_date',
+    rights: (add: 'create_sale_return', change: 'update_sale_return', delete: 'delete_sale_return'),
+  ),
+  purchaseReturn(
+    'purchase_return',
+    fresh: Phrase('New Purchase Return'),
+    named: Phrase('Purchase Return'),
+    past: Phrase('Purchase Return History'),
+    save: '/purchaseReturn/create-purchase-return/',
+    open: '/purchaseReturn/get-purchase-return/',
+    history: '/purchaseReturn/get-purchase-return-summary/',
+    number: 'purchase_return_id',
+    sent: 'return_id',
+    party: 'vendor',
+    dated: 'return_date',
+    rights: (add: 'create_purchase_return', change: 'update_purchase_return', delete: 'delete_purchase_return'),
+  ),
+
+  /// Its list comes whole, and nothing of a saved one can be changed.
+  openingStock(
+    'opening_stock',
+    fresh: Phrase('Add Opening Stock'),
+    named: Phrase('Opening Stock'),
+    past: Phrase('Opening Stock Loads'),
+    save: '/opening-stock/api/create/',
+    open: '/opening-stock/api/details/',
+    history: '/opening-stock/api/list/',
+    number: 'opening_stock_id',
+    sent: 'id',
+    party: 'vendor',
+    dated: 'as_of_date',
+    amount: 'total_cost',
+    delete: '/opening-stock/api/delete/',
+    whole: true,
+    rights: (add: 'create_opening_stock', change: null, delete: 'delete_opening_stock'),
   );
 
   const Doc(
@@ -37,6 +99,10 @@ enum Doc {
     required this.sent,
     required this.party,
     required this.rights,
+    this.dated = 'invoice_date',
+    this.amount = 'total_amount',
+    this._delete,
+    this.whole = false,
   });
 
   /// As the server calls it (mobile/saving.py), and its page (places.dart).
@@ -49,7 +115,7 @@ enum Doc {
 
   final String save;
 
-  /// With `action` (previous, next, current) and `current_id`.
+  /// What it is opened with is in [asked].
   final String open;
 
   /// The latest twenty; with `skip` those before them, with `from` and `to`
@@ -60,10 +126,26 @@ enum Doc {
   final String number;
   final String sent;
 
-  /// Whom it is with, in a line of the history.
+  /// Whom it is with, its day and what it comes to, in a line of the history.
   final String party;
+  final String dated;
+  final String amount;
 
-  final ({String add, String change, String delete}) rights;
+  /// Whether the history comes whole, and a saved one is opened by its number
+  /// alone.
+  final bool whole;
+
+  final String? _delete;
+
+  final ({String add, String? change, String delete}) rights;
+
+  /// To open the one of this number, or the one before or after it.
+  Map<String, String> asked(String which, int number) =>
+      whole ? {sent: '$number'} : {'action': which, 'current_id': '$number'};
+
+  /// Where one is deleted, and with what.
+  String get remove => _delete ?? save;
+  Json removal(int number) => {if (_delete == null) 'action': 'delete', sent: number};
 
   int numberOf(Json document) => (document[number] as num).toInt();
 
@@ -133,8 +215,11 @@ class Unfinished extends ChangeNotifier {
     _owner = now.owner;
     for (final MapEntry(key: slot, value: kept) in _entriesOf(now.owner).entries) {
       try {
-        final one = switch (Doc.of(slot.split(' ').first)!) {
+        final doc = Doc.of(slot.split(' ').first)!;
+        final one = switch (doc) {
           Doc.sale => SaleEntry.kept(_session, now, kept as Json),
+          Doc.purchase || Doc.openingStock => IntakeEntry.kept(_session, now, doc, kept as Json),
+          Doc.saleReturn || Doc.purchaseReturn => ReturnEntry.kept(_session, now, doc, kept as Json),
         };
         if (one.slot == slot) _all[slot] = one;
       } catch (_) {
@@ -267,13 +352,13 @@ String newKey() {
   ].join('-');
 }
 
-/// Sends a save or a delete under [key].
+/// Sends a save or a delete to one of the website's addresses, under [key].
 ///
 /// What was saved comes back with a success as its `entry`. A refusal is read
 /// only from an answer that is certainly one: without JSON, or from a server in
 /// trouble, it may have been done all the same.
-Future<Outcome> send(Session session, Doc doc, String key, Json data, {String? version}) async {
-  final answer = await _asked(session, doc.save, data, key: key, version: version);
+Future<Outcome> send(Session session, String path, String key, Json data, {String? version}) async {
+  final answer = await _asked(session, path, data, key: key, version: version);
   if (answer == null || answer.json == null || answer.code >= 500) return const NoWord();
   if (answer.body['entry'] case final Json entry when answer.done) {
     return Saved(entry, ticket: answer.ticket, message: answer.message);
@@ -288,14 +373,15 @@ Future<Outcome> send(Session session, Doc doc, String key, Json data, {String? v
   };
 }
 
-/// Asks what became of [key]. When it was not saved, it no longer can be:
-/// the server refuses the key from then on.
+/// Asks what became of [key], sent for a document of this [kind]
+/// (mobile/saving.py). When it was not saved, it no longer can be: the server
+/// refuses the key from then on.
 ///
 /// Any other answer, such as that the session has ended, says nothing about
 /// the key: it stays unknown.
-Future<Outcome> settle(Session session, Doc doc, String key) async {
+Future<Outcome> settle(Session session, String kind, String key) async {
   Future<Outcome> ask() async {
-    final answer = await _asked(session, '/mobile/api/settle/', {'kind': doc.key, 'key': key});
+    final answer = await _asked(session, '/mobile/api/settle/', {'kind': kind, 'key': key});
     return switch (answer?.body) {
       {'saved': true, 'entry': final Json entry} when answer!.done => Saved(entry),
       {'saved': false} when answer!.done => NotSaved(

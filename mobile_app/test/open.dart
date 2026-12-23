@@ -107,7 +107,7 @@ final everyRight = {
   'use_mobile_app',
   for (final part in Part.values) ...part.rights,
   for (final making in Making.values) making.right,
-  for (final doc in Doc.values) ...[doc.rights.add, doc.rights.change, doc.rights.delete],
+  for (final doc in Doc.values) ...[doc.rights.add, ?doc.rights.change, doc.rights.delete],
 };
 
 /// Someone who may do everything, in a company that has every part, on the day

@@ -6,9 +6,11 @@ import '../session.dart';
 import '../unsaved.dart' show Doc;
 import 'entering.dart' show start;
 import 'history.dart';
+import 'opening_stock.dart';
 import 'parts.dart';
+import 'purchase.dart';
+import 'return.dart';
 import 'sale.dart';
-import 'sale_entry.dart';
 
 /// The parts of the menus, in the order of the website's side panel
 /// (templates/base/new_look_side_panel.html).
@@ -161,17 +163,26 @@ void openPage(BuildContext context, Widget page) =>
 
 /// The app's own screen of a place, or the way to the website until it has one.
 void openPlace(BuildContext context, Desk desk, Place place) => openPage(context, switch (place) {
-  Place.sale => HistoryPage(desk: desk, doc: Doc.sale),
-  _ => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
+  Place.openingStock => HistoryPage(desk: desk, doc: Doc.openingStock, head: [EquityCard(desk)]),
+  _ => switch (Doc.of(place.key)) {
+    final doc? => HistoryPage(desk: desk, doc: doc),
+    null => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
+  },
 });
 
-void startNew(BuildContext context, Desk desk, Making making) => switch (making) {
-  Making.sale => start(context, desk, newSale(desk)),
-  _ => openPage(context, LaterPage(desk: desk, title: making.label.now, address: desk.stage.pages[making.key] ?? '')),
+void startNew(BuildContext context, Desk desk, Making making) => switch (Doc.of(making.key)) {
+  final doc? => start(context, desk, doc),
+  null => openPage(
+    context,
+    LaterPage(desk: desk, title: making.label.now, address: desk.stage.pages[making.key] ?? ''),
+  ),
 };
 
 void openDocument(BuildContext context, Desk desk, Doc doc, int number) => openPage(context, switch (doc) {
   Doc.sale => SalePage(desk: desk, number: number),
+  Doc.purchase => PurchasePage(desk: desk, number: number),
+  Doc.saleReturn || Doc.purchaseReturn => ReturnPage(desk: desk, doc: doc, number: number),
+  Doc.openingStock => OpeningStockPage(desk: desk, number: number),
 });
 
 /// What the "New" button starts.

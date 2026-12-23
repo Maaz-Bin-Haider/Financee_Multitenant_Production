@@ -10,8 +10,8 @@ import 'entry_parts.dart';
 import 'parts.dart';
 
 /// What a document's own part of its page is given: the document, whether
-/// something is on its way, and the way to delete it, after [question].
-typedef Shown = ({Opened opened, bool busy, void Function(String question) delete});
+/// something is on its way, and the way to delete it, after a question.
+typedef Shown = ({Opened opened, bool busy, void Function(String question, {String? also}) delete});
 
 /// A saved document: what it says, and what this user may do to it. A delete is
 /// sent once, like a save; while nobody knows what became of it the page only
@@ -50,13 +50,10 @@ class _DocumentPageState extends State<DocumentPage> {
   bool _opening = false;
   int _asked = 0;
 
-  bool _sending = false;
-
-  /// The key of a delete that nobody answered.
-  String? _unsure;
+  late final _errand = Errand(_desk, widget.doc.key, told: _told)..addListener(_drawn);
 
   Desk get _desk => widget.desk;
-  bool get _busy => _opening || _sending;
+  bool get _busy => _opening || _errand.busy;
 
   @override
   void initState() {
@@ -68,13 +65,14 @@ class _DocumentPageState extends State<DocumentPage> {
   @override
   void dispose() {
     _desk.removeListener(_posted);
+    _errand.dispose();
     super.dispose();
   }
 
   /// Something was saved or deleted from a page over this one, perhaps this
   /// very document. Its old figures, and its old PDF, are not shown again.
   void _posted() {
-    if (_sending) return;
+    if (_errand.busy) return;
     _opened = null;
     _open('current');
   }
@@ -88,7 +86,7 @@ class _DocumentPageState extends State<DocumentPage> {
     });
     Answer? answer;
     try {
-      answer = await _desk.session.ask(widget.doc.open, query: {'action': which, 'current_id': '$_number'});
+      answer = await _desk.session.ask(widget.doc.open, query: widget.doc.asked(which, _number));
     } on NoAnswer {
       // Told below.
     }
@@ -108,29 +106,19 @@ class _DocumentPageState extends State<DocumentPage> {
     });
   }
 
-  Future<void> _delete(String question) async {
+  Future<void> _delete(String question, {String? also}) async {
     final version = _opened!.version;
-    if (!await sure(context, question, tr('This action cannot be undone.'), tr('Yes, delete')) || !mounted) return;
-    final key = newKey();
-    await _hear(
-      key,
-      send(_desk.session, widget.doc, key, {'action': 'delete', widget.doc.sent: _number}, version: version),
-    );
-    if (_unsure != null && mounted) await _askAgain();
+    final text = [?also, tr('This action cannot be undone.')].join(' ');
+    if (!await sure(context, question, text, tr('Yes, delete')) || !mounted) return;
+    await _errand.run(widget.doc.remove, widget.doc.removal(_number), version: version);
   }
 
-  Future<void> _askAgain() => _hear(_unsure!, settle(_desk.session, widget.doc, _unsure!));
+  void _drawn() {
+    if (mounted) setState(() {});
+  }
 
-  Future<void> _hear(String key, Future<Outcome> asked) async {
-    setState(() => _sending = true);
-    final outcome = await asked;
-    // Whatever became of it, the pages below ask again. While sending: this
-    // page itself has nothing to ask.
-    _desk.posted();
-    if (!mounted) return;
+  void _told(Outcome outcome) {
     setState(() {
-      _sending = false;
-      _unsure = outcome is NoWord ? key : null;
       if (outcome case NotSaved(:final message, :final gone)) {
         _said = (text: message, tone: Tone.bad);
         if (gone) _opened = null;
@@ -152,25 +140,27 @@ class _DocumentPageState extends State<DocumentPage> {
   }
 
   Widget _beside(String which, String word, IconData icon) =>
-      IconButton(onPressed: _busy || _unsure != null ? null : () => _open(which), tooltip: word, icon: Icon(icon));
+      IconButton(onPressed: _busy || _errand.unsure ? null : () => _open(which), tooltip: word, icon: Icon(icon));
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: FittedBox(fit: BoxFit.scaleDown, child: Text(numbered(widget.doc, _number))),
       actions: [
-        _beside('previous', tr('Previous'), Icons.chevron_left),
-        _beside('next', tr('Next'), Icons.chevron_right),
+        if (!widget.doc.whole) ...[
+          _beside('previous', tr('Previous'), Icons.chevron_left),
+          _beside('next', tr('Next'), Icons.chevron_right),
+        ],
       ],
     ),
     body: PageBody(
-      children: _unsure != null
+      children: _errand.unsure
           ? [
               Notice(
                 tr('No answer from the server. It may be deleted already, or may still be there.'),
                 tone: Tone.warn,
               ),
-              BusyButton(label: tr('Ask now'), icon: Icons.refresh, busy: _busy, onPressed: _askAgain),
+              BusyButton(label: tr('Ask now'), icon: Icons.refresh, busy: _busy, onPressed: _errand.ask),
             ]
           : [
               if (_said case final said?) Notice(said.text, tone: said.tone),
@@ -178,7 +168,7 @@ class _DocumentPageState extends State<DocumentPage> {
               if (_opened case final opened?)
                 // Nothing is opened from a document that is on its way out.
                 AbsorbPointer(
-                  absorbing: _sending,
+                  absorbing: _errand.busy,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
@@ -227,6 +217,108 @@ class Heading extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A part of a page that the server is asked for on its own. Null from [ask]
+/// is no answer; it may be asked again.
+class Fetched<T extends Object> extends StatefulWidget {
+  const Fetched({super.key, required this.ask, required this.shown, this.failed, this.meanwhile});
+
+  final Future<T?> Function() ask;
+  final Widget Function(T found) shown;
+
+  /// What to say when it did not come.
+  final String? failed;
+
+  /// What can be shown without it.
+  final Widget? meanwhile;
+
+  @override
+  State<Fetched<T>> createState() => _FetchedState<T>();
+}
+
+class _FetchedState<T extends Object> extends State<Fetched<T>> {
+  T? _found;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ask();
+  }
+
+  Future<void> _ask() async {
+    T? found;
+    try {
+      found = await widget.ask();
+    } on NoAnswer {
+      // Told below.
+    }
+    if (!mounted) return;
+    setState(() {
+      _found = found;
+      _failed = found == null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_found case final found?) return widget.shown(found);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        if (_failed)
+          Retry(() {
+            setState(() => _failed = false);
+            _ask();
+          }, text: widget.failed)
+        else
+          const Waiting(),
+        ?widget.meanwhile,
+      ],
+    );
+  }
+}
+
+/// An item at a price in a saved document, with its serials under it.
+class Piece extends StatelessWidget {
+  const Piece({
+    super.key,
+    required this.item,
+    required this.pieces,
+    required this.price,
+    this.serials = const [],
+    this.about,
+  });
+
+  final String item;
+  final int pieces;
+  final int price;
+  final List<String> serials;
+
+  /// More to say of it.
+  final String? about;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Line(
+        item,
+        about: [ltr('${grouped(pieces)} × ${exact(price)}'), ?about].join(' · '),
+        figure: ltr(exact(price * pieces)),
+      ),
+      if (serials.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SelectableText(serials.join(', '), style: Theme.of(context).textTheme.bodySmall),
+          ),
+        ),
+    ],
+  );
 }
 
 /// Texts under their names, without those that say nothing.

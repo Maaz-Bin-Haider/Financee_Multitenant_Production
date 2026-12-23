@@ -1,24 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../amounts.dart';
+import '../api.dart' show NoAnswer;
+import '../carried.dart';
 import '../deals.dart' show Need;
 import '../desk.dart';
+import '../intake.dart';
 import '../language.dart';
+import '../returns.dart';
 import '../sale.dart';
 import '../unsaved.dart';
 import 'entry_parts.dart';
+import 'intake_entry.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
+import 'return_entry.dart';
 import 'sale_entry.dart';
 
 Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (entry) {
   final SaleEntry sale => SaleEntryPage(desk: desk, entry: sale, again: again),
+  final IntakeEntry intake => IntakeEntryPage(desk: desk, entry: intake, again: again),
+  final ReturnEntry back => ReturnEntryPage(desk: desk, entry: back, again: again),
   _ => throw ArgumentError(entry.doc),
 };
 
+/// One with nothing in it, of today.
+Unsaved newEntry(Desk desk, Doc doc) {
+  final session = desk.session, stock = desk.stage.stock, today = desk.stage.today;
+  return switch (doc) {
+    Doc.sale => SaleEntry(session, stock, day: today),
+    Doc.purchase || Doc.openingStock => IntakeEntry(session, doc, stock, day: today),
+    Doc.saleReturn || Doc.purchaseReturn => ReturnEntry(session, doc, stock, day: today),
+  };
+}
+
 /// A new entry, or the one that was not finished.
-void start(BuildContext context, Desk desk, Unsaved entry) {
-  final left = desk.unfinished[entry.slot];
+void start(BuildContext context, Desk desk, Doc doc) {
+  final entry = newEntry(desk, doc), left = desk.unfinished[entry.slot];
   left != null && !left.empty ? goOn(context, desk, left) : openPage(context, _entryPage(desk, entry));
 }
 
@@ -144,6 +162,7 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
       begin(fresh());
       tried = changed = false;
       refused = null;
+      _held = const {};
       emptied();
     });
   }
@@ -179,14 +198,74 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
   String get label;
   String get about;
   int get total;
-  Future<void> save();
 
-  /// What it is drawn from, beside the entry.
-  List<Listenable> get also => const [];
+  /// The lists of the page: what is sent may depend on them.
+  Carried get lists;
+
+  // ── Save ───────────────────────────────────────────────────
+
+  Set<Object> _held = const {}; // what was left out when the save was held back
+
+  /// Adds what was typed and not added yet: it belongs to the entry, or its
+  /// user hears why not. Whether nothing of it was left out.
+  Future<bool> finish() async => true;
+
+  /// Asks about everything the server has not said anything of yet.
+  Future<void> check() async {}
+
+  /// What it refused, and the user may not have read.
+  Set<Object> get leftOut => const {};
+
+  /// What only the user can answer before it is sent. Null when it may go;
+  /// otherwise what to say, or nothing when they know.
+  Future<String?> agreed() async => null;
+
+  /// Brings the part of the page into view where something is missing. Null
+  /// for what was left out.
+  void show(Object? spot);
+
+  Future<void> save({bool force = false}) async {
+    if (preparing) return;
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() {
+      refused = null;
+      preparing = true;
+    });
+    final all = await finish();
+    await check();
+    if (!lists.known) await lists.ask();
+    if (!mounted) return;
+    final missing = needs, out = leftOut;
+    // Its user counts on what was entered: a save without it is held back once.
+    final hold = missing.isEmpty && out.isNotEmpty && (!all || out.difference(_held).isNotEmpty);
+    final go = missing.isEmpty && !hold && lists.known;
+    final why = go ? await agreed() : null;
+    if (!mounted) return;
+    setState(() {
+      preparing = false;
+      tried = missing.isNotEmpty;
+      if (hold) {
+        _held = out;
+        refused = tr('Not saved yet: some serials were left out. Save again to go on without them.');
+      } else if (missing.isEmpty && !lists.known) {
+        refused = NoAnswer.message;
+      } else if (why != null && why.isNotEmpty) {
+        refused = why;
+      }
+    });
+    if (go) {
+      if (why == null) await saver.save(force: force);
+      return;
+    }
+    if (missing.isEmpty && !hold) return;
+    await WidgetsBinding.instance.endOfFrame; // a line just added is on the page only then
+    if (mounted) show(missing.firstOrNull?.spot);
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([entry, saver, ...also]),
+    listenable: Listenable.merge([entry, saver, lists]),
     builder: (context, _) {
       final fresh = entry.number == null, busy = preparing || saver.busy;
       return Scaffold(

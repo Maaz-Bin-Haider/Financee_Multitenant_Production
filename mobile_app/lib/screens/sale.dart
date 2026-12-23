@@ -46,13 +46,41 @@ class SalePage extends StatelessWidget {
         amount: amount(document['total_amount']),
         currency: stage.currency,
       ),
-      if (stage.on('pdf_export.documents')) SalePaper(key: ValueKey(opened.version), desk: desk, opened: opened),
+      if (stage.on('pdf_export.documents'))
+        // The company's own lines and the customer's come from the server first,
+        // as on the website: an invoice is never made without them.
+        Fetched<Json>(
+          key: ValueKey(opened.version),
+          failed: tr('The PDF could not be made. Check your connection and try again.'),
+          ask: () async {
+            final party = '${document['Party'] ?? ''}';
+            final answer = await desk.session.ask('/sale/invoice-pdf/', query: {'party': party});
+            return answer.done ? answer.body : null;
+          },
+          shown: (details) => ShareBox(
+            desk: desk,
+            document: salePaper(document, details, stage),
+            name: saleFile(document),
+            ticket: opened.ticket,
+          ),
+        ),
       if (desk.mayAdd(Doc.sale))
-        PageButton(Icons.add, tr('New Sale'), () => start(context, desk, newSale(desk)), busy: busy),
+        PageButton(Icons.add, tr('New Sale'), () => start(context, desk, Doc.sale), busy: busy),
       Section(
         title: tr('Items'),
         icon: Icons.inventory_2_outlined,
-        children: [for (final row in rows) ..._item(context, row)],
+        children: [
+          for (final row in rows)
+            Piece(
+              item: '${row['item_name']}',
+              pieces: units(row['qty']),
+              price: amount(row['unit_price']),
+              serials: [
+                for (final one in (row['serials'] ?? row['notes']) as List? ?? const [])
+                  if ('${one ?? ''}'.trim().isNotEmpty) ltr('$one'),
+              ],
+            ),
+        ],
       ),
       if (paid.isNotEmpty)
         Section(
@@ -79,82 +107,4 @@ class SalePage extends StatelessWidget {
         PageButton(Icons.delete_outline, tr('Delete'), () => delete(tr('Delete this Sale?')), busy: busy, grave: true),
     ];
   }
-
-  /// An item at a price, with its serials under it.
-  List<Widget> _item(BuildContext context, Json row) {
-    final price = amount(row['unit_price']), pieces = units(row['qty']);
-    final serials = [
-      for (final one in (row['serials'] ?? row['notes']) as List? ?? const [])
-        if ('${one ?? ''}'.trim().isNotEmpty) ltr('$one'),
-    ];
-    return [
-      Line(
-        '${row['item_name']}',
-        about: ltr('${grouped(pieces)} × ${exact(price)}'),
-        figure: ltr(exact(price * pieces)),
-      ),
-      if (serials.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SelectableText(serials.join(', '), style: Theme.of(context).textTheme.bodySmall),
-          ),
-        ),
-    ];
-  }
-}
-
-/// The PDF of a sale. The company's own lines and the customer's come from the
-/// server first, as on the website: an invoice is never made without them.
-class SalePaper extends StatefulWidget {
-  const SalePaper({super.key, required this.desk, required this.opened});
-
-  final Desk desk;
-  final Opened opened;
-
-  @override
-  State<SalePaper> createState() => _SalePaperState();
-}
-
-class _SalePaperState extends State<SalePaper> {
-  Json? _details;
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ask();
-  }
-
-  Future<void> _ask() async {
-    Json? details;
-    try {
-      final party = '${widget.opened.document['Party'] ?? ''}';
-      final answer = await widget.desk.session.ask('/sale/invoice-pdf/', query: {'party': party});
-      if (answer.done) details = answer.body;
-    } on NoAnswer {
-      // Told below.
-    }
-    if (!mounted) return;
-    setState(() {
-      _details = details;
-      _failed = details == null;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => switch (_details) {
-    null when _failed => Retry(() {
-      setState(() => _failed = false);
-      _ask();
-    }, text: tr('The PDF could not be made. Check your connection and try again.')),
-    null => const Waiting(),
-    final details => ShareBox(
-      desk: widget.desk,
-      document: salePaper(widget.opened.document, details, widget.desk.stage),
-      name: saleFile(widget.opened.document),
-      ticket: widget.opened.ticket,
-    ),
-  };
 }

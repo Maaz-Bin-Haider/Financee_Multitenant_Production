@@ -5,10 +5,15 @@ import 'api.dart';
 import 'figures.dart' show rowsOf;
 import 'matcher.dart';
 import 'session.dart';
+import 'shipping.dart';
 
 /// An item kept by quantity, and how many pieces of it are in stock.
 typedef Stocked = ({String name, int count});
 typedef Bank = ({String key, String name});
+
+/// The places a company keeps its stock at, and the one a bill puts it unless
+/// told otherwise.
+typedef Sites = ({List<({int id, String name})> all, int? usual});
 
 /// A text of the company's for the PDF of a sale, and whether a new sale has it
 /// ticked.
@@ -48,6 +53,17 @@ class Carried extends ChangeNotifier {
   /// Null where the PDF of a sale has no notes.
   List<ReadyText>? texts;
 
+  /// Every item there is, for a purchase; null for someone who may not see them.
+  List<Entry<String>>? names = const [];
+
+  /// Null where the company does not keep its stock by location, or enters no
+  /// shipping on its bills.
+  Sites? sites;
+  ShippingWays? shipping;
+
+  /// Whether payments stand on invoices and bills: a return may set some free.
+  bool releases = false;
+
   Future<void> ask() => _asking ??= _ask().whenComplete(() {
     _asking = null;
     notifyListeners();
@@ -64,10 +80,8 @@ class Carried extends ChangeNotifier {
     failed = body.isEmpty;
     if (failed) return;
     known = true;
-    parties = switch (body['parties']) {
-      final List names => [for (final name in names.cast<String>()) Entry(name, name)],
-      _ => null,
-    };
+    parties = _named(body['parties']);
+    names = _named(body['names']);
     final stocked = <Stocked>[
       for (final row in rowsOf(body['items'])) (name: '${row['item_name']}', count: units(row['in_stock'])),
     ];
@@ -75,5 +89,17 @@ class Carried extends ChangeNotifier {
     stock = {for (final one in stocked) itemKey(one.name): one.count};
     banks = [for (final row in rowsOf(body['banks'])) (key: '${row['key']}', name: '${row['name']}')];
     texts = body['texts'] is List ? [for (final row in rowsOf(body['texts'])) readyText(row)] : null;
+    sites = switch (body['location']) {
+      {'locations': final List rows, 'default_id': final int? usual} => (
+        all: [for (final row in rowsOf(rows)) (id: units(row['id']), name: '${row['name']}')],
+        usual: usual,
+      ),
+      _ => null,
+    };
+    shipping = body['shipping'] is Json ? ShippingWays.of(body['shipping'] as Json) : null;
+    releases = body['releases'] == true;
   }
+
+  static List<Entry<String>>? _named(Object? names) =>
+      names is List ? [for (final name in names.cast<String>()) Entry(name, name)] : null;
 }

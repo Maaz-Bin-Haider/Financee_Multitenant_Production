@@ -175,7 +175,7 @@ const cashParty = 'Cash Sale';
 const longestNote = 200;
 const longestPdfNote = 1000;
 
-class SaleEntry extends DealEntry {
+class SaleEntry extends SerialEntry {
   SaleEntry(Session session, this.stock, {required super.day}) : super(session, Doc.sale) {
     if (stock == Stock.quantity) lines.add(CountedLine());
   }
@@ -442,7 +442,7 @@ class SaleEntry extends DealEntry {
       if (real.isEmpty && waiting.isEmpty)
         (text: tr('Add what is sold before saving.'), spot: stock == Stock.quantity ? Spot.items : Spot.serials),
       for (final line in real) ?_needOf(line),
-      ...unchecked,
+      ...unchecked(Spot.serials),
       for (final line in counted)
         for (final note in line.shownNotes)
           if (note.isNotEmpty && !seen.add(itemKey(note)))
@@ -455,7 +455,7 @@ class SaleEntry extends DealEntry {
   static Need? _needOf(SaleLine line) {
     final what = {'item': line.item};
     if (line.item.isEmpty) return (text: tr('Choose an item for every line.'), spot: line);
-    if (line is CountedLine && (line.pieces < 1 || line.pieces > mostPieces)) {
+    if (line is CountedLine && !rightQuantity(line.pieces)) {
       return (text: tr('Enter a whole quantity from 1 to 10,000 for %(item)s.', what), spot: line);
     }
     return switch (priceOf(line.price).problem) {
@@ -538,6 +538,9 @@ class SaleEntry extends DealEntry {
 }
 
 // ── The pieces in stock beside a line ────────────────────────────
+
+/// A typed quantity that is one: whole, and not more than a line may have.
+bool rightQuantity(int pieces) => pieces >= 1 && pieces <= mostPieces;
 
 /// What a line by quantity says about stock, and whether the lines ask for more
 /// than there is (stockHints in static/js/auto_serial_lines.js and

@@ -4,11 +4,13 @@ import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../amounts.dart';
+import '../api.dart' show Json;
 import '../deals.dart';
 import '../desk.dart';
 import '../language.dart';
 import '../matcher.dart';
 import '../phone.dart';
+import '../sale.dart' show rightQuantity;
 import '../serials.dart';
 import '../typed.dart';
 import '../unsaved.dart';
@@ -311,6 +313,7 @@ class FigureBox extends StatefulWidget {
     this.problem,
     this.whole = false,
     this.end,
+    this.fixed = false,
   });
 
   final String text;
@@ -322,6 +325,9 @@ class FigureBox extends StatefulWidget {
   /// A quantity, which has no point.
   final bool whole;
   final String? end;
+
+  /// It is shown, and cannot be changed.
+  final bool fixed;
 
   @override
   State<FigureBox> createState() => _FigureBoxState();
@@ -340,6 +346,7 @@ class _FigureBoxState extends State<FigureBox> {
   Widget build(BuildContext context) => TextField(
     controller: _text,
     focusNode: widget.focus,
+    enabled: !widget.fixed,
     onChanged: widget.changed,
     textDirection: TextDirection.ltr,
     textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
@@ -351,6 +358,30 @@ class _FigureBoxState extends State<FigureBox> {
       errorMaxLines: 2,
       suffixText: widget.end,
     ),
+  );
+}
+
+/// How many pieces of one line.
+class QuantityBox extends StatelessWidget {
+  const QuantityBox({super.key, required this.text, required this.changed, required this.focus, required this.tried});
+
+  final String text;
+  final ValueChanged<String> changed;
+  final FocusNode focus;
+  final bool tried;
+
+  @override
+  Widget build(BuildContext context) => FigureBox(
+    text: text,
+    changed: changed,
+    label: tr('Quantity'),
+    focus: focus,
+    whole: true,
+    problem: text.trim().isEmpty
+        ? (tried ? tr('How many?') : null)
+        : rightQuantity(piecesOf(text))
+        ? null
+        : tr('1 to 10,000'),
   );
 }
 
@@ -390,7 +421,7 @@ class Amount extends StatelessWidget {
 
 /// Serials that are not part of the entry, and why: those left out, and those
 /// nobody could look at.
-List<Widget> asides(DealEntry entry) {
+List<Widget> asides(Taking entry) {
   final waiting = entry.asking ? const <String>[] : [...entry.waiting];
   Widget aside(String title, String button, IconData icon, VoidCallback onPressed, Iterable<Widget> lines) => Card(
     child: Column(
@@ -603,7 +634,7 @@ class Saver extends ChangeNotifier {
     if (!_desk.phone.mine) return; // the window that has them now goes on with it
     await _hear(
       key,
-      send(_desk.session, work.doc, key, {...work.data, if (force) ...work.agreed}, version: work.version),
+      send(_desk.session, work.doc.save, key, {...work.data, if (force) ...work.agreed}, version: work.version),
     );
     // Of a page that was left, the next one asks.
     if (_key != null && !_gone) await ask();
@@ -613,7 +644,7 @@ class Saver extends ChangeNotifier {
   Future<void> ask() async {
     final key = _key;
     if (_busy || _gone || key == null) return;
-    await _hear(key, settle(_desk.session, work.doc, key));
+    await _hear(key, settle(_desk.session, work.doc.key, key));
     if (_key != null && !_lost && !_gone) {
       _lost = true;
       notifyListeners();
@@ -651,6 +682,59 @@ class Saver extends ChangeNotifier {
     _gone = true;
     _next?.cancel();
     _lifecycle.dispose();
+    super.dispose();
+  }
+}
+
+/// Something that is sent once and is no entry on the phone: a delete, a move
+/// between accounts. While nobody knows what became of the last one, it can
+/// only be asked for.
+class Errand extends ChangeNotifier {
+  Errand(this._desk, this._kind, {required this.told});
+
+  final Desk _desk;
+
+  /// What the server knows it by (mobile/saving.py).
+  final String _kind;
+
+  /// What to do once it is known.
+  final void Function(Outcome outcome) told;
+
+  String? _key;
+  bool _busy = false;
+  bool _gone = false;
+
+  bool get busy => _busy;
+
+  /// Sent, and even asking what became of it brought no answer.
+  bool get unsure => _key != null;
+
+  Future<void> run(String path, Json data, {String? version}) async {
+    if (_busy || unsure) return;
+    final key = newKey();
+    await _hear(key, send(_desk.session, path, key, data, version: version));
+    if (unsure && !_gone) await ask();
+  }
+
+  Future<void> ask() => _hear(_key!, settle(_desk.session, _kind, _key!));
+
+  Future<void> _hear(String key, Future<Outcome> asked) async {
+    _busy = true;
+    notifyListeners();
+    final outcome = await asked;
+    // Whatever became of it, the pages below ask again. While busy: the page
+    // it was sent from has nothing to ask.
+    _desk.posted();
+    _busy = false;
+    _key = outcome is NoWord ? key : null;
+    if (_gone) return;
+    if (outcome is! NoWord) told(outcome);
+    if (!_gone) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _gone = true;
     super.dispose();
   }
 }

@@ -13,29 +13,10 @@ enum Spot { party, items, serials, payment, notes }
 
 String piecesText(int n) => counted(n, const Phrase('1 piece'), const Phrase('%(n)s pieces'));
 
-/// A document that moves pieces, being entered: whom it is with, its day, and
-/// serials the server is asked about.
-abstract class DealEntry extends Unsaved {
-  DealEntry(this.session, super.doc, {required this.day, super.number, super.version});
-
-  DealEntry.kept(this.session, Doc doc, Json kept)
-    : day = kept['day'] as String,
-      cash = kept['cash'] as bool,
-      party = kept['party'] as String,
-      note = kept['note'] as String,
-      super.kept(doc, kept) {
-    waiting.addAll((kept['waiting'] as List).cast<String>());
-  }
-
-  final Session session;
-
-  bool cash = false;
-
-  /// By name, as the website sends it; empty until it is picked.
-  String party = '';
-  String day;
-  String note = '';
-
+/// Serials that come in one by one or as a list, each of which the server is
+/// asked about before it has its place: those of a whole entry, or of one of
+/// its lines.
+mixin Taking {
   /// Serials the server has not said anything about yet: asked right now, or
   /// asked without an answer.
   final List<String> waiting = [];
@@ -46,12 +27,13 @@ abstract class DealEntry extends Unsaved {
   int _asking = 0;
   bool get asking => _asking > 0;
 
-  // ── What each document has of its own ──────────────────────
-
   /// The serials that have their place.
   Iterable<String> get placed;
 
-  /// The item of one of them.
+  /// Those none of which may come in again.
+  Iterable<String> get there => placed.followedBy(waiting);
+
+  /// The item of one that has its place.
   String? itemOf(String serial);
 
   /// What the server says of these serials: the item of each that can be here,
@@ -63,51 +45,12 @@ abstract class DealEntry extends Unsaved {
 
   void takeOut(String serial);
 
-  /// All its pieces, by serial or by quantity.
-  int get pieces;
-
-  /// What it comes to, in hundredths, as far as it is typed. What is saved is
-  /// worked out by the server.
-  int get total;
-  List<Need> get needs;
-
-  @override
-  Json toJson() => {...super.toJson(), 'day': day, 'cash': cash, 'party': party, 'note': note, 'waiting': waiting};
-
-  @override
-  bool get empty => number == null && party.isEmpty && pieces == 0 && waiting.isEmpty && note.trim().isEmpty;
-
-  @override
-  String get about =>
-      [if (cash) tr('Cash') else if (party.isNotEmpty) party, if (pieces > 0) piecesText(pieces)].join(' · ');
-
-  void setCash(bool value) {
-    cash = value;
-    if (cash) party = ''; // a cash deal has none
-    changed();
-  }
-
-  void setParty(String value) {
-    party = value;
-    changed();
-  }
-
-  void setDay(String value) {
-    day = value;
-    changed();
-  }
-
-  void setNote(String value) {
-    note = value;
-    changed();
-  }
-
-  // ── Serials ────────────────────────────────────────────────
+  void changed();
 
   /// Serials that were scanned, typed or pasted. Those that cannot be here are
   /// left out, with the reason.
   Future<Said> add(String text) async {
-    final (:add, :twice) = pasted(text, placed.followedBy(waiting));
+    final (:add, :twice) = pasted(text, there);
     if (add.isEmpty) return (text: _already(twice), tone: Tone.plain);
     waiting.addAll(add); // there from now on, whatever happens to the phone
     // Refused before, and asked about again: what counts is the new answer.
@@ -143,7 +86,7 @@ abstract class DealEntry extends Unsaved {
   static String _already(int n) => n == 1 ? tr('Already entered.') : tr('%(n)s already entered.', {'n': n});
 
   /// Whether a serial is part of this already, by the rule of [pasted].
-  bool has(String serial) => placed.followedBy(waiting).any((one) => _same(one, serial));
+  bool has(String serial) => there.any((one) => _same(one, serial));
 
   static bool _same(String one, String other) => one.toUpperCase() == other.toUpperCase();
 
@@ -185,8 +128,88 @@ abstract class DealEntry extends Unsaved {
   }
 
   /// Serials nobody could look at stand in the way of a save.
-  List<Need> get unchecked => [
-    for (final serial in waiting)
-      (text: tr('%(serial)s could not be checked yet.', {'serial': serial}), spot: Spot.serials),
+  List<Need> unchecked(Object spot) => [
+    for (final serial in waiting) (text: tr('%(serial)s could not be checked yet.', {'serial': serial}), spot: spot),
   ];
+}
+
+/// A document that moves pieces, being entered: whom it is with, and its day.
+abstract class DealEntry extends Unsaved {
+  DealEntry(this.session, super.doc, {required this.day, super.number, super.version});
+
+  DealEntry.kept(this.session, Doc doc, Json kept)
+    : day = kept['day'] as String,
+      cash = kept['cash'] as bool,
+      party = kept['party'] as String,
+      note = kept['note'] as String,
+      super.kept(doc, kept);
+
+  final Session session;
+
+  bool cash = false;
+
+  /// By name, as the website sends it; empty until it is picked.
+  String party = '';
+  String day;
+  String note = '';
+
+  /// All its pieces, by serial or by quantity.
+  int get pieces;
+
+  /// What it comes to, in hundredths, as far as it is typed. What is saved is
+  /// worked out by the server.
+  int get total;
+  List<Need> get needs;
+
+  @override
+  Json toJson() => {...super.toJson(), 'day': day, 'cash': cash, 'party': party, 'note': note};
+
+  @override
+  bool get empty => number == null && party.isEmpty && pieces == 0 && note.trim().isEmpty;
+
+  @override
+  String get about =>
+      [if (cash) tr('Cash') else if (party.isNotEmpty) party, if (pieces > 0) piecesText(pieces)].join(' · ');
+
+  void setCash(bool value) {
+    cash = value;
+    if (cash) party = ''; // a cash deal has none
+    changed();
+  }
+
+  void setParty(String value) {
+    party = value;
+    changed();
+  }
+
+  void setDay(String value) {
+    day = value;
+    changed();
+  }
+
+  void setNote(String value) {
+    note = value;
+    changed();
+  }
+
+  /// Another change, made by the page.
+  void set(void Function() change) {
+    change();
+    changed();
+  }
+}
+
+/// One that is entered by its serials: the server says what each of them is.
+abstract class SerialEntry extends DealEntry with Taking {
+  SerialEntry(super.session, super.doc, {required super.day, super.number, super.version});
+
+  SerialEntry.kept(Session session, Doc doc, Json kept) : super.kept(session, doc, kept) {
+    waiting.addAll((kept['waiting'] as List).cast<String>());
+  }
+
+  @override
+  Json toJson() => {...super.toJson(), 'waiting': waiting};
+
+  @override
+  bool get empty => super.empty && waiting.isEmpty;
 }
