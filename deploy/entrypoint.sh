@@ -86,6 +86,9 @@ python manage.py apply_sql_all_tenants tenancy/sql/add_invoice_pdf.sql --family 
 echo "[entrypoint] applying invoice list schema ..."
 python manage.py apply_sql_all_tenants tenancy/sql/add_invoice_lists.sql --family serial
 
+echo "[entrypoint] applying the phone app's record of saves ..."
+python manage.py apply_sql_all_tenants tenancy/sql/add_mobile_requests.sql --family serial
+
 echo "[entrypoint] applying required tenant indexes ..."
 python manage.py apply_sql_all_tenants tenancy/sql/tenant_indexes.sql --family serial
 

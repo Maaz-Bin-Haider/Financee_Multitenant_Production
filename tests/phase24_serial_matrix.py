@@ -95,6 +95,8 @@ AUTO_SERIAL_ITEMS_TABLES = {"auto_serial_items_settings", "auto_serial_items_set
 HAS_AUTO_SERIAL_ITEMS = (ROOT / "tenancy/sql/add_auto_serial_items.sql").is_file()
 INVOICE_PDF_TABLES = {"invoice_pdf_settings", "invoice_pdf_texts", "invoice_pdf_sale_notes"}
 HAS_INVOICE_PDF = (ROOT / "tenancy/sql/add_invoice_pdf.sql").is_file()
+MOBILE_TABLES = {"mobile_requests"}
+HAS_MOBILE_REQUESTS = (ROOT / "tenancy/sql/add_mobile_requests.sql").is_file()
 BASELINE_TABLES = (
     24 + (4 if _build_has_draft_invoices() else 0) + (3 if HAS_REPORT_EMAIL else 0)
     + int(HAS_TEAM_ACTIVITY) + int(HAS_PARTY_REPORTING_TYPES)
@@ -105,6 +107,7 @@ BASELINE_TABLES = (
     + (len(AUTO_SERIAL_TABLES) if HAS_AUTO_SERIALS else 0)
     + (len(AUTO_SERIAL_ITEMS_TABLES) if HAS_AUTO_SERIAL_ITEMS else 0)
     + (len(INVOICE_PDF_TABLES) if HAS_INVOICE_PDF else 0)
+    + (len(MOBILE_TABLES) if HAS_MOBILE_REQUESTS else 0)
 )
 
 
@@ -268,7 +271,9 @@ def main():
                 and AUTO_SERIAL_ITEMS_TABLES.intersection(schema_catalog["tables"])
                     == (AUTO_SERIAL_ITEMS_TABLES if HAS_AUTO_SERIAL_ITEMS else set())
                 and INVOICE_PDF_TABLES.intersection(schema_catalog["tables"])
-                    == (INVOICE_PDF_TABLES if HAS_INVOICE_PDF else set()),
+                    == (INVOICE_PDF_TABLES if HAS_INVOICE_PDF else set())
+                and MOBILE_TABLES.intersection(schema_catalog["tables"])
+                    == (MOBILE_TABLES if HAS_MOBILE_REQUESTS else set()),
                 (len(schema_catalog["tables"]), len(schema_catalog["indexes"])))
             chk(f"{company.name} trial balance remains balanced",
                 q(company.schema_name, """

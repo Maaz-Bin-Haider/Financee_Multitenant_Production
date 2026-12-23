@@ -212,6 +212,7 @@ def main():
                 FROM {schema}.parties p JOIN {schema}.journallines l USING (party_id) JOIN {schema}.journalentries e USING (journal_id)
                 WHERE l.account_id = p.ar_account_id GROUP BY p.party_id HAVING sum(l.debit) - sum(l.credit) > 0""")
             cursor.execute(f"DROP TABLE {schema}.party_reporting_classifications")
+            cursor.execute(f"DROP TABLE {schema}.mobile_requests")
             remove_invoice_pdf(cursor, company.schema_name)
             remove_entry_groups(cursor, company.schema_name)
             remove_auto_serials(cursor, company.schema_name)
@@ -248,9 +249,10 @@ def main():
                 f"{company.schema_name}.auto_serial_settings",
             ])
             assert cursor.fetchone() == (None, None, None, None, None)
-            cursor.execute("SELECT to_regclass(%s), to_regclass(%s)", [
-                f"{company.schema_name}.auto_serial_items", f"{company.schema_name}.invoice_pdf_texts"])
-            assert cursor.fetchone() == (None, None)
+            cursor.execute("SELECT to_regclass(%s), to_regclass(%s), to_regclass(%s)", [
+                f"{company.schema_name}.auto_serial_items", f"{company.schema_name}.invoice_pdf_texts",
+                f"{company.schema_name}.mobile_requests"])
+            assert cursor.fetchone() == (None, None, None)
         assert not verify_company_schema(company).ok, "The baseline must not cache a relaxed runtime check"
 
         with transaction.atomic():
@@ -264,7 +266,8 @@ def main():
         with io.StringIO() as stdout:
             for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql",
                           "add_stock_locations.sql", "add_auto_serials.sql", "add_entry_groups.sql",
-                          "add_auto_serial_items.sql", "add_invoice_pdf.sql", "add_invoice_lists.sql"):
+                          "add_auto_serial_items.sql", "add_invoice_pdf.sql", "add_invoice_lists.sql",
+                          "add_mobile_requests.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,
@@ -322,6 +325,9 @@ def main():
             for table in INVOICE_PDF_TABLES:
                 cursor.execute(f"SELECT count(*) FROM {schema}.{table}")
                 assert cursor.fetchone() == (0,), f"{table} is not empty after the upgrade"
+            # What the phone app has saved: nothing yet.
+            cursor.execute(f"SELECT count(*) FROM {schema}.mobile_requests")
+            assert cursor.fetchone() == (0,)
             # Entries saved before they could be saved together stay as they were, each on its own.
             cursor.execute(f"SELECT to_jsonb(p) - 'entry_group_id' FROM {schema}.payments p ORDER BY payment_id")
             assert cursor.fetchall() == old_payments

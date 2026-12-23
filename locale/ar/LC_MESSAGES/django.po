@@ -7655,3 +7655,18 @@ msgstr "غير مسدد"
 
 msgid "The phone app is not switched on for you."
 msgstr "تطبيق الهاتف غير مفعّل لك."
+
+msgid "Something in this request could not be read. Close the app, open it again, and try once more."
+msgstr "تعذرت قراءة جزء من هذا الطلب. أغلق التطبيق وافتحه من جديد ثم حاول مرة أخرى."
+
+msgid "This entry was deleted meanwhile, so nothing was saved."
+msgstr "حُذف هذا القيد في هذه الأثناء، لذلك لم يُحفظ شيء."
+
+msgid "Someone changed this entry after you opened it, so nothing was saved. Open it again to see it as it is now."
+msgstr "غيّر شخص ما هذا القيد بعد أن فتحته، لذلك لم يُحفظ شيء. افتحه من جديد لتراه كما هو الآن."
+
+msgid "This was already saved."
+msgstr "سبق حفظ هذا."
+
+msgid "The phone app cannot save this yet. Use the website."
+msgstr "لا يستطيع تطبيق الهاتف حفظ هذا بعد. استخدم الموقع."

@@ -7655,3 +7655,18 @@ msgstr "चुकता नहीं"
 
 msgid "The phone app is not switched on for you."
 msgstr "फ़ोन ऐप आपके लिए चालू नहीं है।"
+
+msgid "Something in this request could not be read. Close the app, open it again, and try once more."
+msgstr "इस अनुरोध में कुछ पढ़ा नहीं जा सका। ऐप बंद करें, फिर से खोलें और एक बार फिर कोशिश करें।"
+
+msgid "This entry was deleted meanwhile, so nothing was saved."
+msgstr "इस बीच यह प्रविष्टि हटा दी गई, इसलिए कुछ भी सहेजा नहीं गया।"
+
+msgid "Someone changed this entry after you opened it, so nothing was saved. Open it again to see it as it is now."
+msgstr "आपके खोलने के बाद किसी ने यह प्रविष्टि बदल दी, इसलिए कुछ भी सहेजा नहीं गया। इसकी मौजूदा स्थिति देखने के लिए इसे फिर से खोलें।"
+
+msgid "This was already saved."
+msgstr "यह पहले ही सहेजा जा चुका है।"
+
+msgid "The phone app cannot save this yet. Use the website."
+msgstr "फ़ोन ऐप अभी इसे सहेज नहीं सकता। वेबसाइट का उपयोग करें।"

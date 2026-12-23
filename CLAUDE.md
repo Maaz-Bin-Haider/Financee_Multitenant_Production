@@ -26,7 +26,7 @@ Business schema changes require **coordinated edits**, or new tenants and existi
 
 1. Update `tenancy/sql/tenant_template.sql` (so new tenants get it).
 2. Add/update an **idempotent** patch under `tenancy/sql/` using `CREATE OR REPLACE FUNCTION`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`.
-3. Register a new patch filename in `rollout_files` in `tenancy/schema_families.py` — `apply_sql_all_tenants` refuses any unregistered file (22 of the 31 files are registered today).
+3. Register a new patch filename in `rollout_files` in `tenancy/schema_families.py` — `apply_sql_all_tenants` refuses any unregistered file (23 of the 32 files are registered today).
 4. Apply to existing tenants: `python manage.py apply_sql_all_tenants tenancy/sql/<patch>.sql`
 5. Re-pin `tests/phase2_serial_runtime_removal_contracts.py` in the same commit — it pins the count and bytes of every tenant SQL file and the bootstrap's example-tenant section, so any SQL change fails CI until re-pinned.
 

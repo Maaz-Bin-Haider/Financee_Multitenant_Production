@@ -7655,3 +7655,18 @@ msgstr "غیر ادا شدہ"
 
 msgid "The phone app is not switched on for you."
 msgstr "فون ایپ آپ کے لیے آن نہیں کی گئی۔"
+
+msgid "Something in this request could not be read. Close the app, open it again, and try once more."
+msgstr "اس درخواست میں کچھ پڑھا نہیں جا سکا۔ ایپ بند کریں، دوبارہ کھولیں اور ایک بار پھر کوشش کریں۔"
+
+msgid "This entry was deleted meanwhile, so nothing was saved."
+msgstr "اس دوران یہ اندراج حذف کر دیا گیا، اس لیے کچھ محفوظ نہیں ہوا۔"
+
+msgid "Someone changed this entry after you opened it, so nothing was saved. Open it again to see it as it is now."
+msgstr "آپ کے کھولنے کے بعد کسی نے یہ اندراج بدل دیا، اس لیے کچھ محفوظ نہیں ہوا۔ موجودہ حالت دیکھنے کے لیے اسے دوبارہ کھولیں۔"
+
+msgid "This was already saved."
+msgstr "یہ پہلے ہی محفوظ ہو چکا ہے۔"
+
+msgid "The phone app cannot save this yet. Use the website."
+msgstr "فون ایپ ابھی یہ محفوظ نہیں کر سکتی۔ ویب سائٹ استعمال کریں۔"

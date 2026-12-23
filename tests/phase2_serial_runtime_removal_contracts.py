@@ -551,9 +551,11 @@ checks = {
     # tenancy/sql/add_invoice_pdf.sql. No existing tenant SQL file changed.
     # Re-pinned 2026-12-23 for the lists of Invoices & Bills: one new file that only
     # reads, tenancy/sql/add_invoice_lists.sql. No existing tenant SQL file changed.
-    "31 tenant SQL files match the reviewed December corrections baseline":
-        len(serial_sql_paths) == 31
-        and files_hash(serial_sql_paths) == "c9d586ee560ccba0e31942ae6030e4e10f643372e8ac5d921dc2f03d022341aa",
+    # Re-pinned 2026-12-23 for the phone app: one new file with one table,
+    # tenancy/sql/add_mobile_requests.sql. No existing tenant SQL file changed.
+    "32 tenant SQL files match the reviewed December corrections baseline":
+        len(serial_sql_paths) == 32
+        and files_hash(serial_sql_paths) == "4d5527958ecfd1380a56cd32b8cbe23db768fa0d8afaa04512d64609c686ba20",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -656,6 +658,17 @@ checks = {
                           read("tenancy/sql/add_invoice_lists.sql"))
         and read("tenancy/sql/add_invoice_lists.sql").count("LANGUAGE sql STABLE")
         == read("tenancy/sql/add_invoice_lists.sql").count("CREATE OR REPLACE FUNCTION "),
+    # The phone app keeps the keys of its saves in one table that nothing else
+    # reads: no function, no trigger, and nothing that exists is altered.
+    "phone app SQL follows the invoice lists on startup and provisioning and adds one table":
+        'SQL_DIR / "add_mobile_requests.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_mobile_requests.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_invoice_lists.sql")
+        < entrypoint.index("tenancy/sql/add_mobile_requests.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and re.findall(r"(?im)^\s*((?:CREATE|ALTER|DROP|INSERT|UPDATE|DELETE|TRUNCATE)\b.*)",
+                       read("tenancy/sql/add_mobile_requests.sql"))
+        == ["CREATE TABLE IF NOT EXISTS mobile_requests ("],
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

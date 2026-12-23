@@ -7655,3 +7655,18 @@ msgstr "تسویه‌نشده"
 
 msgid "The phone app is not switched on for you."
 msgstr "برنامهٔ گوشی برای شما فعال نشده است."
+
+msgid "Something in this request could not be read. Close the app, open it again, and try once more."
+msgstr "بخشی از این درخواست خوانده نشد. برنامه را ببندید، دوباره باز کنید و یک بار دیگر تلاش کنید."
+
+msgid "This entry was deleted meanwhile, so nothing was saved."
+msgstr "این ثبت در این میان حذف شده است، بنابراین چیزی ذخیره نشد."
+
+msgid "Someone changed this entry after you opened it, so nothing was saved. Open it again to see it as it is now."
+msgstr "پس از باز کردن شما، شخص دیگری این ثبت را تغییر داده است، بنابراین چیزی ذخیره نشد. برای دیدن وضعیت کنونی، آن را دوباره باز کنید."
+
+msgid "This was already saved."
+msgstr "این پیش‌تر ذخیره شده است."
+
+msgid "The phone app cannot save this yet. Use the website."
+msgstr "برنامهٔ تلفن هنوز نمی‌تواند این را ذخیره کند. از وب‌سایت استفاده کنید."

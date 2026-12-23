@@ -94,6 +94,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'activity.middleware.ActivityMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Last, so that a save of the phone app has passed every check of the others.
+    'mobile.saving.SavingMiddleware',
 ]
 
 ROOT_URLCONF = 'financee.urls'

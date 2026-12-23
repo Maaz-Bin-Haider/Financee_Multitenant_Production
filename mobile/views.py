@@ -1,9 +1,12 @@
 """The phone app's own routes (MOBILE_APP_PLAN.md, section 2).
 
 Everything about money, stock and reports is asked from the website's own
-addresses. Here are only the start page, which holds nothing private, and the
-answer that says who is signed in and what they may do.
+addresses, and saved there. Here are only the start page, which holds nothing
+private, the answer that says who is signed in and what they may do, the one that
+says what became of a save (saving.py), and what a page of the website carries in
+itself for its script, which a phone has no address for (screens.py).
 """
+import json
 import logging
 
 from django.conf import settings
@@ -13,18 +16,20 @@ from django.templatetags.static import static
 from django.utils import translation
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_GET, require_safe
+from django.utils.translation import gettext
+from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from financee.security import SUBSCRIPTION_BLOCKED_MESSAGE
+from spotlight.policy import DOCUMENTS
 
-from . import access
+from . import access, saving, screens
 
 logger = logging.getLogger(__name__)
 
 # The website's scripts the app makes its files with, in the order they load.
 # locale_pdf draws what is not written in Latin letters.
 SCRIPTS = {
-    "pdf": ("locale_pdf", "report_pdf"),
+    "pdf": ("locale_pdf", "report_pdf", "sale_invoice_pdf"),
 }
 
 
@@ -96,6 +101,47 @@ def start(request):
         answer["scripts"] = {name: [static(f"js/{script}.js") for script in scripts]
                              for name, scripts in SCRIPTS.items()}
     return JsonResponse(answer)
+
+
+@require_POST
+@never_cache
+def settle(request):
+    """{"kind", "key"}: was it saved, after an answer that never came? A key that
+    saved nothing is used up by the question."""
+    if not (access.app_enabled() and access.switched_on(request)):
+        return saving.refusal(gettext("The phone app is not switched on for you."), 403, "denied")
+    try:
+        asked = json.loads(request.body)
+        kind, key = saving.BY_KEY[asked["kind"]], saving.key_of(asked["key"])
+    except (ValueError, TypeError, KeyError):
+        return saving.unreadable()
+    if key is None:
+        return saving.unreadable()
+    try:
+        number = saving.settled(request, kind, key)
+    except saving.Undone as undone:
+        return undone.response
+    answer = {"status": "success", "saved": number is not None}
+    if number is not None:
+        # The save was this person's own, so they may know its number. The
+        # document itself is for who may see such documents today.
+        answer["entry"] = (saving.entry_of(request, kind, number) if DOCUMENTS[kind.key].allowed(request)
+                           else {"id": number, "document": None, "version": None})
+    return JsonResponse(answer)
+
+
+@require_GET
+@never_cache
+def screen(request, name):
+    """What the website writes into one of its pages: for whoever may open that page."""
+    if not (access.app_enabled() and access.switched_on(request)):
+        return saving.refusal(gettext("The phone app is not switched on for you."), 403, "denied")
+    page = screens.SCREENS.get(name)
+    if page is None:
+        return unknown(request)
+    if not page.target.allowed(request):
+        return saving.refusal(gettext("Access denied."), 403, "denied")
+    return JsonResponse({"status": "success", **page.carried(request)})
 
 
 def unknown(request, path=""):
