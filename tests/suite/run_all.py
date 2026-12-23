@@ -88,6 +88,7 @@ MODULES = [
     "test_mobile_rare_jobs_http.py",
     "test_mobile_files_http.py",
     "test_mobile_apart_http.py",
+    "test_mobile_doors_http.py",
     "test_subscription_emails.py",
     "test_report_email.py",
     "test_spotlight.py",
