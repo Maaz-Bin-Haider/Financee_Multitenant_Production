@@ -12,13 +12,14 @@
 
 | Subject | Decision |
 |---|---|
+| Logo | Your own picture: two stacks of coins on blue. Redrawn in every size a phone asks for. The name under the icon is Financee Go |
 | Languages | English, Urdu, Arabic, Hindi and Persian, all in the first release |
 | Who can open it | Only when three things are on: the main switch, the company's switch and the person's right. All start off |
 | Who goes first | A made-up test company, then Euronext. Nothing is switched on for Euronext without your yes on the day |
 | Search | Parties and items for everyone who may see them. Serials and documents only where the company has Spotlight |
 | Lost phone | Sign-in lasts 14 days, as on the website. A new admin button signs one person out of every device |
 
-**Pictures** (drawn by Flutter itself, with made-up data): [English](mobile_app/plan/english.png), [Urdu](mobile_app/plan/urdu.png), [dark, Hindi and the icon](mobile_app/plan/dark_hindi_icon.png).
+**Pictures** (drawn by Flutter itself, with made-up data): [English](mobile_app/plan/english.png), [Urdu](mobile_app/plan/urdu.png), [dark and Hindi](mobile_app/plan/dark_hindi.png), [the logo](mobile_app/plan/logo.png).
 
 **Four things to know**
 
@@ -27,11 +28,10 @@
 3. **Two decimals.** Invoices and books keep two decimals, even for a currency that has three. The app shows and saves the same.
 4. **New sentences need a reader.** Most words come from the website's own translations. I write the new ones myself, so someone who reads each language should look at them before release.
 
-**Approving this plan also approves these three choices, unless you say otherwise**
+**Approving this plan also approves these two choices, unless you say otherwise**
 
-1. **Icon:** your coins on violet, because blue is the other app and green, red and amber already have a meaning.
-2. **Company switch:** a tick on the company's page in the admin panel, off for every company, old and new.
-3. **Testing on real phones:** at the end, on a separate copy with made-up data at its own secure address, for example `test.financee-swisstech.com`. It touches the server and Cloudflare, so I ask you again before setting it up.
+1. **Company switch:** a tick on the company's page in the admin panel, off for every company, old and new.
+2. **Testing on real phones:** at the end, on a separate copy with made-up data at its own secure address, for example `test.financee-swisstech.com`. It touches the server and Cloudflare, so I ask you again before setting it up.
 
 **After your approval** I build all ten phases on my own branch and send pictures after each one. I still ask before pushing, releasing, touching the live server, or switching anything on.
 
@@ -148,6 +148,7 @@ All accounts reports also need `view_accounts_reports_page`, all stock reports `
 | New folder | What it holds |
 |---|---|
 | `mobile_app/` | The Flutter project, its fonts, its browser scripts and its tests. Outside `static/` and `templates/` |
+| `mobile_app/logo/` | The logo as drawings that keep sharp at any size: rounded, filled, for a browser tab, with the name, and the owner's whole picture. `mobile_app/web/icons/` holds the finished sizes: 512 and 192 (rounded and filled), 180 for iPhone, 32 for a tab |
 | `mobile/` | A small Django app: start page, start-up answer, access check, safe saving, "what became of this save" |
 
 **Flutter 3.50.4**, the version of the first app, kept in `mobile_app/.flutter-version`. Django and PostgreSQL decide everything about money, stock and rights. The app only asks and shows.
