@@ -16,6 +16,7 @@ import re
 from uuid import uuid4
 
 from _auto_serial_items import GENERATED, PURCHASE, SALE, Screens, counted, main, phones, sold
+from _invoice_lists import check_quantity_lists
 
 GROUP = "items kept by quantity: reports"
 SALE_RETURN = "/saleReturn/create-sale-return/"
@@ -341,6 +342,11 @@ def run(t, other_schema):
     t.check(g, "another company's email keeps its columns and its words",
             "by_line" not in other_report and other_sheet.splitlines()[1].count(",") == 9
             and "Quantity" not in other_sheet.splitlines()[1], other_sheet.splitlines()[:2])
+
+    # ── The lists of Invoices & Bills ────────────────────────────────
+    read = lambda path, params: s.get(owner, path, params)
+    check_quantity_lists(t, g, read, "sale", sale, [(cable, 12), (case, 4)], partial=True)
+    check_quantity_lists(t, g, read, "purchase", bill, [(cable, 50), (case, 20)], partial=True)
 
     # ── Every page and report of the company ─────────────────────────
     def addresses(patterns, prefix=""):

@@ -7649,3 +7649,6 @@ msgstr "पार्टी का नाम या दस्तावेज़ �
 
 msgid "That document was not found. It may have been deleted."
 msgstr "यह दस्तावेज़ नहीं मिला। हो सकता है इसे हटा दिया गया हो।"
+
+msgid "Not settled"
+msgstr "चुकता नहीं"

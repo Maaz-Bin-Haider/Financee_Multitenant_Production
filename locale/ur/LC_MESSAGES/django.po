@@ -7649,3 +7649,6 @@ msgstr "پارٹی کا نام یا دستاویز نمبر"
 
 msgid "That document was not found. It may have been deleted."
 msgstr "یہ دستاویز نہیں ملی۔ ہو سکتا ہے اسے حذف کر دیا گیا ہو۔"
+
+msgid "Not settled"
+msgstr "غیر ادا شدہ"

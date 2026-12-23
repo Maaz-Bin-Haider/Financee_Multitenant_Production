@@ -7649,3 +7649,6 @@ msgstr "اسم الطرف أو رقم المستند"
 
 msgid "That document was not found. It may have been deleted."
 msgstr "لم يتم العثور على هذا المستند. ربما تم حذفه."
+
+msgid "Not settled"
+msgstr "غير مسدد"

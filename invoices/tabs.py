@@ -2,8 +2,8 @@
 
 The page has no right and no switch of its own. A tab shows for exactly the
 user and company that could open the same thing where it was before: Sales
-Invoices and Purchase Bills by the right to see that screen, Allocations by ``allocation_report_kinds``, Linked Expenses by
-``report_available``. A user with no tab has no entry in the side panel.
+Invoices and Purchase Bills by ``shows_list``, Allocations by
+``allocation_report_kinds``, Linked Expenses by ``report_available``. A user with no tab has no entry in the side panel.
 """
 
 from dataclasses import dataclass
@@ -30,8 +30,8 @@ def shows_list(kind):
 
 
 TABS = (
-    Tab("sale", gettext_noop("Sales Invoices"), "fa-file-invoice", "invoices:sales", shows_list("sale")),
-    Tab("purchase", gettext_noop("Purchase Bills"), "fa-bag-shopping", "invoices:purchases", shows_list("purchase")),
+    Tab("sale", gettext_noop("Sales Invoices"), "fa-file-invoice", "invoices:sale_page", shows_list("sale")),
+    Tab("purchase", gettext_noop("Purchase Bills"), "fa-bag-shopping", "invoices:purchase_page", shows_list("purchase")),
     Tab("allocations", gettext_noop("Allocations"), "fa-link", "invoice_allocations:outstanding",
         allocation_report_kinds),
     Tab("linked_expenses", gettext_noop("Linked Expenses"), "fa-boxes-stacked", "invoices:linked_expenses",

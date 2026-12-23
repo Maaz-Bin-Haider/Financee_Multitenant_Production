@@ -257,7 +257,7 @@ var financeeFormat = function (message, values) { return financeeGettext(message
   function drawDocument(box, actions, found) {
     const doc = found;
     if (page.edit_url) {
-      const edit = make("a", "invoices-button", icon("fa-pen-to-square"), words("Edit"));
+      const edit = make("a", "invoices-button", icon("fa-pen-to-square"), make("span", "", words("Edit")));
       edit.href = `${page.edit_url}?invoice=${doc.id}`;
       actions.append(edit);
     }

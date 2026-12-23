@@ -80,6 +80,7 @@
   justify-content: center;
   gap: .45rem;
   min-height: 2.35rem;
+  margin: 0;
   padding: .4rem .9rem;
   font: inherit;
   font-size: .85rem;
@@ -92,7 +93,7 @@
   border-radius: var(--radius-md);
 }
 .invoices-button:hover { background: var(--bg-surface-alt); }
-.invoices-page a.invoices-button { color: var(--text-primary); }
+.invoices-page a.invoices-button > :is(i, span) { color: var(--text-primary); }
 .invoices-button.invoices-button-main { color: #fff; background: var(--brand-primary); border-color: var(--brand-primary); }
 .invoices-button.invoices-button-main:hover { background: var(--brand-primary-hover); }
 .invoices-button:focus-visible, .invoices-ranges button:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 2px; }
@@ -119,12 +120,17 @@
 
 .invoices-table { overflow-x: auto; }
 .invoices-table[aria-busy="true"] { opacity: .55; }
-.invoices-table table { width: 100%; border-collapse: collapse; font-size: .87rem; font-variant-numeric: tabular-nums; }
+.invoices-table table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
 .invoices-table :is(th, td) { padding: .6rem .7rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--border-color); }
 .invoices-table th { white-space: nowrap; font-size: .78rem; font-weight: 600; color: var(--text-secondary); background: var(--bg-surface-alt); }
 .invoices-table .invoices-number { text-align: end; white-space: nowrap; }
 .invoices-table [data-column="date"] { white-space: nowrap; }
 .invoices-table tfoot td { font-weight: 700; background: var(--bg-surface-alt); border-bottom: 0; }
+.invoices-table table.invoices-list { font-size: .8rem; }
+.invoices-table .invoices-list :is(th, td) { padding-inline: .4rem; }
+.invoices-table .invoices-list th { font-size: .74rem; white-space: normal; vertical-align: bottom; }
+.invoices-table .invoices-list [data-column="party"] { min-width: 6.5rem; }
+.invoices-list .invoices-status { padding-inline: .45rem; font-size: .72rem; }
 .invoices-row { cursor: pointer; }
 .invoices-row:hover > td { background: var(--bg-surface-alt); }
 .invoices-page .invoices-link { color: var(--ink-blue); font-weight: 600; text-decoration: none; }
@@ -153,10 +159,10 @@
 .invoices-document { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .invoices-document h2 { margin: 0 0 .25rem; font-size: 1.2rem; font-weight: 700; }
 .invoices-document p { margin: 0; color: var(--text-secondary); }
-.invoices-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .75rem; margin: 0; }
+.invoices-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.4rem, 1fr)); gap: .6rem; margin: 0; }
 .invoices-fact { padding: .7rem .85rem; background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
 .invoices-fact dt { font-size: .78rem; font-weight: 600; color: var(--text-secondary); }
-.invoices-fact dd { margin: .2rem 0 0; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.invoices-fact dd { margin: .2rem 0 0; font-size: .98rem; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
 .invoices-loss dd { color: var(--ink-red); }
 
 .invoices-serials { display: flex; flex-wrap: wrap; gap: .3rem; max-height: 15rem; margin: .45rem 0 0; padding: 0; overflow-y: auto; list-style: none; }

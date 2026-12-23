@@ -31,6 +31,7 @@ from .tabs import shows_list
 MOST_ROWS = 2000
 MAX_ID = 9223372036854775807
 STATUSES = {**DOCUMENT_STATUSES, "cash": gettext_noop("Paid")}
+OPEN = gettext_noop("Not settled")  # "Open" alone reads as an order in the other languages
 TITLES = {"sale": gettext_noop("Sales Invoices"), "purchase": gettext_noop("Purchase Bills")}
 
 
@@ -83,7 +84,7 @@ def page(request, kind):
             "document_url": reverse(f"invoices:{kind}_document", args=(0,)),
             "edit_url": reverse(DOCUMENTS[kind].url_name) if _may_edit(request, kind) else None,
             "document_pdf": documents_on(request),
-            "statuses": {key: _(label) for key, label in STATUSES.items()},
+            "statuses": {**{key: _(label) for key, label in STATUSES.items()}, "open": _(OPEN)},
         },
     })
 

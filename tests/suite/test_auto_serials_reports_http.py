@@ -29,6 +29,8 @@ import re
 import sys
 from uuid import uuid4
 
+from _invoice_lists import check_quantity_lists
+
 ROOT = Path(__file__).resolve().parents[2]
 GROUP = "automatic serials reports"
 PATCH = ROOT / "tenancy/sql/add_auto_serials.sql"
@@ -128,6 +130,11 @@ def run(t, other_schema):
             bought.get("success") is True and sale and back.get("success") is True and away.get("success") is True
             and attached.get("ok") is True and attached.get("status") == "attached",
             f"{bought} {sold} {back} {away} {attached}")
+
+    # ── The lists of Invoices & Bills ───────────────────────────────────
+    read = lambda path, params: get(owner, path, params)
+    check_quantity_lists(t, g, read, "sale", sale, [(a10, 7), (cover, 1)])
+    check_quantity_lists(t, g, read, "purchase", bill, [(a10, 10), (cover, 3)])
 
     # ── Reports that list serials are hidden ────────────────────────────
     page = get(owner, R + "stock-summary/")

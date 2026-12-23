@@ -559,10 +559,16 @@ Tests: `tests/suite/test_plain_refusals_http.py`, `tests/suite/test_document_fil
 
 ### Invoices & Bills
 
-One entry in the side panel of both looks (`invoices` app, `/invoices-and-bills/`), with a tab for each thing about invoices. `invoices/tabs.py` lists the tabs and who sees each; the page has no right, permission or company switch of its own, a user without a tab has no entry, and `/invoices-and-bills/` opens the first tab the user has. Built in two steps on the owner's word (2026-12-23): first the two tabs below, then lists of the sales invoices and purchase bills.
+One entry in the side panel of both looks (`invoices` app, `/invoices-and-bills/`), with a tab for each thing about invoices. `invoices/tabs.py` lists the tabs and who sees each; the page has no right, permission or company switch of its own, a user without a tab has no entry, and `/invoices-and-bills/` opens the first tab the user has. Built in two steps on the owner's word (2026-12-23): first Allocations and Linked Expenses, then the lists of the sales invoices and purchase bills.
+
+- **Sales Invoices** and **Purchase Bills** (`invoices/lists.py`, `templates/invoices/list.html`, `static/js/invoice_lists.js`) show for whoever may open the Sale or Purchase screen. A list has number, date, party, items, pieces, total, returned and net, opens on this month newest first, and is searched by party or number. `?invoice=<id>` on the tab opens one document in full: items, serials, returns, payments applied, linked expenses and files. Nothing is entered or changed here; Edit opens the entry screen, which takes `?invoice=<id>` too.
 
 - **Allocations** is the Outstanding Invoices & Bills report, shown by `allocation_report_kinds` as before. It keeps its address, `/invoice-allocations/`, so saved links still open it.
 - **Linked Expenses** is shown by `landed_cost.reports.report_available` as before, which still asks for the stock reports page and switch.
+
+**What the lists read.** `tenancy/sql/add_invoice_lists.sql` holds readers only (`invoice_list_*`): it saves nothing, adds no table and replaces nothing that exists. Returned is counted from the pieces, so a piece sold twice counts on each invoice for its own part. An opening stock load is not a purchase bill and is not listed. Paid, due and status show only while the company uses Invoice Allocations, because nobody else's receipts name an invoice; an invoice from before the option is "Unverified" and shows no amounts. Linked expenses and final cost show where `linked_costs_visible` says so, cost and profit of a sale only with `auth.can_view_sale_wise_profit` and the Sale-wise Profit switch. The serials made for items kept by quantity are left out in SQL (`invoice_list_serials_hidden`). A list sends at most 2,000 rows, says so on the page and in its PDF, and its totals count every one. PDF and CSV of a list follow the `pdf_export.reports` and `excel_export` switches; the document's PDF follows `pdf_export.documents` and is drawn by the code of its entry screen (`sale_invoice_pdf.js`, and `purchase_invoice_pdf.js`, taken out of `purchasing_script.js`).
+
+**Tests.** `tests/suite/test_invoice_lists_http.py`, `tests/suite/_invoice_lists.py` (called by the report modules of the companies that enter items by quantity) and `node tests/test_invoice_lists.js`. The url names are `invoices:sale_page` and `invoices:purchase_page`: the earlier side panel lights Sales and Purchases by the names `sales` and `purchasing`.
 
 A tab's address is a page of its own under the shared header (`{% invoices_header %}`, `static/css/invoices.css`). Colour a tab's words on the elements inside the link: dark mode paints every link blue, and only the open tab may look chosen.
 
@@ -664,7 +670,7 @@ For any tenant business database change:
 
 1. Update `tenancy/sql/tenant_template.sql` for new tenants.
 2. Add or update an idempotent patch SQL file under `tenancy/sql/` for existing tenants.
-3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (21 of the 30 are registered today).
+3. Register a new patch filename in `rollout_files` (`tenancy/schema_families.py`); `apply_sql_all_tenants` refuses unregistered files (22 of the 31 are registered today).
 4. Apply with `python manage.py apply_sql_all_tenants <sql-file>`.
 5. Fold critical changes into `tenancy/sql/production_hardening.sql` and the example-tenant section of `build_multitenant_db.sql`, and re-pin the Phase 2 byte-identity contract (`tests/phase2_serial_runtime_removal_contracts.py`) in the same commit.
 6. Leave the tenant schema version at 6 unless code depends on the change — the Phase 3B restore guard requires exactly 6.
