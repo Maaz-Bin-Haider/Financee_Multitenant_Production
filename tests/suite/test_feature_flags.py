@@ -627,30 +627,41 @@ def check_looks(company):
         return sorted(link for link in set(re.findall(r'(?:src|href)="(/static/[^"]+)"', html))
                       if not any(name in link for name in look_files))
 
-    def check_opening(look):
-        """Opening Cash, Opening Stock and Owner Equity stand in one group, and nowhere else in the panel."""
-        links = ("/set-opening/", "/opening-stock/", "/owner-equity/")
-
+    def check_group(look, key, name, links, some_off, all_off):
+        """The links of one group stand in it, in their order, and nowhere else in the panel."""
         def panel(off):
             set_features(company.pk, off)
             _, html = page("/home/")
             menu = html[html.find('<nav class="nav-links">'):html.find("</nav>")]
-            return menu, re.findall(r'<details class="nav-group" data-nav-group="opening">.*?</details>', menu, re.S)
+            return menu, re.findall(rf'<details class="nav-group" data-nav-group="{key}">.*?</details>', menu, re.S)
 
+        off, left = some_off
         menu, groups = panel([])
-        chk(f"{look}: one Opening group holds Opening Cash, Opening Stock and Owner Equity, in that order",
+        chk(f"{look}: one {name} group holds {', '.join(links.values())}, in that order",
             len(groups) == 1 and re.findall(r'href="([^"]+)"', groups[0]) == list(links)
-            and all(exact(groups[0], words) for words in ("Opening Cash", "Opening Stock", "Owner Equity"))
-            and re.search(r"<summary>.*<span>Opening</span>.*</summary>", groups[0]) is not None, groups)
-        chk(f"{look}: none of the three is in the panel a second time",
+            and all(exact(groups[0], words) for words in links.values())
+            and re.search(rf"<summary>.*<span>{name}</span>.*</summary>", groups[0]) is not None, groups)
+        chk(f"{look}: no link of the {name} group is in the panel a second time",
             all(menu.count(f'href="{link}"') == 1 for link in links))
-        menu, groups = panel(["opening_cash", "owner_equity"])
-        chk(f"{look}: a switch takes its own link out of the group and leaves the others",
-            len(groups) == 1 and re.findall(r'href="([^"]+)"', groups[0]) == ["/opening-stock/"], groups)
-        menu, groups = panel(["opening_cash", "opening_stock", "owner_equity"])
-        chk(f"{look}: with all three switched off there is no Opening group",
+        menu, groups = panel(off)
+        chk(f"{look}: a switch takes its own link out of the {name} group and leaves the others",
+            len(groups) == 1 and re.findall(r'href="([^"]+)"', groups[0]) == left, groups)
+        menu, groups = panel(all_off)
+        chk(f"{look}: with everything in it switched off there is no {name} group",
             not groups and not any(f'href="{link}"' in menu for link in links))
         set_features(company.pk, [])
+
+    def check_groups(look):
+        """The groups both looks have. The new look has its others besides."""
+        check_group(look, "opening", "Opening",
+                    {"/set-opening/": "Opening Cash", "/opening-stock/": "Opening Stock", "/owner-equity/": "Owner Equity"},
+                    (["opening_cash", "owner_equity"], ["/opening-stock/"]),
+                    ["opening_cash", "opening_stock", "owner_equity"])
+        check_group(look, "drafts", "Draft Bills",
+                    {"/draft/": "Draft Invoices", "/draft/convert/screen/": "Confirm Draft",
+                     "/draft/return/screen/": "Confirmed Draft Return", "/draft/pending/screen/": "Pending Drafts"},
+                    (["draft_invoices.confirm", "draft_invoices.returns"], ["/draft/", "/draft/pending/screen/"]),
+                    ["draft_invoices"])
 
     def inside(html):
         """What a screen shows beside the side panel, without the token that changes on every load."""
@@ -670,11 +681,11 @@ def check_looks(company):
         all(exact(old_home, words) for words in ("Payments", "Receipts", "Contra Entry", "Parties", "Accounts Reports")),
         [words for words in ("Payments", "Receipts", "Contra Entry", "Parties", "Accounts Reports") if not exact(old_home, words)])
     _, old_sale = page("/sale/sales/")
-    check_opening("earlier look")
+    check_groups("earlier look")
 
     LOOK["new"] = True
     try:
-        check_opening("new look")
+        check_groups("new look")
         resp, new_home = page("/home/")
         chk("the Dashboard is Overview and Insights",
             resp.status_code == 200 and 'id="fd-root"' in new_home and "js/home_dashboard" in new_home

@@ -1101,8 +1101,8 @@ the repository, and a company is sent one or the other:
 - **What must stay true.** The earlier look's files are the ones on `main`
   before the redesign (`home_template.html`, `home_script.js`,
   `base_styling.css`, `locale.css`), and the earlier branch of `base.html` is
-  that file's own text; they change only for something the owner asks of both
-  looks, such as the Opening group. Three shared files serve both and act for the new
+  that file's own text; they change only for something the owner asks of
+  them, such as the Opening and Draft Bills groups. Three shared files serve both and act for the new
   look only where it is marked: `dark_mode.css` (`body.new-look`, `.fd`),
   `dark_mode.js` (an icon with the class `fi`) and `locale.css` (untouched;
   the new side panel's right-to-left rules are in `base_new_look.css`). A
@@ -1121,8 +1121,15 @@ ones they were. Each look writes its own group
 (`<details class="nav-group" data-nav-group="opening">`, only for a user who
 may open one of the three), and both include `templates/base/nav_groups.html`,
 the script that runs a panel's groups. `base_styling.css` draws the earlier
-look's group. Tests: `node tests/test_side_panel.js`, and `check_opening` in
+look's group. Tests: `node tests/test_side_panel.js`, and `check_groups` in
 `tests/suite/test_feature_flags.py` for each look.
+
+**The Draft Bills group (both looks).** The owner's request of 2026-12-23,
+after Opening: the earlier look's four draft links (Draft Invoices, Confirm
+Draft, Confirmed Draft Return, Pending Drafts), until then directly in the
+panel after Sales, stand under one "Draft Bills" entry in the same place, the
+name the new look's group already had (`data-nav-group="drafts"`). It works as
+the Opening group does. Only the new look's entry carries the count of drafts.
 
 **One address, two pages.** `/home/` holds Overview and Insights as two panes
 of `templates/home_templtes/home_dashboard.html` (`#fd-overview`,

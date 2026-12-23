@@ -133,6 +133,8 @@
             </a>
             {% endif %}
             {% if draft_sales_enabled and features.draft_invoices.enabled %}
+            <details class="nav-group" data-nav-group="drafts">
+              <summary><i class="fa-solid fa-file-invoice"></i><span>{% translate "Draft Bills" %}</span><i class="fa-solid fa-chevron-down nav-chev"></i></summary>
             {% if perms.auth.view_draft_invoice and features.draft_invoices.subs.drafts %}
             <a href="{% url 'draft:draft_page' %}" class="{% if request.resolver_match.namespace == 'draft' and request.resolver_match.url_name == 'draft_page' %}active{% endif %}">
                 <i class="fa-solid fa-file-pen"></i> {% translate "Draft Invoices" %}
@@ -153,6 +155,7 @@
                 <i class="fa-solid fa-hourglass-half"></i> {% translate "Pending Drafts" %}
             </a>
             {% endif %}
+            </details>
             {% endif %}
             {% if features.purchases.enabled %}
             <a href="{% url 'purchase:purchasing' %}" class="{% if request.resolver_match.url_name == 'purchasing' %}active{% endif %}">
