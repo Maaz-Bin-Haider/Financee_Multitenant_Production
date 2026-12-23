@@ -1966,6 +1966,9 @@ window.addEventListener("DOMContentLoaded", () => {
   if (window.DocumentAttachments) {
     DocumentAttachments.init("sale", () => document.getElementById("current_sale_id")?.value || "");
   }
+  // The Edit button of Invoices & Bills names the invoice to open.
+  const linked = window.FinanceeRecordLink?.number(window.FinanceeRecordLink.take("invoice").invoice);
+  if (linked) navigateSale("current", linked);
 });
 
 

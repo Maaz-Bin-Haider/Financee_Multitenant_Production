@@ -7610,3 +7610,42 @@ msgstr "فاکتورها و صورتحساب‌ها"
 
 msgid "Allocations"
 msgstr "تخصیص‌ها"
+
+msgid "Sales Invoices"
+msgstr "فاکتورهای فروش"
+
+msgid "Purchase Bills"
+msgstr "فاکتورهای خرید"
+
+msgid "Sales invoice"
+msgstr "فاکتور فروش"
+
+msgid "Paid"
+msgstr "پرداخت‌شده"
+
+msgid "Due"
+msgstr "مانده"
+
+msgid "Returned"
+msgstr "برگشتی"
+
+msgid "Partially settled"
+msgstr "تسویهٔ جزئی"
+
+msgid "Settled"
+msgstr "تسویه‌شده"
+
+msgid "Unverified"
+msgstr "تأییدنشده"
+
+msgid "Contra"
+msgstr "کنترا"
+
+msgid "All dates"
+msgstr "همهٔ تاریخ‌ها"
+
+msgid "Party name or document number"
+msgstr "نام طرف حساب یا شمارهٔ سند"
+
+msgid "That document was not found. It may have been deleted."
+msgstr "این سند پیدا نشد. شاید حذف شده باشد."

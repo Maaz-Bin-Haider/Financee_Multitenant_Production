@@ -230,6 +230,21 @@ def serial_cost(request):
     return JsonResponse({"ok": True, "cost": cost})
 
 
+def bill_cost_shown(request, bill_id):
+    """What one bill's expenses came to, each with its voucher's screen, or None for a bill nobody has."""
+    with connection.cursor() as cursor:
+        # With automatic serials, each bill line's costs instead of each serial's.
+        cursor.execute("SELECT auto_serial_bill_cost_json(%s)" if auto_serials_enabled(request)
+                       # With some items kept by quantity, one row for each of their lines.
+                       else "SELECT auto_serial_items_bill_cost_json(%s)" if auto_serial_items_enabled(request)
+                       else "SELECT landed_cost_bill_cost_json(%s)", [bill_id])
+        cost = bill_cost_by_kind(request, _loaded(cursor.fetchone()[0]))
+    if cost is not None:
+        # No bill is named here: a shipping charge shown under its own bill has nowhere else to open.
+        _with_links(request, cost["expenses"])
+    return cost
+
+
 @login_required
 @never_cache
 @require_GET
@@ -238,17 +253,9 @@ def bill_cost(request, bill_id):
         return _refused(_(NO_ACCESS), 403)
     if not 0 < bill_id <= MAX_ID:
         return _refused(_("That purchase bill was not found."), 404)
-    with connection.cursor() as cursor:
-        # With automatic serials, each bill line's costs instead of each serial's.
-        cursor.execute("SELECT auto_serial_bill_cost_json(%s)" if auto_serials_enabled(request)
-                       # With some items kept by quantity, one row for each of their lines.
-                       else "SELECT auto_serial_items_bill_cost_json(%s)" if auto_serial_items_enabled(request)
-                       else "SELECT landed_cost_bill_cost_json(%s)", [bill_id])
-        cost = bill_cost_by_kind(request, _loaded(cursor.fetchone()[0]))
+    cost = bill_cost_shown(request, bill_id)
     if cost is None:
         return _refused(_("That purchase bill was not found."), 404)
-    # No bill is named here: a shipping charge shown under its own bill has nowhere else to open.
-    _with_links(request, cost["expenses"])
     return JsonResponse({"ok": True, **cost})
 
 

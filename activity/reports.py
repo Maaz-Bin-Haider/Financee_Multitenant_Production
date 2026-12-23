@@ -25,6 +25,10 @@ for name,kind in {'sale:get_sale':'sale','sale:get_sale_summary':'sale',
  'contra:get_contra':'contra','contra:get_old_contras':'contra','contra:get_contras_date_wise':'contra',
  'draft:get_draft':'draft','draft:draft_summary':'draft','draft:get_draft_return':'draft_return','draft:draft_return_summary':'draft_return'}.items():
     EXPORT_SOURCES[name]=(DOCUMENTS[kind],True)
+# The lists of Invoices & Bills print as reports, and one opened from them as its document.
+for kind in ('sale','purchase'):
+    EXPORT_SOURCES['invoices:'+kind+'_list']=(DOCUMENTS[kind],False)
+    EXPORT_SOURCES['invoices:'+kind+'_document']=(DOCUMENTS[kind],True)
 for name,kind in {'parties:parties_list':'party','items:items_list':'item'}.items():
     EXPORT_SOURCES[name]=(MASTERS[kind],False)
 for name in ('user_year','user_day','team','watch'):

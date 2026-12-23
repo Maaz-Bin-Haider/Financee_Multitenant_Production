@@ -436,9 +436,14 @@ checks = {
     # (outstanding.html, entry.html), and the new side panel has its entry, with links
     # as close on a 768 high screen as on a lower one (base_new_look.css). What the
     # two show and work out is unchanged.
-    "303 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 303
-        and files_hash(serial_ui_paths) == "0cc897ecf4731a9a4df6c5543565054848f17284c90433592e9be24cfebb7fd2",
+    # Re-pinned 2026-12-23 for its Sales Invoices and Purchase Bills tabs (303 -> 306):
+    # new invoice_lists.js and invoices/list.html draw them, and the drawing of the
+    # purchase PDF moved from purchasing_script.js to the new purchase_invoice_pdf.js,
+    # which both use; landed_cost_purchase.js names the bill's shipping line for it.
+    # The sale and purchase screens open the document a link names (?invoice=).
+    "306 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 306
+        and files_hash(serial_ui_paths) == "5ad540ef0ece7834cb38c5a6c980f5c8243dd9a2102dae72be9cd62d577fcb5e",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -544,9 +549,11 @@ checks = {
     # expense_balances_json in tenant_template.sql and production_hardening.sql.
     # Re-pinned 2026-12-23 for the sale invoice PDF: one new file,
     # tenancy/sql/add_invoice_pdf.sql. No existing tenant SQL file changed.
-    "30 tenant SQL files match the reviewed December corrections baseline":
-        len(serial_sql_paths) == 30
-        and files_hash(serial_sql_paths) == "08c0e8482a651c355485d7dc16d78f61ddce6ef13c480b1a9ebe4126715b9ccd",
+    # Re-pinned 2026-12-23 for the lists of Invoices & Bills: one new file that only
+    # reads, tenancy/sql/add_invoice_lists.sql. No existing tenant SQL file changed.
+    "31 tenant SQL files match the reviewed December corrections baseline":
+        len(serial_sql_paths) == 31
+        and files_hash(serial_sql_paths) == "c9d586ee560ccba0e31942ae6030e4e10f643372e8ac5d921dc2f03d022341aa",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -637,6 +644,18 @@ checks = {
         and len(re.findall(r"(?im)^CREATE ", read("tenancy/sql/add_invoice_pdf.sql")))
         == len(re.findall(r"(?im)^CREATE (?:OR REPLACE FUNCTION|TABLE IF NOT EXISTS) \w+",
                           read("tenancy/sql/add_invoice_pdf.sql"))),
+    # The lists of Invoices & Bills only read: functions of their own, no table,
+    # no trigger, nothing that writes, and nothing that exists is altered or replaced.
+    "invoice list SQL follows the invoice PDF on startup and provisioning and only reads":
+        'SQL_DIR / "add_invoice_lists.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_invoice_lists.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_invoice_pdf.sql")
+        < entrypoint.index("tenancy/sql/add_invoice_lists.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and not re.search(r"(?im)^\s*(ALTER|DROP|INSERT|UPDATE|DELETE|TRUNCATE|CREATE (?!OR REPLACE FUNCTION invoice_list_\w+\())",
+                          read("tenancy/sql/add_invoice_lists.sql"))
+        and read("tenancy/sql/add_invoice_lists.sql").count("LANGUAGE sql STABLE")
+        == read("tenancy/sql/add_invoice_lists.sql").count("CREATE OR REPLACE FUNCTION "),
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

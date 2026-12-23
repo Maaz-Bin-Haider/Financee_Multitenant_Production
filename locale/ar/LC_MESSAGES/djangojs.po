@@ -5398,3 +5398,93 @@ msgstr "تعذر إنشاء ملف PDF. تحقق من اتصالك وحاول م
 
 msgid "Cash"
 msgstr "نقد"
+
+msgid "Sales Invoices"
+msgstr "فواتير البيع"
+
+msgid "Purchase Bills"
+msgstr "فواتير الشراء"
+
+msgid "Sales invoice"
+msgstr "فاتورة بيع"
+
+msgid "Paid"
+msgstr "المدفوع"
+
+msgid "Due"
+msgstr "المستحق"
+
+msgid "Returned"
+msgstr "المرتجع"
+
+msgid "All dates"
+msgstr "كل التواريخ"
+
+msgid "Attached files"
+msgstr "الملفات المرفقة"
+
+msgid "Back to the list"
+msgstr "العودة إلى القائمة"
+
+msgid "Bill No."
+msgstr "رقم الفاتورة"
+
+msgid "Return No."
+msgstr "رقم المرتجع"
+
+msgid "Net"
+msgstr "الصافي"
+
+msgid "Cost and profit are for the pieces that did not come back."
+msgstr "التكلفة والربح للقطع التي لم تُرجع."
+
+msgid "Entered before invoice allocation was switched on, so what was paid on it is not known here."
+msgstr "أُدخلت قبل تفعيل تخصيص الفواتير، لذلك لا يُعرف هنا ما دُفع منها."
+
+msgid "Entry by %(name)s"
+msgstr "أدخلها %(name)s"
+
+msgid "No payment is applied yet."
+msgstr "لم تُطبَّق أي دفعة بعد."
+
+msgid "No purchase bills found."
+msgstr "لم يتم العثور على فواتير شراء."
+
+msgid "No sales invoices found."
+msgstr "لم يتم العثور على فواتير بيع."
+
+msgid "Payments applied"
+msgstr "الدفعات المطبقة"
+
+msgid "Purchase bills: %(count)s"
+msgstr "فواتير الشراء: %(count)s"
+
+msgid "Sales invoices: %(count)s"
+msgstr "فواتير البيع: %(count)s"
+
+msgid "Search all dates"
+msgstr "البحث في كل التواريخ"
+
+msgid "The newest %(shown)s of %(count)s are listed. The totals count all of them."
+msgstr "تُعرض أحدث %(shown)s من أصل %(count)s. الإجماليات تشمل الكل."
+
+msgid "Try again"
+msgstr "أعد المحاولة"
+
+msgid "Download PDF"
+msgstr "تنزيل PDF"
+
+msgid "Purchase bill"
+msgstr "فاتورة شراء"
+
+msgid "Returns"
+msgstr "المرتجعات"
+
+msgid "Unable to load. Try again."
+msgstr "تعذّر التحميل. حاول مجددًا."
+
+msgid "Voucher"
+msgstr "السند"
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "التكلفة النهائية رقم إداري. يبقى حساب المخزون وتكلفة البضاعة المباعة بتكلفة الشراء."

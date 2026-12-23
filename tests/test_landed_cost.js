@@ -460,7 +460,7 @@ for (const key of shipRead) assert.ok(shipSent.has(key), `the server sends no ${
 for (const key of shipSent) assert.ok(shipRead.has(key), `the script never shows the ${key} label`);
 const purchaseScript = fs.readFileSync(path.join(__dirname, "..", "static", "js", "purchasing_script.js"), "utf8");
 assert.deepStrictEqual(Array.from(new Set(Array.from(purchaseScript.matchAll(/BillShipping\.([a-zA-Z]+)\(/g), match => match[1]))).sort(),
-  ["attach", "confirm", "deleteNote", "line", "load", "print", "row", "totals"]);
+  ["attach", "confirm", "deleteNote", "line", "load", "printed", "row", "totals"]);
 assert.strictEqual((purchaseScript.match(/BillShipping\./g) || []).length,
   (purchaseScript.match(/window\.BillShipping/g) || []).length + 1,
   "every call is behind its own check that the script is on the page; saving checks once for its two calls");

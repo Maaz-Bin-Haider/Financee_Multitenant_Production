@@ -264,7 +264,7 @@ def main():
         with io.StringIO() as stdout:
             for patch in ("production_hardening.sql", "add_invoice_allocations.sql", "add_landed_cost.sql",
                           "add_stock_locations.sql", "add_auto_serials.sql", "add_entry_groups.sql",
-                          "add_auto_serial_items.sql", "add_invoice_pdf.sql"):
+                          "add_auto_serial_items.sql", "add_invoice_pdf.sql", "add_invoice_lists.sql"):
                 call_command(
                     "apply_sql_all_tenants", str(ROOT / "tenancy/sql" / patch),
                     family="serial", only=company.schema_name, stdout=stdout,

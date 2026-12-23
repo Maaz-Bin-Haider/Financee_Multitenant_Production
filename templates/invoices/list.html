@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+{% load static i18n invoices_ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block SeperateCssFile %}
+<link rel="stylesheet" href="{% static 'css/invoices.css' %}">
+{% endblock %}
+{% block body %}
+<section class="invoices-page">
+  {% invoices_header kind %}
+  <section class="invoices-card" id="invoiceList">
+    <form class="invoices-filters" id="invoiceFilters">
+      <label class="invoices-search">{% translate "Search" %}
+        <input type="search" id="invoiceSearch" maxlength="100" autocomplete="off" placeholder="{% translate 'Party name or document number' %}">
+      </label>
+      <label>{% translate "From" %} <input type="date" id="invoiceFrom"></label>
+      <label>{% translate "To" %} <input type="date" id="invoiceTo"></label>
+      <button type="submit" class="invoices-button invoices-button-main"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>{% translate "Show" %}</button>
+    </form>
+    <div class="invoices-bar">
+      <div class="invoices-ranges" id="invoiceRanges">
+        <button type="button" data-range="this_month" aria-pressed="true">{% translate "This month" %}</button>
+        <button type="button" data-range="last_month" aria-pressed="false">{% translate "Last month" %}</button>
+        <button type="button" data-range="this_year" aria-pressed="false">{% translate "This year" %}</button>
+        <button type="button" data-range="all" aria-pressed="false">{% translate "All dates" %}</button>
+      </div>
+      <div class="invoices-exports" id="invoiceExports" hidden>
+        {% if features.pdf_export.subs.reports %}
+        <button type="button" class="invoices-button" id="invoicePdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</button>
+        {% endif %}
+        {% if features.excel_export.enabled %}
+        <button type="button" class="invoices-button" id="invoiceCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV</button>
+        {% endif %}
+      </div>
+    </div>
+    <p class="invoices-count" id="invoiceCount" role="status"></p>
+    <div class="invoices-table" id="invoiceTable" tabindex="0" role="region" aria-label="{{ title }}"></div>
+  </section>
+  <section id="invoiceDocument" hidden></section>
+</section>
+{{ page_data|json_script:"invoice-list-data" }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="{% static 'js/report_pdf.js' %}"></script>
+<script src="{% static 'js/sale_invoice_pdf.js' %}"></script>
+<script src="{% static 'js/purchase_invoice_pdf.js' %}"></script>
+<script src="{% static 'js/invoice_lists.js' %}"></script>
+{% endblock %}

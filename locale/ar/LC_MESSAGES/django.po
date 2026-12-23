@@ -7610,3 +7610,42 @@ msgstr "الفواتير وسندات الشراء"
 
 msgid "Allocations"
 msgstr "التخصيصات"
+
+msgid "Sales Invoices"
+msgstr "فواتير البيع"
+
+msgid "Purchase Bills"
+msgstr "فواتير الشراء"
+
+msgid "Sales invoice"
+msgstr "فاتورة بيع"
+
+msgid "Paid"
+msgstr "المدفوع"
+
+msgid "Due"
+msgstr "المستحق"
+
+msgid "Returned"
+msgstr "المرتجع"
+
+msgid "Partially settled"
+msgstr "مسدد جزئيًا"
+
+msgid "Settled"
+msgstr "مسدد"
+
+msgid "Unverified"
+msgstr "غير متحقق منه"
+
+msgid "Contra"
+msgstr "قيد مقابل"
+
+msgid "All dates"
+msgstr "كل التواريخ"
+
+msgid "Party name or document number"
+msgstr "اسم الطرف أو رقم المستند"
+
+msgid "That document was not found. It may have been deleted."
+msgstr "لم يتم العثور على هذا المستند. ربما تم حذفه."

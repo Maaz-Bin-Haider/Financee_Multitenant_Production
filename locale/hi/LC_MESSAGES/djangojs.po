@@ -5398,3 +5398,93 @@ msgstr "PDF नहीं बन सका। अपना कनेक्शन 
 
 msgid "Cash"
 msgstr "कैश"
+
+msgid "Sales Invoices"
+msgstr "बिक्री चालान"
+
+msgid "Purchase Bills"
+msgstr "खरीद बिल"
+
+msgid "Sales invoice"
+msgstr "बिक्री चालान"
+
+msgid "Paid"
+msgstr "भुगतान किया"
+
+msgid "Due"
+msgstr "बकाया"
+
+msgid "Returned"
+msgstr "वापस"
+
+msgid "All dates"
+msgstr "सभी तारीखें"
+
+msgid "Attached files"
+msgstr "संलग्न फ़ाइलें"
+
+msgid "Back to the list"
+msgstr "सूची पर वापस"
+
+msgid "Bill No."
+msgstr "बिल नं."
+
+msgid "Return No."
+msgstr "वापसी नं."
+
+msgid "Net"
+msgstr "शुद्ध"
+
+msgid "Cost and profit are for the pieces that did not come back."
+msgstr "लागत और लाभ उन पीस के हैं जो वापस नहीं आए।"
+
+msgid "Entered before invoice allocation was switched on, so what was paid on it is not known here."
+msgstr "यह चालान आवंटन चालू होने से पहले दर्ज हुआ था, इसलिए इस पर हुआ भुगतान यहाँ ज्ञात नहीं है।"
+
+msgid "Entry by %(name)s"
+msgstr "प्रविष्टि: %(name)s"
+
+msgid "No payment is applied yet."
+msgstr "अभी तक कोई भुगतान लागू नहीं हुआ।"
+
+msgid "No purchase bills found."
+msgstr "कोई खरीद बिल नहीं मिला।"
+
+msgid "No sales invoices found."
+msgstr "कोई बिक्री चालान नहीं मिला।"
+
+msgid "Payments applied"
+msgstr "लागू भुगतान"
+
+msgid "Purchase bills: %(count)s"
+msgstr "खरीद बिल: %(count)s"
+
+msgid "Sales invoices: %(count)s"
+msgstr "बिक्री चालान: %(count)s"
+
+msgid "Search all dates"
+msgstr "सभी तारीखों में खोजें"
+
+msgid "The newest %(shown)s of %(count)s are listed. The totals count all of them."
+msgstr "%(count)s में से नवीनतम %(shown)s सूची में हैं। कुल योग में सभी शामिल हैं।"
+
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgid "Download PDF"
+msgstr "PDF डाउनलोड करें"
+
+msgid "Purchase bill"
+msgstr "खरीद बिल"
+
+msgid "Returns"
+msgstr "वापसियाँ"
+
+msgid "Unable to load. Try again."
+msgstr "लोड नहीं हो सका। फिर कोशिश करें।"
+
+msgid "Voucher"
+msgstr "वाउचर"
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "अंतिम लागत एक प्रबंधन आँकड़ा है। इन्वेंटरी खाता और बेचे गए माल की लागत खरीद लागत पर ही रहते हैं।"

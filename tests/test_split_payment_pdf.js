@@ -39,6 +39,8 @@ const purchase = vm.createContext({
   financeeGettext: text => text, financeeHtml: text => text,
   financeeFormat: format,
 });
+vm.runInContext(fs.readFileSync("static/js/purchase_invoice_pdf.js", "utf8"), purchase);
+purchase.PurchaseInvoicePdf = purchase.window.PurchaseInvoicePdf;
 vm.runInContext(fs.readFileSync("static/js/purchasing_script.js", "utf8"), purchase);
 const line = (name, serials, comment) => ({
   querySelector: selector => ({ value: selector.includes("item_name") ? name : selector.includes("qty") ? String(serials.length) : "150" }),

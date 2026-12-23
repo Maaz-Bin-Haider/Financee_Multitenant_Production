@@ -7610,3 +7610,42 @@ msgstr "चालान और बिल"
 
 msgid "Allocations"
 msgstr "आवंटन"
+
+msgid "Sales Invoices"
+msgstr "बिक्री चालान"
+
+msgid "Purchase Bills"
+msgstr "खरीद बिल"
+
+msgid "Sales invoice"
+msgstr "बिक्री चालान"
+
+msgid "Paid"
+msgstr "भुगतान किया"
+
+msgid "Due"
+msgstr "बकाया"
+
+msgid "Returned"
+msgstr "वापस"
+
+msgid "Partially settled"
+msgstr "आंशिक चुकता"
+
+msgid "Settled"
+msgstr "चुकता"
+
+msgid "Unverified"
+msgstr "असत्यापित"
+
+msgid "Contra"
+msgstr "कॉन्ट्रा"
+
+msgid "All dates"
+msgstr "सभी तारीखें"
+
+msgid "Party name or document number"
+msgstr "पार्टी का नाम या दस्तावेज़ नंबर"
+
+msgid "That document was not found. It may have been deleted."
+msgstr "यह दस्तावेज़ नहीं मिला। हो सकता है इसे हटा दिया गया हो।"

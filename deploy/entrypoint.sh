@@ -83,6 +83,9 @@ python manage.py apply_sql_all_tenants tenancy/sql/add_auto_serial_items.sql --f
 echo "[entrypoint] applying invoice PDF schema ..."
 python manage.py apply_sql_all_tenants tenancy/sql/add_invoice_pdf.sql --family serial
 
+echo "[entrypoint] applying invoice list schema ..."
+python manage.py apply_sql_all_tenants tenancy/sql/add_invoice_lists.sql --family serial
+
 echo "[entrypoint] applying required tenant indexes ..."
 python manage.py apply_sql_all_tenants tenancy/sql/tenant_indexes.sql --family serial
 

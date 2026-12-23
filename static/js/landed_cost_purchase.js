@@ -338,19 +338,12 @@
     const current = String((document.getElementById("current_purchase_id") || {}).value || "");
     return saved && current === loadedFor ? " " + fill(labels.delete_note, { reference: saved.voucher.reference_no }) : "";
   }
-  // The printed bill: shipping on its own labelled line under the vendor total. Returns the next free line.
-  function print(doc, y, page) {
+  // The printed bill's own line for shipping, under the vendor total; null when there is none to print.
+  function printed() {
     const now = state();
-    if (!now.sums.valid || now.sums.total === 0 || !now.who.known) return y;
-    doc.setTextColor(20, 20, 20);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text(fill(now.who.taken ? labels.printed_taken : labels.printed_owed, { account: now.who.account }) +
-             "  " + (root.FINANCEE_CURRENCY || "PKR") + " " + money(now.sums.total), page.right, y + 17, { align: "right" });
-    doc.setFontSize(7.5);
-    doc.setTextColor(110, 110, 110);
-    doc.text(labels.printed_note, page.right, y + 22, { align: "right" });
-    return y + 24;
+    if (!now.sums.valid || now.sums.total === 0 || !now.who.known) return null;
+    return { text: fill(now.who.taken ? labels.printed_taken : labels.printed_owed, { account: now.who.account }) +
+                   "  " + (root.FINANCEE_CURRENCY || "PKR") + " " + money(now.sums.total), note: labels.printed_note };
   }
 
   // ── On the page ───────────────────────────────────────────────────────────
@@ -375,5 +368,5 @@
   }
 
   root.BillShipping = { row: row, totals: refresh, load: load, line: line, attach: attach, confirm: confirm,
-                        deleteNote: deleteNote, print: print };
+                        deleteNote: deleteNote, printed: printed };
 })(typeof window !== "undefined" ? window : globalThis);

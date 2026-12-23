@@ -5398,3 +5398,93 @@ msgstr "PDF ساخته نشد. اتصال خود را بررسی و دوباره
 
 msgid "Cash"
 msgstr "صندوق"
+
+msgid "Sales Invoices"
+msgstr "فاکتورهای فروش"
+
+msgid "Purchase Bills"
+msgstr "فاکتورهای خرید"
+
+msgid "Sales invoice"
+msgstr "فاکتور فروش"
+
+msgid "Paid"
+msgstr "پرداخت‌شده"
+
+msgid "Due"
+msgstr "مانده"
+
+msgid "Returned"
+msgstr "برگشتی"
+
+msgid "All dates"
+msgstr "همهٔ تاریخ‌ها"
+
+msgid "Attached files"
+msgstr "فایل‌های پیوست"
+
+msgid "Back to the list"
+msgstr "بازگشت به فهرست"
+
+msgid "Bill No."
+msgstr "شمارهٔ فاکتور"
+
+msgid "Return No."
+msgstr "شمارهٔ برگشتی"
+
+msgid "Net"
+msgstr "خالص"
+
+msgid "Cost and profit are for the pieces that did not come back."
+msgstr "هزینه و سود مربوط به تعدادی است که برگشت نخورده است."
+
+msgid "Entered before invoice allocation was switched on, so what was paid on it is not known here."
+msgstr "پیش از فعال شدن تخصیص فاکتور ثبت شده است، بنابراین مبلغ پرداخت‌شدهٔ آن اینجا معلوم نیست."
+
+msgid "Entry by %(name)s"
+msgstr "ثبت توسط %(name)s"
+
+msgid "No payment is applied yet."
+msgstr "هنوز پرداختی اعمال نشده است."
+
+msgid "No purchase bills found."
+msgstr "فاکتور خریدی پیدا نشد."
+
+msgid "No sales invoices found."
+msgstr "فاکتور فروشی پیدا نشد."
+
+msgid "Payments applied"
+msgstr "پرداخت‌های اعمال‌شده"
+
+msgid "Purchase bills: %(count)s"
+msgstr "فاکتورهای خرید: %(count)s"
+
+msgid "Sales invoices: %(count)s"
+msgstr "فاکتورهای فروش: %(count)s"
+
+msgid "Search all dates"
+msgstr "جستجو در همهٔ تاریخ‌ها"
+
+msgid "The newest %(shown)s of %(count)s are listed. The totals count all of them."
+msgstr "جدیدترین %(shown)s از %(count)s فهرست شده است. جمع‌ها همه را در بر می‌گیرد."
+
+msgid "Try again"
+msgstr "دوباره تلاش کنید"
+
+msgid "Download PDF"
+msgstr "دریافت PDF"
+
+msgid "Purchase bill"
+msgstr "فاکتور خرید"
+
+msgid "Returns"
+msgstr "برگشتی‌ها"
+
+msgid "Unable to load. Try again."
+msgstr "بارگذاری نشد. دوباره تلاش کنید."
+
+msgid "Voucher"
+msgstr "سند"
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "هزینهٔ نهایی یک رقم مدیریتی است. حساب موجودی و بهای تمام‌شدهٔ کالای فروخته‌شده بر پایهٔ هزینهٔ خرید می‌مانند."

@@ -7610,3 +7610,42 @@ msgstr "انوائسز اور بل"
 
 msgid "Allocations"
 msgstr "ایلوکیشنز"
+
+msgid "Sales Invoices"
+msgstr "فروخت کی انوائسز"
+
+msgid "Purchase Bills"
+msgstr "خریداری کے بل"
+
+msgid "Sales invoice"
+msgstr "فروخت کی انوائس"
+
+msgid "Paid"
+msgstr "ادا شدہ"
+
+msgid "Due"
+msgstr "واجب الادا"
+
+msgid "Returned"
+msgstr "واپس شدہ"
+
+msgid "Partially settled"
+msgstr "جزوی ادا شدہ"
+
+msgid "Settled"
+msgstr "مکمل ادا شدہ"
+
+msgid "Unverified"
+msgstr "غیر تصدیق شدہ"
+
+msgid "Contra"
+msgstr "کونٹرا"
+
+msgid "All dates"
+msgstr "تمام تاریخیں"
+
+msgid "Party name or document number"
+msgstr "پارٹی کا نام یا دستاویز نمبر"
+
+msgid "That document was not found. It may have been deleted."
+msgstr "یہ دستاویز نہیں ملی۔ ہو سکتا ہے اسے حذف کر دیا گیا ہو۔"

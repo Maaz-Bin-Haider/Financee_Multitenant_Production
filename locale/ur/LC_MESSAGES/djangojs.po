@@ -5398,3 +5398,93 @@ msgstr "PDF نہیں بن سکی۔ اپنا کنکشن دیکھیں اور دو�
 
 msgid "Cash"
 msgstr "کیش"
+
+msgid "Sales Invoices"
+msgstr "فروخت کی انوائسز"
+
+msgid "Purchase Bills"
+msgstr "خریداری کے بل"
+
+msgid "Sales invoice"
+msgstr "فروخت کی انوائس"
+
+msgid "Paid"
+msgstr "ادا شدہ"
+
+msgid "Due"
+msgstr "واجب الادا"
+
+msgid "Returned"
+msgstr "واپس شدہ"
+
+msgid "All dates"
+msgstr "تمام تاریخیں"
+
+msgid "Attached files"
+msgstr "منسلک فائلیں"
+
+msgid "Back to the list"
+msgstr "فہرست پر واپس"
+
+msgid "Bill No."
+msgstr "بل نمبر"
+
+msgid "Return No."
+msgstr "واپسی نمبر"
+
+msgid "Net"
+msgstr "خالص"
+
+msgid "Cost and profit are for the pieces that did not come back."
+msgstr "لاگت اور منافع ان پیسز کے ہیں جو واپس نہیں آئے۔"
+
+msgid "Entered before invoice allocation was switched on, so what was paid on it is not known here."
+msgstr "یہ انوائس ایلوکیشن آن ہونے سے پہلے درج ہوئی تھی، اس لیے اس پر ہوئی ادائیگی یہاں معلوم نہیں۔"
+
+msgid "Entry by %(name)s"
+msgstr "اندراج از %(name)s"
+
+msgid "No payment is applied yet."
+msgstr "ابھی تک کوئی ادائیگی نہیں لگائی گئی۔"
+
+msgid "No purchase bills found."
+msgstr "خریداری کا کوئی بل نہیں ملا۔"
+
+msgid "No sales invoices found."
+msgstr "فروخت کی کوئی انوائس نہیں ملی۔"
+
+msgid "Payments applied"
+msgstr "لگائی گئی ادائیگیاں"
+
+msgid "Purchase bills: %(count)s"
+msgstr "خریداری کے بل: %(count)s"
+
+msgid "Sales invoices: %(count)s"
+msgstr "فروخت کی انوائسز: %(count)s"
+
+msgid "Search all dates"
+msgstr "تمام تاریخوں میں تلاش کریں"
+
+msgid "The newest %(shown)s of %(count)s are listed. The totals count all of them."
+msgstr "%(count)s میں سے تازہ ترین %(shown)s درج ہیں۔ کل میزان میں سب شامل ہیں۔"
+
+msgid "Try again"
+msgstr "دوبارہ کوشش کریں"
+
+msgid "Download PDF"
+msgstr "PDF ڈاؤن لوڈ کریں"
+
+msgid "Purchase bill"
+msgstr "خریداری بل"
+
+msgid "Returns"
+msgstr "واپسیاں"
+
+msgid "Unable to load. Try again."
+msgstr "لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+
+msgid "Voucher"
+msgstr "واؤچر"
+
+msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
+msgstr "حتمی لاگت انتظامی جائزے کا عدد ہے۔ انوینٹری اکاؤنٹ اور فروخت شدہ مال کی لاگت خرید لاگت پر ہی رہتے ہیں۔"
