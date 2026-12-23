@@ -190,7 +190,7 @@ class _HistoryPageState extends State<HistoryPage> {
         widget.desk,
         title: _doc.past.now,
         ticket: _ticket,
-        files: [(format: Format.pdf, needs: 'pdf_export.documents', name: list.name, document: list.document)],
+        files: [FileOffer(format: Format.pdf, needs: 'pdf_export.documents', name: list.name, document: list.document)],
       ),
     ];
   }

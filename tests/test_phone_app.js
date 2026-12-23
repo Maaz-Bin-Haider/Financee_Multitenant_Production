@@ -319,6 +319,131 @@ test("a transfer's slip is drawn as the website draws it", () => {
   for (const [key, name] of Object.entries(keys)) assert.ok(dart.includes(`'${key}': tr('${labels[name].slice(1)}'`), key);
 }); // the slip
 
+/* A document that says what was written on it, and draws a page for its table. */
+function sheet(calls, pages = 3) {
+  return class {
+    constructor(...how) {
+      calls.push(["new", ...how]);
+      const inside = { pageSize: { width: 595, height: 842, getWidth: () => 595, getHeight: () => 842 }, getNumberOfPages: () => pages };
+      return new Proxy(this, { get: (own, name) => (Object.hasOwn(own, name) ? own[name] : name === "internal" ? inside : name === "splitTextToSize" ? (text) => [String(text)]
+        : name === "getTextWidth" ? (text) => String(text).length * 4 : name === "lastAutoTable" ? { finalY: 300 } : (...given) => {
+          calls.push([name, ...JSON.parse(JSON.stringify(given))]);
+          if (name === "autoTable") given[0].didDrawPage?.({ pageNumber: 1, settings: { startY: 72 }, cursor: { y: 200 } });
+        }) });
+    }
+  };
+}
+const pages = require("../mobile_app/tool/report_page.js");
+const caseBook = JSON.parse(fs.readFileSync(path.join(__dirname, "../mobile_app/test/website_cases.json"), "utf8"));
+const vm = require("vm");
+
+/* The app's own script beside the website's, without a page. */
+function besidePhone(own, theirs, more = {}) {
+  const context = vm.createContext({ console, Intl, Date, financeeGettext: (text) => text, financeeDisplayLocale: () => "en-GB", financeeColumnLabel: (name) => `[${name}]`,
+    financeeFormat: (text, values) => text.replace(/%\((\w+)\)s/g, (_, key) => String(values[key])), ...more });
+  context.window = context;
+  for (const file of [path.join(WEB, own), ...theirs.map((name) => path.join(__dirname, "../static/js", name))]) vm.runInContext(fs.readFileSync(file, "utf8"), context);
+  return context;
+}
+const untimed = (text) => text.replace(/^Generated: .*$/m, "Generated: now");
+
+test("a report's PDF and its list are the ones the website makes of its table", async () => {
+  const { FinanceeReportTable } = besidePhone("report_table.js", []);
+  for (const { table, ...asked } of caseBook.reports) {
+    const site = [], ours = [], shown = await pages.accounts(asked, { JsPDF: sheet(site) });
+    shown.press("#download_pdf");
+    const [, name] = site.pop();
+    assert.strictEqual(name, `${table.title.replace(/\s+/g, "_")}_${asked.today}.pdf`);
+    const given = { ...table, look: "accounts", head: table.head.map((one) => ({ key: one.slice(1, -1) })) };
+    FinanceeReportTable.pdf(sheet(ours), given);
+    // A table without a foot is told so by the website, which draws nothing.
+    const drawn = (calls) => calls.map(([call, first, ...rest]) => {
+      if (call !== "autoTable" || first.foot?.length) return [call, first, ...rest];
+      const { foot, footStyles, showFoot, ...said } = first;
+      return [call, said, ...rest];
+    });
+    assert.ok(site.length > 60);
+    assert.deepStrictEqual(drawn(ours), drawn(site), asked.report);
+    assert.strictEqual(untimed(FinanceeReportTable.csv(given)), untimed(shown.press("#download_csv")), asked.report);
+  }
+});
+
+test("a list of stock is drawn as the website's stock reports are", () => {
+  const { FinanceeReportTable } = besidePhone("report_table.js", []);
+  const html = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  for (const { head, rows, csvRows, foot, footCsv } of [caseBook.links.serial, caseBook.links.quantity]) {
+    for (const total of [true, false]) {
+      const site = [], ours = [];
+      const shown = pages.page(["stock_reports.js"], { today: "2026-12-22", JsPDF: sheet(site), more: { FinanceeRecordLink: {} } });
+      const line = (cells, plain) => `<tr>${cells.map((cell, n) => `<td data-csv="${html(plain[n])}">${html(cell)}</td>`).join("")}</tr>`;
+      shown.box("reportHeader").innerHTML = `<tr>${head.map((one) => `<th>${html(one)}</th>`).join("")}</tr>`;
+      shown.box("reportBody").innerHTML = rows.map((row, n) => line(row, csvRows[n]).replace(/data-csv="([^"]*)"/g, (_, text) => `data-csv="${text.replace(/&quot;/g, '"')}"`)).join("");
+      shown.box("reportTotals").innerHTML = total ? line(foot, footCsv) : "";
+      shown.run('_rMeta = { title: "Linked Expenses", subtitle: "", filters: { "From Date": "01 Dec 2026", Status: "Attached" }, pdfOrientation: "l" }');
+      shown.press("#download_pdf");
+      assert.deepStrictEqual(site.pop(), ["save", "Linked_Expenses_2026-12-22.pdf"]);
+      const given = { look: "stock", title: "Linked Expenses", about: "", filters: [["From Date", "01 Dec 2026"], ["Status", "Attached"]], head, rows, csvRows,
+        ...(total && { foot: [foot], footCsv: [footCsv] }) };
+      FinanceeReportTable.pdf(sheet(ours), given);
+      assert.deepStrictEqual(ours, site);
+      assert.strictEqual(untimed(FinanceeReportTable.csv(given)), untimed(shown.press("#download_csv")));
+    }
+  }
+});
+
+test("the lists of invoices and bills are given to the website's design as its page gives them", () => {
+  const { FinanceeReportTable, ...context } = besidePhone("report_table.js", []);
+  for (const { pdf, csv, name, ...asked } of caseBook.invoices) {
+    const site = pages.invoices({ ...asked, statuses: {}, company: "A", today: "2026-12-22" }).given;
+    let ours;
+    const { FinanceeReportTable: table } = besidePhone("report_table.js", [], { FinanceePdf: { build: (options) => { ours = options; } } });
+    table.list("the library", pdf);
+    assert.strictEqual(ours.jsPDF, "the library");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(ours.columnStyles)), site.columnStyles);
+    for (const section of ["head", "body"]) {
+      for (let row = 0; row < pdf.body.length; row++) {
+        for (let index = 0; index < pdf.head.length; index++) {
+          const [mine, its] = [ours, site].map((options) => { const cell = { section, row: { index: row }, column: { index }, cell: { styles: {} } }; options.didParseCell(cell); return cell.cell.styles; });
+          assert.deepStrictEqual(mine, its, `${section} ${row} ${index}`);
+        }
+      }
+    }
+  }
+  assert.strictEqual(FinanceeReportTable.cells([["=1+1", 'A "B"', 1500.5, null, "-x", "+", "@a", "a=b"]]), `"'=1+1","A ""B""","1500.5","","'-x","'+","'@a","a=b"`);
+});
+
+test("a Detailed Ledger's files are the website's own", async () => {
+  const items = [{ item_name: "PHONE X", qty: 2, unit_price: 1450.5, sold_price: 1450.5, line_total: 2901, serials: [{ serial: "A1", comment: "Box open" }, { serial: "A2" }] }];
+  const row = (day, journal, description, debit, credit, balance, details) => ({ entry_date: day, journal_id: journal, description, party_name: "AL NOOR", account_type: "Accounts Receivable",
+    debit, credit, running_balance: balance, invoice_details: details && JSON.stringify(details), created_by: "sara" });
+  const rows = [row("2026-11-30", null, "Opening Balance", "500.00", "0.00", "500.00"),
+    row("2026-12-02", 71, "Sale Invoice 9", "2901.00", "0.00", "3401.00", { type: "Sale Invoice", sales_invoice_id: 9, customer: "AL NOOR", invoice_date: "2026-12-02", total_amount: 2901, items }),
+    row("2026-12-03", 72, 'Paid "in part"', "0.00", "3500.50", "-99.50", { type: "Receipt", receipt_id: 4, party: "AL NOOR", receipt_date: "2026-12-03", method: "Cash", reference_no: "R-1", notes: "", description: "x", amount: 3500.5 }),
+    row("2026-12-04", 73, "Sale Return 2", "0.00", "10.00", "-109.50", { type: "Sale Return", sales_return_id: 2, customer: "AL NOOR", return_date: "2026-12-04", total_amount: 10, items: [{ item_name: "PHONE X", serial_number: "A1", sold_price: 10, cost_price: 9 }] }),
+    row("2026-12-05", 74, "Opening Balance", "109.50", "0.00", "0.00")];
+  let compared = 0;
+  for (const [shown, from] of [[rows, "2026-12-01"], [rows.slice(1), "2000-01-01"], [rows.slice(0, 1), "2026-12-01"]]) {
+    const ledger = { rows: shown, party: "AL NOOR", from, to: "2026-12-22" };
+    for (const details of [false, true]) {
+      const site = [], ours = [];
+      const page = await pages.ledger(ledger, { JsPDF: sheet(site) });
+      page.run(`downloadLedger2PDF(${details})`);
+      assert.deepStrictEqual(site.pop(), ["save", `Ledger_AL_NOOR_${from}_2026-12-22_${details ? "Detailed" : "Summary"}.pdf`]);
+      const app = besidePhone("ledger_files.js", ["detailed_ledger2.js"], { gettext: (text) => text, FinanceeRecordLink: { url: () => "" }, document: { addEventListener() {}, getElementById: () => null },
+        jspdf: { jsPDF: class {} } });
+      const before = app.jspdf;
+      app.FinanceeLedgerFiles.pdf(sheet(ours), ledger, details);
+      assert.ok(site.length > 30);
+      assert.deepStrictEqual(ours, site, `${from}, ${details}`);
+      assert.strictEqual(app.jspdf, before, "the library is put back");
+      page.run("downloadLedger2CSV()");
+      assert.strictEqual(app.FinanceeLedgerFiles.csv(ledger), page.files.at(-1));
+      compared++;
+    }
+  }
+  assert.strictEqual(compared, 6);
+});
+
 test("a file names the money of the company that asks for it, and no other's", async () => {
   const { phone, log, root } = browser();
   root.DraftReports = { proformaPdfOptions: () => ({ title: "Proforma", money: root.FINANCEE_CURRENCY }), pendingCsv: () => root.FINANCEE_CURRENCY };

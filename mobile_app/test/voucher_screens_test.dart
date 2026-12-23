@@ -22,7 +22,7 @@ Json voucher(Doc doc, {int id = 41, Object amount = '1250.5000', String note = '
     {
       doc.number: id,
       doc.dated: '2026-12-20',
-      doc.party: party,
+      doc.partner: party,
       ?doc.to: bank,
       'amount': amount,
       'description': note,

@@ -38,6 +38,7 @@ class DocumentPage extends StatefulWidget {
     this.said,
     this.title,
     this.called,
+    this.asked,
   });
 
   final Desk desk;
@@ -50,6 +51,9 @@ class DocumentPage extends StatefulWidget {
 
   /// What it is called, where that is not its number.
   final String Function(Json document)? called;
+
+  /// What it is opened with, where that is not its number.
+  final Map<String, String>? asked;
 
   /// What it says.
   final List<Widget> Function(BuildContext context, Shown shown) shown;
@@ -110,7 +114,10 @@ class _DocumentPageState extends State<DocumentPage> {
     });
     Answer? answer;
     try {
-      answer = await _desk.session.ask(widget.doc.openAt(_number), query: widget.doc.asked(which, _number));
+      answer = await _desk.session.ask(
+        widget.doc.openAt(_number),
+        query: widget.asked ?? widget.doc.asked(which, _number),
+      );
     } on NoAnswer {
       // Told below.
     }

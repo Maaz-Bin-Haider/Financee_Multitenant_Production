@@ -332,8 +332,8 @@ void main() {
       ],
     );
     await tap(tester, 'Add Customer or Supplier');
-    await tap(tester, 'Open on the website');
-    expect(phone.opened, ['/website/add_party/']);
+    expect(find.text('Party Name'), findsOneWidget);
+    expect(phone.opened, isEmpty);
   });
 
   testWidgets('a sale in the list of entries opens, for who may see sales', (tester) async {

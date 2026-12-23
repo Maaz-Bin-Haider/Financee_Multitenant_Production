@@ -7,6 +7,7 @@ import 'api.dart';
 import 'drafts.dart';
 import 'intake.dart';
 import 'language.dart';
+import 'masters.dart';
 import 'phone.dart';
 import 'returns.dart';
 import 'sale.dart';
@@ -26,7 +27,7 @@ enum Doc {
     history: '/sale/get-sale-summary/',
     number: 'sales_invoice_id',
     sent: 'sale_id',
-    party: 'customer',
+    partner: 'customer',
     rights: (add: 'create_sale', change: 'update_sale', delete: 'delete_sale'),
   ),
   purchase(
@@ -39,7 +40,7 @@ enum Doc {
     history: '/purchase/get-purchase-summary/',
     number: 'purchase_invoice_id',
     sent: 'purchase_id',
-    party: 'vendor',
+    partner: 'vendor',
     rights: (add: 'create_purchase', change: 'update_purchase', delete: 'delete_purchase'),
   ),
   saleReturn(
@@ -52,7 +53,7 @@ enum Doc {
     history: '/saleReturn/get-sale-return-summary/',
     number: 'sales_return_id',
     sent: 'return_id',
-    party: 'customer',
+    partner: 'customer',
     dated: 'return_date',
     rights: (add: 'create_sale_return', change: 'update_sale_return', delete: 'delete_sale_return'),
   ),
@@ -66,7 +67,7 @@ enum Doc {
     history: '/purchaseReturn/get-purchase-return-summary/',
     number: 'purchase_return_id',
     sent: 'return_id',
-    party: 'vendor',
+    partner: 'vendor',
     dated: 'return_date',
     rights: (add: 'create_purchase_return', change: 'update_purchase_return', delete: 'delete_purchase_return'),
   ),
@@ -82,7 +83,7 @@ enum Doc {
     history: '/opening-stock/api/list/',
     number: 'opening_stock_id',
     sent: 'id',
-    party: 'vendor',
+    partner: 'vendor',
     dated: 'as_of_date',
     amount: 'total_cost',
     delete: '/opening-stock/api/delete/',
@@ -103,7 +104,7 @@ enum Doc {
     days: '/receipts/get-receipts-date-wise/',
     number: 'receipt_id',
     sent: 'current_id',
-    party: 'party_name',
+    partner: 'party_name',
     dated: 'receipt_date',
     amount: 'amount',
     form: true,
@@ -120,7 +121,7 @@ enum Doc {
     days: '/payments/get-payments-date-wise/',
     number: 'payment_id',
     sent: 'current_id',
-    party: 'party_name',
+    partner: 'party_name',
     dated: 'payment_date',
     amount: 'amount',
     form: true,
@@ -137,7 +138,7 @@ enum Doc {
     days: '/contra/get-contras-date-wise/',
     number: 'contra_id',
     sent: 'current_id',
-    party: 'from_party_name',
+    partner: 'from_party_name',
     to: 'to_party_name',
     dated: 'contra_date',
     amount: 'amount',
@@ -157,7 +158,7 @@ enum Doc {
     history: '/draft/summary/',
     number: 'draft_invoice_id',
     sent: 'draft_invoice_id',
-    party: 'customer',
+    partner: 'customer',
     dated: 'draft_date',
     amount: 'indicative_value',
     delete: '/draft/delete/',
@@ -178,7 +179,7 @@ enum Doc {
     history: '/draft/summary/',
     number: 'draft_invoice_id',
     sent: 'draft_invoice_id',
-    party: 'customer',
+    partner: 'customer',
     dated: 'draft_date',
     amount: 'indicative_value',
     whole: true,
@@ -197,7 +198,7 @@ enum Doc {
     history: '/draft/return/summary/',
     number: 'draft_return_id',
     sent: 'draft_return_id',
-    party: 'customer',
+    partner: 'customer',
     dated: 'return_date',
     delete: '/draft/return/delete/',
     whole: true,
@@ -218,12 +219,47 @@ enum Doc {
     history: '/stock-locations/lookup/transfers/',
     number: 'id',
     sent: 'id',
-    party: 'from',
+    partner: 'from',
     to: 'to',
     dated: 'ship_date',
     within: 'transfer',
     alone: true,
     rights: (add: 'create_stock_transfer', change: null, delete: null),
+  ),
+
+  // What the others name (lib/masters.dart). A saved one is opened by its name,
+  // and changed at the address it is opened at; none is ever deleted.
+  party(
+    'party',
+    fresh: Phrase('Add Customer or Supplier'),
+    named: Phrase('Party'),
+    past: Phrase('Customers & Suppliers'),
+    save: '/parties/add-new-party/',
+    open: '/parties/update-party/',
+    history: '/parties/parties-list/',
+    number: 'party_id',
+    sent: 'party_id',
+    partner: 'party_name',
+    form: true,
+    within: 'party',
+    alone: true,
+    rights: (add: 'create_party', change: 'update_party', delete: null),
+  ),
+  item(
+    'item',
+    fresh: Phrase('Add Item'),
+    named: Phrase('Item'),
+    past: Phrase('Items'),
+    save: '/items/add-new-item/',
+    open: '/items/update-item/',
+    history: '/items/items-list/',
+    number: 'item_id',
+    sent: 'item_id',
+    partner: 'item_name',
+    form: true,
+    within: 'item',
+    alone: true,
+    rights: (add: 'create_item', change: 'update_item', delete: null),
   );
 
   const Doc(
@@ -236,7 +272,7 @@ enum Doc {
     required this.history,
     required this.number,
     required this.sent,
-    required this.party,
+    required this.partner,
     required this.rights,
     this.dated = 'invoice_date',
     this.amount = 'total_amount',
@@ -275,7 +311,7 @@ enum Doc {
 
   /// Whom it is with, its day and what it comes to, in a line of the history;
   /// [to] is who gets it, where that is another one.
-  final String party;
+  final String partner;
   final String? to;
   final String dated;
   final String amount;
@@ -302,6 +338,9 @@ enum Doc {
   String get kind => this == confirm ? draft.key : key;
   String get page => this == transfer ? 'stock_locations' : key;
 
+  /// Whether it is one of those the others name.
+  bool get master => this == party || this == item;
+
   /// To open the one of this number, or the one before or after it.
   String openAt(int number) => this == transfer ? '$open$number/' : open;
   Map<String, String> asked(String which, int number) => switch (this) {
@@ -325,7 +364,7 @@ enum Doc {
 
   /// Whom it is with: one name, or two.
   List<String> namesIn(Json row) => [
-    for (final side in [party, ?to]) '${row[side] ?? ''}',
+    for (final side in [partner, ?to]) '${row[side] ?? ''}',
   ];
 
   static Doc? of(String key) => values.where((one) => one.key == key).firstOrNull;
@@ -407,6 +446,7 @@ class Unfinished extends ChangeNotifier {
           Doc.confirm => ConfirmEntry.kept(kept as Json),
           Doc.draftReturn => DraftReturnEntry.kept(_session, now, kept as Json),
           Doc.transfer => TransferEntry.kept(_session, kept as Json),
+          Doc.party || Doc.item => MasterEntry.kept(doc, kept as Json),
         };
         if (one.slot == slot) _all[slot] = one;
       } catch (_) {

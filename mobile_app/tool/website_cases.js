@@ -2,7 +2,8 @@
 /* What the website's Dashboard makes of the server's answers, and what its sale screens say about a
    line by quantity, kept in test/website_cases.json.
    It runs static/js/home_dashboard.js itself over made-up answers; test/board_test.dart gives the
-   app the same answers and asks for the same figures, orders, words and PDF tables.
+   app the same answers and asks for the same figures, orders, words and PDF tables. The accounts
+   reports and the Linked Expenses are kept the same way, for test/reports_test.dart.
 
      node mobile_app/tool/website_cases.js            writes the file
      node mobile_app/tool/website_cases.js --check    fails when the website has changed since
@@ -14,6 +15,7 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..", "..");
 const OUT = path.join(__dirname, "..", "test", "website_cases.json");
+const reportPage = require("./report_page.js");
 const code = fs.readFileSync(path.join(ROOT, "static", "js", "home_dashboard.js"), "utf8").replace(/\r\n/g, "\n");
 
 const own = (value) => JSON.parse(JSON.stringify(value === undefined ? null : value));
@@ -199,6 +201,9 @@ async function cases() {
   return {
     lines: saleLines(),
     returns: returnLines(),
+    reports: await reports(),
+    links: links(),
+    invoices: invoices(),
     numbers,
     spans: DAYS.map((today) => ({ today, spans: Object.fromEntries(Object.entries(SPANS).map(([span, range]) => [span, own(page.rangeToParams(range, today))])) })),
     books: [
@@ -252,6 +257,78 @@ function returnLines() {
   };
 }
 
+/* The accounts reports as their page shows them, and so as its files hold them. */
+async function reports() {
+  const today = "2026-12-22", line = (day, journal, description, party, debit, credit, balance, more = {}) => ({ entry_date: day, journal_id: journal,
+    description, party_name: party, account_type: "Accounts Receivable", debit, credit, running_balance: balance, ...more, created_by: journal ? "sara" : null });
+  const brought = line("2026-11-30", null, "Opening Balance", "AL NOOR & SONS", "500.00", "0.00", "500.00");
+  const ledger = [brought, line("2026-12-02", 71, "Sale Invoice 9", "AL NOOR & SONS", "2901.00", "0.00", "3401.00"),
+    line("2026-12-03", 72, 'Paid, "in part"', "AL NOOR & SONS", "0.00", "3500.50", "-99.50"), line("2026-12-20", 73, " two  words ", "AL NOOR & SONS", "0.00", "0.50", "-100.00")];
+  const cash = (rows) => rows.map(({ running_balance: balance, account_type: _, ...row }) => { const { created_by: by, ...rest } = row; return { ...rest, balance: `${balance}00`, created_by: by }; });
+  const trial = [{ code: null, name: "AL NOOR, SONS", type: "Accounts Receivable", total_debit: 120500.5, total_credit: 20000, balance: 100500.5 },
+    { code: "1000", name: "Cash", type: "Asset", total_debit: 1500, total_credit: 0.75, balance: 1499.25 }, { code: "4000", name: "Sales Revenue", type: "Revenue", total_debit: 0, total_credit: 102000, balance: -102000 }];
+  const made = [
+    { report: "ledger", party: "AL NOOR & SONS", from: "2026-12-01", to: "2026-12-22", answer: ledger },
+    { report: "ledger", party: "AL NOOR & SONS", from: "2000-01-01", to: today, answer: ledger.slice(1) },
+    { report: "cash", from: "2026-01-01", to: today, answer: cash(ledger) },
+    { report: "trial", answer: { rows: trial, totals: { total_debit: "122000.50", total_credit: "122000.75", balance: "-0.25" } } },
+    { report: "receivable", answer: [{ name: "AL NOOR, SONS", balance: 100500.5 }, { name: 'THE "BEST" SHOP', balance: 1499.25 }, { name: "CITY PHONES", balance: 250 }] },
+    { report: "payable", answer: [{ name: "PRIME WHOLESALE", balance: 1234567.89 }] },
+    { report: "banks", answer: { accounts: [{ account: "HBL & CO", debit_balance: 250000, credit_balance: 0 }, { account: "MEEZAN", debit_balance: 0, credit_balance: 1200.1 }], debit_total: 250000, credit_total: 1200.1 } },
+    { report: "expenses", answer: [{ name: "RENT", balance: 45000 }, { name: "TEA & CAKE", balance: 1250.5 }, { name: "MONEY BACK", balance: -20 }] },
+    { report: "expenses", from: "2026-12-01", to: today, answer: [{ name: "RENT", spent: 15000, closing_balance: 45000 }, { name: "TEA, CAKE", spent: 0.1, closing_balance: 1250.5 }] },
+    { report: "expenses", from: "2026-12-21", to: "2026-12-21", answer: [{ name: "RENT", spent: -15.25, closing_balance: 0 }] },
+  ];
+  const shown = [];
+  for (const one of made) shown.push({ ...one, today, table: (await reportPage.accounts({ ...one, today })).table });
+  return shown;
+}
+
+/* The files of the Sales Invoices and Purchase Bills, for companies that do and do not allocate. */
+function invoices() {
+  const python = fs.readFileSync(path.join(ROOT, "invoice_allocations", "views.py"), "utf8").match(/^DOCUMENT_STATUSES = \{([\s\S]*?)\}/m)[1];
+  const statuses = { ...Object.fromEntries([...python.matchAll(/"(\w+)": \w+\("([^"]*)"\)/g)].map(([, key, text]) => [key, text])), cash: "Paid", open: "Not settled" };
+  const row = (id, party, more = {}) => ({ id, date: "2026-12-05", party, items: 2, pieces: 1200, total: "125000.50", returned: "0.00", net: "125000.50", ...more });
+  const totals = { pieces: 1203, total: "126000.50", returned: "100.00", net: "125900.50" };
+  const settled = [row(12, "AL NOOR, SONS", { paid: "100000.00", due: "25000.50", status: "partial", expenses: "0.00", final_cost: "9000.00" }),
+    row(11, "=THE \"BEST\"", { pieces: 3, total: "1000.00", returned: "100.00", net: "900.00", paid: null, due: null, status: "unverified", expenses: null, final_cost: null }),
+    row(10, "CASH", { paid: "125000.50", due: "0.00", status: "cash", expenses: "1.00", final_cost: "2.00" })];
+  const made = [
+    { kind: "sale", from: "2026-12-01", to: "2026-12-22", query: "noor", answer: { settled: true, linked: false, count: 3, rows: settled, totals: { ...totals, paid: "225000.50", due: "25000.50" } } },
+    { kind: "purchase", from: "", to: "", query: "", answer: { settled: true, linked: true, count: 2503, rows: settled, totals: { ...totals, paid: "1.00", due: "2.00", expenses: "3.00", final_cost: "4.00" } } },
+    { kind: "purchase", from: "2026-12-22", to: "2026-12-22", query: "", answer: { settled: false, linked: false, count: 1, rows: [row(7, "PRIME")], totals } },
+  ];
+  return made.map((one) => {
+    const { given, csv, name } = reportPage.invoices({ ...one, statuses, today: "2026-12-22", company: "Sample Mobile Traders" }), { columnStyles, ...options } = given;
+    return { ...one, csv, name, pdf: { ...options, figures: Object.keys(columnStyles).filter((n) => columnStyles[n].halign === "right").map(Number) } };
+  });
+}
+
+/* What the Linked Expenses report writes into its cells and files, for both kinds of company. */
+function links() {
+  const page = require(path.join(ROOT, "static", "js", "landed_cost_reports.js"));
+  const python = fs.readFileSync(path.join(ROOT, "landed_cost", "reports.py"), "utf8");
+  const words = (name) => Object.fromEntries([...python.match(new RegExp(`^${name} = \\{([\\s\\S]*?)^\\}`, "m"))[1]
+    .matchAll(/"(\w+)": gettext_noop\(\s*"([^"]*)"\)/g)].map(([, key, text]) => [key, text]));
+  const labels = { ...words("REPORT_LABELS"), ...words("AUTO_LABELS"), ...words("LIST_LABELS"), ...words("AUTO_LIST_LABELS") };
+  const target = (number, amount, more = {}) => ({ target: "bill", bill_id: number, bill_url: "/purchase/", opening: false, serial: null, amount, ...more });
+  const serial = (number, amount) => target(4, amount, { target: "serial", serial: number });
+  const row = (id, more = {}) => ({ id, kind: "payment", shown: [target(7, "1500.00")], amount: "1500.00", source: "manual", status: "attached", in_hand: "1000.00",
+    on_sold: "500.00", targets: 1, attached: "1500.00", eligible: true, paid_from: "CASH", posted_on: "2026-12-20", remaining: "0.00", on_returned: "0.00",
+    reference_no: `PMT-${id}`, expense_party: "TRANSPORT", bills: [{ bill_id: 7, vendor: "PRIME WHOLESALE" }], ...more });
+  const rows = [row(1), row(2, { kind: "contra", reference_no: null, paid_from: "HBL BANK", status: "partial", remaining: "250.50", attached: "1249.50", eligible: false }),
+    row(3, { kind: "charge", source: "bill", paid_from: null, shown: [target(9, "1234.50", { opening: true })], bills: [] }),
+    row(4, { status: "unattached", shown: [], targets: 0, attached: "0.00", remaining: "1500.00", in_hand: "0.00", on_sold: "0.00", source: null, bills: [] }),
+    row(5, { targets: 5, shown: [serial("SN-1", "500.00"), serial("SN-2", "500.00"), target(7, "100000.00")], in_hand: "0.00", on_returned: "1500.00" })];
+  const totals = { vouchers: 5, amount: "7500.00", attached: "5749.50", remaining: "1750.50", in_hand: "3000.00", on_sold: "1500.00", on_returned: "1500.00" };
+  // A bill number's direction marks stay on the screen.
+  const file = (cells) => cells.map((text) => String(text).replace(/[\u2066-\u2069]/g, ""));
+  const seven = ["date", "voucher", "expense", "amount", "attached_to", "where_now", "status"];
+  const table = (heads, cells, foot) => ({ head: heads.map((key) => labels[key]), rows: rows.map((one) => file(cells(labels, one))), csvRows: rows.map((one) => file(cells(labels, one, true))),
+    foot: file(foot(labels, totals)), footCsv: file(foot(labels, totals, true)) });
+  return { rows, totals, serial: table(page.REPORT_COLUMNS, page.reportCells, page.reportTotals), quantity: table(seven, page.autoCells, page.autoTotals) };
+}
+
 cases().then((made) => {
   const text = JSON.stringify(made, null, 1) + "\n";
   if (!process.argv.includes("--check")) {
@@ -259,7 +336,7 @@ cases().then((made) => {
     console.log(`${path.relative(ROOT, OUT)}: ${made.books.length} books, ${made.numbers.PKR.length} amounts`);
   } else if (fs.readFileSync(OUT, "utf8") !== text) {
     console.error("The website works its figures or its lines by quantity out differently now. Run node mobile_app/tool/website_cases.js, "
-      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart, lib/sale.dart and lib/returns.dart in line.");
+      + "then the app's own tests (scripts/run_mobile_tests.sh), and bring lib/board.dart, lib/amounts.dart, lib/sale.dart, lib/returns.dart, lib/reports.dart and lib/linked_list.dart in line.");
     process.exit(1);
   }
 }).catch((error) => { console.error(error); process.exit(1); });

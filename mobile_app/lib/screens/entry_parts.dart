@@ -904,6 +904,74 @@ class Unanswered extends StatelessWidget {
   );
 }
 
+/// A box for a name, a code or an address: it holds what its entry holds.
+class WordBox extends StatefulWidget {
+  const WordBox({
+    super.key,
+    required this.text,
+    required this.changed,
+    required this.label,
+    required this.icon,
+    this.focus,
+    this.hint,
+    this.problem,
+    this.most,
+    this.lines = 1,
+    this.capitals = TextCapitalization.none,
+    this.keyboard,
+  });
+
+  final String text;
+  final ValueChanged<String> changed;
+  final String label;
+  final IconData icon;
+  final FocusNode? focus;
+  final String? hint;
+  final String? problem;
+
+  /// The longest the website takes; null where it takes any.
+  final int? most;
+  final int lines;
+  final TextCapitalization capitals;
+  final TextInputType? keyboard;
+
+  @override
+  State<WordBox> createState() => _WordBoxState();
+}
+
+class _WordBoxState extends State<WordBox> {
+  late final _text = TextEditingController(text: widget.text);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: TextField(
+      controller: _text,
+      focusNode: widget.focus,
+      onChanged: widget.changed,
+      minLines: 1,
+      maxLines: widget.lines,
+      inputFormatters: [if (widget.most case final most?) LengthLimitingTextInputFormatter(most)],
+      autocorrect: false,
+      textCapitalization: widget.capitals,
+      keyboardType: widget.keyboard,
+      textInputAction: widget.lines > 1 ? TextInputAction.newline : TextInputAction.next,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hint,
+        errorText: widget.problem,
+        prefixIcon: Icon(widget.icon),
+      ),
+    ),
+  );
+}
+
 /// The description of an entry, or another text of it.
 class NoteBox extends StatelessWidget {
   const NoteBox({

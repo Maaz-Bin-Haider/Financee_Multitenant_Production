@@ -182,7 +182,7 @@ String daysText(int days) => counted(days, const Phrase('1 day'), const Phrase('
 
 /// The report as the website gives it out: a PDF, and a list for Excel.
 List<FileOffer> pendingFiles(Json report, ({String from, String to})? days) => [
-  (
+  FileOffer(
     format: Format.pdf,
     needs: 'pdf_export.reports',
     name: 'Pending_Drafts.pdf',
@@ -202,7 +202,7 @@ List<FileOffer> pendingFiles(Json report, ({String from, String to})? days) => [
       ],
     },
   ),
-  (
+  FileOffer(
     format: Format.csv,
     needs: 'excel_export',
     name: 'pending-drafts.csv',

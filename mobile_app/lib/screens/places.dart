@@ -2,17 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../desk.dart';
 import '../language.dart';
+import '../reports.dart' show Report;
 import '../session.dart';
 import '../unsaved.dart' show Doc;
 import 'confirm.dart';
 import 'draft.dart';
 import 'entering.dart' show start;
 import 'history.dart';
+import 'invoices.dart';
+import 'linked_list.dart';
 import 'locations.dart';
+import 'masters.dart';
 import 'opening_stock.dart';
+import 'outstanding.dart';
 import 'parts.dart';
 import 'pending.dart';
 import 'purchase.dart';
+import 'reports.dart';
 import 'return.dart';
 import 'sale.dart';
 import 'transfer.dart';
@@ -172,13 +178,20 @@ void openPlace(BuildContext context, Desk desk, Place place) => openPage(context
   Place.openingStock => HistoryPage(desk: desk, doc: Doc.openingStock, head: [EquityCard(desk)]),
   Place.pending => PendingPage(desk: desk),
   Place.locations => LocationsPage(desk: desk),
-  _ => switch (Doc.of(place.key)) {
-    final doc? => HistoryPage(desk: desk, doc: doc),
-    null => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
+  Place.listSale => InvoicesPage(desk: desk, doc: Doc.sale),
+  Place.listPurchase => InvoicesPage(desk: desk, doc: Doc.purchase),
+  Place.listAllocations => OutstandingPage(desk: desk),
+  Place.listLinked => LinkedListPage(desk: desk),
+  Place.party => MastersPage(desk: desk, doc: Doc.party),
+  Place.item => MastersPage(desk: desk, doc: Doc.item),
+  _ => switch ((Doc.of(place.key), Report.of(place.key))) {
+    (final doc?, _) => HistoryPage(desk: desk, doc: doc),
+    (_, final report?) => ReportPage(desk: desk, report: report),
+    _ => LaterPage(desk: desk, title: place.label.now, address: desk.stage.pages[place.key] ?? ''),
   },
 });
 
-void startNew(BuildContext context, Desk desk, Making making) => switch (Doc.of(making.key)) {
+void startNew(BuildContext context, Desk desk, Making making) => switch (Doc.of(making.place.key)) {
   final doc? => start(context, desk, doc),
   null => openPage(
     context,
@@ -186,16 +199,19 @@ void startNew(BuildContext context, Desk desk, Making making) => switch (Doc.of(
   ),
 };
 
-void openDocument(BuildContext context, Desk desk, Doc doc, int number) => openPage(context, switch (doc) {
-  Doc.sale => SalePage(desk: desk, number: number),
-  Doc.purchase => PurchasePage(desk: desk, number: number),
-  Doc.saleReturn || Doc.purchaseReturn || Doc.draftReturn => ReturnPage(desk: desk, doc: doc, number: number),
-  Doc.draft => DraftPage(desk: desk, number: number),
-  Doc.confirm => ConfirmPage(desk: desk, number: number),
-  Doc.transfer => TransferPage(desk: desk, number: number),
-  Doc.openingStock => OpeningStockPage(desk: desk, number: number),
-  Doc.receipt || Doc.payment || Doc.contra => VoucherPage(desk: desk, doc: doc, number: number),
-});
+/// A party or an item is opened by its [name].
+void openDocument(BuildContext context, Desk desk, Doc doc, int number, {String name = ''}) =>
+    openPage(context, switch (doc) {
+      Doc.sale => SalePage(desk: desk, number: number),
+      Doc.purchase => PurchasePage(desk: desk, number: number),
+      Doc.saleReturn || Doc.purchaseReturn || Doc.draftReturn => ReturnPage(desk: desk, doc: doc, number: number),
+      Doc.draft => DraftPage(desk: desk, number: number),
+      Doc.confirm => ConfirmPage(desk: desk, number: number),
+      Doc.transfer => TransferPage(desk: desk, number: number),
+      Doc.openingStock => OpeningStockPage(desk: desk, number: number),
+      Doc.receipt || Doc.payment || Doc.contra => VoucherPage(desk: desk, doc: doc, number: number),
+      Doc.party || Doc.item => MasterPage(desk: desk, doc: doc, number: number, name: name),
+    });
 
 /// What the "New" button starts.
 Future<void> showNew(BuildContext context, Desk desk) => showSheet(

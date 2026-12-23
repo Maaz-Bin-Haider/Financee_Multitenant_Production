@@ -17,6 +17,7 @@ class ShareBox extends StatefulWidget {
     required this.document,
     required this.name,
     this.format = Format.pdf,
+    this.scripts,
     this.ticket,
   });
 
@@ -25,6 +26,10 @@ class ShareBox extends StatefulWidget {
 
   /// What web/phone.js makes it from.
   final Map<String, Object?> document;
+
+  /// Which of the website's scripts it takes, where they are not those of its
+  /// format.
+  final String? scripts;
 
   /// What the file is called until it is made.
   final String name;
@@ -53,7 +58,7 @@ class _ShareBoxState extends State<ShareBox> {
     try {
       file = await widget.desk.phone.file(
         widget.format,
-        widget.desk.stage.scripts[widget.format.name] ?? const [],
+        widget.desk.stage.scripts[widget.scripts ?? widget.format.name] ?? const [],
         // The website's page names the company's currency to its scripts.
         {'currency': widget.desk.stage.currency, ...widget.document},
       );

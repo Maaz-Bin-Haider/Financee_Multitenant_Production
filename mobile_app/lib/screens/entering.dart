@@ -8,6 +8,7 @@ import '../desk.dart';
 import '../drafts.dart';
 import '../intake.dart';
 import '../language.dart';
+import '../masters.dart';
 import '../returns.dart';
 import '../sale.dart';
 import '../transfers.dart';
@@ -17,6 +18,7 @@ import 'confirm.dart';
 import 'draft_entry.dart';
 import 'entry_parts.dart';
 import 'intake_entry.dart';
+import 'master_entry.dart';
 import 'parts.dart';
 import 'places.dart' show openPage;
 import 'return_entry.dart';
@@ -32,6 +34,7 @@ Widget _entryPage(Desk desk, Unsaved entry, {bool again = false}) => switch (ent
   final DraftEntry draft => DraftEntryPage(desk: desk, entry: draft, again: again),
   final ConfirmEntry confirm => ConfirmEntryPage(desk: desk, entry: confirm, again: again),
   final TransferEntry transfer => TransferEntryPage(desk: desk, entry: transfer, again: again),
+  final MasterEntry master => MasterEntryPage(desk: desk, entry: master, again: again),
   _ => throw ArgumentError(entry.doc),
 };
 
@@ -46,6 +49,7 @@ Unsaved newEntry(Desk desk, Doc doc, {String party = ''}) {
     Doc.draft => DraftEntry(session, day: today)..party = party,
     Doc.draftReturn => DraftReturnEntry(session, day: today),
     Doc.transfer => TransferEntry(session, day: today),
+    Doc.party || Doc.item => MasterEntry(doc),
     Doc.confirm => throw ArgumentError(doc), // it begins with a draft
   };
 }
@@ -93,6 +97,7 @@ Future<void> startChange(BuildContext context, Desk desk, Unsaved entry) async {
 /// "New Sale", or "Sale Invoice #41".
 String titleOf(Unsaved entry) => switch (entry) {
   Unsaved(number: null) => entry.doc.fresh.now,
+  MasterEntry(:final was) => apart(was),
   TransferEntry(:final called) => '${entry.doc.named.now} ${ltr(called)}',
   _ => numbered(entry.doc, entry.number!),
 };

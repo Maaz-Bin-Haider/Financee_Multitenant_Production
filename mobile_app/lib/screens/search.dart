@@ -7,9 +7,10 @@ import '../finder.dart';
 import '../language.dart';
 import '../matcher.dart';
 import '../session.dart';
+import '../masters.dart' show partyKind;
 import '../unsaved.dart' show Doc;
 import 'all.dart' show CompanyTitle;
-import 'entering.dart' show start;
+import 'masters.dart';
 import 'parts.dart';
 import 'places.dart';
 
@@ -175,43 +176,19 @@ class _SearchPageState extends State<SearchPage> {
           : pieces != null
           ? (units(pieces) > 0 ? Tone.good : Tone.bad)
           : null,
-      open: () => showFound(
+      // What stands here is known already, and its page has no address for it.
+      open: () => openPage(
         context,
-        widget.desk,
-        name,
-        [
-          if (party) ...[
-            (tr('Type'), about),
-            (tr('Balance'), now),
-            (tr('Contact'), '${row['contact_info'] ?? ''}'),
-            (tr('Address'), '${row['address'] ?? ''}'),
-          ] else ...[
-            (tr('Brand'), '${row['brand'] ?? ''}'),
-            (tr('Category'), '${row['category'] ?? ''}'),
-            (tr('Item Code'), '${row['item_code'] ?? ''}'),
-            (tr('Sale price'), _money(row['sale_price'])),
-            (tr('Stock'), now),
-          ],
-        ],
-        address: '${_stage.pages[names.one]}?${names.one}=${row[names.id]}',
-        acts: party ? _actsWith(name, kind) : const [],
+        MasterPage(
+          desk: widget.desk,
+          doc: party ? Doc.party : Doc.item,
+          number: units(row[names.id]),
+          name: name,
+          known: [if (now.isNotEmpty) (party ? tr('Balance') : tr('Stock'), now)],
+        ),
       ),
     );
   }
-
-  /// What can be entered for a party of that kind, as the website's search
-  /// offers it (`ACTIONS` of spotlight/policy.py).
-  List<(IconData, String, VoidCallback)> _actsWith(String name, String kind) => [
-    for (final (doc, icon, kinds) in const [
-      (Doc.receipt, Icons.call_received, ['Customer', 'Vendor', 'Both', 'Expense']),
-      (Doc.payment, Icons.call_made, ['Customer', 'Vendor', 'Both', 'Expense']),
-      (Doc.sale, Icons.shopping_cart_checkout, ['Customer', 'Both']),
-      (Doc.purchase, Icons.shopping_bag_outlined, ['Vendor', 'Both']),
-      (Doc.draft, Icons.edit_note, ['Customer', 'Both']),
-    ])
-      if (kinds.contains(kind) && widget.desk.mayAdd(doc))
-        (icon, doc.fresh.now, () => start(context, widget.desk, doc, party: name)),
-  ];
 
   Widget _serial(Json row, List<String> words) {
     String side(Object? from, String party, String price, String date) => from is Json
@@ -276,15 +253,6 @@ class _SearchPageState extends State<SearchPage> {
 /// The picture of a kind of document, as its page has it.
 IconData iconOfKind(String kind) => Place.of(kind)?.icon ?? Icons.description_outlined;
 
-/// The website's word for a kind of party.
-String partyKind(String kind) => switch (kind) {
-  'Customer' => tr('Customer'),
-  'Vendor' => tr('Vendor'),
-  'Both' => tr('Both'),
-  'Expense' => tr('Expense'),
-  _ => kind,
-};
-
 /// What is known of a result, and the way to its page on the website until the
 /// app has one.
 Future<void> showFound(
@@ -293,22 +261,12 @@ Future<void> showFound(
   String title,
   List<(String, String)> facts, {
   String address = '',
-  List<(IconData, String, VoidCallback)> acts = const [],
 }) => showSheet(
   context,
   title,
   (sheet) => [
     for (final (name, value) in facts)
       if (value.isNotEmpty) Line(name, figure: value),
-    for (final (icon, label, act) in acts)
-      ListTile(
-        leading: Pic(icon, color: Theme.of(sheet).colorScheme.primary),
-        title: Text(label),
-        onTap: () {
-          Navigator.of(sheet).pop();
-          act();
-        },
-      ),
     if (address.isNotEmpty)
       Padding(
         padding: const EdgeInsets.all(16),

@@ -51,6 +51,15 @@ String exact(int hundredths) {
   return '${hundredths < 0 ? '−' : ''}${grouped(size ~/ 100)}${part == 0 ? '' : '.${'$part'.padLeft(2, '0')}'}';
 }
 
+/// With its hundredths always, as the reports' files have it: 1,234.00 or -320.50.
+String full(int hundredths) {
+  final size = hundredths.abs();
+  return '${hundredths < 0 ? '-' : ''}${grouped(size ~/ 100)}.${'${size % 100}'.padLeft(2, '0')}';
+}
+
+/// The same for a spreadsheet, which groups them itself: 1234.00.
+String bare(int hundredths) => full(hundredths).replaceAll(',', '');
+
 /// As a PDF has it: PKR 1,234.50 or -PKR 320.00.
 String printed(int hundredths, String currency) {
   final size = hundredths.abs();

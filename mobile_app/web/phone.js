@@ -21,7 +21,7 @@
                    the website's own scripts say it, so that a document is the
                    same from both; {filename, drawn: [script, function,
                    [arguments]]} has one draw it that has a design of its own,
-                   or return_pdf.js or transfer_pdf.js beside this file.
+                   or one of the scripts beside this file (OWN).
                    {currency} is the company's, which the website's page names
                    to its scripts: it is never left from another company
                    Made BEFORE the user taps Share: a phone opens its share
@@ -59,7 +59,8 @@
                VENDOR + "jspdf-autotable-3.5.31/jspdf.plugin.autotable.min.js"];
   const EXCEL = VENDOR + "exceljs-4.3.0/exceljs.min.js";
   // What the website has no script of its own for.
-  const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js", FinanceeTransferPdf: FILES + "transfer_pdf.js" };
+  const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js", FinanceeTransferPdf: FILES + "transfer_pdf.js",
+                FinanceeReportTable: FILES + "report_table.js", FinanceeLedgerFiles: FILES + "ledger_files.js" };
   const LONGEST = 1600;   // pixels of a frame the reader looks at: small print needs many, each costs time
   const READING = { formats: ["AllIndustrial", "EANUPC", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8 };
 
@@ -230,6 +231,7 @@
 
   const asFile = (content, name, type) => new root.File([content], name, { type });
   const made = ([script, name, given]) => root[script][name](...given);
+  const ours = (by) => by && OWN[by[0]] && load(OWN[by[0]]);
 
   /* What Dart sends. The marks that keep a figure in order on a page written
      from right to left (lib/language.dart) are no letters of the PDF's own font,
@@ -240,11 +242,11 @@
   }
 
   async function pdf(scripts, json) {
-    for (const script of PDF) await load(script);
-    await website(scripts);
     const { made: by, drawn: own, currency, ...rest } = given(json);
+    for (const script of PDF) await load(script);
+    await ours(own);
+    await website(scripts);
     root.FINANCEE_CURRENCY = currency;
-    if (own && OWN[own[0]]) await load(OWN[own[0]]);
     const { filename, ...document } = { ...rest, ...(by && made(by)) };
     const library = root.jspdf.jsPDF;
     const file = drawn(() => (own ? made([own[0], own[1], [library, ...own[2]]])
@@ -253,8 +255,9 @@
   }
 
   async function csv(scripts, json) {
-    await website(scripts);
     const { filename, made: by, currency } = given(json);
+    await ours(by);
+    await website(scripts);
     root.FINANCEE_CURRENCY = currency;
     // The mark in front tells Excel that it is UTF-8.
     return ready(asFile("\uFEFF" + made(by), filename, "text/csv"));

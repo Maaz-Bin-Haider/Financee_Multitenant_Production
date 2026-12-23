@@ -156,9 +156,14 @@ void main() {
           'attaches': false,
         },
         '/receipts/party-balance/': {'found': true, 'balance': '5'},
+        '/parties/update-party/': const Told({
+          'status': 'found',
+          'party': {'party_id': 1, 'party_name': 'Ali & Sons', 'party_type': 'Customer', 'opening_balance': 0},
+        }, version: 'v1'),
       });
       await tab(tester, 'Search');
       await type(tester, 'ali');
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(ListTile).first);
       await tester.pumpAndSettle();
     }

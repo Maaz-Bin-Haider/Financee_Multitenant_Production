@@ -778,6 +778,1654 @@
    }
   ]
  },
+ "reports": [
+  {
+   "report": "ledger",
+   "party": "AL NOOR & SONS",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "answer": [
+    {
+     "entry_date": "2026-11-30",
+     "journal_id": null,
+     "description": "Opening Balance",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "500.00",
+     "credit": "0.00",
+     "running_balance": "500.00",
+     "created_by": null
+    },
+    {
+     "entry_date": "2026-12-02",
+     "journal_id": 71,
+     "description": "Sale Invoice 9",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "2901.00",
+     "credit": "0.00",
+     "running_balance": "3401.00",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-03",
+     "journal_id": 72,
+     "description": "Paid, \"in part\"",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "0.00",
+     "credit": "3500.50",
+     "running_balance": "-99.50",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-20",
+     "journal_id": 73,
+     "description": " two  words ",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "0.00",
+     "credit": "0.50",
+     "running_balance": "-100.00",
+     "created_by": "sara"
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Party Ledger",
+    "about": "Account statement for AL NOOR & SONS",
+    "filters": [
+     [
+      "Party",
+      "AL NOOR & SONS"
+     ],
+     [
+      "From",
+      "01 Dec 2026"
+     ],
+     [
+      "To",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[entry_date]",
+     "[journal_id]",
+     "[description]",
+     "[party_name]",
+     "[account_type]",
+     "[debit]",
+     "[credit]",
+     "[running_balance]"
+    ],
+    "rows": [
+     [
+      "2026-11-30",
+      "",
+      "Opening Balance",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "500.00",
+      "0.00",
+      "500.00"
+     ],
+     [
+      "2026-12-02",
+      "71",
+      "Sale Invoice 9",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "2901.00",
+      "0.00",
+      "3401.00"
+     ],
+     [
+      "2026-12-03",
+      "72",
+      "Paid, \"in part\"",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "0.00",
+      "3500.50",
+      "-99.50"
+     ],
+     [
+      "2026-12-20",
+      "73",
+      "two  words",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "0.00",
+      "0.50",
+      "-100.00"
+     ]
+    ],
+    "foot": []
+   }
+  },
+  {
+   "report": "ledger",
+   "party": "AL NOOR & SONS",
+   "from": "2000-01-01",
+   "to": "2026-12-22",
+   "answer": [
+    {
+     "entry_date": "2026-12-02",
+     "journal_id": 71,
+     "description": "Sale Invoice 9",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "2901.00",
+     "credit": "0.00",
+     "running_balance": "3401.00",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-03",
+     "journal_id": 72,
+     "description": "Paid, \"in part\"",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "0.00",
+     "credit": "3500.50",
+     "running_balance": "-99.50",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-20",
+     "journal_id": 73,
+     "description": " two  words ",
+     "party_name": "AL NOOR & SONS",
+     "account_type": "Accounts Receivable",
+     "debit": "0.00",
+     "credit": "0.50",
+     "running_balance": "-100.00",
+     "created_by": "sara"
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Party Ledger",
+    "about": "Account statement for AL NOOR & SONS",
+    "filters": [
+     [
+      "Party",
+      "AL NOOR & SONS"
+     ],
+     [
+      "From",
+      "01 Jan 2000"
+     ],
+     [
+      "To",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[entry_date]",
+     "[journal_id]",
+     "[description]",
+     "[party_name]",
+     "[account_type]",
+     "[debit]",
+     "[credit]",
+     "[running_balance]"
+    ],
+    "rows": [
+     [
+      "2026-12-02",
+      "71",
+      "Sale Invoice 9",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "2901.00",
+      "0.00",
+      "3401.00"
+     ],
+     [
+      "2026-12-03",
+      "72",
+      "Paid, \"in part\"",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "0.00",
+      "3500.50",
+      "-99.50"
+     ],
+     [
+      "2026-12-20",
+      "73",
+      "two  words",
+      "AL NOOR & SONS",
+      "Accounts Receivable",
+      "0.00",
+      "0.50",
+      "-100.00"
+     ]
+    ],
+    "foot": []
+   }
+  },
+  {
+   "report": "cash",
+   "from": "2026-01-01",
+   "to": "2026-12-22",
+   "answer": [
+    {
+     "entry_date": "2026-11-30",
+     "journal_id": null,
+     "description": "Opening Balance",
+     "party_name": "AL NOOR & SONS",
+     "debit": "500.00",
+     "credit": "0.00",
+     "balance": "500.0000",
+     "created_by": null
+    },
+    {
+     "entry_date": "2026-12-02",
+     "journal_id": 71,
+     "description": "Sale Invoice 9",
+     "party_name": "AL NOOR & SONS",
+     "debit": "2901.00",
+     "credit": "0.00",
+     "balance": "3401.0000",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-03",
+     "journal_id": 72,
+     "description": "Paid, \"in part\"",
+     "party_name": "AL NOOR & SONS",
+     "debit": "0.00",
+     "credit": "3500.50",
+     "balance": "-99.5000",
+     "created_by": "sara"
+    },
+    {
+     "entry_date": "2026-12-20",
+     "journal_id": 73,
+     "description": " two  words ",
+     "party_name": "AL NOOR & SONS",
+     "debit": "0.00",
+     "credit": "0.50",
+     "balance": "-100.0000",
+     "created_by": "sara"
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Cash Ledger",
+    "about": "Cash account transactions",
+    "filters": [
+     [
+      "From",
+      "01 Jan 2026"
+     ],
+     [
+      "To",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[entry_date]",
+     "[journal_id]",
+     "[description]",
+     "[party_name]",
+     "[debit]",
+     "[credit]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "2026-11-30",
+      "",
+      "Opening Balance",
+      "AL NOOR & SONS",
+      "500.00",
+      "0.00",
+      "500.0000"
+     ],
+     [
+      "2026-12-02",
+      "71",
+      "Sale Invoice 9",
+      "AL NOOR & SONS",
+      "2901.00",
+      "0.00",
+      "3401.0000"
+     ],
+     [
+      "2026-12-03",
+      "72",
+      "Paid, \"in part\"",
+      "AL NOOR & SONS",
+      "0.00",
+      "3500.50",
+      "-99.5000"
+     ],
+     [
+      "2026-12-20",
+      "73",
+      "two  words",
+      "AL NOOR & SONS",
+      "0.00",
+      "0.50",
+      "-100.0000"
+     ]
+    ],
+    "foot": []
+   }
+  },
+  {
+   "report": "trial",
+   "answer": {
+    "rows": [
+     {
+      "code": null,
+      "name": "AL NOOR, SONS",
+      "type": "Accounts Receivable",
+      "total_debit": 120500.5,
+      "total_credit": 20000,
+      "balance": 100500.5
+     },
+     {
+      "code": "1000",
+      "name": "Cash",
+      "type": "Asset",
+      "total_debit": 1500,
+      "total_credit": 0.75,
+      "balance": 1499.25
+     },
+     {
+      "code": "4000",
+      "name": "Sales Revenue",
+      "type": "Revenue",
+      "total_debit": 0,
+      "total_credit": 102000,
+      "balance": -102000
+     }
+    ],
+    "totals": {
+     "total_debit": "122000.50",
+     "total_credit": "122000.75",
+     "balance": "-0.25"
+    }
+   },
+   "today": "2026-12-22",
+   "table": {
+    "title": "Trial Balance",
+    "about": "Summary of all account balances",
+    "filters": [],
+    "head": [
+     "[code]",
+     "[name]",
+     "[type]",
+     "[total_debit]",
+     "[total_credit]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "",
+      "AL NOOR, SONS",
+      "Accounts Receivable",
+      "120500.5",
+      "20000",
+      "100500.5"
+     ],
+     [
+      "1000",
+      "Cash",
+      "Asset",
+      "1500",
+      "0.75",
+      "1499.25"
+     ],
+     [
+      "4000",
+      "Sales Revenue",
+      "Revenue",
+      "0",
+      "102000",
+      "-102000"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Full journal totals",
+       "colSpan": 3
+      },
+      {
+       "content": "122,000.50",
+       "colSpan": 1
+      },
+      {
+       "content": "122,000.75",
+       "colSpan": 1
+      },
+      {
+       "content": "-0.25",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "receivable",
+   "answer": [
+    {
+     "name": "AL NOOR, SONS",
+     "balance": 100500.5
+    },
+    {
+     "name": "THE \"BEST\" SHOP",
+     "balance": 1499.25
+    },
+    {
+     "name": "CITY PHONES",
+     "balance": 250
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Accounts Receivable",
+    "about": "Outstanding amounts owed to us",
+    "filters": [],
+    "head": [
+     "[name]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "AL NOOR, SONS",
+      "100500.5"
+     ],
+     [
+      "THE \"BEST\" SHOP",
+      "1499.25"
+     ],
+     [
+      "CITY PHONES",
+      "250"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "102,249.75",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "payable",
+   "answer": [
+    {
+     "name": "PRIME WHOLESALE",
+     "balance": 1234567.89
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Accounts Payable",
+    "about": "Outstanding amounts we owe",
+    "filters": [],
+    "head": [
+     "[name]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "PRIME WHOLESALE",
+      "1234567.89"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "1,234,567.89",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "banks",
+   "answer": {
+    "accounts": [
+     {
+      "account": "HBL & CO",
+      "debit_balance": 250000,
+      "credit_balance": 0
+     },
+     {
+      "account": "MEEZAN",
+      "debit_balance": 0,
+      "credit_balance": 1200.1
+     }
+    ],
+    "debit_total": 250000,
+    "credit_total": 1200.1
+   },
+   "today": "2026-12-22",
+   "table": {
+    "title": "Bank Accounts",
+    "about": "",
+    "filters": [],
+    "head": [
+     "[account]",
+     "[debit_balance]",
+     "[credit_balance]"
+    ],
+    "rows": [
+     [
+      "HBL & CO",
+      "250000.00",
+      "0.00"
+     ],
+     [
+      "MEEZAN",
+      "0.00",
+      "1200.10"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "250,000.00",
+       "colSpan": 1
+      },
+      {
+       "content": "1,200.10",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "expenses",
+   "answer": [
+    {
+     "name": "RENT",
+     "balance": 45000
+    },
+    {
+     "name": "TEA & CAKE",
+     "balance": 1250.5
+    },
+    {
+     "name": "MONEY BACK",
+     "balance": -20
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Expenses",
+    "about": "Current balances",
+    "filters": [],
+    "head": [
+     "[expense]",
+     "[balance]"
+    ],
+    "rows": [
+     [
+      "RENT",
+      "45000.00"
+     ],
+     [
+      "TEA & CAKE",
+      "1250.50"
+     ],
+     [
+      "MONEY BACK",
+      "-20.00"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "46,230.50",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "expenses",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "answer": [
+    {
+     "name": "RENT",
+     "spent": 15000,
+     "closing_balance": 45000
+    },
+    {
+     "name": "TEA, CAKE",
+     "spent": 0.1,
+     "closing_balance": 1250.5
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Expenses",
+    "about": "Date range",
+    "filters": [
+     [
+      "From Date",
+      "01 Dec 2026"
+     ],
+     [
+      "To Date",
+      "22 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[expense]",
+     "[spent]",
+     "[closing_balance]"
+    ],
+    "rows": [
+     [
+      "RENT",
+      "15000.00",
+      "45000.00"
+     ],
+     [
+      "TEA, CAKE",
+      "0.10",
+      "1250.50"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "15,000.10",
+       "colSpan": 1
+      },
+      {
+       "content": "46,250.50",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "report": "expenses",
+   "from": "2026-12-21",
+   "to": "2026-12-21",
+   "answer": [
+    {
+     "name": "RENT",
+     "spent": -15.25,
+     "closing_balance": 0
+    }
+   ],
+   "today": "2026-12-22",
+   "table": {
+    "title": "Expenses",
+    "about": "One day",
+    "filters": [
+     [
+      "Date",
+      "21 Dec 2026"
+     ]
+    ],
+    "head": [
+     "[expense]",
+     "[spent]",
+     "[closing_balance]"
+    ],
+    "rows": [
+     [
+      "RENT",
+      "-15.25",
+      "0.00"
+     ]
+    ],
+    "foot": [
+     [
+      {
+       "content": "Displayed totals",
+       "colSpan": 1
+      },
+      {
+       "content": "-15.25",
+       "colSpan": 1
+      },
+      {
+       "content": "0.00",
+       "colSpan": 1
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "links": {
+  "rows": [
+   {
+    "id": 1,
+    "kind": "payment",
+    "shown": [
+     {
+      "target": "bill",
+      "bill_id": 7,
+      "bill_url": "/purchase/",
+      "opening": false,
+      "serial": null,
+      "amount": "1500.00"
+     }
+    ],
+    "amount": "1500.00",
+    "source": "manual",
+    "status": "attached",
+    "in_hand": "1000.00",
+    "on_sold": "500.00",
+    "targets": 1,
+    "attached": "1500.00",
+    "eligible": true,
+    "paid_from": "CASH",
+    "posted_on": "2026-12-20",
+    "remaining": "0.00",
+    "on_returned": "0.00",
+    "reference_no": "PMT-1",
+    "expense_party": "TRANSPORT",
+    "bills": [
+     {
+      "bill_id": 7,
+      "vendor": "PRIME WHOLESALE"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "kind": "contra",
+    "shown": [
+     {
+      "target": "bill",
+      "bill_id": 7,
+      "bill_url": "/purchase/",
+      "opening": false,
+      "serial": null,
+      "amount": "1500.00"
+     }
+    ],
+    "amount": "1500.00",
+    "source": "manual",
+    "status": "partial",
+    "in_hand": "1000.00",
+    "on_sold": "500.00",
+    "targets": 1,
+    "attached": "1249.50",
+    "eligible": false,
+    "paid_from": "HBL BANK",
+    "posted_on": "2026-12-20",
+    "remaining": "250.50",
+    "on_returned": "0.00",
+    "reference_no": null,
+    "expense_party": "TRANSPORT",
+    "bills": [
+     {
+      "bill_id": 7,
+      "vendor": "PRIME WHOLESALE"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "kind": "charge",
+    "shown": [
+     {
+      "target": "bill",
+      "bill_id": 9,
+      "bill_url": "/purchase/",
+      "opening": true,
+      "serial": null,
+      "amount": "1234.50"
+     }
+    ],
+    "amount": "1500.00",
+    "source": "bill",
+    "status": "attached",
+    "in_hand": "1000.00",
+    "on_sold": "500.00",
+    "targets": 1,
+    "attached": "1500.00",
+    "eligible": true,
+    "paid_from": null,
+    "posted_on": "2026-12-20",
+    "remaining": "0.00",
+    "on_returned": "0.00",
+    "reference_no": "PMT-3",
+    "expense_party": "TRANSPORT",
+    "bills": []
+   },
+   {
+    "id": 4,
+    "kind": "payment",
+    "shown": [],
+    "amount": "1500.00",
+    "source": null,
+    "status": "unattached",
+    "in_hand": "0.00",
+    "on_sold": "0.00",
+    "targets": 0,
+    "attached": "0.00",
+    "eligible": true,
+    "paid_from": "CASH",
+    "posted_on": "2026-12-20",
+    "remaining": "1500.00",
+    "on_returned": "0.00",
+    "reference_no": "PMT-4",
+    "expense_party": "TRANSPORT",
+    "bills": []
+   },
+   {
+    "id": 5,
+    "kind": "payment",
+    "shown": [
+     {
+      "target": "serial",
+      "bill_id": 4,
+      "bill_url": "/purchase/",
+      "opening": false,
+      "serial": "SN-1",
+      "amount": "500.00"
+     },
+     {
+      "target": "serial",
+      "bill_id": 4,
+      "bill_url": "/purchase/",
+      "opening": false,
+      "serial": "SN-2",
+      "amount": "500.00"
+     },
+     {
+      "target": "bill",
+      "bill_id": 7,
+      "bill_url": "/purchase/",
+      "opening": false,
+      "serial": null,
+      "amount": "100000.00"
+     }
+    ],
+    "amount": "1500.00",
+    "source": "manual",
+    "status": "attached",
+    "in_hand": "0.00",
+    "on_sold": "500.00",
+    "targets": 5,
+    "attached": "1500.00",
+    "eligible": true,
+    "paid_from": "CASH",
+    "posted_on": "2026-12-20",
+    "remaining": "0.00",
+    "on_returned": "1500.00",
+    "reference_no": "PMT-5",
+    "expense_party": "TRANSPORT",
+    "bills": [
+     {
+      "bill_id": 7,
+      "vendor": "PRIME WHOLESALE"
+     }
+    ]
+   }
+  ],
+  "totals": {
+   "vouchers": 5,
+   "amount": "7500.00",
+   "attached": "5749.50",
+   "remaining": "1750.50",
+   "in_hand": "3000.00",
+   "on_sold": "1500.00",
+   "on_returned": "1500.00"
+  },
+  "serial": {
+   "head": [
+    "Date",
+    "Reference",
+    "Expense account",
+    "Paid from",
+    "Expense amount",
+    "Attached to stock",
+    "Not attached",
+    "Status",
+    "Source",
+    "Attached to",
+    "On stock in hand",
+    "On sold stock",
+    "On stock returned to vendor"
+   ],
+   "rows": [
+    [
+     "2026-12-20",
+     "PMT-1",
+     "TRANSPORT",
+     "CASH",
+     "1,500.00",
+     "1,500.00",
+     "0.00",
+     "Attached",
+     "Attached by hand",
+     "Purchase bill #7 (1,500.00)",
+     "1,000.00",
+     "500.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "#2",
+     "TRANSPORT",
+     "HBL BANK",
+     "1,500.00",
+     "1,249.50",
+     "250.50",
+     "Partly attached · No longer an expense account",
+     "Attached by hand",
+     "Purchase bill #7 (1,500.00)",
+     "1,000.00",
+     "500.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "PMT-3",
+     "TRANSPORT",
+     "",
+     "1,500.00",
+     "1,500.00",
+     "0.00",
+     "Attached",
+     "Shipping on the bill",
+     "Opening stock #9 (1,234.50)",
+     "1,000.00",
+     "500.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "PMT-4",
+     "TRANSPORT",
+     "CASH",
+     "1,500.00",
+     "0.00",
+     "1,500.00",
+     "Not attached",
+     "",
+     "",
+     "0.00",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "PMT-5",
+     "TRANSPORT",
+     "CASH",
+     "1,500.00",
+     "1,500.00",
+     "0.00",
+     "Attached",
+     "Attached by hand",
+     "Serial SN-1 (500.00); Serial SN-2 (500.00); Purchase bill #7 (100,000.00); +2 more",
+     "0.00",
+     "500.00",
+     "1,500.00"
+    ]
+   ],
+   "csvRows": [
+    [
+     "2026-12-20",
+     "PMT-1",
+     "TRANSPORT",
+     "CASH",
+     "1500.00",
+     "1500.00",
+     "0.00",
+     "Attached",
+     "Attached by hand",
+     "Purchase bill #7 (1,500.00)",
+     "1000.00",
+     "500.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "#2",
+     "TRANSPORT",
+     "HBL BANK",
+     "1500.00",
+     "1249.50",
+     "250.50",
+     "Partly attached · No longer an expense account",
+     "Attached by hand",
+     "Purchase bill #7 (1,500.00)",
+     "1000.00",
+     "500.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "PMT-3",
+     "TRANSPORT",
+     "",
+     "1500.00",
+     "1500.00",
+     "0.00",
+     "Attached",
+     "Shipping on the bill",
+     "Opening stock #9 (1,234.50)",
+     "1000.00",
+     "500.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "PMT-4",
+     "TRANSPORT",
+     "CASH",
+     "1500.00",
+     "0.00",
+     "1500.00",
+     "Not attached",
+     "",
+     "",
+     "0.00",
+     "0.00",
+     "0.00"
+    ],
+    [
+     "2026-12-20",
+     "PMT-5",
+     "TRANSPORT",
+     "CASH",
+     "1500.00",
+     "1500.00",
+     "0.00",
+     "Attached",
+     "Attached by hand",
+     "Serial SN-1 (500.00); Serial SN-2 (500.00); Purchase bill #7 (100,000.00); +2 more",
+     "0.00",
+     "500.00",
+     "1500.00"
+    ]
+   ],
+   "foot": [
+    "Total",
+    "5",
+    "",
+    "",
+    "7,500.00",
+    "5,749.50",
+    "1,750.50",
+    "",
+    "",
+    "",
+    "3,000.00",
+    "1,500.00",
+    "1,500.00"
+   ],
+   "footCsv": [
+    "Total",
+    "5",
+    "",
+    "",
+    "7500.00",
+    "5749.50",
+    "1750.50",
+    "",
+    "",
+    "",
+    "3000.00",
+    "1500.00",
+    "1500.00"
+   ]
+  },
+  "quantity": {
+   "head": [
+    "Date",
+    "Voucher",
+    "Expense",
+    "Amount",
+    "Attached to",
+    "Where it is now",
+    "Status"
+   ],
+   "rows": [
+    [
+     "2026-12-20",
+     "Payment PMT-1",
+     "TRANSPORT (Paid from: CASH)",
+     "1,500.00",
+     "Purchase bill #7 · PRIME WHOLESALE",
+     "In stock 1,000.00 · Sold 500.00",
+     "Attached"
+    ],
+    [
+     "2026-12-20",
+     "Contra entry #2",
+     "TRANSPORT (Paid from: HBL BANK)",
+     "1,500.00",
+     "Purchase bill #7 · PRIME WHOLESALE",
+     "In stock 1,000.00 · Sold 500.00",
+     "Partly attached · No longer an expense account · Not attached: 250.50"
+    ],
+    [
+     "2026-12-20",
+     "Shipping on the bill PMT-3",
+     "TRANSPORT",
+     "1,500.00",
+     "Opening stock #9",
+     "In stock 1,000.00 · Sold 500.00",
+     "Attached"
+    ],
+    [
+     "2026-12-20",
+     "Payment PMT-4",
+     "TRANSPORT (Paid from: CASH)",
+     "1,500.00",
+     "",
+     "",
+     "Not attached"
+    ],
+    [
+     "2026-12-20",
+     "Payment PMT-5",
+     "TRANSPORT (Paid from: CASH)",
+     "1,500.00",
+     "Purchase bill #4 (500.00); Purchase bill #4 (500.00); Purchase bill #7 · PRIME WHOLESALE (100,000.00); +2 more",
+     "Sold 500.00 · Returned to vendor 1,500.00",
+     "Attached"
+    ]
+   ],
+   "csvRows": [
+    [
+     "2026-12-20",
+     "Payment PMT-1",
+     "TRANSPORT (Paid from: CASH)",
+     "1500.00",
+     "Purchase bill #7 · PRIME WHOLESALE",
+     "In stock 1000.00 · Sold 500.00",
+     "Attached"
+    ],
+    [
+     "2026-12-20",
+     "Contra entry #2",
+     "TRANSPORT (Paid from: HBL BANK)",
+     "1500.00",
+     "Purchase bill #7 · PRIME WHOLESALE",
+     "In stock 1000.00 · Sold 500.00",
+     "Partly attached · No longer an expense account · Not attached: 250.50"
+    ],
+    [
+     "2026-12-20",
+     "Shipping on the bill PMT-3",
+     "TRANSPORT",
+     "1500.00",
+     "Opening stock #9",
+     "In stock 1000.00 · Sold 500.00",
+     "Attached"
+    ],
+    [
+     "2026-12-20",
+     "Payment PMT-4",
+     "TRANSPORT (Paid from: CASH)",
+     "1500.00",
+     "",
+     "",
+     "Not attached"
+    ],
+    [
+     "2026-12-20",
+     "Payment PMT-5",
+     "TRANSPORT (Paid from: CASH)",
+     "1500.00",
+     "Purchase bill #4 (500.00); Purchase bill #4 (500.00); Purchase bill #7 · PRIME WHOLESALE (100000.00); +2 more",
+     "Sold 500.00 · Returned to vendor 1500.00",
+     "Attached"
+    ]
+   ],
+   "foot": [
+    "Total",
+    "5",
+    "",
+    "7,500.00",
+    "",
+    "In stock 3,000.00 · Sold 1,500.00 · Returned to vendor 1,500.00",
+    "Not attached: 1,750.50"
+   ],
+   "footCsv": [
+    "Total",
+    "5",
+    "",
+    "7500.00",
+    "",
+    "In stock 3000.00 · Sold 1500.00 · Returned to vendor 1500.00",
+    "Not attached: 1750.50"
+   ]
+  }
+ },
+ "invoices": [
+  {
+   "kind": "sale",
+   "from": "2026-12-01",
+   "to": "2026-12-22",
+   "query": "noor",
+   "answer": {
+    "settled": true,
+    "linked": false,
+    "count": 3,
+    "rows": [
+     {
+      "id": 12,
+      "date": "2026-12-05",
+      "party": "AL NOOR, SONS",
+      "items": 2,
+      "pieces": 1200,
+      "total": "125000.50",
+      "returned": "0.00",
+      "net": "125000.50",
+      "paid": "100000.00",
+      "due": "25000.50",
+      "status": "partial",
+      "expenses": "0.00",
+      "final_cost": "9000.00"
+     },
+     {
+      "id": 11,
+      "date": "2026-12-05",
+      "party": "=THE \"BEST\"",
+      "items": 2,
+      "pieces": 3,
+      "total": "1000.00",
+      "returned": "100.00",
+      "net": "900.00",
+      "paid": null,
+      "due": null,
+      "status": "unverified",
+      "expenses": null,
+      "final_cost": null
+     },
+     {
+      "id": 10,
+      "date": "2026-12-05",
+      "party": "CASH",
+      "items": 2,
+      "pieces": 1200,
+      "total": "125000.50",
+      "returned": "0.00",
+      "net": "125000.50",
+      "paid": "125000.50",
+      "due": "0.00",
+      "status": "cash",
+      "expenses": "1.00",
+      "final_cost": "2.00"
+     }
+    ],
+    "totals": {
+     "pieces": 1203,
+     "total": "126000.50",
+     "returned": "100.00",
+     "net": "125900.50",
+     "paid": "225000.50",
+     "due": "25000.50"
+    }
+   },
+   "csv": "﻿\"Invoice No.\",\"Date\",\"Customer\",\"Items\",\"Pieces\",\"Total\",\"Returned\",\"Net\",\"Paid\",\"Due\",\"Status\"\n\"12\",\"2026-12-05\",\"AL NOOR, SONS\",\"2\",\"1200\",\"125000.50\",\"0.00\",\"125000.50\",\"100000.00\",\"25000.50\",\"Partially settled\"\n\"11\",\"2026-12-05\",\"'=THE \"\"BEST\"\"\",\"2\",\"3\",\"1000.00\",\"100.00\",\"900.00\",\"\",\"\",\"Unverified\"\n\"10\",\"2026-12-05\",\"CASH\",\"2\",\"1200\",\"125000.50\",\"0.00\",\"125000.50\",\"125000.50\",\"0.00\",\"Paid\"\n\"Total\",\"\",\"\",\"\",\"1203\",\"126000.50\",\"100.00\",\"125900.50\",\"225000.50\",\"25000.50\",\"\"",
+   "name": "Sales_Invoices_2026-12-22.csv",
+   "pdf": {
+    "title": "Sales Invoices",
+    "module": "sale",
+    "orient": "l",
+    "context": "Sample Mobile Traders  ·  1 Dec 2026  to  22 Dec 2026  ·  noor",
+    "head": [
+     "Invoice No.",
+     "Date",
+     "Customer",
+     "Items",
+     "Pieces",
+     "Total",
+     "Returned",
+     "Net",
+     "Paid",
+     "Due",
+     "Status"
+    ],
+    "body": [
+     [
+      "12",
+      "5 Dec 2026",
+      "AL NOOR, SONS",
+      "2",
+      "1,200",
+      "125,000.50",
+      "0.00",
+      "125,000.50",
+      "100,000.00",
+      "25,000.50",
+      "Partially settled"
+     ],
+     [
+      "11",
+      "5 Dec 2026",
+      "=THE \"BEST\"",
+      "2",
+      "3",
+      "1,000.00",
+      "100.00",
+      "900.00",
+      "—",
+      "—",
+      "Unverified"
+     ],
+     [
+      "10",
+      "5 Dec 2026",
+      "CASH",
+      "2",
+      "1,200",
+      "125,000.50",
+      "0.00",
+      "125,000.50",
+      "125,000.50",
+      "0.00",
+      "Paid"
+     ],
+     [
+      "Total",
+      "",
+      "",
+      "",
+      "1,203",
+      "126,000.50",
+      "100.00",
+      "125,900.50",
+      "225,000.50",
+      "25,000.50",
+      ""
+     ]
+    ],
+    "figures": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "kind": "purchase",
+   "from": "",
+   "to": "",
+   "query": "",
+   "answer": {
+    "settled": true,
+    "linked": true,
+    "count": 2503,
+    "rows": [
+     {
+      "id": 12,
+      "date": "2026-12-05",
+      "party": "AL NOOR, SONS",
+      "items": 2,
+      "pieces": 1200,
+      "total": "125000.50",
+      "returned": "0.00",
+      "net": "125000.50",
+      "paid": "100000.00",
+      "due": "25000.50",
+      "status": "partial",
+      "expenses": "0.00",
+      "final_cost": "9000.00"
+     },
+     {
+      "id": 11,
+      "date": "2026-12-05",
+      "party": "=THE \"BEST\"",
+      "items": 2,
+      "pieces": 3,
+      "total": "1000.00",
+      "returned": "100.00",
+      "net": "900.00",
+      "paid": null,
+      "due": null,
+      "status": "unverified",
+      "expenses": null,
+      "final_cost": null
+     },
+     {
+      "id": 10,
+      "date": "2026-12-05",
+      "party": "CASH",
+      "items": 2,
+      "pieces": 1200,
+      "total": "125000.50",
+      "returned": "0.00",
+      "net": "125000.50",
+      "paid": "125000.50",
+      "due": "0.00",
+      "status": "cash",
+      "expenses": "1.00",
+      "final_cost": "2.00"
+     }
+    ],
+    "totals": {
+     "pieces": 1203,
+     "total": "126000.50",
+     "returned": "100.00",
+     "net": "125900.50",
+     "paid": "1.00",
+     "due": "2.00",
+     "expenses": "3.00",
+     "final_cost": "4.00"
+    }
+   },
+   "csv": "﻿\"Bill No.\",\"Date\",\"Vendor\",\"Items\",\"Pieces\",\"Total\",\"Returned\",\"Net\",\"Paid\",\"Due\",\"Status\",\"Linked expenses\",\"Final cost\"\n\"12\",\"2026-12-05\",\"AL NOOR, SONS\",\"2\",\"1200\",\"125000.50\",\"0.00\",\"125000.50\",\"100000.00\",\"25000.50\",\"Partially settled\",\"0.00\",\"9000.00\"\n\"11\",\"2026-12-05\",\"'=THE \"\"BEST\"\"\",\"2\",\"3\",\"1000.00\",\"100.00\",\"900.00\",\"\",\"\",\"Unverified\",\"\",\"\"\n\"10\",\"2026-12-05\",\"CASH\",\"2\",\"1200\",\"125000.50\",\"0.00\",\"125000.50\",\"125000.50\",\"0.00\",\"Paid\",\"1.00\",\"2.00\"\n\"Total\",\"\",\"\",\"\",\"1203\",\"126000.50\",\"100.00\",\"125900.50\",\"1.00\",\"2.00\",\"\",\"3.00\",\"4.00\"",
+   "name": "Purchase_Bills_2026-12-22.csv",
+   "pdf": {
+    "title": "Purchase Bills",
+    "module": "purchase",
+    "orient": "l",
+    "context": "Sample Mobile Traders  ·  All dates  ·  The newest 3 of 2,503 are listed. The totals count all of them.",
+    "head": [
+     "Bill No.",
+     "Date",
+     "Vendor",
+     "Items",
+     "Pieces",
+     "Total",
+     "Returned",
+     "Net",
+     "Paid",
+     "Due",
+     "Status",
+     "Linked expenses",
+     "Final cost"
+    ],
+    "body": [
+     [
+      "12",
+      "5 Dec 2026",
+      "AL NOOR, SONS",
+      "2",
+      "1,200",
+      "125,000.50",
+      "0.00",
+      "125,000.50",
+      "100,000.00",
+      "25,000.50",
+      "Partially settled",
+      "0.00",
+      "9,000.00"
+     ],
+     [
+      "11",
+      "5 Dec 2026",
+      "=THE \"BEST\"",
+      "2",
+      "3",
+      "1,000.00",
+      "100.00",
+      "900.00",
+      "—",
+      "—",
+      "Unverified",
+      "—",
+      "—"
+     ],
+     [
+      "10",
+      "5 Dec 2026",
+      "CASH",
+      "2",
+      "1,200",
+      "125,000.50",
+      "0.00",
+      "125,000.50",
+      "125,000.50",
+      "0.00",
+      "Paid",
+      "1.00",
+      "2.00"
+     ],
+     [
+      "Total",
+      "",
+      "",
+      "",
+      "1,203",
+      "126,000.50",
+      "100.00",
+      "125,900.50",
+      "1.00",
+      "2.00",
+      "",
+      "3.00",
+      "4.00"
+     ]
+    ],
+    "figures": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "kind": "purchase",
+   "from": "2026-12-22",
+   "to": "2026-12-22",
+   "query": "",
+   "answer": {
+    "settled": false,
+    "linked": false,
+    "count": 1,
+    "rows": [
+     {
+      "id": 7,
+      "date": "2026-12-05",
+      "party": "PRIME",
+      "items": 2,
+      "pieces": 1200,
+      "total": "125000.50",
+      "returned": "0.00",
+      "net": "125000.50"
+     }
+    ],
+    "totals": {
+     "pieces": 1203,
+     "total": "126000.50",
+     "returned": "100.00",
+     "net": "125900.50"
+    }
+   },
+   "csv": "﻿\"Bill No.\",\"Date\",\"Vendor\",\"Items\",\"Pieces\",\"Total\",\"Returned\",\"Net\"\n\"7\",\"2026-12-05\",\"PRIME\",\"2\",\"1200\",\"125000.50\",\"0.00\",\"125000.50\"\n\"Total\",\"\",\"\",\"\",\"1203\",\"126000.50\",\"100.00\",\"125900.50\"",
+   "name": "Purchase_Bills_2026-12-22.csv",
+   "pdf": {
+    "title": "Purchase Bills",
+    "module": "purchase",
+    "orient": "l",
+    "context": "Sample Mobile Traders  ·  22 Dec 2026  to  22 Dec 2026",
+    "head": [
+     "Bill No.",
+     "Date",
+     "Vendor",
+     "Items",
+     "Pieces",
+     "Total",
+     "Returned",
+     "Net"
+    ],
+    "body": [
+     [
+      "7",
+      "5 Dec 2026",
+      "PRIME",
+      "2",
+      "1,200",
+      "125,000.50",
+      "0.00",
+      "125,000.50"
+     ],
+     [
+      "Total",
+      "",
+      "",
+      "",
+      "1,203",
+      "126,000.50",
+      "100.00",
+      "125,900.50"
+     ]
+    ],
+    "figures": [
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  }
+ ],
  "numbers": {
   "PKR": [
    {

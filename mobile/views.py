@@ -31,6 +31,9 @@ logger = logging.getLogger(__name__)
 SCRIPTS = {
     "pdf": ("locale_pdf", "report_pdf", "sale_invoice_pdf", "purchase_invoice_pdf", "draft_reports"),
     "csv": ("draft_reports",),
+    # The files of a report's table, and those of a Detailed Ledger.
+    "table": ("locale_pdf", "locale_ui"),
+    "ledger": ("locale_pdf", "detailed_ledger2"),
 }
 
 

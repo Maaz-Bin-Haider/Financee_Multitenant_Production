@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../desk.dart';
+import '../files.dart';
 import '../language.dart';
-import '../phone.dart' show Format;
+import 'parts.dart' show Titled;
 import 'places.dart' show showSheet;
 import 'share.dart';
 
-/// A file a page can give out, where the company has that switch on.
-typedef FileOffer = ({Format format, String needs, String name, Map<String, Object?> document});
+export '../files.dart';
 
 /// The files of a list or a report: made once they are asked for.
 class FilesButton extends StatelessWidget {
@@ -36,7 +36,21 @@ class FilesButton extends StatelessWidget {
           for (final one in offered)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: ShareBox(desk: desk, document: one.document, name: one.name, format: one.format, ticket: ticket),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  if (one.label.isNotEmpty) Titled(one.label),
+                  ShareBox(
+                    desk: desk,
+                    document: one.document,
+                    name: one.name,
+                    format: one.format,
+                    scripts: one.scripts,
+                    ticket: ticket,
+                  ),
+                ],
+              ),
             ),
         ],
       ),

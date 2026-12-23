@@ -239,7 +239,7 @@ Map<String, Object?> stockShop({
         {
           doc.number: document[doc.number],
           doc.dated: '2026-12-20',
-          doc.party: document[doc.party] ?? document['Party'] ?? document['Customer'] ?? document['Vendor'],
+          doc.partner: document[doc.partner] ?? document['Party'] ?? document['Customer'] ?? document['Vendor'],
           doc.amount: 901,
           if (doc == Doc.openingStock) ...{'unit_count': 2, 'in_stock_count': 1},
         },
