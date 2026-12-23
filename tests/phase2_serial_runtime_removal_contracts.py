@@ -429,9 +429,16 @@ checks = {
     # both. sales_script.js gathers and sends them, locale_pdf.js can draw every
     # character when it is asked to, and the sale and Settings templates load one
     # tag each. The purchase, return, draft and report PDFs are unchanged.
-    "300 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 300
-        and files_hash(serial_ui_paths) == "49358084116fc503888dce85cb29e743dc2b4ee390604719b08384d70dc58992",
+    # Re-pinned 2026-12-23 for the Invoices & Bills page (300 -> 303): new
+    # invoices.css, invoices/header.html (its name and tabs) and
+    # invoices/linked_expenses.html. Linked Expenses left the stock reports for it
+    # (reports_include.html, stock_reports.js), Allocations is its other tab
+    # (outstanding.html, entry.html), and the new side panel has its entry, with links
+    # as close on a 768 high screen as on a lower one (base_new_look.css). What the
+    # two show and work out is unchanged.
+    "303 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 303
+        and files_hash(serial_ui_paths) == "0cc897ecf4731a9a4df6c5543565054848f17284c90433592e9be24cfebb7fd2",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

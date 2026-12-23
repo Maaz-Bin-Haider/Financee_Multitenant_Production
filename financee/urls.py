@@ -73,6 +73,7 @@ urlpatterns = [
     path('opening-stock/', include(opening_stock_urls, namespace='opening_stock')),
     path('attachments/', include(attachments_urls, namespace='attachments')),
     path('invoice-allocations/', include('invoice_allocations.urls', namespace='invoice_allocations')),
+    path('invoices-and-bills/', include('invoices.urls', namespace='invoices')),
     path('landed-cost/', include('landed_cost.urls', namespace='landed_cost')),
     path('stock-locations/', include('stock_locations.urls', namespace='stock_locations')),
     path('draft/', include(draft_urls, namespace='draft')),

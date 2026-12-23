@@ -1,17 +1,20 @@
 {% extends "base/base.html" %}
-{% load i18n static %}
+{% load i18n static invoices_ui %}
 {% block title %}{% translate "Outstanding Invoices & Bills" %}{% endblock %}
 {% block SeperateCssFile %}
 <link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoices.css' %}">
 <style>@view-transition { navigation: auto; }</style>
 {% endblock %}
 {% block body %}
+<section class="invoices-page">
+{% invoices_header "allocations" %}
 <section class="allocation-page allocation-report" data-document-kind="{{ kind }}">
   <header class="allocation-header">
     <div class="allocation-report-heading">
       <div class="allocation-report-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div>
       <div>
-        <h1>{% translate "Outstanding Invoices &amp; Bills" %}</h1>
+        <h2>{% translate "Outstanding Invoices &amp; Bills" %}</h2>
         <p>{% translate "Party balances also include opening balances, unapplied vouchers, and other adjustments." %}</p>
       </div>
     </div>
@@ -81,5 +84,6 @@
     </nav>
     {% endif %}
   </section>
+</section>
 </section>
 {% endblock %}

@@ -7604,3 +7604,9 @@ msgstr "चालान PDF की सेटिंग्स सहेजी ग�
 
 msgid "Choose the ready texts from the list."
 msgstr "तैयार पाठ सूची से चुनें।"
+
+msgid "Invoices & Bills"
+msgstr "चालान और बिल"
+
+msgid "Allocations"
+msgstr "आवंटन"

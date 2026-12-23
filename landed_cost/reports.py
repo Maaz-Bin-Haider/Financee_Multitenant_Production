@@ -1,5 +1,5 @@
 """Where linked expenses are shown: beside the Serial Ledger, on a purchase
-bill, and in the Linked Expenses report on the stock reports page.
+bill, and in the Linked Expenses report on the Invoices & Bills page.
 
 Read-only thin wrappers. Every figure comes from the tenant SQL in
 ``tenancy/sql/add_landed_cost.sql``; nothing here posts or stores anything.
@@ -163,7 +163,8 @@ def report_kinds(request):
 
 
 def report_available(request):
-    """Linked Expenses is one of the stock reports: it needs that page, and a voucher screen to list from."""
+    """Who sees Linked Expenses, a tab of Invoices & Bills (``invoices/tabs.py``). It was one of the stock
+    reports and still needs that right and switch, and a voucher screen to list from."""
     company = _active_company(request)
     return bool(company and company.feature_enabled("stock_reports")
                 and request.user.has_perm("auth.view_stock_reports_page")
@@ -171,7 +172,7 @@ def report_available(request):
 
 
 def report_page_data(request):
-    """What the stock reports page needs to show Linked Expenses: its filters and its labels."""
+    """What its page needs to show Linked Expenses: its filters and its labels."""
     today = date.today()
     with connection.cursor() as cursor:
         cursor.execute("SELECT party_name FROM parties WHERE party_type = 'Expense' ORDER BY party_name")

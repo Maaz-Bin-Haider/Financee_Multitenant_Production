@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load i18n static l10n %}
+{% load i18n static l10n allocation_ui %}
 {% block title %}{% translate "Allocations" %}{% endblock %}
 {% block SeperateCssFile %}<link rel="stylesheet" href="{% static 'css/invoice_allocations.css' %}">{% endblock %}
 {% block body %}
@@ -13,6 +13,7 @@
       <a class="btn allocation-button" href="{{ source_url }}">
         <i class="fa-solid fa-file-lines" aria-hidden="true"></i>{% translate "Open original record" %}
       </a>
+      {% can_open_allocation_workspace as show_invoice_allocations %}
       {% if show_invoice_allocations %}
       <a class="btn allocation-button" href="{% url 'invoice_allocations:outstanding' %}">
         <i class="fa-solid fa-list-check" aria-hidden="true"></i>{% translate "Outstanding Invoices &amp; Bills" %}

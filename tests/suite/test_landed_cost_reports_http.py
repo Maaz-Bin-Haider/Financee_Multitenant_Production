@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Where linked expenses are shown: Serial Ledger, Stock Worth, a purchase bill, the party ledger
-and the Linked Expenses report on the stock reports page, with their permission checks, and the
+and the Linked Expenses report (a tab of Invoices & Bills), with their permission checks, and the
 selling-below-cost warning, against the Django runtime."""
 
 from datetime import date
@@ -25,13 +25,24 @@ WORTH_COLUMNS = ["item_id", "item_name", "quantity", "serial_number", "serial_co
                  "market_price", "running_total_purchase", "running_total_market"]
 
 
+# The side panel's entry for Invoices & Bills, which a company with a tab to open there has.
+MENU = re.compile(rb'\s*<a href="/invoices-and-bills/"[^>]*>.*?</a>', re.S)
+# The image before Invoices & Bills lists the report among the stock reports.
+MOVED = (ROOT / "invoices" / "tabs.py").exists()
+
+
 def without_block(page, first, last):
     """The page with what the landed cost tag rendered taken out, per-request tokens blanked."""
     start = page.find(first)
     if start >= 0:
         end = page.index(b"</script>\n", page.index(last, start)) + len(b"</script>\n")
         page = page[:start] + page[end:]
-    return PER_REQUEST.sub(rb"\1", page)
+    return plain(page)
+
+
+def plain(page):
+    """The page without per-request tokens, and without the side panel's entry for Invoices & Bills."""
+    return re.sub(rb"\n\s*(?=\n)", b"", MENU.sub(b"", PER_REQUEST.sub(rb"\1", page)))
 
 
 def run(t):
@@ -113,6 +124,16 @@ def run(t):
         return tuple(D(str(row[key])) for key in keys)
 
     stock_page, purchase_page = "/accountsReports/stock-worth-report/", "/purchase/purchasing/"
+    report_page = "/invoices-and-bills/linked-expenses/" if MOVED else stock_page
+
+    def has_report(session):
+        """Whether this user is offered the report, where the build keeps it."""
+        if not MOVED:
+            return LISTED in session.get(stock_page).content
+        shown = session.get(report_page)
+        menu = MENU.search(session.get("/home/").content) is not None
+        return shown.status_code == 200 and b'data-single-report="linked-expenses"' in shown.content and menu
+
     link_columns = ("id, payment_id, contra_id, charge_id, purchase_invoice_id, unit_id, amount, share_method, "
                     "source, created_by, created_at")
     earlier_links = t.q(f"SELECT {link_columns} FROM landed_cost_links ORDER BY id")
@@ -180,19 +201,30 @@ def run(t):
                 and all(D(str(row["linked_expenses"])) == 0 and row["final_cost"] == row["purchase_price"]
                         and D(str(row["running_total_final"])) == D(str(row["running_total_purchase"]))
                         for row in on_worth))
-        t.check(g, "switched on, Linked Expenses is one more report button on the stock reports page, never a link",
-                LISTED in on_stock_page and b"selectReport('linked-expenses')" in on_stock_page
+        t.check(g, "switched on, the Linked Expenses report is offered",
+                has_report(manager) and b'"data_url": "/landed-cost/lookup/report/"' in manager.get(report_page).content
                 and b'<a class="report-btn' not in on_stock_page and b"js/landed_cost_reports" in on_stock_page
-                and b'"serial_url": "/landed-cost/lookup/serial-cost/"' in on_stock_page
-                and b'"data_url": "/landed-cost/lookup/report/"' in on_stock_page)
+                and b'"serial_url": "/landed-cost/lookup/serial-cost/"' in on_stock_page)
+        if MOVED:
+            tab = manager.get(report_page).content
+            moved_link = b'location.replace("/invoices-and-bills/linked-expenses/")'
+            t.check(g, "Linked Expenses is a tab of Invoices & Bills and no longer one of the stock reports",
+                    LISTED not in on_stock_page and b'"data_url"' not in on_stock_page
+                    and re.search(rb'href="/invoices-and-bills/linked-expenses/" aria-current="page"', tab) is not None
+                    and b'data-report="summary"' not in tab)
+            t.check(g, "a saved link to the report among the stock reports opens it where it is now",
+                    moved_link in manager.get(stock_page, {"report": "linked-expenses"}).content
+                    and moved_link not in manager.get(stock_page, {"report": "worth"}).content
+                    and moved_link not in on_stock_page)
         t.check(g, "apart from that, the stock reports page is the one served with attaching off",
-                without_block(on_stock_page, LISTED, b"landed_cost_reports")
-                == PER_REQUEST.sub(rb"\1", off_stock_page))
+                without_block(on_stock_page, b'<script id="landed-cost-reports-data"' if MOVED else LISTED,
+                              b"landed_cost_reports")
+                == plain(off_stock_page))
         t.check(g, "switched on, the purchase page carries the bill panel and is otherwise unchanged",
                 b'data-landed-cost-bill-panel' in on_purchase_page
                 and b'data-lookup="/landed-cost/lookup/bill-cost/0/"' in on_purchase_page
                 and without_block(on_purchase_page, b'<section class="landed-cost-bill-panel"', b"landed_cost_reports")
-                == PER_REQUEST.sub(rb"\1", off_purchase_page))
+                == plain(off_purchase_page))
         t.check(g, "switched on with nothing attached, the party ledgers read exactly as before",
                 ledger(shipping) == off_ledger and ledger(shipping, "detailed-ledger2") == off_ledger2)
         empty = serial_cost(manager, phones[0]).json()["cost"]
@@ -302,8 +334,8 @@ def run(t):
                 ledger(shipping, session=ledger_user) == ledger(shipping))
 
         # ── the Linked Expenses report ──────────────────────────────────────�
-        filters = json.loads(PAGE_DATA.search(manager.get(stock_page).content).group(1))
-        t.check(g, "the stock reports page carries the report's filters: expense accounts, statuses and this month",
+        filters = json.loads(PAGE_DATA.search(manager.get(report_page).content).group(1))
+        t.check(g, "the report's page carries the report's filters: expense accounts, statuses and this month",
                 {shipping, repair} <= set(filters["report"]["parties"])
                 and not {vendor, bank, customer} & set(filters["report"]["parties"])
                 and filters["report"]["statuses"] == ["unattached", "partial", "attached"]
@@ -339,22 +371,23 @@ def run(t):
                 and listed(bill="x").status_code == 400 and listed(bill="0").status_code == 400)
         t.check(g, "a user sees only the voucher types they may open",
                 {r["kind"] for r in listed(listing_user).json()["rows"]} == {"payment"}
-                and LISTED in listing_user.get(stock_page).content)
+                and has_report(listing_user))
         t.check(g, "without a voucher screen there is no Linked Expenses report, on the page or by its address",
                 listed(stock_user).status_code == 403 and listed(purchase_user).status_code == 403
-                and b"linked-expenses" not in stock_user.get(stock_page).content
+                and not has_report(stock_user) and b"linked-expenses" not in stock_user.get(stock_page).content
                 and b'"report"' not in PAGE_DATA.search(stock_user.get(stock_page).content).group(1)
                 and b"landed_cost_reports" in stock_user.get(stock_page).content)
         t.check(g, "without the stock reports page there is no Linked Expenses report either",
-                listed(payment_user).status_code == 403 and listed(ledger_user).status_code == 403)
+                listed(payment_user).status_code == 403 and listed(ledger_user).status_code == 403
+                and not has_report(payment_user) and not has_report(ledger_user))
         features("pdf_export.reports", "excel_export")
-        hidden = manager.get(stock_page).content
+        hidden = manager.get(report_page).content
         t.check(g, "a company without report PDFs or CSV export gets the report without the page's export buttons",
-                b'id="download_pdf"' not in hidden and b'id="download_csv"' not in hidden and LISTED in hidden
+                b'id="download_pdf"' not in hidden and b'id="download_csv"' not in hidden and has_report(manager)
                 and listed().status_code == 200)
         features("stock_reports")
         t.check(g, "a company without stock reports has no Linked Expenses report",
-                listed().status_code == 403)
+                listed().status_code == 403 and not has_report(manager))
         features("payments")
         t.check(g, "a company without the Payments screen lists bank-paid expenses only",
                 {r["kind"] for r in listed().json()["rows"]} == {"contra"})
@@ -391,7 +424,7 @@ def run(t):
         t.check(g, "switched off with links, the reports keep showing what is attached",
                 D(str(serial_cost(manager, phones[1]).json()["cost"]["final_cost"])) == D("101000")
                 and worth() == with_links and listed().status_code == 200
-                and LISTED in manager.get(stock_page).content
+                and has_report(manager)
                 and bill_cost(manager, bill).status_code == 200)
         confirmed = sell(phones[3:4], 100500, force=True)
         t.check(g, "the warning is confirmed, never blocked, and the sale posts at purchase cost",
@@ -411,8 +444,7 @@ def run(t):
         t.check(g, "switched off with nothing attached, every report is the existing one again",
                 [list(row) for row in worth()] == [WORTH_COLUMNS] * (len(with_links) - 1)
                 and ledger(shipping) == off_ledger and ledger(shipping, "detailed-ledger2") == off_ledger2
-                and PER_REQUEST.sub(rb"\1", manager.get(stock_page).content)
-                == PER_REQUEST.sub(rb"\1", off_stock_page)
+                and plain(manager.get(stock_page).content) == plain(off_stock_page)
                 and listed().status_code == 403
                 and serial_cost(manager, phones[1]).status_code == 403)
     finally:

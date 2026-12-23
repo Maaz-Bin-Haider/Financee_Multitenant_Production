@@ -368,8 +368,10 @@ def run(t, other_schema):
     t.check(g, "the Linked Expenses report has no serial filter",
             listed.get("ok") is True and filtered.get("rows") == listed.get("rows") and len(listed["rows"]) == 2,
             str(filtered)[:300])
-    t.check(g, "the stock reports page sends the Linked Expenses report without its serial filter",
-            b'"no_serials": true' in page.content)
+    # The report is a tab of Invoices & Bills since 2026-12-23; the image before it has it on the stock reports page.
+    tab = get(owner, "/invoices-and-bills/linked-expenses/")
+    linked_page = (tab if tab.status_code == 200 else page).content
+    t.check(g, "the Linked Expenses report is sent without its serial filter", b'"no_serials": true' in linked_page)
     if t.has_function("auto_serial_linked_expense_bills_json"):
         # Since 2026-12-18 the report opens each voucher's bills, with their vendor and the items it reached,
         # and a voucher with something left to attach opens its attach screen, for a user who may attach.
@@ -392,8 +394,8 @@ def run(t, other_schema):
         t.check(g, "Linked Expenses: a user who may not attach is offered no attach screen",
                 (("payment", payment) in theirs and theirs[("payment", payment)]["bills"]
                  and all(row["attach_url"] is None for row in theirs.values())), str(seen)[:300])
-        t.check(g, "the stock reports page sends the seven columns' labels",
-                b'"where_now": "Where it is now"' in page.content and b'"attach_rest": "Attach the rest"' in page.content)
+        t.check(g, "the report's page sends the seven columns' labels",
+                b'"where_now": "Where it is now"' in linked_page and b'"attach_rest": "Attach the rest"' in linked_page)
     purchase_page = get(owner, "/purchase/purchasing/")
     from landed_cost.reports import AUTO_LABELS
     if "expense_per_piece" in AUTO_LABELS:

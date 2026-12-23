@@ -59,7 +59,7 @@ function selectReport(type) {
     "item-last-sale":             () => _fetchDirect("/accountsReports/item-last-sale/", financeeGettext("Item Last Sale"), financeeGettext("Most recent sale per item")),
     "stock":                      () => _fetchDirect("/accountsReports/stock-report/", financeeGettext("Stock Serial Wise"), financeeGettext("All serials and their status")),
     "worth":                      () => _fetchDirect("/accountsReports/stock-worth-report/", financeeGettext("Stock Worth Report"), financeeGettext("Valuation of current stock")),
-    // Listed only for a company that attaches expenses to stock; it fills this page's own form, table and toolbar.
+    // A tab of Invoices & Bills, for a company that attaches expenses to stock; it fills the same form, table and toolbar.
     "linked-expenses":            () => FinanceeLandedCostReports.report(meta => { _rMeta = meta; }),
     // Listed only for a company that tracks stock locations; it too fills this page's form, table and toolbar.
     "stock-transfers":            () => FinanceeStockLocationReports.report(meta => { _rMeta = meta; }),
@@ -498,6 +498,9 @@ function initAutocompleteDetail() {
 // Feature flags can hide individual report buttons per company, so start on
 // the Stock Report when present, otherwise on the first report button that is.
 $(document).ready(() => {
+  // A page with one report of its own (Linked Expenses in Invoices & Bills) has no buttons to choose from.
+  const single = document.querySelector("[data-single-report]");
+  if (single) return selectReport(single.dataset.singleReport);
   const first = document.getElementById("btn-summary")
     ? "summary"
     : $(".report-btn").first().data("report");

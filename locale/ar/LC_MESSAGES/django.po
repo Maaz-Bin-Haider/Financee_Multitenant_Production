@@ -7604,3 +7604,9 @@ msgstr "تم حفظ إعدادات فاتورة PDF."
 
 msgid "Choose the ready texts from the list."
 msgstr "اختر النصوص الجاهزة من القائمة."
+
+msgid "Invoices & Bills"
+msgstr "الفواتير وسندات الشراء"
+
+msgid "Allocations"
+msgstr "التخصيصات"

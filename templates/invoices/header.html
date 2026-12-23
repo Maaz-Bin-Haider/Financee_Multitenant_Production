@@ -1,0 +1,9 @@
+{% load i18n %}<header class="invoices-header">
+  <span class="invoices-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+  <h1>{% translate "Invoices & Bills" %}</h1>
+</header>
+<nav class="invoices-tabs" aria-label="{% translate 'Invoices & Bills' %}">
+  {% for tab in tabs %}
+  <a class="invoices-tab" href="{{ tab.url }}"{% if tab.key == current %} aria-current="page"{% endif %}><i class="fa-solid {{ tab.icon }}" aria-hidden="true"></i><span>{{ tab.label }}</span></a>
+  {% endfor %}
+</nav>

@@ -1,6 +1,6 @@
 /* Linked expenses beside the reports: the breakdown under a Serial Ledger,
-   the panel on a purchase bill and the Linked Expenses report in the stock
-   reports page. Everything here only reads; the figures come from the server
+   the panel on a purchase bill and the Linked Expenses report in the
+   Invoices & Bills page. Everything here only reads; the figures come from the server
    as they are. */
 // The words every stock report's form uses ("From Date", "Generate") come from the script catalogue, as on that page.
 var financeeGettext = typeof gettext === "function" ? gettext : function (message) { return message; };
@@ -421,7 +421,7 @@ var financeeFormat = typeof financeeFormat === "function" ? financeeFormat : fun
     refresh();
   }
 
-  /* ── The Linked Expenses report, one of the stock reports ───────────── */
+  /* ── The Linked Expenses report, a tab of Invoices & Bills ──────────── */
   // Its filters go in the page's form card and its rows in the page's table, so the search box,
   // the row count, PDF and CSV work on it as on every other stock report.
   function control(tag, name) {

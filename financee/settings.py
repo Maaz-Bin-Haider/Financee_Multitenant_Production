@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     'activity',
     'user_settings',
     'invoice_pdf',
+    'invoices',
 ]
 
 MIDDLEWARE = [

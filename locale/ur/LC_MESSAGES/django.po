@@ -7604,3 +7604,9 @@ msgstr "انوائس PDF کی ترتیبات محفوظ ہو گئیں۔"
 
 msgid "Choose the ready texts from the list."
 msgstr "تیار عبارتیں فہرست سے منتخب کریں۔"
+
+msgid "Invoices & Bills"
+msgstr "انوائسز اور بل"
+
+msgid "Allocations"
+msgstr "ایلوکیشنز"

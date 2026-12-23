@@ -557,6 +557,15 @@ Settled 2026-12-17 (Release 4 of the full system test):
 
 Tests: `tests/suite/test_plain_refusals_http.py`, `tests/suite/test_document_files_http.py`, `node tests/test_older_history.js`, `node tests/test_document_screens.js`.
 
+### Invoices & Bills
+
+One entry in the side panel of both looks (`invoices` app, `/invoices-and-bills/`), with a tab for each thing about invoices. `invoices/tabs.py` lists the tabs and who sees each; the page has no right, permission or company switch of its own, a user without a tab has no entry, and `/invoices-and-bills/` opens the first tab the user has. Built in two steps on the owner's word (2026-12-23): first the two tabs below, then lists of the sales invoices and purchase bills.
+
+- **Allocations** is the Outstanding Invoices & Bills report, shown by `allocation_report_kinds` as before. It keeps its address, `/invoice-allocations/`, so saved links still open it.
+- **Linked Expenses** is shown by `landed_cost.reports.report_available` as before, which still asks for the stock reports page and switch.
+
+A tab's address is a page of its own under the shared header (`{% invoices_header %}`, `static/css/invoices.css`). Colour a tab's words on the elements inside the link: dark mode paints every link blue, and only the open tab may look chosen.
+
 ### Landed cost: expenses linked to stock
 
 Two per-company options, both off for every existing and new company, installed from `tenancy/sql/add_landed_cost.sql`. The patch is registered for rollout and provisioning and applied at every container start after the allocation patch. Tenant schema version stays 6, there is no public migration, and nothing was added to the bootstrap database script.
@@ -570,7 +579,7 @@ Two per-company options, both off for every existing and new company, installed 
 
 **Safeguards.** Eight triggers, reported by `landed_cost_status_json()` as `safeguards_installed`, refuse deleting a linked voucher, bill or serial, lowering a voucher below what is attached, and changing a bill's shipping voucher from the Payment or Contra screen. A deferred constraint trigger refuses to commit a change that leaves a bill's shipping voucher out of step with the bill: amount, account, date, and the vendor where the vendor is charged. Refusals use error code `ALC01`, which the screens show as worded.
 
-**Linked Expenses report.** One of the stock reports, not a page of its own: `{% landed_cost_reports %}` adds a `report-btn` button to the stock reports side panel, `selectReport('linked-expenses')` hands over to `FinanceeLandedCostReports.report()`, and the report fills that page's form card, `#reportTable`, toolbar, search box, PDF and CSV. `?report=linked-expenses` on the stock reports page opens it directly. Keep the entry a `<button>`: dark mode colours every link in the page, so a link there reads as the chosen report. `stock_reports.js` clears what linked expenses added whenever another report is chosen, exports a totals row from the table's footer while no row is filtered out, and writes a cell's `data-csv` value to a CSV in place of its grouped text. The rows come from `/landed-cost/lookup/report/`.
+**Linked Expenses report.** A tab of Invoices & Bills since 2026-12-23 (see below), on the owner's word; until then one of the stock reports. Its page (`templates/invoices/linked_expenses.html`) has the form card, `#reportTable` and script of the stock reports, and names its one report in `data-single-report`, so `selectReport('linked-expenses')` hands over to `FinanceeLandedCostReports.report()` and the toolbar, search box, PDF and CSV are the ones every stock report has. `?report=linked-expenses` on the stock reports page goes on to the tab. `{% landed_cost_reports %}` on the stock reports page now holds only what the breakdown under a Serial Ledger needs. `stock_reports.js` clears what linked expenses added whenever another report is chosen, exports a totals row from the table's footer while no row is filtered out, and writes a cell's `data-csv` value to a CSV in place of its grouped text. The rows come from `/landed-cost/lookup/report/`.
 
 **Permissions.** No new permission. Attaching needs view and update on the voucher's screen plus `auth.view_purchase`. Linked Expenses needs the stock reports page (`auth.view_stock_reports_page` and the company's `stock_reports` switch) and a Payment or Contra screen with `auth.view_purchase`, and lists only the voucher types the user may open. Shipping on a bill needs the purchase permission for the action plus `auth.create_payment` for Cash or `auth.create_contra_entry` for a bank account; charging a party needs only the purchase permission.
 

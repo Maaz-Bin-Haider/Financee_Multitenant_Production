@@ -355,11 +355,18 @@ for (const used of ['getElementById("report-form-container")', 'getElementById("
 assert.ok(reportsScript.includes('"landed_cost_bill"') && views.includes("?landed_cost_bill="));
 
 const template = name => fs.readFileSync(path.join(__dirname, "..", "templates", name), "utf8");
-// Linked Expenses is a report button like its neighbours and opens in the page: dark mode colours every
-// link blue, so a link in the side panel reads as the chosen report, and a page of its own loses the panel.
-const listing = template("landed_cost/reports_include.html");
-assert.ok(listing.includes('<button class="report-btn" id="btn-linked-expenses" data-report="linked-expenses"'));
-assert.ok(listing.includes("onclick=\"selectReport('linked-expenses')\"") && !/<a[\s>]/.test(listing));
+// Linked Expenses is a tab of Invoices & Bills (the owner, 2026-12-23), no longer a button of the stock reports.
+// Its page has the form, the table and the script of the stock reports, and names its one report.
+assert.ok(!template("landed_cost/reports_include.html").includes("report-btn"));
+const linkedPage = template("invoices/linked_expenses.html");
+for (const part of ['data-single-report="linked-expenses"', 'id="report-form-container"', 'class="table-container"',
+                    'id="reportTable"', 'id="reportHeader"', 'id="reportBody"', "{% landed_cost_linked_expenses %}",
+                    "js/stock_reports.js", '{% invoices_header "linked_expenses" %}']) {
+  assert.ok(linkedPage.includes(part), `the Linked Expenses page has no ${part}`);
+}
+assert.ok(linkedPage.indexOf("{% landed_cost_linked_expenses %}") < linkedPage.indexOf("js/stock_reports.js"));
+assert.ok(stockReports.includes('document.querySelector("[data-single-report]")')
+  && stockReports.includes("return selectReport(single.dataset.singleReport)"));
 assert.ok(!fs.existsSync(path.join(__dirname, "..", "templates", "landed_cost", "report.html")));
 assert.ok(/^var financeeFormat = /m.test(reportsScript) && /^var financeeGettext = /m.test(reportsScript),
   "the report's form and loading message use the page's script catalogue");

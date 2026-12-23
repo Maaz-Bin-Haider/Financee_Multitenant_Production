@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+{% load static i18n invoices_ui landed_cost_ui %}
+{% block title %}{% translate "Linked Expenses" %}{% endblock %}
+{% block SeperateCssFile %}
+<link rel="stylesheet" href="{% static 'css/accounts_reports.css' %}">
+<link rel="stylesheet" href="{% static 'css/stock_reports.css' %}">
+<link rel="stylesheet" href="{% static 'css/invoices.css' %}">
+{% endblock %}
+{% block body %}
+<section class="invoices-page">
+  {% invoices_header "linked_expenses" %}
+  {# The form, table and files of the stock reports script, with this one report (data-single-report). #}
+  <div class="reports-wrapper" data-single-report="linked-expenses">
+    <section class="right-panel">
+      <div id="report-form-container" class="form-section"></div>
+      <div class="table-container">
+        <table id="reportTable">
+          <thead id="reportHeader"></thead>
+          <tbody id="reportBody"><tr><td class="no-data">{% translate "Loading…" %}</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+{% landed_cost_linked_expenses %}
+<script src="{% static 'js/stock_reports.js' %}"></script>
+{% endblock %}

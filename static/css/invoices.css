@@ -1,0 +1,45 @@
+/* The Invoices & Bills page: its name and tabs. What a tab holds keeps its own stylesheet. */
+.main-content:has(> .invoices-page) { min-width: 0; }
+.invoices-page { max-width: 96rem; margin: 0 auto; padding-top: .5rem; color: var(--text-primary); }
+.invoices-page > .allocation-page { max-width: none; padding: 0; }
+.invoices-page .allocation-report-heading h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .25rem; }
+.invoices-page .reports-wrapper { min-height: 0; }
+
+.invoices-header { display: flex; align-items: center; gap: .65rem; margin-bottom: .9rem; }
+.invoices-header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.invoices-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  color: var(--ink-blue);
+  background: var(--tint-blue);
+  border-radius: var(--radius-md);
+}
+
+.invoices-tabs {
+  display: flex;
+  gap: .25rem;
+  margin-bottom: 1.1rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-color);
+}
+.invoices-tabs .invoices-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .6rem .9rem;
+  font-size: .9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+/* The colour is on what the link holds: dark mode paints every link blue, and only the open tab is. */
+.invoices-tab > :is(i, span) { color: var(--text-secondary); }
+.invoices-tab > i { font-size: .82rem; }
+.invoices-tabs .invoices-tab:hover { background: var(--bg-surface-alt); }
+.invoices-tab:hover > :is(i, span) { color: var(--text-primary); }
+.invoices-tabs .invoices-tab[aria-current="page"] { border-bottom-color: var(--brand-primary); }
+.invoices-tab[aria-current="page"] > :is(i, span) { color: var(--ink-blue); }
+.invoices-tabs .invoices-tab:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: -2px; }

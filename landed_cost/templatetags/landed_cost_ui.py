@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 from django import template
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext as _
 
 from landed_cost.purchase import page_data as bill_shipping_page_data
@@ -53,22 +54,31 @@ def _labels(request):
 
 @register.simple_tag(takes_context=True)
 def landed_cost_reports(context):
-    """On the stock reports page: the Linked Expenses report in the side panel and what the breakdown
-    under a Serial Ledger needs. Nothing at all for a company that does not use linked expenses."""
+    """On the stock reports page: what the breakdown under a Serial Ledger needs. Nothing at all for a
+    company that does not use linked expenses.
+
+    The Linked Expenses report was one of these reports; a saved link to it opens it where it is now.
+    """
     request = context.get("request")
     if request is None or not linked_costs_visible(request):
         return ""
-    serial = any(can_see_serial_cost(request, name) for name in SERIAL_REPORTS)
-    listed = report_available(request)
-    if not serial and not listed:
+    if request.GET.get("report") == "linked-expenses" and report_available(request):
+        return format_html('<script>location.replace("{}");</script>', reverse("invoices:linked_expenses"))
+    if not any(can_see_serial_cost(request, name) for name in SERIAL_REPORTS):
         return ""
-    page_data = {"serial_url": reverse("landed_cost:serial_cost") if serial else None, "labels": _labels(request)}
-    if listed:
-        report = report_page_data(request)
-        page_data["report"] = report["report"]
-        page_data["labels"].update(report["labels"])
-    return render_to_string("landed_cost/reports_include.html", {"listed": listed, "page_data": page_data},
-                            request=request)
+    page_data = {"serial_url": reverse("landed_cost:serial_cost"), "labels": _labels(request)}
+    return render_to_string("landed_cost/reports_include.html", {"page_data": page_data}, request=request)
+
+
+@register.simple_tag(takes_context=True)
+def landed_cost_linked_expenses(context):
+    """On the Linked Expenses tab of Invoices & Bills: the report's filters, labels and script."""
+    request = context.get("request")
+    if request is None or not report_available(request):
+        return ""
+    report = report_page_data(request)
+    page_data = {"serial_url": None, "labels": {**_labels(request), **report["labels"]}, "report": report["report"]}
+    return render_to_string("landed_cost/reports_include.html", {"page_data": page_data}, request=request)
 
 
 @register.simple_tag(takes_context=True)

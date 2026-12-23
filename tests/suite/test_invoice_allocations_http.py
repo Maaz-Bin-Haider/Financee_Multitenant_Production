@@ -18,7 +18,7 @@ def run(t):
     from django.contrib.auth import get_user_model
     from django.contrib.auth.models import Permission
     from django.test import Client
-    from django.urls import reverse
+    from django.urls import NoReverseMatch, reverse
     from tenancy.models import Company, Membership
 
     company = Company.objects.get(schema_name=t.schema)
@@ -46,7 +46,14 @@ def run(t):
 
     report_url = reverse("invoice_allocations:outstanding")
     ledger_url = reverse("accountsReports:detailed_ledger2")
-    sidebar_icon = b'aria-hidden="true"></i> Invoice Allocations'
+    # Allocations is a tab of Invoices & Bills since 2026-12-23; the image before it has a link of its own.
+    try:
+        menu_url, name = reverse("invoices:page"), "Invoices & Bills"
+    except NoReverseMatch:
+        menu_url, name = report_url, "Invoice Allocations"
+    moved = menu_url != report_url
+    sidebar_icon = f'aria-hidden="true"></i> {name}'.encode()
+    current = f'href="{menu_url}" class="active"' + ("" if moved else ' aria-current="page"')
 
     def ledger_rows(session, party, to_date="2099-12-31"):
         return session.post(ledger_url, json.dumps({
@@ -115,8 +122,8 @@ def run(t):
         report = client.get("/invoice-allocations/", {"q": str(a)})
         t.check(GROUP, "report shows partial settlement and opens the relevant invoice",
                 b"Partially settled" in report.content and f"/invoice-allocations/sale/{a}/".encode() in report.content)
-        t.check(GROUP, "invoice allocations has a standalone sidebar link and the invoice links back",
-                f'href="{report_url}" class="active" aria-current="page"'.encode() in report.content
+        t.check(GROUP, "the report has its entry in the side panel and the invoice links back",
+                current.encode() in report.content
                 and sidebar_icon in report.content
                 and b"</i>Outstanding Invoices &amp; Bills" in invoice_page.content)
         accounts_report = client.get(reverse("accountsReports:cash_ledger"))
@@ -131,6 +138,11 @@ def run(t):
         t.check(GROUP, "report permissions hide the sidebar link and block direct access",
                 sidebar_icon not in restricted.get(url).content
                 and restricted.get(report_url).status_code == 404)
+        if moved:
+            t.check(GROUP, "Allocations is a tab of Invoices & Bills, at the address it always had",
+                    f'href="{report_url}" aria-current="page"'.encode() in report.content
+                    and client.get(menu_url).headers.get("Location") == report_url
+                    and restricted.get(menu_url).headers.get("Location") == reverse("home:home"))
         client.post(url, submission("70", "60", "75", "55", "correct distribution"))
         client.post(url, submission("75", "50", "75", "55", "outdated form"))
         t.check(GROUP, "stale form preserves the newer distribution",

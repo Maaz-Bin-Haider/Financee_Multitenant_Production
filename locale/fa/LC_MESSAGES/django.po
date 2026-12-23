@@ -7604,3 +7604,9 @@ msgstr "تنظیمات فاکتور PDF ذخیره شد."
 
 msgid "Choose the ready texts from the list."
 msgstr "متن‌های آماده را از فهرست انتخاب کنید."
+
+msgid "Invoices & Bills"
+msgstr "فاکتورها و صورتحساب‌ها"
+
+msgid "Allocations"
+msgstr "تخصیص‌ها"
