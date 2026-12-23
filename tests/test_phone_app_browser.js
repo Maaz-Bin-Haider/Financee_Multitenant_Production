@@ -142,8 +142,36 @@ const transfers = {
     return [{ ok: true, transfer: shipped("received"), locations: places, entry: { id: 5, document: shipped("received"), version: "v2" } }];
   },
 };
-const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper };
-const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers }; // whose server answers more
+
+/* And one who adds a customer and looks at what they owe, on paper as well. */
+const keeper = () => ({
+  ...person(false), features: { "pdf_export.reports": true, excel_export: true },
+  pages: { party: "/parties/parties-list/", add_party: "/parties/add-new-party/", ledger2: "/accountsReports/detailed-ledger2/", receivable: "/accountsReports/accounts-receivable/" },
+  rights: ["use_mobile_app", "view_party", "create_party", "view_reports"],
+  scripts: { pdf: [], table: ["/static/js/locale_pdf.js", "/static/js/locale_ui.js"], ledger: ["/static/js/locale_pdf.js", "/static/js/detailed_ledger2.js"] },
+});
+const customer = { party_id: 9, party_name: "CITY PHONES", party_type: "Both", contact_info: "", address: "", opening_balance: 0,
+  balance_type: "Debit", created_by_username: "sara", secondary_account_type: null };
+const books = {
+  "/parties/parties-list/": () => [{ status: "success", count: 1, parties: [customer] }],
+  "/parties/update-party/": () => [{ status: "found", party: customer }, { "X-Financee-Go-Version": "v1" }],
+  "/parties/add-new-party/": (request, body) => {
+    got.added = [body.party_name, body.party_type];
+    return [{ status: "success", message: "Party added", entry: { id: 9, document: customer, version: "v1" } }];
+  },
+  "/mobile/api/screen/ledger2/": () => [{ status: "success", parties: ["CITY PHONES"] }],
+  "/accountsReports/detailed-ledger2/": (request, body) => {
+    got.asked = [body.party_name, body.from_date, body.to_date];
+    return [[{ entry_date: "2026-12-01", journal_id: null, type: "", description: "Opening Balance", debit: "500.00", credit: "0.00", running_balance: "500.00", invoice_details: null },
+      { entry_date: "2026-12-05", journal_id: 7, type: "Accounts Receivable", description: "Sale Invoice 3", debit: "2901.00", credit: "0.00", running_balance: "3401.00",
+        invoice_details: { type: "Sale Invoice", sales_invoice_id: 3, customer: "CITY PHONES", invoice_date: "2026-12-05", total_amount: 2901,
+          items: [{ item_name: "PHONE X", qty: 2, sold_price: 1450.5, line_total: 2901, serials: [{ serial: "A1" }, { serial: "A2" }] }] } }], { "X-Activity-Export": "ticket-9" }];
+  },
+  "/accountsReports/accounts-receivable/": () => [[{ name: "CITY PHONES", balance: 3401 }]],
+  "/activity/record/": (request, body) => { (got.records ??= []).push(body.format); return [{ success: true }]; },
+};
+const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper };
+const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books }; // whose server answers more
 /* What a page sends: JSON, or a form in which a field may come many times. */
 const read = (request, body) => !body ? "" : request.headers["content-type"].includes("json") ? JSON.parse(body)
   : [...new URLSearchParams(body)].reduce((all, [name, value]) => ({ ...all, [name]: name in all ? [all[name], value].flat() : value }), {});
@@ -318,6 +346,23 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
+  if (language === "report") {
+    for (const text of ["All", "Customers & Suppliers", "Add Party", "Party Name"]) await press(text);
+    await typed("City Phones");
+    await press("Save Party");
+    await says("Party added", "CITY PHONES");
+    await press("Ledger");
+    await says("Owes you", "Rs 3,401", "Sale Invoice #3");
+    // Each paper is drawn by the website's own script, and the table by the app's.
+    await press("Share");
+    await says("With details", "Ready to send");
+    await press("Download");
+    for (let n = 0; n < 50 && !got.records; n++) await wait(100);
+    const sent = JSON.stringify([got.added, got.asked, got.records]);
+    const expected = JSON.stringify([["City Phones", "Both"], ["CITY PHONES", `${shop.today.slice(0, 4)}-01-01`, shop.today], ["pdf"]]);
+    if (sent !== expected) wrong.push(`it sent ${sent}`);
+    return wrong;
+  }
   if (language === "purchase") {
     // Each box takes what is typed into it, and not one for the whole card.
     for (const text of ["New", "New Purchase"]) await press(text);
@@ -351,8 +396,8 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer"];
-    // Five at a time: eleven apps loading in the same moment can use up what a
+    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer", "report"];
+    // Five at a time: twelve apps loading in the same moment can use up what a
     // computer has for its network, and a file is then cut off on its way.
     const found = [], left = [...languages.keys()];
     await Promise.all(Array.from({ length: 5 }, async () => {

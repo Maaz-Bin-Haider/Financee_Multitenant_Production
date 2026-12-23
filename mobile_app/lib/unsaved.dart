@@ -231,7 +231,7 @@ enum Doc {
   // and changed at the address it is opened at; none is ever deleted.
   party(
     'party',
-    fresh: Phrase('Add Customer or Supplier'),
+    fresh: Phrase('Add Party'),
     named: Phrase('Party'),
     past: Phrase('Customers & Suppliers'),
     save: '/parties/add-new-party/',

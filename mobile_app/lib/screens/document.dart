@@ -268,7 +268,7 @@ class Heading extends StatelessWidget {
           spacing: 4,
           children: [
             Text(name, style: theme.textTheme.titleLarge),
-            Text(about),
+            if (about.isNotEmpty) Text(about),
             if (amount case final amount?)
               FittedBox(
                 fit: BoxFit.scaleDown,
