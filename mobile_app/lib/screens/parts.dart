@@ -440,6 +440,67 @@ class Facts extends StatelessWidget {
   );
 }
 
+/// What a list comes to, two figures in a row, so that the list itself is not
+/// far below.
+class Sums extends StatelessWidget {
+  const Sums(this.facts, {super.key, this.title, this.tones = const {}});
+
+  final List<(String, String)> facts;
+  final String? title;
+
+  /// Of those that have one, by their names.
+  final Map<String, Tone?> tones;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context), colors = theme.colorScheme;
+    Widget cell((String, String) fact) {
+      final (name, value) = fact;
+      return MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                value,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colors.ink(tones[name]),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            if (title case final title?) Semantics(header: true, child: Text(title, style: theme.textTheme.titleSmall)),
+            for (var n = 0; n < facts.length; n += 2)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Expanded(child: cell(facts[n])),
+                  Expanded(child: n + 1 < facts.length ? cell(facts[n + 1]) : const SizedBox()),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class Waiting extends StatelessWidget {
   const Waiting({super.key});
 

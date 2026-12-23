@@ -10,7 +10,8 @@
 
    FinanceeReportTable.pdf(jsPDF, table)
    FinanceeReportTable.csv(table)
-     table   {look: "accounts" or "stock", title, about, filters: [[name, value]],
+     table   {look: "accounts" or "stock", title, about,
+             filters: [[name, a text, or {day} for a date]],
              head: [a text, or {key} for a column the website has a name for],
              rows: [[text]], foot: [[a text, or {content, colSpan}]]}
      footCsv the foot as a spreadsheet reads it; without it the list has none,
@@ -48,14 +49,15 @@
   };
 
   const named = (head) => head.map((one) => (typeof one === "string" ? one : root.financeeColumnLabel(one.key)));
-  const said = (table) => (table.filters || []).map(([name, value]) => `${name}: ${value}`);
+  const date = (day) => day.toLocaleDateString(root.financeeDisplayLocale(), { day: "2-digit", month: "short", year: "numeric" });
+  const said = (table) => (table.filters || []).map(([name, value]) => `${name}: ${value.day ? date(new Date(`${value.day}T00:00:00`)) : value}`);
 
   function pdf(JsPDF, table) {
     const look = LOOKS[table.look], foot = table.foot || [];
     const doc = new JsPDF(table.page || look.page, "pt", "a4");
     if (root.FinanceePdfText) root.FinanceePdfText.attach(doc);
     const width = doc.internal.pageSize.width, height = doc.internal.pageSize.height, right = { align: "right" };
-    const today = new Date().toLocaleDateString(root.financeeDisplayLocale(), { day: "2-digit", month: "short", year: "numeric" });
+    const today = date(new Date());
 
     function top(page, pages) {
       doc.setFillColor(...look.band);

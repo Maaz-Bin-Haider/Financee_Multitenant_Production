@@ -183,9 +183,7 @@ class _LinkedListPageState extends State<LinkedListPage> with Asking {
   List<Widget> _totals(LinkedList told) {
     final totals = told.totals;
     return [
-      Facts(
-        tr('Total'),
-        icon: Icons.summarize_outlined,
+      Sums(
         [
           (tr('Vouchers'), grouped(units(totals['vouchers']))),
           (tr('Expense amount'), _money(totals['amount'])),
@@ -220,8 +218,8 @@ class _LinkedListPageState extends State<LinkedListPage> with Asking {
       about: [
         [
           ltr(voucherNumber(row)),
-          if (dayIn(row['posted_on']) case final day?) shortDay(day),
-          if ('${row['paid_from'] ?? ''}'.isNotEmpty) '${tr('Paid from')} ${apart('${row['paid_from']}')}',
+          if (dayIn(row['posted_on']) case final day?) nearDay(day, desk.stage.today),
+          if ('${row['paid_from'] ?? ''}'.isNotEmpty) beside(tr('Paid from'), apart('${row['paid_from']}')),
         ].join(' · '),
         if (targets.isNotEmpty)
           [

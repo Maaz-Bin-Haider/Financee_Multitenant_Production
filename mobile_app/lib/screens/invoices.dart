@@ -127,9 +127,7 @@ class _InvoicesPageState extends State<InvoicesPage> with Asking {
   Widget _totals(InvoiceList told) {
     final totals = told.totals, returned = amount(totals['returned']) != 0;
     final due = told.settled && amount(totals['due']) != 0;
-    return Facts(
-      tr('Total'),
-      icon: Icons.summarize_outlined,
+    return Sums(
       [
         (tr('Pieces'), grouped(units(totals['pieces']))),
         (tr('Total'), _money(totals['total'])),
@@ -156,10 +154,10 @@ class _InvoicesPageState extends State<InvoicesPage> with Asking {
       subtitle: Text(
         [
           ltr('#$number'),
-          if (dayIn(row['date']) case final day?) shortDay(day),
+          if (dayIn(row['date']) case final day?) nearDay(day, desk.stage.today),
           piecesText(units(row['pieces'])),
-          if (amount(row['returned']) != 0) '${tr('Returned')} ${ltr(exact(amount(row['returned'])))}',
-          if (amount(row['expenses']) != 0) '${tr('Final cost')} ${ltr(exact(amount(row['final_cost'])))}',
+          if (amount(row['returned']) != 0) beside(tr('Returned'), ltr(exact(amount(row['returned'])))),
+          if (amount(row['expenses']) != 0) beside(tr('Final cost'), ltr(exact(amount(row['final_cost'])))),
         ].join(' · '),
       ),
       trailing: Column(
@@ -261,9 +259,7 @@ class _InvoicePageState extends State<InvoicePage> with Asking {
           icon: const Icon(Icons.open_in_new),
           label: Text(tr('Open to share or edit')),
         ),
-      Facts(
-        tr('Summary'),
-        icon: Icons.summarize_outlined,
+      Sums(
         [
           (tr('Pieces'), grouped(units(found['pieces']))),
           (tr('Total'), _money(found['total'])),

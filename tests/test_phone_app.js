@@ -345,6 +345,9 @@ function besidePhone(own, theirs, more = {}) {
   for (const file of [path.join(WEB, own), ...theirs.map((name) => path.join(__dirname, "../static/js", name))]) vm.runInContext(fs.readFileSync(file, "utf8"), context);
   return context;
 }
+// As the app sends them: a date is a date, and the script writes it.
+const dated = (filters) => filters.map(([name, value]) => [name, /^\d\d \w{3} \d{4}$/.test(value)
+  ? { day: new Date(`${value} UTC`).toISOString().slice(0, 10) } : value]);
 const untimed = (text) => text.replace(/^Generated: .*$/m, "Generated: now");
 
 test("a report's PDF and its list are the ones the website makes of its table", async () => {
@@ -354,7 +357,7 @@ test("a report's PDF and its list are the ones the website makes of its table", 
     shown.press("#download_pdf");
     const [, name] = site.pop();
     assert.strictEqual(name, `${table.title.replace(/\s+/g, "_")}_${asked.today}.pdf`);
-    const given = { ...table, look: "accounts", head: table.head.map((one) => ({ key: one.slice(1, -1) })) };
+    const given = { ...table, look: "accounts", filters: dated(table.filters), head: table.head.map((one) => ({ key: one.slice(1, -1) })) };
     FinanceeReportTable.pdf(sheet(ours), given);
     // A table without a foot is told so by the website, which draws nothing.
     const drawn = (calls) => calls.map(([call, first, ...rest]) => {
@@ -382,7 +385,7 @@ test("a list of stock is drawn as the website's stock reports are", () => {
       shown.run('_rMeta = { title: "Linked Expenses", subtitle: "", filters: { "From Date": "01 Dec 2026", Status: "Attached" }, pdfOrientation: "l" }');
       shown.press("#download_pdf");
       assert.deepStrictEqual(site.pop(), ["save", "Linked_Expenses_2026-12-22.pdf"]);
-      const given = { look: "stock", title: "Linked Expenses", about: "", filters: [["From Date", "01 Dec 2026"], ["Status", "Attached"]], head, rows, csvRows,
+      const given = { look: "stock", title: "Linked Expenses", about: "", filters: dated([["From Date", "01 Dec 2026"], ["Status", "Attached"]]), head, rows, csvRows,
         ...(total && { foot: [foot], footCsv: [footCsv] }) };
       FinanceeReportTable.pdf(sheet(ours), given);
       assert.deepStrictEqual(ours, site);

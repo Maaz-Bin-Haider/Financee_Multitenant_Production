@@ -46,7 +46,6 @@ void main() {
     });
     expect(find.text('You owe'), findsOneWidget);
     expect(find.text('Rs 99.50'), findsOneWidget);
-    expect(find.text('Rs 99.50 Cr'), findsOneWidget);
     expect(find.text('Rs 500 Dr'), findsOneWidget);
     expect((find.text('Rs 2,901').evaluate().length, find.text('Rs 3,500.50').evaluate().length), (1, 1));
     await seek(tester, find.text('Receipt #4'));
@@ -54,7 +53,7 @@ void main() {
     expect(find.text('November 2026'), findsOneWidget);
     expect(find.text('December 2026'), findsOneWidget);
     expect(find.text('Balance 3,401 Dr'), findsOneWidget);
-    expect(find.textContaining('Partially settled · Applied 1,000 · Invoice due 1,901'), findsOneWidget);
+    expect(find.textContaining('Partially settled · Applied\u00A01,000 · Invoice due\u00A01,901'), findsOneWidget);
   });
 
   testWidgets('an entry of it opens with its pieces, and the way to the invoice', (tester) async {
@@ -148,7 +147,7 @@ void main() {
     expect(find.text('Rs 2,401'), findsOneWidget);
     await seek(tester, find.text('Cash'));
     expect(find.text('99.50 Cr'), findsOneWidget);
-    expect(find.text('1000 · Asset · Debit 4,000.50 · Credit 1,500'), findsOneWidget);
+    expect(find.text('1000 · Asset\nDebit\u00A04,000.50 · Credit\u00A01,500'), findsOneWidget);
   });
 
   testWidgets('the expenses are the balances of now, or what was spent in some days', (tester) async {
@@ -179,7 +178,7 @@ void main() {
     expect(find.text('Rs 2,702'), findsOneWidget);
     await seek(tester, find.text('Due 2,702'));
     expect(find.text('Settled'), findsOneWidget);
-    expect(find.textContaining('Returned 100'), findsOneWidget);
+    expect(find.textContaining('Returned\u00A0100'), findsOneWidget);
   });
 
   testWidgets('each letter is a question of its own, and a late answer is not shown', (tester) async {
@@ -232,7 +231,7 @@ void main() {
     expect(find.text('The newest 1 of 2,500 are listed. The totals count all of them.'), findsOneWidget);
     expect(find.text('Rs 5,852'), findsOneWidget);
     await seek(tester, find.byType(Marked));
-    expect(find.textContaining('Final cost 3,000'), findsOneWidget);
+    expect(find.textContaining('Final cost\u00A03,000'), findsOneWidget);
     expect(find.textContaining('Due'), findsNothing, reason: 'this company does not say what is paid');
   });
 
@@ -257,7 +256,7 @@ void main() {
     await page(tester, 'Sales Invoices', within: 'All');
     await seek(tester, find.text('AL NOOR MOBILE'));
     await tap(tester, 'AL NOOR MOBILE');
-    expect(find.text('Summary'), findsOneWidget);
+    expect(find.text('Pieces'), findsOneWidget);
     expect(find.text('Open to share or edit'), findsNothing);
   });
 
@@ -305,8 +304,14 @@ void main() {
     await press(tester, 'Share');
     final table = ((phone.documents.first['drawn']! as List).last as List).single as Json;
     expect(table['filters'], [
-      ['From Date', '01 Dec 2026'],
-      ['To Date', '22 Dec 2026'],
+      [
+        'From Date',
+        {'day': '2026-12-01'},
+      ],
+      [
+        'To Date',
+        {'day': '2026-12-22'},
+      ],
       ['Status', 'Partly attached'],
       ['Serial', 'SN-1'],
     ]);

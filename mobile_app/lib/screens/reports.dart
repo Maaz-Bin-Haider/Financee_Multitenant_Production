@@ -221,24 +221,21 @@ class _ReportPageState extends State<ReportPage> {
               currency: _desk.stage.currency,
               tone: tone,
             ),
-          Facts(
-            tr('Summary'),
-            icon: Icons.summarize_outlined,
+          Sums(
             [
               if (told.opening case final opening?) (tr('Opening Balance'), _sided(balanceOf(opening))),
               (party ? tr('Total Debit') : tr('Money in'), _money(sumOf(rows, 'debit'))),
               (party ? tr('Total Credit') : tr('Money out'), _money(sumOf(rows, 'credit'))),
-              (tr('Closing Balance'), _sided(closing)),
+              if (!party) (tr('Closing Balance'), _sided(closing)),
             ],
-            tones: {
-              if (!party) ...{tr('Money in'): Tone.good, tr('Money out'): Tone.bad},
-              tr('Closing Balance'): tone,
-            },
+            tones: party
+                ? const {}
+                : {tr('Money in'): Tone.good, tr('Money out'): Tone.bad, tr('Closing Balance'): tone},
           ),
         ];
       case Report.trial:
         return [
-          Facts(tr('Full journal totals'), icon: Icons.balance, [
+          Sums(title: tr('Full journal totals'), [
             (tr('Total Debit'), _money(amount(told.totals['total_debit']))),
             (tr('Total Credit'), _money(amount(told.totals['total_credit']))),
             (tr('Balance'), _money(amount(told.totals['balance']))),
@@ -252,11 +249,13 @@ class _ReportPageState extends State<ReportPage> {
             if (told.rows.first.containsKey(key)) key,
         ];
         return [
-          Facts(
-            tr('Displayed totals'),
-            icon: Icons.summarize_outlined,
+          Sums(
+            title: tr('Displayed totals'),
             [for (final key in keys) (_sumName(key), _money(sumOf(shown, key)))],
-            tones: {for (final key in keys) _sumName(key): _tone(key)},
+            tones: {
+              for (final key in keys)
+                if (sumOf(shown, key) != 0) _sumName(key): _tone(key),
+            },
           ),
         ];
     }
@@ -379,11 +378,12 @@ class _ReportPageState extends State<ReportPage> {
       return Line(
         own ? apart(name) : accountName(name),
         about: [
-          if (row['code'] != null) ltr('${row['code']}'),
-          accountType('${row['type'] ?? ''}'),
-          '${tr('Debit')} ${ltr(exact(amount(row['total_debit'])))}',
-          '${tr('Credit')} ${ltr(exact(amount(row['total_credit'])))}',
-        ].join(' · '),
+          [if (row['code'] != null) ltr('${row['code']}'), accountType('${row['type'] ?? ''}')].join(' · '),
+          [
+            beside(tr('Debit'), ltr(exact(amount(row['total_debit'])))),
+            beside(tr('Credit'), ltr(exact(amount(row['total_credit'])))),
+          ].join(' · '),
+        ].join('\n'),
         figure: '${ltr(exact(balance.abs()))} ${sideOf(balance)}'.trim(),
         tap: own ? ledgerOf(context, _desk, name) : null,
       );
@@ -410,10 +410,12 @@ class _ReportPageState extends State<ReportPage> {
   String _settled(Json allocation) => [
     settledText('${allocation['status']}', voucher: allocation['voucher'] == true),
     if (allocation['remainder'] != null) ...[
-      if (amount(allocation['applied']) != 0) '${tr('Applied')} ${ltr(exact(amount(allocation['applied'])))}',
+      if (amount(allocation['applied']) != 0) beside(tr('Applied'), ltr(exact(amount(allocation['applied'])))),
       if (amount(allocation['remainder']) != 0)
-        '${allocation['voucher'] == true ? tr('Unapplied') : tr('Invoice due')} '
-            '${ltr(exact(amount(allocation['remainder'])))}',
+        beside(
+          allocation['voucher'] == true ? tr('Unapplied') : tr('Invoice due'),
+          ltr(exact(amount(allocation['remainder']))),
+        ),
     ],
   ].join(' · ');
 
@@ -509,7 +511,7 @@ typedef _Row = Widget Function(BuildContext context, List<String> words);
 
 /// How far an invoice, a bill or a voucher is settled.
 String settledText(String status, {bool voucher = false}) => switch (status) {
-  'open' => voucher ? tr('Unallocated') : tr('Open'),
+  'open' => voucher ? tr('Unallocated') : tr('Not settled'),
   'partial' => voucher ? tr('Part. Allocated') : tr('Partially settled'),
   'settled' => voucher ? tr('Allocated') : tr('Settled'),
   'returned' => tr('Returned'),

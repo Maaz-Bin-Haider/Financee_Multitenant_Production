@@ -5,6 +5,7 @@ import 'package:financee_go/amounts.dart';
 import 'package:financee_go/api.dart';
 import 'package:financee_go/files.dart';
 import 'package:financee_go/invoices.dart';
+import 'package:financee_go/language.dart' show printedDay;
 import 'package:financee_go/linked_list.dart';
 import 'package:financee_go/phone.dart' show Format;
 import 'package:financee_go/reports.dart';
@@ -40,6 +41,12 @@ String quoted(List<Object?> rows) => [
     ].join(','),
 ].join('\n');
 
+/// The days among the filters as web/report_table.js writes them in English.
+List<List<Object?>> inEnglish(Object? filters) => [
+  for (final [name, value] in (filters! as List).cast<List<Object?>>())
+    [name, value is Json ? printedDay('${value['day']}') : value],
+];
+
 Object? given(FileOffer file, String how) => ((file.document[how]! as List)[2] as List).first;
 
 void main() {
@@ -50,7 +57,7 @@ void main() {
       final table = tableOf(told(one)), site = one['table'] as Json, name = one['report'];
       expect(table['title'], site['title'], reason: '$name');
       expect(table['about'], site['about'], reason: '$name');
-      expect(table['filters'], site['filters'], reason: '$name');
+      expect(inEnglish(table['filters']), site['filters'], reason: '$name');
       expect([for (final head in table['head'] as List) '[${(head as Json)['key']}]'], site['head'], reason: '$name');
       expect(table['rows'], site['rows'], reason: '$name');
       expect(table['foot'] ?? const <Object?>[], site['foot'], reason: '$name');
@@ -196,7 +203,7 @@ void main() {
       expect(table['csvRows'], theirs['csvRows']);
       expect(table['foot'], [theirs['foot']]);
       expect(table['footCsv'], [theirs['footCsv']]);
-      expect(table['filters'], [
+      expect(inEnglish(table['filters']), [
         ['From Date', '01 Dec 2026'],
         ['To Date', '22 Dec 2026'],
         ['Status', 'Attached'],

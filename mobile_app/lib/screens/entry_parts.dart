@@ -324,7 +324,7 @@ class DaysBox extends StatelessWidget {
           icon: const Icon(Icons.calendar_today_outlined),
           label: Text(switch (days) {
             null => tr('Choose the days'),
-            DateTimeRange(:final start, :final end) => {fullDay(isoDay(start)), fullDay(isoDay(end))}.join(' – '),
+            DateTimeRange(:final start, :final end) => {datedDay(isoDay(start)), datedDay(isoDay(end))}.join(' – '),
           }),
         ),
       ),
@@ -941,11 +941,18 @@ class WordBox extends StatefulWidget {
 
 class _WordBoxState extends State<WordBox> {
   late final _text = TextEditingController(text: widget.text);
+  late var _way = directionOf(widget.text);
 
   @override
   void dispose() {
     _text.dispose();
     super.dispose();
+  }
+
+  void _typed(String text) {
+    widget.changed(text);
+    final way = directionOf(text);
+    if (way != _way) setState(() => _way = way);
   }
 
   @override
@@ -954,7 +961,9 @@ class _WordBoxState extends State<WordBox> {
     child: TextField(
       controller: _text,
       focusNode: widget.focus,
-      onChanged: widget.changed,
+      onChanged: _typed,
+      textDirection: _way,
+      textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
       minLines: 1,
       maxLines: widget.lines,
       inputFormatters: [if (widget.most case final most?) LengthLimitingTextInputFormatter(most)],

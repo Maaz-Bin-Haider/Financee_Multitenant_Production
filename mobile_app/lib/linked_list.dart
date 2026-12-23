@@ -4,7 +4,7 @@ import 'figures.dart' show rowsOf;
 import 'files.dart';
 import 'language.dart';
 import 'phone.dart' show Format;
-import 'reports.dart' show plain;
+import 'reports.dart' show fileOf, plain;
 
 /// The Linked Expenses of the website's Invoices & Bills: each expense that
 /// was paid, and the stock it was spent on. What stands in its files is what
@@ -123,14 +123,20 @@ class LinkedList {
         ];
 
   List<FileOffer> get files {
-    final name = 'Linked_Expenses_$today';
+    final name = '${fileOf(tr('Linked Expenses'))}_$today';
     final table = {
       'look': 'stock',
       'title': tr('Linked Expenses'),
       'about': '',
       'filters': [
-        [tr('From Date'), printedDay('${body['from']}')],
-        [tr('To Date'), printedDay('${body['to']}')],
+        [
+          tr('From Date'),
+          {'day': '${body['from']}'},
+        ],
+        [
+          tr('To Date'),
+          {'day': '${body['to']}'},
+        ],
         for (final (name, value) in asked) [name, value],
       ],
       'head': head,

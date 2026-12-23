@@ -101,6 +101,16 @@ extension type const Phrase(String english) {
   String get now => tr(english);
 }
 
+final _strong = RegExp('[A-Za-z\u00c0-\u024f\u0590-\u08ff\u0900-\u097f\ufb50-\ufdff\ufe70-\ufeff]');
+
+/// The way a text that is typed runs: that of its first letter, and a telephone
+/// number from left to right in every language.
+TextDirection? directionOf(String typed) => typed.trim().isEmpty
+    ? null
+    : _rightToLeft.hasMatch(_strong.stringMatch(typed) ?? '')
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
 final _figure = RegExp(r'^[-−+(]?[A-Za-z]{0,3}[\s\u00a0]?[-−+]?[0-9]');
 final _rightToLeft = RegExp('[\u0600-\u08ff\ufb50-\ufdff\ufe70-\ufeff]');
 
@@ -140,6 +150,15 @@ DateTime _day(String iso) => DateTime.parse(iso);
 /// "Wed, 23 Dec" and "23 December 2026", of a day the server wrote as 2026-12-23.
 String shortDay(String iso) => apart(DateFormat('EEE, d MMM', _now.name).format(_day(iso)));
 String fullDay(String iso) => apart(DateFormat('d MMMM y', _now.name).format(_day(iso)));
+
+/// "23 Dec 2026", where both ends of a time have to fit; and in a list, only for
+/// a day that is not of this year.
+String datedDay(String iso) => apart(DateFormat('d MMM y', _now.name).format(_day(iso)));
+String nearDay(String iso, String today) =>
+    iso.substring(0, 4) == today.substring(0, 4) ? shortDay(iso) : datedDay(iso);
+
+/// A word and its figure, which stay on one line.
+String beside(String word, String figure) => '$word\u00A0$figure';
 
 /// "23 December 2026, 14:05": a moment, by the phone's own clock.
 String moment(DateTime at) =>

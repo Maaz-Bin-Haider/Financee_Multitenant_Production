@@ -144,10 +144,10 @@ class _OutstandingPageState extends State<OutstandingPage> with Asking {
       subtitle: Text(
         [
           ltr('#$number'),
-          if (dayIn(row['date']) case final day?) shortDay(day),
-          '${tr('Total')} ${ltr(exact(amount(row['total'])))}',
-          if (amount(row['returned']) != 0) '${tr('Returns')} ${ltr(exact(amount(row['returned'])))}',
-          if (verified && amount(row['applied']) != 0) '${tr('Applied')} ${ltr(exact(amount(row['applied'])))}',
+          if (dayIn(row['date']) case final day?) nearDay(day, desk.stage.today),
+          beside(tr('Total'), ltr(exact(amount(row['total'])))),
+          if (amount(row['returned']) != 0) beside(tr('Returns'), ltr(exact(amount(row['returned'])))),
+          if (verified && amount(row['applied']) != 0) beside(tr('Applied'), ltr(exact(amount(row['applied'])))),
         ].join(' · '),
       ),
       trailing: Column(
@@ -171,7 +171,7 @@ class _OutstandingPageState extends State<OutstandingPage> with Asking {
 
 /// The website's words of this page for how far one is settled.
 String allocationStatus(String status) => switch (status) {
-  'open' => tr('Open'),
+  'open' => tr('Not settled'),
   'partial' => tr('Partially settled'),
   'settled' => tr('Settled'),
   'returned' => tr('Returned'),

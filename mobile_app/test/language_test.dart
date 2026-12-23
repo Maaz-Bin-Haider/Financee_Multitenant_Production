@@ -40,6 +40,16 @@ void main() {
     expect(written('Seven days.\n\nسات دن۔'), '\u2068Seven days.\u2069\n\n\u2068سات دن۔\u2069');
   });
 
+  test('a text that is typed runs as its first letter does, and a telephone number from left to right', () {
+    const ltr = TextDirection.ltr, rtl = TextDirection.rtl;
+    expect(
+      [
+        for (final typed in ['', '0300 1234567', '+971 50', 'House 5, Street 3', '5 گلی']) directionOf(typed),
+      ],
+      [null, ltr, ltr, ltr, rtl],
+    );
+  });
+
   test('digits are Western in every language, in dates and in Flutter\'s calendar', () async {
     for (final one in Language.values) {
       await speak(one);

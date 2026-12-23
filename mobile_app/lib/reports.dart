@@ -234,8 +234,9 @@ class Entered {
 // ── The files ───────────────────────────────────────────────
 
 /// The name, and what stands beside it at the top of every page.
-({String title, String about, List<List<String>> filters}) headOf(Told told) {
-  const day = printedDay;
+({String title, String about, List<List<Object>> filters}) headOf(Told told) {
+  // The scripts write a day the way the website writes it in this language.
+  Json day(String iso) => {'day': iso};
   final Told(:report, :from, :to) = told;
   return switch (report) {
     Report.cash => (
