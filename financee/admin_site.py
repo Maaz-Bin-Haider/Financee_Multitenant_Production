@@ -16,13 +16,17 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
 from django.contrib.auth.models import User, Group
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import connection
+from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.http import Http404, HttpResponse
 from django.utils import timezone
 import datetime
 import io
+
+from mobile.sessions import sign_out_everywhere
 
 # ── Branding ────────────────────────────────────────────────────────────────
 SYSTEM_NAME = "Financee"
@@ -734,6 +738,24 @@ class FinanceeUserAdmin(UserAdmin):
             )
             return
         return super().delete_model(request, obj)
+
+    def get_urls(self):
+        return [path("<int:user_id>/sign-out/", self.admin_site.admin_view(self.sign_out_view),
+                     name="auth_user_sign_out"), *super().get_urls()]
+
+    def sign_out_view(self, request, user_id):
+        """Signs one person out of all devices, after a lost phone (MOBILE_APP_PLAN.md, section 9)."""
+        user = get_object_or_404(User, pk=user_id)
+        if not self.has_change_permission(request, user):
+            raise PermissionDenied
+        if request.method != "POST":
+            return TemplateResponse(request, "admin/auth/user/sign_out.html", {
+                **self.admin_site.each_context(request), "title": "Sign out of all devices", "original": user})
+        ended = sign_out_everywhere(user)
+        self.log_change(request, user, "Signed out of all devices.")
+        if user != request.user:  # their own message would wait for the next person at this browser
+            messages.success(request, f"{user} is signed out of all devices ({ended} sign-in{'' if ended == 1 else 's'} ended).")
+        return redirect("admin:auth_user_change", user_id)
 
 
 # Register the same models the stock admin exposed (Users & Groups).

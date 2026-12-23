@@ -1,0 +1,4 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}{{ block.super }}
+<li><a href="{% url 'admin:auth_user_sign_out' original.pk %}">Sign out of all devices</a></li>
+{% endblock %}

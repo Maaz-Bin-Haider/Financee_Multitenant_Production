@@ -17,7 +17,7 @@ from uuid import uuid4
 from django.core.serializers.json import DjangoJSONEncoder
 
 from _mobile_twins import (
-    BANK, CABLE, CUSTOMER, GENERATED, PHONE, VENDOR, Form, Person, alongside, chk, twins_run)
+    BANK, CABLE, CUSTOMER, GENERATED, PHONE, VENDOR, Form, Person, chk, counts_once, twins_run)
 from mobile import shown
 
 EXPENSE = "TWIN CARRIER"
@@ -50,31 +50,6 @@ def same_page(twins, name, address):
     asked = [twin.owner.get(address, availability=1).json() for twin in twins.both]
     chk(f"{twins.kind}: {name}: the button says the same", asked[0] == asked[1], asked)
     return mine
-
-
-def once(twins, what, address, body, next_body):
-    """One press of Save counts once, whatever happens on the way."""
-    app, t, kind = twins.app.owner, twins.app.t, f"{twins.kind}, {what}"
-    key, before = str(uuid4()), t.one(KEPT[what])
-    phones = [app.again() for _ in range(3)]
-    said = alongside(*[lambda one=one: one.post(address, body, key=key).json() for one in phones])
-    chk(f"{kind}: three copies at the same moment count once", all(one.get("entry") for one in said)
-        and t.one(KEPT[what]) == before + 1, said)
-    again = app.post(address, body, key=key).json()
-    chk(f"{kind}: sent once more it is answered, and not counted", again.get("success") and "" not in again
-        and t.one(KEPT[what]) == before + 1, again)
-    told = app.settle(what, key).json()
-    chk(f"{kind}: asked after a lost answer, the server knows it", told.get("saved") is True
-        and told["entry"]["id"] == int(address.strip("/").split("/")[-1]) and told["entry"]["document"] is None, told)
-    unused = str(uuid4())
-    chk(f"{kind}: a key nothing was saved with: not saved", app.settle(what, unused).json().get("saved") is False)
-    late = app.post(address, next_body, key=unused)
-    chk(f"{kind}: a late copy of it can then save nothing", late.status_code == 409 and t.one(KEPT[what]) == before + 1,
-        late.content)
-    chk(f"{kind}: without a key it is refused", app.post(address, next_body).status_code == 400
-        and t.one(KEPT[what]) == before + 1)
-    colleague = Person(twins.app.company, in_app=True, superuser=True)
-    chk(f"{kind}: a colleague cannot ask about my save", colleague.settle(what, key).status_code == 409)
 
 
 def prepared(twins):
@@ -168,7 +143,8 @@ def allocated_by(twins, b):
         said = person.post(address("receipt", 1), form(one, "by hand"), key=str(uuid4()))
         chk(f"{kind}: allocations: somebody with {name} {'can' if allowed else 'cannot'}",
             (b'"entry"' in said.content) == allowed, (said.status_code, said.content))
-    once(twins, "allocation", address("receipt", 1), form([(b, "210.00", "220")], "once"), form([(b, "220.00", "230")], "late"))
+    counts_once(twins, "allocation", KEPT["allocation"], 1, address("receipt", 1),
+                form([(b, "210.00", "220")], "once"), form([(b, "220.00", "230")], "late"))
 
     switched(twins, "allocation", False)
     for twin in twins.both:  # as the other one has it by now
@@ -253,7 +229,8 @@ def linked_by(twins, first):
         said = person.post(small, body([bill(first, "5")]), key=str(uuid4()))
         chk(f"{kind}: linked expenses: somebody with {name} {'can' if allowed else 'cannot'}",
             (b'"entry"' in said.content) == allowed, (said.status_code, said.content))
-    once(twins, "linked_expense", small, body([bill(first, "6", "5.00")], "once"), body([bill(first, "7", "6.00")], "late"))
+    counts_once(twins, "linked_expense", KEPT["linked_expense"], 3, small,
+                body([bill(first, "6", "5.00")], "once"), body([bill(first, "7", "6.00")], "late"))
     switched(twins, "linked_expense", False)
     gone = app.post(small, body([bill(first, "0", "6.00")], "switched off"), key=str(uuid4())).json()
     chk(f"{kind}: switched off, what stands can still be removed, and the app is told to leave the page",

@@ -11,8 +11,9 @@ The saving itself is the website's own view at the website's own address, after
 every check of the middleware before this one. Nothing about money or stock is
 decided here.
 """
+from collections.abc import Callable
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import logging
@@ -54,11 +55,14 @@ class Kind:
     within: str = ""  # where an answer has the document under a name, beside other things
     only_asks: tuple = ()  # actions at the same address that save nothing
     beside: tuple = ()  # what is part of it and has a reader of its own: (route, first arguments, or its question)
+    files: bool = False  # it may have a picture and a PDF attached, which are part of it as well
     alone: str = ""  # taken before the save, where nothing else keeps two of them apart
     form: bool = False  # the page sends a form
     paged: bool = False  # and is answered with a page, whose message says what became of it
     about: str = ""  # for a save about an entry that is no document itself: its number in the address
     addressed: str = ""  # for a document whose number stands in the address, of its reader as well
+    one: bool = False  # the company has one of it from the start, and it is always there to read
+    known: Callable | None = None  # what it is known by, from what is sent, where nothing numbers it
 
     @property
     def name(self):
@@ -67,24 +71,27 @@ class Kind:
     def found_in(self, answer):
         """The document in what the reader, or a save, answers. None when there is none."""
         document = answer.get(self.within) if self.within else answer
-        return document if isinstance(document, dict) and document.get(self.name) else None
+        return document if isinstance(document, dict) and (self.one or document.get(self.name)) else None
 
 
-SALE = Kind("sale", "salesinvoices", "sales_invoice_id", "sale_id", "sale:get_sale")
+SALE = Kind("sale", "salesinvoices", "sales_invoice_id", "sale_id", "sale:get_sale", files=True)
 PURCHASE = Kind("purchase", "purchaseinvoices", "purchase_invoice_id", "purchase_id", "purchase:get_purchase",
-                beside=(("landed_cost:bill_shipping", ()), ("stock_locations:bill", ("purchase",))))
+                beside=(("landed_cost:bill_shipping", ()), ("stock_locations:bill", ("purchase",))), files=True)
 SALE_RETURN = Kind("sale_return", "salesreturns", "sales_return_id", "return_id", "saleReturn:get_sale_return",
-                   only_asks=("returnable", "refund_preview"))
+                   only_asks=("returnable", "refund_preview"), files=True)
 PURCHASE_RETURN = Kind("purchase_return", "purchasereturns", "purchase_return_id", "return_id",
-                       "purchaseReturn:get_purchase_return", only_asks=("returnable",))
+                       "purchaseReturn:get_purchase_return", only_asks=("returnable",), files=True)
 OPENING_STOCK = Kind("opening_stock", "purchaseinvoices", "purchase_invoice_id", "id", "opening_stock:details",
                      asked="id={}", called="opening_stock_id", beside=(("stock_locations:bill", ("opening",)),))
 # Moves whatever is on one account to another, so two at once would both move it.
 OPENING_BALANCE = Kind("opening_balance", "journalentries", "journal_id", "journal_id",
                        alone="SELECT 1 FROM chartofaccounts WHERE account_name = 'Opening Balance' FOR UPDATE")
-RECEIPT = Kind("receipt", "receipts", "receipt_id", "current_id", "receipts:get_receipt", form=True, paged=True)
-PAYMENT = Kind("payment", "payments", "payment_id", "current_id", "payments:get_payment", form=True, paged=True)
-CONTRA = Kind("contra", "contra_entries", "contra_id", "current_id", "contra:get_contra", form=True, paged=True)
+RECEIPT = Kind("receipt", "receipts", "receipt_id", "current_id", "receipts:get_receipt", form=True, paged=True,
+               files=True)
+PAYMENT = Kind("payment", "payments", "payment_id", "current_id", "payments:get_payment", form=True, paged=True,
+               files=True)
+CONTRA = Kind("contra", "contra_entries", "contra_id", "current_id", "contra:get_contra", form=True, paged=True,
+              files=True)
 # What of a receipt or a payment goes to which invoice, and what of an expense to which stock. Each
 # sends the amounts the screen showed, and the website refuses it when they are not those any more.
 ALLOCATION = Kind("allocation", form=True, paged=True, about="entry_id")
@@ -101,6 +108,15 @@ PARTY = Kind("party", "parties", "party_id", "party_id", "parties:update_party",
 # How its stock is kept, where a company has that choice, is chosen on the same page.
 ITEM = Kind("item", "items", "item_id", "item_id", "items:update_item", asked="search_name={}", named="item_name",
             within="item", form=True, beside=(("items:stock_kept", "id={}"),))
+# Set as often as one likes, so two people may both have it open. Before it was ever set there is no row to hold.
+OPENING_CASH = Kind("opening_cash", "opening_cash", called="journal_id", reader="set_opening:get_opening_cash", asked="",
+                    one=True, alone="LOCK TABLE opening_cash IN SHARE ROW EXCLUSIVE MODE")
+# Never changed, only made and deleted: there is nothing of it to open.
+OWNER_EQUITY = Kind("owner_equity", "owner_equity_transactions", "txn_id", within="result")
+# A month is closed once, and opened again once, whoever asks: the database refuses the second.
+MONTH_CLOSE = Kind("month_close", known=lambda sent: int(sent["year"]) * 100 + int(sent["month"]))
+# The page sends the version it opened, and the website itself refuses an old one.
+INVOICE_PDF = Kind("invoice_pdf", known=lambda sent: 1)
 
 # By the route that saves it.
 KINDS = {
@@ -129,6 +145,12 @@ KINDS = {
     "parties:update_party": PARTY,
     "items:add_new_item": ITEM,
     "items:update_item": ITEM,
+    "set_opening:set_opening_cash": OPENING_CASH,
+    "owner_equity:add_owner_equity": OWNER_EQUITY,
+    "owner_equity:delete_owner_equity": replace(OWNER_EQUITY, within=""),
+    "month_close:close_month": MONTH_CLOSE,
+    "month_close:reverse_month": MONTH_CLOSE,
+    "user_settings:invoice_pdf": INVOICE_PDF,
 }
 READERS = {kind.reader: kind for kind in KINDS.values() if kind.reader}
 BY_KEY = {kind.key: kind for kind in KINDS.values()}
@@ -264,7 +286,8 @@ def _view_of(request, route, args=(), query=""):
     asked = copy.copy(request)
     asked.method, asked.GET = "GET", QueryDict(query)
     match = resolve(reverse(route, args=args))
-    return _said(match.func(asked, *match.args, **match.kwargs))
+    answer = match.func(asked, *match.args, **match.kwargs)
+    return _said(answer) if answer.status_code == 200 else {}
 
 
 def _read(request, kind, number):
@@ -286,7 +309,8 @@ def _read(request, kind, number):
 def _beside(request, kind, number):
     """What else is part of the document. A part the company does not have is refused, in the words of the
     person's language: None in its place."""
-    for route, how in kind.beside:
+    files = (("attachments:metadata", (kind.key,)),) if kind.files else ()
+    for route, how in kind.beside + files:
         said = (_view_of(request, route, query=how.format(number)) if isinstance(how, str)
                 else _view_of(request, route, (*how, number)))
         yield said if said and said.get("ok") is not False and said.get("status") != "error" else None
@@ -316,7 +340,8 @@ def _newest(kind):
 def _check_version(request, kind, number, version):
     """Refused, unless the document is still the one that was opened. Its row
     stays locked, so nobody can come in between the look and the save."""
-    _run(f"SELECT 1 FROM {kind.table} WHERE {kind.column} = %s FOR UPDATE", [number])
+    if not kind.one:
+        _run(f"SELECT 1 FROM {kind.table} WHERE {kind.column} = %s FOR UPDATE", [number])
     document = _read(request, kind, number)
     if document is None:
         raise Undone(refusal(gettext("This entry was deleted meanwhile, so nothing was saved."), 409, "deleted"))
@@ -350,7 +375,7 @@ def _sent(request, kind):
     sent = parse_json_or_multipart_payload(request)
     if not isinstance(sent, dict):
         raise ValueError
-    number = sent.get(kind.sent_as)
+    number = 1 if kind.one else sent.get(kind.sent_as)
     if number and type(number) is not int:
         raise ValueError
     return sent, number
@@ -411,6 +436,7 @@ def _save(request, kind, view, args, kwargs):
                 list(get_messages(request))  # nor does the website show it later what the app has shown
             number = (_kept(kind, sent, number) if number else
                       kwargs[kind.about] if kind.about else
+                      kind.known(sent) if kind.known else
                       said.get(kind.sent_as) or (kind.found_in(said) or {}).get(kind.name) or _newest(kind))
             # What the database would only check at the end, while it can still be told in its own words.
             _run("SET CONSTRAINTS ALL IMMEDIATE")

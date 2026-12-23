@@ -196,7 +196,8 @@ class Twin:
         """Something both companies already have: their owner saves it on the website."""
         owner = Client(SERVER_NAME=HOST)
         owner.force_login(self.owner.user)
-        said = (in_words(owner, path, body) if isinstance(body, Form) else
+        said = (in_words(owner, path, body) if isinstance(body, Form) and not isinstance(body, Plain) else
+                owner.post(path, body) if isinstance(body, Form) else
                 owner.post(path, json.dumps(body), content_type="application/json")).json()
         assert said.get("success") or said.get("ok") or said.get("status") == "success", said
         return said
@@ -222,6 +223,9 @@ class Twin:
                 for name in names:
                     if re.search(r"user|actor|_by", name) and kept[name] in (self.t.user_id, str(self.t.user_id)):
                         kept[name] = "the owner"
+                    elif table == "document_attachments" and name in ("storage_path", "stored_name"):
+                        # Its folder is the company's, and its own name random.
+                        kept[name] = re.sub(r"^tenant_company_\d+/|[0-9a-f]{32}", "", str(kept[name]))
                     elif name == "payload" and isinstance(kept[name], list):
                         # What a request asked, and who did: at the end, or before the reason. A document in it
                         # may have the same number, so only that place is looked at.
@@ -415,6 +419,32 @@ def once(twins, paper):
         chk(f"{kind}: a save {name} is refused", response.status_code == 400 and held() == before,
             (response.status_code, response.content))
     return number, third["entry"]["id"]
+
+
+def counts_once(twins, what, count, number, address, body, next_body):
+    """One press of Save counts once, whatever happens on the way, for a save that leaves no document to open.
+    ``count`` is a query, ``number`` what the save is known by, or None where the database gives it one."""
+    app, t, kind = twins.app.owner, twins.app.t, f"{twins.kind}, {what}"
+    key, before = str(uuid4()), t.one(count)
+    phones = [app.again() for _ in range(3)]
+    said = alongside(*[lambda phone=phone: phone.post(address, body, key=key).json() for phone in phones])
+    chk(f"{kind}: three copies at the same moment count once", all(one.get("entry") for one in said)
+        and t.one(count) == before + 1, (said, before, t.one(count)))
+    again = app.post(address, body, key=key).json()
+    chk(f"{kind}: sent once more it is answered, and not counted", again.get("success") and "" not in again
+        and t.one(count) == before + 1, again)
+    told = app.settle(what, key).json()
+    chk(f"{kind}: asked after a lost answer, the server knows it", told.get("saved") is True
+        and told["entry"]["id"] == (number or said[0]["entry"]["id"]) and told["entry"]["document"] is None, told)
+    unused = str(uuid4())
+    chk(f"{kind}: a key nothing was saved with: not saved", app.settle(what, unused).json().get("saved") is False)
+    late = app.post(address, next_body, key=unused)
+    chk(f"{kind}: a late copy of it can then save nothing", late.status_code == 409 and t.one(count) == before + 1,
+        late.content)
+    chk(f"{kind}: without a key it is refused", app.post(address, next_body).status_code == 400
+        and t.one(count) == before + 1)
+    colleague = Person(twins.app.company, in_app=True, superuser=True)
+    chk(f"{kind}: a colleague cannot ask about my save", colleague.settle(what, key).status_code == 409)
 
 
 def meanwhile(twins, paper, number, other):

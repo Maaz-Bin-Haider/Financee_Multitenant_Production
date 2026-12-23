@@ -8,7 +8,8 @@
 * a request of the app is refused in words it can read: signed out, somebody
   else signed in since, not switched on;
 * the website is the same with and without the app;
-* the company's tick in the admin panel, and what the bulk actions leave alone.
+* the company's tick in the admin panel, and what the bulk actions leave alone;
+* the admin's button that signs one person out of all devices.
 
 Everything mutates only public-schema registry fields and throwaway users, and
 puts them back in ``finally``.
@@ -421,6 +422,40 @@ def check_company_page(one):
         del admin.message_user
 
 
+def check_sign_out(one):
+    """A lost phone: one person's sign-ins end everywhere, and nobody else's."""
+    lost, other = person(one), person(one)
+    phone, browser = Client(SERVER_NAME=HOST), Client(SERVER_NAME=HOST)
+    for device in (phone, browser):
+        device.force_login(lost.user)
+    operator = person(None, app=False, is_staff=True, is_superuser=True)
+    user_page = reverse("admin:auth_user_change", args=[lost.user.pk])
+    button = reverse("admin:auth_user_sign_out", args=[lost.user.pk])
+    chk("the user's page in the admin leads to the button", button in operator.get(user_page).content.decode())
+
+    def signed_in():
+        return [start(one).json()["status"] != "signed_out" for one in (lost, phone, browser)]
+    asked = operator.get(button)
+    chk("it asks first, and names the person", asked.status_code == 200 and lost.user.username in asked.content.decode()
+        and signed_in() == [True] * 3, asked.content[:300])
+    for name, client in (("a colleague", other), ("the person", phone), ("nobody", Client(SERVER_NAME=HOST))):
+        refused = client.post(button)
+        chk(f"{name} cannot press it", refused.status_code in (302, 403) and signed_in() == [True] * 3, refused.status_code)
+    strict = Client(SERVER_NAME=HOST, enforce_csrf_checks=True)
+    strict.force_login(operator.user)
+    chk("nor can another website's page", strict.post(button).status_code == 403 and signed_in() == [True] * 3)
+    done = operator.post(button, follow=True)
+    chk("pressed, every sign-in of that person ends", signed_in() == [False] * 3 and "3 sign-ins ended" in done.content.decode(),
+        (signed_in(), done.content[-1500:]))
+    chk("and nobody else's", start(other).json()["status"] != "signed_out" and start(operator).json()["status"] != "signed_out")
+    chk("it is noted in the admin's history", "Signed out of all devices" in
+        operator.get(reverse("admin:auth_user_history", args=[lost.user.pk])).content.decode())
+    phone.force_login(lost.user)
+    chk("the person can sign in again", start(phone).json()["status"] != "signed_out")
+    chk("somebody who does not exist cannot be signed out", operator.post(
+        reverse("admin:auth_user_sign_out", args=[2 ** 31 - 1])).status_code == 404)
+
+
 def main():
     companies = list(Company.objects.filter(is_active=True, provisioning_state=PROVISIONING_READY)
                      .exclude(schema_name="").order_by("id")[:2])
@@ -444,6 +479,7 @@ def main():
                 check_requests(one, two)
                 check_pages(one)
             check_company_page(one)
+            check_sign_out(one)
     finally:
         for pk, fields in before.items():
             Company.objects.filter(pk=pk).update(**fields)

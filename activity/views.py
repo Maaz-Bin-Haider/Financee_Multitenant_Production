@@ -103,12 +103,8 @@ def _user(request, user_id):
 
 
 
-@login_required
-@require_GET
-def team_activity_page(request):
-    if not request.user.has_perm(PERMISSION):
-        messages.error(request, gettext("You do not have permission to view Team Activity!"))
-        return redirect("home:home")
+def page_data(request):
+    """What the page starts from: the accounts, the years, and whose activity to show first."""
     tz = settings.ACTIVITY_TIMEZONE
     with connection.cursor() as cursor:
         cursor.execute(queries.USERS, {'company':request.tenant_company.pk})
@@ -120,15 +116,21 @@ def team_activity_page(request):
     today = _today()
     years = list(range(today.year, max(2000,min(first or today.year, today.year)) - 1, -1))
     start_user = busiest[0] if busiest else (users[0]["id"] if users else None)
-    return render(request, "activity_templates/team_activity.html", {
-        "activity_page": {"timezone": settings.ACTIVITY_TIMEZONE, "scope": scope(request),
+    return {"timezone": settings.ACTIVITY_TIMEZONE, "scope": scope(request),
             "company": request.tenant_company.name, "company_id": request.tenant_company.pk,
             "users": users, "years": years, "today": today.isoformat(),
             "user": start_user, "thresholds": list(figures.THRESHOLDS),
             "urls": {"year": reverse("activity:user_year"), "day": reverse("activity:user_day"),
-                     "team": reverse("activity:team"), "watch": reverse("activity:watch")},
-        },
-    })
+                     "team": reverse("activity:team"), "watch": reverse("activity:watch")}}
+
+
+@login_required
+@require_GET
+def team_activity_page(request):
+    if not request.user.has_perm(PERMISSION):
+        messages.error(request, gettext("You do not have permission to view Team Activity!"))
+        return redirect("home:home")
+    return render(request, "activity_templates/team_activity.html", {"activity_page": page_data(request)})
 
 
 @require_GET

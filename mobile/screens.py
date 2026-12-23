@@ -13,10 +13,13 @@ import json
 
 from django.db import connection
 
+from activity.access import enabled as sees_team_activity
+from activity.views import page_data as activity_data
 from auto_serial_items.state import quantity_items
 from auto_serials.state import auto_serials_enabled
 from invoice_allocations.views import has_workspace
 from invoice_pdf.notes import notes_on, pdf_settings
+from invoice_pdf.views import can_manage as manages_invoice_pdf
 from landed_cost.purchase import page_data as shipping_data
 from landed_cost.reports import (
     can_see_bill_cost, can_see_serial_cost, linked_costs_visible, report_available, report_page_data)
@@ -54,6 +57,16 @@ class TransfersReport:
     @staticmethod
     def allowed(request):
         return locations_enabled(request) and transfers_report_available(request)
+
+
+class InvoicePdfSettings:
+    """Nor this: it is a card on the Settings page, for whoever may change it."""
+    allowed = staticmethod(manages_invoice_pdf)
+
+
+class TeamActivityPage:
+    """Its Target leaves out one check its own reads make: that the person is still a member."""
+    allowed = staticmethod(sees_team_activity)
 
 
 def items_by_quantity(request):
@@ -191,5 +204,10 @@ SCREENS = {
     **{name: Screen(PAGES[name], _stock_report(name)) for name in (
         "stock", "stock_serial", "history", "detail", "serial", "serial_flag", "serial_purchase", "serial_sale")},
     "stock_transfers": Screen(TransfersReport, lambda request: without_labels(reports_page_data(request)["report"])),
+    # The ready texts stay out where the company's invoices print none: they are not on the page either.
+    "invoice_pdf": Screen(InvoicePdfSettings, lambda request: {
+        "settings": {name: value for name, value in pdf_settings().items() if name != "texts" or notes_on(request)}}),
+    "team_activity": Screen(TeamActivityPage, lambda request: {
+        name: value for name, value in activity_data(request).items() if name not in ("scope", "urls")}),
     "list_linked_expenses": Screen(LinkedExpensesTab, lambda request: without_labels(report_page_data(request)["report"])),
 }

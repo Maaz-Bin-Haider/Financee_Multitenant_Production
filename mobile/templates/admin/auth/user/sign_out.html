@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">Home</a>
+&rsaquo; <a href="{% url 'admin:auth_user_changelist' %}">Users</a>
+&rsaquo; <a href="{% url 'admin:auth_user_change' original.pk %}">{{ original }}</a>
+&rsaquo; Sign out of all devices
+</div>
+{% endblock %}
+{% block content %}
+<form method="post">{% csrf_token %}
+<p>This signs <strong>{{ original }}</strong> out everywhere: on every phone and in every browser, in the phone app and on the website. Use it when a phone is lost.</p>
+<p>Whoever knows the password can sign in again. Change the password as well if someone else may know it.</p>
+<div class="submit-row">
+<input type="submit" class="default" value="Sign out of all devices">
+<a href="{% url 'admin:auth_user_change' original.pk %}" class="closelink">Cancel</a>
+</div>
+</form>
+{% endblock %}
