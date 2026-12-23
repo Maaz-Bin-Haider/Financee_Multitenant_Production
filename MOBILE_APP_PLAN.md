@@ -371,6 +371,10 @@ Decided in phase 7 from the brief: a PDF of the app names the company. The websi
 
 Learned in phase 7: a search that goes on while its box looks empty hides rows without a word. What narrows a list must stay visible for as long as it does.
 
+Found in phase 8, in the website itself and left as it is: the PDFs of Team Activity print a question mark for every letter of Urdu, Arabic, Hindi and Persian (the app writes them out); its list says "Edited Party · update" where the app gives the party's number and opens it; two people who set the opening cash at the same moment overwrite each other without a word (the app refuses the second); and the group of several amounts is saved even when its file could not be stored.
+
+Learned in phase 8: a file whose data was right was never made, because it asked for the wrong script, and only the walk in a browser showed it. Every new kind of file is made once in `tests/test_phone_app_browser.js` and once against the real server. And made-up data is too tidy: a real day held 490 lines and pushed everything below it out of reach, so long lists are now shown short, with the rest on request.
+
 After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.
 
 ## 12. Risks

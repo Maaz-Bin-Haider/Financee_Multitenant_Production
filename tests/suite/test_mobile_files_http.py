@@ -63,10 +63,18 @@ def files_of(twin, kind, number, person=None):
     return found
 
 
+LEFT_BEHIND = set()  # by an earlier test, for a company that had the same number
+
+
+def stored_files(twin):
+    folder = ROOT / twin.company.schema_name
+    return [path for path in folder.rglob("*") if path.is_file()] if folder.exists() else []
+
+
 def kept(twin):
     folder = ROOT / twin.company.schema_name
-    return sorted((path.parent.relative_to(folder).as_posix(), path.read_bytes()) for path in folder.rglob("*")
-                  if path.is_file()) if folder.exists() else []
+    return sorted((path.parent.relative_to(folder).as_posix(), path.read_bytes()) for path in stored_files(twin)
+                  if path not in LEFT_BEHIND)
 
 
 def same_files(twins, name, kind, number):
@@ -202,6 +210,7 @@ def once_with_a_file(twins):
 
 
 def run(twins):
+    LEFT_BEHIND.update(path for twin in twins.both for path in stored_files(twin))
     rows = [twins.line(PHONE, 1, 700, f"FL-{n}") for n in range(1, 8)]
     twins.buy({**twins.line(PHONE, 7, 700), **({"serials": [row["serials"][0] for row in rows]} if twins.kind != "quantity" else {})})
     for twin in twins.both:
