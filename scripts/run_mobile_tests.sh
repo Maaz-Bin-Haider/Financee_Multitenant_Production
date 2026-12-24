@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 [ "${1:-}" = "--no-build" ] || scripts/build_mobile_app.sh | tail -1
 python3 -I mobile_app/tool/words.py --check
 node tests/test_phone_app.js
+node tests/test_phone_vault.js
 (
     cd mobile_app
     dart format -l 120 --output=none --set-exit-if-changed lib test

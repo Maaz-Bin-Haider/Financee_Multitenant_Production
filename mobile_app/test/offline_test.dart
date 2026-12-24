@@ -449,6 +449,10 @@ void main() {
     await open(tester, shopFor(person()), vault: FakeVault.of(good));
     expect(find.text('Enter your PIN'), findsOneWidget);
     expect(find.text('Sample Mobile Traders'), findsNothing);
+    // The dots stand in the middle, over the 2, the 5, the 8 and the 0.
+    final dots = find.descendant(of: find.byType(PinPad), matching: find.byType(AnimatedContainer));
+    final middle = (tester.getCenter(dots.first).dx + tester.getCenter(dots.last).dx) / 2;
+    expect(middle, moreOrLessEquals(tester.getCenter(find.text('2')).dx, epsilon: .5));
     await type(tester, bad);
     expect(find.text('Wrong PIN. Tries left: 4'), findsOneWidget);
     await type(tester, good);
@@ -531,6 +535,7 @@ void main() {
     final (phone, _) = await open(tester, answers, vault: vault, offline: true);
     await type(tester, good);
     expect(find.text('No internet. You can look, but nothing can be saved.'), findsOneWidget);
+    expect(find.bySemanticsLabel('No internet. You can look, but nothing can be saved.'), findsOneWidget);
     expect(find.textContaining(', not updated'), findsWidgets);
     expect(tiles(tester).values.any((lines) => lines.isNotEmpty), true);
     phone.offline = false;

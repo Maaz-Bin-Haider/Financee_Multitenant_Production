@@ -107,7 +107,8 @@ class Tile extends StatelessWidget {
                 ),
                 if (value case final value?) ...[
                   Amount(value, tone: tone, large: first),
-                  if (about.isNotEmpty) Text(about, style: old ? bad : quiet),
+                  if (about.isNotEmpty)
+                    Text(about, style: old ? quiet?.copyWith(color: colours.ink(Tone.warn)) : quiet),
                 ] else if (lost) ...[
                   Text(tr('Could not load'), style: theme.textTheme.bodyLarge),
                   Text(tr('Tap to try again'), style: bad),
@@ -324,12 +325,12 @@ class OldLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final red = Theme.of(context).colorScheme.ink(Tone.bad);
+    final amber = Theme.of(context).colorScheme.ink(Tone.warn);
     return ListTile(
       dense: true,
-      leading: Icon(Icons.cloud_off_outlined, color: red),
-      title: Text(text(at), style: TextStyle(color: red)),
-      trailing: Icon(Icons.refresh, color: red),
+      leading: Icon(Icons.cloud_off_outlined, color: amber),
+      title: Text(text(at), style: TextStyle(color: amber)),
+      trailing: Icon(Icons.refresh, color: amber),
       onTap: again,
     );
   }

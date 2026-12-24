@@ -38,7 +38,8 @@
    facts()         what this phone can do, for the page that checks it
    build           which finished app this window runs (web/index.html)
    renew(build)    has the phone fetch the server's newer app (worker.js), and
-                   says when it is there: the next opening is that one
+                   says when it is there: the next opening is that one. False
+                   when it did not come whole, and the old one goes on
    fetchAhead(addresses)  files of the website that are wanted without internet
    speak(language, rtl, letters, words)  the app's language, for the
                    website's scripts: their words come from its catalogue, and
@@ -74,6 +75,7 @@
   const OWN = { FinanceeReturnPdf: FILES + "return_pdf.js", FinanceeTransferPdf: FILES + "transfer_pdf.js",
                 FinanceeReportTable: FILES + "report_table.js", FinanceeLedgerFiles: FILES + "ledger_files.js",
                 FinanceeFigureFiles: FILES + "figure_files.js" };
+  const MISSED = "financee-go-missed"; // the newer app that did not come whole, and how often
   const LONGEST = 1600;   // pixels of a frame the reader looks at: small print needs many, each costs time
   const READING = { formats: ["AllIndustrial", "EANUPC", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8 };
 
@@ -480,11 +482,11 @@
 
   async function renew(wanted) {
     const helper = await root.navigator.serviceWorker?.getRegistration("/mobile/");
-    if (!helper) return; // the server's page is asked for each time
+    if (!helper) return true; // the server's page is asked for each time
     // The page is the last thing the helper puts away: with it, all is there.
     const ready = async () => helper.active && await (await root.caches.open(`financee-go-${wanted}`)).match("/mobile/");
-    if (await ready()) return;
-    await helper.update();
+    if (await ready()) return true;
+    await helper.update(); // refused at once without internet
     const next = helper.installing || helper.waiting;
     if (next) {
       await new Promise((resolve) => {
@@ -493,12 +495,21 @@
         look();
       });
     }
-    if (await ready()) return;
-    // It could not be fetched whole. The old one must not stay for good.
+    if (await ready()) return true;
+    // It could not be fetched whole. Over a weak line the old one goes on, and
+    // the next opening tries again; but it must not stay for good.
+    let missed = 1;
+    try {
+      const [build, times] = JSON.parse(root.localStorage.getItem(MISSED) || "[]");
+      if (build === wanted) missed = times + 1;
+      root.localStorage.setItem(MISSED, JSON.stringify([wanted, missed]));
+    } catch (error) { missed = 3; } // it could not be counted
+    if (missed < 3) return false;
     for (const name of await root.caches.keys()) {
       if (name.startsWith("financee-go-")) await root.caches.delete(name);
     }
     await helper.unregister();
+    return true;
   }
 
   async function fetchAhead(addresses) {

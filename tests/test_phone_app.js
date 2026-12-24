@@ -794,8 +794,152 @@ test("every vendor file it names is there, in a version the website loads", () =
   }
 });
 
+// ── The app's own files, for use without internet ───────────
+
+/* A phone whose helper (worker.js) finds what the server has: the new app, or
+ * nothing whole. */
+function helped(comes) {
+  const kept = new Map([["financee-go-b1", true], ["financee-go-b2", false], ["someone-else", true]]), log = { updates: 0, gone: 0 }, stored = {};
+  const helper = {
+    active: {}, installing: null, waiting: null,
+    async update() {
+      log.updates++;
+      if (comes === "no internet") throw new TypeError("Failed to fetch");
+      kept.set("financee-go-b2", comes === "whole");
+      this.installing = { state: comes === "whole" ? "activated" : "redundant", addEventListener() {} };
+    },
+    async unregister() { log.gone++; },
+  };
+  const { phone } = browser({
+    navigator: { serviceWorker: { getRegistration: async () => helper } },
+    caches: { open: async (name) => ({ match: async () => kept.get(name) }), keys: async () => [...kept.keys()], delete: async (name) => kept.delete(name) },
+    localStorage: { getItem: (name) => stored[name] ?? null, setItem: (name, value) => { stored[name] = value; } },
+  });
+  return { phone, log, kept };
+}
+
+test("a newer app is fetched beside the old one, once", async () => {
+  const { phone, log, kept } = helped("whole");
+  assert.strictEqual(await phone.renew("b2"), true);
+  assert.strictEqual(await phone.renew("b2"), true);
+  assert.deepStrictEqual([log.updates, log.gone, kept.get("financee-go-b1")], [1, 0, true], "the helper itself puts the old one away");
+});
+
+test("without a helper the server's page is the newest", async () => {
+  for (const serviceWorker of [undefined, { getRegistration: async () => undefined }]) {
+    assert.strictEqual(await browser({ navigator: { serviceWorker } }).phone.renew("b2"), true);
+  }
+});
+
+test("over a weak line the old app stays, and is given up after the third time", async () => {
+  const { phone, log, kept } = helped("in parts");
+  assert.deepStrictEqual([await phone.renew("b2"), await phone.renew("b2")], [false, false]);
+  assert.deepStrictEqual([log.gone, kept.has("financee-go-b1")], [0, true]);
+  assert.strictEqual(await phone.renew("b2"), true);
+  assert.deepStrictEqual([log.gone, [...kept.keys()]], [1, ["someone-else"]]);
+});
+
+test("without internet the old app stays, however often it is tried", async () => {
+  const { phone, log, kept } = helped("no internet");
+  for (let n = 0; n < 4; n++) await assert.rejects(phone.renew("b2"));
+  assert.deepStrictEqual([log.gone, kept.has("financee-go-b1")], [0, true]);
+});
+
+/* worker.js itself, with a store and a server of plain objects. */
+function helper({ server, chrome = true }) {
+  const heard = {}, stores = new Map(), asked = [], log = { claimed: 0 };
+  const address = (one) => new URL(typeof one === "string" ? one : one.url, "https://shop.test").href;
+  const fetched = async (request) => {
+    asked.push(address(request));
+    const told = server(new URL(address(request)));
+    if (told === null) throw new TypeError("Failed to fetch");
+    const made = (one) => ({ ok: one.code === 200, type: "basic", text: async () => one.text, clone: () => made(one), told: one.text });
+    return made(typeof told === "string" ? { code: 200, text: told } : { code: told });
+  };
+  const caches = {
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const store = stores.get(name);
+      return {
+        async addAll(all) { for (const one of all) { const answer = await fetched(one); if (!answer.ok) throw new TypeError("not whole"); store.set(address(one), answer); } },
+        async put(one, answer) { store.set(address(one), answer); },
+        async match(one) { return store.get(address(one)); },
+      };
+    },
+    keys: async () => [...stores.keys()],
+    delete: async (name) => stores.delete(name),
+  };
+  const self = { addEventListener: (name, run) => { heard[name] = run; }, skipWaiting: async () => {}, clients: { claim: async () => { log.claimed++; } }, location: { origin: "https://shop.test" } };
+  const source = fs.readFileSync(path.join(WEB, "worker.js"), "utf8").replace('const BUILD = "", FILES = [];',
+    'const BUILD = "b2", FILES = ["/static/financee-go/b2/main.js", "/static/financee-go/b2/canvaskit/canvaskit.wasm", "/static/financee-go/b2/canvaskit/chromium/canvaskit.wasm"];');
+  assert.ok(source.includes('BUILD = "b2"'), "the build script finds its line");
+  new Function("self", "caches", "fetch", "Intl", source)(self, caches, fetched, chrome ? { v8BreakIterator() {} } : {});
+  const run = async (name) => { let work; heard[name]({ waitUntil: (one) => { work = one; } }); await work; };
+  /* What it answers to a page's question, or undefined where it keeps out of it. */
+  const ask = (to, request = {}) => { let answer; heard.fetch({ request: { url: address(to), method: "GET", mode: "cors", ...request }, respondWith: (one) => { answer = one; } }); return answer; };
+  return { run, ask, stores, asked, log };
+}
+const newest = (address) => (address.pathname === "/mobile/" ? '<html data-build="b2">' : `file ${address.pathname}`);
+
+test("the helper puts away the app whole, with the engine of this browser, and then the old one", async () => {
+  for (const chrome of [true, false]) {
+    const { run, stores, log } = helper({ server: newest, chrome });
+    stores.set("financee-go-b1", new Map());
+    stores.set("someone-else", new Map());
+    await run("install");
+    const names = [...stores.get("financee-go-b2").keys()].map((one) => new URL(one).pathname);
+    assert.deepStrictEqual(names, ["/static/financee-go/b2/main.js", `/static/financee-go/b2/canvaskit/${chrome ? "chromium/" : ""}canvaskit.wasm`, "/mobile/"]);
+    assert.ok(stores.has("financee-go-b1"), "the old one answers until then");
+    await run("activate");
+    assert.deepStrictEqual([[...stores.keys()], log.claimed], [["someone-else", "financee-go-b2"], 1]);
+  }
+});
+
+test("the helper takes no page of another build, and no part of an app", async () => {
+  await assert.rejects(helper({ server: (one) => (one.pathname === "/mobile/" ? '<html data-build="b3">' : "x") }).run("install"));
+  await assert.rejects(helper({ server: (one) => (one.pathname.endsWith("main.js") ? 404 : newest(one)) }).run("install"));
+});
+
+test("without internet the helper answers for the app and its scripts, and never for the business", async () => {
+  let there = true;
+  const { run, ask, asked } = helper({ server: (one) => (there ? newest(one) : null) });
+  await run("install");
+  await ask("/static/js/report_pdf.9f8e.js");
+  await ask("/i18n/catalog.js?language=ur");
+  await new Promise(setImmediate);
+  there = false;
+  asked.length = 0;
+  assert.strictEqual((await ask("/mobile/", { mode: "navigate" })).told, '<html data-build="b2">');
+  assert.strictEqual((await ask("/static/financee-go/b2/main.js")).told, "file /static/financee-go/b2/main.js");
+  assert.strictEqual((await ask("/static/js/report_pdf.9f8e.js")).told, "file /static/js/report_pdf.9f8e.js");
+  assert.deepStrictEqual(asked, [], "none of it is asked for again");
+  assert.strictEqual((await ask("/i18n/catalog.js?language=ur")).told, "file /i18n/catalog.js");
+  await assert.rejects(ask("/i18n/catalog.js?language=ar"));
+  for (const [to, request] of [["/mobile/api/start/"], ["/home/api/cash/"], ["/accountsReports/detailed-ledger2/", { method: "POST" }],
+    ["/attachments/sale/7/image/download/"], ["/home/", { mode: "navigate" }], ["/mobile/worker"], ["https://elsewhere.test/static/x.js"]]) {
+    assert.strictEqual(ask(to, request), undefined, to);
+  }
+});
+
+test("only what was found is kept", async () => {
+  let there = 404;
+  const { run, ask } = helper({ server: (one) => (one.pathname === "/static/js/a.js" ? there : newest(one)) });
+  await run("install");
+  assert.strictEqual((await ask("/static/js/a.js")).ok, false);
+  there = "a";
+  assert.strictEqual((await ask("/static/js/a.js")).told, "a");
+});
+
+test("the website's files are fetched ahead only where a helper keeps them", async () => {
+  const fetched = [], root = { fetch: async (address) => { fetched.push(address); if (address === "/a.js") throw new TypeError(); } };
+  await browser({ ...root, navigator: { serviceWorker: {} } }).phone.fetchAhead(["/a.js"]);
+  assert.deepStrictEqual(fetched, []);
+  await browser({ ...root, navigator: { serviceWorker: { controller: {} } } }).phone.fetchAhead(["/a.js", "/b.js"]);
+  assert.deepStrictEqual(fetched, ["/a.js", "/b.js", "/i18n/catalog.js?language=en"]);
+});
+
 test("nothing the app loads is on another site", () => {
-  for (const name of ["phone.js", "return_pdf.js", "transfer_pdf.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
+  for (const name of ["phone.js", "vault.js", "worker.js", "return_pdf.js", "transfer_pdf.js", "flutter_bootstrap.js", "index.html", "manifest.json"]) {
     const source = fs.readFileSync(path.join(WEB, name), "utf8").replace(/\/\/ .*|\/\*[\s\S]*?\*\//g, "");
     assert.ok(!/https?:/.test(source), name);
   }

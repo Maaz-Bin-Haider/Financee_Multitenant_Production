@@ -4,7 +4,8 @@
  * says its words in the right letters, shows the day's figures, reads a barcode
  * through the camera, opens, prints and deletes a saved sale with what the
  * headers of an answer say, saves a purchase typed into its boxes with a picture
- * made smaller, and asks no other site for anything.
+ * made smaller, opens with a PIN and shows what it kept while its server is gone,
+ * and asks no other site for anything.
  *
  *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
  */
@@ -205,8 +206,31 @@ const deeds = {
   },
   "/activity/record/": (request, body) => { (got.told ??= []).push([body.format, body.token]); return [{ success: true }]; },
 };
-const people = { sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper, figures: counter, activity: manager };
-const sites = { sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books, figures: counts, activity: deeds }; // whose server answers more
+/* And one who gives the phone a PIN, and then has no internet. */
+const secret = "274961";
+let gone = false; // their server
+const walker = () => ({
+  ...keeper(), features: { "pdf_export.reports": true, dashboard: true, "dashboard.sales_overview": true },
+  rights: ["use_mobile_app", "view_party", "view_reports", "view_dash_sales_profit"],
+  pin: Boolean(got.pin), offline_until: new Date(Date.now() + 7 * 864e5).toISOString(),
+});
+const figures = { "dash/sales/today/": { sales_today: "125360.40", profit_today: "8560.35", invoice_count: 3 }, ...shop.answers };
+const road = {
+  ...Object.fromEntries(Object.entries(figures).map(([name, answer]) => [`/home/api/${name}`, () => [answer]])),
+  "/mobile/api/screen/ledger2/": books["/mobile/api/screen/ledger2/"],
+  "/accountsReports/detailed-ledger2/": books["/accountsReports/detailed-ledger2/"],
+  "/accountsReports/trial-balance/": () => [{ rows: [{ party_name: "CITY PHONES", balance: "3401.00" }] }],
+  "/mobile/api/pin/": (request, body) => { got.pin = body.pin; return [{ status: "success" }]; },
+  "/mobile/api/ahead/": (request, body) => {
+    got.ahead = Date.now();
+    return [{ status: "success", answers: body.asks.map(({ path: at, send }) => {
+      const answer = road[at.split("?")[0]];
+      return answer ? { code: 200, json: answer(request, send || {})[0] } : { code: 404 };
+    }) }];
+  },
+};
+const people = { offline: walker, sale: seller, purchase: buyer, payment: payer, transfer: shipper, report: keeper, figures: counter, activity: manager };
+const sites = { offline: road, sale: sales, purchase: purchases, payment: payments, transfer: transfers, report: books, figures: counts, activity: deeds }; // whose server answers more
 /* What a page sends: JSON, or a form in which a field may come many times. */
 async function read(request, body) {
   const type = request.headers["content-type"] || "";
@@ -242,12 +266,14 @@ const asked = {}; // by language
 const server = http.createServer(async (request, response) => {
   const language = request.headers.host.split(".")[0], url = new URL(request.url, "http://localhost").pathname;
   const send = (code, type, body, more = {}) => { response.writeHead(code, { "Content-Type": type, ...more }); response.end(body); };
+  if (language === "offline" && gone) return request.destroy();
   (asked[language] ??= []).push(url);
   if (url === "/mobile/") {
     // The browser itself refuses, and reports, whatever is not from here.
     return send(200, "text/html", fs.readFileSync(path.join(DIST, "index.html")), {
       "Content-Security-Policy": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:" });
   }
+  if (url === "/mobile/worker") return send(200, TYPES[".js"], fs.readFileSync(path.join(DIST, "worker.js")));
   if (url === "/mobile/manifest.json") return send(200, "application/json", fs.readFileSync(path.join(DIST, "manifest.json")));
   if (url === "/mobile/api/start/") {
     return send(200, "application/json", JSON.stringify(people[language] ? people[language]()
@@ -262,7 +288,7 @@ const server = http.createServer(async (request, response) => {
   }
   if (sites[language] && url === "/i18n/catalog.js") return send(200, TYPES[".js"], "globalThis.gettext = (text) => text;");
   if (sites[language] && url.startsWith("/static/js/")) return send(200, TYPES[".js"], fs.readFileSync(path.join(__dirname, "..", url)));
-  const figure = language === "home" && { "dash/sales/today/": { sales_today: "125360.40", profit_today: "8560.35", invoice_count: 3 }, ...shop.answers }[url.replace("/home/api/", "")];
+  const figure = language === "home" && figures[url.replace("/home/api/", "")];
   if (figure) return send(200, "application/json", JSON.stringify(figure));
   const file = path.join(DIST, "files", decodeURIComponent(url.replace("/static/financee-go/", "")));
   if (url.startsWith("/static/financee-go/") && fs.existsSync(file)) {
@@ -328,6 +354,7 @@ async function open(chrome, language, port) {
     if (method === "Network.requestWillBeSent" && !/^(data|blob):/.test(params.request.url) && new URL(params.request.url).port !== `${port}`) {
       wrong.push(`asked another site: ${params.request.url}`);
     }
+    if (language === "offline" && gone && params.entry?.source === "network") return; // as it should be
     if (method === "Log.entryAdded" && params.entry.level === "error") wrong.push(`${params.entry.text} ${params.entry.url || ""}`);
   });
   await Promise.all(["Runtime.enable", "Network.enable", "Log.enable", "Page.enable"].map((name) => ask(name)));
@@ -350,10 +377,10 @@ async function open(chrome, language, port) {
     }
     for (const text of expected) if (!shown.includes(text)) wrong.push(`"${text}" is not on the page: ${shown.slice(0, 200)}`);
   }
-  async function press(text) {
+  async function press(text, still = 400) {
     await says(text);
     if (wrong.length) return;
-    await wait(400); // the page has slid in
+    await wait(still); // the page has slid in
     const [x, y] = await see(`(() => {
       const all = [...document.querySelectorAll("flt-semantics-host *")].filter((one) => (one.getAttribute("aria-label") || (one.children.length ? "" : one.textContent)).split("\\n").includes(${JSON.stringify(text)}));
       const boxes = all.map((one) => one.getBoundingClientRect()).filter((one) => one.width).sort((a, b) => a.width * a.height - b.width * b.height);
@@ -368,6 +395,8 @@ async function open(chrome, language, port) {
     await wait(600);
   }
 
+  const typed = async (text) => { await wait(500); await ask("Input.insertText", { text }); await wait(300); };
+
   if (language === "scan") {
     for (const text of ["All", "Check this phone", "Scan serials", "Scan with the camera"]) await press(text);
     await says("SN1001 added.", "Serials on the list: 1");
@@ -377,6 +406,60 @@ async function open(chrome, language, port) {
   }
   if (language === "home") {
     await says("Sales today", "Sale each day", "Best day");
+    return wrong;
+  }
+  if (language === "offline") {
+    // As a finger does it: the first key once the page stands still, and then one after the other.
+    const digits = async (pin) => { for (const [n, one] of [...pin].entries()) await press(one, n ? 60 : 600); };
+    const until = async (what, found, seconds = 20) => {
+      for (const end = Date.now() + seconds * 1000; Date.now() < end && !wrong.length; await wait(200)) if (await found()) return;
+      wrong.push(what);
+    };
+    const picture = async (name) => {
+      if (!process.env.PICTURES) return;
+      await wait(500);
+      fs.writeFileSync(path.join(process.env.PICTURES, `offline_${name}.png`), Buffer.from((await ask("Page.captureScreenshot")).data, "base64"));
+    };
+    await says("Open the app with a PIN", "Sales today");
+    await picture("offer");
+    await press("Set up a PIN");
+    await says("Choose a PIN of 6 digits");
+    await picture("choose");
+    await digits(secret);
+    await says("Enter the same PIN once more");
+    await digits(secret);
+    await says("Your PIN is set. The app now opens with it.");
+    if (got.pin !== secret) wrong.push(`it sent the PIN ${got.pin}`);
+    const name = `financee-go-${build}`;
+    const awaited = async (expression) => (await ask("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
+    await until("the app's own files are not on the phone", () => awaited(`caches.open("${name}").then((one) => one.match("/mobile/")).then((one) => Boolean(one && navigator.serviceWorker.controller))`));
+    await until("nothing was fetched ahead", () => got.ahead && Date.now() - got.ahead > 2500, 40);
+    // What lies in the browser is under the PIN's lock, the names of the questions too.
+    const store = await awaited(`new Promise((done) => { const open = indexedDB.open("financee-go", 1); open.onsuccess = () => {
+      const all = open.result.transaction("kept").objectStore("kept"), keys = all.getAllKeys(), rows = all.getAll();
+      rows.onsuccess = () => done([rows.result.length, JSON.stringify([keys.result, rows.result.map((row) => Object.values(row).map((one) =>
+        one instanceof ArrayBuffer || ArrayBuffer.isView(one) ? new TextDecoder().decode(one) : String(one)))])]); }; })`);
+    if (!store || store[0] < 5) wrong.push(`it kept ${store && store[0]} answers`);
+    for (const text of ["CITY PHONES", "Sample Mobile Traders", "sales_today", "detailed-ledger2", secret]) if (store && store[1].includes(text)) wrong.push(`${text} lies open in the browser`);
+
+    gone = true;
+    await ask("Page.reload");
+    await says("Enter your PIN", "sara");
+    if (shown.includes("Sample Mobile Traders")) wrong.push("the company is seen before the PIN");
+    await picture("lock");
+    await digits("111112");
+    await says("Wrong PIN. Tries left: 4");
+    await digits(secret);
+    await says("No internet. You can look, but nothing can be saved.", "Sales today", "Best day");
+    await picture("home");
+    // The whole ledger was fetched ahead; this year of it is cut out of that.
+    for (const text of ["Reports", "Detailed Ledger", "Party Name"]) await press(text);
+    await typed("city");
+    await press("CITY PHONES");
+    await says("Owes you", "Rs 3,401", "Sale Invoice #3");
+    await picture("ledger");
+    gone = false;
+    await until("it did not come back by itself", async () => !(await see(`document.querySelector("flt-semantics-host").textContent + [...document.querySelectorAll("flt-semantics-host [aria-label]")].map((one) => one.getAttribute("aria-label"))`)).includes("No internet."), 40);
     return wrong;
   }
   if (language === "sale") {
@@ -401,7 +484,6 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
-  const typed = async (text) => { await wait(500); await ask("Input.insertText", { text }); await wait(300); };
   if (language === "payment") {
     for (const text of ["New", "Pay Money", "Party Name"]) await press(text);
     await typed("ren");
@@ -524,7 +606,7 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures", "activity"];
+    const languages = ["en", "ur", "ar", "hi", "fa", "offline", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures", "activity"];
     // Five at a time: more apps loading in the same moment can use up what a
     // computer has for its network, and a file is then cut off on its way.
     const found = [], left = [...languages.keys()];

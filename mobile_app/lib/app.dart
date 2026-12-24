@@ -176,7 +176,11 @@ class _PhoneAppState extends State<PhoneApp> with WidgetsBindingObserver {
                   if (cut) const _NoInternet(),
                   Expanded(
                     key: const ValueKey('pages'),
-                    child: MediaQuery(data: cut ? around.removePadding(removeTop: true) : around, child: pages),
+                    child: MediaQuery(
+                      data: cut ? around.removePadding(removeTop: true) : around,
+                      // A page hides what was drawn before it from a screen reader, and that is the bar.
+                      child: Semantics(container: true, child: pages),
+                    ),
                   ),
                 ],
               ),

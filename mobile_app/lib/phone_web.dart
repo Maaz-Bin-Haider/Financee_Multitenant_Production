@@ -28,7 +28,7 @@ extension type _Phone(JSObject _) implements JSObject {
   external _File prepared(String name, String type, JSUint8Array bytes);
   external JSPromise<JSString> say(JSArray<JSString> scripts, String json);
   external String get build;
-  external JSPromise<JSAny?> renew(String build);
+  external JSPromise<JSBoolean> renew(String build);
   external JSPromise<JSAny?> fetchAhead(JSArray<JSString> addresses);
   external JSPromise<JSAny?> speak(String language, bool rtl, JSArray<JSUint8Array> letters, JSObject? words);
 }
@@ -200,10 +200,10 @@ class WebPhone implements Phone {
   void renew(String build, bool Function() now) {
     if (_fetched != build) {
       _fetched = build;
-      _fetching = _phone.renew(build).toDart.then((_) {}, onError: (_) {});
+      _fetching = _phone.renew(build).toDart.then((there) => there.toDart, onError: (_) => false);
     }
-    _fetching.whenComplete(() {
-      if (!now()) return;
+    _fetching.then((there) {
+      if (!there || !now()) return;
       try {
         if (web.window.sessionStorage.getItem(_renewed) == build) return;
         web.window.sessionStorage.setItem(_renewed, build);
@@ -215,7 +215,7 @@ class WebPhone implements Phone {
   }
 
   String? _fetched;
-  Future<void> _fetching = Future.value();
+  Future<bool> _fetching = Future.value(false);
 
   @override
   void network(void Function(bool on) changed) {

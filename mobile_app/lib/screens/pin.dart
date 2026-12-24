@@ -179,7 +179,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
   }
 
   static double _wave(double at) => switch ((at * 8).floor() % 4) {
-    0 => 1,
+    0 when at > 0 => 1, // and in the middle at rest
     2 => -1,
     _ => 0,
   };
