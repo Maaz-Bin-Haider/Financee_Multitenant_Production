@@ -14,6 +14,7 @@ import 'package:financee_go/shelf.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'book_shop.dart';
@@ -432,7 +433,8 @@ void main() {
     expect((await there(to), await there(day), await there(home)), (true, false, false));
   });
 
-  test('a time of another day names the day', () {
+  test('a time of another day names the day', () async {
+    await initializeDateFormatting('en');
     final now = DateTime.now();
     expect(OldLine.when(now), matches(r'^\d\d:\d\d$'));
     expect(OldLine.when(now.subtract(const Duration(days: 2))), matches(r'^\d+ \w+ \d{4}, \d\d:\d\d$'));
