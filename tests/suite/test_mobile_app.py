@@ -31,6 +31,10 @@ from uuid import uuid4
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "financee.settings")
 
+if not (Path(__file__).resolve().parents[2] / "mobile/apps.py").is_file():
+    print("SKIP: the historical runtime predates the phone app.")
+    raise SystemExit(0)
+
 import django  # noqa: E402
 django.setup()
 

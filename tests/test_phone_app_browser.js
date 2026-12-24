@@ -332,6 +332,11 @@ async function open(chrome, language, port) {
   });
   await Promise.all(["Runtime.enable", "Network.enable", "Log.enable", "Page.enable"].map((name) => ask(name)));
   await ask("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  // Chrome has a share window on a Mac and none on Linux. The purchase is saved on
+  // a phone that has one, and everything else on a phone that has not.
+  await ask("Page.addScriptToEvaluateOnNewDocument", { source: language === "purchase"
+    ? `window.shared = []; navigator.canShare = () => true; navigator.share = async ({ files }) => { shared.push(files[0].name + " " + files[0].type); };`
+    : `navigator.canShare = navigator.share = undefined;` });
   await ask("Page.navigate", { url: `http://${language}.localhost:${port}/mobile/` });
 
   let shown = "";
@@ -467,7 +472,7 @@ async function open(chrome, language, port) {
     await press("The day after");
     await says("Created Sale #12");
     await press("Share");
-    await says("Ready to send");
+    await says("Ready to send", "This phone cannot share the PDF from here.");
     await press("Download");
     let paper = "";
     for (let n = 0; n < 50 && !(got.told && paper); n++, await wait(100)) paper = (await see(`files.find((one) => one.startsWith("%PDF"))`)) || "";
@@ -493,6 +498,9 @@ async function open(chrome, language, port) {
     await wait(1000); // it slides away over the list
     await press("IMG_1.jpg");
     await says("Enlarge", "Share JPG");
+    await press("Share JPG");
+    for (let n = 0; n < 50 && !(await see("shared.length")); n++) await wait(100);
+    if (`${await see("shared")}` !== "IMG_1.jpg image/jpeg") wrong.push(`it shared ${await see("shared")}`);
     const sent = JSON.stringify(got.bought), expected = JSON.stringify(["PRIME WHOLESALE", "credit", [{ item_name: "CABLE", qty: 12, unit_price: "450.50" }]]);
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
