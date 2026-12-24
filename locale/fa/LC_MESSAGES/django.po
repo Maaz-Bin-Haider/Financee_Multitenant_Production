@@ -7670,3 +7670,15 @@ msgstr "این پیش‌تر ذخیره شده است."
 
 msgid "The phone app cannot save this yet. Use the website."
 msgstr "برنامهٔ تلفن هنوز نمی‌تواند این را ذخیره کند. از وب‌سایت استفاده کنید."
+
+msgid "This PIN is too easy to guess. Choose another one."
+msgstr "این پین به‌راحتی حدس زده می‌شود. پین دیگری انتخاب کنید."
+
+msgid "Enter your password once more to set a PIN."
+msgstr "برای تعیین پین، گذرواژهٔ خود را یک بار دیگر وارد کنید."
+
+msgid "This phone keeps nothing to show without internet."
+msgstr "این گوشی چیزی برای نمایش بدون اینترنت نگه نمی‌دارد."
+
+msgid "Kept on the phone to view without internet"
+msgstr "نگه‌داشته‌شده در گوشی برای دیدن بدون اینترنت"

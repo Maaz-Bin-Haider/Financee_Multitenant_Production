@@ -7670,3 +7670,15 @@ msgstr "यह पहले ही सहेजा जा चुका है।
 
 msgid "The phone app cannot save this yet. Use the website."
 msgstr "फ़ोन ऐप अभी इसे सहेज नहीं सकता। वेबसाइट का उपयोग करें।"
+
+msgid "This PIN is too easy to guess. Choose another one."
+msgstr "यह पिन आसानी से बूझा जा सकता है। कोई और चुनें।"
+
+msgid "Enter your password once more to set a PIN."
+msgstr "पिन लगाने के लिए अपना पासवर्ड एक बार फिर लिखें।"
+
+msgid "This phone keeps nothing to show without internet."
+msgstr "यह फ़ोन इंटरनेट के बिना दिखाने के लिए कुछ नहीं रखता।"
+
+msgid "Kept on the phone to view without internet"
+msgstr "इंटरनेट के बिना देखने के लिए फ़ोन पर रखा गया"

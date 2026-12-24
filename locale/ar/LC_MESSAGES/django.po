@@ -7670,3 +7670,15 @@ msgstr "سبق حفظ هذا."
 
 msgid "The phone app cannot save this yet. Use the website."
 msgstr "لا يستطيع تطبيق الهاتف حفظ هذا بعد. استخدم الموقع."
+
+msgid "This PIN is too easy to guess. Choose another one."
+msgstr "هذا الرمز سهل التخمين. اختر رمزًا آخر."
+
+msgid "Enter your password once more to set a PIN."
+msgstr "أدخل كلمة المرور مرة أخرى لتعيين رمز PIN."
+
+msgid "This phone keeps nothing to show without internet."
+msgstr "لا يحتفظ هذا الهاتف بشيء لعرضه دون إنترنت."
+
+msgid "Kept on the phone to view without internet"
+msgstr "محفوظ على الهاتف للعرض دون إنترنت"

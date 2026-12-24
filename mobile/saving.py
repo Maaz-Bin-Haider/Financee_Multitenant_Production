@@ -160,6 +160,7 @@ WITHOUT_KEY = {
     "authentication:login", "authentication:logout", "user_settings:settings", "activity:record",
     "sale:sale_bulk_serial_lookup", "purchase:purchase_serial_check", "opening_stock:check_serials",
     "invoice_allocations:release_preview", "landed_cost:check_serials", "mobile:settle",
+    "mobile:set_pin", "mobile:open_with_pin", "mobile:forget_pin", "mobile:read_ahead",
     "stock_locations:opening_location",  # the location of a load: chosen twice, it is still that one
     "stock_locations:save_location",  # and a name is given once: a second location of that name is refused
     "stock_locations:check_serials", "stock_locations:sale_serials", "draft:serial_lookup", "draft:draft_return_lookup",

@@ -25,3 +25,6 @@ class MobileConfig(AppConfig):
     def ready(self):
         post_migrate.connect(seed_phone_app_permission, sender=self,
                              dispatch_uid="mobile.seed_phone_app_permission")
+        from django.contrib.auth.signals import user_logged_in
+        from .pin import signed_in
+        user_logged_in.connect(signed_in, dispatch_uid="mobile.signed_in")

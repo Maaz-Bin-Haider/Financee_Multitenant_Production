@@ -5,16 +5,24 @@ and right checks of TenantSchemaMiddleware apply to it as they are. This one
 stands before it and adds only what a phone needs: a plain answer instead of the
 sign-in page, a refusal when the app is not switched on or when somebody else has
 signed in since, and nothing kept in the phone's cache. A request without the
-app's header passes untouched.
+app's header passes untouched, except that the session of a phone with a PIN is
+nobody's there (pin.py): the PIN guards the app, and must not leave the website
+open beside it.
 """
+from django.contrib.auth.models import AnonymousUser
 from django.http import JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 from django.utils.translation import gettext
 
-from . import access, shown
+from . import access, pin, shown
 
 
 class PhoneAppMiddleware(MiddlewareMixin):
+    def process_request(self, request):
+        if (access.HEADER not in request.headers and not request.path.startswith(pin.PATH)
+                and request.session.get(pin.APP_ONLY)):
+            request.user = AnonymousUser()
+
     def process_view(self, request, view_func, view_args, view_kwargs):
         offered = request.headers.get(access.HEADER)
         if offered is None or getattr(view_func, "answers_in_every_state", False):

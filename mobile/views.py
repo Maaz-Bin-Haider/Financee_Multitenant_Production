@@ -3,8 +3,10 @@
 Everything about money, stock and reports is asked from the website's own
 addresses, and saved there. Here are only the start page, which holds nothing
 private, the answer that says who is signed in and what they may do, the one that
-says what became of a save (saving.py), and what a page of the website carries in
-itself for its script, which a phone has no address for (screens.py).
+says what became of a save (saving.py), what a page of the website carries in
+itself for its script, which a phone has no address for (screens.py), the PIN that
+stands for the password on one phone (pin.py), and what the phone reads ahead to
+show without internet (ahead.py).
 """
 import json
 import logging
@@ -16,13 +18,14 @@ from django.templatetags.static import static
 from django.utils import translation
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 from django.views.decorators.http import require_GET, require_POST, require_safe
 
-from financee.security import SUBSCRIPTION_BLOCKED_MESSAGE
+from activity.recorder import record
+from financee.security import SUBSCRIPTION_BLOCKED_MESSAGE, rate_limit
 from spotlight.policy import DOCUMENTS, MASTERS
 
-from . import access, saving, screens
+from . import access, ahead, pin, saving, screens
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +152,103 @@ def screen(request, name):
     if not page.target.allowed(request):
         return saving.refusal(gettext("Access denied."), 403, "denied")
     return JsonResponse({"status": "success", **page.carried(request)})
+
+
+def _sent(request):
+    """The JSON object a request carries, or an empty one."""
+    try:
+        sent = json.loads(request.body)
+    except ValueError:
+        return {}
+    return sent if isinstance(sent, dict) else {}
+
+
+@require_POST
+@never_cache
+@rate_limit("mobile_pin", limit=20, window=60)
+def set_pin(request):
+    """{"pin", and "password" or "old"}: gives this phone a PIN, or another one."""
+    if not (access.app_enabled() and access.switched_on(request)):
+        return saving.refusal(gettext("The phone app is not switched on for you."), 403, "denied")
+    asked = _sent(request)
+    wanted = asked.get("pin")
+    if not isinstance(wanted, str) or not pin.SHAPE.fullmatch(wanted):
+        return saving.unreadable()
+    if pin.too_easy(wanted):
+        return saving.refusal(gettext("This PIN is too easy to guess. Choose another one."), status="easy")
+    if not pin.proved(request, asked):
+        return saving.refusal(gettext("Enter your password once more to set a PIN."), 200, "password")
+    key = pin.set_up(request, wanted)
+    return pin.remember(JsonResponse({"status": "success"}), key)
+
+
+@in_every_state
+@require_POST
+@never_cache
+def open_with_pin(request):
+    """{"pin"}: signs in whoever this phone belongs to. What they may do then, the start answer says."""
+    if not access.app_enabled():
+        return saving.refusal(gettext("The phone app is not switched on for you."), 403, "denied")
+    wanted = _sent(request).get("pin")
+    if not isinstance(wanted, str):
+        return saving.unreadable()
+    user, left = pin.tried(request, wanted)
+    if user is not None:
+        pin.sign_in(request, user)
+        return pin.remember(JsonResponse({"status": "success"}), request.COOKIES[pin.COOKIE])
+    if left:
+        return JsonResponse({"status": "wrong", "left": left})
+    return pin.forgotten(JsonResponse({"status": "forgotten"}))
+
+
+@in_every_state
+@require_POST
+@never_cache
+def forget_pin(request):
+    """This phone opens with the password again."""
+    pin.forget(request)
+    return pin.forgotten(JsonResponse({"status": "success"}))
+
+
+@require_POST
+@never_cache
+def read_ahead(request):
+    """{"asks": [{"path", "send"}]}: the website's answers to the first of these, for a phone with a PIN."""
+    if not (access.app_enabled() and access.switched_on(request)):
+        return saving.refusal(gettext("The phone app is not switched on for you."), 403, "denied")
+    if access.offline_until(request) is None or not pin.remembers(request):
+        return saving.refusal(gettext("This phone keeps nothing to show without internet."), 403, "denied")
+    asks = _sent(request).get("asks")
+    if not isinstance(asks, list) or not all(isinstance(one, dict) and isinstance(one.get("path"), str) for one in asks):
+        return saving.unreadable()
+    told = ahead.answers(request, asks)
+    if told is None:
+        return JsonResponse({"status": "busy"})
+    # One line a day in Team Activity for all of it: nobody has opened these reports.
+    record(request, "run", "report", label=gettext_noop("Kept on the phone to view without internet"),
+           dedupe_key="mobile:ahead", repeat_seconds=20 * 60 * 60)
+    return JsonResponse({"status": "success", "answers": told})
+
+
+# What a phone gets in place of its helper while the app is switched off: it
+# removes the app's files, and itself.
+_NO_WORKER = """self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil((async () => {
+  for (const name of await caches.keys()) if (name.startsWith("financee-go-")) await caches.delete(name);
+  await self.registration.unregister();
+})()));
+"""
+
+
+@in_every_state
+@require_safe
+def worker(request):
+    """The script that keeps the app's own files on the phone, so that it opens at once and without
+    internet (mobile_app/web/worker.js). It holds nothing private, and keeps no answer of the server's."""
+    script = _built("worker.js") if access.app_enabled() else None
+    response = HttpResponse(_NO_WORKER if script is None else script, content_type="text/javascript; charset=utf-8")
+    response["Cache-Control"] = "no-cache, no-store"
+    return response
 
 
 def unknown(request, path=""):

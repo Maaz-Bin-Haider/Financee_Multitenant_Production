@@ -5,10 +5,11 @@ company's tick (tenancy.features.PHONE_APP) and the person's right. The company
 always comes from the signed-in user, as on the website. Nothing the app sends
 ever chooses one.
 """
-from datetime import date
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
 from auto_serial_items.reports import auto_serial_items_enabled
@@ -17,6 +18,7 @@ from draft.feature import draft_sales_enabled
 from tenancy.context_processors import company_features, subscription_notice
 from tenancy.models import BLOCKED_STATES, Membership
 
+from . import pin
 from .pages import pages_of
 
 PERMISSION = "auth.use_mobile_app"
@@ -121,6 +123,18 @@ def notice_of(request):
     return {key: value.isoformat() if isinstance(value, date) else value for key, value in notice.items()}
 
 
+def offline_until(request):
+    """Until when a phone with a PIN may show what it has fetched without asking again, or None for
+    not at all: a few days, and never past the day on which the company's subscription ends."""
+    if settings.MOBILE_APP_OFFLINE_DAYS <= 0:
+        return None
+    until, company = timezone.now() + timedelta(days=settings.MOBILE_APP_OFFLINE_DAYS), request.tenant_company
+    if company.paid_until and not request.user.is_superuser:
+        shut = datetime.combine(company.grace_until + timedelta(days=1), time())
+        until = min(until, timezone.make_aware(shut))
+    return until.isoformat(timespec="seconds")
+
+
 def access_for(request):
     """Everything the app is told once it may open. No balances and no names of customers."""
     company, user = request.tenant_company, request.user
@@ -141,4 +155,7 @@ def access_for(request):
         "read_only": user.groups.filter(name="view_only_users").exists(),
         "scope": scope(request),
         "owner": owner(request),
+        # Whether this phone still opens with its PIN, and how long it may do without the server.
+        "pin": pin.remembers(request),
+        "offline_until": offline_until(request),
     }

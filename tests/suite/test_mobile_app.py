@@ -94,7 +94,8 @@ def setup(company, *off, on=True, **fields):
 
 
 def check_views():
-    """Who may pass the company and subscription checks: these three, by name."""
+    """Who may pass the company and subscription checks: these, by name. None gives business data: the
+    start page and its manifest, the start answer, the PIN that signs in, and the helper that keeps the app's files."""
     def views(patterns, prefix=""):
         for one in patterns:
             where = prefix + str(one.pattern)
@@ -104,8 +105,9 @@ def check_views():
                 yield where, one.callback
     free = {(view.__module__, view.__name__) for _, view in views(get_resolver().url_patterns)
             if getattr(view, "answers_in_every_state", False)}
-    chk("only the start page, its manifest and the start answer pass in every state",
-        free == {("mobile.views", name) for name in ("shell", "manifest", "start")}, free)
+    chk("only the start page, its manifest, the start answer, the PIN and the worker pass in every state",
+        free == {("mobile.views", name) for name in ("shell", "manifest", "start", "open_with_pin", "forget_pin",
+                                                     "worker")}, free)
 
 
 def check_seed():

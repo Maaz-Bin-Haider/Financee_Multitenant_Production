@@ -308,3 +308,7 @@ MOBILE_APP_ENABLED = env.bool("MOBILE_APP_ENABLED", default=True)
 # The app as scripts/build_mobile_app.sh made it. An image without it still runs
 # the website; /mobile/ then says that the app is not installed.
 MOBILE_APP_DIR = BASE_DIR / "mobile_dist"
+# How many days a phone with a PIN goes on showing what it last fetched when it
+# cannot reach the server. 0: no phone keeps anything to show without internet,
+# and those that did remove it the next time they reach the server.
+MOBILE_APP_OFFLINE_DAYS = env.int("MOBILE_APP_OFFLINE_DAYS", default=7)

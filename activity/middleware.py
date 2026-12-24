@@ -30,6 +30,8 @@ class ActivityMiddleware(MiddlewareMixin):
             response['Cache-Control']='private, no-store'
         if not settings.TEAM_ACTIVITY_RECORDING_ENABLED or not getattr(request, 'tenant_is_active',False): return response
         if response.status_code != 200 or not response.get('Content-Type','').startswith('application/json'): return response
+        # Fetched by a phone in advance: nobody is looking at it (mobile/ahead.py notes the whole of it).
+        if getattr(request,'read_ahead',False): return response
         # The answer to a save sent twice: the activity was recorded with the save itself.
         if getattr(response,'saved_before',False): return response
         try:

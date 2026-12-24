@@ -132,6 +132,10 @@ class TenantSchemaMiddleware(MiddlewareMixin):
 
     @staticmethod
     def _rate_limit_request(request):
+        # Read ahead for a phone, which has limits of its own (mobile/ahead.py). The server's own
+        # mark: nothing a browser or a phone sends can set it.
+        if getattr(request, "read_ahead", False):
+            return None
         path = request.path
         if path.startswith("/home/api/"):
             return rate_limit_response(request, "dashboard_api", limit=180, window=60)
