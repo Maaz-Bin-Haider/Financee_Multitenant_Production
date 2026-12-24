@@ -30,7 +30,7 @@ import json
 from django.db import DatabaseError, connection, transaction
 
 from .models import PROVISIONING_READY
-from .utils import search_path_for
+from .utils import search_path_for, validate_schema_name
 
 INVOICE_ALLOCATIONS = "invoice_allocations"
 LANDED_COST = "landed_cost"
@@ -197,6 +197,27 @@ def read_state(company):
         state.update(values)
         state["available"].add(module)
     return state
+
+
+def stock_kinds(companies):
+    """How each company keeps its stock, for the list of companies: {pk: "auto_serials" or "auto_serial_items"}.
+
+    Reads the two settings of every ready company in one question. A company that is not in the answer
+    keeps its stock by serial number.
+    """
+    ready = {company.schema_name: company.pk for company in companies if has_records(company)}
+    tables = {"auto_serial_settings": AUTO_SERIALS, "auto_serial_items_settings": AUTO_SERIAL_ITEMS}
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT schemaname, tablename FROM pg_tables WHERE schemaname = ANY(%s) AND tablename = ANY(%s)",
+            [list(ready), list(tables)])
+        found = cursor.fetchall()
+        if not found:
+            return {}
+        cursor.execute(" UNION ALL ".join(
+            f"SELECT %s, %s FROM {connection.ops.quote_name(validate_schema_name(schema))}.{table} WHERE singleton AND enabled"
+            for schema, table in found), [value for schema, table in found for value in (ready[schema], tables[table])])
+        return dict(cursor.fetchall())
 
 
 def _statements(changes, actor, reason):

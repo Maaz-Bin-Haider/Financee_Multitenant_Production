@@ -1,0 +1,28 @@
+{% extends "admin/change_list.html" %}
+{% load admin_list %}
+{% block object-tools %}
+{% if is_popup %}{{ block.super }}{% else %}
+<div class="ap-head"><div class="ap-grow"><h1>Payments</h1><p>What companies paid for their subscription. A saved payment cannot be changed.</p></div>
+  {% if has_add_permission %}<a class="ap-btn main" href="{% url 'admin:tenancy_subscriptionpayment_add' %}"><i class="fi fi-receive" aria-hidden="true"></i>Record payment</a>{% endif %}</div>
+{% include "admin/panel/list_tools.html" with as_you_type=True %}
+{% endif %}
+{% endblock %}
+{% block result_list %}
+{% if is_popup %}{{ block.super }}{% else %}
+<div class="ap-card ap-list" id="ap-list"><table id="result_list">
+  <thead><tr><th>Company</th><th>Amount</th><th>Received</th><th>Months</th><th>Paid until</th><th>Note</th><th>Recorded by</th></tr></thead><tbody>
+  {% for payment in cl.result_list %}
+  <tr data-ap-words="{{ payment.company.name }} {{ payment.note }} {{ payment.amount }}">
+    <th scope="row"><a class="ap-who" href="{% url 'admin:tenancy_subscriptionpayment_change' payment.pk %}"><span class="ap-av"><i class="fi fi-receive" aria-hidden="true"></i></span><strong>{{ payment.company.name }}</strong></a></th>
+    <td data-ap-label="Amount"><strong>{{ payment.amount|floatformat:"-2g" }}</strong></td>
+    <td data-ap-label="Received">{{ payment.date_received|date:"j M Y" }}</td>
+    <td data-ap-label="Months">{{ payment.months_covered }}</td>
+    <td data-ap-label="Paid until">{{ payment.paid_until_after|date:"j M Y"|default:"—" }}</td>
+    <td data-ap-label="Note">{{ payment.note|default:"—" }}</td>
+    <td data-ap-label="Recorded by" title="{{ payment.created_at|date:'j M Y, H:i' }}">{{ payment.created_by|default:"—" }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="ap-none">No payment to show.</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="ap-none" data-ap-nothing hidden>No payment matches what you typed.</p></div>
+{% endif %}
+{% endblock %}

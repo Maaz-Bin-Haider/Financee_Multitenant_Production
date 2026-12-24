@@ -1,0 +1,39 @@
+{% extends "admin/change_list.html" %}
+{% load admin_list static %}
+
+{% block object-tools %}
+{% if is_popup %}{{ block.super }}{% else %}
+<div class="ap-head"><div class="ap-grow"><h1>Companies</h1><p>{{ cl.full_result_count }} compan{{ cl.full_result_count|pluralize:"y,ies" }}</p></div>
+  {% if has_add_permission %}<a class="ap-btn main" href="{% url 'admin:tenancy_company_add' %}"><i class="fi fi-plus" aria-hidden="true"></i>New company</a>{% endif %}</div>
+{% include "admin/panel/list_tools.html" with chips=True as_you_type=True %}
+{% endif %}
+{% endblock %}
+{% block filters %}{% endblock %}
+{% block search %}{% if is_popup %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block result_list %}
+{% if is_popup %}{{ block.super }}{% else %}
+{% if action_form and cl.show_admin_actions %}{% admin_actions %}{% endif %}
+<div class="ap-card ap-list" id="ap-list"><table id="result_list">
+  <thead><tr>
+    <th class="action-checkbox-column"><input type="checkbox" id="action-toggle" aria-label="Select all companies"></th>
+    <th>Company</th><th>Subscription</th><th><a href="?o={% if request.GET.o == "8" %}-8{% else %}8{% endif %}" title="Sort by this date">Paid until</a></th>
+    <th>People</th><th>Phone app</th><th>Features on</th><th><span class="ap-sr">Open</span></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr data-ap-words="{{ row.company.name }} {{ row.company.contact_email }} {{ row.kind }}">
+    <td class="action-checkbox"><input type="checkbox" name="_selected_action" value="{{ row.company.pk }}" class="action-select" aria-label="Select {{ row.company.name }}"></td>
+    <th scope="row"><a class="ap-who" href="{% url 'admin:tenancy_company_change' row.company.pk %}"><span class="ap-av">{{ row.initials }}</span><span><strong>{{ row.company.name }}</strong><small>{{ row.kind }}</small></span></a></th>
+    <td data-ap-label="Subscription"><span class="ap-pill {{ row.pill }}">{{ row.badge }}</span></td>
+    <td data-ap-label="Paid until">{{ row.company.paid_until|date:"j M Y"|default:"—" }}</td>
+    <td data-ap-label="People">{{ row.people }}</td>
+    <td data-ap-label="Phone app">{% if row.company.phone_app %}<span class="ap-on">On</span>{% else %}<span class="ap-off">Off</span>{% endif %}</td>
+    <td data-ap-label="Features on" class="ap-off">{{ row.features_on }} of {{ row.features }}</td>
+    <td class="ap-go"><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="ap-none">No company matches. {% if cl.has_active_filters or cl.query %}<a href="?">Show all companies</a>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p class="ap-none" data-ap-nothing hidden>No company matches what you typed.</p></div>
+{% endif %}
+{% endblock %}

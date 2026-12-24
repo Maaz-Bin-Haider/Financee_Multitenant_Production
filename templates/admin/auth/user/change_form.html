@@ -1,0 +1,38 @@
+{% extends "admin/change_form.html" %}
+{% load admin_panel %}
+
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:auth_user_changelist' %}">People</a> &rsaquo; {{ original }}</div>{% endblock %}
+{% block content_title %}{% endblock %}
+{% block bodyclass %}{{ block.super }} ap-tabbed{% endblock %}
+
+{% block content %}
+<div class="ap-head">
+  <span class="ap-av big round">{{ initials }}</span>
+  <div class="ap-grow"><h1>{{ original.get_username }} <span class="ap-pill {{ original.is_active|yesno:'good,plain' }}">{{ original.is_active|yesno:"Can sign in,Switched off" }}</span></h1>
+    <p>{% if company %}Works in <a href="{% url 'admin:tenancy_company_change' company.pk %}#people">{{ company }}</a>.{% elif original.is_superuser %}Administrator of this panel.{% else %}In no company yet.{% endif %} {% if original.last_login %}Last signed in {{ original.last_login|date:"j F Y, H:i" }}.{% else %}Has never signed in.{% endif %}</p></div>
+  <a class="ap-btn" href="{% url 'admin:auth_user_password_change' original.pk %}"><i class="fi fi-lock" aria-hidden="true"></i>New password</a>
+  <a class="ap-btn" href="{% url 'admin:auth_user_sign_out' original.pk %}"><i class="fi fi-logout fi-flip" aria-hidden="true"></i>Sign out of all devices</a>
+</div>
+
+<div class="ap-tabs" data-ap-tabs role="tablist">
+  <a role="tab" href="#details" data-ap-tab="details" class="on">Details</a>
+  <a role="tab" href="#rights" data-ap-tab="rights">What they can do</a>
+  <a role="tab" href="#activity" data-ap-tab="activity">Activity</a>
+</div>
+
+<form method="post" id="user_form" novalidate autocomplete="off" data-ap-guard>{% csrf_token %}
+{% if errors %}<p class="errornote">Nothing was saved. Correct what is marked in red, then save again.</p>{{ adminform.form.non_field_errors }}{% endif %}
+<div data-ap-pane="details" class="on ap-narrow">{% for fieldset in adminform|in_tab:"details" %}{% include "admin/panel/fieldset.html" with under="admin/auth/user/more.html" %}{% endfor %}</div>
+<div data-ap-pane="rights">
+  {% if original.is_superuser %}<p class="ap-say warn">An administrator can do everything, whatever is ticked here.</p>
+  {% elif company and not company.phone_app %}<p class="ap-say">The phone app is off for {{ company }}. The tick below works once you switch it on for the company.</p>{% endif %}
+  {% for fieldset in adminform|in_tab:"rights" %}{% include "admin/panel/fieldset.html" %}{% endfor %}</div>
+<div data-ap-pane="activity" class="ap-two">
+  <section class="ap-card"><h2>Changes made to this person</h2><ul class="ap-rows ap-changes">{% include "admin/panel/changes.html" with rows=changes %}</ul>
+    <a class="ap-more" href="{% url 'admin:auth_user_history' original.pk %}">See the whole history</a></section>
+  <section class="ap-card">{% if done %}<h2>Changes this person made in the panel</h2><ul class="ap-rows ap-changes">{% include "admin/panel/changes.html" with rows=done names=True %}</ul>{% else %}<h2>Their entries</h2><p class="ap-row">Sales, bills, payments and the other entries this person made, with a PDF to download.</p>{% endif %}
+    <a class="ap-more" href="{% url 'admin:user_activity_detail' original.pk %}">Open their entries</a></section>
+</div>
+{% if has_change_permission %}{% include "admin/panel/save_bar.html" %}{% endif %}
+</form>
+{% endblock %}

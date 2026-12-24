@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+{% load admin_urls %}
+{# Every plain list: its name as the heading, one button to add, then the search and the filters. #}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% if is_popup %}{{ block.super }}{% endif %}{% endblock %}
+{% block object-tools %}
+{% if not is_popup %}
+<div class="ap-head"><div class="ap-grow"><h1>{{ page_name|default:cl.opts.verbose_name_plural|capfirst }}</h1>{% if about %}<p>{{ about }}</p>{% endif %}</div>
+  {% if has_add_permission %}{% url cl.opts|admin_urlname:'add' as add_url %}<a class="ap-btn main" href="{% add_preserved_filters add_url is_popup to_field %}"><i class="fi fi-plus" aria-hidden="true"></i>{{ add_words|default:"Add" }}</a>{% endif %}</div>
+{% include "admin/panel/list_tools.html" %}
+{% endif %}
+{% endblock %}
+{% block filters %}{% endblock %}
+{% block search %}{% if is_popup %}{{ block.super }}{% endif %}{% endblock %}

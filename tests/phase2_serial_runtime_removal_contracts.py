@@ -441,9 +441,13 @@ checks = {
     # purchase PDF moved from purchasing_script.js to the new purchase_invoice_pdf.js,
     # which both use; landed_cost_purchase.js names the bill's shipping line for it.
     # The sale and purchase screens open the document a link names (?invoice=).
-    "306 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 306
-        and files_hash(serial_ui_paths) == "a33d2c78d7e13b5a0f8a6e452a0325727b2c1c6fdfac39dee1bfc1f9a357d133",
+    # Re-pinned 2026-12-24 for the admin panel's own pages (306 -> 334): every new file is
+    # under templates/admin/ or is static/js/admin_panel.js, financee_admin.css is written
+    # anew, and the admin's Home, activity and base templates are redrawn. No page of a
+    # company, no report and no PDF changed.
+    "334 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 334
+        and files_hash(serial_ui_paths) == "b8154d368521020ffe8c2000c501aebf49aaebefcc89ce9d69a7bd280915bbe0",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with

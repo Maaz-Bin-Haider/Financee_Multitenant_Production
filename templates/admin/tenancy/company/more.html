@@ -1,0 +1,1 @@
+{% if original and has_delete_permission %}<p class="ap-danger"><a href="{% url 'admin:tenancy_company_delete' original.pk %}">Delete this company…</a> It asks first. To stop a company from working, suspend it instead.</p>{% endif %}

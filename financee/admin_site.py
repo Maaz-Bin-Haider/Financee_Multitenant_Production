@@ -5,27 +5,42 @@ Adds, on top of the stock Django admin:
   * Superuser-only access to the whole admin panel.
   * Light / professional branding (Financee — Accounting Plus Inventory
     Management System, developed by Maaz Rehan).
+  * The panel's own pages: a side menu, Home with what needs the owner, a
+    search for companies and people, and the list of changes made here
+    (``financee/admin_panel.py``).
+  * People, with their company and their permissions as named groups of ticks
+    and ready-made sets (``financee/admin_rights.py``).
   * A "User Activity" section that aggregates every user's activity across
-    the business tables and shows which database schema each user belongs to.
+    the business tables.
 
 This module is self-contained and additive: it does not change any existing
-business logic. It only customises the admin panel.
+business logic. It only customises the admin panel. The company pages are in
+``tenancy/admin.py``.
 """
 
+from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin, GroupAdmin
-from django.contrib.auth.models import User, Group
+from django.contrib.auth.forms import AdminPasswordChangeForm, AdminUserCreationForm, UserChangeForm
+from django.contrib.auth.models import User, Group, Permission
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db import connection
+from django.core.paginator import Paginator
+from django.db import connection, transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
-from django.http import Http404, HttpResponse
-from django.utils import timezone
+from django.http import Http404, HttpResponse, JsonResponse
+from django.utils import timezone, translation
+from django.utils.functional import SimpleLazyObject
+from django.utils.html import format_html
+from functools import wraps
 import datetime
 import io
 
+from financee import admin_panel
+from financee.admin_rights import PHONE, PRESETS, RightsPicker, plain_name, ready_set, shown_rights
 from mobile.sessions import sign_out_everywhere
 
 # ── Branding ────────────────────────────────────────────────────────────────
@@ -71,12 +86,12 @@ def _collect_activity():
     """
     Returns a dict keyed by user id:
       { uid: {"counts": {label: n, ...}, "total": n, "last_date": date|None} }
-    Each source is queried defensively so a missing table never breaks the page.
+    Each source is queried defensively, in a savepoint of its own, so a missing table never breaks the page.
     """
     per_user = {}
     for label, table, col, datecol in ACTIVITY_SOURCES:
         try:
-            with connection.cursor() as cur:
+            with transaction.atomic(), connection.cursor() as cur:
                 cur.execute(
                     "SELECT {col} AS uid, COUNT(*) AS cnt, MAX({dc})::date AS last_date "
                     "FROM {tbl} WHERE {col} IS NOT NULL GROUP BY {col}".format(
@@ -101,7 +116,7 @@ def _admin_action_counts():
     """How many admin-log actions each user has performed."""
     counts = {}
     try:
-        with connection.cursor() as cur:
+        with transaction.atomic(), connection.cursor() as cur:
             cur.execute(
                 "SELECT user_id, COUNT(*) FROM django_admin_log GROUP BY user_id"
             )
@@ -298,7 +313,7 @@ def build_detailed_activity(user_id, date_from=None, date_to=None):
     for type_label, icon, monetary, sql in ACTIVITY_DETAIL_SOURCES:
         rows = []
         try:
-            with connection.cursor() as cur:
+            with transaction.atomic(), connection.cursor() as cur:
                 cur.execute(sql, [user_id, date_from, date_from, date_to, date_to])
                 rows = cur.fetchall()
         except Exception:
@@ -556,16 +571,37 @@ def _render_activity_pdf(user, entries, summary, totals, date_from, date_to, sch
     return buf.getvalue()
 
 
+def _speak_english(request):
+    """For this request only: LocaleMiddleware chooses again at the start of the next one."""
+    translation.activate("en")
+    request.LANGUAGE_CODE = translation.get_language()
+
+
 class FinanceeAdminSite(admin.AdminSite):
     site_header = f"{SYSTEM_NAME} Administration"
     site_title = f"{SYSTEM_NAME} Admin"
     index_title = SYSTEM_TAGLINE
+    enable_nav_sidebar = False  # the panel has its own side menu
 
     # ── Superuser-only access to the entire admin ──
     def has_permission(self, request):
         return bool(
             request.user and request.user.is_active and request.user.is_superuser
         )
+
+    # ── The panel's own words are English, so the whole panel is, whatever the website's language ──
+    def admin_view(self, view, cacheable=False):
+        guarded = super().admin_view(view, cacheable)
+
+        @wraps(guarded)
+        def in_english(request, *args, **kwargs):
+            _speak_english(request)
+            return guarded(request, *args, **kwargs)
+        return in_english
+
+    def login(self, request, extra_context=None):
+        _speak_english(request)
+        return super().login(request, extra_context)
 
     # ── Shared branding context for every admin page ──
     def each_context(self, request):
@@ -575,11 +611,17 @@ class FinanceeAdminSite(admin.AdminSite):
             "financee_tagline": SYSTEM_TAGLINE,
             "financee_developer": DEVELOPER,
         })
+        if ctx["has_permission"]:
+            # Lazy: a page that draws no menu (a pop-up, a JSON answer) asks the database nothing.
+            ctx["panel_menu"] = SimpleLazyObject(
+                lambda: admin_panel.side_menu(request, admin_panel.waiting_count()))
         return ctx
 
     # ── Extra URLs ──
     def get_urls(self):
         custom = [
+            path("find/", self.admin_view(self.find_view), name="panel_find"),
+            path("changes/", self.admin_view(self.changes_view), name="panel_changes"),
             path(
                 "user-activity/",
                 self.admin_view(self.user_activity_view),
@@ -598,39 +640,34 @@ class FinanceeAdminSite(admin.AdminSite):
         ]
         return custom + super().get_urls()
 
-    # ── Custom index with KPIs ──
+    # ── Home: what needs the owner, the month's payments, the latest changes ──
     def index(self, request, extra_context=None):
-        extra_context = extra_context or {}
-        rows, schema = build_user_activity()
+        return super().index(request, {"title": "Home", "home": admin_panel.home(), **(extra_context or {})})
 
-        # Subscription overview: how many client companies are currently
-        # blocked (paid-until + grace passed, or manually suspended).
-        from tenancy.models import BLOCKED_STATES, Company
-        companies = list(Company.objects.filter(is_active=True))
-        blocked_companies = sum(
-            1 for c in companies if c.subscription_state() in BLOCKED_STATES
-        )
+    # ── The search box of every page ──
+    def find_view(self, request):
+        return JsonResponse({"found": admin_panel.find(request.GET.get("q", ""))})
 
-        extra_context.update({
-            "kpi_total_users": User.objects.count(),
-            "kpi_superusers": User.objects.filter(is_superuser=True).count(),
-            "kpi_active_users": User.objects.filter(is_active=True).count(),
-            "kpi_groups": Group.objects.count(),
-            "kpi_total_actions": sum(r["total_actions"] for r in rows),
-            "kpi_companies": len(companies),
-            "kpi_blocked_companies": blocked_companies,
-            "kpi_schema": schema,
-        })
-        return super().index(request, extra_context)
+    # ── Every change made in this panel, newest first ──
+    def changes_view(self, request):
+        page = Paginator(admin_panel.changes(), 50).get_page(request.GET.get("page"))
+        return TemplateResponse(request, "admin/changes.html", {
+            **self.each_context(request), "title": "Activity", "page": page,
+            "rows": admin_panel.change_rows(page.object_list)})
 
     # ── User Activity list ──
     def user_activity_view(self, request):
-        rows, schema = build_user_activity()
+        rows, _ = build_user_activity()
+        companies = dict(User.objects.filter(membership__isnull=False)
+                         .values_list("pk", "membership__company__name"))
+        for row in rows:
+            row["company"] = companies.get(row["id"], "")
+            row["initials"] = admin_panel.initials(row["username"])
         context = {
             **self.each_context(request),
-            "title": "User Activity",
+            "title": "Activity",
             "rows": rows,
-            "schema": schema,
+            "counting": getattr(settings, "TENANCY_CROSS_TENANT_ACTIVITY", True),
             "total_users": len(rows),
             "total_actions": sum(r["total_actions"] for r in rows),
         }
@@ -651,30 +688,6 @@ class FinanceeAdminSite(admin.AdminSite):
 
         entries, summary, totals = build_detailed_activity(user_id, date_from, date_to)
 
-        # recent admin-log actions for this user
-        recent = []
-        try:
-            with connection.cursor() as cur:
-                cur.execute("""
-                    SELECT l.action_time, l.object_repr, l.change_message, l.action_flag,
-                           COALESCE(c.model, '')
-                    FROM django_admin_log l
-                    LEFT JOIN django_content_type c ON c.id = l.content_type_id
-                    WHERE l.user_id = %s
-                    ORDER BY l.action_time DESC
-                    LIMIT 25
-                """, [user_id])
-                for t, repr_, msg, flag, model in cur.fetchall():
-                    recent.append({
-                        "time": t,
-                        "object": repr_,
-                        "message": msg,
-                        "action": {1: "Added", 2: "Changed", 3: "Deleted"}.get(flag, "—"),
-                        "model": model,
-                    })
-        except Exception:
-            pass
-
         context = {
             **self.each_context(request),
             "title": f"Activity — {user.username}",
@@ -683,8 +696,8 @@ class FinanceeAdminSite(admin.AdminSite):
             "summary": summary,
             "entries": entries,
             "totals": totals,
-            "recent_actions": recent,
-            "schema": schema,
+            "recent_actions": admin_panel.changes(limit=25, user=user),
+            "counting": getattr(settings, "TENANCY_CROSS_TENANT_ACTIVITY", True),
             "groups": ", ".join(g.name for g in user.groups.all()) or "—",
             "date_from": date_from.isoformat() if date_from else "",
             "date_to": date_to.isoformat() if date_to else "",
@@ -714,14 +727,235 @@ class FinanceeAdminSite(admin.AdminSite):
 # Single shared instance used by the URL conf.
 financee_admin_site = FinanceeAdminSite(name="financee_admin")
 
+
+
+def _company_field(help_text):
+    # The choices are given when the form is made: the companies are not loaded with this module.
+    return forms.ModelChoiceField(queryset=None, required=False, empty_label="No company", label="Company",
+                                  help_text=help_text)
+
+
+def _companies_to_choose():
+    from tenancy.models import Company
+
+    return Company.objects.filter(is_active=True).order_by("name")
+
+
+class PersonAddForm(admin_panel.PlainLabels, AdminUserCreationForm):
+    """A new person in one step: the name, the company, a password and a ready-made set."""
+
+    company = _company_field("A person works in one company. Leave it empty only for another administrator.")
+    ready_set = forms.ChoiceField(
+        label="What they can do", required=False, initial="", widget=forms.RadioSelect,
+        choices=[("", "Nothing yet. I will tick it on the next page")]
+        + [(key, format_html("<span>{}<small>{}</small></span>", label, about))
+           for key, label, about, _ in PRESETS if key != "nothing"],
+        help_text="You can change every permission on the next page. The phone app is switched on there too.")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].help_text = "What the person types to sign in. Letters, digits and @ . + - _ only."
+        self.fields["company"].queryset = _companies_to_choose()
+
+
+class PersonForm(admin_panel.PlainLabels, UserChangeForm):
+    company = _company_field("This person is in no company yet and cannot use the website.")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        rights = self.fields.get("user_permissions")
+        if rights is not None:
+            getattr(rights.widget, "widget", rights.widget).person = self.instance
+        if hasattr(self.instance, "membership"):
+            del self.fields["company"]  # moved only on the company's own page
+        else:
+            self.fields["company"].queryset = _companies_to_choose()
+
+
+class PersonPasswordForm(admin_panel.PlainLabels, AdminPasswordChangeForm):
+    WORDS = {"usable_password": ("Sign in with a password", "Disabled, this person cannot sign in until you give them "
+                                                             "a new password here.")}
+
+
+class PeopleFilter(admin.SimpleListFilter):
+    """The chips above the list."""
+
+    title = "people"
+    parameter_name = "show"
+    template = "admin/panel/chips.html"
+    CHOICES = (
+        ("active", "Can sign in", {"is_active": True}),
+        ("off", "Switched off", {"is_active": False}),
+        ("phone", "Phone app", {"user_permissions__codename": PHONE}),
+        ("none", "No company", {"membership__isnull": True, "is_superuser": False}),
+        ("admins", "Administrators", {"is_superuser": True}),
+    )
+
+    def lookups(self, request, model_admin):
+        return [(key, label) for key, label, _ in self.CHOICES]
+
+    def queryset(self, request, queryset):
+        rule = {key: rule for key, _, rule in self.CHOICES}.get(self.value())
+        return queryset.filter(**rule) if rule else queryset
+
+    def choices(self, changelist):
+        counts = {None: User.objects.count(),
+                  **{key: User.objects.filter(**rule).count() for key, _, rule in self.CHOICES}}
+        for choice, key in zip(super().choices(changelist), [None, *(key for key, _, _ in self.CHOICES)]):
+            yield {**choice, "count": counts[key]}
+
+
+class CompanyOfPersonFilter(admin.SimpleListFilter):
+    title = "company"
+    parameter_name = "company"
+
+    def lookups(self, request, model_admin):
+        from tenancy.models import Company
+
+        return [(str(pk), name) for pk, name in Company.objects.filter(memberships__isnull=False)
+                .distinct().order_by("name").values_list("pk", "name")]
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        return queryset.filter(membership__company=value) if value and value.isdigit() else queryset
+
+
 class FinanceeUserAdmin(UserAdmin):
     """
-    Avoid destructive user deletes in a schema-per-tenant system.
+    People: their company, what they can do and the phone app.
 
-    Tenant business tables keep user ids for audit columns across every schema.
+    Avoid destructive user deletes in a schema-per-tenant system. Tenant
+    business tables keep user ids for audit columns across every schema.
     Deactivating a user preserves audit history and avoids cross-schema FK/admin
     collector failures.
     """
+
+    form = PersonForm
+    add_form = PersonAddForm
+    change_password_form = PersonPasswordForm
+    add_form_template = "admin/auth/user/add_form.html"
+    filter_horizontal = ()
+    list_display = ("username", "email", "first_name", "last_name", "is_active", "last_login")
+    list_filter = (PeopleFilter, CompanyOfPersonFilter, "groups")
+    list_select_related = ("membership__company",)
+    fieldsets = (
+        ("Person", {"fields": ("username", "first_name", "last_name", "email", "company"), "classes": ("tab-details",)}),
+        ("Access", {"fields": ("is_active", "is_superuser"), "classes": ("tab-details",)}),
+        ("More details", {"fields": ("is_staff", "last_login", "date_joined"), "classes": ("tab-details", "more")}),
+        ("Groups", {"fields": ("groups",), "classes": ("tab-rights", "groups")}),
+        ("Permissions", {"fields": ("user_permissions",), "classes": ("tab-rights", "rights")}),
+    )
+    add_fieldsets = (
+        ("Person", {"fields": ("username", "first_name", "last_name", "company")}),
+        ("Password", {"fields": ("password1", "password2")}),
+        ("Permissions", {"fields": ("ready_set",)}),
+    )
+    WORDS = {  # field -> its name and help on the page
+        "is_active": ("Can sign in", "Switch this off instead of deleting a person. Their past entries keep their name."),
+        "is_superuser": ("Administrator", "Can open this admin panel and change everything in it. Only for you and people "
+                                          "you trust fully."),
+        "is_staff": ("Staff mark", "Not used by Financee: only administrators can open this panel."),
+        "email": ("Email", ""), "first_name": ("First name", ""), "last_name": ("Last name", ""),
+        "username": ("User name", "What the person types to sign in."),
+        "groups": ("Groups", "A group gives its permissions to everybody in it, on top of the ticks below. Somebody in "
+                             "view_only_users can look but is refused every change."),
+        "user_permissions": ("", ""),
+    }
+
+    # ── The form ──
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj is None or not hasattr(obj, "membership"):
+            return fieldsets
+        return tuple((title, {**options, "fields": tuple(name for name in options["fields"] if name != "company")})
+                     for title, options in fieldsets)
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = [*super().get_readonly_fields(request, obj)]
+        if obj is not None:
+            fields += ["last_login", "date_joined"]
+            if obj == request.user:  # nobody can lock themself out of the panel by a slip
+                fields += ["is_active", "is_superuser"]
+        return tuple(fields)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if field is not None and db_field.name in self.WORDS:
+            field.label, field.help_text = self.WORDS[db_field.name]
+        return field
+
+    def formfield_for_manytomany(self, db_field, request=None, **kwargs):
+        if db_field.name == "user_permissions":
+            kwargs["widget"] = RightsPicker()
+        elif db_field.name == "groups":
+            kwargs["widget"] = forms.CheckboxSelectMultiple()
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+
+    # ── Saving ──
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        from tenancy.models import Membership
+
+        person, company = form.instance, form.cleaned_data.get("company")
+        if company and not Membership.objects.filter(user=person).exists():
+            Membership.objects.create(user=person, company=company)
+        if not change and form.cleaned_data.get("ready_set"):
+            person.user_permissions.set(ready_set(form.cleaned_data["ready_set"]))
+
+    def construct_change_message(self, request, form, formsets, add=False):
+        """What History says: which permissions were given and taken away, by name."""
+        if add:
+            return super().construct_change_message(request, form, formsets, add)
+        said, fields = [], [name for name in form.changed_data if name in form.fields]
+        if "user_permissions" in fields:
+            before, after = (
+                {permission.pk: plain_name(permission)
+                 for permission in Permission.objects.filter(pk__in=[row.pk for row in rows]).select_related("content_type")}
+                for rows in (form.initial.get("user_permissions") or (), form.cleaned_data["user_permissions"]))
+            for words, names in (("Given", [after[pk] for pk in after.keys() - before.keys()]),
+                                 ("Taken away", [before[pk] for pk in before.keys() - after.keys()])):
+                if names:
+                    said.append(f"{words}: {', '.join(sorted(names))}.")
+            fields.remove("user_permissions")
+        said += admin_panel.changed_words(form, fields)
+        return " ".join(said) or super().construct_change_message(request, form, formsets, add)
+
+    # ── The pages ──
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        company = request.GET.get("company", "")
+        return {**initial, "company": company} if company.isdigit() else initial
+
+    def add_view(self, request, form_url="", extra_context=None):
+        return super().add_view(request, form_url, {"title": "Add person", **(extra_context or {})})
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        person = self.get_object(request, object_id)
+        more = {}
+        if person is not None:
+            company = getattr(getattr(person, "membership", None), "company", None)
+            more = {"title": person.get_username(), "company": company, "initials": admin_panel.initials(person.username),
+                    "works_in": admin_panel.works_in(person),
+                    "changes": admin_panel.changes(limit=30, content_type__app_label="auth", content_type__model="user",
+                                                   object_id=str(person.pk)),
+                    "done": admin_panel.changes(limit=30, user=person) if person.is_superuser else ()}
+        return super().change_view(request, object_id, form_url, {**more, **(extra_context or {})})
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, {"title": "People", **(extra_context or {})})
+        listing = getattr(response, "context_data", None) and response.context_data.get("cl")
+        if listing:
+            people = list(listing.result_list)
+            ids = [person.pk for person in people]
+            given = {}
+            for pk, code in User.user_permissions.through.objects.filter(
+                    shown_rights("permission__"), user__in=ids).values_list("user", "permission__codename"):
+                given.setdefault(pk, set()).add(code)
+            response.context_data["people"] = [{
+                "person": person, "initials": admin_panel.initials(person.username),
+                "company": admin_panel.works_in(person), "rights": len(given.get(person.pk, ())),
+                "phone": PHONE in given.get(person.pk, ())} for person in people]
+        return response
 
     def has_delete_permission(self, request, obj=None):
         if obj is None:
@@ -741,7 +975,18 @@ class FinanceeUserAdmin(UserAdmin):
 
     def get_urls(self):
         return [path("<int:user_id>/sign-out/", self.admin_site.admin_view(self.sign_out_view),
-                     name="auth_user_sign_out"), *super().get_urls()]
+                     name="auth_user_sign_out"),
+                path("<int:user_id>/rights/", self.admin_site.admin_view(self.rights_view),
+                     name="auth_user_rights"), *super().get_urls()]
+
+    def rights_view(self, request, user_id):
+        """The ticks of one person, for "Copy from another person". Reads only."""
+        person = get_object_or_404(User, pk=user_id)
+        if not self.has_view_permission(request, person):
+            raise PermissionDenied
+        return JsonResponse({"name": person.get_username(),
+                             "groups": list(person.groups.values_list("name", flat=True)),
+                             "ids": sorted(person.user_permissions.values_list("pk", flat=True))})
 
     def sign_out_view(self, request, user_id):
         """Signs one person out of all devices, after a lost phone (MOBILE_APP_PLAN.md, section 9)."""
@@ -758,6 +1003,23 @@ class FinanceeUserAdmin(UserAdmin):
         return redirect("admin:auth_user_change", user_id)
 
 
+class FinanceeGroupAdmin(GroupAdmin):
+    filter_horizontal = ()
+
+    def changelist_view(self, request, extra_context=None):
+        return super().changelist_view(request, {
+            "page_name": "Permission groups", "add_words": "Add group",
+            "about": "A group gives its permissions to everybody in it, on top of their own.", **(extra_context or {})})
+
+    def formfield_for_manytomany(self, db_field, request=None, **kwargs):
+        if db_field.name == "permissions":
+            kwargs["widget"] = RightsPicker()
+        field = super().formfield_for_manytomany(db_field, request, **kwargs)
+        if db_field.name == "permissions":
+            field.label = ""
+        return field
+
+
 # Register the same models the stock admin exposed (Users & Groups).
 financee_admin_site.register(User, FinanceeUserAdmin)
-financee_admin_site.register(Group, GroupAdmin)
+financee_admin_site.register(Group, FinanceeGroupAdmin)

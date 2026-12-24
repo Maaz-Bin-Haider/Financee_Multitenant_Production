@@ -19,20 +19,37 @@ Subscription workflow (payments arrive outside the system, e.g. bank transfer):
 * Each company carries ``paid_until`` + ``grace_days``; when the grace window
   passes, every user of that company is blocked automatically by the tenant
   middleware. ``is_suspended`` is the manual kill switch.
-* Recording a **Subscription payment** (inline on the company, or from its own
-  changelist) extends ``paid_until`` by the months covered and lifts a manual
-  suspension — so "client paid" is a single admin action.
+* Recording a **Subscription payment** (**Record payment** on the company's page
+  and on Home, or from the list of payments) extends ``paid_until`` by the months
+  covered and lifts a manual suspension — so "client paid" is a single admin
+  action.
 * Payments are an immutable audit log: editing or deleting one never shrinks
   ``paid_until``.
+
+The company's page is one form in tabs (``templates/admin/tenancy/company/``): a
+fieldset says with a ``tab-…`` class where it is shown, and with an ``opt-…``
+class in which group of options. Every field stays in the one form, so a save
+sends the whole company as before.
 """
+import datetime
+from uuid import uuid4
+
 from django import forms
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.db import models, transaction
 from django.db.models import Q
-from django.shortcuts import redirect
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.template.response import TemplateResponse
 from django.urls import path, reverse
+from django.utils import timezone
 from django.utils.html import format_html
 
+from financee import admin_panel
+from financee.admin_rights import shown_rights
 from financee.admin_site import financee_admin_site
+from financee.save_once import save_once
 
 from . import company_modules
 from .features import (
@@ -46,12 +63,6 @@ from .features import (
     with_phone_app,
 )
 from .models import (
-    SUBSCRIPTION_ACTIVE,
-    SUBSCRIPTION_BLOCKED,
-    SUBSCRIPTION_EXPIRING,
-    SUBSCRIPTION_GRACE,
-    SUBSCRIPTION_SUSPENDED,
-    SUBSCRIPTION_UNRESTRICTED,
     BillingSettings,
     Company,
     Currency,
@@ -62,49 +73,45 @@ from .models import (
 from .subscription_emails import send_manual_suspension_email, send_test_email
 
 
-# state -> (label template, pill CSS class). Muted palette per admin UI notes.
-SUBSCRIPTION_BADGES = {
-    SUBSCRIPTION_UNRESTRICTED: ("Not enforced", "pill-user"),
-    SUBSCRIPTION_ACTIVE: ("Active", "pill-active"),
-    SUBSCRIPTION_EXPIRING: ("Expires {date}", "pill-warn"),
-    SUBSCRIPTION_GRACE: ("Grace until {date}", "pill-grace"),
-    SUBSCRIPTION_BLOCKED: ("Blocked — unpaid", "pill-inactive"),
-    SUBSCRIPTION_SUSPENDED: ("Suspended", "pill-inactive"),
-}
-
-
 def subscription_badge_html(company):
-    state = company.subscription_state()
-    label, css = SUBSCRIPTION_BADGES[state]
-    if "{date}" in label:
-        date_value = company.paid_until if state == SUBSCRIPTION_EXPIRING else company.grace_until
-        label = label.format(date=date_value.strftime("%d %b %Y"))
-    return format_html('<span class="fin-pill {}">{}</span>', css, label)
+    state, words, _ = admin_panel.subscription_words(company)
+    return format_html('<span class="ap-pill {}">{}</span>', admin_panel.PILLS[state], words)
 
 
 class MembershipInline(admin.TabularInline):
     model = Membership
+    template = "admin/panel/members.html"
     extra = 0
     autocomplete_fields = ["user"]
-    verbose_name = "Member"
-    verbose_name_plural = "Members"
+    verbose_name = "person with a sign-in"
+    verbose_name_plural = "People"
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("user").order_by("user__username").annotate(
+            rights=models.Count("user__user_permissions", filter=shown_rights("user__user_permissions__")))
 
 
-class SubscriptionPaymentInline(admin.TabularInline):
-    model = SubscriptionPayment
-    extra = 0
-    fields = ("date_received", "amount", "months_covered", "note", "paid_until_after", "created_by")
-    readonly_fields = ("paid_until_after", "created_by")
-    ordering = ("-date_received", "-id")
-    verbose_name = "Subscription payment"
-    verbose_name_plural = "Subscription payments (adding one extends Paid until and lifts a suspension)"
+class DayInput(forms.DateInput):
+    """The browser's own calendar."""
 
-    def has_change_permission(self, request, obj=None):
-        # Payments are an audit log; corrections go through Paid until directly.
-        return False
+    input_type = "date"
 
-    def has_delete_permission(self, request, obj=None):
-        return False
+    def __init__(self, attrs=None):
+        super().__init__(attrs, format="%Y-%m-%d")
+
+
+class RecordPaymentForm(admin_panel.PlainLabels, forms.ModelForm):
+    """A payment the company made. What it does to the company is ``SubscriptionPayment.save()``'s to say."""
+
+    amount = forms.DecimalField(min_value=0, max_digits=12, decimal_places=2, label="Amount received")
+    months_covered = forms.IntegerField(min_value=1, max_value=60, initial=1, label="Months it pays for")
+
+    class Meta:
+        model = SubscriptionPayment
+        fields = ("amount", "months_covered", "date_received", "note")
+        labels = {"date_received": "Date received", "note": "Note"}
+        widgets = {"date_received": DayInput(),
+                   "note": forms.TextInput(attrs={"placeholder": "For example: bank transfer"})}
 
 
 def _feature_field_name(key):
@@ -180,11 +187,9 @@ def _look_form_fields():
             initial=True,
             label="New Dashboard and side panel",
             help_text=(
-                "Ticked = this company has the new Dashboard (Overview and Insights) and "
-                "the new side panel. A new company starts with it. A company that was "
-                "here before keeps the earlier Dashboard and side panel until this is "
-                "ticked, and goes back to them when it is unticked. Only the look "
-                "changes: every figure, screen, permission and record stays as it is."
+                "On: the new Dashboard (Overview and Insights) and the new side panel. Off: "
+                "the earlier ones. Only the look changes; every figure, screen, permission "
+                "and record stays as it is. A new company starts with it on."
             ),
             widget=forms.CheckboxInput(attrs={"data-feature-single": "look_new"}),
         ),
@@ -207,10 +212,9 @@ def _phone_app_form_fields():
             initial=False,
             label="Phone app (Financee Go)",
             help_text=(
-                "Ticked = people of this company may use the phone app at /mobile/, if "
-                "they also have the permission “Can use the phone app”. Unticked = "
-                "nobody of this company can. The website is the same either way. Off by "
-                "default."
+                "People of this company may use the app at /mobile/ if they also have the "
+                "permission “Can use the phone app”. The website is the same either way. Off "
+                "by default."
             ),
             widget=forms.CheckboxInput(attrs={"data-feature-single": "phone_app"}),
         ),
@@ -356,7 +360,21 @@ def _module_form_fields():
     }
 
 
-class _CompanyAdminFormBase(forms.ModelForm):
+COMPANY_WORDS = {  # field -> its name and help on the page
+    "name": ("Company name", ""),
+    "base_currency": ("Currency", "Every amount of the company is in this currency."),
+    "tax_environment": ("Tax", "Whether the company works with sales tax."),
+    "is_active": ("Company is active", "Switched off, nobody can work in it. To stop a company that has not paid, "
+                                       "suspend it instead."),
+    "paid_until": ("Paid until", "The last day that is paid for. Leave it empty and the company is never blocked."),
+    "grace_days": ("Grace days", "How many more days it can work after that date."),
+    "warn_days_before": ("Reminder days", "How many days before the date its people start to see a reminder."),
+    "is_suspended": ("Suspended", "Stops everybody in the company now, whatever the date says. A payment lifts it."),
+    "contact_email": ("Contact email", "Where emails about the subscription go. Leave it empty to send none."),
+}
+
+
+class _CompanyAdminFormBase(admin_panel.PlainLabels, forms.ModelForm):
     """
     Renders ``Company.disabled_features`` as on/off switches — one main switch
     per feature plus one per sub-feature — instead of raw JSON. Ticked = the
@@ -368,6 +386,8 @@ class _CompanyAdminFormBase(forms.ModelForm):
     modules whether they would accept it; ``CompanyAdmin.save_model`` applies it.
     """
 
+    WORDS = COMPANY_WORDS
+
     class Meta:
         model = Company
         exclude = (
@@ -375,6 +395,10 @@ class _CompanyAdminFormBase(forms.ModelForm):
             "provisioning_state",
             "provisioning_error_code",
         )
+        widgets = {"paid_until": DayInput()}
+        # For the currency and the tax, which are only shown once the company has entries.
+        labels = {name: words[0] for name, words in COMPANY_WORDS.items()}
+        help_texts = {name: words[1] for name, words in COMPANY_WORDS.items()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -561,12 +585,10 @@ def _feature_fieldsets():
                 f"Features — {title}",
                 {
                     "fields": fields,
-                    "classes": ("collapse", "feature-switches"),
+                    "classes": ("tab-options", "feature-switches"),
                     "description": (
-                        "Ticked = this company has it. Unticked items disappear from "
-                        "the company's sidebar and screens, and their pages and data "
-                        "endpoints are blocked. A new company starts with the default "
-                        "plan; switch extras on here now or at any time later."
+                        "What is switched off disappears from the company's side panel and "
+                        "screens, and its pages are closed. Nothing already recorded is lost."
                     ),
                 },
             )
@@ -579,11 +601,7 @@ def _look_fieldset():
         LOOK_FIELDSET,
         {
             "fields": (LOOK_FIELD,),
-            "classes": ("feature-switches",),
-            "description": (
-                "Which Dashboard and side panel this company's users see. Every other "
-                "screen is the same in both."
-            ),
+            "classes": ("tab-options", "opt-main", "feature-switches"),
         },
     )
 
@@ -593,8 +611,7 @@ def _phone_app_fieldset():
         PHONE_APP_FIELDSET,
         {
             "fields": (PHONE_APP_FIELD,),
-            "classes": ("feature-switches",),
-            "description": "Whether this company's users may use the system from the phone app.",
+            "classes": ("tab-options", "opt-main", "feature-switches"),
         },
     )
 
@@ -604,16 +621,52 @@ def _module_fieldset():
         MODULES_FIELDSET,
         {
             "fields": tuple(MODULE_FIELDS) + ("module__reason", MODULES_MARKER),
-            # Left open, unlike the long lists below: what a company has is read at a glance.
-            "classes": ("feature-switches",),
+            "classes": ("tab-options", "opt-main", "feature-switches"),
             "description": (
-                "Ticked = this company has it. These are kept in the company's own "
-                "records, with a history of who changed each one and why. Switching one "
-                "off hides it and keeps everything already recorded; switching it on "
-                "again continues from there."
+                "Kept in the company's own records, with a history of who changed each one "
+                "and why. Switching one off hides it and keeps everything already recorded; "
+                "switching it on again continues from there."
             ),
         },
     )
+
+
+class SubscriptionFilter(admin.SimpleListFilter):
+    """The chips above the list. Which state a company is in is ``subscription_state()``'s answer."""
+
+    title = "subscription"
+    parameter_name = "state"
+    template = "admin/panel/chips.html"
+    CHOICES = (
+        ("active", "Active", ("active",)),
+        ("ending", "Ending soon", ("expiring",)),
+        ("grace", "In grace days", ("grace",)),
+        ("blocked", "Blocked", ("blocked", "suspended")),
+        ("open", "No end date", ("unrestricted",)),
+        ("off", "Switched off", ("off",)),
+    )
+
+    def __init__(self, *args, **kwargs):
+        self.states = {company.pk: admin_panel.subscription_words(company)[0] for company in Company.objects.all()}
+        super().__init__(*args, **kwargs)
+
+    def _having(self, key):
+        states = {name: states for name, _, states in self.CHOICES}.get(key, ())
+        return [pk for pk, state in self.states.items() if state in states]
+
+    def lookups(self, request, model_admin):
+        return [(key, label) for key, label, _ in self.CHOICES if self._having(key) or key == self.value()]
+
+    def queryset(self, request, queryset):
+        return queryset.filter(pk__in=self._having(self.value())) if self.value() else queryset
+
+    def choices(self, changelist):
+        for choice, key in zip(super().choices(changelist), [None, *(key for key, _ in self.lookup_choices)]):
+            yield {**choice, "count": len(self._having(key)) if key else len(self.states)}
+
+
+STOCK_KINDS = {company_modules.AUTO_SERIALS: "Automatic serials",
+               company_modules.AUTO_SERIAL_ITEMS: "Serial and quantity items"}
 
 
 class CompanyAdmin(admin.ModelAdmin):
@@ -633,13 +686,10 @@ class CompanyAdmin(admin.ModelAdmin):
         "member_count",
         "created_at",
     )
-    list_filter = (
-        "base_currency", "tax_environment",
-        "is_active", "is_suspended",
-    )
+    list_filter = (SubscriptionFilter, "base_currency", "tax_environment")
     search_fields = ("name", "schema_name")
-    readonly_fields = ("schema_name", "created_at", "subscription_badge")
-    inlines = [SubscriptionPaymentInline, MembershipInline]
+    readonly_fields = ("schema_name", "created_at")
+    inlines = [MembershipInline]
     actions = [
         "suspend_companies",
         "unsuspend_companies",
@@ -652,35 +702,41 @@ class CompanyAdmin(admin.ModelAdmin):
 
     fieldsets = (
         (
-            "Company setup",
+            "Company",
             {
-                "fields": (
-                    "name", "base_currency",
-                    "tax_environment", "schema_name", "is_active", "created_at",
-                    "provisioning_state", "provisioning_error_code",
-                ),
+                "fields": ("name", "base_currency", "tax_environment", "is_active"),
+                "classes": ("tab-overview",),
                 "description": (
-                    "All companies use serial-number based inventory. Base "
-                    "currency and tax environment can be corrected only before the "
-                    "company has financial activity."
+                    "The currency and the tax setting can be corrected only until the "
+                    "company has its first entry."
                 ),
             },
         ),
         (
-            "Subscription",
+            "More details",
             {
-                "fields": ("subscription_badge", "contact_email", "paid_until", "grace_days", "warn_days_before", "is_suspended"),
+                "fields": ("created_at", "schema_name", "provisioning_state", "provisioning_error_code"),
+                "classes": ("tab-overview", "more"),
+            },
+        ),
+        (
+            "Rules",
+            {
+                "fields": ("paid_until", "grace_days", "warn_days_before", "is_suspended", "contact_email"),
+                "classes": ("tab-subscription",),
                 "description": (
-                    "Users of this company are blocked automatically once "
-                    "<b>Paid until</b> + <b>Grace days</b> passes, or immediately when "
-                    "<b>Suspended</b> is ticked. Leave <b>Paid until</b> empty to disable "
-                    "subscription enforcement. Record a payment below to extend access. "
-                    "Expiry/suspension emails go to <b>Contact email</b> (sender account "
-                    "and contact details live in Billing &amp; email settings)."
+                    "After the paid-until date and the grace days the company is blocked by "
+                    "itself. With no paid-until date it is never blocked. A payment moves the "
+                    "date for you."
                 ),
             },
         ),
     ) + (_look_fieldset(), _phone_app_fieldset(), _module_fieldset()) + _feature_fieldsets()
+
+    def get_list_filter(self, request):
+        # Only the currencies in use: the whole catalogue made the filter longer than the list.
+        return tuple(("base_currency", admin.RelatedOnlyFieldListFilter) if name == "base_currency" else name
+                     for name in super().get_list_filter(request))
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
@@ -729,6 +785,11 @@ class CompanyAdmin(admin.ModelAdmin):
     def member_count(self, obj):
         return obj.memberships.count()
 
+    def _note(self, request, company, words):
+        """One line in the company's history, for what is done without its form."""
+        if request.user.pk:
+            self.log_change(request, company, words)
+
     @admin.action(description="Suspend selected companies (block access now)")
     def suspend_companies(self, request, queryset):
         newly_suspended = list(queryset.filter(is_suspended=False))
@@ -736,11 +797,16 @@ class CompanyAdmin(admin.ModelAdmin):
         self.message_user(request, f"{updated} company(ies) suspended — their users are blocked immediately.")
         for company in newly_suspended:
             company.is_suspended = True
+            self._note(request, company, "Suspended.")
             self._notify_manual_suspension(request, company)
 
     @admin.action(description="Lift suspension for selected companies")
     def unsuspend_companies(self, request, queryset):
+        lifted = list(queryset.filter(is_suspended=True))
         updated = queryset.update(is_suspended=False)
+        for company in lifted:
+            company.is_suspended = False
+            self._note(request, company, "Suspension lifted.")
         self.message_user(
             request,
             f"Suspension lifted for {updated} company(ies). Companies past their "
@@ -750,6 +816,8 @@ class CompanyAdmin(admin.ModelAdmin):
     @admin.action(description="Apply the default feature set to selected companies")
     def apply_default_features(self, request, queryset):
         updated = self._set_features(queryset, default_disabled_features())
+        for company in queryset:
+            self._note(request, company, "Default feature set applied.")
         self.message_user(
             request,
             f"Default feature set applied to {updated} company(ies). Everything "
@@ -760,6 +828,8 @@ class CompanyAdmin(admin.ModelAdmin):
     @admin.action(description="Enable every feature for selected companies")
     def enable_all_features(self, request, queryset):
         updated = self._set_features(queryset, [])
+        for company in queryset:
+            self._note(request, company, "Every feature switched on.")
         self.message_user(request, f"Every feature is now on for {updated} company(ies).")
 
     def save_model(self, request, obj, form, change):
@@ -804,16 +874,142 @@ class CompanyAdmin(admin.ModelAdmin):
                 level=messages.WARNING,
             )
 
-    def save_formset(self, request, form, formset, change):
-        # Stamp who recorded each new subscription payment.
-        instances = formset.save(commit=False)
-        for obj in formset.deleted_objects:
-            obj.delete()
-        for instance in instances:
-            if isinstance(instance, SubscriptionPayment) and instance.pk is None:
-                instance.created_by = request.user
-            instance.save()
-        formset.save_m2m()
+    def construct_change_message(self, request, form, formsets, add=False):
+        """What History says: which switches were turned on and off, by name."""
+        if add:
+            return super().construct_change_message(request, form, formsets, add)
+        said = admin_panel.changed_words(form, [name for name in form.changed_data if name != MODULES_MARKER])
+        for formset in formsets or ():
+            said += [f"{member.user} added." for member in formset.new_objects]
+            said += [f"{member.user} removed." for member in formset.deleted_objects]
+        return " ".join(said) or super().construct_change_message(request, form, formsets, add)
+
+    # ── The pages ──
+    def get_urls(self):
+        view = self.admin_site.admin_view
+        return [
+            path("<int:company_id>/record-payment/", view(self.record_payment_view),
+                 name="tenancy_company_record_payment"),
+            path("<int:company_id>/payment-preview/", view(self.payment_preview_view),
+                 name="tenancy_company_payment_preview"),
+            path("<int:company_id>/suspend/", view(self.suspend_view), name="tenancy_company_suspend"),
+            *super().get_urls(),
+        ]
+
+    def _company(self, request, company_id):
+        company = get_object_or_404(Company, pk=company_id)
+        if not self.has_change_permission(request, company):
+            raise PermissionDenied
+        return company
+
+    def _head(self, company):
+        """The company's name, badge and sentence, at the top of each of its pages."""
+        state, words, sentence = admin_panel.subscription_words(company)
+        return {"company": company, "initials": admin_panel.initials(company.name), "state": state,
+                "badge": words, "pill": admin_panel.PILLS[state], "sentence": sentence}
+
+    @staticmethod
+    def _page_of(company, tab="subscription"):
+        return f"{reverse('admin:tenancy_company_change', args=[company.pk])}#{tab}"
+
+    def record_payment_view(self, request, company_id):
+        return save_once(self._record_payment)(request, company_id)
+
+    def _record_payment(self, request, company_id):
+        """One payment, saved once however often the button is pressed."""
+        company = self._company(request, company_id)
+        form = RecordPaymentForm(request.POST or None, instance=SubscriptionPayment(company=company))
+        if request.method == "POST" and form.is_valid():
+            with transaction.atomic():
+                payment = form.save(commit=False)
+                payment.created_by = request.user
+                payment.save()
+                until = f"{payment.paid_until_after:%d %b %Y}"
+                self._note(request, company, f"Payment of {payment.amount:,.2f} recorded for "
+                                             f"{admin_panel.months(payment.months_covered)}. Paid until {until}.")
+            company.refresh_from_db()
+            still = " It is still blocked, because that date has passed." if company.subscription_blocked else ""
+            self.message_user(request, f"Payment saved. {company.name} is paid until {until}.{still}", messages.SUCCESS)
+            return redirect(self._page_of(company))
+        return TemplateResponse(request, "admin/tenancy/company/record_payment.html", {
+            **self.admin_site.each_context(request), **self._head(company), "title": "Record a payment",
+            "payment_form": form, "save_key": uuid4().hex, "opts": self.opts})
+
+    def payment_preview_view(self, request, company_id):
+        """What a payment would do, before it is recorded. Reads only."""
+        company = self._company(request, company_id)
+        try:
+            months = int(request.GET.get("months", ""))
+            received = datetime.date.fromisoformat(request.GET.get("date", ""))
+            if not 1 <= months <= 60:
+                raise ValueError
+            until = company.paid_until_after(received, months)
+        except (ValueError, OverflowError):
+            return JsonResponse({"until": ""})
+        today = timezone.localdate()
+        works = company.is_active and today <= until + datetime.timedelta(days=company.grace_days)
+        if not works:
+            note = ("The company is switched off, so nobody can work in it." if not company.is_active
+                    else "That date has passed, so the company stays blocked.")
+        elif company.is_suspended:
+            note = "This also lifts the suspension, so the company can work again straight away."
+        elif company.subscription_blocked:
+            note = "The company can work again straight away."
+        else:
+            note = "The company goes on working."
+        return JsonResponse({"until": f"{until.day} {until:%B %Y}", "works": works, "note": note})
+
+    def suspend_view(self, request, company_id):
+        """Suspends a company or lifts the suspension, after asking."""
+        company = self._company(request, company_id)
+        if request.method != "POST":
+            return TemplateResponse(request, "admin/tenancy/company/suspend.html", {
+                **self.admin_site.each_context(request), **self._head(company), "opts": self.opts,
+                "title": "Lift the suspension" if company.is_suspended else "Suspend this company"})
+        lift = request.POST.get("do") == "lift"
+        action = self.unsuspend_companies if lift else self.suspend_companies
+        action(request, Company.objects.filter(pk=company.pk))
+        return redirect(self._page_of(company, "overview"))
+
+    def add_view(self, request, form_url="", extra_context=None):
+        return super().add_view(request, form_url, {"title": "New company", **(extra_context or {})})
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        company, more = self.get_object(request, object_id), {}
+        if company is not None:
+            keys = all_feature_keys()
+            more = {
+                **self._head(company), "title": company.name, "people": company.memberships.count(),
+                "kind": STOCK_KINDS.get(company_modules.stock_kinds([company]).get(company.pk), "Serial numbers"),
+                "features_on": sum(company.feature_enabled(key) for key in keys), "features": len(keys),
+                "payments": company.subscription_payments.select_related("created_by"),
+                "changes": admin_panel.changes(limit=30, content_type__app_label="tenancy",
+                                               content_type__model="company", object_id=str(company.pk)),
+                "payment_form": RecordPaymentForm(instance=SubscriptionPayment(company=company), auto_id="pay_%s"),
+                "save_key": uuid4().hex,
+            }
+        return super().change_view(request, object_id, form_url, {**more, **(extra_context or {})})
+
+    def response_add(self, request, obj, post_url_continue=None):
+        # On to the new company's own page, where its people and its first payment are added.
+        if "_addanother" not in request.POST and "_popup" not in request.POST:
+            request.POST = request.POST.copy()
+            request.POST["_continue"] = 1
+        return super().response_add(request, obj, post_url_continue)
+
+    def changelist_view(self, request, extra_context=None):
+        response = super().changelist_view(request, {"title": "Companies", **(extra_context or {})})
+        listing = getattr(response, "context_data", None) and response.context_data.get("cl")
+        if listing:
+            companies = list(listing.result_list)
+            people, kinds = admin_panel.people_in(companies), company_modules.stock_kinds(companies)
+            keys = all_feature_keys()
+            response.context_data["rows"] = [{
+                **self._head(company), "people": people.get(company.pk, 0),
+                "kind": STOCK_KINDS.get(kinds.get(company.pk), "Serial numbers"),
+                "features_on": sum(company.feature_enabled(key) for key in keys), "features": len(keys),
+            } for company in companies]
+        return response
 
 
 class MembershipAdmin(admin.ModelAdmin):
@@ -835,16 +1031,27 @@ class SubscriptionPaymentAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = ("company",)
+    list_select_related = ("company", "created_by")
     date_hierarchy = "date_received"
     search_fields = ("company__name", "note")
     autocomplete_fields = ["company"]
     readonly_fields = ("paid_until_after", "created_by", "created_at")
 
+    formfield_overrides = {models.DateField: {"widget": DayInput}}
+
+    def get_fields(self, request, obj=None):
+        if obj is None:
+            return ("company", "amount", "months_covered", "date_received", "note")
+        return super().get_fields(request, obj)
+
     def get_readonly_fields(self, request, obj=None):
         # Immutable once recorded: it already extended the company's paid_until.
         if obj is not None:
             return [f.name for f in self.model._meta.fields if f.name != "id"]
-        return self.readonly_fields
+        return ()
+
+    def add_view(self, request, form_url="", extra_context=None):
+        return super().add_view(request, form_url, {"page_name": "Record a payment", **(extra_context or {})})
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -855,7 +1062,20 @@ class SubscriptionPaymentAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
-class BillingSettingsForm(forms.ModelForm):
+class BillingSettingsForm(admin_panel.PlainLabels, forms.ModelForm):
+    WORDS = {
+        "sender_name": ("Sender name", "The name people see on the email."),
+        "sender_email": ("Sender email", "The account the emails are sent from."),
+        "app_password": ("App password", "The app password of that account, not its normal password."),
+        "smtp_host": ("Mail server", "For Gmail: smtp.gmail.com"),
+        "smtp_port": ("Port", "For Gmail: 587"),
+        "use_tls": ("Secure connection (TLS)", ""),
+        "emails_enabled": ("Send subscription emails", "Switched off, no email about a subscription is sent to any company."),
+        "whatsapp_number": ("WhatsApp number", "The number companies message about a payment, for example +92 300 1234567."),
+        "contact_phone": ("Phone", ""),
+        "contact_note": ("Extra line", "Optional, for example office hours or a bank account."),
+    }
+
     class Meta:
         model = BillingSettings
         fields = "__all__"
@@ -874,34 +1094,36 @@ class BillingSettingsAdmin(admin.ModelAdmin):
         try:
             test_url = reverse("admin:tenancy_billingsettings_test_email")
             test_link = (
-                f' <a class="button" href="{test_url}">Send a test email to the sender address</a>'
+                f' <a href="{test_url}">Send a test email to the sender address</a>'
             )
         except Exception:
             test_link = ""
         return (
             (
-                "Sender account (SMTP)",
+                "The account emails are sent from",
                 {
                     "fields": ("sender_name", "sender_email", "app_password", "smtp_host", "smtp_port", "use_tls", "emails_enabled"),
                     "description": (
-                        "Subscription emails are sent from this account. For Gmail, create an "
-                        "<b>app password</b> (Google Account &rarr; Security &rarr; 2-Step Verification "
-                        "&rarr; App passwords) and paste it here. <b>Save first</b>, then verify with:"
-                        + test_link
+                        "For Gmail, create an <b>app password</b> (Google Account &rarr; Security &rarr; "
+                        "2-Step Verification &rarr; App passwords) and paste it here. <b>Save first</b>, "
+                        "then try it:" + test_link
                     ),
                 },
             ),
             (
-                "Contact details shown in emails",
+                "How companies can reach you",
                 {
                     "fields": ("whatsapp_number", "contact_phone", "contact_note", "updated_at"),
                     "description": (
-                        "These appear in every expiry/suspension email so clients can reach "
-                        "you easily to arrange payment."
+                        "This is shown in every email about a subscription that ends or is "
+                        "suspended."
                     ),
                 },
             ),
         )
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        return super().change_view(request, object_id, form_url, {"page_name": "Email settings", **(extra_context or {})})
 
     def has_add_permission(self, request):
         return False  # the row is auto-created; there is only ever one
@@ -951,6 +1173,11 @@ class SubscriptionEmailLogAdmin(admin.ModelAdmin):
     search_fields = ("to_email", "company__name", "error")
     date_hierarchy = "created_at"
 
+    def changelist_view(self, request, extra_context=None):
+        return super().changelist_view(request, {
+            "page_name": "Sent emails", "about": "Every email about a subscription. Nothing here can be changed.",
+            **(extra_context or {})})
+
     @admin.display(description="Error")
     def short_error(self, obj):
         return (obj.error[:80] + "…") if len(obj.error) > 80 else (obj.error or "—")
@@ -972,6 +1199,9 @@ class CurrencyAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "minor_units")
     search_fields = ("code", "name")
     ordering = ("code",)
+
+    def changelist_view(self, request, extra_context=None):
+        return super().changelist_view(request, {"add_words": "Add currency", **(extra_context or {})})
 
     def get_readonly_fields(self, request, obj=None):
         return ("code",) if obj is not None else ()

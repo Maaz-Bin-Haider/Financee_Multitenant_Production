@@ -1,0 +1,13 @@
+{% load admin_list %}
+{# The chips, the search and, folded away, every other filter. #}
+{% if chips or cl.search_fields %}<div class="ap-tools">
+  {% if chips %}{% for spec in cl.filter_specs %}{% if forloop.first %}{% admin_list_filter cl spec %}{% endif %}{% endfor %}{% endif %}
+  {% if cl.search_fields %}<form class="ap-search" method="get" role="search"><label><i class="fi fi-search" aria-hidden="true"></i><span class="ap-sr">Search this list</span>
+    <input type="search" name="q" value="{{ cl.query }}" placeholder="{{ as_you_type|yesno:'Search as you type,Search and press Enter' }}" autocomplete="off"{% if as_you_type %} data-ap-rows="#ap-list"{% endif %}></label>
+    {% for name, value in cl.params.items %}{% if name != "q" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}</form>{% endif %}
+</div>{% endif %}
+{% if cl.filter_specs|length > 1 or cl.filter_specs and not chips %}
+<details class="ap-filters"{% if cl.has_active_filters and not chips %} open{% endif %}><summary><i class="fi fi-settings" aria-hidden="true"></i>{{ chips|yesno:"More filters,Filters" }}</summary>
+  <div>{% for spec in cl.filter_specs %}{% if not chips or not forloop.first %}{% admin_list_filter cl spec %}{% endif %}{% endfor %}
+  {% if cl.has_active_filters %}<a class="ap-btn small" href="{{ cl.clear_all_filters_qs }}">Clear all filters</a>{% endif %}</div></details>
+{% endif %}

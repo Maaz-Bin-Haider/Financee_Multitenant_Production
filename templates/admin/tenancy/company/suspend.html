@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:tenancy_company_changelist' %}">Companies</a> &rsaquo; <a href="{% url 'admin:tenancy_company_change' company.pk %}">{{ company }}</a> &rsaquo; {{ title }}</div>{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% include "admin/tenancy/company/head.html" %}
+<form method="post" class="ap-card ap-small">{% csrf_token %}
+  <h2>{{ title }}?</h2>
+  {% if company.is_suspended %}<input type="hidden" name="do" value="lift">
+  <p>The people of <strong>{{ company }}</strong> can work again, if its subscription is paid.</p>
+  {% else %}<input type="hidden" name="do" value="suspend">
+  <p>Everybody in <strong>{{ company }}</strong> is stopped at once, on the website and in the phone app. Nothing is deleted, and you can lift it at any time.</p>
+  <p>{% if company.contact_email %}An email about it goes to {{ company.contact_email }}, if your email settings are filled in.{% else %}The company has no contact email, so no email is sent.{% endif %}</p>{% endif %}
+  <div class="ap-line"><button type="submit" class="ap-btn {% if company.is_suspended %}main{% else %}bad{% endif %}">{% if company.is_suspended %}Lift the suspension{% else %}Suspend{% endif %}</button>
+  <a class="ap-btn" href="{% url 'admin:tenancy_company_change' company.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

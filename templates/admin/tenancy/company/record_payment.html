@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:tenancy_company_changelist' %}">Companies</a> &rsaquo; <a href="{% url 'admin:tenancy_company_change' company.pk %}">{{ company }}</a> &rsaquo; Record a payment</div>{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% include "admin/tenancy/company/head.html" %}
+<form method="post" class="ap-card ap-small" data-ap-payment="{% url 'admin:tenancy_company_payment_preview' company.pk %}">
+  <h2>Record a payment</h2>
+  {% include "admin/panel/payment_fields.html" %}
+  <div class="ap-line"><button type="submit" class="ap-btn main">Save payment</button><a class="ap-btn" href="{% url 'admin:tenancy_company_change' company.pk %}#subscription">Cancel</a></div>
+  <p class="help">A saved payment stays in the list and cannot be changed.</p>
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# The fields of a payment, in the drawer of the company's page and on their own page. #}
+{% csrf_token %}<input type="hidden" name="save_key" value="{{ save_key }}">
+{{ payment_form.non_field_errors }}
+<div class="ap-field">{{ payment_form.amount.errors }}{{ payment_form.amount.label_tag }}{{ payment_form.amount }}</div>
+<div class="ap-field">{{ payment_form.months_covered.errors }}{{ payment_form.months_covered.label_tag }}
+  <div class="ap-months" data-ap-months><button type="button" data-months="1">1</button><button type="button" data-months="3">3</button><button type="button" data-months="6">6</button><button type="button" data-months="12">12</button>{{ payment_form.months_covered }}</div></div>
+<div class="ap-field">{{ payment_form.date_received.errors }}{{ payment_form.date_received.label_tag }}{{ payment_form.date_received }}</div>
+<div class="ap-field">{{ payment_form.note.errors }}{{ payment_form.note.label_tag }}{{ payment_form.note }}</div>
+<p class="ap-say" data-ap-until hidden aria-live="polite"></p>

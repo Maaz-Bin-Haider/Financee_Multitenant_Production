@@ -11,36 +11,65 @@ Dark Mode) does not reach the admin.
 {% endcomment %}
 {% block dark-mode-vars %}{% endblock %}
 
-{% block extrastyle %}{{ block.super }}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+{% block extrahead %}{{ block.super }}
+<script src="{% static 'js/admin_panel.js' %}"></script>
 {% endblock %}
 
 {% block responsive %}{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{% static 'css/financee_icons.css' %}">
 <link rel="stylesheet" href="{% static 'css/financee_admin.css' %}">
 {% endblock %}
 
-{% block branding %}
-<div id="site-name" class="financee-brand">
-  <span class="brand-mark"><i class="fa-solid fa-chart-pie"></i></span>
-  <a href="{% url 'admin:index' %}">
-    <span class="brand-text">
-      <span class="brand-name">{{ financee_system_name|default:"Financee" }}</span>
-      <span class="brand-tag">{{ financee_tagline|default:"Accounting Plus Inventory Management System" }}</span>
-    </span>
+{% block bodyclass %}{% if has_permission and not is_popup %}ap-in{% else %}ap-out{% endif %}{% endblock %}
+
+{% block header %}
+{% if has_permission %}
+<aside class="ap-side" id="ap-side">
+  <a class="ap-brand" href="{% url 'admin:index' %}">
+    <span class="ap-mark"><i class="fi fi-trend" aria-hidden="true"></i></span>
+    <span><strong>{{ financee_system_name|default:"Financee" }}</strong><small>Admin panel</small></span>
   </a>
+  <nav aria-label="Admin panel">
+    {% for entry in panel_menu.0 %}{% include "admin/panel/menu_entry.html" %}{% endfor %}
+    <p class="ap-cap">Setup</p>
+    {% for entry in panel_menu.1 %}{% include "admin/panel/menu_entry.html" %}{% endfor %}
+  </nav>
+  <div class="ap-foot">
+    {% if user.has_usable_password %}<a class="ap-nav" href="{% url 'admin:password_change' %}"><i class="fi fi-user" aria-hidden="true"></i>My password</a>{% endif %}
+    {% if site_url %}<a class="ap-nav" href="{{ site_url }}"><i class="fi fi-grid" aria-hidden="true"></i>Open the website</a>{% endif %}
+    <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}
+      <button type="submit" class="ap-nav"><i class="fi fi-logout fi-flip" aria-hidden="true"></i>Log out</button>
+    </form>
+  </div>
+</aside>
+<div class="ap-top">
+  <button type="button" class="ap-burger" data-ap-menu aria-controls="ap-side" aria-expanded="false" aria-label="Menu"><i class="fi fi-menu" aria-hidden="true"></i></button>
+  <form class="ap-find" action="{% url 'admin:tenancy_company_changelist' %}" role="search" data-ap-find="{% url 'admin:panel_find' %}">
+    <label><i class="fi fi-search" aria-hidden="true"></i><span class="ap-sr">Find a company or a person</span>
+      <input type="search" name="q" placeholder="Find a company or a person" autocomplete="off"></label>
+    <div class="ap-found" hidden></div>
+  </form>
+  <span class="ap-me"><i class="fi fi-user" aria-hidden="true"></i>{{ user.get_username }}</span>
 </div>
-{% comment %}
-The admin stays light: the anonymous-page toggle include is disabled
-(the shared color_theme_toggle.html override is blank anyway).
-{% endcomment %}
+{% else %}
+<a class="ap-brand ap-brand-alone" href="{% url 'admin:index' %}">
+  <span class="ap-mark"><i class="fi fi-trend" aria-hidden="true"></i></span>
+  <span><strong>{{ financee_system_name|default:"Financee" }}</strong><small>Admin panel</small></span>
+</a>
+{% endif %}
 {% endblock %}
 
+{% block content_subtitle %}{% endblock %}
 {% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
 
 {% block footer %}
-<div id="footer"></div>
-<div class="fin-admin-footer">
-  {{ financee_system_name|default:"Financee" }} — {{ financee_tagline|default:"Accounting Plus Inventory Management System" }}
-  &nbsp;·&nbsp; Developed by <strong>{{ financee_developer|default:"Maaz Rehan" }}</strong>
-</div>
+{% if has_permission and not is_popup %}
+<nav class="ap-dock" aria-label="Main pages">
+  {% for entry in panel_menu.0 %}{% if not forloop.last %}<a href="{{ entry.url }}"{% if entry.on %} class="on" aria-current="page"{% endif %}><i class="fi fi-{{ entry.icon }}" aria-hidden="true"></i>{{ entry.label }}</a>{% endif %}{% endfor %}
+</nav>
+{% endif %}
+<p class="ap-credit">{{ financee_system_name|default:"Financee" }} — {{ financee_tagline|default:"Accounting Plus Inventory Management System" }} · Developed by {{ financee_developer|default:"Maaz Rehan" }}</p>
 {% endblock %}

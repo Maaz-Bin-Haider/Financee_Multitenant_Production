@@ -1,0 +1,72 @@
+{% extends "admin/change_form.html" %}
+{% load admin_panel %}
+
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:tenancy_company_changelist' %}">Companies</a> &rsaquo; {% if add %}New company{% else %}{{ original }}{% endif %}</div>{% endblock %}
+{% block content_title %}{% endblock %}
+{% block bodyclass %}{{ block.super }} ap-tabbed{% endblock %}
+
+{% block content %}
+{% if add %}<div class="ap-head"><div class="ap-grow"><h1>New company</h1><p>Only the name is needed. Everything else can be changed later.</p></div></div>
+{% else %}{% include "admin/tenancy/company/head.html" with buttons=has_change_permission %}{% endif %}
+
+<div class="ap-tabs" data-ap-tabs role="tablist">
+  <a role="tab" href="#overview" data-ap-tab="overview" class="on">Overview</a>
+  <a role="tab" href="#subscription" data-ap-tab="subscription">Subscription</a>
+  <a role="tab" href="#people" data-ap-tab="people">People{% if people %} <b>{{ people }}</b>{% endif %}</a>
+  <a role="tab" href="#options" data-ap-tab="options">Options and features</a>
+  {% if not add %}<a role="tab" href="#history" data-ap-tab="history">History</a>{% endif %}
+</div>
+
+<form method="post" id="company_form" novalidate autocomplete="off" data-ap-guard>{% csrf_token %}
+{% if errors %}<p class="errornote">Nothing was saved. Correct what is marked in red, then save again.</p>{{ adminform.form.non_field_errors }}{% endif %}
+
+<div data-ap-pane="overview" class="on ap-two">
+  <div>{% for fieldset in adminform|in_tab:"overview" %}{% include "admin/panel/fieldset.html" with under="admin/tenancy/company/more.html" %}{% endfor %}</div>
+  {% if not add %}<section class="ap-card"><h2>At a glance</h2><dl class="ap-facts">
+    <dt>People</dt><dd>{{ people }}</dd><dt>Stock is kept by</dt><dd>{{ kind }}</dd>
+    <dt>Phone app</dt><dd>{{ company.phone_app|yesno:"On,Off" }}</dd><dt>New Dashboard</dt><dd>{{ company.new_look|yesno:"On,Off" }}</dd>
+    <dt>Features on</dt><dd>{{ features_on }} of {{ features }}</dd><dt>With you since</dt><dd>{{ company.created_at|date:"j F Y" }}</dd></dl></section>{% endif %}
+</div>
+
+<div data-ap-pane="subscription" class="ap-two">
+  {% if not add %}<section class="ap-card ap-list"><h2>Payments received</h2>
+    <table><thead><tr><th>Date</th><th>Amount</th><th>Months</th><th>Paid until</th><th>Note</th><th>Recorded by</th></tr></thead><tbody>
+    {% for payment in payments %}<tr><td data-ap-label="Date">{{ payment.date_received|date:"j M Y" }}</td><td data-ap-label="Amount"><strong>{{ payment.amount|floatformat:"-2g" }}</strong></td><td data-ap-label="Months">{{ payment.months_covered }}</td><td data-ap-label="Paid until">{{ payment.paid_until_after|date:"j M Y" }}</td><td data-ap-label="Note">{{ payment.note|default:"—" }}</td><td data-ap-label="Recorded by">{{ payment.created_by|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="ap-none">No payment recorded yet.</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+  <div>{% for fieldset in adminform|in_tab:"subscription" %}{% include "admin/panel/fieldset.html" %}{% endfor %}</div>
+</div>
+
+<div data-ap-pane="people">
+  {% if add %}<p class="ap-aside">Create the company first. Then add its people here, each with a user name and a password.</p>
+  {% else %}<p class="ap-aside ap-line"><a class="ap-btn main" href="{% url 'admin:auth_user_add' %}?company={{ original.pk }}"><i class="fi fi-user-plus" aria-hidden="true"></i>Add a new person</a> <span>Open a person to choose what they can do.</span></p>{% endif %}
+  {% for inline_admin_formset in inline_admin_formsets %}{% include inline_admin_formset.opts.template %}{% endfor %}
+</div>
+
+{% option_groups adminform as groups %}
+<div data-ap-pane="options" class="ap-options">
+  <div class="ap-groups"><label class="ap-search"><i class="fi fi-search" aria-hidden="true"></i><span class="ap-sr">Find an option</span><input type="search" placeholder="Find an option" data-ap-options></label>
+    {% for group in groups %}<button type="button" data-ap-group="{{ group.key }}"{% if forloop.first %} class="on"{% endif %}>{{ group.label }}<b></b></button>{% endfor %}</div>
+  <div>{% for group in groups %}<div data-ap-options-of="{{ group.key }}"{% if forloop.first %} class="on"{% endif %}>
+    {% for fieldset in group.fieldsets %}{% include "admin/panel/fieldset.html" %}{% endfor %}</div>{% endfor %}
+    <p class="ap-none" data-ap-no-option hidden>No option matches what you typed.</p></div>
+</div>
+
+{% if not add %}<div data-ap-pane="history"><section class="ap-card"><h2>Changes made to this company in the admin panel</h2>
+  <ul class="ap-rows ap-changes">{% include "admin/panel/changes.html" with rows=changes %}</ul>
+  <a class="ap-more" href="{% url 'admin:tenancy_company_history' original.pk %}">See the whole history</a></section></div>{% endif %}
+
+{% if has_change_permission or add %}{% if add %}{% include "admin/panel/save_bar.html" with words="Create company" %}{% else %}{% include "admin/panel/save_bar.html" %}{% endif %}{% endif %}
+</form>
+
+{% if not add and has_change_permission %}
+<dialog class="ap-drawer" id="ap-pay" aria-labelledby="ap-pay-title">
+  <form method="post" action="{% url 'admin:tenancy_company_record_payment' original.pk %}" data-ap-payment="{% url 'admin:tenancy_company_payment_preview' original.pk %}">
+    <div class="ap-drawer-head"><div><h2 id="ap-pay-title">Record a payment</h2><p>{{ original }}</p></div><button type="button" data-ap-close aria-label="Close"><i class="fi fi-close" aria-hidden="true"></i></button></div>
+    <p class="ap-say warn" data-ap-unsaved hidden>This page has changes that are not saved. Save or undo them first.</p>
+    {% include "admin/panel/payment_fields.html" %}
+    <div class="ap-drawer-foot"><button type="button" class="ap-btn" data-ap-close>Cancel</button><button type="submit" class="ap-btn main">Save payment</button>
+    <p>A saved payment stays in the list and cannot be changed.</p></div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

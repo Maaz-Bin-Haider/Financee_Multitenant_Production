@@ -1,0 +1,1 @@
+<div class="ap-chips" role="group" aria-label="Show">{% for choice in choices %}<a class="ap-chip{% if choice.selected %} on{% endif %}" href="{{ choice.query_string|iriencode }}"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}<b>{{ choice.count }}</b></a>{% endfor %}</div>

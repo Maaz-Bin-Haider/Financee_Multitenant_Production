@@ -826,18 +826,15 @@ Enforcement (`tenancy/middleware.py` + `financee/security.py`):
 
 Admin (`tenancy/admin.py`, superuser-only custom site):
 
-- Company changelist shows a muted subscription badge (Not enforced / Active /
-  Expires {date} / Grace until {date} / Blocked — unpaid / Suspended; pill
-  styles `.pill-warn`, `.pill-grace` added to `financee_admin.css`), plus
-  `paid_until` and an `is_suspended` filter. Bulk actions: suspend / lift
-  suspension.
-- Company change form has a Subscription fieldset and a Subscription payments
-  inline (add-only; existing rows immutable). Recording a payment there or in
-  the standalone Subscription payments admin extends access and lifts
-  suspension in one step; `created_by` is stamped automatically.
-- Admin index gained two KPI cards — Client Companies (soft slate) and Blocked
-  Subscriptions (soft red, `.fin-kpi.red`) — and quick links to Companies &
-  Subscriptions and Subscription Payments.
+- The list of companies shows each one's state as a badge, its paid-until date and
+  chips for Active, Ending soon, In grace days, Blocked and No end date. Bulk
+  actions: suspend / lift suspension.
+- A company's Subscription tab holds the rules and the payments received
+  (existing rows immutable). "Record payment", there or on the Payments page,
+  extends access and lifts a suspension in one step; `created_by` is stamped
+  automatically. See Admin UI Notes.
+- Home names the companies that are blocked, in grace days or about to end, and
+  the payments of the month.
 
 Tests: `tests/suite/test_subscription.py` (wired into `run_all.py`) covers the
 state machine boundaries, payment-extension math, and HTTP enforcement
@@ -1059,16 +1056,19 @@ checkpoint-4B transition gate requires to stay byte-identical.
 
 ## Admin UI Notes
 
-- Custom admin templates live in `templates/admin/`.
-- The admin theme is owned by `static/css/financee_admin.css`.
-- The admin UI is not stock Django only; it includes a custom dashboard, KPI strip, quick links, user activity overview/detail pages, PDF export links, tenant/company management, and custom user delete behavior. User activity aggregates across tenant schemas only when `TENANCY_CROSS_TENANT_ACTIVITY=True`; it defaults to False in `financee/settings.py`, so those pages are empty by default (the comment in `tenancy/apps.py` saying "on by default" is outdated).
-- The current admin visual direction is a responsive professional theme with an off-white background, rounded cards, grey admin text/links, and restrained muted accents.
-- Admin home KPI cards use subtle per-card accent colors: soft blue for total users, soft violet for superusers, soft green for active users, soft slate for groups and client companies, soft amber for recorded actions, and soft red for blocked subscriptions. These accents should stay muted, not vibrant.
-- Admin action buttons follow a semantic color system: default/primary buttons are dark grey with off-white text, add buttons are light green with dark green text, change/reset-password buttons are light yellow with dark muted-yellow text, and delete buttons are light red with maroon text.
-- Avoid light-blue page/panel backgrounds throughout the admin. Panels, selector widgets, changelist headers, filter areas, and recent-action bodies should remain off-white or neutral.
-- Admin links should generally be grey and non-underlined. The Financee brand mark can remain blue; filled primary controls may use dark grey rather than blue.
-- The admin dashboard must remain single-column/responsive: recent actions stack below the main dashboard, and changelist/filter panels must fit small laptops and iPad widths without horizontal scrolling.
-- Avoid inline styles in admin templates; put layout, spacing, and color in `financee_admin.css` so small laptop and iPad behavior stays consistent.
+The admin panel is for superusers only (`FinanceeAdminSite.has_permission`). It is still Django's admin underneath: the
+same addresses, forms, checks and History; only the pages around them are the project's own.
+
+- **Where things are.** Pages in `templates/admin/` (parts in `panel/`, the company's in `tenancy/company/`, the person's in `auth/user/`), all styles in `static/css/financee_admin.css`, all behaviour in `static/js/admin_panel.js`; `admin_company_features.js` still switches the parts of a feature with it. What the pages show is worked out in `financee/admin_panel.py` (menu, Home, badges, changes, search), `financee/admin_rights.py` (permissions) and `tenancy/admin.py`.
+- **Words.** Plain English for an owner, given in the `WORDS` of a form (`admin_panel.PlainLabels`), never the name of a field. The panel is always English and left to right, whatever language the person chose for the website (`_speak_english`), because its words are not translated.
+- **Menu.** Home, Companies, Payments, People, Activity, then Setup: Email settings, Sent emails, Currencies, Permission groups. On a phone the first four are at the bottom of the screen and the rest behind the menu button. The number at Companies counts those that are blocked, suspended, in grace days or about to end. The search box finds companies and people (`admin:panel_find`).
+- **Home** lists what needs the owner, one row for each company (`needs_attention`), the month's payments and the latest changes. A company's state, badge and sentence always come from `subscription_words`, which only puts `Company.subscription_state()` into words.
+- **A company** has the tabs Overview, Subscription, People, Options and features, and History. All tabs are one form with one Save; the address keeps the open tab (`#options`), and a refused save opens the tab with the mistake. A fieldset names its tab with the class `tab-…` and its group of options with `opt-…`.
+- **A payment** is recorded in a drawer of the company page, or on `…/record-payment/`, through `save_once`. The date announced before saving and the date saved come from one function, `Company.paid_until_after`. A saved payment cannot be changed. Suspending asks first, on a page of its own (`…/suspend/`).
+- **Permissions.** Every permission in the database is on the person's page as a tick of its own, under a plain name from `DOCUMENTS` and `SECTIONS` in `financee/admin_rights.py`; one without a name there appears under "Other permissions". Give a new permission its name there: `tests/suite/test_admin_panel.py` fails until it has one. The ready-made sets (`PRESETS`: Everything, Salesperson, Accountant, Only look, Nothing) and "copy from" only fill in ticks, nothing is linked to a set afterwards, and neither ever touches `use_mobile_app`. History says which permissions were given and taken away.
+- **A new person** is added with the company and a set in one step. The panel never lets an administrator switch off or demote their own account.
+- **Look.** A dark blue side menu, white cards on a light grey page, one blue for the main button of a page, green, amber and red only for a state, red outline for what stops somebody. Fixed light theme. No inline styles in the templates. Every page fits a phone, an iPad and a small laptop without scrolling sideways: lists become cards below 700 px. Use logical properties (`inset-inline`, `margin-inline`).
+- **User activity** aggregates across tenant schemas only when `TENANCY_CROSS_TENANT_ACTIVITY=True`; it defaults to False in `financee/settings.py`, so "People and their entries" counts no entries by default and says so (the comment in `tenancy/apps.py` saying "on by default" is outdated).
 
 ## Dark Mode & Sidebar Identity
 

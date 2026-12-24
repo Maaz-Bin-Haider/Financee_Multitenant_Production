@@ -1,0 +1,1 @@
+{% if has_delete_permission %}<p class="ap-danger"><a href="{% url 'admin:auth_user_delete' original.pk %}">Delete this person…</a> It asks first.</p>{% else %}<p class="help">Somebody who is in a company cannot be deleted, because their entries keep their name. Switch off “Can sign in” instead.</p>{% endif %}

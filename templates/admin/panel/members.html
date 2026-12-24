@@ -1,0 +1,25 @@
+{% load admin_urls %}
+{# The people of a company. Django's own script (admin/js/inlines.js) adds a row, so its class names stay. #}
+<div class="js-inline-admin-formset inline-group" id="{{ inline_admin_formset.formset.prefix }}-group" data-inline-type="tabular" data-inline-formset="{{ inline_admin_formset.inline_formset_data }}">
+<div class="tabular inline-related last-related">
+{{ inline_admin_formset.formset.management_form }}
+<fieldset class="module ap-card ap-list">
+  <h2>People <small>who work in this company</small></h2>
+  {{ inline_admin_formset.formset.non_form_errors }}
+  <table><thead><tr><th>Person</th><th>Permissions</th><th>Last sign-in</th><th>Take out of the company</th></tr></thead><tbody>
+  {% for member in inline_admin_formset %}
+  {% if member.form.non_field_errors %}<tr class="row-form-errors"><td colspan="4">{{ member.form.non_field_errors }}</td></tr>{% endif %}
+  <tr class="form-row{% if member.original %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} empty-form{% endif %}" id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
+    <td class="field-user">
+      {% if member.needs_explicit_pk_field %}{{ member.pk_field.field }}{% endif %}{% if member.fk_field %}{{ member.fk_field.field }}{% endif %}
+      {% if member.original %}{{ member.form.user.as_hidden }}
+      <a class="ap-who" href="{% url 'admin:auth_user_change' member.original.user_id %}"><span class="ap-av round"><i class="fi fi-user" aria-hidden="true"></i></span><span><strong>{{ member.original.user.get_username }}</strong><small>{{ member.original.user.get_full_name|default:member.original.user.email }}</small></span></a>
+      {% else %}{{ member.form.user.errors }}{{ member.form.user }}{% endif %}</td>
+    <td data-ap-label="Permissions">{% if member.original %}{% if member.original.user.is_superuser %}Everything{% else %}{{ member.original.rights }}{% endif %}{% if not member.original.user.is_active %} <span class="ap-pill plain">Switched off</span>{% endif %}{% endif %}</td>
+    <td data-ap-label="Last sign-in">{% if member.original %}{{ member.original.user.last_login|date:"j M Y, H:i"|default:"Never" }}{% endif %}</td>
+    <td class="delete" data-ap-label="Take out of the company">{% if inline_admin_formset.formset.can_delete and inline_admin_formset.has_delete_permission and member.original %}{{ member.deletion_field.field }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody></table>
+</fieldset>
+</div></div>

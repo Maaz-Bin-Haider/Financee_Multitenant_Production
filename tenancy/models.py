@@ -314,6 +314,13 @@ class Company(models.Model):
             return SUBSCRIPTION_EXPIRING
         return SUBSCRIPTION_ACTIVE
 
+    def paid_until_after(self, received, months):
+        """The paid-until date a payment for these months would give."""
+        base = received or date.today()
+        if self.paid_until and self.paid_until > base:
+            base = self.paid_until
+        return add_months(base, months)
+
     @property
     def subscription_blocked(self):
         return self.subscription_state() in BLOCKED_STATES
@@ -433,10 +440,7 @@ class SubscriptionPayment(models.Model):
             return super().save(*args, **kwargs)
         with transaction.atomic():
             company = Company.objects.select_for_update().get(pk=self.company_id)
-            base = self.date_received or date.today()
-            if company.paid_until and company.paid_until > base:
-                base = company.paid_until
-            company.paid_until = add_months(base, self.months_covered)
+            company.paid_until = company.paid_until_after(self.date_received, self.months_covered)
             company.is_suspended = False
             company.save(update_fields=["paid_until", "is_suspended"])
             self.paid_until_after = company.paid_until

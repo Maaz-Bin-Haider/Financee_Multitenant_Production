@@ -1,0 +1,26 @@
+{# Every permission as a tick. It sends the same list as Django's own two boxes. #}
+<div class="ap-rights" data-ap-rights{% if phone %} data-phone="{{ phone }}"{% endif %}>
+  <div class="ap-sets">
+    <div class="ap-set-row"><strong>Start from</strong>
+      <div class="ap-chips">{% for set in presets %}<button type="button" class="ap-chip" data-ap-set="{{ set.ids|join:',' }}" title="{{ set.about }}">{{ set.label }}</button>{% endfor %}</div>
+      <label class="ap-copy"><span>or copy from</span><select data-ap-copy="{% url 'admin:auth_user_rights' 0 %}"><option value="">another person…</option>{% for other in people %}<option value="{{ other.pk }}">{{ other.name }}</option>{% endfor %}</select></label></div>
+    <p class="ap-set-about" data-ap-set-about aria-live="polite">A ready-made set only fills in the ticks. Change any of them, then save.</p>
+    <div class="ap-set-row"><label class="ap-search"><i class="fi fi-search" aria-hidden="true"></i><span class="ap-sr">Find a permission</span><input type="search" placeholder="Find a permission" data-ap-find-right></label>
+      <span class="ap-total"><b data-ap-ticked>{{ on }}</b> of {{ total }} permissions ticked</span></div>
+  </div>
+  <div class="ap-rights-grid">
+    {% for sections in columns %}<div>
+    {% if forloop.first %}<section class="ap-card ap-matrix"><h3>Daily work</h3>
+      <table><thead><tr><th><span class="ap-sr">Screen</span></th>{% for action in actions %}<th scope="col">{{ action }}</th>{% endfor %}</tr></thead><tbody>
+      {% for row in documents %}<tr data-ap-row><th scope="row">{{ row.name }}{% if row.off %}<small>Off for this company</small>{% endif %}</th>
+        {% for action, tick in row.cells %}<td>{% if tick %}<label title="{{ tick.name }}{% if tick.groups %} (also given by the group {{ tick.groups|join:', ' }}){% endif %}"><input type="checkbox" name="{{ name }}" value="{{ tick.pk }}"{% if tick.on %} checked{% endif %} data-label="{{ tick.label }}" data-words="{{ tick.words }}" data-act="{{ action }}"><span class="ap-sr">{{ tick.label }}</span>{% if tick.groups %}<i class="ap-dot" aria-hidden="true"></i>{% endif %}</label>{% else %}<span class="ap-off" title="There is no such permission">–</span>{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}</tbody></table></section>{% endif %}
+    {% for section in sections %}<section class="ap-card ap-ticks"{% if section.opens %} data-ap-opens{% endif %}><h3>{{ section.title }}</h3>{% if section.about %}<p>{{ section.about }}</p>{% endif %}
+      {% for tick in section.ticks %}{% include "admin/panel/tick.html" %}{% endfor %}</section>{% endfor %}
+    {% if forloop.last and technical %}<details class="ap-card ap-ticks"{% if technical_on %} data-ap-technical="{{ technical_on }}"{% endif %}><summary>Technical permissions, not used{% if technical_on %} ({{ technical_on }} ticked){% endif %}</summary>
+      <p>They come with the system and open nothing: this panel is only for administrators. They are here so that none is hidden.</p>
+      {% for tick in technical %}{% include "admin/panel/tick.html" %}{% endfor %}</details>{% endif %}
+    </div>{% endfor %}
+  </div>
+  <p class="ap-none" data-ap-no-right hidden>No permission matches what you typed.</p>
+</div>

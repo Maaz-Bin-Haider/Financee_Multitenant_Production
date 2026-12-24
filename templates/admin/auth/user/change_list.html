@@ -1,0 +1,39 @@
+{% extends "admin/change_list.html" %}
+{% load admin_list static %}
+
+{% block object-tools %}
+{% if is_popup %}{{ block.super }}{% else %}
+<div class="ap-head"><div class="ap-grow"><h1>People</h1><p>Everybody who can sign in to the website, the phone app or this panel</p></div>
+  {% if has_add_permission %}<a class="ap-btn main" href="{% url 'admin:auth_user_add' %}"><i class="fi fi-user-plus" aria-hidden="true"></i>Add person</a>{% endif %}</div>
+{% include "admin/panel/list_tools.html" with chips=True as_you_type=True %}
+{% endif %}
+{% endblock %}
+{% block filters %}{% endblock %}
+{% block search %}{% if is_popup %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block result_list %}
+{% if is_popup %}{{ block.super }}{% else %}
+{% if action_form and cl.show_admin_actions %}{% admin_actions %}{% endif %}
+<div class="ap-card ap-list" id="ap-list"><table id="result_list">
+  <thead><tr>
+    <th class="action-checkbox-column"><input type="checkbox" id="action-toggle" aria-label="Select all people"></th>
+    <th>Person</th><th>Company</th><th>Sign-in</th><th>Permissions</th><th>Phone app</th><th>Last sign-in</th><th><span class="ap-sr">Open</span></th></tr></thead>
+  <tbody>
+  {% for row in people %}
+  <tr data-ap-words="{{ row.person.username }} {{ row.person.get_full_name }} {{ row.person.email }} {{ row.company }}">
+    <td class="action-checkbox"><input type="checkbox" name="_selected_action" value="{{ row.person.pk }}" class="action-select" aria-label="Select {{ row.person.username }}"></td>
+    <th scope="row"><a class="ap-who" href="{% url 'admin:auth_user_change' row.person.pk %}"><span class="ap-av round">{{ row.initials }}</span><span><strong>{{ row.person.username }}</strong><small>{{ row.person.get_full_name|default:row.person.email }}</small></span></a></th>
+    <td data-ap-label="Company">{{ row.company }}</td>
+    <td data-ap-label="Sign-in"><span class="ap-pill {{ row.person.is_active|yesno:'good,plain' }}">{{ row.person.is_active|yesno:"Can sign in,Switched off" }}</span></td>
+    <td data-ap-label="Permissions">{% if row.person.is_superuser %}Everything{% elif row.rights %}{{ row.rights }}{% else %}<span class="ap-off">None</span>{% endif %}</td>
+    <td data-ap-label="Phone app">{% if row.phone %}<span class="ap-on">On</span>{% else %}<span class="ap-off">Off</span>{% endif %}</td>
+    <td data-ap-label="Last sign-in">{{ row.person.last_login|date:"j M Y, H:i"|default:"Never" }}</td>
+    <td class="ap-go"><i class="fi fi-chev-r fi-flip" aria-hidden="true"></i></td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="ap-none">Nobody matches. {% if cl.has_active_filters or cl.query %}<a href="?">Show everybody</a>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p class="ap-none" data-ap-nothing hidden>Nobody matches what you typed.</p></div>
+<p class="ap-aside">Who works in which company is also listed under <a href="{% url 'admin:tenancy_membership_changelist' %}">Memberships</a>.</p>
+{% endif %}
+{% endblock %}

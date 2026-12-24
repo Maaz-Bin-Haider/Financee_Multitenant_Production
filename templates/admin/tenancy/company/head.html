@@ -1,0 +1,8 @@
+<div class="ap-head">
+  <span class="ap-av big">{{ initials }}</span>
+  <div class="ap-grow"><h1>{{ company.name }} <span class="ap-pill {{ pill }}">{{ badge }}</span></h1><p>{{ sentence }}</p></div>
+  {% if buttons %}
+  <a class="ap-btn{% if not company.is_suspended %} bad{% endif %}" href="{% url 'admin:tenancy_company_suspend' company.pk %}">{% if company.is_suspended %}Lift suspension{% else %}Suspend{% endif %}</a>
+  <a class="ap-btn main" href="{% url 'admin:tenancy_company_record_payment' company.pk %}" data-ap-open="ap-pay"><i class="fi fi-receive" aria-hidden="true"></i>Record payment</a>
+  {% endif %}
+</div>
