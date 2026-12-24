@@ -312,10 +312,15 @@ class Drawn extends StatelessWidget {
 class OldLine extends StatelessWidget {
   const OldLine(this.at, this.again, {super.key});
 
+  static String _when(DateTime at) {
+    final day = isoDay(at);
+    return day == isoDay(DateTime.now()) ? clock(at) : '${datedDay(day)}, ${clock(at)}';
+  }
+
   final DateTime at;
   final VoidCallback again;
 
-  static String text(DateTime at) => tr('From %(time)s, not updated', {'time': clock(at)});
+  static String text(DateTime at) => tr('From %(time)s, not updated', {'time': _when(at)});
 
   @override
   Widget build(BuildContext context) {

@@ -37,9 +37,7 @@ class _PositionPageState extends State<PositionPage> with Asking {
   @override
   void load() {
     final day = _day;
-    hear((until) => desk.session.ask('/accountsReports/monthly-position/', send: {'as_of_date': day}, until: until), (
-      answer,
-    ) {
+    read(positionOn(day), (answer) {
       final told = Position.of(answer);
       if (told == null) return false;
       _told = told;
@@ -68,7 +66,7 @@ class _PositionPageState extends State<PositionPage> with Asking {
               load();
             },
           ),
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && told == null) const Waiting(),
           if (told != null) ...[
             Heading(
@@ -116,19 +114,12 @@ class _IncomePageState extends State<IncomePage> with Asking {
   @override
   void load() {
     final days = _days;
-    hear(
-      (until) => desk.session.ask(
-        '/accountsReports/monthly-income/',
-        send: {'from_date': isoDay(days.start), 'to_date': isoDay(days.end)},
-        until: until,
-      ),
-      (answer) {
-        final told = Income.of(answer);
-        if (told == null) return false;
-        _told = told;
-        return true;
-      },
-    );
+    read(incomeOf(days), (answer) {
+      final told = Income.of(answer);
+      if (told == null) return false;
+      _told = told;
+      return true;
+    });
   }
 
   @override
@@ -151,7 +142,7 @@ class _IncomePageState extends State<IncomePage> with Asking {
               load();
             },
           ),
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && told == null) const Waiting(),
           if (told != null) ...[
             Heading(

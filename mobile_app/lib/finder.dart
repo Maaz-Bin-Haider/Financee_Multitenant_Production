@@ -109,23 +109,27 @@ class Finder extends ChangeNotifier {
   }
 
   Future<void> _fetch(Names names, _List list) async {
+    void take(Answer? answer) {
+      if (_gone) return;
+      list.failed = answer?.body[names.name] is! List || !answer!.done;
+      if (!list.failed) {
+        list
+          ..entries = [
+            for (final row in rowsOf(answer!.body[names.name]))
+              Entry(row, '${row[names.called] ?? ''}', also: [for (final key in names.also) '${row[key] ?? ''}']),
+          ]
+          ..at = answer.at ?? DateTime.now();
+      }
+      notifyListeners();
+    }
+
     Answer? answer;
     try {
-      answer = await _session.ask(names.path);
+      answer = await _session.ask(names.path, early: take);
     } on NoAnswer {
-      // Told below, with every other failure.
+      // Told on the page, with every other failure.
     }
-    if (_gone) return;
-    list.failed = answer?.body[names.name] is! List || !answer!.done;
-    if (!list.failed) {
-      list
-        ..entries = [
-          for (final row in rowsOf(answer!.body[names.name]))
-            Entry(row, '${row[names.called] ?? ''}', also: [for (final key in names.also) '${row[key] ?? ''}']),
-        ]
-        ..at = DateTime.now();
-    }
-    notifyListeners();
+    take(answer);
   }
 
   /// The website asks for two letters, or the number of a document.

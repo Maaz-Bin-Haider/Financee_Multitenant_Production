@@ -47,7 +47,7 @@ class _MonthsPageState extends State<MonthsPage> with Asking {
 
   @override
   void load() {
-    hear((until) => desk.session.ask('/month-close/api/overview/', until: until), (answer) {
+    hear((until, early) => desk.session.ask('/month-close/api/overview/', until: until, early: early), (answer) {
       final found = Months.of(answer);
       if (found == null) return false;
       _found = found;
@@ -149,7 +149,7 @@ class _MonthsPageState extends State<MonthsPage> with Asking {
               UnsureBox(_errand, tr('No answer from the server. It may be done already, or not.'))
             else ...[
               if (_errand.busy) LinearProgressIndicator(semanticsLabel: tr('Loading…')),
-              if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+              ?trouble,
               if (asking && found == null) const Waiting(),
               if (found != null) ...[
                 Sums([

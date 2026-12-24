@@ -57,23 +57,12 @@ class _SalesReportPageState extends State<SalesReportPage> with Asking {
   @override
   void load() {
     final days = _days;
-    hear(
-      (until) => desk.session.ask(
-        _report.path,
-        query: {
-          'from': isoDay(days.start),
-          'to': isoDay(days.end),
-          if (_report == SalesReport.trend) 'granularity': _pace.name,
-        },
-        until: until,
-      ),
-      (answer) {
-        final told = SalesTold.of(_report, days, answer, byLine: desk.stage.stock != Stock.serial);
-        if (told == null) return false;
-        _told = told;
-        return true;
-      },
-    );
+    read(askedOfSales(_report, days, _pace), (answer) {
+      final told = SalesTold.of(_report, days, answer, byLine: desk.stage.stock != Stock.serial);
+      if (told == null) return false;
+      _told = told;
+      return true;
+    });
   }
 
   void _change(void Function() change) {
@@ -126,7 +115,7 @@ class _SalesReportPageState extends State<SalesReportPage> with Asking {
               label: (pace) => pace.label.now,
               choose: (pace) => _change(() => _pace = pace),
             ),
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && told == null) const Waiting(),
           if (told != null && _empty)
             Nothing(tr('No sale in this time.'), icon: Icons.inbox_outlined)

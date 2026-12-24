@@ -6,9 +6,11 @@ import '../deals.dart' show piecesText;
 import '../desk.dart';
 import '../language.dart';
 import '../unsaved.dart';
+import 'asking.dart' show unread;
 import 'entering.dart' show numbered;
 import 'entry_parts.dart';
 import 'parts.dart';
+import 'tiles.dart' show OldLine;
 
 /// What a document's own part of its page is given: the document, whether
 /// something is on its way, the way to delete it, after a question and with
@@ -74,6 +76,9 @@ class _DocumentPageState extends State<DocumentPage> {
   bool _opening = false;
   int _asked = 0;
 
+  /// When what is shown is from, where it is not from the server just now.
+  DateTime? _old;
+
   /// What to say of the change that is on its way; null while it is a delete.
   String? _changing;
 
@@ -86,7 +91,7 @@ class _DocumentPageState extends State<DocumentPage> {
   void initState() {
     super.initState();
     _desk.addListener(_posted);
-    if (_opened == null) _open('current');
+    if (_opened == null) _open('current', kept: true);
   }
 
   @override
@@ -99,14 +104,15 @@ class _DocumentPageState extends State<DocumentPage> {
   /// Something was saved or deleted from a page over this one, perhaps this
   /// very document. Its old figures, and its old PDF, are not shown again.
   void _posted() {
-    if (_errand.busy) return;
+    if (_errand.busy || (_desk.back && _old == null && !_failed)) return;
     if (_desk.replaced == (widget.doc.kind, _number)) return _close();
     _opened = null;
     _open('current');
   }
 
-  /// This document, or the one before or after it.
-  Future<void> _open(String which, {String? said}) async {
+  /// This document, or the one before or after it. With [kept], what this phone
+  /// has of it is shown meanwhile: not after a change, which made it another.
+  Future<void> _open(String which, {String? said, bool kept = false}) async {
     final asking = ++_asked;
     setState(() {
       _opening = true;
@@ -117,6 +123,16 @@ class _DocumentPageState extends State<DocumentPage> {
       answer = await _desk.session.ask(
         widget.doc.openAt(_number),
         query: widget.asked ?? widget.doc.asked(which, _number),
+        early: !kept
+            ? null
+            : (early) {
+                final document = widget.doc.read(early.body);
+                if (!mounted || asking != _asked || document == null || early.version == null) return;
+                setState(() {
+                  _opened = (document: document, version: early.version!, ticket: null);
+                  _old = early.at;
+                });
+              },
       );
     } on NoAnswer {
       // Told below.
@@ -127,6 +143,7 @@ class _DocumentPageState extends State<DocumentPage> {
       _opening = false;
       if ((found, answer) case (final document?, Answer(:final version?, :final ticket))) {
         _opened = (document: document, version: version, ticket: ticket);
+        _old = answer!.at;
         _number = widget.doc.numberOf(document);
         _said = said == null ? null : (text: said, tone: Tone.good);
       } else if (answer != null && answer.message.isNotEmpty) {
@@ -223,7 +240,12 @@ class _DocumentPageState extends State<DocumentPage> {
             ]
           : [
               if (_said case final said?) Notice(said.text, tone: said.tone),
-              if (_failed) Retry(() => _open('current')) else if (_opened == null && _busy) const Waiting(),
+              if (_failed)
+                Retry(() => _open('current'), text: unread(_desk))
+              else if (_opened == null && _busy)
+                const Waiting()
+              else if (_old case final old? when !_busy)
+                OldLine(old, () => _open('current')),
               if (_opened case final opened?)
                 // Nothing is opened from a document that is on its way out.
                 AbsorbPointer(

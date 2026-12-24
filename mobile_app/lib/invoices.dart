@@ -8,6 +8,7 @@ import 'files.dart';
 import 'language.dart';
 import 'phone.dart' show Format;
 import 'reports.dart' show plain;
+import 'shelf.dart';
 import 'unsaved.dart' show Doc;
 
 /// The Sales Invoices and Purchase Bills of the website's Invoices & Bills
@@ -30,6 +31,16 @@ class InvoiceList {
   final String company;
   final Json body;
   final String? ticket;
+
+  /// The question as the server is asked it, and the one about a document.
+  static Reading asked(Doc doc, DateTimeRange? days, [String query = '']) => reading(
+    '${path(doc)}list/',
+    query: {
+      if (days != null) ...{'from': isoDay(days.start), 'to': isoDay(days.end)},
+      if (query.isNotEmpty) 'q': query,
+    },
+  );
+  static Reading askedOne(Doc doc, int number) => reading('${path(doc)}$number/');
 
   static String path(Doc doc) => doc == Doc.sale ? '/invoices-and-bills/sales/' : '/invoices-and-bills/purchases/';
 

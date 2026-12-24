@@ -9,7 +9,9 @@ import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../matcher.dart';
 import '../phone.dart' show Format;
+import '../shelf.dart' show reading;
 import '../unsaved.dart' show Doc;
+import 'asking.dart';
 import 'entry_parts.dart' show DaysBox;
 import 'files.dart';
 import 'parts.dart';
@@ -26,63 +28,44 @@ class PendingPage extends StatefulWidget {
   State<PendingPage> createState() => _PendingPageState();
 }
 
-class _PendingPageState extends State<PendingPage> {
-  Desk get _desk => widget.desk;
+class _PendingPageState extends State<PendingPage> with Asking {
+  @override
+  Desk get desk => widget.desk;
 
   DateTimeRange? _days;
   String _typed = '';
 
   /// The answer, its ticket, and the days it is of.
   ({Json body, String? ticket, DateTimeRange? days})? _told;
-  bool _asking = false;
-  String? _why;
-  int _asked = 0;
 
   @override
   void initState() {
     super.initState();
-    _desk.addListener(_load);
-    _load();
+    load();
   }
 
   @override
-  void dispose() {
-    _desk.removeListener(_load);
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    final asking = ++_asked, days = _days;
-    setState(() {
-      _asking = true;
-      _why = null;
-    });
-    Answer? answer;
-    try {
-      answer = await _desk.session.ask(
+  void load() {
+    final days = _days;
+    read(
+      reading(
         '/draft/pending/',
         send: {
           if (days != null) ...{'start_date': isoDay(days.start), 'end_date': isoDay(days.end)},
         },
-      );
-    } on NoAnswer {
-      // Told below.
-    }
-    if (!mounted || asking != _asked) return;
-    setState(() {
-      _asking = false;
-      if (answer != null && answer.code == 200 && answer.body['rows'] is List) {
+      ),
+      (answer) {
+        if (answer.code != 200 || answer.body['rows'] is! List) return false;
         _told = (body: answer.body, ticket: answer.ticket, days: days);
-      } else {
-        _why = answer?.message ?? '';
-      }
-    });
+        return true;
+      },
+    );
   }
 
   void _choose(DateTimeRange? days) {
     _days = days;
     _told = null;
-    _load();
+    load();
   }
 
   @override
@@ -99,7 +82,7 @@ class _PendingPageState extends State<PendingPage> {
         actions: [
           if (told != null && all.isNotEmpty)
             FilesButton(
-              _desk,
+              desk,
               title: tr('Pending Drafts'),
               ticket: told.ticket,
               files: pendingFiles(told.body, _span(told.days)),
@@ -107,11 +90,11 @@ class _PendingPageState extends State<PendingPage> {
         ],
       ),
       body: LongPage(
-        refresh: _load,
+        refresh: () async => load(),
         head: [
-          DaysBox(days: _days, today: _desk.stage.today, choose: _choose),
-          if (_why case final why?) Retry(_load, text: why.isEmpty ? null : why),
-          if (_asking && told == null) const Waiting(),
+          DaysBox(days: _days, today: desk.stage.today, choose: _choose),
+          ?trouble,
+          if (asking && told == null) const Waiting(),
           if (told != null && all.isEmpty)
             Nothing(tr('No draft has serials reserved for this range.'), icon: Icons.pending_actions),
           if (told != null && all.isNotEmpty) ...[
@@ -137,7 +120,7 @@ class _PendingPageState extends State<PendingPage> {
         (tr('Drafts still open'), grouped(units(summary['draft_count']))),
         (tr('Customers'), grouped(units(summary['customer_count']))),
         (tr('Pieces held'), grouped(units(summary['reserved_units']))),
-        (tr('Indicative value'), ltr('${signOf(_desk.stage.currency)} ${exact(amount(summary['indicative_value']))}')),
+        (tr('Indicative value'), ltr('${signOf(desk.stage.currency)} ${exact(amount(summary['indicative_value']))}')),
       ]),
       if (unpriced > 0) Notice(withoutRate(unpriced), tone: Tone.warn),
       if (aged > 0)
@@ -172,7 +155,7 @@ class _PendingPageState extends State<PendingPage> {
         unpriced == held ? '—' : ltr(exact(amount(row['indicative_value']))),
         style: theme.textTheme.bodyLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       ),
-      onTap: _desk.maySee(Doc.draft) ? () => openDocument(context, _desk, Doc.draft, number) : null,
+      onTap: desk.maySee(Doc.draft) ? () => openDocument(context, desk, Doc.draft, number) : null,
     );
   }
 }

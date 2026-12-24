@@ -56,7 +56,7 @@ class _OutstandingPageState extends State<OutstandingPage> with Asking {
     _more = page > 1;
     final query = latin(_typed.trim());
     hear(
-      (until) => desk.session.ask(
+      (until, early) => desk.session.ask(
         '/invoice-allocations/',
         query: {
           'kind': ?_kind?.name,
@@ -65,6 +65,7 @@ class _OutstandingPageState extends State<OutstandingPage> with Asking {
           if (page > 1) 'page': '$page',
         },
         until: until,
+        early: early,
       ),
       (answer) {
         if (!answer.done || answer.body['rows'] is! List) return false;

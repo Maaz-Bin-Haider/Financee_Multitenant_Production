@@ -11,6 +11,7 @@ import '../matcher.dart';
 import '../phone.dart' show Format;
 import '../unsaved.dart';
 import '../vouchers.dart';
+import 'asking.dart' show unread;
 import 'entering.dart' show numbered, start;
 import 'entry_parts.dart';
 import 'files.dart';
@@ -18,6 +19,7 @@ import 'opening_stock.dart' show stockLeft;
 import 'parts.dart';
 import 'pending.dart' show daysText;
 import 'places.dart';
+import 'tiles.dart' show OldLine;
 
 /// The documents of one kind, the latest first: twenty, and twenty more as
 /// often as asked, or all of some days.
@@ -59,6 +61,9 @@ class _HistoryPageState extends State<HistoryPage> {
   String _none = '';
   int _asked = 0;
 
+  /// When the list is from, where it is not from the server just now.
+  DateTime? _old;
+
   /// For the PDF of a list that has one.
   String? _ticket;
 
@@ -85,6 +90,32 @@ class _HistoryPageState extends State<HistoryPage> {
       _asking = true;
       _failed = false;
     });
+    void take(Answer? answer) {
+      if (!mounted || asking != _asked) return;
+      setState(() {
+        if (_doc.rows == null ? answer?.json : answer?.body[_doc.rows] case final List<dynamic> list) {
+          final rows = [
+            for (final row in rowsOf(list))
+              // Only what still holds something can be invoiced.
+              if (_doc != Doc.confirm || units(row['reserved_units']) > 0)
+                Entry(row, whom(_doc.namesIn(row)), also: ['#${row[_doc.number]}']),
+          ];
+          _ticket = answer!.ticket;
+          _rows = skip == 0 ? rows : [..._rows, ...rows];
+          _more = days == null && !_doc.whole && _doc.days == null && rows.length == _page;
+          _none = '';
+          _old = answer.at;
+        } else if (answer != null && answer.code == 200 && answer.message.isNotEmpty) {
+          _rows = const [];
+          _more = false;
+          _none = answer.message;
+          _old = null;
+        } else {
+          _failed = true;
+        }
+      });
+    }
+
     Answer? answer;
     try {
       answer = await widget.desk.session.ask(
@@ -99,32 +130,14 @@ class _HistoryPageState extends State<HistoryPage> {
           } else if (skip > 0)
             'skip': '$skip',
         },
+        early: skip == 0 ? take : null, // more of them come under what is there, once
       );
     } on NoAnswer {
       // Told below.
     }
     if (!mounted || asking != _asked) return;
-    setState(() {
-      _asking = false;
-      if (_doc.rows == null ? answer?.json : answer?.body[_doc.rows] case final List<dynamic> list) {
-        final rows = [
-          for (final row in rowsOf(list))
-            // Only what still holds something can be invoiced.
-            if (_doc != Doc.confirm || units(row['reserved_units']) > 0)
-              Entry(row, whom(_doc.namesIn(row)), also: ['#${row[_doc.number]}']),
-        ];
-        _ticket = answer!.ticket;
-        _rows = skip == 0 ? rows : [..._rows, ...rows];
-        _more = days == null && !_doc.whole && _doc.days == null && rows.length == _page;
-        _none = '';
-      } else if (answer != null && answer.code == 200 && answer.message.isNotEmpty) {
-        _rows = const [];
-        _more = false;
-        _none = answer.message;
-      } else {
-        _failed = true;
-      }
-    });
+    _asking = false;
+    take(answer);
   }
 
   void _choose(DateTimeRange? days) {
@@ -155,7 +168,10 @@ class _HistoryPageState extends State<HistoryPage> {
           ...widget.head,
           FindBox(tr('Search this list…'), (text) => setState(() => _typed = text)),
           DaysBox(days: _days, today: widget.desk.stage.today, choose: _choose),
-          if (_failed) Retry(() => _ask(_rows.length)),
+          if (_failed)
+            Retry(() => _ask(_rows.length), text: unread(widget.desk))
+          else if (_old case final old? when !_asking)
+            OldLine(old, _load),
           if (_asking && _rows.isEmpty) const Waiting(),
           if (!_asking && !_failed && rows.isEmpty)
             Nothing(

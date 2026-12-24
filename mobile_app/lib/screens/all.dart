@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ahead.dart';
+import '../amounts.dart' show grouped;
 import '../desk.dart';
 import '../language.dart';
 import '../serials.dart';
@@ -9,7 +11,9 @@ import 'icons.dart';
 import 'menu.dart';
 import 'parts.dart';
 import 'phone_check.dart';
+import 'pin.dart';
 import 'places.dart';
+import 'tiles.dart' show clock;
 
 /// The name of the page, and under it the company everything on it is of.
 class CompanyTitle extends StatelessWidget {
@@ -61,10 +65,11 @@ class RenewalNotice extends StatelessWidget {
 /// Every page but the reports, then the language, the look, the account and the
 /// phone.
 class AllPage extends StatefulWidget {
-  const AllPage({super.key, required this.desk, required this.serials});
+  const AllPage({super.key, required this.desk, required this.serials, required this.ahead});
 
   final Desk desk;
   final SerialList serials;
+  final Ahead ahead;
 
   @override
   State<AllPage> createState() => _AllPageState();
@@ -107,6 +112,53 @@ class _AllPageState extends State<AllPage> {
       return problem;
     });
   }
+
+  Future<void> _removePin() async {
+    final session = widget.desk.session;
+    final yes = await sure(
+      context,
+      tr('Remove the PIN'),
+      tr('The app then asks for your username and password, and nothing can be seen without internet.'),
+      tr('Remove'),
+    );
+    if (yes && mounted) await _ask(session.removePin);
+  }
+
+  /// Opening the app with a PIN, and what of it is there without internet.
+  List<Widget> _pin(Session session) => [
+    ListTile(
+      leading: const Stamp(Icons.dialpad),
+      title: Text(session.door == null ? tr('Set up a PIN') : tr('Change PIN')),
+      subtitle: Text(tr('Opens the app in place of your password')),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => openPage(context, PinPage(session: session)),
+    ),
+    if (session.door != null) ...[
+      ListTile(
+        leading: const Stamp(Icons.lock_open),
+        title: Text(tr('Remove the PIN')),
+        enabled: !_busy,
+        onTap: _removePin,
+      ),
+      ListenableBuilder(
+        listenable: widget.ahead,
+        builder: (context, _) {
+          final Ahead(:done, :all, :at, :busy) = widget.ahead;
+          return ListTile(
+            leading: const Stamp(Icons.offline_pin_outlined),
+            title: Text(tr('To look at without internet')),
+            subtitle: Text(
+              busy && all > 0
+                  ? tr('Being fetched: %(n)s of %(all)s', {'n': grouped(done), 'all': grouped(all)})
+                  : at != null
+                  ? tr('All of it is on this phone, from %(time)s', {'time': clock(at)})
+                  : tr('What you have looked at is on this phone. The rest follows while the app is open.'),
+            ),
+          );
+        },
+      ),
+    ],
+  ];
 
   /// Smaller rather than broken in two, where three share a line.
   static Widget _oneLine(String word) => FittedBox(fit: BoxFit.scaleDown, child: Text(word, softWrap: false));
@@ -191,6 +243,10 @@ class _AllPageState extends State<AllPage> {
                 leading: const Stamp(Icons.person_outline),
                 title: Text(tr('Signed in as %(name)s', {'name': stage.name})),
                 subtitle: Text(stage.company),
+              ),
+              ListenableBuilder(
+                listenable: desk.session,
+                builder: (context, _) => Column(children: _pin(desk.session)),
               ),
               ListTile(
                 leading: const Stamp(Icons.phonelink_setup),

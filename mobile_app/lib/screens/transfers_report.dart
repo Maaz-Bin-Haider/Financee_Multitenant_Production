@@ -51,20 +51,24 @@ class _TransfersReportPageState extends State<TransfersReportPage> with Asking {
   /// What the website writes into its page: the locations and the days.
   Future<void> _open() async {
     setState(() => _failed = false);
-    Answer? answer;
+    void take(Answer answer) {
+      if (!mounted || !answer.done) return;
+      final first = _page == null;
+      setState(() => _page = answer.body);
+      if (!first) return; // the days may have been chosen meanwhile
+      _days = DateTimeRange(
+        start: DateTime.parse('${answer.body['start']}'),
+        end: DateTime.parse('${answer.body['end']}'),
+      );
+      load();
+    }
+
     try {
-      answer = await desk.session.ask('/mobile/api/screen/stock_transfers/');
+      take(await desk.session.ask('/mobile/api/screen/stock_transfers/', early: take));
     } on NoAnswer {
       // Told on the page.
     }
-    if (!mounted) return;
-    if (answer == null || !answer.done) return setState(() => _failed = true);
-    _page = answer.body;
-    _days = DateTimeRange(
-      start: DateTime.parse('${answer.body['start']}'),
-      end: DateTime.parse('${answer.body['end']}'),
-    );
-    load();
+    if (mounted && _page == null) setState(() => _failed = true);
   }
 
   List<(String, String)> get _places => [
@@ -82,7 +86,7 @@ class _TransfersReportPageState extends State<TransfersReportPage> with Asking {
       if (serial.isNotEmpty) (tr('Serial'), serial),
     ];
     hear(
-      (until) => desk.session.ask(
+      (until, early) => desk.session.ask(
         '/stock-locations/reports/transfers/',
         query: {
           'from': isoDay(_days.start),
@@ -92,6 +96,7 @@ class _TransfersReportPageState extends State<TransfersReportPage> with Asking {
           'serial': serial,
         },
         until: until,
+        early: early,
       ),
       (answer) {
         if (!answer.flag('ok') || answer.body['rows'] is! List) return false;
@@ -121,7 +126,7 @@ class _TransfersReportPageState extends State<TransfersReportPage> with Asking {
       body: LongPage(
         refresh: () async => load(),
         head: [
-          if (_failed) Retry(_open),
+          if (_failed) Retry(_open, text: unread(desk)),
           if (page == null && !_failed) const Waiting(),
           if (page != null) ...[
             PeriodBox(
@@ -148,7 +153,7 @@ class _TransfersReportPageState extends State<TransfersReportPage> with Asking {
               _typed = text;
               load();
             }),
-            if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+            ?trouble,
             if (asking && told == null) const Waiting(),
             if (told != null && rows.isEmpty && why == null)
               Nothing(tr('No records found'), icon: Icons.local_shipping_outlined),

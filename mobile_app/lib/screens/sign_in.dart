@@ -7,8 +7,9 @@ import '../session.dart';
 import 'icons.dart';
 import 'parts.dart';
 
-class _Brand extends StatelessWidget {
-  const _Brand();
+/// The app's own mark, over the pages before anyone is let in.
+class Brand extends StatelessWidget {
+  const Brand({super.key});
 
   @override
   Widget build(BuildContext context) => Night(
@@ -52,7 +53,7 @@ class StoppedPage extends StatelessWidget {
     body: PageBody(
       centred: true,
       children: [
-        const _Brand(),
+        const Brand(),
         Notice(stage.message, tone: Tone.plain),
         FilledButton.icon(onPressed: session.refresh, icon: const Icon(Icons.refresh), label: Text(tr('Try again'))),
       ],
@@ -83,7 +84,7 @@ class _ShutPageState extends State<ShutPage> with _Asking {
       body: PageBody(
         centred: true,
         children: [
-          const _Brand(),
+          const Brand(),
           if (company.isNotEmpty)
             Text(company, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
           Notice(
@@ -130,7 +131,7 @@ class ElsewherePage extends StatelessWidget {
     body: PageBody(
       centred: true,
       children: [
-        const _Brand(),
+        const Brand(),
         Notice(
           tr('The app is open in another window. It works in one at a time, so that nothing is saved twice.'),
           tone: Tone.plain,
@@ -200,7 +201,7 @@ class _SignInPageState extends State<SignInPage> with _Asking {
     body: PageBody(
       centred: true,
       children: [
-        const _Brand(),
+        const Brand(),
         if (problem ?? widget.stage.message case final text when text.isNotEmpty)
           Notice(text, tone: problem == null ? Tone.plain : Tone.bad),
         AutofillGroup(

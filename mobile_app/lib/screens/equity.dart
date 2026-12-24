@@ -53,12 +53,15 @@ class _EquityPageState extends State<EquityPage> with Asking {
 
   @override
   void load() {
-    hear((until) => desk.session.ask(Doc.ownerEquity.history, query: {'limit': _every}, until: until), (answer) {
-      final found = Equity.of(answer);
-      if (found == null) return false;
-      _found = found;
-      return true;
-    });
+    hear(
+      (until, early) => desk.session.ask(Doc.ownerEquity.history, query: {'limit': _every}, until: until, early: early),
+      (answer) {
+        final found = Equity.of(answer);
+        if (found == null) return false;
+        _found = found;
+        return true;
+      },
+    );
   }
 
   void _told(Outcome outcome) {
@@ -159,7 +162,7 @@ class _EquityPageState extends State<EquityPage> with Asking {
             if (_errand.unsure)
               UnsureBox(_errand, tr('No answer from the server. It may be deleted already, or may still be there.')),
             if (_errand.busy && !_errand.unsure) LinearProgressIndicator(semanticsLabel: tr('Loading…')),
-            if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+            ?trouble,
             if (asking && found == null) const Waiting(),
             if (found != null) ...[
               Sums(

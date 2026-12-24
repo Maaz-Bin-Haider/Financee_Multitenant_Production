@@ -37,6 +37,9 @@
    prepared(name, type, bytes)  a file of the website's, ready to send
    facts()         what this phone can do, for the page that checks it
    build           which finished app this window runs (web/index.html)
+   renew(build)    has the phone fetch the server's newer app (worker.js), and
+                   says when it is there: the next opening is that one
+   fetchAhead(addresses)  files of the website that are wanted without internet
    speak(language, rtl, letters, words)  the app's language, for the
                    website's scripts: their words come from its catalogue, and
                    letters are the fonts, light and bold, that they draw a
@@ -474,5 +477,35 @@
   }
 
   const build = (page && page.dataset && page.dataset.build) || "";
-  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, reworded, build, trouble, inView, codes };
+
+  async function renew(wanted) {
+    const helper = await root.navigator.serviceWorker?.getRegistration("/mobile/");
+    if (!helper) return; // the server's page is asked for each time
+    // The page is the last thing the helper puts away: with it, all is there.
+    const ready = async () => helper.active && await (await root.caches.open(`financee-go-${wanted}`)).match("/mobile/");
+    if (await ready()) return;
+    await helper.update();
+    const next = helper.installing || helper.waiting;
+    if (next) {
+      await new Promise((resolve) => {
+        const look = () => { if (["activated", "redundant"].includes(next.state)) resolve(); };
+        next.addEventListener("statechange", look);
+        look();
+      });
+    }
+    if (await ready()) return;
+    // It could not be fetched whole. The old one must not stay for good.
+    for (const name of await root.caches.keys()) {
+      if (name.startsWith("financee-go-")) await root.caches.delete(name);
+    }
+    await helper.unregister();
+  }
+
+  async function fetchAhead(addresses) {
+    if (!root.navigator.serviceWorker?.controller) return;
+    for (const address of [...addresses, `/i18n/catalog.js?language=${spoken}`]) await root.fetch(address).catch(() => {});
+  }
+
+  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, reworded, build, renew, fetchAhead,
+           trouble, inView, codes };
 });

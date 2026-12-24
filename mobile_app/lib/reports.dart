@@ -8,6 +8,7 @@ import 'figures.dart' show rowsOf;
 import 'files.dart';
 import 'language.dart';
 import 'phone.dart' show Format;
+import 'shelf.dart';
 import 'unsaved.dart' show Doc;
 
 /// The website's accounts reports. Every figure is the server's; the files are
@@ -49,6 +50,18 @@ const beginning = '2000-01-01';
 /// What was asked: of whom, and of which days. No days is the balances of now,
 /// and in a report that has days, all of them.
 typedef Asked = ({Report report, String party, DateTimeRange? days});
+
+/// The question as the server is asked it.
+Reading askedOf(Asked asked, String today) => reading(
+  asked.report.path,
+  send: {
+    if (asked.report.party) 'party_name': asked.party,
+    if (asked.report.dated || asked.days != null) ...{
+      'from_date': asked.days == null ? beginning : isoDay(asked.days!.start),
+      'to_date': asked.days == null ? today : isoDay(asked.days!.end),
+    },
+  },
+);
 
 /// What the server answered to it.
 class Told {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api.dart';
+import '../ahead.dart';
 import '../desk.dart';
 import '../figures.dart';
 import '../finder.dart';
@@ -32,10 +33,11 @@ enum _Tab {
 
 /// The app once signed in: its four pages, and the bar at the bottom.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.desk, required this.serials});
+  const Shell({super.key, required this.desk, required this.serials, required this.ahead});
 
   final Desk desk;
   final SerialList serials;
+  final Ahead ahead;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -68,7 +70,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   /// The server said again who is signed in and what they may see: the app
   /// came back, or its user asked for new figures.
   void _asked() {
-    if (widget.desk.session.stage case final SignedIn stage when stage.scope == _figures.stage.scope) {
+    if (widget.desk.session.stage case final SignedIn stage when stage.owner == _figures.stage.owner) {
       _figures.load(stage);
       _finder.updated(stage);
       if (!_tabs(stage).contains(_tab)) _tab = _Tab.home;
@@ -147,7 +149,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               SearchPage(desk: widget.desk, finder: _finder, box: _searchBox),
               const SizedBox(), // "New" opens over the page
               ReportsPage(desk: widget.desk),
-              AllPage(desk: widget.desk, serials: widget.serials),
+              AllPage(desk: widget.desk, serials: widget.serials, ahead: widget.ahead),
             ],
           ),
         ),

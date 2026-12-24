@@ -10,7 +10,7 @@ import '../desk.dart';
 import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../matcher.dart';
-import '../reports.dart' show beginning, sumOf;
+import '../reports.dart' show sumOf;
 import '../stock_reports.dart';
 import '../transfers.dart' show moveTone;
 import '../unsaved.dart';
@@ -99,8 +99,8 @@ class _StockReportPageState extends State<StockReportPage> with Asking {
     Json? places, cost;
     var lost = false;
     hear(
-      (until) async {
-        if (_report.carries && !_lists.known) await _lists.ask();
+      (until, early) async {
+        if (_report.carries && !_lists.known) await _lists.soon();
         if (_report.carries && !_lists.known) throw const NoAnswer();
         // What stands beside a report does not keep it from being shown.
         Future<Json?> beside(String address, Map<String, String> query) async {
@@ -113,27 +113,18 @@ class _StockReportPageState extends State<StockReportPage> with Asking {
         }
 
         final single = _report.of == Of.serial;
+        final one = askedOfStock(question, _today), sites = sitesOf(question);
         final answer = desk.session.ask(
-          _report.path,
-          send: {
-            if (_report.of == Of.item) 'item_name': question.what,
-            if (single) 'serial': question.what,
-            if (_report == StockReport.history) ...{
-              'from_date': question.days == null ? beginning : isoDay(question.days!.start),
-              'to_date': question.days == null ? _today : isoDay(question.days!.end),
-            },
-          },
+          one.path,
+          send: one.send,
           until: until,
+          early: _lists.places || (single && _lists.costs) ? null : early,
         );
         await Future.wait<void>([
           answer,
           () async {
             if (!_lists.places || _report == StockReport.history) return;
-            places = await beside('/stock-locations/reports/${single ? 'serial' : 'stock'}/', {
-              'report': _report.address,
-              if (single) 'serial': question.what,
-              if (_report.of == Of.item) 'item': question.what,
-            });
+            places = await beside(sites.path, sites.query!);
             lost = places == null;
           }(),
           () async {
@@ -194,7 +185,7 @@ class _StockReportPageState extends State<StockReportPage> with Asking {
             Nothing(tr('Choose an item, and its report shows here.'), icon: Icons.inventory_2_outlined),
           if (_report.of == Of.serial && _what.isEmpty)
             Nothing(tr('Type or scan a serial, and its story shows here.'), icon: Icons.qr_code_2),
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && told == null) const Waiting(),
           if (told != null) ...[
             ..._summary(told, kept),

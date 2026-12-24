@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
+
 import 'amounts.dart';
 import 'api.dart';
 import 'figures.dart' show rowsOf;
@@ -5,10 +7,16 @@ import 'files.dart';
 import 'language.dart';
 import 'phone.dart' show Format;
 import 'reports.dart' show accountName;
+import 'shelf.dart';
 
 /// The website's two monthly reports. Every figure is the server's; the PDFs
 /// say what static/js/monthly_reports.js and static/js/auto_serial_reports.js
 /// write there, which test/website_cases.json holds.
+
+/// The two questions, as the server is asked them.
+Reading positionOn(String day) => reading('/accountsReports/monthly-position/', send: {'as_of_date': day});
+Reading incomeOf(DateTimeRange days) =>
+    reading('/accountsReports/monthly-income/', send: {'from_date': isoDay(days.start), 'to_date': isoDay(days.end)});
 
 /// One line of a statement. [less] is taken off, and stands in brackets.
 typedef Said = ({String name, int cents, bool less, bool strong});

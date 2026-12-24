@@ -295,6 +295,14 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
       refused = null;
       preparing = true;
     });
+    // Looking up what was typed needs the server too, so this is said first.
+    if (!await desk.session.reached()) {
+      if (!mounted) return;
+      return setState(() {
+        preparing = false;
+        refused = noInternet;
+      });
+    }
     final all = await finish();
     await check();
     if (!lists.known) await lists.ask();

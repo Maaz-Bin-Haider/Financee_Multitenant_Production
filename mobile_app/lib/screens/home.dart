@@ -13,6 +13,7 @@ import 'dashboard.dart';
 import 'entering.dart' show goOn, numbered;
 import 'lists.dart';
 import 'parts.dart';
+import 'pin.dart';
 import 'places.dart';
 import 'tiles.dart';
 
@@ -32,7 +33,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([board, _desk.unfinished]),
+    listenable: Listenable.merge([board, _desk.unfinished, _desk.session]),
     builder: (context, _) {
       final sections = dashboard(board), stage = _figures.stage;
       final side = ((MediaQuery.sizeOf(context).width - 480) / 2).clamp(16.0, double.infinity);
@@ -97,6 +98,7 @@ class HomePage extends StatelessWidget {
     ];
     return [
       if (stage.renewal case final renewal?) RenewalNotice(renewal),
+      if (_desk.session.offersPin) PinOffer(session: _desk.session),
       for (final entry in _desk.unfinished.all)
         if (!entry.empty) _Unfinished(_desk, entry),
       if (four.isNotEmpty) _Four(four),

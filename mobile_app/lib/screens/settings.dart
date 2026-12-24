@@ -9,6 +9,7 @@ import '../language.dart';
 import '../settings.dart';
 import '../typed.dart' show PriceProblem;
 import '../unsaved.dart';
+import 'asking.dart' show unread;
 import 'document.dart' show Heading;
 import 'entering.dart';
 import 'entry_parts.dart';
@@ -61,7 +62,7 @@ class _SettingPageState extends State<SettingPage> {
     final now? => entryPage(widget.desk, now, again: _left != null),
     null => Scaffold(
       appBar: AppBar(title: Text(widget.doc.named.now)),
-      body: PageBody(children: [if (_failed) Retry(_ask) else const Waiting()]),
+      body: PageBody(children: [if (_failed) Retry(_ask, text: unread(widget.desk)) else const Waiting()]),
     ),
   };
 }

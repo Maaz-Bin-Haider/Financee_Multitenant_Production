@@ -659,6 +659,10 @@ class NoWord extends Outcome {
   const NoWord();
 }
 
+/// Why nothing is saved without internet.
+String get noInternet =>
+    tr('No internet: nothing was saved. What you entered stays here. Save it when the internet is back.');
+
 final _random = Random.secure();
 
 /// A key no other save has: a random UUID.
@@ -687,6 +691,8 @@ Future<Outcome> send(
   bool form = false,
   List<(FileKind, AttachedFile)> files = const [],
 }) async {
+  // Known before anything is sent: there is no doubt then about what became of it.
+  if (!await session.reached()) return NotSaved(noInternet);
   final answer = await _asked(session, path, data, key: key, version: version, form: form, files: files);
   if (answer == null || answer.json == null || answer.code >= 500) return const NoWord();
   // Only what was saved is named (mobile/saving.py). Its `status` can be about

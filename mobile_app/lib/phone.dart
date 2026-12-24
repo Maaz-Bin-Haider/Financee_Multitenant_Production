@@ -57,9 +57,18 @@ abstract interface class Phone {
   /// The finished app this window runs; empty while it is being developed.
   String get build;
 
-  /// Opens the app anew because the server has [build]. Once for each: a phone
-  /// that is given the old one again goes on with it.
-  void renew(String build);
+  /// Has the phone fetch the app the server has, [build], for the next time it
+  /// is opened. Where [now] says so once it is there, the app is opened anew at
+  /// once: once for each build, as a phone that is given the old one again goes
+  /// on with it.
+  void renew(String build, bool Function() now);
+
+  /// Tells [changed] when the phone itself loses its internet or has it again.
+  void network(void Function(bool on) changed);
+
+  /// Has the phone fetch these files of the website, for when there is no
+  /// internet: what makes a PDF.
+  void fetchAhead(Iterable<String> addresses);
 
   /// Tells the page the language of the app, and gives it the letters the
   /// website's scripts draw a document with.

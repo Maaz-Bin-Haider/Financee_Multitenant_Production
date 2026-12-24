@@ -99,6 +99,23 @@ class Asks {
   /// The latest entries, of every kind or of one: Sale, Purchase, Receipt, Payment.
   Ask entries({int most = 20, String? kind}) =>
       Ask(Part.entries, 'dash/transactions/recent/', {'limit': '$most', 'type': ?kind});
+
+  /// All of them, with every choice the cards offer (lib/screens/dashboard.dart).
+  List<Ask> get all => [
+    sold, soldThisMonth, spent, spentToday, stock, items, worth, cash, banks, collect, pay, balances, //
+    expenseBalances, names, ages, alerts, drafts,
+    for (final span in const [Span.week, Span.days30, Span.month, Span.year]) trend(span),
+    for (final span in const [Span.month, Span.days30, Span.year]) spentOn(span),
+    for (final span in const [Span.all, Span.year, Span.month]) ...[customers(span), suppliers(span)],
+    for (final pieces in const [1, 3, 5, 10]) fewerThan(pieces),
+    for (final days in const [7, 30, 90]) fast(days),
+    for (final days in const [30, 60, 90]) still(days),
+    entries(most: 100, kind: 'Sale'),
+    for (final kind in const [null, 'Sale', 'Purchase', 'Receipt', 'Payment']) ...[
+      entries(kind: kind),
+      entries(most: 60, kind: kind),
+    ],
+  ];
 }
 
 /// What is known of one question.
@@ -133,7 +150,7 @@ List<Json> rowsOf(Object? data) => switch (data) {
 
 /// The dashboard's figures. Each comes on its own: one that fails says so and
 /// is asked for again, and the others stay. They live as long as the user is
-/// signed in, and are never stored on the phone.
+/// signed in; on a phone with a PIN the last ones are there at once (lib/shelf.dart).
 class Figures extends ChangeNotifier {
   Figures(this._session, this._stage) : asks = Asks(_stage.today);
 
@@ -199,24 +216,33 @@ class Figures extends ChangeNotifier {
       .._stale = false
       .._turn = turn;
     notifyListeners();
+    void take(Answer answer, Object data) => held
+      ..data = data
+      ..ticket = answer.ticket
+      ..at = answer.at ?? DateTime.now();
+
     Answer? answer;
     try {
-      answer = await _session.ask(ask.address);
+      answer = await _session.ask(
+        ask.address,
+        early: (kept) {
+          // Only where nothing is shown yet: what is there is as new.
+          if (_gone || held._turn != turn || held.data != null || kept.data == null) return;
+          take(kept, kept.data!);
+          notifyListeners();
+        },
+      );
     } on NoAnswer {
       // Told below, with every other failure.
     }
     if (_gone || held._turn != turn) return;
-    final data = answer?.data;
+    final data = answer?.data, now = data != null && answer!.at == null;
     held
       ..asking = false
-      ..failed = data == null
-      .._stale = data == null;
-    if (data != null) {
-      held
-        ..data = data
-        ..ticket = answer!.ticket
-        ..at = DateTime.now();
-    }
+      ..failed = !now
+      .._stale = !now;
+    // Of two older ones, the one that is there may be the newer.
+    if (data != null && (now || held.data == null)) take(answer!, data);
     notifyListeners();
   }
 

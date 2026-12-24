@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'amounts.dart' show units;
@@ -97,19 +99,42 @@ class Carried extends ChangeNotifier {
 
   Future<void> ask() => _asking ??= _ask().whenComplete(() {
     _asking = null;
+    _soon?.complete();
+    _soon = null;
     notifyListeners();
   });
+
+  /// Asks, and goes on as soon as there is something: what this phone kept of
+  /// the last time is enough to begin with.
+  Future<void> soon() {
+    final soon = _soon ??= Completer<void>();
+    ask();
+    return soon.future;
+  }
+
+  Completer<void>? _soon;
 
   Future<void> _ask() async {
     Json body = const {};
     try {
-      final answer = await _session.ask('/mobile/api/screen/$page/');
+      final answer = await _session.ask(
+        '/mobile/api/screen/$page/',
+        early: (kept) {
+          _take(kept.body);
+          _soon?.complete();
+          _soon = null;
+          notifyListeners();
+        },
+      );
       if (answer.code == 200 && answer.done) body = answer.body;
     } on NoAnswer {
       // Told where it is missed.
     }
     failed = body.isEmpty;
-    if (failed) return;
+    if (!failed) _take(body);
+  }
+
+  void _take(Json body) {
     known = true;
     parties = _named(body['parties']);
     names = _named(body['names']);

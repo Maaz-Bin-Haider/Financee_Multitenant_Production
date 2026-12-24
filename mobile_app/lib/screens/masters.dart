@@ -18,6 +18,7 @@ import 'parts.dart';
 import 'places.dart';
 import 'reports.dart' show ledgerOf;
 import 'stock_reports.dart' show stockReport;
+import 'tiles.dart' show OldLine;
 
 /// All parties, or all items: the latest first, and searched as each letter is
 /// typed.
@@ -57,32 +58,43 @@ class _MastersPageState extends State<MastersPage> {
     super.dispose();
   }
 
+  /// When the list is from, where it is not from the server just now.
+  DateTime? _old;
+  bool _asking = false;
+
   Future<void> _load() async {
     final asking = ++_asked;
+    _asking = true;
     setState(() => _failed = false);
+    void take(Answer? answer) {
+      if (!mounted || asking != _asked) return;
+      setState(() {
+        if (answer?.body[_names.name] case final List<dynamic> list when answer!.done) {
+          _old = answer.at;
+          _rows = [
+            for (final row in rowsOf(list))
+              Entry(
+                row,
+                '${row[_names.called] ?? ''}',
+                also: [
+                  for (final key in _party ? const ['contact_info', 'address'] : _names.also) '${row[key] ?? ''}',
+                ],
+              ),
+          ];
+        } else {
+          _failed = true;
+        }
+      });
+    }
+
     Answer? answer;
     try {
-      answer = await _desk.session.ask(widget.doc.history);
+      answer = await _desk.session.ask(widget.doc.history, early: take);
     } on NoAnswer {
       // Told below.
     }
-    if (!mounted || asking != _asked) return;
-    setState(() {
-      if (answer?.body[_names.name] case final List<dynamic> list when answer!.done) {
-        _rows = [
-          for (final row in rowsOf(list))
-            Entry(
-              row,
-              '${row[_names.called] ?? ''}',
-              also: [
-                for (final key in _party ? const ['contact_info', 'address'] : _names.also) '${row[key] ?? ''}',
-              ],
-            ),
-        ];
-      } else {
-        _failed = true;
-      }
-    });
+    _asking = false;
+    take(answer);
   }
 
   /// The kinds there are, in the website's order.
@@ -134,7 +146,10 @@ class _MastersPageState extends State<MastersPage> {
                   ? counted(all.length, const Phrase('1 party'), const Phrase('%(n)s parties'))
                   : counted(all.length, const Phrase('1 item'), const Phrase('%(n)s items')),
             ),
-          if (_failed) Retry(_load),
+          if (_failed)
+            Retry(_load, text: unread(_desk))
+          else if (_old case final old? when !_asking)
+            OldLine(old, _load),
           if (!_failed && all == null) const Waiting(),
           if (all != null && rows.isEmpty)
             words.isNotEmpty
@@ -215,7 +230,7 @@ class _NumberedMasterState extends State<NumberedMaster> with Asking {
   void load() {
     if (_name != null) return; // its own page asks for the rest
     final names = widget.doc == Doc.party ? Names.parties : Names.items;
-    hear((until) => desk.session.ask(widget.doc.history, until: until), (answer) {
+    hear((until, early) => desk.session.ask(widget.doc.history, until: until, early: early), (answer) {
       final one = rowsOf(answer.body[names.name]).where((row) => units(row[names.id]) == widget.number).firstOrNull;
       if (one != null) _name = '${one[names.called]}';
       return answer.done && one != null;

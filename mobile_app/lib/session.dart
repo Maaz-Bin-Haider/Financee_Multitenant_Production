@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import 'api.dart';
 import 'attached.dart';
+import 'figures.dart' show rowsOf;
 import 'language.dart';
+import 'shelf.dart';
+import 'vault.dart';
 
 /// Where the user is between opening the app and being let in. The server says
 /// which (mobile/access.py), and the app only shows it.
@@ -126,11 +129,27 @@ class SignedIn extends Stage {
   bool may(String right) => _rights.contains(right);
 }
 
-/// Signing in and out, by the website's own routes.
+/// How the giving of a PIN went: done, or the password is wanted first, or what
+/// to say.
+typedef PinSet = ({bool done, bool password, String said});
+
+/// Signing in and out, by the website's own routes, and on a phone with a PIN by
+/// that (mobile/pin.py).
 class Session extends ChangeNotifier {
-  Session(this._api, {required this._speak, required this._letters, required this._restart});
+  Session(
+    this._api, {
+    required this._speak,
+    required this._letters,
+    required this._restart,
+    this.vault = const NoVault(),
+    this._last,
+  });
 
   final Api _api;
+
+  /// What this phone keeps, locked by its PIN, and the answers in it.
+  final Vault vault;
+  late final shelf = Shelf(vault);
 
   /// Brings in the words of a language before a page is drawn in it.
   final Future<void> Function(Language) _speak;
@@ -142,9 +161,13 @@ class Session extends ChangeNotifier {
   /// Opens the app anew. The website's scripts, which make the documents, keep
   /// the language they were loaded in.
   final void Function() _restart;
+
+  /// The language the app spoke here the last time. The PIN is asked for in it,
+  /// before the server was asked anything.
+  final Language? _last;
   Language? _spoken;
 
-  static const _start = '/mobile/api/start/';
+  static const _start = '/mobile/api/start/', _pin = '/mobile/api/pin/', _out = '/authentication/logout/';
   static String get _went => tr('Something went wrong. Please try again.');
 
   Stage _stage = const Opening();
@@ -153,6 +176,28 @@ class Session extends ChangeNotifier {
   /// The finished app the server has. Another one than this phone runs is
   /// newer (lib/app.dart).
   String build = '';
+
+  /// Whose PIN this phone has.
+  Door? get door => _door;
+  Door? _door;
+
+  /// The browser has cleared away what this phone kept, and the server still
+  /// knows its PIN.
+  bool _cleared = false;
+
+  /// The PIN is asked for, and nothing else is seen until then.
+  bool get locked => _locked;
+  bool _locked = false;
+
+  /// Whether the vault is open: from the PIN until the next lock.
+  bool _opened = false;
+
+  /// The last question had no answer from the server: what is shown is what this
+  /// phone kept, and nothing can be saved.
+  final cut = ValueNotifier(false);
+
+  /// Why the password is asked for in place of the PIN.
+  String _farewell = '';
 
   /// The website gives a new token to whoever signs in.
   String? _token;
@@ -169,19 +214,238 @@ class Session extends ChangeNotifier {
   /// stays as it is. But when somebody has signed in since, in another window,
   /// the page goes before anything is asked: it may not be theirs.
   Future<bool> refresh({bool quietly = false}) async {
+    if (_checking case final asking? when quietly) {
+      await asking; // it is being asked already
+      return !cut.value;
+    }
     if (_stage is SignedIn && _api.token != _token) quietly = false;
     if (!quietly) _go(const Opening());
     try {
+      if (vault.leaving) await _endThere();
       final answer = await _api.get(_start);
       if (quietly && _stage is! SignedIn) return true; // signed in or out meanwhile
       if (quietly && answer.status.isEmpty) return false; // a proxy's error page
-      _go(await _stageOf(answer));
+      if (!quietly && _door == null && answer.status == 'ok' && answer.body['pin'] == true) {
+        _door = (owner: '${answer.body['owner']}', name: '${answer.body['name']}');
+        _cleared = _locked = true;
+      }
+      await _arrived(answer);
       return true;
     } on NoAnswer {
+      cut.value = true;
       if (!quietly) _go(Stopped(NoAnswer.message));
       return false;
     }
   }
+
+  /// The server has said who is signed in.
+  Future<void> _arrived(Answer answer) async {
+    cut.value = false;
+    if (_door case final door? when !_cleared) {
+      switch (answer.status) {
+        case 'ok' when answer.body['owner'] == door.owner:
+          if (_opened) await shelf.begin(answer.body);
+        case 'ok':
+          await _forget(); // somebody else signed in on this phone
+        case 'signed_out':
+          return lock(); // the PIN signs them in again
+        case '':
+          break;
+        default:
+          await shelf.clear(); // no longer allowed: nothing of the company stays here
+      }
+    }
+    final said = _farewell;
+    final next = await _stageOf(answer, message: said);
+    if (next is! Stopped) _farewell = '';
+    _go(next);
+  }
+
+  // ── The PIN ────────────────────────────────────────────────────
+
+  /// Opening the app: with a PIN on this phone it is asked for first, and
+  /// otherwise the server is.
+  Future<void> begin() async {
+    try {
+      _door = vault.leaving ? null : await vault.door;
+    } catch (_) {} // a browser that keeps nothing
+    if (_door == null) {
+      await refresh();
+      return;
+    }
+    if (_last case final last?) {
+      try {
+        await _speak(last);
+        _spoken = last;
+      } catch (_) {} // in English then, and asked for again with the server's answer
+    }
+    _locked = true;
+    notifyListeners();
+  }
+
+  /// From now on the PIN is asked for.
+  void lock() {
+    if (_door == null || _locked) return;
+    _locked = true;
+    _shut();
+    notifyListeners();
+  }
+
+  void _shut() {
+    _opened = false;
+    vault.lock();
+    shelf.close();
+  }
+
+  void _unlocked() {
+    _locked = false;
+    notifyListeners();
+  }
+
+  /// Tries the PIN. What this phone kept is there at once, and the server is
+  /// asked meanwhile. Null once the app is open, or the password is asked for;
+  /// otherwise what to say.
+  Future<String?> unlock(String pin) async {
+    if (_cleared) {
+      final said = await _settle(pin);
+      if (said == null) _unlocked();
+      return said;
+    }
+    switch (await vault.open(pin)) {
+      case null:
+        _opened = true;
+      case 0:
+        await leave(tr('Too many wrong tries. Sign in with your password.'));
+        return null;
+      case final left:
+        return _wrong(left);
+    }
+    final kept = await shelf.resume();
+    if (kept == null) {
+      // Nothing is shown before the server was asked.
+      final said = await _settle(pin);
+      said == null ? _unlocked() : _shut();
+      return said;
+    }
+    if (_stage is! SignedIn) _go(await _stageOf(Answer(200, kept)));
+    _checking ??= _settle(pin).whenComplete(() => _checking = null);
+    _unlocked();
+    return null;
+  }
+
+  static String _wrong(int left) => tr('Wrong PIN. Tries left: %(n)s', {'n': left});
+
+  /// Asks the server who is signed in. When their session has ended, the PIN
+  /// signs them in again. Null, or what to say.
+  Future<String?> _settle(String pin) async {
+    try {
+      var answer = await _api.get(_start);
+      if (_cleared || answer.status == 'signed_out') {
+        final told = await _api.postJson('${_pin}open/', {'pin': pin});
+        switch (told.status) {
+          case 'success':
+            answer = await _api.get(_start);
+          case 'wrong' when _cleared:
+            return _wrong(told.number('left'));
+          case 'wrong' || 'forgotten':
+            await leave(tr('Your PIN is no longer valid. Sign in with your password.'));
+            return null;
+          default:
+            return told.message.isEmpty ? _went : told.message;
+        }
+      }
+      if (answer.status.isEmpty || answer.status == 'signed_out') return _went;
+      if (_cleared) {
+        _cleared = false;
+        if (answer.body case {'owner': final String owner, 'name': final String name}) {
+          final whose = (owner: owner, name: name);
+          _opened = await vault.set(pin, whose);
+          _door = _opened ? whose : null;
+        }
+      }
+      // It says nothing about the lock: the app may have been left meanwhile,
+      // and then only the PIN opens it again.
+      await _arrived(answer);
+      return null;
+    } on NoAnswer {
+      cut.value = true;
+      return NoAnswer.message;
+    }
+  }
+
+  /// The password is asked for: the PIN and all that this phone kept are
+  /// removed, and the sign-in is ended, now or as soon as there is internet.
+  Future<void> leave([String why = '']) async {
+    _farewell = why;
+    vault.leaving = true;
+    await _forget();
+    _checking = null;
+    await refresh();
+  }
+
+  Future<void> _forget() async {
+    _door = null;
+    _cleared = _locked = false;
+    _shut();
+    try {
+      await vault.forget();
+    } catch (_) {} // it kept nothing
+  }
+
+  Future<void> _endThere() async {
+    await _api.postJson('${_pin}forget/', const {});
+    await _api.get(_out);
+    vault.leaving = false;
+  }
+
+  /// Whether to offer them a PIN: once after each time they gave their password.
+  bool get offersPin => _stage is SignedIn && _door == null && !vault.declined;
+
+  void declinePin() {
+    vault.declined = true;
+    notifyListeners();
+  }
+
+  /// Gives this phone a PIN, or another one. Unless the password was given a
+  /// moment ago, the server wants to see it, or the [old] PIN.
+  Future<PinSet> setPin(String pin, {String? password, String? old}) async {
+    final stage = _stage;
+    if (stage is! SignedIn) return (done: false, password: false, said: _went);
+    try {
+      final answer = await _api.postJson(_pin, {'pin': pin, 'password': ?password, 'old': ?old});
+      if (answer.status == 'password') {
+        return (done: false, password: true, said: password == null ? '' : tr('This password is not right.'));
+      }
+      if (!answer.done) return (done: false, password: false, said: answer.message.isEmpty ? _went : answer.message);
+      final whose = (owner: stage.owner, name: stage.name);
+      if (!await vault.set(pin, whose)) {
+        await _api.postJson('${_pin}forget/', const {});
+        return (done: false, password: false, said: tr('This browser keeps nothing, so it can have no PIN.'));
+      }
+      _door = whose;
+      _opened = true;
+      vault.declined = true; // it is there
+      await refresh(quietly: true);
+      return (done: true, password: false, said: '');
+    } on NoAnswer {
+      return (done: false, password: false, said: NoAnswer.message);
+    }
+  }
+
+  /// This phone opens with the password again. Null, or what to say.
+  Future<String?> removePin() async {
+    try {
+      await _api.postJson('${_pin}forget/', const {});
+    } on NoAnswer {
+      return NoAnswer.message;
+    }
+    await _forget();
+    notifyListeners();
+    return null;
+  }
+
+  /// Whether the server can be reached, asked again when it could not be.
+  Future<bool> reached() async => !cut.value || (!_locked && await refresh(quietly: true));
 
   Future<void>? _checking;
 
@@ -191,6 +455,10 @@ class Session extends ChangeNotifier {
   /// the answer is that the session has ended, that someone else has signed in,
   /// or that the app is no longer switched on, the server is asked for the whole
   /// state, whichever page asked.
+  ///
+  /// On a phone with a PIN, [early] is given what was answered the last time,
+  /// while the server is asked, and without its answer that is the answer: it
+  /// says when it is from.
   Future<Answer> ask(
     String path, {
     Map<String, String>? query,
@@ -201,17 +469,88 @@ class Session extends ChangeNotifier {
     List<(FileKind, AttachedFile)> files = const [],
     bool raw = false,
     Future<void>? until,
+    void Function(Answer kept)? early,
   }) async {
-    final answer = await (form != null
-        ? _api.post(path, fields: form, key: key, version: version, files: files)
-        : send != null
-        ? _api.postJson(path, send, key: key, version: version, files: files)
-        : _api.get(path, query: query, until: until, raw: raw));
+    final reads = shelf.open && !raw && form == null && key == null && Shelf.keeps(path, send);
+    final one = reads ? reading(path, query: query, send: send as Json?) : null;
+    final found = one == null ? null : _found(one);
+    var waiting = true, given = false;
+    until?.whenComplete(() => given = true);
+    if (early != null) {
+      found?.then((kept) {
+        if (kept != null && waiting && !given) early(kept);
+      });
+    }
+    Answer answer;
+    try {
+      answer = await (form != null
+          ? _api.post(path, fields: form, key: key, version: version, files: files)
+          : send != null
+          ? _api.postJson(path, send, key: key, version: version, files: files)
+          : _api.get(path, query: query, until: until, raw: raw));
+    } on NoAnswer {
+      waiting = false;
+      if (given) rethrow; // nobody waits for it any more
+      cut.value = true;
+      if (await found case final kept?) return kept;
+      rethrow;
+    }
+    waiting = false;
+    cut.value = false;
+    // The website is being renewed, or in trouble.
+    if (answer.code >= 500 && answer.json == null) return await found ?? answer;
     if (_stage is SignedIn && _unsure(answer)) {
       // Several figures ask at once, and one question settles it for all.
+      final before = _api.scope;
       await (_checking ??= refresh(quietly: true).whenComplete(() => _checking = null));
+      // The PIN has signed them in again meanwhile.
+      if (one != null && _stage is SignedIn && _api.scope != before && !given) {
+        return ask(path, query: query, send: send, until: until);
+      }
     }
+    if (one != null) (_good(answer) ? shelf.keep(one, answer) : shelf.drop(one)).ignore();
     return answer;
+  }
+
+  /// One that is worth keeping: it answers what was asked.
+  static bool _good(Answer answer) =>
+      answer.code == 200 && answer.json != null && (answer.status.isEmpty || answer.done);
+
+  Future<Answer?> _found(Reading one) async {
+    try {
+      return await shelf.find(one);
+    } catch (_) {
+      return null; // not as this app would have kept it
+    }
+  }
+
+  /// Has the server answer many questions at once, to be kept for later
+  /// (mobile/ahead.py). How many it answered; 0 when others are being served,
+  /// and null when it will not or cannot.
+  Future<int?> askAhead(List<Reading> some) async {
+    try {
+      final answer = await _api.postJson('/mobile/api/ahead/', {
+        'asks': [
+          for (final Reading(:path, :query, :send) in some)
+            {
+              'path': query == null || query.isEmpty ? path : '${Uri(path: path, queryParameters: query)}',
+              'send': ?send,
+            },
+        ],
+      });
+      if (answer.status == 'busy') return 0;
+      if (!answer.done) return null;
+      final told = rowsOf(answer.body['answers']);
+      for (final (n, row) in told.indexed) {
+        final one = Answer((row['code'] as num).toInt(), row['json'], version: row['version'] as String?);
+        // Each on its own, so that the app stays quick while it does this.
+        if (_good(one)) await shelf.keep(some[n], one);
+        if (one.code == 403) await shelf.drop(some[n]);
+      }
+      return told.length;
+    } on NoAnswer {
+      return null;
+    }
   }
 
   /// A refusal does not say why: no right, a part switched off since, or a
@@ -223,8 +562,11 @@ class Session extends ChangeNotifier {
     if (answer.body case {'language': final String code}) {
       final wanted = Language.of(code);
       if (_spoken != null && _spoken != wanted) {
-        _restart();
-        return const Opening();
+        try {
+          if (_door != null) await _speak(wanted); // so that the PIN is asked for in it
+          _restart();
+          return const Opening();
+        } catch (_) {} // without its words the app stays as it is
       }
       if (_spoken == null) {
         try {
@@ -265,6 +607,7 @@ class Session extends ChangeNotifier {
       // token.
       if (!answer.done && answer.json != null) return answer.message.isEmpty ? _went : answer.message;
       final next = await _stageOf(await _api.get(_start));
+      if (next is SignedIn) vault.declined = false;
       _go(next);
       return next is SignedOut ? _went : null;
     } on NoAnswer {
@@ -275,10 +618,12 @@ class Session extends ChangeNotifier {
   /// Signs out. Null, or why the user is still signed in.
   Future<String?> signOut() async {
     try {
-      await _api.get('/authentication/logout/');
+      if (_door != null) await _api.postJson('${_pin}forget/', const {});
+      await _api.get(_out);
     } on NoAnswer {
       return NoAnswer.message;
     }
+    if (_door != null) await _forget();
     try {
       _go(await _stageOf(await _api.get(_start)));
     } on NoAnswer {

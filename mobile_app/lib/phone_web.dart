@@ -28,6 +28,8 @@ extension type _Phone(JSObject _) implements JSObject {
   external _File prepared(String name, String type, JSUint8Array bytes);
   external JSPromise<JSString> say(JSArray<JSString> scripts, String json);
   external String get build;
+  external JSPromise<JSAny?> renew(String build);
+  external JSPromise<JSAny?> fetchAhead(JSArray<JSString> addresses);
   external JSPromise<JSAny?> speak(String language, bool rtl, JSArray<JSUint8Array> letters, JSObject? words);
 }
 
@@ -195,14 +197,48 @@ class WebPhone implements Phone {
   String get build => _phone.build;
 
   @override
-  void renew(String build) {
-    try {
-      if (web.window.sessionStorage.getItem(_renewed) == build) return;
-      web.window.sessionStorage.setItem(_renewed, build);
-    } catch (_) {
-      return; // it could not be told apart from the first time
+  void renew(String build, bool Function() now) {
+    if (_fetched != build) {
+      _fetched = build;
+      _fetching = _phone.renew(build).toDart.then((_) {}, onError: (_) {});
     }
-    restart();
+    _fetching.whenComplete(() {
+      if (!now()) return;
+      try {
+        if (web.window.sessionStorage.getItem(_renewed) == build) return;
+        web.window.sessionStorage.setItem(_renewed, build);
+      } catch (_) {
+        return; // it could not be told apart from the first time
+      }
+      restart();
+    });
+  }
+
+  String? _fetched;
+  Future<void> _fetching = Future.value();
+
+  @override
+  void network(void Function(bool on) changed) {
+    void on(web.Event _) => changed(true);
+    void off(web.Event _) => changed(false);
+    web.window.addEventListener('online', on.toJS);
+    web.window.addEventListener('offline', off.toJS);
+  }
+
+  @override
+  void fetchAhead(Iterable<String> addresses) =>
+      _phone.fetchAhead(_addresses(addresses.toList())).toDart.then((_) {}, onError: (_) {});
+
+  /// The language the app spoke here the last time (web/phone.js).
+  static Language? get lastSpoken {
+    try {
+      return switch (web.window.localStorage.getItem('financee-go-language')) {
+        final code? => Language.of(code),
+        null => null,
+      };
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

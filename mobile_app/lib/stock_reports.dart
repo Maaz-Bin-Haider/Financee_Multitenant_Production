@@ -6,6 +6,7 @@ import 'figures.dart' show rowsOf;
 import 'files.dart';
 import 'language.dart';
 import 'reports.dart';
+import 'shelf.dart';
 import 'transfers.dart' show moveState;
 import 'unsaved.dart' show Doc;
 
@@ -45,6 +46,29 @@ enum StockReport {
 
 /// What was asked: of which item or serial, and of which days (no days: all).
 typedef StockAsked = ({StockReport report, String what, DateTimeRange? days});
+
+/// The question as the server is asked it.
+Reading askedOfStock(StockAsked asked, String today) => reading(
+  asked.report.path,
+  send: {
+    if (asked.report.of == Of.item) 'item_name': asked.what,
+    if (asked.report.of == Of.serial) 'serial': asked.what,
+    if (asked.report == StockReport.history) ...{
+      'from_date': asked.days == null ? beginning : isoDay(asked.days!.start),
+      'to_date': asked.days == null ? today : isoDay(asked.days!.end),
+    },
+  },
+);
+
+/// Where the pieces in it are, for a company that keeps its stock by location.
+Reading sitesOf(StockAsked asked) => reading(
+  '/stock-locations/reports/${asked.report.of == Of.serial ? 'serial' : 'stock'}/',
+  query: {
+    'report': asked.report.address,
+    if (asked.report.of == Of.serial) 'serial': asked.what,
+    if (asked.report.of == Of.item) 'item': asked.what,
+  },
+);
 
 /// What the server answered to it.
 class StockTold {

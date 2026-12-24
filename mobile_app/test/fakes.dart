@@ -8,6 +8,7 @@ import 'package:financee_go/language.dart';
 import 'package:financee_go/phone.dart';
 import 'package:financee_go/serials.dart';
 import 'package:financee_go/session.dart';
+import 'package:financee_go/vault.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -52,7 +53,10 @@ class Told {
 /// The website: what each address answers, and what it was asked. An answer is
 /// JSON, a page (text), a refusal (a number), or a function of the request.
 class Site {
-  Site(this.answers);
+  Site(this.answers, {this.vault = const NoVault(), this.last});
+
+  final Vault vault;
+  final Language? last;
 
   final Map<String, Object?> answers;
   final List<http.Request> asked = [];
@@ -70,6 +74,8 @@ class Site {
     speak: (language) async => spoken.add(language),
     letters: () async => lettersAsked++,
     restart: () => restarts++,
+    vault: vault,
+    last: last,
   );
 
   Iterable<http.Request> askedFor(String path) => asked.where((one) => one.url.path == path);
@@ -92,6 +98,69 @@ class Site {
       final body => http.Response.bytes(utf8.encode(jsonEncode(body)), 200, headers: {'x-activity-export': ?ticket}),
     };
   }
+}
+
+/// What web/vault.js keeps, without its locks.
+class FakeVault implements Vault {
+  Door? whose;
+  String? pin;
+  int wrong = 0;
+  bool isOpen = false;
+  bool keepsNothing = false;
+  final Map<String, String> kept = {};
+
+  /// A phone on which [pin] was set, and the app closed.
+  FakeVault.of(String this.pin, {String owner = 'owner-sara', String name = 'sara'})
+    : whose = (owner: owner, name: name);
+  FakeVault();
+
+  @override
+  bool leaving = false;
+  @override
+  bool declined = false;
+
+  @override
+  Future<Door?> get door async => whose;
+  @override
+  Future<bool> set(String pin, Door whose) async {
+    if (keepsNothing) return false;
+    if (this.whose?.owner != whose.owner) kept.clear();
+    this.pin = pin;
+    this.whose = whose;
+    return isOpen = true;
+  }
+
+  @override
+  Future<int?> open(String pin) async {
+    if (pin == this.pin) {
+      wrong = 0;
+      isOpen = true;
+      return null;
+    }
+    if (++wrong >= 5) await forget();
+    return 5 - wrong;
+  }
+
+  @override
+  void lock() => isOpen = false;
+  @override
+  Future<void> forget() async {
+    whose = pin = null;
+    isOpen = false;
+    kept.clear();
+  }
+
+  @override
+  Future<String?> find(String name) async => isOpen ? kept[name] : null;
+  @override
+  Future<void> keep(String name, String text) async {
+    if (isOpen) kept[name] = text;
+  }
+
+  @override
+  Future<void> drop(String name) async => kept.remove(name);
+  @override
+  Future<void> clear() async => kept.clear();
 }
 
 class FakePhone implements Phone {
@@ -138,7 +207,16 @@ class FakePhone implements Phone {
   @override
   String build = '';
   @override
-  void renew(String build) => renewed.add(build);
+  void renew(String build, bool Function() now) => (now() ? renewed : readied).add(build);
+  final List<String> readied = [];
+
+  /// The phone itself loses its internet, or has it again.
+  void Function(bool on)? networked;
+  @override
+  void network(void Function(bool on) changed) => networked = changed;
+  final List<String> fetched = [];
+  @override
+  void fetchAhead(Iterable<String> addresses) => fetched.addAll(addresses);
   @override
   Future<void> speak(Language language, List<ByteData> letters) async {}
 

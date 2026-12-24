@@ -8,6 +8,7 @@ import 'files.dart';
 import 'language.dart';
 import 'phone.dart' show Format;
 import 'reports.dart' show fileOf, plain;
+import 'shelf.dart';
 
 /// What a column holds.
 enum Holds { text, count, money, profit, percent }
@@ -37,6 +38,16 @@ enum SalesReport {
 
   String get path => '/sales-reports/api/${key.replaceAll('_', '-')}/';
 }
+
+/// The question as the server is asked it.
+Reading askedOfSales(SalesReport report, DateTimeRange days, Pace pace) => reading(
+  report.path,
+  query: {
+    'from': isoDay(days.start),
+    'to': isoDay(days.end),
+    if (report == SalesReport.trend) 'granularity': pace.name,
+  },
+);
 
 /// What the server answered to it.
 class SalesTold {

@@ -19,12 +19,16 @@ typedef Json = Map<String, dynamic>;
 
 /// What a route of the website said.
 class Answer {
-  const Answer(this.code, this.json, {this.ticket, this.version, this.bytes});
+  const Answer(this.code, this.json, {this.ticket, this.version, this.bytes, this.at});
 
   final int code;
 
   /// The file that was asked for.
   final Uint8List? bytes;
+
+  /// When it came, for one that this phone kept (lib/shelf.dart). Null for one
+  /// that comes from the server now.
+  final DateTime? at;
 
   /// What the website gives with a report it may be told a file was made of
   /// (activity/exports.py).

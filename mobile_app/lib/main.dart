@@ -6,6 +6,7 @@ import 'app.dart';
 import 'language.dart';
 import 'phone_web.dart';
 import 'session.dart';
+import 'vault_web.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized(); // before any file of the app is asked for
@@ -16,7 +17,9 @@ void main() {
     speak: (language) async => phone.speak(language, await speak(language)),
     letters: loadAllLetters,
     restart: phone.restart,
+    vault: WebVault(),
+    last: WebPhone.lastSpoken,
   );
   loadAllLetters().ignore(); // on their way while the server answers
-  runApp(PhoneApp(phone: phone, session: session..refresh()));
+  runApp(PhoneApp(phone: phone, session: session..begin()));
 }

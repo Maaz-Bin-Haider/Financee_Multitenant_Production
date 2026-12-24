@@ -80,27 +80,13 @@ class _ReportPageState extends State<ReportPage> with Asking {
   @override
   void load() {
     if (_report.party && _party.isEmpty) return;
-    final days = _days;
-    final Asked question = (report: _report, party: _party, days: days);
-    hear(
-      (until) => desk.session.ask(
-        _report.path,
-        send: {
-          if (_report.party) 'party_name': question.party,
-          if (_report.dated || days != null) ...{
-            'from_date': days == null ? beginning : isoDay(days.start),
-            'to_date': days == null ? _today : isoDay(days.end),
-          },
-        },
-        until: until,
-      ),
-      (answer) {
-        final told = Told.of(question, _today, answer);
-        if (told == null) return false;
-        _told = told;
-        return true;
-      },
-    );
+    final Asked question = (report: _report, party: _party, days: _days);
+    read(askedOf(question, _today), (answer) {
+      final told = Told.of(question, _today, answer);
+      if (told == null) return false;
+      _told = told;
+      return true;
+    });
   }
 
   /// Another question: nothing of the last answer stays under it.
@@ -139,7 +125,7 @@ class _ReportPageState extends State<ReportPage> with Asking {
             ),
           if (_report.party && _party.isEmpty)
             Nothing(tr('Choose a party, and its ledger shows here.'), icon: Icons.menu_book_outlined),
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && told == null) const Waiting(),
           if (told != null) ..._summary(told, lines),
           if (told != null && (told.rows.length > 5 || words.isNotEmpty))

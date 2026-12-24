@@ -221,7 +221,9 @@ def check_ahead(twins, mine, theirs):
         closed = [{"path": "/parties/add-new-party/", "send": {"party_name": "NOBODY"}}, {"path": "/sale/sales/", "send": {"action": "submit"}},
                   {"path": "/authentication/logout/"}, {"path": "/mobile/api/pin/", "send": {"pin": OTHER}}, {"path": AHEAD, "send": {"asks": []}},
                   {"path": "https://example.com/home/api/cash/"}, {"path": "//example.com/home/api/cash/"}, {"path": "/admin/"},
-                  {"path": "/home/api/../../admin/"}, {"path": "home/api/cash/"}, {"path": ""}, {"path": "/activity/"}]
+                  {"path": "/sale/get-sale/", "send": {"action": "delete"}}, {"path": "/accountsReports/cash-ledger/"},
+                  {"path": "/home/api/../../admin/"}, {"path": "/home/api/cash/", "send": {}}, {"path": "/parties/update-party/", "send": {"party_id": 1}},
+                  {"path": "/items/update-item/", "send": {"item_id": 1}}, {"path": "home/api/cash/"}, {"path": ""}, {"path": "/activity/"}]
         said = one.post(AHEAD, {"asks": closed}).json()["answers"]
         chk("nothing that writes, and nothing else either", [told["code"] for told in said] == [404] * len(closed), said)
         chk("nothing was changed by asking", mine.books() == books)
@@ -283,12 +285,17 @@ def check_ledgers(twin):
                                  ("2025-12-08", "2025-12-08"), ("2025-12-31", "2025-12-31"), ("2000-01-01", "2025-12-05")):
                 asked = ledger(two, name, since, until)
                 before = [row for row in whole if row["entry_date"] < since]
-                balance = (before[-1].get("running_balance") or before[-1].get("balance")) if before else "0"
+                stands = "balance" if name is None else "running_balance"
+                balance = float(before[-1][stands]) if before else 0
                 mine = [row for row in whole if since <= row["entry_date"] <= until]
-                first, rest = (asked[0], asked[1:]) if asked and asked[0].get("journal_id") is None else (None, asked)
-                opening = (first.get("running_balance") or first.get("balance")) if first else "0"
-                if rest != mine or float(opening) != float(balance):
-                    unlike.append((name, two, since, until, first, before[-1:] , len(rest), len(mine)))
+                if balance:
+                    # The row the phone writes itself, with every field the server's has.
+                    mine.insert(0, {**dict.fromkeys(before[-1]), "entry_date": since, "description": "Opening Balance",
+                                    "party_name": name, "debit": max(balance, 0), "credit": max(-balance, 0), stands: balance})
+                figures = lambda rows: [{key: float(value) if key in ("debit", "credit", stands) else value
+                                         for key, value in row.items() if key != "allocation"} for row in rows]
+                if figures(asked) != figures(mine):
+                    unlike.append((name, two, since, until, figures(asked)[:1], figures(mine)[:1], len(asked), len(mine)))
         if name is not None:
             one_, two_ = ledger("", name, "2000-01-01"), ledger("2", name, "2000-01-01")
             two_ = [{key: value for key, value in row.items() if key not in ("invoice_details", "allocation")}

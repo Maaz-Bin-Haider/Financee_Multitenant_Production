@@ -51,29 +51,19 @@ class _InvoicesPageState extends State<InvoicesPage> with Asking {
   @override
   void load() {
     final days = _days, query = latin(_typed.trim());
-    hear(
-      (until) => desk.session.ask(
-        '${InvoiceList.path(widget.doc)}list/',
-        query: {
-          if (days != null) ...{'from': isoDay(days.start), 'to': isoDay(days.end)},
-          if (query.isNotEmpty) 'q': query,
-        },
-        until: until,
-      ),
-      (answer) {
-        if (!answer.done || answer.body['rows'] is! List) return false;
-        _told = InvoiceList(
-          doc: widget.doc,
-          days: days,
-          query: query,
-          today: desk.stage.today,
-          company: desk.stage.company,
-          body: answer.body,
-          ticket: answer.ticket,
-        );
-        return true;
-      },
-    );
+    read(InvoiceList.asked(widget.doc, days, query), (answer) {
+      if (!answer.done || answer.body['rows'] is! List) return false;
+      _told = InvoiceList(
+        doc: widget.doc,
+        days: days,
+        query: query,
+        today: desk.stage.today,
+        company: desk.stage.company,
+        body: answer.body,
+        ticket: answer.ticket,
+      );
+      return true;
+    });
   }
 
   void _choose(DateTimeRange? days) {
@@ -100,7 +90,7 @@ class _InvoicesPageState extends State<InvoicesPage> with Asking {
             load();
           }),
           PeriodBox(days: _days, today: desk.stage.today, none: tr('All dates'), choose: _choose),
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && told == null) const Waiting(),
           if (told != null && rows.isNotEmpty) ...[_totals(told), Text(told.told)],
           if (told != null && rows.isEmpty && why == null) ...[
@@ -205,8 +195,8 @@ class _InvoicePageState extends State<InvoicePage> with Asking {
   }
 
   @override
-  void load() => hear(
-    (until) => desk.session.ask('${InvoiceList.path(widget.doc)}${widget.number}/', until: until),
+  void load() => read(
+    InvoiceList.askedOne(widget.doc, widget.number),
     (answer) => switch (answer.body['document']) {
       final Json document when answer.done => (_document = document) == document,
       _ => false,
@@ -221,7 +211,7 @@ class _InvoicePageState extends State<InvoicePage> with Asking {
       body: PageBody(
         refresh: () async => load(),
         children: [
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && document == null) const Waiting(),
           if (document != null) ..._shown(document),
         ],

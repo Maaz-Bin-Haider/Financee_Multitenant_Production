@@ -11,6 +11,7 @@ import 'package:financee_go/language.dart';
 import 'package:financee_go/screens/places.dart';
 import 'package:financee_go/serials.dart';
 import 'package:financee_go/unsaved.dart' show Doc;
+import 'package:financee_go/vault.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,14 +25,15 @@ Future<(Site, FakePhone)> open(
   FakePhone? phone,
   bool offline = false,
   bool settle = true,
+  Vault vault = const NoVault(),
 }) async {
   tester.view
     ..physicalSize = const Size(360, 640)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final site = Site(answers)..offline = offline;
+  final site = Site(answers, vault: vault)..offline = offline;
   phone ??= FakePhone();
-  await tester.pumpWidget(PhoneApp(phone: phone, session: site.session..refresh()));
+  await tester.pumpWidget(PhoneApp(phone: phone, session: site.session..begin()));
   if (settle) await tester.pumpAndSettle();
   return (site, phone);
 }

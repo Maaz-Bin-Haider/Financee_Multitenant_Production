@@ -53,6 +53,15 @@ class Desk extends ChangeNotifier {
     replaced = null;
   }
 
+  /// The internet is back: only what is old, or never came, is asked for again.
+  bool get back => _back;
+  bool _back = false;
+  void reconnected() {
+    _back = true;
+    notifyListeners();
+    _back = false;
+  }
+
   @override
   void dispose() {
     look.dispose();

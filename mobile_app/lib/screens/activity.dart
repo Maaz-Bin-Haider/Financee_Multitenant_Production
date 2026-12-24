@@ -70,7 +70,7 @@ class _ActivityPageState extends State<ActivityPage> with Asking {
 
   @override
   void load() {
-    hear((until) => desk.session.ask('/mobile/api/screen/team_activity/', until: until), (answer) {
+    hear((until, early) => desk.session.ask('/mobile/api/screen/team_activity/', until: until), (answer) {
       if (!answer.done || answer.body['users'] is! List) return false;
       final crew = _crew = Crew(answer.body);
       if (crew.people.every((one) => one.id != _user)) _user = crew.first;
@@ -96,7 +96,7 @@ class _ActivityPageState extends State<ActivityPage> with Asking {
       body: PageBody(
         refresh: _again,
         children: [
-          if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
+          ?trouble,
           if (asking && crew == null) const Waiting(),
           if (crew != null) ...[
             _Who(crew.people, user, (one) => setState(() => _user = one)),
@@ -190,7 +190,7 @@ mixin _Part<W extends StatefulWidget> on Asking<W> {
   void load() {
     _subject = subject;
     _turn = turn;
-    hear((until) => desk.session.ask(address, query: asked, until: until), (answer) {
+    hear((until, early) => desk.session.ask(address, query: asked, until: until), (answer) {
       if (answer.code != 200 ||
           answer.body['error'] != null ||
           answer.body['today'] == null && answer.body['day'] == null) {

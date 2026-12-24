@@ -9,10 +9,12 @@ import '../figures.dart' show rowsOf;
 import '../language.dart';
 import '../transfers.dart';
 import '../unsaved.dart' show Doc;
+import 'asking.dart' show unread;
 import 'entering.dart' show start;
 import 'entry_parts.dart' show NoteBox, sure;
 import 'parts.dart';
 import 'places.dart' show openDocument, showSheet;
+import 'tiles.dart' show OldLine;
 import 'transfer.dart' show mixedOf;
 
 /// Where the company's stock is, and what is on its way between its locations.
@@ -70,22 +72,37 @@ class _LocationsPageState extends State<LocationsPage> {
 
   Future<void> _ask() async {
     final asking = ++_asked, state = _state;
+    _asking = true;
     setState(() => _failed = false);
+    void take(Answer? answer) {
+      if (!mounted || asking != _asked) return;
+      setState(() {
+        if (answer != null && answer.done && answer.body['transfers'] is List) {
+          _transfers = rowsOf(answer.body['transfers']).toList();
+          _old = answer.at;
+        } else {
+          _failed = true;
+        }
+      });
+    }
+
     Answer? answer;
     try {
-      answer = await _desk.session.ask(Doc.transfer.history, query: {if (state.isNotEmpty) 'status': state});
+      answer = await _desk.session.ask(
+        Doc.transfer.history,
+        query: {if (state.isNotEmpty) 'status': state},
+        early: take,
+      );
     } on NoAnswer {
       // Told below.
     }
-    if (!mounted || asking != _asked) return;
-    setState(() {
-      if (answer != null && answer.done && answer.body['transfers'] is List) {
-        _transfers = rowsOf(answer.body['transfers']).toList();
-      } else {
-        _failed = true;
-      }
-    });
+    _asking = false;
+    take(answer);
   }
+
+  /// When the list is from, where it is not from the server just now.
+  DateTime? _old;
+  bool _asking = false;
 
   void _choose(String state) {
     _state = state;
@@ -225,7 +242,12 @@ class _LocationsPageState extends State<LocationsPage> {
                 label: (state) => state.isEmpty ? tr('All') : moveState(state),
                 choose: _choose,
               ),
-              if (_failed) Retry(_ask) else if (_transfers == null) const Waiting(),
+              if (_failed)
+                Retry(_ask, text: unread(_desk))
+              else if (_transfers == null)
+                const Waiting()
+              else if (_old case final old? when !_asking)
+                OldLine(old, _ask),
               if (_transfers != null && rows.isEmpty)
                 Nothing(tr('No transfers here.'), icon: Icons.local_shipping_outlined),
             ],

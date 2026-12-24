@@ -72,10 +72,15 @@
       // page has been out of sight: two frames are enough (lib/phone_web.dart).
       document.body.style.visibility = "hidden";
       requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.visibility = ""; }));
+      // Once the app is there, the phone keeps its files (worker.js), and it opens at once from then on.
+      if (document.documentElement.dataset.build) {
+        navigator.serviceWorker?.register("worker", { updateViaCache: "none" }).catch(() => {});
+      }
     });
     setTimeout(openingFailed, 45000);
   </script>
   <script src="phone.js"></script>
+  <script src="vault.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

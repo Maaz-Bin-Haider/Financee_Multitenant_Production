@@ -305,7 +305,13 @@ void main() {
     site
       ..token = 'token-of-bilal'
       ..answers.updateAll((path, answer) => path.startsWith('/home/') ? (_) => late.future : answer)
-      ..answers[start] = {...all(), 'name': 'bilal', 'company': 'Blue Star Traders', 'scope': 'scope-bilal'};
+      ..answers[start] = {
+        ...all(),
+        'name': 'bilal',
+        'company': 'Blue Star Traders',
+        'scope': 'scope-bilal',
+        'owner': 'owner-bilal',
+      };
     await site.session.refresh(quietly: true);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
