@@ -130,7 +130,7 @@ class _ShareBoxState extends State<ShareBox> {
       children: [
         Card(
           child: ListTile(
-            leading: Icon(widget.icon ?? fileIcon(widget.format), size: 32),
+            leading: Stamp(widget.icon ?? fileIcon(widget.format)),
             title: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,

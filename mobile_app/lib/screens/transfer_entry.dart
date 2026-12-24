@@ -180,7 +180,7 @@ class _TransferEntryPageState extends State<TransferEntryPage> with Entering<Tra
     child: Column(
       children: [
         ListTile(
-          leading: Icon(Icons.wrong_location_outlined, color: Theme.of(context).colorScheme.ink(Tone.bad)),
+          leading: const Stamp(Icons.wrong_location_outlined, tone: Tone.bad),
           title: Text(tr('Cannot be shipped: %(count)s', {'count': entered.length})),
           trailing: TextButton.icon(
             onPressed: entry.leaveElsewhere,

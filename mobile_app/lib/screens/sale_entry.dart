@@ -390,7 +390,7 @@ class LineCardState extends State<LineCard> {
   );
 
   Widget _serials(BuildContext context, SerialLine line) => ListTile(
-    leading: const Icon(Icons.qr_code_2),
+    leading: const Stamp(Icons.qr_code_2),
     title: Text(line.item, style: const TextStyle(fontWeight: FontWeight.w600)),
     subtitle: Text(
       [
@@ -444,7 +444,7 @@ class LineCardState extends State<LineCard> {
       if (entry.stock == Stock.quantity && line.item.isNotEmpty && line.pieces > 0 && line.pieces <= mostPieces)
         ListTile(
           dense: true,
-          leading: const Icon(Icons.qr_code_2),
+          leading: const Stamp(Icons.qr_code_2),
           title: Text(tr('Serial (optional)')),
           subtitle: typed == 0 ? null : Text(ltr('$typed / ${line.pieces}')),
           trailing: const Icon(Icons.chevron_right),

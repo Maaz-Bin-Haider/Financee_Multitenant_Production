@@ -4,59 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../language.dart';
 import '../matcher.dart' show pieces;
 import '../said.dart';
+import 'look.dart';
+import 'motion.dart' show BlankLines, moving;
 
 export '../said.dart';
-
-/// The app's colours, each with one meaning: green saves, and is money in;
-/// red deletes, and is money out; amber warns; blue goes somewhere. They are
-/// the website's (static/css/money_colours.css).
-extension Inks on ColorScheme {
-  bool get _dark => brightness == Brightness.dark;
-
-  /// A word or a figure in that tone; null leaves it as it is.
-  Color? ink(Tone? tone) => switch (tone) {
-    Tone.good => _dark ? const Color(0xFF86EFAC) : const Color(0xFF166534),
-    Tone.bad => _dark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C),
-    Tone.warn => _dark ? const Color(0xFFFDBA74) : const Color(0xFF9A3412),
-    Tone.plain || null => null,
-  };
-
-  /// What a notice in that tone lies on.
-  Color ground(Tone tone) => switch (tone) {
-    Tone.good => _dark ? const Color(0xFF11261A) : const Color(0xFFE9F6EE),
-    Tone.bad => _dark ? const Color(0xFF3A1519) : const Color(0xFFFEF2F2),
-    Tone.warn => _dark ? const Color(0xFF33200F) : const Color(0xFFFFF7ED),
-    Tone.plain => surfaceContainerHighest,
-  };
-}
-
-/// Arrows that mean money in and out, or a figure that rises: the same in every
-/// language. Any other picture that points somewhere turns with the writing.
-final _upright = {
-  Icons.call_received,
-  Icons.call_made,
-  Icons.south_west,
-  Icons.north_east,
-  Icons.trending_up,
-  Icons.trending_down,
-};
-
-/// A picture from the app's set.
-class Pic extends StatelessWidget {
-  const Pic(this.icon, {super.key, this.size, this.color});
-
-  final IconData icon;
-  final double? size;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) =>
-      Icon(icon, size: size, color: color, textDirection: _upright.contains(icon) ? TextDirection.ltr : null);
-}
-
-/// The buttons that write to the books, and those that take out of them.
-final savesStyle = FilledButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white);
-final deletesStyle = FilledButton.styleFrom(backgroundColor: const Color(0xFFB91C1C), foregroundColor: Colors.white);
+export 'look.dart';
 
 /// A page's content: clear of the phone's edges, and no wider than reads well
 /// on a tablet.
@@ -95,17 +47,16 @@ void toTop(BuildContext context) {
 
 /// Two to a line, or one where the user's text is large.
 class Pairs extends StatelessWidget {
-  const Pairs(this.children, {super.key});
+  const Pairs(this.children, {super.key, this.gap = 12});
 
   final List<Widget> children;
-
-  static const _gap = 12.0;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
     final alone = MediaQuery.textScalerOf(context).scale(16) > 21;
     return Column(
-      spacing: _gap,
+      spacing: gap,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var n = 0; n < children.length; n += alone ? 1 : 2)
@@ -114,7 +65,7 @@ class Pairs extends StatelessWidget {
           else
             IntrinsicHeight(
               child: Row(
-                spacing: _gap,
+                spacing: gap,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: children[n]),
@@ -125,6 +76,57 @@ class Pairs extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A row of a list, as the framework's own [ListTile] is: a hair is drawn
+/// between it and the next one.
+abstract interface class Lined {}
+
+bool _lined(Widget one) => one is Lined || one is ListTile;
+
+const _hair = Divider(indent: 16, endIndent: 16);
+
+/// The same, with a hair wherever one row follows another.
+List<Widget> ruled(List<Widget> all) => [
+  for (final (n, one) in all.indexed) ...[if (n > 0 && _lined(one) && _lined(all[n - 1])) _hair, one],
+];
+
+/// Leads to a page, or begins something: its picture and its name.
+class Door extends StatelessWidget {
+  const Door(this.icon, this.name, this.open, {super.key, this.tone});
+
+  final IconData icon;
+  final String name;
+  final VoidCallback open;
+  final Tone? tone;
+
+  @override
+  Widget build(BuildContext context) => Springy(
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: open,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    Stamp(icon, tone: tone, size: 38),
+                    Expanded(child: Text(name, style: Theme.of(context).textTheme.bodyMedium)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A titled card of lines.
@@ -149,7 +151,7 @@ class Section extends StatelessWidget {
       Titled(title, icon: icon, about: about, end: end),
       Card(
         clipBehavior: Clip.antiAlias,
-        child: Column(children: children),
+        child: Column(children: ruled(children)),
       ),
     ],
   );
@@ -169,7 +171,11 @@ class Titled extends StatelessWidget {
     return Row(
       spacing: 8,
       children: [
-        if (icon != null) Pic(icon!, size: 20, color: theme.colorScheme.primary),
+        if (icon != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2),
+            child: Pic(icon!, size: 20, color: theme.colorScheme.primary),
+          ),
         Expanded(
           // A heading of its own to a screen reader, not a part of what is under it.
           child: MergeSemantics(
@@ -190,22 +196,47 @@ class Titled extends StatelessWidget {
   }
 }
 
-/// Where a figure will be: grey, so that it cannot be read as one.
-class Blank extends StatelessWidget {
+/// Where a figure will be: grey, so that it cannot be read as one. It breathes
+/// while it waits, and rests after a while: a slow answer is told in words.
+class Blank extends StatefulWidget {
   const Blank({super.key, required this.width, required this.height});
 
   final double width;
   final double height;
 
   @override
+  State<Blank> createState() => _BlankState();
+}
+
+class _BlankState extends State<Blank> with SingleTickerProviderStateMixin {
+  late final _breath = AnimationController(vsync: this, value: 1);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final pace = moving(context, 700);
+    if (pace == Duration.zero || _breath.isAnimating) return;
+    _breath.repeat(min: .45, max: 1, reverse: true, period: pace, count: 24);
+  }
+
+  @override
+  void dispose() {
+    _breath.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(6),
+    child: FadeTransition(
+      opacity: _breath,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: SizedBox(width: widget.width, height: widget.height),
       ),
-      child: SizedBox(width: width, height: height),
     ),
   );
 }
@@ -230,14 +261,26 @@ class Notice extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(color: colours.ground(tone), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          color: colours.ground(tone),
+          borderRadius: boxCorner,
+          border: Border.all(color: front.withValues(alpha: .16)),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 10,
             children: [
-              Icon(icon, color: front, size: 20),
+              // What went well comes with a small leap.
+              TweenAnimationBuilder<double>(
+                key: ValueKey(text),
+                tween: Tween(begin: tone == Tone.good ? .2 : 1, end: 1),
+                duration: moving(context, 420),
+                curve: Curves.easeOutBack,
+                builder: (_, now, icon) => Transform.scale(scale: now, child: icon),
+                child: Icon(icon, color: front, size: 20),
+              ),
               Expanded(
                 child: Text(text, style: TextStyle(color: front)),
               ),
@@ -300,12 +343,13 @@ class Offer extends StatelessWidget {
 }
 
 /// A name with its figure, and a quieter line under each.
-class Line extends StatelessWidget {
+class Line extends StatelessWidget implements Lined {
   const Line(
     this.title, {
     super.key,
     this.icon,
     this.iconTone,
+    this.dot = false,
     this.about,
     this.meter,
     this.figure,
@@ -321,6 +365,9 @@ class Line extends StatelessWidget {
   final String title;
   final IconData? icon;
   final Tone? iconTone;
+
+  /// The icon is a mark in its own colour, as in a chart's key.
+  final bool dot;
   final String? about;
 
   /// Its size beside the others, under it.
@@ -360,7 +407,7 @@ class Line extends StatelessWidget {
     return MergeSemantics(
       child: tapped(
         Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(inside ? 32 : 16, 10, 16, 10),
+          padding: EdgeInsetsDirectional.fromSTEB(inside ? 32 : 16, 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 6,
@@ -368,7 +415,10 @@ class Line extends StatelessWidget {
               Row(
                 spacing: 12,
                 children: [
-                  if (icon != null) Pic(icon!, size: 20, color: theme.colorScheme.ink(iconTone) ?? quiet?.color),
+                  if (icon case final icon?)
+                    dot
+                        ? Pic(icon, size: 20, color: theme.colorScheme.ink(iconTone) ?? quiet?.color)
+                        : Stamp(icon, tone: iconTone, size: 36),
                   Expanded(
                     flex: 3,
                     child: Column(
@@ -447,7 +497,7 @@ class Facts extends StatelessWidget {
 /// What a list comes to, two figures in a row, so that the list itself is not
 /// far below.
 class Sums extends StatelessWidget {
-  const Sums(this.facts, {super.key, this.title, this.tones = const {}});
+  const Sums(this.facts, {super.key, this.title, this.tones = const {}, this.leads = true});
 
   final List<(String, String)> facts;
   final String? title;
@@ -455,8 +505,24 @@ class Sums extends StatelessWidget {
   /// Of those that have one, by their names.
   final Map<String, Tone?> tones;
 
+  /// What the page is about, on the night blue: but for one that stands under a
+  /// document's head, or among other cards.
+  final bool leads;
+
   @override
   Widget build(BuildContext context) {
+    const inside = EdgeInsets.all(16);
+    return leads
+        ? Night(
+            padding: inside,
+            child: Builder(builder: _figures),
+          )
+        : Card(
+            child: Padding(padding: inside, child: _figures(context)),
+          );
+  }
+
+  Widget _figures(BuildContext context) {
     final theme = Theme.of(context), colors = theme.colorScheme;
     Widget cell((String, String) fact) {
       final (name, value) = fact;
@@ -481,37 +547,32 @@ class Sums extends StatelessWidget {
       );
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            if (title case final title?) Semantics(header: true, child: Text(title, style: theme.textTheme.titleSmall)),
-            for (var n = 0; n < facts.length; n += 2)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 16,
-                children: [
-                  Expanded(child: cell(facts[n])),
-                  Expanded(child: n + 1 < facts.length ? cell(facts[n + 1]) : const SizedBox()),
-                ],
-              ),
-          ],
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        if (title case final title?) Semantics(header: true, child: Text(title, style: theme.textTheme.titleSmall)),
+        for (var n = 0; n < facts.length; n += 2)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              Expanded(child: cell(facts[n])),
+              Expanded(child: n + 1 < facts.length ? cell(facts[n + 1]) : const SizedBox()),
+            ],
+          ),
+      ],
     );
   }
 }
 
+/// The shape of what is on its way.
 class Waiting extends StatelessWidget {
   const Waiting({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(24),
-    child: Center(child: CircularProgressIndicator(semanticsLabel: tr('Loading…'))),
+  Widget build(BuildContext context) => const Card(
+    child: Padding(padding: EdgeInsets.symmetric(vertical: 8), child: BlankLines(5)),
   );
 }
 
@@ -563,20 +624,27 @@ class LongPage extends StatelessWidget {
               sliver: DecoratedSliver(
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Theme.of(context).brightness == Brightness.dark
-                      ? null
-                      : Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                  borderRadius: cardCorner,
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                 ),
                 sliver: SliverList.builder(
                   itemCount: count,
                   // A heading at the top has a ground of its own.
-                  itemBuilder: (_, n) => n > 0
-                      ? line(n)
-                      : ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                          child: line(n),
-                        ),
+                  itemBuilder: (_, n) {
+                    final one = line(n);
+                    return Material(
+                      // For a line that is pressed to be seen on the list, not behind it.
+                      type: MaterialType.transparency,
+                      clipBehavior: n == 0 || n == count - 1 ? Clip.antiAlias : Clip.none,
+                      borderRadius: BorderRadius.vertical(
+                        top: n == 0 ? cardCorner.topLeft : Radius.zero,
+                        bottom: n == count - 1 ? cardCorner.bottomLeft : Radius.zero,
+                      ),
+                      child: n > 0 && _lined(one)
+                          ? Column(mainAxisSize: MainAxisSize.min, children: [_hair, one])
+                          : one,
+                    );
+                  },
                 ),
               ),
             ),
@@ -589,8 +657,10 @@ class LongPage extends StatelessWidget {
   }
 }
 
-/// A few answers to one question, all in view: which days, which kind.
-class Choices<T> extends StatelessWidget {
+/// A few answers to one question, in one line: which days, which kind. A line
+/// that is longer than the page is moved with a finger, and the chosen one is
+/// always in view.
+class Choices<T> extends StatefulWidget {
   const Choices(this.all, {super.key, required this.now, required this.label, required this.choose, this.inset = 12});
 
   final List<T> all;
@@ -602,23 +672,47 @@ class Choices<T> extends StatelessWidget {
   final double inset;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: inset, vertical: inset == 0 ? 0 : 8),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final one in all)
-            ChoiceChip(
-              label: Text(label(one)),
-              selected: one == now,
-              showCheckmark: false,
-              onSelected: (_) => choose(one),
-            ),
-        ],
-      ),
+  State<Choices<T>> createState() => _ChoicesState<T>();
+}
+
+class _ChoicesState<T> extends State<Choices<T>> {
+  final _chosen = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _show(at: Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(Choices<T> old) {
+    super.didUpdateWidget(old);
+    if (old.now != widget.now) _show(at: moving(context, 200));
+  }
+
+  /// This line alone is moved, never the page around it.
+  void _show({required Duration at}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_chosen.currentContext case final one? when mounted) {
+      Scrollable.of(one).position.ensureVisible(one.findRenderObject()!, alignment: .5, duration: at);
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    clipBehavior: widget.inset == 0 ? Clip.none : Clip.hardEdge,
+    padding: EdgeInsets.symmetric(horizontal: widget.inset, vertical: widget.inset == 0 ? 0 : 10),
+    child: Row(
+      spacing: 8,
+      children: [
+        for (final one in widget.all)
+          ChoiceChip(
+            key: one == widget.now ? _chosen : null,
+            label: Text(widget.label(one)),
+            selected: one == widget.now,
+            onSelected: (_) => widget.choose(one),
+          ),
+      ],
     ),
   );
 }
@@ -680,7 +774,7 @@ class _FindBoxState extends State<FindBox> {
       enableSuggestions: false,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        labelText: widget.hint,
+        hintText: widget.hint, // it steps aside for what is typed
         prefixIcon: const Icon(Icons.search),
         suffixIcon: _text.text.isEmpty
             ? null
@@ -702,11 +796,11 @@ class Nothing extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context), quiet = theme.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       child: Column(
         spacing: 6,
         children: [
-          Pic(icon, color: quiet),
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: Stamp(icon, size: 52)),
           Text(text, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
           if (about.isNotEmpty)
             Text(

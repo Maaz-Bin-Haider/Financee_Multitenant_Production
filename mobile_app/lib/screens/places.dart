@@ -128,6 +128,13 @@ enum Place {
   /// know is not shown.
   static Place? of(String key) => _byKey[key];
 
+  /// Money that comes in, or goes out.
+  Tone? get tone => switch (this) {
+    receipt || receivable => Tone.good,
+    payment || payable => Tone.bad,
+    _ => null,
+  };
+
   bool shownTo(SignedIn stage) => stage.pages.containsKey(key);
 }
 
@@ -235,15 +242,16 @@ Future<void> showNew(BuildContext context, Desk desk) => showSheet(
   context,
   tr('What do you want to do?'),
   (sheet) => [
-    for (final one in Making.of(desk.stage))
-      ListTile(
-        leading: Pic(one.icon, color: Theme.of(sheet).colorScheme.primary),
-        title: Text(one.label.now),
-        onTap: () {
-          Navigator.of(sheet).pop();
-          startNew(context, desk, one);
-        },
-      ),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Pairs([
+        for (final one in Making.of(desk.stage))
+          Door(one.icon, one.label.now, () {
+            Navigator.of(sheet).pop();
+            startNew(context, desk, one);
+          }, tone: one.place.tone),
+      ], gap: 10),
+    ),
   ],
 );
 

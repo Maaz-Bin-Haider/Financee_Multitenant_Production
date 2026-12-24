@@ -173,7 +173,7 @@ class _AllocationPageState extends State<AllocationPage> with Tying<AllocationPa
           icon: Icons.receipt_long_outlined,
           about: fullDay('${record['posted_on']}'),
           children: [
-            ListTile(title: Text('${record['party_name'] ?? ''}'), leading: const Icon(Icons.person_outline)),
+            ListTile(title: Text('${record['party_name'] ?? ''}'), leading: const Stamp(Icons.person_outline)),
             if (_voucher)
               figure(tr('Voucher total'), 'amount')
             else ...[

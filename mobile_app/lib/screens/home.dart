@@ -37,7 +37,23 @@ class HomePage extends StatelessWidget {
       final sections = dashboard(board), stage = _figures.stage;
       final side = ((MediaQuery.sizeOf(context).width - 480) / 2).clamp(16.0, double.infinity);
       return Scaffold(
-        appBar: AppBar(title: CompanyTitle(appName, stage.company), actions: [LookButton(_desk)]),
+        appBar: AppBar(
+          toolbarHeight: 64,
+          titleSpacing: 16,
+          title: Row(
+            spacing: 12,
+            children: [
+              ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset('assets/logo.png', width: 38, height: 38),
+                ),
+              ),
+              Expanded(child: CompanyTitle(appName, stage.company)),
+            ],
+          ),
+          actions: [LookButton(_desk), const SizedBox(width: 6)],
+        ),
         body: Reaching(
           _figures,
           _tileAsks,
@@ -50,7 +66,7 @@ class HomePage extends StatelessWidget {
                 scrollCacheExtent: const ScrollCacheExtent.pixels(300),
                 slivers: [
                   SliverPadding(
-                    padding: EdgeInsets.fromLTRB(side, 16, side, 16),
+                    padding: EdgeInsets.fromLTRB(side, 8, side, 16),
                     sliver: SliverToBoxAdapter(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,25 +94,20 @@ class HomePage extends StatelessWidget {
   );
 
   List<Widget> _head(BuildContext context, {required bool alone}) {
-    final stage = _figures.stage, tiles = _tiles(context);
-    final buttons = [
+    final stage = _figures.stage, day = _day(context), tiles = _tiles(context);
+    final four = [
       for (final one in _four)
-        if (one.shownTo(stage))
-          FilledButton.icon(
-            onPressed: () => startNew(context, _desk, one),
-            icon: Pic(one.icon),
-            label: Text(one.short.now),
-          ),
+        if (one.shownTo(stage)) _Big(one, () => startNew(context, _desk, one)),
     ];
     return [
       if (stage.renewal case final renewal?) RenewalNotice(renewal),
       for (final entry in _desk.unfinished.all)
         if (!entry.empty) _Unfinished(_desk, entry),
-      if (buttons.isNotEmpty) Pairs(buttons),
-      if (tiles.isEmpty && alone)
+      if (four.isNotEmpty) _Four(four),
+      if (day.isEmpty && tiles.isEmpty && alone)
         Notice(tr('Your account has no figures to show here.'), tone: Tone.plain)
       else ...[
-        _Loaded(_figures, _tileAsks, refresh),
+        _Today(loaded: _Loaded(_figures, _tileAsks, refresh), figures: day),
         if (tiles.isNotEmpty) Pairs(tiles),
       ],
     ];
@@ -124,13 +135,17 @@ class HomePage extends StatelessWidget {
     IconData icon,
     List<Ask> asks,
     ({int value, String about, Tone? tone}) Function() told,
-    Widget Function() page,
-  ) {
+    Widget Function() page, {
+    TileLook look = TileLook.card,
+    Tone? means,
+  }) {
     final held = [for (final ask in asks) _figures[ask]], lost = held.any((one) => one.failed && !one.asking);
     if (held.any((one) => one.data == null)) {
       return Tile(
         title,
         icon: icon,
+        look: look,
+        means: means,
         again: lost ? () => asks.where((ask) => _figures[ask].failed).toList().forEach(_figures.again) : null,
       );
     }
@@ -138,6 +153,8 @@ class HomePage extends StatelessWidget {
     return Tile(
       title,
       icon: icon,
+      look: look,
+      means: means,
       value: value,
       about: lost ? OldLine.text(held.map((one) => one.at!).reduce((a, b) => a.isBefore(b) ? a : b)) : about,
       old: lost,
@@ -148,38 +165,63 @@ class HomePage extends StatelessWidget {
 
   Json _said(Ask ask) => _figures[ask].data! as Json;
 
-  List<Widget> _tiles(BuildContext context) {
-    final currency = _figures.stage.currency;
+  /// The day's own figures, the sale first.
+  List<Widget> _day(BuildContext context) {
+    const look = TileLook.night;
     return [
       if (_may(Part.sales)) ...[
-        _tile(context, tr('Sales today'), Icons.shopping_cart_checkout, [_asks.sold], () {
-          final bills = units(_said(_asks.sold)['invoice_count']);
-          return (
-            value: amount(_said(_asks.sold)['sales_today']),
-            about: bills == 0 ? tr('No sale yet today') : billsOf(bills),
-            tone: null,
-          );
-        }, () => SalesPage(board: board)),
-        _tile(context, tr('Profit today'), Icons.trending_up, [_asks.sold], () {
-          final sale = amount(_said(_asks.sold)['sales_today']), profit = amount(_said(_asks.sold)['profit_today']);
-          return (
-            value: profit,
-            about: sale > 0
-                ? tr('%(part)s of the sale', {'part': '${(profit * 100 / sale).toStringAsFixed(1)}%'})
-                : tr('sale price minus cost'),
-            tone: Tone.good,
-          );
-        }, () => SalesPage(board: board)),
+        _tile(
+          context,
+          tr('Sales today'),
+          Icons.shopping_cart_checkout,
+          [_asks.sold],
+          () {
+            final bills = units(_said(_asks.sold)['invoice_count']);
+            return (
+              value: amount(_said(_asks.sold)['sales_today']),
+              about: bills == 0 ? tr('No sale yet today') : billsOf(bills),
+              tone: null,
+            );
+          },
+          () => SalesPage(board: board),
+          look: TileLook.first,
+        ),
+        _tile(
+          context,
+          tr('Profit today'),
+          Icons.trending_up,
+          [_asks.sold],
+          () {
+            final sale = amount(_said(_asks.sold)['sales_today']), profit = amount(_said(_asks.sold)['profit_today']);
+            return (
+              value: profit,
+              about: sale > 0
+                  ? tr('%(part)s of the sale', {'part': '${(profit * 100 / sale).toStringAsFixed(1)}%'})
+                  : tr('sale price minus cost'),
+              tone: Tone.good,
+            );
+          },
+          () => SalesPage(board: board),
+          look: look,
+        ),
       ],
       if (_may(Part.expenses))
-        _tile(context, tr('Expenses today'), Icons.account_balance_wallet_outlined, [_asks.spent], () {
-          final spent = _said(_asks.spent);
-          return (
-            value: amount(spent['today']),
-            about: tr('This month: %(amt)s', {'amt': whole(amount(spent['this_month']))}),
-            tone: Tone.bad,
-          );
-        }, () => SpentPage(board: board)),
+        _tile(
+          context,
+          tr('Expenses today'),
+          Icons.account_balance_wallet_outlined,
+          [_asks.spent],
+          () {
+            final spent = _said(_asks.spent);
+            return (
+              value: amount(spent['today']),
+              about: tr('This month: %(amt)s', {'amt': whole(amount(spent['this_month']))}),
+              tone: Tone.bad,
+            );
+          },
+          () => SpentPage(board: board),
+          look: look,
+        ),
       if (_may(Part.sales) && _may(Part.expenses))
         _tile(
           context,
@@ -195,7 +237,15 @@ class HomePage extends StatelessWidget {
             );
           },
           () => NetPage(board: board),
+          look: look,
         ),
+    ];
+  }
+
+  /// How the shop stands: money, what is owed, and stock.
+  List<Widget> _tiles(BuildContext context) {
+    final currency = _figures.stage.currency;
+    return [
       if (_may(Part.cash))
         _tile(context, tr('Cash'), Icons.payments_outlined, [_asks.cash], () {
           final cash = amount(_said(_asks.cash)['cash_balance']);
@@ -241,6 +291,7 @@ class HomePage extends StatelessWidget {
               );
             },
             () => OwedPage(board: board, collect: collect),
+            means: collect ? Tone.good : Tone.bad,
           ),
       ],
       if (_may(Part.stock))
@@ -258,6 +309,101 @@ class HomePage extends StatelessWidget {
   }
 
   static String _worth(int size, String currency) => '${signOf(currency)} ${short(size)}';
+}
+
+/// One of the four entries made most: a picture in the colour of what it means,
+/// and its name.
+class _Big extends StatelessWidget {
+  const _Big(this.making, this.press);
+
+  final Making making;
+  final VoidCallback press;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).colorScheme;
+    final wide = _Four.wide(context);
+    final name = Text(making.short.now, textAlign: TextAlign.center);
+    final stamp = Stamp(making.icon, tone: making.place.tone, size: wide ? 40 : 52, full: true);
+    return Springy(
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: colours.onSurface,
+          overlayColor: colours.primary,
+          minimumSize: const Size(0, 48),
+          padding: EdgeInsets.symmetric(horizontal: wide ? 8 : 2, vertical: 10),
+          textStyle: Theme.of(context).textTheme.titleSmall,
+        ),
+        onPressed: press,
+        child: wide
+            ? Row(
+                spacing: 12,
+                children: [
+                  stamp,
+                  Flexible(child: name),
+                ],
+              )
+            : Column(
+                spacing: 8,
+                children: [
+                  stamp,
+                  FittedBox(fit: BoxFit.scaleDown, child: name),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// All four in one row, or two to a row where the user's text is large.
+class _Four extends StatelessWidget {
+  const _Four(this.all);
+
+  final List<Widget> all;
+
+  static bool wide(BuildContext context) => MediaQuery.textScalerOf(context).scale(16) > 21;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(6),
+      child: wide(context)
+          ? Pairs(all)
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final one in all) Expanded(child: one)],
+            ),
+    ),
+  );
+}
+
+/// The day on the night blue: when it is, what was sold, and what is left of
+/// it.
+class _Today extends StatelessWidget {
+  const _Today({required this.loaded, required this.figures});
+
+  final Widget loaded;
+  final List<Widget> figures;
+
+  @override
+  Widget build(BuildContext context) => Night(
+    padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(padding: const EdgeInsetsDirectional.only(start: 14), child: loaded),
+        if (figures.isNotEmpty) ...[
+          // The first over the whole width, and so a last one without another.
+          figures.first,
+          for (var n = 1; n < figures.length; n += 2) ...[
+            const Divider(indent: 14, endIndent: 14),
+            Pairs(figures.sublist(n, n + 2 > figures.length ? figures.length : n + 2)),
+          ],
+        ],
+      ],
+    ),
+  );
 }
 
 /// From light to dark, or back. It stays so on this phone.
@@ -332,10 +478,14 @@ class _Unfinished extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       color: colours.ground(Tone.warn),
+      shape: RoundedRectangleBorder(
+        borderRadius: cardCorner,
+        side: BorderSide(color: colours.ink(Tone.warn)!.withValues(alpha: .25)),
+      ),
       child: ListTile(
         textColor: colours.ink(Tone.warn),
         iconColor: colours.ink(Tone.warn),
-        leading: Icon(unsure ? Icons.cloud_off_outlined : Icons.edit_note),
+        leading: Stamp(unsure ? Icons.cloud_off_outlined : Icons.edit_note, tone: Tone.warn),
         title: Text('$what · ${unsure ? tr('Was it saved?') : tr('Unfinished')}'),
         subtitle: entry.about.isEmpty ? null : Text(entry.about),
         trailing: const Icon(Icons.chevron_right),

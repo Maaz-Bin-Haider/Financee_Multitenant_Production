@@ -56,7 +56,7 @@ class _SerialsPageState extends State<SerialsPage> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.qr_code_2),
+                    leading: const Stamp(Icons.qr_code_2),
                     title: Text(tr('Serials on the list: %(count)s', {'count': items.length})),
                     trailing: TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.ink(Tone.bad)),

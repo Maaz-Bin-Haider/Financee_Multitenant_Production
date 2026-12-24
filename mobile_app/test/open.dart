@@ -44,6 +44,9 @@ Future<void> tap(WidgetTester tester, String text, {bool first = false, bool las
   await tester.pumpAndSettle();
 }
 
+/// What a finger moves up and down: the page in front, not a row of choices on it.
+final pageMoved = find.byWidgetPredicate((one) => one is Scrollable && one.axisDirection == AxisDirection.down).last;
+
 /// The scanner reads for as long as it is open, so it never settles.
 Future<void> openScanner(WidgetTester tester) async {
   await tester.ensureVisible(find.text(tr('Scan with the camera')));

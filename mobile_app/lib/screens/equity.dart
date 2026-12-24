@@ -106,7 +106,7 @@ class _EquityPageState extends State<EquityPage> with Asking {
         ListTile(title: Text(tr('Note')), subtitle: SelectableText(written(note))),
       if (desk.mayDelete(Doc.ownerEquity))
         ListTile(
-          leading: Icon(Icons.delete_outline, color: Theme.of(sheet).colorScheme.ink(Tone.bad)),
+          leading: const Stamp(Icons.delete_outline, tone: Tone.bad),
           title: Text(tr('Delete')),
           onTap: () {
             Navigator.of(sheet).pop();

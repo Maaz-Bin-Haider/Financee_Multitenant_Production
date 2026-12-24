@@ -311,7 +311,7 @@ class _ConfirmCardState extends State<_ConfirmCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            leading: const Icon(Icons.inventory_2_outlined),
+            leading: const Stamp(Icons.inventory_2_outlined),
             title: Text(line.item, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text(
               tr('%(n)s of %(all)s selected', {'n': grouped(line.ticked.length), 'all': grouped(serials.length)}),

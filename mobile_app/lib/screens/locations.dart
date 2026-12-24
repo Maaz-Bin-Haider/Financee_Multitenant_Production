@@ -148,7 +148,7 @@ class _LocationsPageState extends State<LocationsPage> {
 
   void _manage(Location one) {
     Widget choice(BuildContext sheet, IconData icon, String text, VoidCallback act, {Tone? tone}) => ListTile(
-      leading: Icon(icon, color: Theme.of(sheet).colorScheme.ink(tone) ?? Theme.of(sheet).colorScheme.primary),
+      leading: Stamp(icon, tone: tone),
       title: Text(text),
       onTap: () {
         Navigator.of(sheet).pop();
@@ -278,7 +278,7 @@ class _LocationsPageState extends State<LocationsPage> {
   Widget _transfer(Json row) {
     final theme = Theme.of(context), mixed = mixedOf(row);
     return ListTile(
-      leading: Icon(Icons.local_shipping_outlined, color: theme.colorScheme.ink(moveTone(row['status']))),
+      leading: Stamp(Icons.local_shipping_outlined, tone: moveTone(row['status'])),
       title: Text(wayOf(row)),
       subtitle: Text(
         [

@@ -258,35 +258,38 @@ class Heading extends StatelessWidget {
   final Tone? tone;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Night(
+    // On a theme of its own: the words take their colours from it.
+    child: Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 4,
           children: [
             Text(name, style: theme.textTheme.titleLarge),
-            if (about.isNotEmpty) Text(about),
+            if (about.isNotEmpty)
+              Text(about, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             if (amount case final amount?)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  ltr('${signOf(currency)} ${exact(amount)}'),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: theme.colorScheme.ink(tone),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    ltr('${signOf(currency)} ${exact(amount)}'),
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: theme.colorScheme.ink(tone),
+                    ),
                   ),
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
+        );
+      },
+    ),
+  );
 }
 
 /// A part of a page that the server is asked for on its own. Null from [ask]

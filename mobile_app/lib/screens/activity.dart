@@ -280,7 +280,7 @@ class _PersonState extends State<_Person> with Asking, _Part {
       spacing: 16,
       children: [
         if (why != null) ...waiting,
-        Sums([
+        Sums(leads: false, [
           (tr('Actions'), grouped(units(sum['actions']))),
           (tr('Active days'), grouped(units(sum['active_days']))),
           (tr('Current streak'), days(units(sum['current_streak']))),

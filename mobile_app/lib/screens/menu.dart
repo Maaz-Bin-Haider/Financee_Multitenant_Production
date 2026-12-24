@@ -17,20 +17,18 @@ class PlaceList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
+    spacing: 22,
     children: [
       for (final MapEntry(key: group, value: places) in placesOf(desk.stage, reports: reports).entries)
-        Section(
-          title: group.label.now,
-          icon: group.icon,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
-            for (final place in places)
-              ListTile(
-                leading: Pic(place.icon),
-                title: Text(place.label.now),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => openPlace(context, desk, place),
-              ),
+            Titled(group.label.now, icon: group.icon),
+            Pairs([
+              for (final place in places)
+                Door(place.icon, place.label.now, () => openPlace(context, desk, place), tone: place.tone),
+            ], gap: 10),
           ],
         ),
     ],
@@ -44,7 +42,7 @@ class ReportsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: CompanyTitle(tr('Reports'), desk.stage.company)),
+    appBar: AppBar(titleSpacing: 16, title: CompanyTitle(tr('Reports'), desk.stage.company)),
     body: PageBody(children: [PlaceList(desk, reports: true)]),
   );
 }

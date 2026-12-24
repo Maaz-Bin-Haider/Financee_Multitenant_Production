@@ -190,6 +190,10 @@ class _StockReportPageState extends State<StockReportPage> with Asking {
             SerialAsk(desk: desk, focus: _focus, asked: _what, ask: (serial) => _change(() => _what = serial)),
           if (_report == StockReport.history)
             PeriodBox(days: _days, today: _today, none: tr('All dates'), choose: (days) => _change(() => _days = days)),
+          if (_report.of == Of.item && _what.isEmpty)
+            Nothing(tr('Choose an item, and its report shows here.'), icon: Icons.inventory_2_outlined),
+          if (_report.of == Of.serial && _what.isEmpty)
+            Nothing(tr('Type or scan a serial, and its story shows here.'), icon: Icons.qr_code_2),
           if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
           if (asking && told == null) const Waiting(),
           if (told != null) ...[

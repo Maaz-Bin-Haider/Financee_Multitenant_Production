@@ -184,6 +184,7 @@ class _Cards {
                   age.label.now,
                   icon: age == only ? Icons.check_circle : Icons.circle,
                   iconTone: age.tone,
+                  dot: true,
                   about: customers(age.count(data)),
                   figure: ltr(whole(age.sum(data))),
                   meter: Meter(most <= 0 ? 0 : age.sum(data) / most, _bar(context, age.tone)),

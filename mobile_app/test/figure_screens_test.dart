@@ -78,7 +78,7 @@ void main() {
       expect(find.textContaining('In shipping to Godown · TR-2'), findsOneWidget);
       expect(find.text('B1', skipOffstage: false), findsNothing);
 
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, 900));
+      await tester.drag(pageMoved, const Offset(0, 900));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'falcon');
       await tester.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
       await seek(tester, find.text('November 2026'));
       await seek(tester, find.text('+2'));
       expect(find.textContaining('A1, A2'), findsOneWidget, reason: 'two pieces of one bill are one line');
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, 900));
+      await tester.drag(pageMoved, const Offset(0, 900));
       await tester.pumpAndSettle();
       await tap(tester, 'This month');
       expect(sent(made, report('item-history'))['from_date'], '2026-12-01');
@@ -291,7 +291,7 @@ void main() {
       await seek(tester, find.byType(SplitBar));
       await seek(tester, find.text('Avg Invoice'));
       await seek(tester, find.text('1 return'));
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, 1200));
+      await tester.drag(pageMoved, const Offset(0, 1200));
       await tester.pumpAndSettle();
       await tap(tester, 'Yesterday');
       expect(query(made, sales('summary')), {'from': '2026-12-21', 'to': '2026-12-21'});
@@ -351,7 +351,7 @@ void main() {
       await seek(tester, find.byType(TrendChart));
       await seek(tester, find.text('November 2026'));
       expect(find.text('Loss 100'), findsOneWidget);
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, 1200));
+      await tester.drag(pageMoved, const Offset(0, 1200));
       await tester.pumpAndSettle();
       await tap(tester, 'Week');
       expect(query(made, sales('trend'))['granularity'], 'week');

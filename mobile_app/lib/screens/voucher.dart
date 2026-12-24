@@ -139,7 +139,7 @@ class _TogetherState extends State<_Together> {
     final group => Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        leading: const Icon(Icons.layers_outlined),
+        leading: const Stamp(Icons.layers_outlined),
         title: Text(widget.doc.togetherText(group)),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => openPage(context, TogetherPage(desk: widget.desk, doc: widget.doc, number: widget.number)),

@@ -20,6 +20,10 @@ Tone? toneOfAmount(int hundredths, Tone? tone) => switch (whole(hundredths)) {
   _ => tone,
 };
 
+/// Where a [Tile] stands: on a card of its own, or with the day's others on the
+/// night blue, the first of them large.
+enum TileLook { card, first, night }
+
 /// One figure under its name, with what it is made of. Until it has come there
 /// is a placeholder, never a nought; one that could not be loaded says so, and
 /// a tap asks again.
@@ -34,10 +38,16 @@ class Tile extends StatelessWidget {
     this.tone,
     this.open,
     this.again,
+    this.look = TileLook.card,
+    this.means,
   });
 
   final String title;
   final IconData icon;
+  final TileLook look;
+
+  /// The colour of its picture: money in, or money out.
+  final Tone? means;
 
   /// In hundredths, or null while there is none.
   final int? value;
@@ -53,58 +63,75 @@ class Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context), colours = theme.colorScheme;
+    final theme = Theme.of(context), colours = theme.colorScheme, first = look == TileLook.first;
     final quiet = theme.textTheme.bodySmall?.copyWith(color: colours.onSurfaceVariant);
     final bad = quiet?.copyWith(color: colours.ink(Tone.bad));
     final lost = value == null && again != null, tapped = lost ? again : open;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      // One thing to a screen reader: its name, its figure, and that it opens.
-      child: MergeSemantics(
-        child: Semantics(
-          button: tapped != null,
-          child: InkWell(
-            onTap: tapped,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  Row(
-                    spacing: 6,
-                    children: [
+    // One thing to a screen reader: its name, its figure, and that it opens.
+    final tile = MergeSemantics(
+      child: Semantics(
+        button: tapped != null,
+        child: InkWell(
+          onTap: tapped,
+          borderRadius: boxCorner,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: look == TileLook.night ? 12 : 14, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Row(
+                  spacing: look == TileLook.night ? 6 : 8,
+                  children: [
+                    if (look == TileLook.card)
+                      Stamp(icon, tone: means, size: 30)
+                    else
                       Pic(icon, size: 18, color: colours.primary),
-                      Expanded(child: Text(title, style: theme.textTheme.labelLarge)),
-                      if (open != null && !lost) Icon(Icons.chevron_right, size: 18, color: colours.onSurfaceVariant),
-                    ],
-                  ),
-                  if (value case final value?) ...[
-                    Amount(value, tone: tone),
-                    if (about.isNotEmpty) Text(about, style: old ? bad : quiet),
-                  ] else if (lost) ...[
-                    Text(tr('Could not load'), style: theme.textTheme.bodyLarge),
-                    Text(tr('Tap to try again'), style: bad),
-                  ] else ...[
-                    Semantics(label: tr('Loading…'), child: const Blank(width: 88, height: 24)),
-                    const Blank(width: 56, height: 12),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: look == TileLook.card ? null : colours.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (open != null && !lost) Icon(Icons.chevron_right, size: 16, color: colours.onSurfaceVariant),
                   ],
+                ),
+                if (value case final value?) ...[
+                  Amount(value, tone: tone, large: first),
+                  if (about.isNotEmpty) Text(about, style: old ? bad : quiet),
+                ] else if (lost) ...[
+                  Text(tr('Could not load'), style: theme.textTheme.bodyLarge),
+                  Text(tr('Tap to try again'), style: bad),
+                ] else ...[
+                  Semantics(
+                    label: tr('Loading…'),
+                    child: Blank(width: 88, height: first ? 34 : 24),
+                  ),
+                  const Blank(width: 56, height: 12),
                 ],
-              ),
+              ],
             ),
           ),
         ),
       ),
     );
+    return look == TileLook.card
+        ? Springy(
+            child: Card(clipBehavior: Clip.antiAlias, child: tile),
+          )
+        : tile;
   }
 }
 
 /// A large figure, to the nearest whole one, that counts up to what it is.
 class Amount extends StatelessWidget {
-  const Amount(this.value, {super.key, this.tone});
+  const Amount(this.value, {super.key, this.tone, this.large = false});
 
   final int value;
   final Tone? tone;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -115,8 +142,7 @@ class Amount extends StatelessWidget {
       child: Rolling(
         value,
         (now) => ltr(whole(now)),
-        style: theme.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w600,
+        style: (large ? theme.textTheme.displaySmall : theme.textTheme.headlineSmall)?.copyWith(
           color: theme.colorScheme.ink(toneOfAmount(value, tone)),
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -135,15 +161,21 @@ class Total extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Amount(value, tone: tone),
-          if (about.isNotEmpty)
-            Text(about, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        ],
+    return Night(
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          return MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Amount(value, tone: tone, large: true),
+                if (about.isNotEmpty)
+                  Text(about, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -263,7 +295,7 @@ class Drawn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (lost) OldLine(held.map((one) => one.at!).reduce((a, b) => a.isBefore(b) ? a : b), again),
-        ...made(),
+        ...ruled(made()),
       ],
     );
   }

@@ -9,6 +9,7 @@ import 'package:financee_go/api.dart' show Json;
 import 'package:financee_go/figures.dart';
 import 'package:financee_go/language.dart';
 import 'package:financee_go/screens/chart.dart';
+import 'package:financee_go/screens/parts.dart' show Door;
 import 'package:financee_go/screens/places.dart';
 import 'package:financee_go/screens/tiles.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -363,9 +364,7 @@ void main() {
     final found = <String>[];
     for (final name in ['Reports', 'All']) {
       await tab(tester, name);
-      for (final tile in tester.widgetList<ListTile>(find.byType(ListTile))) {
-        if (tile.title case final Text text) found.add(text.data!);
-      }
+      found.addAll(tester.widgetList<Door>(find.byType(Door)).map((door) => door.name));
     }
     for (final place in Place.values) {
       expect(found.where((one) => one == place.label.now).length, 1, reason: place.name);

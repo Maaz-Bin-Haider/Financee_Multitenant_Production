@@ -116,7 +116,7 @@ class _FilesCardState extends State<FilesCard> {
         (false, Icons.photo_library_outlined, tr('Choose a picture')),
       ])
         ListTile(
-          leading: Icon(icon),
+          leading: Stamp(icon),
           title: Text(label),
           onTap: () {
             _choose(FileKind.image, camera: camera);
@@ -134,7 +134,7 @@ class _FilesCardState extends State<FilesCard> {
       return stored == null
           ? const SizedBox.shrink()
           : ListTile(
-              leading: Icon(_icon(kind)),
+              leading: Stamp(_icon(kind)),
               title: Text(apart(stored.name), maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(sizeText(stored.size)),
             );
@@ -272,7 +272,7 @@ class _StoredFilesState extends State<StoredFiles> {
       children: [
         for (final one in _files)
           ListTile(
-            leading: Icon(_icon(one.kind)),
+            leading: Stamp(_icon(one.kind)),
             title: Text(apart(one.name), maxLines: 2, overflow: TextOverflow.ellipsis),
             subtitle: Text(sizeText(one.size)),
             trailing: const Icon(Icons.chevron_right),

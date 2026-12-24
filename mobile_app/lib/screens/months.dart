@@ -116,7 +116,7 @@ class _MonthsPageState extends State<MonthsPage> with Asking {
       if (dayIn(month.closed) case final day?) Line(tr('Closed on'), figure: fullDay(day)),
       if (_mayChange)
         ListTile(
-          leading: Icon(Icons.undo, color: Theme.of(sheet).colorScheme.ink(Tone.bad)),
+          leading: const Stamp(Icons.undo, tone: Tone.bad),
           title: Text(tr('Reverse this close')),
           onTap: () {
             Navigator.of(sheet).pop();

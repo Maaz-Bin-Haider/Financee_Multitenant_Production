@@ -30,7 +30,14 @@ Future<bool> sure(
   final answer = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
-      title: Text(title),
+      icon: Center(
+        child: Stamp(
+          icon ?? (grave ? Icons.delete_outline : Icons.check),
+          tone: grave ? Tone.bad : Tone.good,
+          size: 52,
+        ),
+      ),
+      title: Text(title, textAlign: TextAlign.center),
       content: SingleChildScrollView(child: Text(text)),
       actions: [
         TextButton.icon(
@@ -205,7 +212,7 @@ class _PickBoxState<T> extends State<PickBox<T>> {
                       children: [
                         for (final one in found.take(_few))
                           ListTile(
-                            leading: Icon(widget.icon),
+                            leading: Stamp(widget.icon),
                             title: Marked(one.name, words),
                             subtitle: widget.about == null
                                 ? null
@@ -279,7 +286,7 @@ class DayBox extends StatelessWidget {
     button: true,
     child: InkWell(
       onTap: () => _choose(context),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: boxCorner,
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
@@ -825,9 +832,12 @@ class SaveBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      elevation: 8,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+        boxShadow: const [BoxShadow(color: Color(0x1F17254C), blurRadius: 16, offset: Offset(0, -4))],
+      ),
       child: SafeArea(
         top: false,
         child: Center(

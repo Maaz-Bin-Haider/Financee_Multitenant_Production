@@ -115,7 +115,7 @@ class _AllPageState extends State<AllPage> {
   Widget build(BuildContext context) {
     final desk = widget.desk, stage = desk.stage;
     return Scaffold(
-      appBar: AppBar(title: CompanyTitle(tr('All'), stage.company)),
+      appBar: AppBar(titleSpacing: 16, title: CompanyTitle(tr('All'), stage.company)),
       body: PageBody(
         children: [
           PlaceList(desk, reports: false),
@@ -188,18 +188,23 @@ class _AllPageState extends State<AllPage> {
             icon: Icons.account_circle_outlined,
             children: [
               ListTile(
-                leading: const Icon(Icons.person_outline),
+                leading: const Stamp(Icons.person_outline),
                 title: Text(tr('Signed in as %(name)s', {'name': stage.name})),
                 subtitle: Text(stage.company),
               ),
               ListTile(
-                leading: const Icon(Icons.phonelink_setup),
+                leading: const Stamp(Icons.phonelink_setup),
                 title: Text(tr('Check this phone')),
                 subtitle: Text(tr('Camera, barcodes and PDF sharing')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openPage(context, PhoneCheckPage(desk: desk, serials: widget.serials)),
               ),
-              ListTile(leading: const Icon(signOutIcon), title: Text(tr('Sign out')), enabled: !_busy, onTap: _signOut),
+              ListTile(
+                leading: const Stamp(signOutIcon),
+                title: Text(tr('Sign out')),
+                enabled: !_busy,
+                onTap: _signOut,
+              ),
             ],
           ),
         ],

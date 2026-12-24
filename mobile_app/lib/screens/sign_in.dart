@@ -11,17 +11,32 @@ class _Brand extends StatelessWidget {
   const _Brand();
 
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: 8,
-    children: [
-      ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Image.asset('assets/logo.png', width: 80, height: 80),
+  Widget build(BuildContext context) => Night(
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 30),
+    child: Column(
+      spacing: 14,
+      children: [
+        ExcludeSemantics(
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(20)),
+              boxShadow: [BoxShadow(color: Color(0x66060B1D), blurRadius: 24, offset: Offset(0, 10))],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset('assets/logo.png', width: 84, height: 84),
+            ),
+          ),
         ),
-      ),
-      Text(appName, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
-    ],
+        Builder(
+          builder: (context) => Text(
+            appName,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
+    ),
   );
 }
 

@@ -9,7 +9,9 @@ import '../serials.dart';
 import '../session.dart';
 import 'all.dart';
 import 'home.dart';
+import 'look.dart';
 import 'menu.dart';
+import 'motion.dart' show moving;
 import 'places.dart';
 import 'search.dart';
 import 'tiles.dart';
@@ -39,12 +41,15 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final _figures = Figures(widget.desk.session, widget.desk.stage);
   late final _board = Board(widget.desk, _figures);
   late final _finder = Finder(widget.desk.session, widget.desk.stage);
   final _searchBox = FocusNode();
   _Tab _tab = _Tab.home;
+
+  /// A page of the bar comes in softly.
+  late final _in = AnimationController(vsync: this, value: 1);
 
   @override
   void initState() {
@@ -78,6 +83,7 @@ class _ShellState extends State<Shell> {
     _figures.dispose();
     _finder.dispose();
     _searchBox.dispose();
+    _in.dispose();
     super.dispose();
   }
 
@@ -106,6 +112,11 @@ class _ShellState extends State<Shell> {
       showNew(context, widget.desk);
       return;
     }
+    if (tab != _tab) {
+      _in
+        ..duration = moving(context, 180)
+        ..forward(from: .35);
+    }
     setState(() => _tab = tab);
     if (tab == _Tab.search) {
       _finder.prepare();
@@ -126,25 +137,45 @@ class _ShellState extends State<Shell> {
         if (!left) _choose(_Tab.home);
       },
       child: Scaffold(
-        body: IndexedStack(
-          index: _tab.index,
-          children: [
-            HomePage(board: _board, refresh: _refresh),
-            SearchPage(desk: widget.desk, finder: _finder, box: _searchBox),
-            const SizedBox(), // "New" opens over the page
-            ReportsPage(desk: widget.desk),
-            AllPage(desk: widget.desk, serials: widget.serials),
-          ],
+        body: FadeTransition(
+          opacity: _in,
+          alwaysIncludeSemantics: true,
+          child: IndexedStack(
+            index: _tab.index,
+            children: [
+              HomePage(board: _board, refresh: _refresh),
+              SearchPage(desk: widget.desk, finder: _finder, box: _searchBox),
+              const SizedBox(), // "New" opens over the page
+              ReportsPage(desk: widget.desk),
+              AllPage(desk: widget.desk, serials: widget.serials),
+            ],
+          ),
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: tabs.indexOf(_tab),
           onDestinationSelected: (n) => _choose(tabs[n]),
           destinations: [
             for (final tab in tabs)
-              NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.chosen), label: tab.label.now),
+              NavigationDestination(
+                icon: tab == _Tab.add ? const _Add() : Icon(tab.icon),
+                selectedIcon: Icon(tab.chosen),
+                label: tab.label.now,
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The one in the middle, which makes something new: the blue of a button.
+class _Add extends StatelessWidget {
+  const _Add();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(
+    // As high as its neighbours' pictures, so that the names stand in line.
+    dimension: 24,
+    child: OverflowBox(maxWidth: 38, maxHeight: 38, child: Stamp(Icons.add, size: 38, full: true)),
+  );
 }

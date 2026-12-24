@@ -137,6 +137,8 @@ class _ReportPageState extends State<ReportPage> with Asking {
               offers: const [Period.day, Period.before, Period.month],
               choose: (days) => _change(() => _days = days),
             ),
+          if (_report.party && _party.isEmpty)
+            Nothing(tr('Choose a party, and its ledger shows here.'), icon: Icons.menu_book_outlined),
           if (why case final why?) Retry(load, text: why.isEmpty ? null : why),
           if (asking && told == null) const Waiting(),
           if (told != null) ..._summary(told, lines),
@@ -223,6 +225,7 @@ class _ReportPageState extends State<ReportPage> with Asking {
               tone: tone,
             ),
           Sums(
+            leads: !party, // one party's balance stands over them
             [
               if (told.opening case final opening?) (tr('Opening Balance'), _sided(balanceOf(opening))),
               (party ? tr('Total Debit') : tr('Money in'), _money(sumOf(rows, 'debit'))),

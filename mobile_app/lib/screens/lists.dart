@@ -50,7 +50,7 @@ class Note extends StatelessWidget {
 }
 
 /// A line with its place in the order.
-class Ranked extends StatelessWidget {
+class Ranked extends StatelessWidget implements Lined {
   const Ranked(this.place, this.name, {super.key, required this.about, required this.figure});
 
   final int place;
@@ -66,11 +66,13 @@ class Ranked extends StatelessWidget {
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 16),
           child: CircleAvatar(
-            radius: 13,
-            backgroundColor: theme.colorScheme.primaryContainer,
+            radius: 15,
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: place == 1 ? 1 : .1),
             child: Text(
               '$place',
-              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: place == 1 ? theme.colorScheme.onPrimary : theme.colorScheme.primary,
+              ),
             ),
           ),
         ),
@@ -84,7 +86,7 @@ class Ranked extends StatelessWidget {
 
 /// A line, and at its end what can be done about it at once: a new entry of
 /// [doc], with its [party] in it. Only the line, for who may not make one.
-class Acting extends StatelessWidget {
+class Acting extends StatelessWidget implements Lined {
   const Acting(this.desk, this.doc, this.child, {super.key, this.party = ''});
 
   final Desk desk;
@@ -125,7 +127,7 @@ class Acting extends StatelessWidget {
 }
 
 /// Who owes, or is owed, how much, and for how long.
-class OwedLine extends StatelessWidget {
+class OwedLine extends StatelessWidget implements Lined {
   const OwedLine(this.desk, this.one, {super.key, required this.collect, this.days});
 
   final Desk desk;
@@ -154,7 +156,7 @@ class OwedLine extends StatelessWidget {
   }
 }
 
-class ItemLine extends StatelessWidget {
+class ItemLine extends StatelessWidget implements Lined {
   const ItemLine(this.desk, this.item, {super.key, this.low = false});
 
   final Desk desk;
@@ -219,7 +221,7 @@ class DayLine extends StatelessWidget {
   }
 }
 
-class EntryLine extends StatelessWidget {
+class EntryLine extends StatelessWidget implements Lined {
   const EntryLine(this.desk, this.row, {super.key});
 
   final Desk desk;
@@ -286,7 +288,7 @@ List<Need> needsOf(Figures figures) {
   );
 }
 
-class NeedLine extends StatelessWidget {
+class NeedLine extends StatelessWidget implements Lined {
   const NeedLine(this.board, this.need, {super.key});
 
   final Board board;
@@ -296,10 +298,7 @@ class NeedLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = _open(context);
     final line = ListTile(
-      leading: Icon(
-        need.tone == Tone.plain ? Icons.info_outline : Icons.warning_amber,
-        color: Theme.of(context).colorScheme.ink(need.tone),
-      ),
+      leading: Stamp(need.tone == Tone.plain ? Icons.info_outline : Icons.warning_amber, tone: need.tone),
       title: Text(need.title),
       subtitle: need.text.isEmpty ? null : Text(need.text),
       trailing: open == null ? null : const Icon(Icons.chevron_right),

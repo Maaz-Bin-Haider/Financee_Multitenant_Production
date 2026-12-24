@@ -53,7 +53,7 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: CompanyTitle(tr('Search'), _stage.company)),
+    appBar: AppBar(titleSpacing: 16, title: CompanyTitle(tr('Search'), _stage.company)),
     body: ListenableBuilder(
       listenable: widget.finder,
       builder: (context, _) => PageBody(
@@ -310,7 +310,7 @@ class _Hit extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context), colours = theme.colorScheme;
     return ListTile(
-      leading: Pic(icon),
+      leading: Stamp(icon),
       title: Marked(name, words),
       subtitle: about.isEmpty && now.isEmpty
           ? null

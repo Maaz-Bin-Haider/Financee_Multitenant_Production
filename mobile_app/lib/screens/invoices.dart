@@ -256,6 +256,7 @@ class _InvoicePageState extends State<InvoicePage> with Asking {
           label: Text(tr('Open to share or edit')),
         ),
       Sums(
+        leads: false,
         [
           (tr('Pieces'), grouped(units(found['pieces']))),
           (tr('Total'), _money(found['total'])),

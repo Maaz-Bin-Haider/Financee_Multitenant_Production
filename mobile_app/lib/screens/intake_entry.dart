@@ -399,7 +399,7 @@ class IntakeCardState extends State<IntakeCard> {
       if (waiting > 0) tr('%(n)s could not be checked yet.', {'n': waiting}),
     ];
     return ListTile(
-      leading: const Icon(Icons.qr_code_2),
+      leading: const Stamp(Icons.qr_code_2),
       title: Text(counted(serials.length, const Phrase('1 serial'), const Phrase('%(n)s serials'))),
       subtitle: Text(
         trouble.isNotEmpty

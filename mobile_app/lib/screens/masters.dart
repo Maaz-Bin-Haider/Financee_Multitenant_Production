@@ -159,7 +159,7 @@ class _MastersPageState extends State<MastersPage> {
           ];
     final price = _party ? 0 : amount(row['sale_price']);
     return ListTile(
-      leading: Pic(_party ? Icons.person_outline : Icons.smartphone),
+      leading: Stamp(_party ? Icons.person_outline : Icons.smartphone),
       title: Marked(one.name, words),
       subtitle: Text(about.where((part) => part.isNotEmpty).map(apart).join(' · ')),
       trailing: price == 0
@@ -337,14 +337,7 @@ class MasterPage extends StatelessWidget {
   Widget _acts(BuildContext context, List<(IconData, String, VoidCallback)> acts) => Section(
     title: tr('What do you want to do?'),
     icon: Icons.bolt_outlined,
-    children: [
-      for (final (icon, label, act) in acts)
-        ListTile(
-          leading: Pic(icon, color: Theme.of(context).colorScheme.primary),
-          title: Text(label),
-          onTap: act,
-        ),
-    ],
+    children: [for (final (icon, label, act) in acts) ListTile(leading: Stamp(icon), title: Text(label), onTap: act)],
   );
 }
 
