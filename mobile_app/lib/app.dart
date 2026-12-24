@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import 'ahead.dart';
 import 'desk.dart';
 import 'language.dart';
 import 'phone.dart';
+import 'screens/back_swipe.dart';
 import 'screens/look.dart';
 import 'screens/parts.dart' show Tone, Inks;
 import 'screens/pin.dart';
@@ -49,9 +51,13 @@ class _PhoneAppState extends State<PhoneApp> with WidgetsBindingObserver {
   Timer? _trying;
   DateTime? _back;
 
+  /// The browser of any other phone leaves going back to the app.
+  final _swipes = defaultTargetPlatform == TargetPlatform.iOS;
+
   @override
   void initState() {
     super.initState();
+    if (_swipes) widget.phone.holdEdges();
     // Before the navigator's own: a page under the lock is not closed by the
     // phone's back button.
     WidgetsBinding.instance.addObserver(this);
@@ -158,7 +164,7 @@ class _PhoneAppState extends State<PhoneApp> with WidgetsBindingObserver {
   /// The pages, under the bar that there is no internet, and under the lock.
   Widget _framed(BuildContext context, Widget pages) {
     final cut = _session.cut.value && _session.stage is SignedIn;
-    final around = MediaQuery.of(context);
+    final around = MediaQuery.of(context), shown = _swipes ? BackSwipe(pages: _navigator, child: pages) : pages;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -179,7 +185,7 @@ class _PhoneAppState extends State<PhoneApp> with WidgetsBindingObserver {
                     child: MediaQuery(
                       data: cut ? around.removePadding(removeTop: true) : around,
                       // A page hides what was drawn before it from a screen reader, and that is the bar.
-                      child: Semantics(container: true, child: pages),
+                      child: Semantics(container: true, child: shown),
                     ),
                   ),
                 ],

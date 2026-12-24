@@ -966,6 +966,25 @@ test("the figures the app is tested against are still the website's own", () => 
   assert.strictEqual(status, 0, (stdout + stderr).trim());
 });
 
+test("an iPhone's browser is kept from the edges its own swipe starts at", async () => {
+  const heard = [], { phone } = browser({ innerWidth: 390, addEventListener: (...how) => heard.push(how) });
+  phone.holdEdges();
+  const [[name, listen, how]] = heard;
+  // A listener on the whole page is passive unless it says so, and could prevent nothing.
+  assert.deepStrictEqual([heard.length, name, how], [1, "touchstart", { capture: true, passive: false }]);
+  const held = (x, cancelable = true) => {
+    let prevented = false;
+    listen({ cancelable, changedTouches: [{ clientX: x }], preventDefault: () => { prevented = true; } });
+    return prevented;
+  };
+  assert.deepStrictEqual([-1, 0, 24, 25, 200, 389].map((x) => held(x)), [true, true, true, false, false, false]);
+  assert.strictEqual(held(2, false), false, "a touch that scrolls already is left alone");
+  await phone.speak("ur", true, []);
+  assert.deepStrictEqual([2, 200, 365, 366, 390].map((x) => held(x)), [true, false, false, true, true]);
+  const width = fs.readFileSync(path.join(__dirname, "../mobile_app/lib/screens/back_swipe.dart"), "utf8").match(/_edge = (\d+)/)[1];
+  assert.ok(fs.readFileSync(path.join(WEB, "phone.js"), "utf8").includes(`const EDGE = ${width};`), "the app hears what the browser is kept from");
+});
+
 test("every image of the release holds the app that was tested", () => {
   const flow = fs.readFileSync(path.join(__dirname, "../.github/workflows/ci.yml"), "utf8");
   const jobs = flow.split(/^(?=  [a-z0-9-]+:\n    name:)/m).slice(1);

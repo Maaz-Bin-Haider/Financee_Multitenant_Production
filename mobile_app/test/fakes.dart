@@ -214,6 +214,10 @@ class FakePhone implements Phone {
   void renew(String build, bool Function() now) => (now() ? renewed : readied).add(build);
   final List<String> readied = [];
 
+  int held = 0;
+  @override
+  void holdEdges() => held++;
+
   /// The phone itself loses its internet, or has it again.
   void Function(bool on)? networked;
   @override

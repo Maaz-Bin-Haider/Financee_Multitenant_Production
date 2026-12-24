@@ -63,6 +63,11 @@ abstract interface class Phone {
   /// on with it.
   void renew(String build, bool Function() now);
 
+  /// Keeps the browser of an iPhone from the edges of the screen: its own swipe
+  /// back shows a picture it took while the app was opening, and leaves it there
+  /// for a second or two. screens/back_swipe.dart answers the finger in its place.
+  void holdEdges();
+
   /// Tells [changed] when the phone itself loses its internet or has it again.
   void network(void Function(bool on) changed);
 

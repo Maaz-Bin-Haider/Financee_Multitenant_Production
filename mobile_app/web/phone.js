@@ -41,6 +41,9 @@
                    says when it is there: the next opening is that one. False
                    when it did not come whole, and the old one goes on
    fetchAhead(addresses)  files of the website that are wanted without internet
+   holdEdges()     keeps the swipe of an iPhone's own browser from the edges:
+                   the page it slides in is a picture it took while the app
+                   was opening. lib/screens/back_swipe.dart has the app's
    speak(language, rtl, letters, words)  the app's language, for the
                    website's scripts: their words come from its catalogue, and
                    letters are the fonts, light and bold, that they draw a
@@ -525,6 +528,20 @@
     for (const address of [...addresses, `/i18n/catalog.js?language=${spoken}`]) await root.fetch(address).catch(() => {});
   }
 
-  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, reworded, build, renew, fetchAhead,
+  // ── The swipe back ────────────────────────────────────────
+
+  /* A touch that begins there is the page's own. Flutter hears of it all the
+     same, by the pointer events, which go on. No wider than it has to be: a box
+     of the browser's own would not take a tap there. */
+  const EDGE = 24;
+
+  function holdEdges() {
+    root.addEventListener("touchstart", (event) => {
+      const x = event.changedTouches[0].clientX;
+      if (event.cancelable && (x <= EDGE || (rightToLeft && x >= root.innerWidth - EDGE))) event.preventDefault();
+    }, { capture: true, passive: false });
+  }
+
+  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, reworded, build, renew, fetchAhead, holdEdges,
            trouble, inView, codes };
 });

@@ -396,6 +396,16 @@ Checked on 24 December 2026: app 524 tests, scripts 43/43, the built app in Chro
 
 Learned: a style given to a button takes no letters from the page. Urdu, Arabic, Hindi and Persian showed as empty boxes on buttons and choices, and only pictures showed it, because a test's text is right whatever its letters are. The layout test now asks every word of every page which letters it has.
 
+### The swipe back on an iPhone (24 December 2026, found by the owner on their phone)
+
+The arrow went back at once; the swipe from the edge of the screen showed the logo on its blue ground for a second or two first. Nothing was loaded again. An iPhone's browser slides in a picture it took of the page before, and the app gives it only one page before, whose picture is of the moment the app was opening. It leaves the picture there for a while, over the page that is ready under it.
+
+- **The browser is kept from the edge** (`holdEdges` in `web/phone.js`): a touch that begins in the outer 24 points is the app's. Only where Flutter says it is an iPhone or iPad; on any other phone Back is the phone's own, as before.
+- **The app answers the finger.** An ordinary page follows it, with the real page before under it (Flutter's own). What has no such movement goes back when the finger is up (`lib/screens/back_swipe.dart`): an open window closes, a page that asks before it is left asks, another tab leads Home. On Home nothing happens, where the browser's swipe would have left the app.
+- **Right to left** it works from the right edge, and from the left one too, as the phone itself may be in English.
+
+Proved: `mobile_app/test/back_swipe_test.dart` (11), the script's test, the built app in Chrome as an iPhone and as another phone, and filmed on a simulated iPhone 17 (iOS 26.5), in Safari and from the Home Screen. Not on a real iPhone, whose edge a simulator cannot measure, and not in another browser than Safari.
+
 After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.
 
 ## 12. Risks

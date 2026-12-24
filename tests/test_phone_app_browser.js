@@ -5,7 +5,8 @@
  * through the camera, opens, prints and deletes a saved sale with what the
  * headers of an answer say, saves a purchase typed into its boxes with a picture
  * made smaller, opens with a PIN and shows what it kept while its server is gone,
- * and asks no other site for anything.
+ * keeps an iPhone's browser from the edge its swipe back starts at, and asks no
+ * other site for anything.
  *
  *   node tests/test_phone_app_browser.js      (Chrome; CHROME names another one)
  */
@@ -364,14 +365,19 @@ async function open(chrome, language, port) {
   await ask("Page.addScriptToEvaluateOnNewDocument", { source: language === "purchase"
     ? `window.shared = []; navigator.canShare = () => true; navigator.share = async ({ files }) => { shared.push(files[0].name + " " + files[0].type); };`
     : `navigator.canShare = navigator.share = undefined;` });
+  if (language === "iphone") {
+    await ask("Emulation.setUserAgentOverride", { platform: "iPhone", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" });
+  }
   await ask("Page.navigate", { url: `http://${language}.localhost:${port}/mobile/` });
 
   let shown = "";
   /* Waits until the page says all of these. */
   async function says(...expected) {
     for (const end = Date.now() + 20000; Date.now() < end; await wait(100)) {
-      // What a screen reader is told, once it is asked for.
-      await see(`document.querySelector("flt-semantics-placeholder")?.click()`);
+      // What a screen reader is told, once it is asked for: on an iPhone by a tap in the very middle.
+      await see(`(() => {
+        const one = document.querySelector("flt-semantics-placeholder"), box = one?.getBoundingClientRect();
+        one?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 })); })()`);
       shown = await see(`[...document.querySelectorAll("flt-semantics-host *")].map((one) => one.getAttribute("aria-label") || (one.children.length ? "" : one.textContent)).join("\\n")`) || "";
       if (wrong.length || expected.every((text) => shown.includes(text))) break;
     }
@@ -587,13 +593,19 @@ async function open(chrome, language, port) {
     if (sent !== expected) wrong.push(`it sent ${sent}`);
     return wrong;
   }
-  const words = language === "en" ? {} : JSON.parse(fs.readFileSync(path.join(APP, "assets/words", `${language}.json`)));
+  const words = ["en", "iphone"].includes(language) ? {} : JSON.parse(fs.readFileSync(path.join(APP, "assets/words", `${language}.json`)));
   await says(...["Username", "Password", "Sign in"].map((text) => words[text] || text));
   if (await see(`!!document.getElementById("opening")`)) wrong.push("the logo is still there");
+  // A finger at the left edge, and one in the middle: the first is the app's own on an iPhone.
+  const held = await see(`[3, 195].map((clientX) => {
+    const touch = Object.assign(new Event("touchstart", { bubbles: true, cancelable: true }), { changedTouches: [{ clientX }] });
+    document.body.dispatchEvent(touch);
+    return touch.defaultPrevented; }).join()`);
+  if (held !== `${language === "iphone"},false`) wrong.push(`the browser is kept from the edge, and from the middle: ${held}`);
   await wait(500);
   const files = asked[language] || [];
   if (files.some((url) => url.includes("no-letters/"))) wrong.push("letters are missing from the packed fonts");
-  if (language !== "en" && !files.some((url) => url.includes(`/words/${language}.`))) wrong.push("its words were not asked for");
+  if (!["en", "iphone"].includes(language) && !files.some((url) => url.includes(`/words/${language}.`))) wrong.push("its words were not asked for");
   if (process.env.PICTURES) {
     const { data } = await ask("Page.captureScreenshot");
     fs.writeFileSync(path.join(process.env.PICTURES, `sign_in_${language}.png`), Buffer.from(data, "base64"));
@@ -606,7 +618,7 @@ async function open(chrome, language, port) {
   const { port } = server.address(), chrome = await browser();
   let failed = 0;
   try {
-    const languages = ["en", "ur", "ar", "hi", "fa", "offline", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures", "activity"];
+    const languages = ["en", "ur", "ar", "hi", "fa", "iphone", "offline", "home", "scan", "sale", "purchase", "payment", "transfer", "report", "figures", "activity"];
     // Five at a time: more apps loading in the same moment can use up what a
     // computer has for its network, and a file is then cut off on its way.
     const found = [], left = [...languages.keys()];

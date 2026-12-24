@@ -29,6 +29,7 @@ extension type _Phone(JSObject _) implements JSObject {
   external JSPromise<JSString> say(JSArray<JSString> scripts, String json);
   external String get build;
   external JSPromise<JSBoolean> renew(String build);
+  external void holdEdges();
   external JSPromise<JSAny?> fetchAhead(JSArray<JSString> addresses);
   external JSPromise<JSAny?> speak(String language, bool rtl, JSArray<JSUint8Array> letters, JSObject? words);
 }
@@ -216,6 +217,9 @@ class WebPhone implements Phone {
 
   String? _fetched;
   Future<bool> _fetching = Future.value(false);
+
+  @override
+  void holdEdges() => _phone.holdEdges();
 
   @override
   void network(void Function(bool on) changed) {

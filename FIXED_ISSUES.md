@@ -1409,3 +1409,23 @@ of script, whatever signs are in the party's name. An error was already said by 
 
 Verification: `node tests/test_report_screens.js`, `python tests/test_translation_catalogues.py` and
 `tests/suite/test_http.py`.
+
+## 2026-12-24: The phone app showed its logo for a second when swiped back on an iPhone
+
+The owner found that the arrow goes back at once, while the swipe from the edge
+of the screen shows the blue opening page with the logo for one to two seconds
+and only then the page before.
+
+Cause: not a reload, the server is asked nothing. Flutter keeps one entry of its
+own in the browser's history, above the one the app was opened on. For its swipe
+an iPhone's browser slides in a picture it took of the entry before, which is
+always that of the app opening, and leaves it there while it waits for the page.
+
+Fix: the app keeps the browser from the edges of the screen on an iPhone and
+iPad (`holdEdges` in `mobile_app/web/phone.js`) and goes back by itself
+(`mobile_app/lib/screens/back_swipe.dart`). No server file changed.
+
+Checked: the swipe filmed before and after on a simulated iPhone, in Safari and
+from the Home Screen; `mobile_app/test/back_swipe_test.dart`, of which five of
+the tests failed on the old code; `tests/test_phone_app.js` and the built app in
+Chrome (`tests/test_phone_app_browser.js`).
