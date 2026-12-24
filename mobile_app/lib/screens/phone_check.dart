@@ -70,7 +70,7 @@ class _Task extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      leading: Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
+      leading: Stamp(icon, size: 44),
       title: Text(title),
       subtitle: Text(text),
       trailing: const Icon(Icons.chevron_right),

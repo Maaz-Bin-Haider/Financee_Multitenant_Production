@@ -88,12 +88,17 @@ class Tile extends StatelessWidget {
                     else
                       Pic(icon, size: 18, color: colours.primary),
                     Expanded(
-                      child: Text(
-                        title,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: look == TileLook.card ? null : colours.onSurfaceVariant,
-                        ),
-                      ),
+                      child: look == TileLook.card
+                          ? Text(title, style: theme.textTheme.bodyMedium)
+                          // In one line, so that the figures beside each other are level.
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                title,
+                                style: theme.textTheme.bodyMedium?.copyWith(color: colours.onSurfaceVariant),
+                              ),
+                            ),
                     ),
                     if (open != null && !lost) Icon(Icons.chevron_right, size: 16, color: colours.onSurfaceVariant),
                   ],

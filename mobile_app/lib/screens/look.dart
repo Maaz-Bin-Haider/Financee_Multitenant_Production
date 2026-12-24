@@ -8,16 +8,20 @@ import 'motion.dart' show moving;
 /// opens with (web/index.html), which on a page carries the one figure that
 /// matters most.
 
-const _navy = Color(0xFF17254C);
+const _navy = Color(0xFF17254C), _blue = Color(0xFF2563EB);
 
 /// How round things are: a card, and what lies in one.
 const cardCorner = BorderRadius.all(Radius.circular(18));
 const boxCorner = BorderRadius.all(Radius.circular(14));
 
 /// No distance between letters: any would break the joined ones of Urdu,
-/// Arabic and Persian. Strong where something is named or counted.
+/// Arabic and Persian. Strong where something is named or counted. The letters
+/// of every language are named here, since a button's or a choice's own style
+/// takes none from the page.
 TextStyle _letters([double? size, FontWeight? weight]) =>
-    TextStyle(letterSpacing: 0, fontSize: size, fontWeight: weight);
+    TextStyle(fontFamily: _font, fontFamilyFallback: letterFonts, letterSpacing: 0, fontSize: size, fontWeight: weight);
+
+const _font = 'Roboto'; // Inter, by the name pubspec.yaml gives it
 
 final _byBrightness = {for (final one in Brightness.values) one: _themeOf(one)};
 
@@ -110,7 +114,7 @@ ThemeData _themeOf(Brightness brightness, [ColorScheme? given]) {
       labelMedium: _letters(12, FontWeight.w600),
       labelSmall: _letters(),
     ),
-    fontFamily: 'Roboto', // Inter, by the name pubspec.yaml gives it
+    fontFamily: _font,
     fontFamilyFallback: letterFonts,
     scaffoldBackgroundColor: page,
     // One with the page, until something is scrolled under it.
@@ -168,7 +172,15 @@ ThemeData _themeOf(Brightness brightness, [ColorScheme? given]) {
     dividerTheme: DividerThemeData(color: colours.outlineVariant, space: 1, thickness: 1),
     listTileTheme: ListTileThemeData(iconColor: colours.onSurfaceVariant, minVerticalPadding: 10),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(minimumSize: size, shape: button),
+      style: FilledButton.styleFrom(
+        minimumSize: size,
+        shape: button,
+        // The logo's blue, in the dark as well.
+        backgroundColor: _blue,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: colours.onSurface.withValues(alpha: .12),
+        disabledForegroundColor: colours.onSurface.withValues(alpha: .38),
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -179,8 +191,8 @@ ThemeData _themeOf(Brightness brightness, [ColorScheme? given]) {
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: colours.primary,
-      foregroundColor: colours.onPrimary,
+      backgroundColor: _blue,
+      foregroundColor: Colors.white,
       elevation: 4,
       highlightElevation: 2,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(18))),
@@ -290,7 +302,7 @@ class _Coins extends CustomPainter {
     final rim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
-      ..color = Colors.white.withValues(alpha: .13);
+      ..color = Colors.white.withValues(alpha: .1);
     void stack(double x, double top, int coins) {
       const wide = 41.0, high = 17.0, apart = 15.0;
       canvas.drawOval(Rect.fromCenter(center: Offset(x, top), width: 2 * wide, height: 2 * high), rim);
@@ -327,7 +339,7 @@ class Stamp extends StatelessWidget {
     final solid = switch (tone) {
       Tone.good => const Color(0xFF15803D),
       Tone.bad => const Color(0xFFC02626),
-      _ => const Color(0xFF2563EB),
+      _ => _blue,
     };
     return Container(
       width: size,
@@ -421,6 +433,12 @@ class Pic extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Icon(icon, size: size, color: color, textDirection: _upright.contains(icon) ? TextDirection.ltr : null);
+}
+
+/// A button beside the page's main one: the blue, softly.
+ButtonStyle softStyle(BuildContext context) {
+  final ColorScheme(:secondaryContainer, :onSecondaryContainer) = Theme.of(context).colorScheme;
+  return FilledButton.styleFrom(backgroundColor: secondaryContainer, foregroundColor: onSecondaryContainer);
 }
 
 /// The buttons that write to the books, and those that take out of them.

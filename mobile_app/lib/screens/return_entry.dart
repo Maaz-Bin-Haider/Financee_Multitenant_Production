@@ -499,18 +499,20 @@ class _RefundDialogState extends State<_RefundDialog> {
         ),
       ),
       actions: [
-        TextButton.icon(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
-          label: Text(tr('Cancel')),
-        ),
-        FilledButton.icon(
-          style: savesStyle,
-          onPressed: bank && !_sent
-              ? null
-              : () => Navigator.of(context).pop(refund.sent(bankSent: _sent, reference: _reference.text)),
-          icon: const Icon(Icons.check),
-          label: Text(tr('Save Return')),
+        Answers(
+          yes: FilledButton.icon(
+            style: savesStyle,
+            onPressed: bank && !_sent
+                ? null
+                : () => Navigator.of(context).pop(refund.sent(bankSent: _sent, reference: _reference.text)),
+            icon: const Icon(Icons.check),
+            label: Text(tr('Save Return')),
+          ),
+          no: TextButton.icon(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+            label: Text(tr('Cancel')),
+          ),
         ),
       ],
     );

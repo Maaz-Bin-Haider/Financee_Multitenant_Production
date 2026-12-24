@@ -398,7 +398,7 @@ class _Today extends StatelessWidget {
           figures.first,
           for (var n = 1; n < figures.length; n += 2) ...[
             const Divider(indent: 14, endIndent: 14),
-            Pairs(figures.sublist(n, n + 2 > figures.length ? figures.length : n + 2)),
+            Pairs(figures.sublist(n, n + 2 > figures.length ? figures.length : n + 2), gap: 4),
           ],
         ],
       ],

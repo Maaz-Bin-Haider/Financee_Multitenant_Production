@@ -337,7 +337,21 @@ class MasterPage extends StatelessWidget {
   Widget _acts(BuildContext context, List<(IconData, String, VoidCallback)> acts) => Section(
     title: tr('What do you want to do?'),
     icon: Icons.bolt_outlined,
-    children: [for (final (icon, label, act) in acts) ListTile(leading: Stamp(icon), title: Text(label), onTap: act)],
+    children: [
+      for (final (icon, label, act) in acts)
+        ListTile(
+          leading: Stamp(
+            icon,
+            tone: switch (icon) {
+              Icons.call_received => Tone.good,
+              Icons.call_made => Tone.bad,
+              _ => null,
+            },
+          ),
+          title: Text(label),
+          onTap: act,
+        ),
+    ],
   );
 }
 

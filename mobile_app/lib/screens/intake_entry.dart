@@ -384,6 +384,7 @@ class IntakeCardState extends State<IntakeCard> {
           spacing: 8,
           children: [
             FilledButton.tonalIcon(
+              style: softStyle(context),
               onPressed: open,
               icon: const Icon(Icons.qr_code_scanner),
               label: Text(tr('Add serials')),
@@ -532,6 +533,7 @@ class _CommentDialogState extends State<_CommentDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true, // the keyboard leaves little room
     title: Text(ltr(widget.one.serial)),
     content: TextField(
       controller: _text,
@@ -543,15 +545,17 @@ class _CommentDialogState extends State<_CommentDialog> {
       decoration: InputDecoration(labelText: tr('Serial comment')),
     ),
     actions: [
-      TextButton.icon(
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.close),
-        label: Text(tr('Cancel')),
-      ),
-      FilledButton.icon(
-        onPressed: () => Navigator.of(context).pop(_text.text),
-        icon: const Icon(Icons.check),
-        label: Text(tr('Done')),
+      Answers(
+        yes: FilledButton.icon(
+          onPressed: () => Navigator.of(context).pop(_text.text),
+          icon: const Icon(Icons.check),
+          label: Text(tr('Done')),
+        ),
+        no: TextButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+          label: Text(tr('Cancel')),
+        ),
       ),
     ],
   );

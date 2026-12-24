@@ -366,16 +366,18 @@ class _EditDialogState extends State<_EditDialog> {
       ),
     ),
     actions: [
-      TextButton.icon(
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.close),
-        label: Text(tr('Cancel')),
-      ),
-      FilledButton.icon(
-        style: savesStyle,
-        onPressed: () => Navigator.of(context).pop((day: _day, note: _note.text.trim())),
-        icon: const Icon(Icons.check),
-        label: Text(tr('Save changes')),
+      Answers(
+        yes: FilledButton.icon(
+          style: savesStyle,
+          onPressed: () => Navigator.of(context).pop((day: _day, note: _note.text.trim())),
+          icon: const Icon(Icons.check),
+          label: Text(tr('Save changes')),
+        ),
+        no: TextButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+          label: Text(tr('Cancel')),
+        ),
       ),
     ],
   );

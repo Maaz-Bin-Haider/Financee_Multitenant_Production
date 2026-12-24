@@ -139,10 +139,10 @@ class _Offered extends StatelessWidget {
               'Was it spent on a purchase bill or on particular serials? Attaching posts nothing; it lets reports show the final cost of each piece.',
             ),
           ),
-          Pairs([
-            OutlinedButton(onPressed: no, child: Text(tr('Not now'))),
-            FilledButton.icon(onPressed: yes, icon: const Icon(Icons.link), label: Text(tr('Attach to stock'))),
-          ]),
+          Answers(
+            yes: FilledButton.icon(onPressed: yes, icon: const Icon(Icons.link), label: Text(tr('Attach to stock'))),
+            no: OutlinedButton(onPressed: no, child: Text(tr('Not now'))),
+          ),
         ],
       ),
     ),

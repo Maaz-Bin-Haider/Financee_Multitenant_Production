@@ -322,6 +322,7 @@ class _NameDialogState extends State<_NameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true, // the keyboard leaves little room
     title: Text(widget.name.isEmpty ? tr('New location') : tr('Rename')),
     content: NoteBox(
       text: _name,
@@ -332,12 +333,19 @@ class _NameDialogState extends State<_NameDialog> {
       problem: _missing ? tr('Enter a location name.') : null,
     ),
     actions: [
-      TextButton.icon(
-        onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Icons.close),
-        label: Text(tr('Cancel')),
+      Answers(
+        yes: FilledButton.icon(
+          style: savesStyle,
+          onPressed: _done,
+          icon: const Icon(Icons.check),
+          label: Text(tr('Save')),
+        ),
+        no: TextButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+          label: Text(tr('Cancel')),
+        ),
       ),
-      FilledButton.icon(style: savesStyle, onPressed: _done, icon: const Icon(Icons.check), label: Text(tr('Save'))),
     ],
   );
 }

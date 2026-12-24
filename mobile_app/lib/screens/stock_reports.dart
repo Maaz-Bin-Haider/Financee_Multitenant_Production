@@ -774,6 +774,7 @@ class _SerialAskState extends State<SerialAsk> {
         ),
       ),
       FilledButton.tonalIcon(
+        style: softStyle(context),
         onPressed: _scan,
         icon: const Icon(Icons.qr_code_scanner),
         label: Text(tr('Scan with the camera')),

@@ -78,6 +78,26 @@ class Pairs extends StatelessWidget {
   }
 }
 
+/// The two answers to a question, one under the other: words of any language
+/// and size stay on one line, and the one that goes on comes first.
+class Answers extends StatelessWidget {
+  const Answers({super.key, required this.yes, required this.no});
+
+  final Widget yes;
+  final Widget no;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [yes, no],
+    ),
+  );
+}
+
 /// A row of a list, as the framework's own [ListTile] is: a hair is drawn
 /// between it and the next one.
 abstract interface class Lined {}

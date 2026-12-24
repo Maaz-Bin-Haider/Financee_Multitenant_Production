@@ -30,6 +30,7 @@ Future<bool> sure(
   final answer = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
+      scrollable: true, // with large letters or an open keyboard, all but the answers
       icon: Center(
         child: Stamp(
           icon ?? (grave ? Icons.delete_outline : Icons.check),
@@ -38,18 +39,20 @@ Future<bool> sure(
         ),
       ),
       title: Text(title, textAlign: TextAlign.center),
-      content: SingleChildScrollView(child: Text(text)),
+      content: Text(text, textAlign: TextAlign.center),
       actions: [
-        TextButton.icon(
-          onPressed: () => Navigator.of(dialog).pop(false),
-          icon: const Icon(Icons.close),
-          label: Text(no ?? tr('Cancel')),
-        ),
-        FilledButton.icon(
-          style: grave ? deletesStyle : savesStyle,
-          onPressed: () => Navigator.of(dialog).pop(true),
-          icon: Icon(icon ?? (grave ? Icons.delete_outline : Icons.check)),
-          label: Text(yes),
+        Answers(
+          yes: FilledButton.icon(
+            style: grave ? deletesStyle : savesStyle,
+            onPressed: () => Navigator.of(dialog).pop(true),
+            icon: Icon(icon ?? (grave ? Icons.delete_outline : Icons.check)),
+            label: Text(yes),
+          ),
+          no: TextButton.icon(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            icon: const Icon(Icons.close),
+            label: Text(no ?? tr('Cancel')),
+          ),
         ),
       ],
     ),
@@ -603,6 +606,7 @@ class SerialBoxState extends State<SerialBox> {
     spacing: 12,
     children: [
       FilledButton.tonalIcon(
+        style: softStyle(context),
         onPressed: _scan,
         icon: const Icon(Icons.qr_code_scanner),
         label: Text(tr('Scan with the camera')),

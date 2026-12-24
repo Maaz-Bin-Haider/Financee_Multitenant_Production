@@ -47,6 +47,13 @@ class _PhoneAppState extends State<PhoneApp> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The logo is there with the first page, not a moment after it.
+    precacheImage(const AssetImage('assets/logo.png'), context);
+  }
+
+  @override
   void dispose() {
     _lifecycle.dispose();
     widget.session.removeListener(_stageChanged);

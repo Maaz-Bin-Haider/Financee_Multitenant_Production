@@ -4,9 +4,11 @@
 
 import 'package:financee_go/api.dart' show Json;
 import 'package:financee_go/language.dart';
+import 'package:financee_go/screens/entry_parts.dart' show sure;
 import 'package:financee_go/screens/places.dart';
 import 'package:financee_go/screens/shell.dart';
 import 'package:financee_go/session.dart' show Stock;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,6 +84,13 @@ void main() {
               await tester.pump();
             }
             await tester.pumpAndSettle();
+            // A style without the packed letters shows Urdu and Hindi as empty boxes.
+            for (final one in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
+              final TextStyle(:fontFamily, :fontFamilyFallback) = one.text.style!;
+              if (fontFamily != 'MaterialIcons' && !(fontFamilyFallback ?? const []).toSet().containsAll(letterFonts)) {
+                wrong.add('$name: no letters for ${one.text.toPlainText()}');
+              }
+            }
             for (Object? found; (found = tester.takeException()) != null;) {
               wrong.add('$name: ${'$found'.split('\n').first}');
             }
@@ -117,5 +126,41 @@ void main() {
         },
       );
     }
+  }
+
+  for (final size in [1.0, 1.35, 2.0]) {
+    testWidgets('the small windows fit above the keyboard, letters $size times as large', (tester) async {
+      addTearDown(() => speak(Language.en));
+      tester.platformDispatcher.textScaleFactorTestValue = size;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, everything(Language.en, Stock.serial));
+      final home = tester.element(find.byType(Shell)), desk = tester.widget<Shell>(find.byType(Shell)).desk;
+      openPlace(home, desk, Place.locations);
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      for (final tongue in Language.values) {
+        await tester.runAsync(() => speak(tongue));
+        for (final open in [
+          () => tap(tester, 'Add location'),
+          () async {
+            sure(
+              home,
+              tr('Start over'),
+              tr('What you entered and did not save is removed from this phone.'),
+              tr('Yes, delete'),
+            );
+            await tester.pumpAndSettle();
+          },
+        ]) {
+          await open();
+          expect(find.byType(AlertDialog), findsOne, reason: tongue.name);
+          expect(tester.takeException(), isNull, reason: tongue.name);
+          final yes = find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+          expect(tester.getRect(yes).bottom, lessThan(340), reason: '${tongue.name}: behind the keyboard');
+          await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byIcon(Icons.close)));
+          await tester.pumpAndSettle();
+        }
+      }
+    });
   }
 }
