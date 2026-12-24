@@ -216,11 +216,7 @@ mixin Tying<W extends StatefulWidget> on State<W> {
                   if (page != null)
                     AbsorbPointer(
                       absorbing: busy,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: body(context, page),
-                      ),
+                      child: Spaced(children: body(context, page)),
                     ),
                 ],
         ),

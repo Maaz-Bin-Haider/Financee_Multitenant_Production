@@ -173,9 +173,7 @@ class TogetherPage extends StatelessWidget {
       Fetched<List<Json>>(
         key: ObjectKey(shown.opened.document),
         ask: () => _togetherWith(desk, doc, number),
-        shown: (found) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+        shown: (found) => Spaced(
           children: switch (found.firstOrNull) {
             null => _alone(context),
             final group => _all(context, shown, group),

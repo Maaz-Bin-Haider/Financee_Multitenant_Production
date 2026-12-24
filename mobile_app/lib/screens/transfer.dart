@@ -58,9 +58,7 @@ class TransferPage extends StatelessWidget {
       // Whether they may, and whether the company still ships at all.
       ListenableBuilder(
         listenable: lists,
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+        builder: (context, _) => Spaced(
           children: [
             if (lists.receives && waiting > 0)
               FilledButton.icon(
@@ -98,9 +96,7 @@ class TransferPage extends StatelessWidget {
       ]),
       ListenableBuilder(
         listenable: lists,
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+        builder: (context, _) => Spaced(
           children: [
             if (lists.ships) PageButton(Icons.edit_outlined, tr('Edit'), () => _edit(context, shown), busy: busy),
             if (lists.receives && received > 0)

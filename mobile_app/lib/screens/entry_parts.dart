@@ -909,9 +909,7 @@ class Unanswered extends StatelessWidget {
   final String what;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
+  Widget build(BuildContext context) => Spaced(
     children: [
       Text(what, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
       Notice(

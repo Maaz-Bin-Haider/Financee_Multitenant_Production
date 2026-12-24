@@ -350,9 +350,7 @@ mixin Entering<W extends StatefulWidget, E extends Unsaved> on State<W> {
               : [
                   AbsorbPointer(
                     absorbing: busy,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 16,
+                    child: Spaced(
                       children: [
                         if (again)
                           Notice(

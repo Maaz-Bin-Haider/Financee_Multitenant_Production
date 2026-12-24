@@ -73,9 +73,7 @@ class _StandingState extends State<Standing> {
   Widget build(BuildContext context) {
     final attached = _attached, open = attached != null && attached['status'] == 'unattached';
     final offered = widget.offer && !_notNow && open && attached['editable'] == true;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+    return Spaced(
       children: [
         if (offered)
           _Offered(yes: _attach, no: () => setState(() => _notNow = true))

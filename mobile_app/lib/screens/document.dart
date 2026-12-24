@@ -228,9 +228,7 @@ class _DocumentPageState extends State<DocumentPage> {
                 // Nothing is opened from a document that is on its way out.
                 AbsorbPointer(
                   absorbing: _errand.busy,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
+                  child: Spaced(
                     children: widget.shown(context, (
                       opened: opened,
                       busy: _busy,
@@ -337,9 +335,7 @@ class _FetchedState<T extends Object> extends State<Fetched<T>> {
   @override
   Widget build(BuildContext context) {
     if (_found case final found?) return widget.shown(found);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+    return Spaced(
       children: [
         if (_failed)
           Retry(() {

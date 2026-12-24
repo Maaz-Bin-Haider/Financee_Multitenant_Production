@@ -206,7 +206,7 @@ class _SaleEntryPageState extends State<SaleEntryPage> with Entering<SaleEntryPa
 
   List<Widget> _asides() => switch (asides(entry)) {
     [] => const [],
-    final some => [Column(key: _asideAt, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: some)],
+    final some => [Spaced(key: _asideAt, children: some)],
   };
 
   List<Widget> _lines() {
@@ -630,9 +630,7 @@ class PaymentCard extends StatelessWidget {
         if (pay.method != Method.cash)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
+            child: Spaced(
               children: [
                 if (pay.method == Method.split)
                   FigureBox(

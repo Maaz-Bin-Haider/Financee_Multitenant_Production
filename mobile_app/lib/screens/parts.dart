@@ -6,9 +6,11 @@ import '../matcher.dart' show pieces;
 import '../said.dart';
 import 'look.dart';
 import 'motion.dart' show BlankLines, moving;
+import 'spaced.dart';
 
 export '../said.dart';
 export 'look.dart';
+export 'spaced.dart';
 
 /// A page's content: clear of the phone's edges, and no wider than reads well
 /// on a tablet.
@@ -28,7 +30,7 @@ class PageBody extends StatelessWidget {
       physics: refresh == null ? null : const AlwaysScrollableScrollPhysics(),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: children),
+        child: Spaced(children: children),
       ),
     );
     final page = Align(alignment: centred ? Alignment.center : Alignment.topCenter, child: content);
@@ -635,9 +637,7 @@ class LongPage extends StatelessWidget {
           slivers: [
             SliverPadding(
               padding: EdgeInsets.fromLTRB(side, 16, side, 16),
-              sliver: SliverToBoxAdapter(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: head),
-              ),
+              sliver: SliverToBoxAdapter(child: Spaced(children: head)),
             ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(side, 0, side, 16),

@@ -134,10 +134,9 @@ class _TransferEntryPageState extends State<TransferEntryPage> with Entering<Tra
   List<Widget> form(BuildContext context) => [
     if (lists.failed && !lists.known) Retry(lists.ask, text: tr('The lists of this page could not be loaded.')),
     if (entry.number == null) ...[
-      Column(
+      Spaced(
         key: _placesAt,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
+
         children: [
           _PlaceBox(
             label: tr('From location'),
@@ -160,8 +159,7 @@ class _TransferEntryPageState extends State<TransferEntryPage> with Entering<Tra
     ] else
       Notice(tr('More serials can join until the first piece is received.'), tone: Tone.plain),
     SerialBox(key: _box, phone: desk.phone, focus: _serials, add: entry.add),
-    if (asides(entry) case final some when some.isNotEmpty)
-      Column(key: _asideAt, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: some),
+    if (asides(entry) case final some when some.isNotEmpty) Spaced(key: _asideAt, children: some),
     if (entry.elsewhere case final away when away.isNotEmpty) _away(away),
     for (final MapEntry(key: item, value: entered) in byItem(entry.goods.keys, (one) => entry.goods[one]!.item).entries)
       _ofItem(item, entered),

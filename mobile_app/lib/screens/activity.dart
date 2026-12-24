@@ -275,9 +275,7 @@ class _PersonState extends State<_Person> with Asking, _Part {
     if (body == null) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: waiting);
     final sum = body['summary'] as Json, today = '${body['today']}', start = '${body['start']}', end = '${body['end']}';
     final mix = rowsOf(body['mix']), quiet = Theme.of(context).textTheme.bodySmall;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+    return Spaced(
       children: [
         if (why != null) ...waiting,
         Sums(leads: false, [

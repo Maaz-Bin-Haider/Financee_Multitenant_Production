@@ -432,9 +432,7 @@ class _ReportPageState extends State<ReportPage> with Asking {
       (sheet) => [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
+          child: Spaced(
             children: [
               Heading(
                 name: whom(entered.parties),

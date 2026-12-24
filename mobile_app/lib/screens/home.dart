@@ -68,11 +68,7 @@ class HomePage extends StatelessWidget {
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(side, 8, side, 16),
                     sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: _head(context, alone: sections.isEmpty),
-                      ),
+                      child: Spaced(children: _head(context, alone: sections.isEmpty)),
                     ),
                   ),
                   SliverPadding(

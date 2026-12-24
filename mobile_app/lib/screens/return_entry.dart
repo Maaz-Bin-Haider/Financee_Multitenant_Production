@@ -240,7 +240,7 @@ class _ReturnEntryPageState extends State<ReturnEntryPage> with Entering<ReturnE
 
   List<Widget> _asides() => switch (asides(entry)) {
     [] => const [],
-    final some => [Column(key: _asideAt, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: some)],
+    final some => [Spaced(key: _asideAt, children: some)],
   };
 
   /// The serials of one item, with what each comes back at.

@@ -81,11 +81,7 @@ class PurchasePage extends StatelessWidget {
         key: ValueKey(shown.opened.version),
         ask: () => besideOf(desk, Doc.purchase, Doc.purchase.numberOf(document)),
         meanwhile: items,
-        shown: (beside) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: _whole(context, shown, beside, items),
-        ),
+        shown: (beside) => Spaced(children: _whole(context, shown, beside, items)),
       ),
     ];
   }

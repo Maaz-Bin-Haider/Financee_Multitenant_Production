@@ -313,7 +313,7 @@ class _AmountCardState extends State<_AmountCard> {
       ),
     ];
     if (line == null) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: boxes);
+      return Spaced(children: boxes);
     }
     return Card(
       child: Padding(

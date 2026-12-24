@@ -391,6 +391,8 @@ The whole app was given one professional look. Nothing was removed: every page, 
 - **Small windows** ask with one full-width button per answer, and fit above the keyboard with letters twice as large.
 - **Movement** is short (a press, a change of page, a card that loads) and stops where the phone asks for less movement.
 
+Checked on 24 December 2026: app 524 tests, scripts 43/43, the built app in Chrome 14/14; every page opened and photographed against the real server in English, light, with the final version; before the last small changes (spaces, small windows) also in the dark, in Urdu, and for the company that keeps stock by quantity; Home in all five languages; Home and New Sale in Safari on an iPhone simulator. Not on a real phone.
+
 Learned: a style given to a button takes no letters from the page. Urdu, Arabic, Hindi and Persian showed as empty boxes on buttons and choices, and only pictures showed it, because a test's text is right whatever its letters are. The layout test now asks every word of every page which letters it has.
 
 After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.

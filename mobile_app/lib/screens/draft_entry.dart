@@ -141,8 +141,7 @@ class _DraftEntryPageState extends State<DraftEntryPage> with Entering<DraftEntr
     ),
     DayBox(label: tr('Draft Date'), day: entry.day, today: desk.stage.today, pick: entry.setDay),
     SerialBox(key: _box, phone: desk.phone, focus: _serials, add: entry.add),
-    if (asides(entry) case final some when some.isNotEmpty)
-      Column(key: _asideAt, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: some),
+    if (asides(entry) case final some when some.isNotEmpty) Spaced(key: _asideAt, children: some),
     if (entry.lines.isNotEmpty)
       Notice(tr('Expected Rate is optional. The agreed rate is entered when the draft is invoiced.'), tone: Tone.plain),
     for (final line in entry.lines)
