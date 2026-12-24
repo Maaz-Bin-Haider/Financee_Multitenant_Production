@@ -486,7 +486,16 @@
     // The page is the last thing the helper puts away: with it, all is there.
     const ready = async () => helper.active && await (await root.caches.open(`financee-go-${wanted}`)).match("/mobile/");
     if (await ready()) return true;
-    await helper.update(); // refused at once without internet
+    let missed = 1;
+    try {
+      await helper.update();
+    } catch (error) {
+      // Without internet the app stays. A server that has gone back to a release
+      // from before the helper takes it along.
+      const answer = await root.fetch("/mobile/worker", { cache: "no-store" });
+      if (answer.ok ? /javascript/.test(answer.headers.get("Content-Type")) : answer.status !== 404) throw error;
+      missed = 3;
+    }
     const next = helper.installing || helper.waiting;
     if (next) {
       await new Promise((resolve) => {
@@ -498,10 +507,9 @@
     if (await ready()) return true;
     // It could not be fetched whole. Over a weak line the old one goes on, and
     // the next opening tries again; but it must not stay for good.
-    let missed = 1;
     try {
       const [build, times] = JSON.parse(root.localStorage.getItem(MISSED) || "[]");
-      if (build === wanted) missed = times + 1;
+      if (build === wanted) missed = Math.max(missed, times + 1);
       root.localStorage.setItem(MISSED, JSON.stringify([wanted, missed]));
     } catch (error) { missed = 3; } // it could not be counted
     if (missed < 3) return false;

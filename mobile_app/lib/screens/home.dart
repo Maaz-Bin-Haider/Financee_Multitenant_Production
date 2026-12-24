@@ -148,14 +148,16 @@ class HomePage extends StatelessWidget {
       );
     }
     final (:value, :about, :tone) = told();
+    // Without internet the card on top says for all of them from when they are.
+    final alone = lost && !_figures.cut;
     return Tile(
       title,
       icon: icon,
       look: look,
       means: means,
       value: value,
-      about: lost ? OldLine.text(held.map((one) => one.at!).reduce((a, b) => a.isBefore(b) ? a : b)) : about,
-      old: lost,
+      about: alone ? OldLine.text(held.map((one) => one.at!).reduce((a, b) => a.isBefore(b) ? a : b)) : about,
+      old: alone,
       tone: tone,
       open: () => openPage(context, page()),
     );
@@ -444,7 +446,7 @@ class _Loaded extends StatelessWidget {
               Text(shortDay(figures.today), style: theme.textTheme.titleMedium),
               if (times.isNotEmpty)
                 Text(
-                  tr('Updated %(time)s', {'time': clock(times.first)}),
+                  tr('Updated %(time)s', {'time': OldLine.when(times.first)}),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
             ],

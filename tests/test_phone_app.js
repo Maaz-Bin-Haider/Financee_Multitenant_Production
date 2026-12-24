@@ -804,7 +804,7 @@ function helped(comes) {
     active: {}, installing: null, waiting: null,
     async update() {
       log.updates++;
-      if (comes === "no internet") throw new TypeError("Failed to fetch");
+      if (typeof comes !== "string" || comes === "no internet") throw new TypeError("Failed to fetch");
       kept.set("financee-go-b2", comes === "whole");
       this.installing = { state: comes === "whole" ? "activated" : "redundant", addEventListener() {} };
     },
@@ -814,6 +814,11 @@ function helped(comes) {
     navigator: { serviceWorker: { getRegistration: async () => helper } },
     caches: { open: async (name) => ({ match: async () => kept.get(name) }), keys: async () => [...kept.keys()], delete: async (name) => kept.delete(name) },
     localStorage: { getItem: (name) => stored[name] ?? null, setItem: (name, value) => { stored[name] = value; } },
+    fetch: async () => {
+      if (typeof comes === "string") throw new TypeError("Failed to fetch");
+      const [status, type] = comes;
+      return { ok: status === 200, status, headers: { get: () => type } };
+    },
   });
   return { phone, log, kept };
 }
@@ -843,6 +848,14 @@ test("without internet the old app stays, however often it is tried", async () =
   const { phone, log, kept } = helped("no internet");
   for (let n = 0; n < 4; n++) await assert.rejects(phone.renew("b2"));
   assert.deepStrictEqual([log.gone, kept.has("financee-go-b1")], [0, true]);
+});
+
+test("a server that has gone back to a release without the helper takes it along", async () => {
+  for (const [told, goes] of [[[404, "text/html"], true], [[200, "text/html"], true], [[200, "text/javascript; charset=utf-8"], false], [[502, "text/html"], false]]) {
+    const { phone, log } = helped(told);
+    if (goes) assert.strictEqual(await phone.renew("b0"), true, `${told}`); else await assert.rejects(phone.renew("b0"), `${told}`);
+    assert.strictEqual(log.gone, goes ? 1 : 0, `${told}`);
+  }
 });
 
 /* worker.js itself, with a store and a server of plain objects. */

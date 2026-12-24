@@ -8,6 +8,7 @@ import 'package:financee_go/api.dart';
 import 'package:financee_go/language.dart';
 import 'package:financee_go/screens/pin.dart';
 import 'package:financee_go/screens/places.dart';
+import 'package:financee_go/screens/tiles.dart' show OldLine;
 import 'package:financee_go/session.dart';
 import 'package:financee_go/shelf.dart';
 import 'package:flutter/services.dart';
@@ -431,6 +432,12 @@ void main() {
     expect((await there(to), await there(day), await there(home)), (true, false, false));
   });
 
+  test('a time of another day names the day', () {
+    final now = DateTime.now();
+    expect(OldLine.when(now), matches(r'^\d\d:\d\d$'));
+    expect(OldLine.when(now.subtract(const Duration(days: 2))), matches(r'^\d+ \w+ \d{4}, \d\d:\d\d$'));
+  });
+
   // ── On the screen ──────────────────────────────────────────────
 
   Future<void> type(WidgetTester tester, String pin) async {
@@ -536,8 +543,10 @@ void main() {
     await type(tester, good);
     expect(find.text('No internet. You can look, but nothing can be saved.'), findsOneWidget);
     expect(find.bySemanticsLabel('No internet. You can look, but nothing can be saved.'), findsOneWidget);
-    expect(find.textContaining(', not updated'), findsWidgets);
-    expect(tiles(tester).values.any((lines) => lines.isNotEmpty), true);
+    // The card on top says for all figures from when they are; the lists below, each for itself.
+    expect(find.textContaining(RegExp(r'^Updated \d\d:\d\d$')), findsOneWidget);
+    expect(tiles(tester)['Sales today']!.last, isNot(contains('not updated')));
+    expect(find.textContaining(', not updated', skipOffstage: false), findsWidgets);
     phone.offline = false;
     await tester.pump(const Duration(seconds: 16));
     await tester.pumpAndSettle();

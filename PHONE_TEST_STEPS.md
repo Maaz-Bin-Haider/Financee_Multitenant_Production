@@ -40,7 +40,7 @@ Tick each line for each phone. Where something is not as described, take a scree
 
 **A weak signal**
 
-9. Fill in a sale, switch on flight mode, and press Save. The app says there is no answer. Switch flight mode off: the app finds out by itself whether the sale was saved. It is in the list **once**.
+9. Fill in a sale, switch on flight mode, and press Save. The app says that nothing was saved and keeps what you entered. Switch flight mode off and press Save again. The sale is in the list **once**.
 10. Start a sale, let somebody call you, then go back to the app. The unfinished sale is still there.
 11. Start a sale, close the app completely, and open it again. The unfinished sale is still there.
 
@@ -59,6 +59,14 @@ Tick each line for each phone. Where something is not as described, take a scree
 16. Sign out, press the back button, and open the app again. Nothing of the last person is to be seen.
 17. In the admin panel, press "Sign out of all devices" on the user's page. The phone asks for the password at the next tap.
 18. Take the right to use the app away from the user. The phone says that the app is not switched on for them.
+
+**The PIN, and no internet**
+
+19. On Home press "Set up a PIN" and choose six digits. Close the app completely and open it. It asks for the PIN, and no user name or password.
+20. Leave the app open for a few minutes. Under All, "To look at without internet" says that all of it is on the phone. Switch on flight mode, close the app and open it with the PIN. Look at Home, the stock report, a customer's ledger and a saved sale. A bar on top says that there is no internet.
+21. Switch flight mode off. Within half a minute the bar goes and the figures are up to date.
+22. Type a wrong PIN five times. The app asks for the user name and password, and in flight mode nothing can be seen any more.
+23. Leave the phone in your pocket for more than five minutes with the app open. It asks for the PIN, and the page you were on is still there.
 
 ## Afterwards
 

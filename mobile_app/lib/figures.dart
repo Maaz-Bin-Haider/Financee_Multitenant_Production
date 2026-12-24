@@ -154,6 +154,9 @@ List<Json> rowsOf(Object? data) => switch (data) {
 class Figures extends ChangeNotifier {
   Figures(this._session, this._stage) : asks = Asks(_stage.today);
 
+  /// There is no internet, which the app says above every page.
+  bool get cut => _session.cut.value;
+
   final Session _session;
   final Map<Ask, Held> _held = {};
 

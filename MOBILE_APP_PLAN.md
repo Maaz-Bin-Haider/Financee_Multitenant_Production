@@ -18,6 +18,7 @@
 | Who goes first | A made-up test company, then Euronext. Nothing is switched on for Euronext without your yes on the day |
 | Search | Parties and items for everyone who may see them. Serials and documents only where the company has Spotlight |
 | Lost phone | Sign-in lasts 14 days, as on the website. A new admin button signs one person out of every device |
+| PIN, and use without internet (24 December 2026) | A PIN of 6 digits may open the app in place of the user name and password. A phone with a PIN keeps what its person may look at and shows it without internet; nothing can be saved then. Section 13 |
 
 **Pictures** (drawn by Flutter itself, with made-up data): [English](mobile_app/plan/english.png), [Urdu](mobile_app/plan/urdu.png), [dark and Hindi](mobile_app/plan/dark_hindi.png), [the logo](mobile_app/plan/logo.png).
 
@@ -201,10 +202,10 @@ A 403 `denied` can mean no right, switched off or suspended. The app then asks t
 
 - The server takes the company from the signed-in user. The app sends no company id or schema name.
 - **Scope token:** an HMAC of user, company and session, as Spotlight already has. The app sends it back with every request. The server only ever uses it to **refuse** (409, "sign-in changed"), never to choose a company. So a screen left open by one person cannot save under the next.
-- **On the phone:** the theme, and one unfinished entry per kind, stored under a code for user and company. Never balances, reports, passwords or lists of customers. Names for search live in memory only.
+- **On the phone:** the theme, and one unfinished entry per kind, stored under a code for user and company. Never a password. Balances, reports and lists of customers only on a phone with a PIN, locked by it, since the owner asked for that on 24 December 2026 (section 13); on any other phone never, and names for search live in memory only.
 - **Signing out, or another person signing in:** memory is emptied and the page is loaded afresh before anything is drawn, so the back button has nothing to return to.
 - **Coming back to the front:** the app covers the screen, asks the start-up route, and uncovers it only if user, company, rights, switches and subscription are unchanged.
-- Every answer to the app is `Cache-Control: no-store`. There is no service worker.
+- Every answer to the app is `Cache-Control: no-store`. The service worker (section 13) keeps the app's own files, which are the same for everybody, and lets every answer of the business pass.
 
 **Test:** two companies with the same party names, item names, serials and document numbers. Every route the app uses is called by each with the other's numbers, for reading, changing, deleting and downloading.
 
@@ -301,7 +302,7 @@ The test gives the website's script and the app's the same server answers and co
 3. Everyone: `MOBILE_APP_ENABLED=False` in the server's `deploy/.env`, then start the web container again with `docker compose up -d web`, so that it reads the file.
 4. Go back to the last release. The table may stay; the website does not use it.
 
-**Lost phone.** On the user's page in the admin panel, "Sign out of all devices" deletes that person's sessions, for the website too. It needs the right to change users. A changed password or a deactivated account already does the same today.
+**Lost phone.** On the user's page in the admin panel, "Sign out of all devices" deletes that person's sessions, for the website too. It needs the right to change users. A changed password or a deactivated account already does the same today. Each of the three ends the phone's PIN at the server too; what the phone kept is removed the next time it has internet, and without internet it stops opening after 7 days at the latest.
 
 ## 10. Tests
 
@@ -407,6 +408,52 @@ After each phase: tests, a look at every new screen (light, dark, right to left)
 | Five languages multiply the screens to check | `test/layout_test.dart` opens every page in all five, also with letters twice as large; the files are compared with the website's in each language |
 | A phone with little memory closes the app | The unfinished entry is kept at each change |
 
-**Not in this release:** saving without internet, notifications, Face ID lock.
+**Not in this release:** saving without internet (the owner decided against it), notifications, Face ID lock.
 
 **Known and left alone**, because it belongs to the website: saved names shown without protection on several website screens, which could run as code there. The app draws text only as text, so it is not affected. I can correct the website separately if you want.
+
+## 13. A PIN, and looking without internet
+
+Asked for by the owner on 24 December 2026: the app must be very fast, must show ledgers, stock and everything else without internet and refuse only saving, and must open with a PIN in place of the user name and password.
+
+### What a person sees
+
+- After signing in, Home offers "Open the app with a PIN" once; later it is under All, "Set up a PIN", "Change PIN" and "Remove the PIN".
+- The PIN is asked for at each opening and after 5 minutes out of sight. The page that was open is still there behind it, with an entry that was begun.
+- What was shown the last time is on the screen at once, and the server's answer takes its place when it comes.
+- Without internet a bar on top says "No internet. You can look, but nothing can be saved." Each figure says when it is from. A save is refused before anything is sent, and the entry stays. The app tries again every 15 seconds and brings itself up to date.
+
+### The numbers, all of them mine to propose and the owner's to change
+
+| What | Now | Where |
+|---|---|---|
+| Digits of a PIN; runs like 123456 and one digit six times are refused | 6 | `mobile/pin.py` |
+| Wrong tries before the password is asked for and all is removed from the phone | 5 | `mobile/pin.py`, `web/vault.js` |
+| Out of sight before the PIN is asked for again | 5 minutes | `lib/app.dart` |
+| Looking without any word from the server, never past the subscription's end | 7 days | `MOBILE_APP_OFFLINE_DAYS`; 0 switches keeping off |
+| Without the app before the PIN ends | 90 days | `mobile/pin.py` |
+
+### How it works
+
+- **The PIN at the server.** A record of the phone among the sessions, which signs nobody in by itself, and a cookie sent only to `/mobile/`. The two together sign the person in again when their session has ended. No new table. It ends with another password, an account that is switched off, and "Sign out of all devices". A session of such a phone is the app's alone: a page of the website in the same browser asks for the password.
+- **What the phone keeps** (`web/vault.js`, `lib/shelf.dart`): the answers to questions that only read, each under the name of its question, encrypted (AES-GCM) with a key made of the PIN and of a key of this phone that cannot be read out. Never a search, a save, a file, or a password. An answer not looked at or fetched for 35 days goes.
+- **A ledger of any days** is cut out of the whole one, so that one answer serves every choice of days. The rule for the balance brought forward is the server's own; `tests/suite/test_mobile_offline_http.py` compares every field.
+- **Fetching ahead** (`lib/ahead.dart`, `mobile/ahead.py`): while the app is open it asks for what its pages open with, many at a time through `/mobile/api/ahead/`: first the lists and the reports, then the ledgers and histories of whoever owes or is owed, then the last documents. The website answers each behind all its checks. Later only what has changed since is asked for, found by the balances and the counts.
+- **When it goes.** Other rights, switches, company name or pages: all is removed and fetched again. No longer allowed, subscription blocked, app switched off, signed out, or somebody else signed in: removed, with the first word from the server.
+- **The app's own files** (`web/worker.js`, served as `/mobile/worker`): fetched whole for each build beside the old one. A newer build is taken at the next opening. Over a weak line the old one goes on, and is given up after the third time; a server that goes back to a release without the helper takes it along (`renew` in `web/phone.js`).
+
+### What still needs the internet
+
+Saving, deleting and settling; a serial that was not looked at before; an item's history for chosen days; documents older than the last ones, unless opened before; attached pictures and files; searching at the server.
+
+### What to know about its safety
+
+- Six digits are not many. On the phone they are worth something only together with that phone's own key, and at the server only with the phone's cookie, five tries at a time. Somebody who can take apart an unlocked phone can get at what it keeps.
+- A person whose right is taken away can go on looking at what their phone kept until it next reaches the server, 7 days at most.
+- One person for each phone: another person's sign-in removes the first one's PIN and all that was kept.
+
+### Progress
+
+Built on 24 December 2026 on the branch `app-offline`. Proved: `test_mobile_offline_http.py` in the three kinds of company (65, 21 and 21 checks), `mobile_app/test/offline_test.dart` (29), `tests/test_phone_vault.js` (10), the helper in `tests/test_phone_app.js`, and in Chrome, with the built app: a PIN given, everything fetched, nothing of it readable in the browser's store, the server gone, the app opened anew with the PIN, a ledger looked at, and the server back. Not proved: a real iPhone or Android phone, where the system may clear what a web app keeps when it is short of room (the PIN then still opens the app, with internet), and a weak signal.
+
+Learned: a figure under the lock is not the only thing to hide. The page below kept the keyboard's focus, a page hid the bar above it from a screen reader, and only a trial in a browser showed the second.

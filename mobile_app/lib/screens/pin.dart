@@ -452,11 +452,14 @@ class PinOffer extends StatelessWidget {
             ],
           ),
           Pairs([
-            OutlinedButton(onPressed: session.declinePin, child: Text(tr('Not now'))),
+            OutlinedButton(
+              onPressed: session.declinePin,
+              child: Text(tr('Not now'), textAlign: TextAlign.center),
+            ),
             FilledButton(
               onPressed: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PinPage(session: session))),
-              child: Text(tr('Set up a PIN')),
+              child: Text(tr('Set up a PIN'), textAlign: TextAlign.center),
             ),
           ]),
         ],
