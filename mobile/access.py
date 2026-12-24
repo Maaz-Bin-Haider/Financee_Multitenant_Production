@@ -1,6 +1,6 @@
 """Who may use the phone app, and what the app is told about them.
 
-Three locks, all shut at the start: the server's MOBILE_APP_ENABLED, the
+Three locks: the server's MOBILE_APP_ENABLED, which can shut the app for all, the
 company's tick (tenancy.features.PHONE_APP) and the person's right. The company
 always comes from the signed-in user, as on the website. Nothing the app sends
 ever chooses one.

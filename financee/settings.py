@@ -299,10 +299,12 @@ TEAM_ACTIVITY_RECORDING_ENABLED = env.bool("TEAM_ACTIVITY_RECORDING_ENABLED", de
 ACTIVITY_TIMEZONE = env("ACTIVITY_TIMEZONE", default="Asia/Karachi")
 
 # --- 9. The phone app, Financee Go ------------------------------------------
-# The main switch, off until the owner's release. While it is off /mobile/ leads
-# to the website. While it is on, a person still needs a company with the tick
-# "Phone app" and the right "Can use the phone app" (mobile/access.py).
-MOBILE_APP_ENABLED = env.bool("MOBILE_APP_ENABLED", default=False)
+# The main switch, on since the owner's release (24 December 2026). By itself it
+# lets nobody in: a person still needs a company with the tick "Phone app" and
+# the right "Can use the phone app" (mobile/access.py). Set it to False in the
+# server's environment to shut the app for everybody; /mobile/ then leads to the
+# website.
+MOBILE_APP_ENABLED = env.bool("MOBILE_APP_ENABLED", default=True)
 # The app as scripts/build_mobile_app.sh made it. An image without it still runs
 # the website; /mobile/ then says that the app is not installed.
 MOBILE_APP_DIR = BASE_DIR / "mobile_dist"

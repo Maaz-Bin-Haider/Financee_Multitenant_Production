@@ -1474,12 +1474,12 @@ were not ported.
   a closed month (pre-existing, as for any document; the walk-in bank refund is
   the exception and refuses one).
 
-## The phone app: Financee Go (in progress)
+## The phone app: Financee Go
 
 `MOBILE_APP_PLAN.md` holds the owner's decisions, the design and the progress; this is what a change elsewhere must know.
 
 - **What it is.** A Flutter web app (`mobile_app/`), opened from the Home Screen at `/mobile/`. It calls the website's own addresses with the website's session, so rights, switches, rate limits and Team Activity are the website's. The Django side is the `mobile` app: the start page, its manifest and the start answer `/mobile/api/start/`.
-- **Three locks, all shut at first.** `MOBILE_APP_ENABLED` (environment, default off), the company's tick "Phone app (Financee Go)" on the admin's company page, and the right `auth.use_mobile_app`, seeded after each migrate and given to nobody. The tick is kept in `disabled_features` as `phone_app` and, like `classic_look`, means the opposite of a switch: the key there means the company HAS the app. It is no feature, is not counted as one, and no company row is written for it at a release.
+- **Three locks.** `MOBILE_APP_ENABLED` (environment; on by default since the owner's release, `False` shuts the app for everybody), and two that start shut: the company's tick "Phone app (Financee Go)" on the admin's company page, and the right `auth.use_mobile_app`, seeded after each migrate and given to nobody. The tick is kept in `disabled_features` as `phone_app` and, like `classic_look`, means the opposite of a switch: the key there means the company HAS the app. It is no feature, is not counted as one, and no company row is written for it at a release.
 - **A request of the app** carries the header `X-Financee-Go` with the code of this person, company and sign-in. `mobile.middleware.PhoneAppMiddleware` answers it in JSON: 401 `signed_out`, 403 with `phone_app` when a lock is shut, 409 `changed` when somebody else has signed in since. Requests without the header are not touched.
 - **Every state.** Only the three views marked `answers_in_every_state` pass the company and subscription checks of `TenantSchemaMiddleware`; they give no business data. Never add `/mobile/` to `TENANT_GUARD_EXEMPT_PREFIXES`.
 - **Its files.** `scripts/build_mobile_app.sh` makes `mobile_dist/` (not in git); the Dockerfile puts its files under `/static/financee-go/<build>/`. An image without it runs the website as before. Every file, letter and script comes from this server.

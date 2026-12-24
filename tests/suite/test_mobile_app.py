@@ -3,7 +3,7 @@
 
 * the start page and the start answer open in every state and give away nothing;
 * no other view has their way past the company and subscription checks;
-* three locks, all shut at the start: the server's switch, the company's tick
+* three locks: the server's switch, on unless its settings say no, and two shut at the start, the company's tick
   and the person's right;
 * a request of the app is refused in words it can read: signed out, somebody
   else signed in since, not switched on;
@@ -471,6 +471,8 @@ def main():
             (dist / "manifest.json").write_text("{}")
             (dist / "build.txt").write_text("0123456789abcdef\n")
             check_views()
+            chk("the main switch is on unless the server's settings say otherwise",
+                settings.MOBILE_APP_ENABLED is (os.environ.get("MOBILE_APP_ENABLED", "True") == "True"))
             check_seed()
             check_scope()
             with override_settings(MOBILE_APP_ENABLED=True, MOBILE_APP_DIR=dist):

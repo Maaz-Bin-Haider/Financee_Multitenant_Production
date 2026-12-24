@@ -1,6 +1,6 @@
 # Financee Go: the phone app for the multitenant Financee
 
-> **Status, 24 December 2026: approved by the owner and built, phases 0 to 9.** Nothing is pushed or released; what is proved and what is not is in section "Progress". What to try on real phones: `PHONE_TEST_STEPS.md`. Based on the code at `331b6a5`. The live server was not looked at.
+> **Status, 24 December 2026: approved by the owner and built, phases 0 to 9, and given to the release the owner asked for that day.** What is proved and what is not is in section "Progress"; no real phone has tried it yet. What to try on real phones: `PHONE_TEST_STEPS.md`. Based on the code at `331b6a5`. The live server was not looked at.
 
 ## Summary for the owner
 
@@ -14,7 +14,7 @@
 |---|---|
 | Logo | Your own picture: two stacks of coins on blue. Redrawn in every size a phone asks for. The name under the icon is Financee Go |
 | Languages | English, Urdu, Arabic, Hindi and Persian, all in the first release |
-| Who can open it | Only when three things are on: the main switch, the company's switch and the person's right. All start off |
+| Who can open it | Only when three things are on: the main switch, the company's switch and the person's right. The last two start off |
 | Who goes first | A made-up test company, then Euronext. Nothing is switched on for Euronext without your yes on the day |
 | Search | Parties and items for everyone who may see them. Serials and documents only where the company has Spotlight |
 | Lost phone | Sign-in lasts 14 days, as on the website. A new admin button signs one person out of every device |
@@ -31,7 +31,7 @@
 **Approving this plan also approves these two choices, unless you say otherwise**
 
 1. **Company switch:** a tick on the company's page in the admin panel, off for every company, old and new.
-2. **Testing on real phones:** at the end, on a separate copy with made-up data at its own secure address, for example `test.financee-swisstech.com`. It touches the server and Cloudflare, so I ask you again before setting it up.
+2. **Testing on real phones:** first planned on a separate copy at an address of its own. On 24 December 2026 the owner chose to release without that copy, so the phones are tried on the live system, in a made-up company, before any real company gets the app.
 
 **After your approval** I build all ten phases on my own branch and send pictures after each one. I still ask before pushing, releasing, touching the live server, or switching anything on.
 
@@ -175,7 +175,7 @@ Each request sends `X-Requested-With: XMLHttpRequest`. An answer that is HTML or
 
 | Gate | Where | At the start |
 |---|---|---|
-| Main switch | `MOBILE_APP_ENABLED` in the server's settings | Off |
+| Main switch | `MOBILE_APP_ENABLED` in the server's settings | On since the release, as the owner chose; by itself it lets nobody in |
 | Company | The key `phone_app` in `Company.disabled_features`, whose **presence** means on | Off for every company, because no company has the key |
 | Person | The right `auth.use_mobile_app`, made by a `post_migrate` handler | Given to nobody |
 
@@ -293,12 +293,12 @@ The test gives the website's script and the app's the same server answers and co
 
 **Serving.** Only the start page comes from Django at `/mobile/`, never stored. It points to `/static/financee-go/<build>/`. A new build has a new address, so Cloudflare cannot hand out old files, and a phone still on the last build keeps finding its own. No nginx, compose or Cloudflare change is needed, and the security headers stay as they are.
 
-**Release**, each step with your yes: push the branch and let the CI run; try it on real phones; merge to `main`, which starts a release that waits for your approvals; main switch on; made-up company; Euronext. The first release changes nothing for staff. In the admin panel, the new tick, the new right and the sign-out button appear.
+**Release**, each step with your yes: push the branch and let the CI run; merge to `main`, which starts a release that waits for your approval; a made-up company, tried on real phones; Euronext. The main switch is on with the first release, which still changes nothing for staff. In the admin panel, the new tick, the new right and the sign-out button appear.
 
 **Switching off, fastest first**
 1. One person: take the right away, and use the sign-out button.
 2. One company: untick it in the admin panel.
-3. Everyone: `MOBILE_APP_ENABLED=False` and restart the web container.
+3. Everyone: `MOBILE_APP_ENABLED=False` in the server's `deploy/.env`, then start the web container again with `docker compose up -d web`, so that it reads the file.
 4. Go back to the last release. The table may stay; the website does not use it.
 
 **Lost phone.** On the user's page in the admin panel, "Sign out of all devices" deletes that person's sessions, for the website too. It needs the right to change users. A changed password or a deactivated account already does the same today.

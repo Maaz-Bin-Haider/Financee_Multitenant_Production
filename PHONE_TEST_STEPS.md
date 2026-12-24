@@ -1,18 +1,19 @@
 # Financee Go on real phones: what to try
 
-*24 December 2026. Not started. The app is finished on the `mobile-app` branch and was tried in Chrome and in the iPhone simulator. A camera, WhatsApp, a weak signal and an Android phone can only be tried on real phones.*
+*24 December 2026. Not started. The app was tried in Chrome and in the iPhone simulator. A camera, WhatsApp, a weak signal and an Android phone can only be tried on real phones.*
 
 ## Before you start
 
-The camera and the share window work only at a secure address. So a separate copy is needed first, at an address of its own such as `test.financee-swisstech.com`, with made-up companies only. It has its own database and passwords, and the live system is not touched.
+The owner chose to release without a separate test copy, so the phones are tried on the live system, **in a made-up company of its own**. Its entries never mix with those of a real company. Do not begin with a real company: what is saved there is real.
 
-**This needs your separate yes**, because it uses your server and one new address in Cloudflare. When you say yes, you get the exact steps, and a user name for each of three made-up companies:
+In the admin panel of the website:
 
-| Company | Keeps its stock |
-|---|---|
-| 1 | every item by serial number |
-| 2 | by quantity only |
-| 3 | some items by serial, others by quantity |
+1. Add a company, for example "Phone Test". Under "Features — Invoice allocation, …" tick **Serial items and quantity items**, so that this one company has both kinds of item. Do this before anything is bought or sold in it.
+2. On the same page, under "Phone app", tick **Phone app (Financee Go)**. Tick the parts you want to try, also those for PDF, CSV/Excel and attachments, and save.
+3. Add a user for it, make them a member of this company, and give them the permissions they need and **Can use the phone app**.
+4. On the website, as this user, add a few made-up items, some by serial number and some by quantity, a customer and a supplier, and buy a little stock.
+
+The app is at your website's address with `/mobile/` at the end.
 
 Take one iPhone and one Android phone. The whole list takes about half an hour for each phone.
 
@@ -51,7 +52,7 @@ Tick each line for each phone. Where something is not as described, take a scree
 
 13. Switch between light and dark. Turn the phone's letters to large in its settings, then look at Home, a sale and a report.
 14. Open five reports you use often, and compare one figure of each with the website.
-15. In company 2, sell something by quantity. No number beginning with "AS-" appears anywhere.
+15. Sell something that is kept by quantity. No number beginning with "AS-" appears anywhere.
 
 **Safety**
 
@@ -61,4 +62,4 @@ Tick each line for each phone. Where something is not as described, take a scree
 
 ## Afterwards
 
-Tell me which lines were not as described. The test copy can then be stopped, and removed when you say so.
+Tell me which lines were not as described. When all is well, the first real company gets its tick and its people their right. The made-up company can stay for the next test, or be made inactive on its page.
