@@ -4,6 +4,7 @@
 import 'package:financee_go/amounts.dart';
 import 'package:financee_go/api.dart';
 import 'package:financee_go/invoices.dart';
+import 'package:financee_go/files.dart' show leftInEnglish;
 import 'package:financee_go/language.dart';
 import 'package:financee_go/linked_list.dart';
 import 'package:financee_go/phone.dart' show Format;
@@ -143,6 +144,19 @@ void main() {
     expect(described('Sale Invoice 10'), startsWith('Sale Invoice'));
     expect(described('Sale Invoice 10'), contains('#10'));
     expect(described('Sale Invoice 10 paid'), 'Sale Invoice 10 paid');
+    expect((described('Sales Return 3'), described('Sale Return 3')), ('Sale Return #3', 'Sale Return #3'));
+    for (final theirs in [
+      'Opening Balance for AL (NOOR)',
+      'Shipping on purchase bill #7',
+      'Month-End Close 2026-11',
+      'Opening Stock (Vendor: PRIME WHOLESALE)',
+      'Opening Stock',
+      'Owner Withdrawal',
+      'part payment',
+      'Opening Balance',
+    ]) {
+      expect(described(theirs), theirs);
+    }
     expect((accountType('Expense Party'), accountType('Something')), ('Expense', 'Something'));
   });
 
@@ -158,6 +172,12 @@ void main() {
     expect((own, asset), ('کیش', tr('Asset')));
     final ledger = tableOf(told(cases('reports').firstWhere((one) => one['report'] == 'ledger')));
     expect(ledger['rows'].toString(), allOf(contains('AL NOOR & SONS'), isNot(contains('Accounts Receivable'))));
+    for (final theirs in ['Opening Balance for AL NOOR', 'Shipping on purchase bill #7', 'Month-End Close 2026-11']) {
+      expect(described(theirs), allOf(isNot(theirs), contains(theirs.split(RegExp('for |#|Close ')).last)));
+    }
+    final left = leftInEnglish();
+    expect(left.entries.where((one) => one.key == one.value), isEmpty);
+    expect((left['Open'], left['Reserved']), (tr('Still open'), tr('Pieces held')));
   });
 
   test('the invoice lists have the files the website makes', () {

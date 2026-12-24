@@ -37,10 +37,14 @@
    prepared(name, type, bytes)  a file of the website's, ready to send
    facts()         what this phone can do, for the page that checks it
    build           which finished app this window runs (web/index.html)
-   speak(language, rtl, letters)  the app's language, for the website's
-                   scripts: their words come from its catalogue, and letters
-                   are the fonts, light and bold, that they draw a document
-                   with. A phone may have none for Urdu or Hindi
+   speak(language, rtl, letters, words)  the app's language, for the
+                   website's scripts: their words come from its catalogue, and
+                   letters are the fonts, light and bold, that they draw a
+                   document with. A phone may have none for Urdu or Hindi.
+                   words are what those scripts leave in English in every
+                   language: {English: the app's}, or null in English
+   reworded(text, dates)  a text of theirs with those words, and with dates the
+                   months of a day too. Every file passes it once more
 
    Nothing is fetched from another site: the reader, the PDF library and
    ExcelJS are in vendor/, in the versions the website uses, beside this file.
@@ -97,11 +101,12 @@
      beside it stay the phone's own. */
   const LETTERS = "Tahoma";
   const NOT_LATIN = "U+0600-08FF, U+0900-097F, U+200C-200F, U+25CC, U+A8E0-A8FF, U+FB50-FDFF, U+FE70-FEFF";
-  let spoken = "en", rightToLeft = false;
+  let spoken = "en", rightToLeft = false, left = null;
 
-  async function speak(language, rtl, letters) {
+  async function speak(language, rtl, letters, words = null) {
     spoken = language;
     rightToLeft = rtl;
+    left = words && { ...words };
     page.lang = language;
     try { root.localStorage.setItem("financee-go-language", language); } catch { /* only for the opening page */ }
     await Promise.all(letters.map(async (bytes, n) => {
@@ -120,7 +125,89 @@
       .replace(/%\((\w+)\)s/g, (_, name) => (values[name] == null ? "" : values[name]));
     root.financeeDisplayLocale = () => `${spoken === "en" ? "en-GB" : spoken}-u-ca-gregory-nu-latn`;
     for (const script of scripts) await load(script);
+    readAgain();
   }
+
+  /* What is left in English stands alone, between the marks of a line, or with
+     its number or its currency: "Draft #9", "Dr: 500.00", "Amount (PKR)". Only a
+     whole word is one: "Total" in the name of a party stays. */
+  const BETWEEN = /(\s+[|\u00b7\u2013\u2014]\s+|:\s+|\s{2,})/;
+  const PART = /^([\u2022\u2190-\u2bff]\ufe0f?\s+)?(.*?)(\s?#?\d+|\s\([A-Z]{3}\))?$/s;
+  const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
+  const DAY = "(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\\d{4})";
+  // The website puts this one together from three pieces, and translates two.
+  const PROFORMA = ["PROFORMA ONLY - this is not a tax invoice and no payment is due ",
+    "against it. These goods are reserved; a sale invoice is raised when the ", "rate is agreed."];
+
+  function part(text) {
+    const side = /^([\d,.]+) (Dr|Cr)$/.exec(text);
+    if (side) return `${side[1]} ${left[side[2]] || side[2]}`;
+    const [, , word, more = ""] = PART.exec(text);
+    return Object.hasOwn(left, word) ? left[word] + more : text;
+  }
+
+  function reworded(text, dates = true) {
+    if (!left) return text;
+    if (Array.isArray(text)) return text.map((one) => reworded(one, dates));
+    if (typeof text !== "string") return text;
+    const [begins, middle, ends] = PROFORMA;
+    let said = text.replace(root.financeeGettext(begins) + middle + root.financeeGettext(ends), left[begins + middle + ends] || "$&");
+    if (dates) {
+      // The mark keeps a day together that follows a name in our letters.
+      const day = (n, month, year) => (rightToLeft ? "\u200f" : "") + new Date(Date.UTC(year, MONTHS.indexOf(month) / 3, n))
+        .toLocaleDateString(root.financeeDisplayLocale(), { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+      said = said
+        .replace(new RegExp(`${DAY} to ${DAY}`, "g"), (_, a, b, c, d, e, f) => root.financeeFormat("%(value0)s to %(value1)s", { value0: day(a, b, c), value1: day(d, e, f) }))
+        .replace(new RegExp(`${DAY}(?: at (?=\\d))?`, "g"), (all, a, b, c) => day(a, b, c) + (all.endsWith(" ") ? " " : ""));
+    }
+    return said.split(BETWEEN).map((one, n) => (n % 2 ? one : part(one))).join("");
+  }
+
+  /* Every script draws on a document that static/js/locale_pdf.js was given
+     first, so there its words are read once more. A table keeps the cells it was
+     given, which its script may ask about, and shows them in the app's words. */
+  function readAgain() {
+    const theirs = root.FinanceePdfText;
+    if (!theirs || theirs.readAgain) return;
+    const { attach } = theirs;
+    theirs.readAgain = true;
+    theirs.attach = (doc, ...how) => {
+      const made = attach(doc, ...how);
+      if (!left || !doc || doc.readAgain) return made;
+      doc.readAgain = true;
+      for (const name of ["text", "getTextWidth", "getStringUnitWidth", "splitTextToSize"]) {
+        const before = doc[name];
+        doc[name] = (text, ...rest) => before.call(doc, reworded(text), ...rest);
+      }
+      // Labels are printed in small capitals. Names are typed in capitals too, in
+      // a table or larger, so only the look tells one from the other.
+      const { text: write, autoTable: table } = doc;
+      const capitals = Object.fromEntries(Object.entries(left).map(([word, own]) => [word.toUpperCase(), own]));
+      let inTable = false;
+      doc.text = (text, ...rest) => {
+        const [, label, more = ""] = (!inTable && typeof text === "string" && doc.getFontSize() === 6.5 && /^([A-Z/ ]+?)( \([A-Z]{3}\))?$/.exec(text)) || [];
+        return write.call(doc, label && Object.hasOwn(capitals, label) ? capitals[label] + more : text, ...rest);
+      };
+      if (table) doc.autoTable = (given) => {
+        inTable = true;
+        try {
+          return table.call(doc, { ...given, didParseCell(data) {
+            if (given.didParseCell) given.didParseCell(data);
+            data.cell.text = reworded(data.cell.text);
+          } });
+        } finally {
+          inTable = false;
+        }
+      };
+      return made;
+    };
+  }
+
+  /* A list for Excel: the days in it stay as they are, so that Excel knows them. */
+  const listed = (text) => (left ? text.replace(/"((?:[^"]|"")*)"|[^",\n]+/g, (cell, quoted) => {
+    const before = quoted === undefined ? cell : quoted.replace(/""/g, '"'), after = reworded(before, false);
+    return after === before ? cell : quoted === undefined && !/[",\n]/.test(after) ? after : `"${after.replace(/"/g, '""')}"`;
+  }) : text);
 
   /* The page itself never turns round: Flutter places everything in it. Only
      the scripts that draw a document look here for its direction. */
@@ -282,7 +369,7 @@
     await website(scripts);
     root.FINANCEE_CURRENCY = currency;
     // The mark in front tells Excel that it is UTF-8.
-    return ready(asFile("\uFEFF" + made(by), filename, "text/csv"));
+    return ready(asFile("\uFEFF" + listed(made(by)), filename, "text/csv"));
   }
 
   async function xlsx(scripts, json) {
@@ -387,5 +474,5 @@
   }
 
   const build = (page && page.dataset && page.dataset.build) || "";
-  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, build, trouble, inView, codes };
+  return { scanner, pdf, csv, xlsx, say, choose, prepared, facts, speak, reworded, build, trouble, inView, codes };
 });

@@ -148,9 +148,28 @@ String accountName(String name) => switch (name) {
 /// The words the books themselves write for an entry (tenancy/sql), in the
 /// app's language; what someone typed stays as it is.
 String described(String text) {
-  final found = RegExp(r'^(Sale Invoice|Purchase Invoice|Sale Return|Purchase Return) (\d+)$').firstMatch(text);
-  if (found == null) return text;
-  return '${_kinds[found[1]]!.$1.named.now} ${ltr('#${found[2]}')}';
+  final document = RegExp(r'^(Sale Invoice|Purchase Invoice|Sales? Return|Purchase Return) (\d+)$').firstMatch(text);
+  if (document != null) {
+    final [kind, number] = document.groups([1, 2]);
+    return '${(_kinds[kind]?.$1 ?? Doc.saleReturn).named.now} ${ltr('#$number')}';
+  }
+  final about = RegExp(
+    r'^(?:Opening Balance for (.+)|Shipping on purchase bill #(\d+)|Month-End Close ([\d-]+)|Opening Stock \(Vendor: (.+)\))$',
+  ).firstMatch(text);
+  return switch (about?.groups([1, 2, 3, 4])) {
+    [final name?, _, _, _] => tr('Opening Balance for %(name)s', {'name': name}),
+    [_, final number?, _, _] => tr('Shipping on purchase bill #%(number)s', {'number': number}),
+    [_, _, final month?, _] => tr('Month-End Close %(month)s', {'month': month}),
+    [_, _, _, final name?] => tr('Opening Stock (Vendor: %(name)s)', {'name': name}),
+    _ => switch (text) {
+      'Opening Cash in Hand' => tr('Opening Cash in Hand'),
+      'Opening Stock' => tr('Opening Stock'),
+      'Owner Withdrawal' => tr('Owner Withdrawal'),
+      'Owner Capital Injection' => tr('Owner Capital Injection'),
+      "Reclassify Opening Balance to Owner's Capital" => tr("Reclassify Opening Balance to Owner's Capital"),
+      _ => text,
+    },
+  };
 }
 
 /// What a row of a Detailed Ledger is of: the kind by the server's word for it,

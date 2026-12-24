@@ -10,6 +10,7 @@ import 'package:web/web.dart' as web;
 
 import 'api.dart' show Answer;
 import 'attached.dart';
+import 'files.dart' show leftInEnglish;
 import 'language.dart';
 import 'phone.dart';
 import 'serials.dart';
@@ -27,7 +28,7 @@ extension type _Phone(JSObject _) implements JSObject {
   external _File prepared(String name, String type, JSUint8Array bytes);
   external JSPromise<JSString> say(JSArray<JSString> scripts, String json);
   external String get build;
-  external JSPromise<JSAny?> speak(String language, bool rtl, JSArray<JSUint8Array> letters);
+  external JSPromise<JSAny?> speak(String language, bool rtl, JSArray<JSUint8Array> letters, JSObject? words);
 }
 
 extension type _Facts(JSObject _) implements JSObject {
@@ -210,6 +211,7 @@ class WebPhone implements Phone {
         language.name,
         language.rtl,
         [for (final one in letters) one.buffer.asUint8List(one.offsetInBytes, one.lengthInBytes).toJS].toJS,
+        language == Language.en ? null : leftInEnglish().jsify()! as JSObject,
       )
       .toDart;
 

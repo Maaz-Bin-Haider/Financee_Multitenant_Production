@@ -389,6 +389,7 @@ class _FigureBoxState extends State<FigureBox> {
       textDirection: TextDirection.ltr,
       textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
       keyboardType: TextInputType.numberWithOptions(decimal: !widget.whole),
+      inputFormatters: [if (!widget.whole) commasGo],
       textInputAction: TextInputAction.done,
       decoration: InputDecoration(
         labelText: widget.label,

@@ -115,7 +115,7 @@
     return [
       [root.financeeFormat("%(value0)s Report", { value0: table.title })],
       ...said(table).map((one) => [one]),
-      [`Generated: ${new Date().toLocaleString(root.financeeDisplayLocale())}`],
+      [root.financeeGettext("Generated: ") + new Date().toLocaleString(root.financeeDisplayLocale())],
       [],
       named(table.head),
       ...[...(table.csvRows || table.rows), ...(table.footCsv || []), ...(table.csvAfter || [])].map((row) => row.map(cell)),

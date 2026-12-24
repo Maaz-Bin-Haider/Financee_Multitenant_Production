@@ -405,6 +405,10 @@ test("a report's PDF and its list are the ones the website makes of its table", 
     assert.deepStrictEqual(drawn(ours), drawn(site), asked.report);
     assert.strictEqual(untimed(FinanceeReportTable.csv(given)), untimed(shown.press("#download_csv")), asked.report);
   }
+  // In another language every word of the list is that language's; the website leaves this one in English.
+  const { FinanceeReportTable: spoken } = besidePhone("report_table.js", [], { financeeGettext: (text) => `~${text}` });
+  const [{ table }] = caseBook.reports;
+  assert.match(spoken.csv({ ...table, look: "accounts", filters: [], head: [] }), /^~Generated: /m);
 });
 
 test("a stock report's files are the ones the website makes of its page", async () => {
@@ -579,6 +583,74 @@ test("a list for Excel is the website's own, marked as UTF-8", async () => {
   await file.share();
   const [sent] = log.shared.files;
   assert.deepStrictEqual([sent.name, sent.type, sent.parts], ["list.csv", "text/csv", ["\uFEFFa,b\n1,2\nGodown کی طرف · TR-1"]], "and without marks nobody sees");
+});
+
+/* A document as static/js/locale_pdf.js leaves it, that says what is drawn on it. */
+function sheetOf(calls) {
+  return {
+    size: 9, getFontSize() { return this.size; }, text: (text) => { calls.push(text); }, getTextWidth: (text) => text.length, getStringUnitWidth: (text) => text.length, splitTextToSize: (text) => [text],
+    autoTable({ body, didParseCell }) {
+      for (const raw of body.flat()) {
+        const data = { cell: { raw, text: [raw] } };
+        if (didParseCell) didParseCell(data);
+        this.text(data.cell.text[0]);
+      }
+    },
+  };
+}
+const NOTICE = ["PROFORMA ONLY - this is not a tax invoice and no payment is due ",
+  "against it. These goods are reserved; a sale invoice is raised when the ", "rate is agreed."];
+
+test("what the website's scripts leave in English is said in the app's language, in every PDF", async () => {
+  const words = { Customer: "گاہک", "Sale Invoice": "فروخت کی انوائس", Total: "کل", Dr: "ڈیبٹ", Draft: "مسودہ", Amount: "رقم", Open: "ابھی کھلا ہے", [NOTICE.join("")]: "صرف پروفارما۔" };
+  const catalogue = { [NOTICE[0]]: "صرف پروفارما ", [NOTICE[2]]: "قیمت طے ہو جائے", "%(value0)s to %(value1)s": "%(value0)s سے %(value1)s تک" };
+  const drawing = async (language, draw) => {
+    const { phone, root } = browser(), calls = [];
+    root.gettext = (text) => (language === "en" ? text : catalogue[text] || text);
+    root.FinanceePdfText = { attach: (doc) => doc };
+    root.SaleInvoicePdf = { build: () => {
+      const doc = root.FinanceePdfText.attach(sheetOf(calls));
+      draw(root.FinanceePdfText.attach(doc), root);
+      return { output: () => "%PDF" };
+    } };
+    await phone.speak(language, language !== "en", [], language === "en" ? null : words);
+    const file = JSON.stringify({ filename: "a.pdf", drawn: ["SaleInvoicePdf", "build", []] });
+    await phone.pdf([], file);
+    const [once] = [calls.splice(0)];
+    await phone.pdf([], file);
+    assert.deepStrictEqual(calls, once, "the same each time");
+    return once;
+  };
+  const asked = [], widths = [];
+  const lines = ["Customer", "Customer: TOTAL TRADERS   |   Total: 5.00 Dr", "Draft #9   \u00b7   Total Traders", "Amount (PKR)", "\u2191 Sale Invoice \u2014 J# 4", "\u2191 up",
+    "24 Dec 2026", "x 24 Dec 2026 at 04:05:06", "01 Dec 2026 to 24 Dec 2026", ["Total", "a"]];
+  const draw = (doc, root) => {
+    for (const line of lines) doc.text(line, 1, 1);
+    doc.text(doc.splitTextToSize(`${root.financeeGettext(NOTICE[0])}${NOTICE[1]}${root.financeeGettext(NOTICE[2])} More.`, 9), 1, 1);
+    widths.push(doc.getTextWidth("Total"));
+    doc.text("AMOUNT", 1, 1);
+    doc.size = 6.5;
+    for (const label of ["AMOUNT", "AMOUNT (PKR)", "SALE INVOICE", "NOVA"]) doc.text(label, 1, 1);
+    doc.autoTable({ body: [["Sale Invoice", "Open", "Sale Invoice 12", "AMOUNT"]], didParseCell: (data) => asked.push(data.cell.raw) });
+  };
+  assert.deepStrictEqual(await drawing("ur", draw), ["گاہک", "گاہک: TOTAL TRADERS   |   کل: 5.00 ڈیبٹ", "مسودہ #9   \u00b7   Total Traders", "رقم (PKR)", "فروخت کی انوائس \u2014 J# 4", "\u2191 up",
+    "\u200f24 دسمبر، 2026", "x \u200f24 دسمبر، 2026 04:05:06", "\u200f01 دسمبر، 2026 سے \u200f24 دسمبر، 2026 تک", ["کل", "a"], ["صرف پروفارما۔ More."], "AMOUNT", "رقم", "رقم (PKR)", "فروخت کی انوائس", "NOVA",
+    "فروخت کی انوائس", "ابھی کھلا ہے", "فروخت کی انوائس 12", "AMOUNT"]);
+  assert.deepStrictEqual([widths[0], asked.slice(0, 4)], [2, ["Sale Invoice", "Open", "Sale Invoice 12", "AMOUNT"]], "and its script still finds its own words in a table");
+  assert.deepStrictEqual(await drawing("en", draw), [...lines, [`${NOTICE.join("")} More.`], "AMOUNT", "AMOUNT", "AMOUNT (PKR)", "SALE INVOICE", "NOVA", "Sale Invoice", "Open", "Sale Invoice 12", "AMOUNT"], "nothing is touched in English");
+});
+
+test("a list for Excel says them too, and keeps its days for Excel", async () => {
+  const rows = [["Date", '"Open"', "Customer"], ["24 Dec 2026", "Open", '"He said ""Total"""'], ["", "Total: 5", "TOTAL"]];
+  const list = async (language) => {
+    const { phone, log, root } = browser();
+    root.Lists = { csv: () => rows.map((row) => row.join(",")).join("\n") };
+    await phone.speak(language, language !== "en", [], language === "en" ? null : { Date: "تاریخ", Open: "ابھی, کھلا", Total: "کل" });
+    await (await phone.csv([], JSON.stringify({ filename: "a.csv", made: ["Lists", "csv", []] }))).share();
+    return log.shared.files[0].parts[0];
+  };
+  assert.strictEqual(await list("ur"), '\uFEFFتاریخ,"ابھی, کھلا",Customer\n24 Dec 2026,"ابھی, کھلا","He said ""Total"""\n,کل: 5,TOTAL');
+  assert.strictEqual(await list("en"), `\uFEFF${rows.map((row) => row.join(",")).join("\n")}`);
 });
 
 test("a workbook is the website's own, made by the library it uses", async () => {

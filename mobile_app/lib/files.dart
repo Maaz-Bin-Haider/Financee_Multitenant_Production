@@ -1,4 +1,6 @@
 import 'amounts.dart';
+import 'drafts.dart' show draftState;
+import 'language.dart' show Phrase, tr;
 import 'phone.dart' show Format;
 import 'reports.dart' show plain;
 
@@ -86,3 +88,69 @@ List<FileOffer> logFiles(
     },
   ),
 ];
+
+/// What the website's scripts leave in English in every language, and what the
+/// app says there: the head of a column, the kind of a document, a state.
+/// web/phone.js puts these words into every file it makes.
+Map<String, String> leftInEnglish() => {
+  for (final one in const [
+    Phrase('Period'),
+    Phrase('Date'),
+    Phrase('Type'),
+    Phrase('Description'),
+    Phrase('Debit'),
+    Phrase('Credit'),
+    Phrase('Balance'),
+    Phrase('Dr'),
+    Phrase('Cr'),
+    Phrase('Opening Balance'),
+    Phrase('Opening Cash in Hand'),
+    Phrase('Opening Stock'),
+    Phrase('Owner Withdrawal'),
+    Phrase('Owner Capital Injection'),
+    Phrase('Sale Invoice'),
+    Phrase('Purchase Invoice'),
+    Phrase('Receipt'),
+    Phrase('Payment'),
+    Phrase('Sale Return'),
+    Phrase('Purchase Return'),
+    Phrase('Contra Entry'),
+    Phrase('Invoice'),
+    Phrase('Customer'),
+    Phrase('Vendor'),
+    Phrase('Party'),
+    Phrase('Item'),
+    Phrase('Serial'),
+    Phrase('Serials'),
+    Phrase('Qty'),
+    Phrase('Total'),
+    Phrase('Amount'),
+    Phrase('Method'),
+    Phrase('Cash'),
+    Phrase('Notes'),
+    Phrase('Status'),
+    Phrase('Draft'),
+    Phrase('Returns'),
+    Phrase('Generated'),
+    Phrase(
+      'PROFORMA ONLY - this is not a tax invoice and no payment is due against it. These goods are reserved; a sale invoice is raised when the rate is agreed.',
+    ),
+  ])
+    one.english: one.now,
+  for (final state in const [
+    'Open',
+    'Partially Converted',
+    'Converted',
+    'Cancelled',
+    'Sale deleted',
+    'Sale partly deleted',
+  ])
+    state: draftState(state),
+  'TOTALS': tr('Total'),
+  'Dr/Cr': '${tr('Dr')}/${tr('Cr')}',
+  'Sales Return': tr('Sale Return'),
+  'Return': tr('Sale Return'),
+  'Drafts': tr('Draft Invoices'),
+  'Reserved': tr('Pieces held'),
+  'Indicative': tr('Indicative value'),
+};

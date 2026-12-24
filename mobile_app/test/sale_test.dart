@@ -12,6 +12,7 @@ import 'package:financee_go/sale.dart';
 import 'package:financee_go/session.dart';
 import 'package:financee_go/typed.dart';
 import 'package:financee_go/unsaved.dart';
+import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -43,6 +44,38 @@ void main() {
     expect(priceOf('1,250'), (cents: 125000, problem: null));
     expect(priceOf('999999999999.99').cents, 99999999999999);
     expect([priceSent(125050), priceSent(5), priceSent(700)], ['1250.50', '0.05', '7.00']);
+  });
+
+  test('the commas of an amount that stands there go with the first change, and a typed one stays', () {
+    TextEditingValue at(String text) => TextEditingValue(
+      text: text.replaceFirst('|', ''),
+      selection: TextSelection.collapsed(offset: text.indexOf('|')),
+    );
+    String typed(String before, String after) {
+      final TextEditingValue(:text, :selection) = commasGo.formatEditUpdate(at(before), at(after));
+      return '${text.substring(0, selection.baseOffset)}|${text.substring(selection.baseOffset)}';
+    }
+
+    for (final (before, after, left) in [
+      ('5,980|', '5,9801|', '59801|'),
+      ('5,980|', '5,98|', '598|'),
+      ('1,234,567.50|', '1,234,567.5|', '1234567.5|'),
+      ('|5,980', '1|5,980', '1|5980'),
+      ('5,9|80', '5,97|80', '597|80'),
+      ('5,|980', '5|980', '5|980'),
+      ('1,250|', '1,250.|', '1250.|'),
+      ('5,980|', '7|', '7|'),
+      ('5,980|', '|', '|'),
+      // Another mark for the point, typed or pasted, is not taken away.
+      ('1,250|', '1,250,|', '1,250,|'),
+      ('1250|', '1250,|', '1250,|'),
+      ('1250,|', '1250,5|', '1250,5|'),
+      ('5,980|', '1250,50|', '1250,50|'),
+      ('1,2|', '1,25|', '1,25|'),
+      ('1,25|', '1,250|', '1,250|'),
+    ]) {
+      expect(typed(before, after), left, reason: '$before → $after');
+    }
   });
 
   test('figures typed on a keyboard of the other languages are figures', () {
