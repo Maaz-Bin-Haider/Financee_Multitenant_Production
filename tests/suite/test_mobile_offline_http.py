@@ -49,16 +49,21 @@ def with_pin(person, digits=GOOD):
 
 def awake(person):
     """The app opened again: the code it sends from now on."""
-    told = person.client.get(START).json()
-    person.headers[APP_HEADER] = told.get("scope", "")
+    told = person.client.get(START, **{APP_HEADER: "-"}).json()
+    person.headers[APP_HEADER] = told.get("scope", "-")
     return told
 
 
 def ended(person):
     """Their session has run out; the phone keeps its own cookie."""
     person.client.cookies.pop("sessionid", None)
-    person.headers[APP_HEADER] = ""
+    person.headers[APP_HEADER] = "-"
     return person
+
+
+def records(person):
+    """What the server knows of their phones, wherever among the sessions it stands."""
+    return [row for row in Session.objects.all() if row.get_decoded().get(pin.RECORD, {}).get("user") == person.user.pk]
 
 
 def tried(person, digits):
@@ -77,7 +82,7 @@ def check_pin(company, other):
     cookie = one.client.cookies[pin.COOKIE]
     chk("the phone's cookie is for the app's own addresses, and no script can read it",
         (cookie["path"], cookie["httponly"], cookie["samesite"]) == ("/mobile/", True, "Strict"), cookie.output())
-    chk("the PIN is kept nowhere as it is", GOOD not in str(Session.objects.get(session_key=cookie.value).get_decoded()))
+    chk("the PIN is kept nowhere as it is", len(records(one)) == 1 and GOOD not in str([row.get_decoded() for row in records(one)]))
     chk("the start answer knows of it", awake(one)["pin"] is True)
 
     told = tried(ended(one), GOOD)
@@ -107,7 +112,17 @@ def check_pin(company, other):
     chk("a PIN alone is of no use", stranger.post(OPEN, {"pin": GOOD}, content_type="application/json").json()
         == {"status": "forgotten"})
     stranger.cookies["sessionid"] = mine.client.cookies[pin.COOKIE].value
-    chk("nor is the phone's cookie in place of a session", stranger.get(START).json()["status"] == "signed_out")
+    chk("nor is the phone's cookie in place of a session",
+        stranger.get(START, **{APP_HEADER: "-"}).json()["status"] == "signed_out")
+    # Whoever signs in takes along what their session held before. Were that the phone's record, each sign-in
+    # with a stolen cookie would make another one, with five tries of its own.
+    thief = Person(other, in_app=True)
+    thief.user.set_password("made-up-for-this-test-3")
+    thief.user.save()
+    done = stranger.post("/authentication/login/", {"username": thief.user.get_username(), "password": "made-up-for-this-test-3"})
+    chk("nor can it be copied by signing in with it", answer(done) == (200, "success") and len(records(mine)) == 1
+        and pin.RECORD not in stranger.session, len(records(mine)))
+    chk("and the phone it is of goes on", tried(ended(mine), GOOD)["status"] == "success")
 
     # Who may set one.
     late = Person(company, in_app=True)
@@ -142,10 +157,10 @@ def check_pin(company, other):
         gone.user.save()
         chk(f"{what} ends it", tried(ended(gone), GOOD) == {"status": "forgotten"} and awake(gone)["status"] == "signed_out")
     old = with_pin(Person(company, in_app=True))
-    Session.objects.filter(session_key=old.client.cookies[pin.COOKIE].value).update(expire_date=timezone.now() - timedelta(1))
+    Session.objects.filter(pk=records(old)[0].pk).update(expire_date=timezone.now() - timedelta(1))
     chk("and so do three months without the app", tried(ended(old), GOOD) == {"status": "forgotten"})
     used = with_pin(Person(company, in_app=True))
-    row = Session.objects.filter(session_key=used.client.cookies[pin.COOKIE].value)
+    row = Session.objects.filter(pk=records(used)[0].pk)
     row.update(expire_date=timezone.now() + timedelta(days=5))
     awake(used)
     chk("while it is used, it lives on", row.get().expire_date > timezone.now() + timedelta(days=pin.DAYS - 1))
@@ -176,6 +191,10 @@ def check_website(company):
         and "/authentication/login/" in page("/home/")["Location"])
     chk("on its own page", page("/authentication/login/").status_code == 200)
     chk("and gives a script nothing", one.client.get("/home/api/cash/").status_code in (302, 401, 403))
+    typed = {path: one.client.get(path) for path in ("/mobile/api/screen/sale/", "/mobile/api/screen/ledger/", START)}
+    chk("nor do the app's own addresses, typed by hand past its lock", typed[START].json().keys() <= {"status", "language", "build"}
+        and all(told.status_code in (302, 401, 403) for path, told in typed.items() if path != START),
+        {path: (told.status_code, told.content[:120]) for path, told in typed.items()})
     chk("while the app goes on", awake(one)["status"] == "ok")
     done = one.client.post("/authentication/login/", {"username": one.user.get_username(), "password": "made-up-for-this-test-5"})
     chk("the password opens the website again", answer(done) == (200, "success") and page("/home/").status_code == 200)

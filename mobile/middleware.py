@@ -6,8 +6,8 @@ stands before it and adds only what a phone needs: a plain answer instead of the
 sign-in page, a refusal when the app is not switched on or when somebody else has
 signed in since, and nothing kept in the phone's cache. A request without the
 app's header passes untouched, except that the session of a phone with a PIN is
-nobody's there (pin.py): the PIN guards the app, and must not leave the website
-open beside it.
+nobody's there (pin.py): the PIN guards the app, and must leave neither the
+website open beside it nor the app's own addresses to whoever types them.
 """
 from django.contrib.auth.models import AnonymousUser
 from django.http import JsonResponse
@@ -19,8 +19,7 @@ from . import access, pin, shown
 
 class PhoneAppMiddleware(MiddlewareMixin):
     def process_request(self, request):
-        if (access.HEADER not in request.headers and not request.path.startswith(pin.PATH)
-                and request.session.get(pin.APP_ONLY)):
+        if access.HEADER not in request.headers and request.session.get(pin.APP_ONLY):
             request.user = AnonymousUser()
 
     def process_view(self, request, view_func, view_args, view_kwargs):

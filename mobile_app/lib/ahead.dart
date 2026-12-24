@@ -94,20 +94,29 @@ class Ahead extends ChangeNotifier {
     _running = true;
     _again = false;
     notifyListeners();
-    final whole = await _everything();
-    _running = false;
+    var whole = false;
+    try {
+      whole = await _everything();
+    } catch (_) {
+      // Something that this app does not know: the next time, perhaps.
+    } finally {
+      _running = false;
+    }
     if (_gone) return;
     if (whole) at = DateTime.now();
     notifyListeners();
     if (_may) _after(_again ? const Duration(seconds: 30) : _often);
   }
 
+  /// Whether all of it is there now.
   Future<bool> _everything() async {
     final stage = _session.stage as SignedIn, shelf = _session.shelf;
     final lists = _lists(stage);
     done = 0;
     all = lists.length;
-    if (!await _ask(lists)) return false;
+    final missed = await _ask(lists);
+    if (missed == null) return false;
+    var whole = missed.isEmpty;
     _desk.phone.fetchAhead({for (final some in stage.scripts.values) ...some});
 
     // What was known of each when it was last asked for.
@@ -129,29 +138,38 @@ class Ahead extends ChangeNotifier {
     const some = 8;
     for (var from = 0; from < late.length; from += some) {
       final part = late.sublist(from, min(from + some, late.length));
-      if (!await _ask([for (final one in part) one.reading])) return false;
-      for (final one in part) {
-        marks[_key(one.reading)] = [one.mark, now];
+      final missed = await _ask([for (final one in part) one.reading]);
+      if (missed == null) return false;
+      whole = whole && missed.isEmpty;
+      for (final (n, one) in part.indexed) {
+        if (!missed.contains(n)) marks[_key(one.reading)] = [one.mark, now];
       }
       await shelf.vault.keep(_name, jsonEncode(marks));
     }
-    return true;
+    return whole;
   }
 
   static String _key(Reading one) => '${one.path} ${jsonEncode(one.query ?? one.send)}';
 
-  Future<bool> _ask(List<Reading> some) async {
+  /// Which of them, by their places, the server could not answer just now; null
+  /// when it had to stop.
+  Future<Set<int>?> _ask(List<Reading> some) async {
+    final missed = <int>{};
     for (var from = 0; from < some.length;) {
-      if (!_may) return false;
+      if (!_may) return null;
       final told = await _session.askAhead(some.sublist(from, min(from + 40, some.length)));
-      if (told == null) return false;
-      from += told;
-      done += told;
-      if (_gone) return false;
+      if (told == null) return null;
+      missed.addAll([
+        for (final (n, settled) in told.indexed)
+          if (!settled) from + n,
+      ]);
+      from += told.length;
+      done += told.where((settled) => settled).length;
+      if (_gone) return null;
       notifyListeners();
-      await Future<void>.delayed(told == 0 ? const Duration(seconds: 3) : const Duration(milliseconds: 250));
+      await Future<void>.delayed(told.isEmpty ? const Duration(seconds: 3) : const Duration(milliseconds: 250));
     }
-    return true;
+    return missed;
   }
 
   /// The pages that the server fills in, by their names (mobile/screens.py).

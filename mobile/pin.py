@@ -5,6 +5,9 @@ of that phone, and the phone a cookie that only the app's own addresses are sent
 The two together sign the person in again when their session has ended. The record
 is a row among the sessions that signs nobody in by itself, so it needs no table
 of its own, ends by itself, and goes when a person is signed out of all devices.
+It stands there under another name than the cookie's value: as the cookie of a
+session that value finds nothing, so no sign-in can take the record along and
+make a second one of it, with five tries of its own.
 
 What it does not outlive: five wrong tries in a row, another password, an account
 that is switched off, and DAYS without the app. A password is then asked for.
@@ -13,12 +16,12 @@ A session of a phone with a PIN is the app's alone: a page of the website opened
 in the same browser does not know it, and asks for the password (middleware.py).
 """
 import re
+import secrets
 import time
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth.hashers import check_password, make_password
-from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.utils import timezone
@@ -48,11 +51,14 @@ def _peppered(user, pin):
     return salted_hmac("mobile.pin", f"{user.pk}:{pin}").hexdigest()
 
 
-def _row(request, **how):
-    key = request.COOKIES.get(COOKIE, "")
-    if not key:
-        return None
-    return Session.objects.filter(session_key=key, expire_date__gt=timezone.now(), **how).first()
+def _under(key):
+    """The name of the record of the phone that has this cookie: 40 characters, as long as one may be."""
+    return salted_hmac("mobile.phone", key).hexdigest()
+
+
+def _row(request):
+    key = request.COOKIES.get(COOKIE)
+    return key and Session.objects.filter(session_key=_under(key), expire_date__gt=timezone.now()).first()
 
 
 def _write(row, record):
@@ -77,7 +83,7 @@ def remembers(request):
 
 
 def forget(request):
-    Session.objects.filter(session_key=request.COOKIES.get(COOKIE) or "-").delete()
+    Session.objects.filter(session_key=_under(request.COOKIES.get(COOKIE, ""))).delete()
 
 
 def proved(request, asked):
@@ -92,15 +98,15 @@ def proved(request, asked):
 
 
 def set_up(request, pin):
-    """Gives this phone a PIN, in place of one it may have. The name the phone keeps for its record."""
+    """Gives this phone a PIN, in place of one it may have. What the phone keeps as its cookie."""
     forget(request)
-    row = SessionStore()
-    row[RECORD] = {"user": request.user.pk, "auth": request.user.get_session_auth_hash(),
-                   "pin": make_password(_peppered(request.user, pin)), "wrong": 0}
-    row.set_expiry(DAYS * 24 * 60 * 60)
-    row.create()
+    key = secrets.token_urlsafe(32)
+    record = {"user": request.user.pk, "auth": request.user.get_session_auth_hash(),
+              "pin": make_password(_peppered(request.user, pin)), "wrong": 0}
+    Session.objects.create(session_key=_under(key), session_data=Session.objects.encode({RECORD: record}),
+                           expire_date=timezone.now() + timezone.timedelta(days=DAYS))
     request.session[APP_ONLY] = True
-    return row.session_key
+    return key
 
 
 def tried(request, pin):

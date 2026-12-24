@@ -67,7 +67,12 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
     setState(() => _busy = true);
     // The last dot is filled before the work begins.
     await WidgetsBinding.instance.endOfFrame;
-    final said = await widget.full(_typed);
+    String? said;
+    try {
+      said = await widget.full(_typed);
+    } catch (_) {
+      said = tr('Something went wrong. Please try again.'); // and never a wheel that turns for good
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;

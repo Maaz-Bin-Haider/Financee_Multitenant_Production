@@ -77,6 +77,19 @@ test("a wrong PIN says how many tries are left, the right one starts again", asy
   assert.equal(store.stores.door.size, 1);
 });
 
+test("on a phone that is full no try is made that is not counted, and a right one that was opens it", async () => {
+  const { store, vault } = await opened();
+  await vault.keep("/x/", LEDGER);
+  vault.lock();
+  const put = store.put, full = async () => { throw new Error("QuotaExceededError"); };
+  store.put = full;
+  await assert.rejects(vault.open("274961"));
+  assert.equal(await vault.find("/x/"), null, "it stays locked");
+  store.put = async (...what) => { store.put = full; return put(...what); }; // room for one more
+  assert.equal(await vault.open("274961"), -1);
+  assert.equal(await vault.find("/x/"), LEDGER);
+});
+
 test("the fifth wrong one removes everything", async () => {
   const { store, vault } = await opened();
   await vault.keep("/x/", LEDGER);

@@ -15,7 +15,7 @@
                      keeps nothing
    open(pin)         -1 once it is open; else how many tries are left. A try is
                      counted before it is made, and after the last wrong one
-                     everything is gone
+                     everything is gone. It fails where it cannot be counted
    lock()            the keys are forgotten until the next open()
    forget()          the PIN and all that is kept are removed
    find(name)        what is kept under a name, or null; null while locked
@@ -170,7 +170,7 @@
         if (left <= 0) await forget();
         return left;
       }
-      await store.put("door", "pin", { ...record, wrong: 0 });
+      await store.put("door", "pin", { ...record, wrong: 0 }).catch(() => {}); // it is open all the same
       store.before("kept", Date.now() - OLD).catch(() => {});
       return -1;
     }

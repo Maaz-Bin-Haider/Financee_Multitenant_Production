@@ -192,6 +192,10 @@ class Session extends ChangeNotifier {
   /// Whether the vault is open: from the PIN until the next lock.
   bool _opened = false;
 
+  /// How often the app was left. A PIN that was still being looked at then opens
+  /// nothing: somebody else may hold the phone by now.
+  int _times = 0;
+
   /// The last question had no answer from the server: what is shown is what this
   /// phone kept, and nothing can be saved.
   final cut = ValueNotifier(false);
@@ -244,21 +248,30 @@ class Session extends ChangeNotifier {
     if (_door case final door? when !_cleared) {
       switch (answer.status) {
         case 'ok' when answer.body['owner'] == door.owner:
-          if (_opened) await shelf.begin(answer.body);
+          if (_opened) await _shelve(() => shelf.begin(answer.body));
         case 'ok':
           await _forget(); // somebody else signed in on this phone
         case 'signed_out':
-          return lock(); // the PIN signs them in again
+          return _lock(); // the PIN signs them in again
         case '':
           break;
         default:
-          await shelf.clear(); // no longer allowed: nothing of the company stays here
+          await _shelve(shelf.clear); // no longer allowed: nothing of the company stays here
       }
     }
     final said = _farewell;
     final next = await _stageOf(answer, message: said);
     if (next is! Stopped) _farewell = '';
     _go(next);
+  }
+
+  /// Where the browser does not take away what should go, none of it is shown.
+  Future<void> _shelve(Future<void> Function() change) async {
+    try {
+      await change();
+    } catch (_) {
+      shelf.close();
+    }
   }
 
   // ── The PIN ────────────────────────────────────────────────────
@@ -283,8 +296,13 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// From now on the PIN is asked for.
+  /// The app was left: from now on the PIN is asked for.
   void lock() {
+    _times++;
+    _lock();
+  }
+
+  void _lock() {
     if (_door == null || _locked) return;
     _locked = true;
     _shut();
@@ -297,7 +315,9 @@ class Session extends ChangeNotifier {
     shelf.close();
   }
 
-  void _unlocked() {
+  /// The PIN was right, unless the app was left since it was typed.
+  void _unlocked(int times) {
+    if (_door != null && times != _times) return _shut();
     _locked = false;
     notifyListeners();
   }
@@ -306,12 +326,19 @@ class Session extends ChangeNotifier {
   /// asked meanwhile. Null once the app is open, or the password is asked for;
   /// otherwise what to say.
   Future<String?> unlock(String pin) async {
+    final times = _times, cleared = _cleared;
+    int? tries;
+    try {
+      if (!cleared) tries = await vault.open(pin);
+    } catch (_) {
+      _cleared = true; // the phone is full, say: this time the server alone looks at the PIN, and counts
+    }
     if (_cleared) {
       final said = await _settle(pin);
-      if (said == null) _unlocked();
+      said == null ? _unlocked(times) : _cleared = cleared;
       return said;
     }
-    switch (await vault.open(pin)) {
+    switch (tries) {
       case null:
         _opened = true;
       case 0:
@@ -324,12 +351,12 @@ class Session extends ChangeNotifier {
     if (kept == null) {
       // Nothing is shown before the server was asked.
       final said = await _settle(pin);
-      said == null ? _unlocked() : _shut();
+      said == null ? _unlocked(times) : _shut();
       return said;
     }
     if (_stage is! SignedIn) _go(await _stageOf(Answer(200, kept)));
     _checking ??= _settle(pin).whenComplete(() => _checking = null);
-    _unlocked();
+    _unlocked(times);
     return null;
   }
 
@@ -344,6 +371,7 @@ class Session extends ChangeNotifier {
         final told = await _api.postJson('${_pin}open/', {'pin': pin});
         switch (told.status) {
           case 'success':
+            _token = _api.token; // theirs, also when the next answer does not come
             answer = await _api.get(_start);
           case 'wrong' when _cleared:
             return _wrong(told.number('left'));
@@ -393,8 +421,9 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> _endThere() async {
-    await _api.postJson('${_pin}forget/', const {});
-    await _api.get(_out);
+    for (final answer in [await _api.postJson('${_pin}forget/', const {}), await _api.get(_out)]) {
+      if (answer.code >= 500) throw const NoAnswer(); // it is being renewed, and has not done it
+    }
     vault.leaving = false;
   }
 
@@ -435,7 +464,7 @@ class Session extends ChangeNotifier {
   /// This phone opens with the password again. Null, or what to say.
   Future<String?> removePin() async {
     try {
-      await _api.postJson('${_pin}forget/', const {});
+      if (!(await _api.postJson('${_pin}forget/', const {})).done) return _went;
     } on NoAnswer {
       return NoAnswer.message;
     }
@@ -488,33 +517,47 @@ class Session extends ChangeNotifier {
           : send != null
           ? _api.postJson(path, send, key: key, version: version, files: files)
           : _api.get(path, query: query, until: until, raw: raw));
-    } on NoAnswer {
+    } on NoAnswer catch (none) {
       waiting = false;
       if (given) rethrow; // nobody waits for it any more
-      cut.value = true;
+      // After one that took too long, a short question says whether there is
+      // internet. If there is, the long one is not sent again by itself.
+      none.late ? _check().ignore() : cut.value = true;
       if (await found case final kept?) return kept;
       rethrow;
     }
     waiting = false;
     cut.value = false;
-    // The website is being renewed, or in trouble.
-    if (answer.code >= 500 && answer.json == null) return await found ?? answer;
+    if (_passing(answer)) {
+      if (await found case final kept?) return kept;
+    }
     if (_stage is SignedIn && _unsure(answer)) {
       // Several figures ask at once, and one question settles it for all.
       final before = _api.scope;
-      await (_checking ??= refresh(quietly: true).whenComplete(() => _checking = null));
+      await _check();
       // The PIN has signed them in again meanwhile.
       if (one != null && _stage is SignedIn && _api.scope != before && !given) {
         return ask(path, query: query, send: send, until: until);
       }
     }
-    if (one != null) (_good(answer) ? shelf.keep(one, answer) : shelf.drop(one)).ignore();
+    if (one != null && _good(answer)) shelf.keep(one, answer).ignore();
+    if (one != null && !_good(answer) && !_passing(answer) && !_unsigned(answer)) shelf.drop(one).ignore();
     return answer;
   }
+
+  /// Asks who is signed in, once for all who want to know.
+  Future<void> _check() => _checking ??= refresh(quietly: true).whenComplete(() => _checking = null);
 
   /// One that is worth keeping: it answers what was asked.
   static bool _good(Answer answer) =>
       answer.code == 200 && answer.json != null && (answer.status.isEmpty || answer.done);
+
+  /// The website is being renewed, in trouble, or was asked too often: it says
+  /// nothing about what was asked.
+  static bool _passing(Answer answer) => answer.code >= 500 || answer.code == 429;
+
+  /// Nor does this: it is about the sign-in.
+  static bool _unsigned(Answer answer) => answer.code == 401 || answer.code == 409;
 
   Future<Answer?> _found(Reading one) async {
     try {
@@ -525,9 +568,9 @@ class Session extends ChangeNotifier {
   }
 
   /// Has the server answer many questions at once, to be kept for later
-  /// (mobile/ahead.py). How many it answered; 0 when others are being served,
-  /// and null when it will not or cannot.
-  Future<int?> askAhead(List<Reading> some) async {
+  /// (mobile/ahead.py). Of each that it answered, whether that settles it; of
+  /// none when others are being served, and null when it will not or cannot.
+  Future<List<bool>?> askAhead(List<Reading> some) async {
     try {
       final answer = await _api.postJson('/mobile/api/ahead/', {
         'asks': [
@@ -538,16 +581,17 @@ class Session extends ChangeNotifier {
             },
         ],
       });
-      if (answer.status == 'busy') return 0;
+      if (answer.status == 'busy') return const [];
       if (!answer.done) return null;
-      final told = rowsOf(answer.body['answers']);
-      for (final (n, row) in told.indexed) {
+      final settled = <bool>[];
+      for (final (n, row) in rowsOf(answer.body['answers']).indexed) {
         final one = Answer((row['code'] as num).toInt(), row['json'], version: row['version'] as String?);
         // Each on its own, so that the app stays quick while it does this.
         if (_good(one)) await shelf.keep(some[n], one);
-        if (one.code == 403) await shelf.drop(some[n]);
+        if (one.code == 403 || one.code == 404) await shelf.drop(some[n]);
+        settled.add(!_passing(one));
       }
-      return told.length;
+      return settled;
     } on NoAnswer {
       return null;
     }
@@ -618,7 +662,7 @@ class Session extends ChangeNotifier {
   /// Signs out. Null, or why the user is still signed in.
   Future<String?> signOut() async {
     try {
-      if (_door != null) await _api.postJson('${_pin}forget/', const {});
+      if (_door != null && !(await _api.postJson('${_pin}forget/', const {})).done) return _went;
       await _api.get(_out);
     } on NoAnswer {
       return NoAnswer.message;
@@ -640,6 +684,8 @@ class Session extends ChangeNotifier {
       await _api.post('/settings/', fields: {'language': wanted.name});
       final answer = await _api.get(_start);
       if (Language.of(answer.body['language'] as String?) != wanted) return _went;
+      // The app opens anew with what was kept, and speaks the language that is in it.
+      if (_opened) await _shelve(() => shelf.begin(answer.body));
       _go(await _stageOf(answer));
       return null;
     } on NoAnswer {

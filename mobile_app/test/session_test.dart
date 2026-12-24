@@ -24,7 +24,7 @@ void main() {
       '/x/': {'status': 'ok'},
     });
     await site.session.refresh();
-    expect(site.asked.single.headers['X-Financee-Go'], '');
+    expect(site.asked.single.headers['X-Financee-Go'], '-', reason: 'never empty: a proxy may drop it');
     await site.session.ask('/x/');
     final sent = site.asked.last.headers;
     expect(sent['X-Financee-Go'], 'scope-sara');
@@ -192,7 +192,7 @@ void main() {
     expect(await site.session.signOut(), null);
     expect(site.session.stage, isA<SignedOut>());
     await site.session.refresh();
-    expect(site.asked.last.headers['X-Financee-Go'], '', reason: 'nothing of the last person is sent on');
+    expect(site.asked.last.headers['X-Financee-Go'], '-', reason: 'nothing of the last person is sent on');
   });
 
   test('signed out is signed out, though nothing more is heard', () async {

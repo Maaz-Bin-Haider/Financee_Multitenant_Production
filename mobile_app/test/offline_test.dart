@@ -179,6 +179,116 @@ void main() {
       expect(await phone.session.unlock(bad), 'Wrong PIN. Tries left: 4');
     });
 
+    test('that is still being looked at when the app is left opens nothing', () async {
+      // Nothing is kept on this phone yet, so the server is asked first.
+      final late = Completer<Object?>(), vault = FakeVault.of(good);
+      final phone = Site(site({start: (_) => late.future}), vault: vault);
+      await phone.session.begin();
+      final typed = phone.session.unlock(good);
+      await pumpEventQueue();
+      phone.session.lock();
+      late.complete(may());
+      expect(await typed, null);
+      expect((phone.session.locked, vault.isOpen, phone.session.shelf.open), (true, false, false));
+      expect(await phone.session.unlock(good), null);
+      expect(phone.session.locked, false);
+    });
+
+    test('is looked at by the server alone where the phone is full', () async {
+      final vault = await seen(site(), [reading(cashAt)]);
+      vault.broken = true;
+      final phone = Site(
+        site({
+          openAt: (http.Request asked) =>
+              (jsonDecode(asked.body) as Json)['pin'] == good ? {'status': 'success'} : {'status': 'wrong', 'left': 3},
+        }),
+        vault: vault,
+      )..offline = true;
+      await phone.session.begin();
+      expect(await phone.session.unlock(good), NoAnswer.message, reason: 'never opened without being counted');
+      phone.offline = false;
+      expect(await phone.session.unlock(bad), 'Wrong PIN. Tries left: 3');
+      expect(phone.session.locked, true);
+      expect(await phone.session.unlock(good), null);
+      expect((phone.session.locked, phone.session.stage is SignedIn), (false, true));
+      phone.session.lock();
+      vault.broken = false;
+      final before = phone.askedFor(openAt).length;
+      expect(await phone.session.unlock(good), null);
+      expect(phone.askedFor(openAt).length, before, reason: 'the phone looks at it itself again');
+    });
+
+    test('that signed them in keeps the page, also when the next answer does not come', () async {
+      final vault = await seen(site(), [reading(cashAt)]);
+      late final Site phone;
+      var inside = false;
+      phone = Site(
+        site({
+          start: (_) => inside ? may({'scope': 'scope-2'}) : signedOut,
+          openAt: (_) {
+            inside = phone.offline = true;
+            phone.token = 'token-2'; // the website gives a new one to whoever signs in
+            return {'status': 'success'};
+          },
+        }),
+        vault: vault,
+      );
+      await phone.session.begin();
+      await phone.session.unlock(good);
+      await pumpEventQueue();
+      expect((phone.session.stage is SignedIn, phone.session.cut.value), (true, true));
+      final stages = <Stage>[];
+      phone.session.addListener(() => stages.add(phone.session.stage));
+      phone.offline = false;
+      await phone.session.refresh(quietly: true);
+      expect(stages.where((one) => one is! SignedIn), isEmpty);
+      expect((phone.session.stage as SignedIn).scope, 'scope-2');
+    });
+
+    test('is asked for once when another language is chosen', () async {
+      var spoken = 'en';
+      final answers = site({
+        start: (_) => may({'language': spoken}),
+        '/settings/': (_) {
+          spoken = 'hi';
+          return {'status': 'success'};
+        },
+      });
+      final vault = FakeVault.of(good), first = Site(answers, vault: vault);
+      await first.session.begin();
+      await first.session.unlock(good);
+      await pumpEventQueue();
+      expect(await first.session.choose(Language.hi), null);
+      expect(first.restarts, 1);
+      final next = Site(answers, vault: vault, last: Language.hi);
+      await next.session.begin();
+      await next.session.unlock(good);
+      await pumpEventQueue();
+      expect((next.restarts, next.session.locked, next.session.stage is SignedIn), (0, false, true));
+    });
+
+    test('is not given up while the server has not heard of it', () async {
+      const renewed = Told({}, code: 502);
+      final vault = await seen(site(), [reading(cashAt)]);
+      final phone = Site(site({logout: renewed}), vault: vault);
+      await phone.session.begin();
+      await phone.session.leave();
+      expect((phone.session.stage is Stopped, vault.leaving), (true, true), reason: 'the sign-in is still there');
+      phone.answers[logout] = (_) {
+        phone.answers[start] = signedOut;
+        return 'signed out';
+      };
+      await phone.session.refresh();
+      expect((phone.session.stage is SignedOut, vault.leaving), (true, false));
+
+      final kept = await seen(site(), [reading(cashAt)]), other = Site(site({forgetAt: renewed}), vault: kept);
+      await other.session.begin();
+      await other.session.unlock(good);
+      expect(await other.session.removePin(), startsWith('Something went wrong'));
+      expect(await other.session.signOut(), startsWith('Something went wrong'));
+      expect((other.session.door?.name, kept.whose?.name, other.askedFor(logout).length), ('sara', 'sara', 0));
+    });
+
     test('is set with the password where the server wants it, and is told what is wrong', () async {
       final vault = FakeVault();
       final phone = Site(
@@ -326,6 +436,24 @@ void main() {
       await phone.session.ask(cashAt);
       await pumpEventQueue();
       expect(vault.kept.keys.where((name) => name.contains(cashAt)), isEmpty);
+    });
+
+    test('outlasts a server that is in trouble or was asked too often', () async {
+      for (final code in [429, 500, 502]) {
+        final vault = await seen(site(), [reading(cashAt)]);
+        final phone = Site(
+          site({
+            cashAt: Told({'status': 'error'}, code: code),
+          }),
+          vault: vault,
+        );
+        await phone.session.begin();
+        await phone.session.unlock(good);
+        for (var n = 0; n < 2; n++) {
+          final answer = await phone.session.ask(cashAt);
+          expect((answer.body['cash_balance'], answer.at != null), ('1250.00', true), reason: '$code, time $n');
+        }
+      }
     });
 
     test('is never a search, a save or a file, and nothing at all without a PIN', () async {
@@ -571,8 +699,43 @@ void main() {
     expect(phone.askedFor('/sale/sales/').length, 1);
   });
 
+  testWidgets(
+    'an answer that takes too long is not taken for a lack of internet, and is not asked for again and again',
+    (tester) async {
+      final phone = Site(site({'/slow/': (_) => Completer<Object?>().future}), vault: FakeVault.of(good));
+      await phone.session.begin();
+      await phone.session.unlock(good);
+      final cuts = <bool>[];
+      phone.session.cut.addListener(() => cuts.add(phone.session.cut.value));
+      Object? said;
+      Future<void> slow() async {
+        try {
+          await phone.session.ask('/slow/');
+        } on NoAnswer catch (none) {
+          said = none;
+        }
+      }
+
+      slow().ignore();
+      final before = phone.askedFor(start).length;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pump();
+      expect((said as NoAnswer).late, true);
+      expect(phone.askedFor(start).length, before + 1);
+      expect(cuts, isEmpty);
+
+      // But when the short question gets no answer either, there is none.
+      slow().ignore();
+      phone.offline = true;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pump();
+      expect(phone.session.cut.value, true);
+    },
+  );
+
   testWidgets('all is fetched ahead, and the next time only what has changed', (tester) async {
     final asked = <String>[];
+    var trouble = 'FALCON'; // the server cannot make their ledger just now
     Object? answerTo(Map<String, Object?> answers, Json ask) {
       final path = Uri.parse(ask['path'] as String).path;
       asked.add('$path ${ask['send'] ?? ''}');
@@ -601,6 +764,7 @@ void main() {
         'answers': [
           for (final ask in (jsonDecode(request.body) as Json)['asks'] as List)
             switch (answerTo(answers, ask as Json)) {
+              _ when (ask['send'] as Json?)?['party_name'] == trouble => {'code': 500},
               final json? => {'code': 200, 'json': json},
               null => {'code': 404},
             },
@@ -621,17 +785,28 @@ void main() {
     expect(ledgers().length, 2);
     expect(ledgers().first, contains('AL NOOR'), reason: 'who owes comes first');
     expect(made.fetched, isNotEmpty);
-    asked.clear();
+
+    // What did not come the first time does the next, and only that.
+    Future<void> next() async {
+      asked.clear();
+      await tester.pump(const Duration(minutes: 15));
+      for (var n = 0; n < 200; n++) {
+        await tester.pump(const Duration(milliseconds: 260));
+      }
+    }
+
+    trouble = '';
+    await next();
+    expect(ledgers().single, contains('FALCON'));
+    await next();
+    expect(ledgers(), isEmpty);
     answers['/accountsReports/trial-balance/'] = {
       'rows': [
         {'party_name': 'AL NOOR', 'balance': '10.00'},
         {'party_name': 'FALCON', 'balance': '55.00'},
       ],
     };
-    await tester.pump(const Duration(minutes: 15));
-    for (var n = 0; n < 200; n++) {
-      await tester.pump(const Duration(milliseconds: 260));
-    }
+    await next();
     expect(ledgers().single, contains('FALCON'));
 
     // Any days of it can be looked at without internet then.

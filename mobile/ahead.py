@@ -10,6 +10,7 @@ person may ask while they work.
 """
 import io
 import json
+import secrets
 import time
 from urllib.parse import urlsplit
 
@@ -51,6 +52,7 @@ HOME = "/home/api/"
 MOST = 40        # addresses in one request
 SECONDS = 1.0    # after which it answers with what it has, and the phone asks for the rest
 AT_ONCE = 2      # phones served at the same moment, of all companies: the website comes first
+HELD = 60        # seconds a place is kept for one of them, should it never be given back
 
 _handler = None
 
@@ -100,14 +102,15 @@ def _answer(request, asked):
     return told
 
 
-def _place():
+def _place(whose):
     """One of the places there are, or None: then the phone comes again in a moment."""
-    return next((f"mobile:ahead:{n}" for n in range(AT_ONCE) if cache.add(f"mobile:ahead:{n}", 1, 20)), None)
+    return next((f"mobile:ahead:{n}" for n in range(AT_ONCE) if cache.add(f"mobile:ahead:{n}", whose, HELD)), None)
 
 
 def answers(request, asks):
     """The answers to the first of these, as many as there was time for; None when it is another's turn."""
-    place = _place()
+    whose = secrets.token_hex(8)
+    place = _place(whose)
     if place is None:
         return None
     try:
@@ -118,4 +121,5 @@ def answers(request, asks):
                 break
         return told
     finally:
-        cache.delete(place)
+        if cache.get(place) == whose:  # and not another's by now, after more than HELD
+            cache.delete(place)

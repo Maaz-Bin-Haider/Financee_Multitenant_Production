@@ -10,7 +10,11 @@ import 'language.dart';
 
 /// The server gave no answer: no internet, or it cannot be reached.
 class NoAnswer implements Exception {
-  const NoAnswer();
+  const NoAnswer({this.late = false});
+
+  /// It took too long. That alone does not mean that there is no internet: a
+  /// long report over a weak line does too.
+  final bool late;
 
   static String get message => tr('No answer from the server. Check your internet connection and try again.');
 }
@@ -110,11 +114,12 @@ class Api {
 
   /// [until] gives the question up: a newer one has taken its place.
   Future<Answer> get(String path, {Map<String, String>? query, Future<void>? until, bool raw = false}) => _send(
-    http.AbortableRequest(
+    (over) => http.AbortableRequest(
       'GET',
       query == null ? Uri.parse(path) : Uri(path: path, queryParameters: query),
-      abortTrigger: until,
+      abortTrigger: over,
     ),
+    until: until,
     patience: raw ? _filePatience : _patience,
     raw: raw,
   );
@@ -171,27 +176,27 @@ class Api {
     String? key,
     String? version,
   ) {
-    final over = Completer<void>();
     final size = files.fold(0, (sum, one) => sum + one.$2.bytes.length);
     return _send(
-      _guarded<http.MultipartRequest>(
-          http.AbortableMultipartRequest('POST', Uri.parse(path), abortTrigger: over.future),
-          key,
-          version,
-        )
-        ..files.addAll([
-          for (final MapEntry(key: name, value: all) in fields.entries)
-            for (final one in all) http.MultipartFile.fromString(name, one),
-          for (final (kind, file) in files)
-            http.MultipartFile.fromBytes(
-              kind.field,
-              file.bytes,
-              filename: file.name,
-              contentType: MediaType.parse(file.type),
-            ),
-        ]),
+      (over) =>
+          _guarded<http.MultipartRequest>(
+              http.AbortableMultipartRequest('POST', Uri.parse(path), abortTrigger: over),
+              key,
+              version,
+            )
+            ..files.addAll([
+              for (final MapEntry(key: name, value: all) in fields.entries)
+                for (final one in all) http.MultipartFile.fromString(name, one),
+              for (final (kind, file) in files)
+                http.MultipartFile.fromBytes(
+                  kind.field,
+                  file.bytes,
+                  filename: file.name,
+                  contentType: MediaType.parse(file.type),
+                ),
+            ]),
       patience: _patienceFor(size),
-    ).whenComplete(over.complete); // what is still on its way after that is of no use
+    );
   }
 
   T _guarded<T extends http.BaseRequest>(T request, String? key, String? version) => request
@@ -199,24 +204,42 @@ class Api {
     ..headers['X-CSRFToken'] = _csrfToken() ?? '';
 
   Future<Answer> _post(String path, String type, String body, String? key, String? version) => _send(
-    _guarded<http.Request>(http.Request('POST', Uri.parse(path)), key, version)
+    (over) => _guarded<http.Request>(http.AbortableRequest('POST', Uri.parse(path), abortTrigger: over), key, version)
       ..headers['Content-Type'] = type
       ..body = body,
   );
 
-  Future<Answer> _send(http.BaseRequest request, {Duration patience = _patience, bool raw = false}) async {
+  /// [make] is given what ends the request: nobody waits for it any more, and
+  /// what is still on its way then is of no use.
+  Future<Answer> _send(
+    http.BaseRequest Function(Future<void> over) make, {
+    Future<void>? until,
+    Duration patience = _patience,
+    bool raw = false,
+  }) async {
+    final over = Completer<void>();
+    void end() {
+      if (!over.isCompleted) over.complete();
+    }
+
+    until?.whenComplete(end);
+    final request = make(over.future);
     request.headers['Accept'] = 'application/json';
     // Tells the website this is no page load: a refusal is then JSON, and an
     // ended session a 401 instead of the sign-in page.
     request.headers['X-Requested-With'] = 'XMLHttpRequest';
-    request.headers['X-Financee-Go'] = scope;
+    // Never empty: a phone's session is nobody's without this, and not every
+    // proxy hands on a header with nothing in it.
+    request.headers['X-Financee-Go'] = scope.isEmpty ? '-' : scope;
     final http.Response response;
     try {
       response = await _client.send(request).then(http.Response.fromStream).timeout(patience);
     } on http.ClientException {
       throw const NoAnswer();
     } on TimeoutException {
-      throw const NoAnswer();
+      throw const NoAnswer(late: true);
+    } finally {
+      end();
     }
     final file = raw && response.statusCode == 200;
     return Answer(

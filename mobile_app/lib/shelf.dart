@@ -62,15 +62,17 @@ class Shelf {
       if (before != null) await vault.clear();
       return;
     }
-    if (before != null && _rights((jsonDecode(before) as Json)['body'] as Json) != _rights(start)) await vault.clear();
+    if (before != null && _rights((jsonDecode(before) as Json)['body'] as Json) != _rights(start)) await clear();
     _until = DateTime.parse('${start['offline_until']}');
     _today = start['today'] as String;
     await vault.keep(_start, jsonEncode({'body': start}));
     await vault.keep(_seen, '${DateTime.now().millisecondsSinceEpoch}');
   }
 
-  /// The start answer that was kept, while it still holds without the server;
-  /// a clock that was turned back does not make it last longer. Opens the shelf.
+  /// The start answer that was kept, while it still holds without the server.
+  /// A clock that was turned back by more than a day opens nothing; whoever sets
+  /// it again and again to the last day it held can go on (MOBILE_APP_PLAN.md,
+  /// 13). Opens the shelf.
   Future<Json?> resume() async {
     final kept = await vault.find(_start), seen = int.tryParse(await vault.find(_seen) ?? '');
     if (kept == null || seen == null) return null;

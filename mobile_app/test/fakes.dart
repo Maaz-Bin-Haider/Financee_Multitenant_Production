@@ -107,6 +107,9 @@ class FakeVault implements Vault {
   int wrong = 0;
   bool isOpen = false;
   bool keepsNothing = false;
+
+  /// The phone is full: not even a try of the PIN can be counted.
+  bool broken = false;
   final Map<String, String> kept = {};
 
   /// A phone on which [pin] was set, and the app closed.
@@ -132,6 +135,7 @@ class FakeVault implements Vault {
 
   @override
   Future<int?> open(String pin) async {
+    if (broken) throw StateError('QuotaExceededError');
     if (pin == this.pin) {
       wrong = 0;
       isOpen = true;
