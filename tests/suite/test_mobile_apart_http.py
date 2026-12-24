@@ -126,12 +126,13 @@ def every_address():
         yield from filled_in
 
 
-def everything_asked(n, word, serial, action="current"):
-    """One request that says all that any address asks for: each takes what it knows."""
+def everything_asked(n, word, serial, action="current", who=None):
+    """One request that says all that any address asks for: each takes what it knows. ``who`` is a person's number, which
+    counts through all companies: a document's number may be the asker's own."""
     numbers = ("current_id", "id", "sale_id", "purchase_id", "return_id", "invoice_id", "bill_id", "entry_id", "draft_invoice_id",
-               "draft_return_id", "transfer_id", "location_id", "party_id", "item_id", "txn_id", "journal_id", "user", "from_id", "to_id")
+               "draft_return_id", "transfer_id", "location_id", "party_id", "item_id", "txn_id", "journal_id", "from_id", "to_id")
     party, item = ((CUSTOMER, PHONE) if word is None else (f"{word} PARTY", f"{word} ITEM"))
-    return {**dict.fromkeys(numbers, n), **YEAR, "action": action, "nav": action, "party_name": party, "search_name": party, "party": party,
+    return {**dict.fromkeys(numbers, n), "user": who or n, **YEAR, "action": action, "nav": action, "party_name": party, "search_name": party, "party": party,
             "item_name": item, "item": item, "serial": serial, "serials": [serial], "term": word or "TWIN", "q": word or "TWIN",
             "query": word or "TWIN", "search": word or "TWIN", "date": "2025-12-04", "as_of_date": TODAY, "days": 30, "year": 2025,
             "month": 12, "report": "serial-ledger", "include_cash": 1, "granularity": "month", "format": "pdf", "token": "x", "kind": "sale",
@@ -173,10 +174,10 @@ def run(twins):
     everywhere = sorted(set(every_address()))
     leaked, told, broken, own, count = [], [], [], set(), 0
 
-    def ask(address, n, word, serial, action="current"):
+    def ask(address, n, word, serial, action="current", who=None):
         nonlocal count
         where = address.format(n=n, word=serial)
-        for how, status, said in asked(me, where, everything_asked(n, word, serial, action)):
+        for how, status, said in asked(me, where, everything_asked(n, word, serial, action, who)):
             count += 1
             # A report takes JSON alone, and its page never sends it anything else.
             if status >= 500 and how != "form":
@@ -191,12 +192,13 @@ def run(twins):
             for how, status, said in ask(address, n, None, f"{'ABCD'[n % 4]}-1"):
                 if THEIRS.lower() in said.lower():
                     leaked.append((how, address, n, said[max(0, said.lower().find(THEIRS.lower()) - 80):][:200]))
-    # What only the other has, beside what nobody has.
+    # What only the other has, its people too, beside what nobody has.
+    person = theirs.owner.user.pk
     for address in everywhere:
         for n, serial, nobody in ((first_only_theirs, "A-3", "A-7"), (theirs_last, f"{THEIRS}-1", f"{NOBODY}-1")):
             for action in ("current", "delete"):
-                one = [(how, status, shape(said, THEIRS, serial)) for how, status, said in ask(address, n, THEIRS, serial, action)]
-                two = [(how, status, shape(said, NOBODY, nobody)) for how, status, said in ask(address, n + MANY, NOBODY, nobody, action)]
+                one = [(how, status, shape(said, THEIRS, serial)) for how, status, said in ask(address, n, THEIRS, serial, action, person)]
+                two = [(how, status, shape(said, NOBODY, nobody)) for how, status, said in ask(address, n + MANY, NOBODY, nobody, action, person + MANY)]
                 if one != two:
                     told.append((address, n, action, [(a[:2], b[1], *difference(a[2], b[2]))
                                                           for a, b in zip(one, two) if a != b][:1]))
