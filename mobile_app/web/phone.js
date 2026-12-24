@@ -140,8 +140,8 @@
     "against it. These goods are reserved; a sale invoice is raised when the ", "rate is agreed."];
 
   function part(text) {
-    const side = /^([\d,.]+) (Dr|Cr)$/.exec(text);
-    if (side) return `${side[1]} ${left[side[2]] || side[2]}`;
+    const side = /^(|.*\s)([\d,]+\.\d\d) (Dr|Cr)$/s.exec(text);
+    if (side) return `${side[1]}${side[2]} ${left[side[3]] || side[3]}`;
     const [, , word, more = ""] = PART.exec(text);
     return Object.hasOwn(left, word) ? left[word] + more : text;
   }

@@ -622,7 +622,7 @@ test("what the website's scripts leave in English is said in the app's language,
     return once;
   };
   const asked = [], widths = [];
-  const lines = ["Customer", "Customer: TOTAL TRADERS   |   Total: 5.00 Dr", "Draft #9   \u00b7   Total Traders", "Amount (PKR)", "\u2191 Sale Invoice \u2014 J# 4", "\u2191 up",
+  const lines = ["Customer", "Customer: TOTAL TRADERS   |   Total: 5.00 Dr", "Draft #9   \u00b7   Total Traders", "Amount (PKR)", "بیلنس 1,250.00 Dr", "loan 5 Dr", "\u2191 Sale Invoice \u2014 J# 4", "\u2191 up",
     "24 Dec 2026", "x 24 Dec 2026 at 04:05:06", "01 Dec 2026 to 24 Dec 2026", ["Total", "a"]];
   const draw = (doc, root) => {
     for (const line of lines) doc.text(line, 1, 1);
@@ -633,7 +633,7 @@ test("what the website's scripts leave in English is said in the app's language,
     for (const label of ["AMOUNT", "AMOUNT (PKR)", "SALE INVOICE", "NOVA"]) doc.text(label, 1, 1);
     doc.autoTable({ body: [["Sale Invoice", "Open", "Sale Invoice 12", "AMOUNT"]], didParseCell: (data) => asked.push(data.cell.raw) });
   };
-  assert.deepStrictEqual(await drawing("ur", draw), ["گاہک", "گاہک: TOTAL TRADERS   |   کل: 5.00 ڈیبٹ", "مسودہ #9   \u00b7   Total Traders", "رقم (PKR)", "فروخت کی انوائس \u2014 J# 4", "\u2191 up",
+  assert.deepStrictEqual(await drawing("ur", draw), ["گاہک", "گاہک: TOTAL TRADERS   |   کل: 5.00 ڈیبٹ", "مسودہ #9   \u00b7   Total Traders", "رقم (PKR)", "بیلنس 1,250.00 ڈیبٹ", "loan 5 Dr", "فروخت کی انوائس \u2014 J# 4", "\u2191 up",
     "\u200f24 دسمبر، 2026", "x \u200f24 دسمبر، 2026 04:05:06", "\u200f01 دسمبر، 2026 سے \u200f24 دسمبر، 2026 تک", ["کل", "a"], ["صرف پروفارما۔ More."], "AMOUNT", "رقم", "رقم (PKR)", "فروخت کی انوائس", "NOVA",
     "فروخت کی انوائس", "ابھی کھلا ہے", "فروخت کی انوائس 12", "AMOUNT"]);
   assert.deepStrictEqual([widths[0], asked.slice(0, 4)], [2, ["Sale Invoice", "Open", "Sale Invoice 12", "AMOUNT"]], "and its script still finds its own words in a table");
