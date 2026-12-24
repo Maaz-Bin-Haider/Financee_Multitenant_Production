@@ -96,6 +96,8 @@ class Tile extends StatelessWidget {
                               alignment: AlignmentDirectional.centerStart,
                               child: Text(
                                 title,
+                                maxLines: 1, // or its row would keep room for a second
+                                softWrap: false,
                                 style: theme.textTheme.bodyMedium?.copyWith(color: colours.onSurfaceVariant),
                               ),
                             ),

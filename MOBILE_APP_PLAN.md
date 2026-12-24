@@ -381,6 +381,18 @@ Decided in phase 9: what the website's scripts leave in English in every languag
 
 Learned in phase 9: a check that opens every page finds what a look at single pages does not, but only at the size where it goes wrong: a second line under an amount was cut off with letters twice as large, and at one and a third nothing showed. An amount that the app writes with commas must also be correctable: "5,980" and one digit more was "Not a number" until this phase, and no test had ever changed an amount that was already there. And words drawn as pictures are missed by whoever reads only the text of a PDF: the Arabic, Hindi and Persian files were compared by the words at the moment they were drawn, and then looked at.
 
+### The new look (24 December 2026, asked for by the owner after phase 9)
+
+The whole app was given one professional look. Nothing was removed: every page, button, figure, word, right and language is as it was, and no server file changed.
+
+- **One place for the look:** `mobile_app/lib/screens/look.dart`. Navy and the logo's blue; green, red and amber keep their meaning everywhere; white cards on a soft ground, near-black with a hairline in the dark.
+- **Home:** the logo and the company on top, Sale, Purchase, Receive and Pay as four coloured buttons, today's figures on one night-blue card, then the balances and the dashboard.
+- **Documents and reports** begin with the same night-blue card for the figure that counts; lists have thin lines between their rows; menus are tiles with an icon.
+- **Small windows** ask with one full-width button per answer, and fit above the keyboard with letters twice as large.
+- **Movement** is short (a press, a change of page, a card that loads) and stops where the phone asks for less movement.
+
+Learned: a style given to a button takes no letters from the page. Urdu, Arabic, Hindi and Persian showed as empty boxes on buttons and choices, and only pictures showed it, because a test's text is right whatever its letters are. The layout test now asks every word of every page which letters it has.
+
 After each phase: tests, a look at every new screen (light, dark, right to left), a commit on this branch, this file brought up to date, and pictures with a short report.
 
 ## 12. Risks

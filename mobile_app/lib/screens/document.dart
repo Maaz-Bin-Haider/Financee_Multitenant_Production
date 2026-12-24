@@ -355,7 +355,7 @@ class _FetchedState<T extends Object> extends State<Fetched<T>> {
 }
 
 /// An item at a price in a saved document, with its serials under it.
-class Piece extends StatelessWidget {
+class Piece extends StatelessWidget implements Lined {
   const Piece({
     super.key,
     required this.item,
