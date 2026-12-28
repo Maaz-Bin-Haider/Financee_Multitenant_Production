@@ -185,9 +185,9 @@ and price. The database gives every piece its own serial (`AS-` and ten
 digits), never shown to the company, and a sale takes the oldest pieces first,
 so the serial engine, the books and first-in-first-out cost stay those of any
 serial company. A sale line has an optional typed serial for each piece, kept
-as a note, and the company's Income Statement subtracts the cost of goods sold
-(`auto_serial_income_statement`), not the period's purchases; the shared
-`monthly_income_statement` is unchanged. The per-company option defaults to
+as a note. The Income Statement of every company, not only of such a one,
+subtracts the cost of goods sold (`auto_serial_income_statement`), not the
+period's purchases; `monthly_income_statement` stays and no screen asks it. The per-company option defaults to
 off (`python manage.py auto_serials status --company-id <id>`) and switches
 only while the company has no stock documents; while it is on, Draft Invoices, stock locations,
 shipping on purchase bills and invoice allocation are refused. Keep every rule

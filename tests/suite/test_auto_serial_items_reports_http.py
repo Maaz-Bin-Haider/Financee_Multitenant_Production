@@ -444,8 +444,8 @@ def run(t, other_schema):
     if other.feature_enabled("draft_invoices.confirm"):
         t.check(g, "another company keeps its draft screens",
                 outsider.get("/draft/convert/screen/").status_code == 200)
-    t.check(g, "another company's report pages bring nothing of this and its reports are its own",
-            not any(MARK in page for page in their_pages) and their_income.get("cost_basis") != "sold"
+    t.check(g, "another company's report pages bring nothing of this but the Income Statement by cost",
+            not any(MARK in page for page in their_pages[:2]) and their_income.get("cost_basis") == "sold"
             and (not their_worth or "bill_id" not in their_worth[0]), (their_income.get("cost_basis"),))
 
 

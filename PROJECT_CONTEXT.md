@@ -775,7 +775,7 @@ Idempotent SQL should use patterns such as `CREATE OR REPLACE FUNCTION`, `CREATE
 - Authenticated users with invalid tenant state receive a stable 403 tenant error instead of being redirected to login, preventing `/home/` and `/authentication/login/` redirect loops.
 - AJAX login responses include `redirect_url`; staff users without an active company are sent to `/admin/`, while tenant users are sent to `/home/`.
 - Keep `FIXED_ISSUES.md` updated when a production/setup issue is diagnosed and fixed, especially if the fix affects tenant provisioning, login routing, deployment startup, or recovery commands.
-- Monthly Reports → Income Statement (`monthly_income_statement`) is Sales − Purchases − Expenses for every company except one with automatic serials, which gets `auto_serial_income_statement` (cost of goods sold). Expenses leave out the Month-End Close entry, which empties every expense account into Retained Earnings, so closing a month does not change its statement (fixed 2026-12-15 in `tenant_template.sql` and `production_hardening.sql`, which carries it to existing companies at the next container start; the bootstrap script is a pinned recovery helper and stays as it was; checked by `tests/suite/test_month_close.py`). The page aligns amounts with `text-align: end`, one column in right-to-left languages.
+- Monthly Reports → Income Statement is Sales − Cost of Goods Sold − Expenses for every company (`auto_serial_income_statement`), by the owner's decision of 2026-12-28. Until then a company without automatic serials or items by quantity got `monthly_income_statement` (Sales − Purchases − Expenses), under which goods bought and not yet sold lowered the profit and sold opening stock never did; that function stays in the database and no screen asks it. The page draws it with `static/js/auto_serial_reports.js`, which `{% auto_serials_reports "monthly" %}` now brings to every company, and the phone app by the answer's `cost_basis`; checked by `tests/suite/test_report_rows.py`. Expenses leave out the Month-End Close entry, which empties every expense account into Retained Earnings, so closing a month does not change its statement (fixed 2026-12-15 in `tenant_template.sql` and `production_hardening.sql`, which carries it to existing companies at the next container start; the bootstrap script is a pinned recovery helper and stays as it was; checked by `tests/suite/test_month_close.py`). The page aligns amounts with `text-align: end`, one column in right-to-left languages.
 - Legacy Profit Reports routes `/accountsReports/company-valuation/` and `/accountsReports/sale-wise-report/` are retired from the UI/routes. Replacement coverage is in Monthly Reports, Sales Reports, and dashboard sales/profit widgets. Do not remove related DB objects or historical permissions unless a separate compatibility audit is completed.
 
 ## Subscription Control (manual billing, admin-driven)
@@ -1201,8 +1201,8 @@ in bank, money to collect, money to pay). The rules behind the figures:
   month (`fn_dash_sales_range` from the first of the month) less
   `fn_dash_expense_kpi().this_month`. A day without a sale therefore never
   reads as a loss. A month in which expenses are ahead is shown in amber with
-  "Expenses are ahead of profit so far"; the word loss is not used. It is not
-  the Income Statement's figure, which subtracts purchases, not cost of goods.
+  "Expenses are ahead of profit so far"; the word loss is not used. It is
+  worked out on its own, apart from the Income Statement (both by cost of goods).
 - **Stock worth** is `fn_dash_stock_worth()` (template and hardening; read
   only, the same pieces as `stock_worth_report`) through
   `/home/api/dash/stock/worth/`. It is the Stock Worth report's total, so it

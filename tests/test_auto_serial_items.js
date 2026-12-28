@@ -245,7 +245,8 @@ assert.ok(choice.indexOf('value="serial"') < choice.indexOf('value="quantity"') 
 
 // ── Reports ────────────────────────────────────────────────────────
 // Each report page loads the tag once, on the line before the page ends, after the tag of the
-// reports by item; for any other company both render nothing.
+// reports by item. For any other company both render nothing, but on the monthly page the first
+// one brings every company its Income Statement by cost of goods sold, and the second nothing.
 for (const [file, page, script] of [
   [["templates", "display_report_templates", "stock_reports_template.html"], "stock", "stock_reports.js"],
   [["templates", "sales_reports_templates", "sales_reports_template.html"], "sales", "sales_reports.js"],
@@ -258,7 +259,7 @@ for (const [file, page, script] of [
 }
 // The tag draws with the script and the column names of the reports by item and line.
 assert.ok(tags.includes('render_to_string("auto_serials/reports.html", {"page_data": page_data}, request=request)')
-          && tags.includes("if request is None or page not in REPORT_PAGES or not auto_serial_items_enabled(request):"));
+          && tags.includes("if request is None or page not in REPORT_PAGES or page == \"monthly\" or not auto_serial_items_enabled(request):"));
 // A share of a bill's expense: a serial for a piece kept by serial number, a quantity for a line.
 const attach = read("static", "js", "landed_cost.js");
 assert.ok(attach.includes('else { cell(row, share.serial || (share.qty ? "× " + share.qty : "")); cell(row, share.item_name); }'));

@@ -842,12 +842,12 @@ def monthly_position_report(request):
 def monthly_income_report(request):
     """
     GET  → renders the monthly reports HTML page
-    POST → calls monthly_income_statement(from_date, to_date) and returns JSON.
-           Sales, Purchases and Expenses are auto-calculated for the period
-           (Pakistan model: Profit/Loss = Sales − Purchases − Expenses).
-           A company with automatic serials gets auto_serial_income_statement,
-           with the cost of the goods sold in place of purchases; so does a
-           company that keeps some items by quantity.
+    POST → calls auto_serial_income_statement(from_date, to_date) and returns JSON:
+           Profit/Loss = Sales − Cost of Goods Sold − Expenses, for every company
+           since 2026-12-28 (the owner's decision). The function was made for
+           companies with automatic serials and reads nothing that is theirs alone.
+           monthly_income_statement, which subtracted the period's purchases,
+           stays in the database and is no longer asked.
     """
     if not request.user.has_perm("auth.view_sale_wise_profit_report"):
         messages.error(request, gettext("Access Denied!"))
@@ -870,10 +870,7 @@ def monthly_income_report(request):
 
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT auto_serial_income_statement(%s, %s)"
-                    if auto_serials_enabled(request) or auto_serial_items_enabled(request)
-                    else "SELECT monthly_income_statement(%s, %s)",
-                    [from_date, to_date]
+                    "SELECT auto_serial_income_statement(%s, %s)", [from_date, to_date]
                 )
                 row = cursor.fetchone()
 

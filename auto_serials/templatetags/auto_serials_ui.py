@@ -138,9 +138,10 @@ def auto_serials_on(request):
 @register.simple_tag(takes_context=True)
 def auto_serials_reports(context, page):
     """On the stock, sales and monthly reports pages: what the company's reports by item and line, and
-    its Income Statement, need to show; nothing at all for a company without automatic serials."""
+    its Income Statement, need to show; on the stock and sales pages nothing at all for a company
+    without automatic serials. The Income Statement is by cost of goods sold for every company."""
     request = context.get("request")
-    if request is None or page not in REPORT_PAGES or not auto_serials_enabled(request):
+    if request is None or page not in REPORT_PAGES or (page != "monthly" and not auto_serials_enabled(request)):
         return ""
     labels = MONTHLY_LABELS if page == "monthly" else REPORT_LABELS
     page_data = {"page": page, "labels": {key: _(text) for key, text in labels.items()}}

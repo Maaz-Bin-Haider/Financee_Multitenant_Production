@@ -485,11 +485,11 @@ def run(t, other_schema):
                 "serial" in {group["key"] for group in found["groups"]}, str(found)[:300])
         span = {"from_date": "2000-01-01", "to_date": "2100-12-31"}
         their_income = elsewhere.post(R + "monthly-income/", json.dumps(span), content_type="application/json").json()
-        t.check(g, "a company without the option keeps its Income Statement, purchases and all",
-                sorted(their_income) == ["expenses", "from_date", "profit_loss", "purchase_returns", "purchases_gross",
-                                         "sales_gross", "sales_returns", "to_date", "total_expenses",
-                                         "total_purchases", "total_sales"]
-                and b"auto-serials-reports-data" not in elsewhere.get(R + "monthly-income/").content,
+        t.check(g, "a company without the option has its Income Statement by cost of goods sold too",
+                their_income.get("cost_basis") == "sold" and "total_purchases" not in their_income
+                and round(their_income["total_sales"] - their_income["total_cogs"] - their_income["total_expenses"], 2)
+                == round(their_income["profit_loss"], 2)
+                and elsewhere.get(R + "monthly-income/").content.count(b'id="auto-serials-reports-data"') == 1,
                 str(their_income)[:300])
     finally:
         Company.objects.filter(pk=other.pk).update(disabled_features=saved_features)

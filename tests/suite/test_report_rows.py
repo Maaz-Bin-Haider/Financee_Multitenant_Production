@@ -58,6 +58,28 @@ def run(t):
     returned("purchase", vendor, opening[:1], "2025-03-05")
     t.check(g, "opening stock sent back to the vendor changes no figure of the Income Statement",
             statement(*march) == start, (start, statement(*march)))
+
+    # ── The Income Statement by cost of goods sold, for every company ────────
+    # What is bought and not sold costs the period nothing; opening stock that is sold does.
+    if t.has_function("auto_serial_income_statement"):
+        april, goods = ("2025-04-01", "2025-04-30"), t.serials("RC", 3)
+
+        def by_cost():
+            found = t.call_json("SELECT auto_serial_income_statement(%s, %s)", april)
+            return [money(found[key]) for key in ("total_sales", "total_cogs", "gross_profit", "profit_loss")]
+        before = by_cost()
+        t.call_json("SELECT create_opening_stock(%s::jsonb)", [json.dumps({
+            "as_of_date": "2025-04-01", "vendor_name": vendor, "created_by_id": str(t.user_id),
+            "items": [{"item_name": item, "qty": 3, "unit_price": 500,
+                       "serials": [{"serial": s, "comment": ""} for s in goods]}]})])
+        t.purchase(vendor, t.serials("RC", 2), unit_price=100, item_name=item, date="2025-04-02")
+        t.check(g, "goods bought and not sold leave the Income Statement as it was", by_cost() == before,
+                (before, by_cost()))
+        t.sale(customer, goods[:2], unit_price=650, item_name=item, date="2025-04-03")
+        returned("sale", customer, goods[:1], "2025-04-04")
+        change = [now - then for now, then in zip(by_cost(), before)]
+        t.check(g, "opening stock that is sold is counted at its cost, and a returned piece is taken off",
+                change == [D(650), D(500), D(150), D(150)], change)
     returned("purchase", vendor, [opening[1], bought[0]], "2025-03-06")
     end = statement(*march)
     t.check(g, "one return with a piece of opening stock and a bought one counts the bought one",
