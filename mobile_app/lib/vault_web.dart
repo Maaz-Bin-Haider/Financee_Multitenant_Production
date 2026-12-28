@@ -10,6 +10,11 @@ extension type _Vault(JSObject _) implements JSObject {
   external JSPromise<JSBoolean> set(String pin, String owner, String name);
   external JSPromise<JSNumber> open(String pin);
   external void lock();
+  external JSPromise<JSBoolean> faces();
+  external JSPromise<JSBoolean> faced();
+  external JSPromise<JSString> setFace(String pin);
+  external JSPromise<JSString?> face();
+  external JSPromise<JSAny?> dropFace();
   external JSPromise<JSAny?> forget();
   external JSPromise<JSString?> find(String name);
   external JSPromise<JSAny?> keep(String name, String text);
@@ -40,6 +45,17 @@ class WebVault implements Vault {
     < 0 => null,
     final left => left,
   };
+
+  @override
+  Future<bool> get faces async => (await _vault.faces().toDart).toDart;
+  @override
+  Future<bool> get faced async => (await _vault.faced().toDart).toDart;
+  @override
+  Future<Faced> setFace(String pin) async => Faced.values.byName((await _vault.setFace(pin).toDart).toDart);
+  @override
+  Future<String?> face() async => (await _vault.face().toDart)?.toDart;
+  @override
+  Future<void> dropFace() => _vault.dropFace().toDart;
 
   @override
   void lock() => _vault.lock();

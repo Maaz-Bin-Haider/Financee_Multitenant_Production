@@ -155,7 +155,7 @@ void main() {
     await swipe(tester, by: 90, down: 200);
     await swipe(tester, from: 120, by: 200);
     await swipe(tester, from: 356, by: -240);
-    final first = await finger(tester), second = await tester.startGesture(const Offset(200, 300), pointer: 9);
+    final first = await finger(tester), second = await tester.startGesture(const Offset(200, 300), pointer: 900);
     await second.up();
     await first.up();
     await tester.pumpAndSettle();

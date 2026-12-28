@@ -418,7 +418,7 @@ After each phase: tests, a look at every new screen (light, dark, right to left)
 | Five languages multiply the screens to check | `test/layout_test.dart` opens every page in all five, also with letters twice as large; the files are compared with the website's in each language |
 | A phone with little memory closes the app | The unfinished entry is kept at each change |
 
-**Not in this release:** saving without internet (the owner decided against it), notifications, Face ID lock.
+**Not in this release:** saving without internet (the owner decided against it), notifications.
 
 **Known and left alone**, because it belongs to the website: saved names shown without protection on several website screens, which could run as code there. The app draws text only as text, so it is not affected. I can correct the website separately if you want.
 
@@ -451,6 +451,16 @@ Asked for by the owner on 24 December 2026: the app must be very fast, must show
 - **Fetching ahead** (`lib/ahead.dart`, `mobile/ahead.py`): while the app is open it asks for what its pages open with, many at a time through `/mobile/api/ahead/`: first the lists and the reports, then the ledgers and histories of whoever owes or is owed, then the last documents. The website answers each behind all its checks. Later only what has changed since is asked for, found by the balances and the counts.
 - **When it goes.** Other rights, switches, company name or pages: all is removed and fetched again. No longer allowed, subscription blocked, app switched off, signed out, or somebody else signed in: removed, with the first word from the server.
 - **The app's own files** (`web/worker.js`, served as `/mobile/worker`): fetched whole for each build beside the old one. A newer build is taken at the next opening. Over a weak line the old one goes on, and is given up after the third time; a server that goes back to a release without the helper takes it along (`renew` in `web/phone.js`).
+
+### Face ID or a fingerprint beside the PIN (28 December 2026, asked for by the owner)
+
+- **What a person sees.** After a PIN is set the app asks whether a face or finger may open it too; later it is a switch under All, which wants the PIN first. At the lock the phone asks for the face by itself, once; a key beside the 0 asks again. The PIN goes on working always.
+- **How.** A passkey of the phone, with the extension PRF: the phone gives a secret out only after it has seen the face or finger, and the PIN lies encrypted under that secret and under the browser's own key (`web/vault.js`). What comes out is the PIN, and from there it is the same way in, with the same checks at the server. So the server has nothing new, it works without internet, and there is no weaker door beside the PIN. A face that is not recognised costs none of the five tries.
+- **When it goes.** With the PIN: removed, five wrong tries, signed out, somebody else. Another PIN keeps it.
+- **Where.** iPhones from iOS 18 and Android phones whose browser has PRF. A phone that says it cannot is not offered it; one that turns out not to is told so, and keeps its PIN.
+- **What to know.** The phone decides who is let in: everybody whose face or finger it knows, and whoever knows the code of the phone itself. The page says so before it is turned on. The passkey is in the phone's own list of passwords, and may be copied by the phone's maker to the person's other devices; it opens nothing there, because the encrypted PIN stays on this phone.
+
+Proved: `tests/test_phone_vault.js`, `mobile_app/test/offline_test.dart`, the built app in Chrome with a pretended sensor, also without internet, and Safari on a simulated iPhone (iOS 26): turned on, opened by the face, a stranger's face refused. Safari there answers no when asked whether it has a sensor and yes in its list of what it can do, so one yes is enough to be offered it. Not proved: a real phone.
 
 ### What still needs the internet
 

@@ -1,11 +1,13 @@
 import 'dart:async' show unawaited;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../language.dart';
 import '../session.dart';
 import '../typed.dart' show latin;
+import '../vault.dart' show Faced;
 import 'icons.dart';
 import 'motion.dart' show moving;
 import 'parts.dart';
@@ -13,13 +15,20 @@ import 'parts.dart';
 /// How many digits a PIN has (mobile/pin.py).
 const pinLength = 6;
 
+/// What a phone of this kind mostly looks at.
+IconData get faceIcon => defaultTargetPlatform == TargetPlatform.iOS ? Icons.face_unlock_outlined : Icons.fingerprint;
+
 /// Six dots and the keys to fill them. The digits stand from left to right in
 /// every language. With the sixth, [full] is asked, and says what was wrong, or
 /// null.
 class PinPad extends StatefulWidget {
-  const PinPad({super.key, required this.full});
+  const PinPad({super.key, required this.full, this.face});
 
   final Future<String?> Function(String pin) full;
+
+  /// Asks for the face or the finger in place of the digits, and says what was
+  /// wrong, or null. Its key stands beside the 0.
+  final Future<String?> Function()? face;
 
   @override
   State<PinPad> createState() => _PinPadState();
@@ -67,9 +76,20 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
     setState(() => _busy = true);
     // The last dot is filled before the work begins.
     await WidgetsBinding.instance.endOfFrame;
+    await _ask(() => widget.full(_typed));
+  }
+
+  /// The digits may still be typed: the phone's own window is over them.
+  Future<void> _face() async {
+    if (_busy) return;
+    final said = await widget.face!();
+    if (mounted && !_busy && said != null) setState(() => _said = said);
+  }
+
+  Future<void> _ask(Future<String?> Function() work) async {
     String? said;
     try {
-      said = await widget.full(_typed);
+      said = await work();
     } catch (_) {
       said = tr('Something went wrong. Please try again.'); // and never a wheel that turns for good
     }
@@ -164,6 +184,11 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                       children: [
                         for (final key in row.split(''))
                           switch (key) {
+                            ' ' when widget.face != null => _Key(
+                              press: _face,
+                              plain: true,
+                              child: Icon(faceIcon, size: 32, semanticLabel: tr('Face ID or fingerprint')),
+                            ),
                             ' ' => const SizedBox.square(dimension: _Key.size),
                             '<' => _Key(
                               press: _back,
@@ -246,6 +271,34 @@ class _LockPageState extends State<LockPage> {
   bool _leaving = false;
   bool _busy = false;
 
+  /// The face or finger is asked for once by itself, as soon as the page is
+  /// seen; a phone that wants a tap first says no, and the key is there.
+  bool _asked = false;
+  late final AppLifecycleListener _seen;
+
+  @override
+  void initState() {
+    super.initState();
+    _seen = AppLifecycleListener(onShow: _askFace);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askFace());
+  }
+
+  @override
+  void dispose() {
+    _seen.dispose();
+    super.dispose();
+  }
+
+  void _askFace() {
+    final hidden = switch (WidgetsBinding.instance.lifecycleState) {
+      AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => true,
+      _ => false,
+    };
+    if (!mounted || _asked || hidden || !widget.session.face) return;
+    _asked = true;
+    unawaited(widget.session.unlockByFace());
+  }
+
   Future<void> _leave() async {
     setState(() => _busy = true);
     await widget.session.leave();
@@ -293,7 +346,7 @@ class _LockPageState extends State<LockPage> {
               child: Text(tr('Back to the PIN')),
             ),
           ] else ...[
-            PinPad(full: widget.session.unlock),
+            PinPad(full: widget.session.unlock, face: widget.session.face ? widget.session.unlockByFace : null),
             TextButton(onPressed: () => setState(() => _leaving = true), child: Text(tr('Use username and password'))),
           ],
         ],
@@ -304,16 +357,19 @@ class _LockPageState extends State<LockPage> {
 
 /// Giving this phone a PIN, or another one: the old one where there is one, the
 /// new one twice, and the password where the server wants to see it.
+///
+/// With [face] the PIN stays, and a face or a finger may stand for it.
 class PinPage extends StatefulWidget {
-  const PinPage({super.key, required this.session});
+  const PinPage({super.key, required this.session, this.face = false});
 
   final Session session;
+  final bool face;
 
   @override
   State<PinPage> createState() => _PinPageState();
 }
 
-enum _Step { old, choose, again, password }
+enum _Step { old, choose, again, password, face }
 
 class _PinPageState extends State<PinPage> {
   late final bool _another = widget.session.door != null;
@@ -334,6 +390,11 @@ class _PinPageState extends State<PinPage> {
 
   Future<String?> _typed(String pin) async {
     switch (_step) {
+      case _Step.old when widget.face:
+        final said = await widget.session.checkPin(pin);
+        if (said != null || !mounted || widget.session.door == null) return said;
+        _pin = pin;
+        _go(_Step.face);
       case _Step.old:
         _old = pin;
         _go(_Step.choose);
@@ -344,7 +405,7 @@ class _PinPageState extends State<PinPage> {
         _go(_Step.choose, tr('The two were not the same. Choose your PIN again.'));
       case _Step.again:
         await _set();
-      case _Step.password:
+      case _Step.password || _Step.face:
         break;
     }
     return null;
@@ -365,6 +426,26 @@ class _PinPageState extends State<PinPage> {
         content: Text(_another ? tr('Your PIN is changed.') : tr('Your PIN is set. The app now opens with it.')),
       ),
     );
+    if (widget.session.faces && !widget.session.face) return _go(_Step.face);
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _turnOn() async {
+    setState(() => _busy = true);
+    final told = await widget.session.setFace(_pin);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (told != Faced.done) {
+      return _go(
+        _Step.face,
+        told == Faced.no
+            ? tr('Face ID or fingerprint was not turned on. You can try again.')
+            : tr('This phone or browser cannot do this. The PIN goes on working.'),
+      );
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(tr('Face ID or fingerprint is on.'))));
     Navigator.of(context).pop();
   }
 
@@ -379,7 +460,15 @@ class _PinPageState extends State<PinPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(_another ? tr('Change PIN') : tr('Set up a PIN'))),
+      appBar: AppBar(
+        title: Text(
+          _step == _Step.face || widget.face
+              ? tr('Face ID or fingerprint')
+              : _another
+              ? tr('Change PIN')
+              : tr('Set up a PIN'),
+        ),
+      ),
       body: PageBody(
         children: [
           Semantics(
@@ -391,6 +480,7 @@ class _PinPageState extends State<PinPage> {
                 _Step.choose => tr('Choose a PIN of 6 digits'),
                 _Step.again => tr('Enter the same PIN once more'),
                 _Step.password => tr('Enter your password once more to set a PIN.'),
+                _Step.face => tr('Open the app with your face or finger?'),
               },
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
@@ -407,6 +497,19 @@ class _PinPageState extends State<PinPage> {
               onSubmitted: (_) => _confirm(),
             ),
             BusyButton(label: tr('Continue'), icon: Icons.check, busy: _busy, onPressed: _confirm),
+          ] else if (_step == _Step.face) ...[
+            Center(
+              child: ExcludeSemantics(child: Icon(faceIcon, size: 72, color: theme.colorScheme.primary)),
+            ),
+            Notice(
+              tr(
+                'Your phone asks you to save a passkey for this app: say yes. Your PIN goes on working. Everyone whose '
+                'face or finger this phone knows, or who knows the code of the phone itself, can then open the app.',
+              ),
+              tone: Tone.plain,
+            ),
+            BusyButton(label: tr('Turn on'), icon: faceIcon, busy: _busy, onPressed: _turnOn),
+            OutlinedButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(tr('Not now'))),
           ] else ...[
             // Another pad for each step: its dots are empty again.
             PinPad(key: ValueKey(_step), full: _typed),

@@ -154,3 +154,113 @@ test("a browser that keeps nothing says so", async () => {
   store.put = async () => { throw new Error("private window"); };
   assert.equal(await made(store, ROUNDS).set("274961", "owner-a", "sara"), false);
 });
+
+/* A phone that knows a face: it gives a passkey's secret out only when it sees
+   that face, another one for each passkey and each question. */
+function phone({ late = false, prf = true } = {}) {
+  const crypto = require("node:crypto"), known = new Map(), gone = [];
+  const one = { sees: true, asked: 0, known, gone };
+  const secret = (id, salt) => ({ results: { first: new Uint8Array(crypto.createHmac("sha256", known.get(Buffer.from(id).toString("hex"))).update(salt).digest()).buffer } });
+  const look = (options) => {
+    one.asked++;
+    const who = options.userVerification || options.authenticatorSelection.userVerification;
+    assert.equal(who, "required", "never without the face");
+    if (!one.sees) throw Object.assign(new Error("no"), { name: "NotAllowedError" });
+  };
+  one.web = {
+    location: { hostname: "shop.test" },
+    PublicKeyCredential: {
+      isUserVerifyingPlatformAuthenticatorAvailable: async () => true,
+      getClientCapabilities: async () => ({ "extension:prf": prf }),
+      signalUnknownCredential: async ({ credentialId }) => void gone.push(Buffer.from(credentialId, "base64url").toString("hex")),
+    },
+    navigator: { credentials: {
+      create: async ({ publicKey }) => {
+        look(publicKey);
+        const id = crypto.randomBytes(20);
+        known.set(id.toString("hex"), crypto.randomBytes(32));
+        const given = !prf ? {} : { prf: { enabled: true, ...(late ? {} : secret(id, publicKey.extensions.prf.eval.first)) } };
+        return { rawId: new Uint8Array(id).buffer, getClientExtensionResults: () => given };
+      },
+      get: async ({ publicKey }) => {
+        look(publicKey);
+        return { getClientExtensionResults: () => ({ prf: secret(publicKey.allowCredentials[0].id, publicKey.extensions.prf.eval.first) }) };
+      },
+    } },
+  };
+  return one;
+}
+const faced = async (how) => {
+  const store = shelf(), it = phone(how), vault = made(store, ROUNDS, it.web);
+  await vault.set("274961", "owner-a", "sara");
+  return { store, it, vault, said: await vault.setFace("274961") };
+};
+
+test("a face stands for the PIN, also after the app was closed", async () => {
+  for (const late of [false, true]) {
+    const { store, it, vault, said } = await faced({ late });
+    assert.deepEqual([said, await vault.faces(), await vault.faced()], ["done", true, true]);
+    await vault.keep("/x/", LEDGER);
+    const later = made(store, ROUNDS, it.web);
+    assert.equal(await later.find("/x/"), null, "nothing before the face");
+    assert.equal(await later.open(await later.face()), -1);
+    assert.equal(await later.find("/x/"), LEDGER);
+  }
+});
+
+test("another face opens nothing, and costs no try of the PIN", async () => {
+  const { store, it, vault } = await faced();
+  vault.lock();
+  it.sees = false;
+  for (let n = 0; n < 7; n++) assert.equal(await vault.face(), null);
+  assert.deepEqual([store.stores.door.get("pin").wrong, await vault.faced()], [0, true]);
+  assert.equal(await vault.open("274961"), -1);
+});
+
+test("the PIN cannot be read in the browser's files with a face either", async () => {
+  const { store } = await faced();
+  const parts = (one) => ArrayBuffer.isView(one) ? [Buffer.from(one).toString("latin1")]
+    : one && typeof one === "object" ? Object.values(one).flatMap(parts) : [String(one)];
+  assert.ok(!parts(store.stores.door.get("pin")).some((one) => one.includes("274961")));
+});
+
+test("another PIN keeps the face, another person does not", async () => {
+  const { store, it, vault } = await faced();
+  await vault.set("850317", "owner-a", "sara");
+  assert.equal(it.asked, 1, "it is not asked for again");
+  assert.equal(await vault.face(), "850317");
+  await vault.set("850317", "owner-b", "omar");
+  assert.deepEqual([await vault.faced(), await vault.face(), it.gone.length], [false, null, 1]);
+  assert.equal(store.stores.door.size, 1);
+});
+
+test("with the PIN goes the face: turned off, five wrong tries, forgotten", async () => {
+  for (const end of [(one) => one.dropFace(), (one) => one.forget(),
+    async (one) => { for (let n = 0; n < 5; n++) await one.open("111112"); }]) {
+    const { it, vault } = await faced();
+    await end(vault);
+    assert.deepEqual([await vault.faced(), await vault.face()], [false, null]);
+    assert.deepEqual(it.gone, [...it.known.keys()], "the phone may take it off its list");
+  }
+});
+
+test("a phone that gives no key, or a person who says no, goes on with the PIN", async () => {
+  const without = await faced({ prf: false });
+  assert.deepEqual([without.said, await without.vault.faces(), await without.vault.faced(), without.it.gone.length], ["cannot", false, false, 1]);
+  const { it, vault } = await opened().then(({ store }) => { const it = phone(); return { it, vault: made(store, ROUNDS, it.web) }; });
+  assert.equal(await vault.setFace("274961"), "no", "not while it is locked");
+  await vault.open("274961");
+  it.sees = false;
+  assert.deepEqual([await vault.setFace("274961"), await vault.faced()], ["no", false]);
+  assert.equal(await made(shelf(), ROUNDS, {}).faces(), false);
+});
+
+test("Safari's no to the one question does not hide its yes in the list", async () => {
+  const asked = (one, list) => made(shelf(), ROUNDS, { navigator: { credentials: {} }, PublicKeyCredential: {
+    isUserVerifyingPlatformAuthenticatorAvailable: async () => one, ...(list && { getClientCapabilities: async () => list }) } }).faces();
+  assert.equal(await asked(false, { userVerifyingPlatformAuthenticator: true }), true);
+  assert.equal(await asked(true), true, "a phone without the list");
+  assert.equal(await asked(false), false);
+  assert.equal(await asked(false, { userVerifyingPlatformAuthenticator: false }), false);
+  assert.equal(await asked(true, { userVerifyingPlatformAuthenticator: true, "extension:prf": false }), false);
+});

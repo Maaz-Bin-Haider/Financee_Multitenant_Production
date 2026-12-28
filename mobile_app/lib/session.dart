@@ -276,12 +276,83 @@ class Session extends ChangeNotifier {
 
   // ── The PIN ────────────────────────────────────────────────────
 
+  /// Whether this phone may be able to open by face or finger, and whether it does.
+  bool get faces => _faces;
+  bool _faces = false;
+  bool get face => _face && _door != null && !_cleared;
+  bool _face = false;
+
+  Future<void> _lookForFace() async {
+    try {
+      _faces = await vault.faces;
+      _face = await vault.faced;
+    } catch (_) {
+      _face = false;
+    }
+  }
+
+  /// The phone asks for the face or the finger, which stands for the PIN: from
+  /// there on it is the same way in. Null once the app is open, or what to say.
+  Future<String?> unlockByFace() async {
+    String? pin;
+    try {
+      pin = await vault.face();
+    } catch (_) {}
+    if (!_locked) return null; // the PIN was typed meanwhile
+    if (pin != null) return unlock(pin);
+    await _lookForFace();
+    notifyListeners();
+    return tr('That did not work. Enter your PIN.');
+  }
+
+  /// Whether it is their PIN, asked before a face or finger may stand for it.
+  /// Null, or what to say. The tries are those of the lock.
+  Future<String?> checkPin(String pin) async {
+    try {
+      switch (await vault.open(pin)) {
+        case null:
+          return null;
+        case 0:
+          await leave(tr('Too many wrong tries. Sign in with your password.'));
+          return null;
+        case final left:
+          return _wrong(left);
+      }
+    } catch (_) {
+      return _went;
+    }
+  }
+
+  Future<Faced> setFace(String pin) async {
+    var said = Faced.no;
+    try {
+      said = await vault.setFace(pin);
+    } catch (_) {}
+    await _lookForFace();
+    if (said == Faced.cannot) _faces = false; // not offered again until the app is opened anew
+    notifyListeners();
+    return said;
+  }
+
+  /// Null, or what to say.
+  Future<String?> dropFace() async {
+    try {
+      await vault.dropFace();
+    } catch (_) {
+      return _went;
+    }
+    _face = false;
+    notifyListeners();
+    return null;
+  }
+
   /// Opening the app: with a PIN on this phone it is asked for first, and
   /// otherwise the server is.
   Future<void> begin() async {
     try {
       _door = vault.leaving ? null : await vault.door;
     } catch (_) {} // a browser that keeps nothing
+    await _lookForFace();
     if (_door == null) {
       await refresh();
       return;
@@ -413,7 +484,7 @@ class Session extends ChangeNotifier {
 
   Future<void> _forget() async {
     _door = null;
-    _cleared = _locked = false;
+    _cleared = _locked = _face = false;
     _shut();
     try {
       await vault.forget();
@@ -453,6 +524,7 @@ class Session extends ChangeNotifier {
       }
       _door = whose;
       _opened = true;
+      await _lookForFace();
       vault.declined = true; // it is there
       await refresh(quietly: true);
       return (done: true, password: false, said: '');

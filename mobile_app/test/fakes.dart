@@ -129,6 +129,7 @@ class FakeVault implements Vault {
     if (keepsNothing) return false;
     if (this.whose?.owner != whose.owner) kept.clear();
     this.pin = pin;
+    if (faceFor != null) faceFor = pin;
     this.whose = whose;
     return isOpen = true;
   }
@@ -145,11 +146,37 @@ class FakeVault implements Vault {
     return 5 - wrong;
   }
 
+  /// Whether the phone can, and what it answers when it is asked: false is not
+  /// they, or not now.
+  bool canFace = false, seesFace = true;
+  Faced setting = Faced.done;
+  String? faceFor;
+  int looked = 0;
+
+  @override
+  Future<bool> get faces async => canFace;
+  @override
+  Future<bool> get faced async => faceFor != null;
+  @override
+  Future<Faced> setFace(String pin) async {
+    if (setting == Faced.done) faceFor = pin;
+    return setting;
+  }
+
+  @override
+  Future<String?> face() async {
+    looked++;
+    return seesFace ? faceFor : null;
+  }
+
+  @override
+  Future<void> dropFace() async => faceFor = null;
+
   @override
   void lock() => isOpen = false;
   @override
   Future<void> forget() async {
-    whose = pin = null;
+    whose = pin = faceFor = null;
     isOpen = false;
     kept.clear();
   }

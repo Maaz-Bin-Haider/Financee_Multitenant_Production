@@ -368,6 +368,14 @@ async function open(chrome, language, port) {
   if (language === "iphone") {
     await ask("Emulation.setUserAgentOverride", { platform: "iPhone", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" });
   }
+  let sensor;
+  if (language === "offline") {
+    // A phone that knows its owner's face.
+    await ask("WebAuthn.enable");
+    sensor = await ask("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", ctap2Version: "ctap2_1", transport: "internal",
+      hasResidentKey: true, hasUserVerification: true, hasPrf: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    sensor = sensor.authenticatorId;
+  }
   await ask("Page.navigate", { url: `http://${language}.localhost:${port}/mobile/` });
 
   let shown = "";
@@ -434,7 +442,10 @@ async function open(chrome, language, port) {
     await digits(secret);
     await says("Enter the same PIN once more");
     await digits(secret);
-    await says("Your PIN is set. The app now opens with it.");
+    await says("Your PIN is set. The app now opens with it.", "Open the app with your face or finger?");
+    await picture("face");
+    await press("Turn on");
+    await says("Face ID or fingerprint is on.");
     if (got.pin !== secret) wrong.push(`it sent the PIN ${got.pin}`);
     const name = `financee-go-${build}`;
     const awaited = async (expression) => (await ask("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
@@ -450,7 +461,11 @@ async function open(chrome, language, port) {
 
     gone = true;
     await ask("Page.reload");
-    await says("Enter your PIN", "sara");
+    await says("No internet. You can look, but nothing can be saved.", "Sales today"); // by the face alone
+    // And now it sees a stranger. (Without a sensor of its own Chrome would ask the computer's.)
+    await ask("WebAuthn.setUserVerified", { authenticatorId: sensor, isUserVerified: false });
+    await ask("Page.reload");
+    await says("Enter your PIN", "sara", "Face ID or fingerprint");
     if (shown.includes("Sample Mobile Traders")) wrong.push("the company is seen before the PIN");
     await picture("lock");
     await digits("111112");

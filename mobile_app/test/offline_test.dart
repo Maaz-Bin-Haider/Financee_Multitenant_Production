@@ -11,6 +11,7 @@ import 'package:financee_go/screens/places.dart';
 import 'package:financee_go/screens/tiles.dart' show OldLine;
 import 'package:financee_go/session.dart';
 import 'package:financee_go/shelf.dart';
+import 'package:financee_go/vault.dart' show Faced;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -818,6 +819,76 @@ void main() {
     expect((cut.at != null, cut.json is List), (true, true));
   });
 
+  testWidgets('a face opens the app by itself, and by its key when it was not seen at once', (tester) async {
+    final vault = FakeVault.of(good)..faceFor = good;
+    final (phone, _) = await open(tester, shopFor(person()), vault: vault);
+    expect((find.byType(LockPage).evaluate().length, vault.looked), (0, 1));
+
+    phone.session.lock();
+    vault.seesFace = false;
+    await tester.pumpAndSettle();
+    expect((find.byType(LockPage).evaluate().length, vault.looked), (1, 2));
+    expect(find.text('That did not work. Enter your PIN.'), findsNothing); // nobody had asked for it
+    await tester.tap(find.byIcon(faceIcon));
+    await tester.pumpAndSettle();
+    expect(find.text('That did not work. Enter your PIN.'), findsOneWidget);
+    expect(vault.wrong, 0);
+    vault.seesFace = true;
+    await tester.tap(find.byIcon(faceIcon));
+    await tester.pumpAndSettle();
+    expect(find.byType(LockPage), findsNothing);
+
+    phone.session.lock();
+    vault.seesFace = false;
+    await tester.pumpAndSettle();
+    await type(tester, good); // the PIN goes on working
+    expect(find.byType(LockPage), findsNothing);
+  });
+
+  testWidgets('a face is not asked for where there is none, nor while the app is out of sight', (tester) async {
+    final vault = FakeVault.of(good);
+    final (phone, _) = await open(tester, shopFor(person()), vault: vault);
+    expect((find.byIcon(faceIcon).evaluate().length, vault.looked), (0, 0));
+    await type(tester, good);
+    await phone.session.setFace(good);
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    phone.session.lock();
+    await tester.pump(const Duration(seconds: 1));
+    expect(vault.looked, 0);
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect((vault.looked, find.byType(LockPage).evaluate().length), (1, 0));
+  });
+
+  testWidgets('it is turned on with the PIN, may be refused, and is turned off', (tester) async {
+    final vault = FakeVault.of(good)..canFace = true;
+    final (phone, _) = await open(tester, shopFor(person()), vault: vault);
+    await type(tester, good);
+    openPage(tester.element(find.byType(Scaffold).first), PinPage(session: phone.session, face: true));
+    await tester.pumpAndSettle();
+    await type(tester, bad);
+    expect(find.text('Wrong PIN. Tries left: 4'), findsOneWidget);
+    await type(tester, good);
+    vault.setting = Faced.no;
+    await tap(tester, 'Turn on');
+    expect(find.text('Face ID or fingerprint was not turned on. You can try again.'), findsOneWidget);
+    expect(phone.session.face, false);
+    vault.setting = Faced.done;
+    await tap(tester, 'Turn on');
+    expect((phone.session.face, vault.faceFor, find.byType(PinPage).evaluate().length), (true, good, 0));
+    expect(await phone.session.dropFace(), null);
+    expect((phone.session.face, vault.faceFor), (false, null));
+    vault.setting = Faced.cannot;
+    await phone.session.setFace(good);
+    expect(phone.session.faces, false); // and not offered again
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 4)); // what was being fetched ahead gives up
+  });
+
   testWidgets('the lock and the PIN\'s page hold their words in every language', (tester) async {
     await tester.runAsync(realLetters);
     addTearDown(() => speak(Language.en));
@@ -836,6 +907,12 @@ void main() {
         await type(tester, good);
         openPage(tester.element(find.byType(Scaffold).first), PinPage(session: phone.session));
         await tester.pumpAndSettle();
+        expect(tester.takeException(), null, reason: '${tongue.name} $size');
+        openPage(tester.element(find.byType(Scaffold).last), PinPage(session: phone.session, face: true));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('0').last);
+        await type(tester, good);
+        expect(find.text(tr('Turn on')), findsOneWidget);
         expect(tester.takeException(), null, reason: '${tongue.name} $size');
         await tester.pumpWidget(const SizedBox());
       }

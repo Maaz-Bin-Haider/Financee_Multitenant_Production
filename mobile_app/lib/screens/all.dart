@@ -134,6 +134,16 @@ class _AllPageState extends State<AllPage> {
       onTap: () => openPage(context, PinPage(session: session)),
     ),
     if (session.door != null) ...[
+      if (session.face || session.faces)
+        SwitchListTile(
+          secondary: Stamp(faceIcon),
+          title: Text(tr('Face ID or fingerprint')),
+          subtitle: Text(tr('Opens the app in place of your PIN')),
+          value: session.face,
+          onChanged: _busy
+              ? null
+              : (on) => on ? openPage(context, PinPage(session: session, face: true)) : _ask(session.dropFace),
+        ),
       ListTile(
         leading: const Stamp(Icons.lock_open),
         title: Text(tr('Remove the PIN')),

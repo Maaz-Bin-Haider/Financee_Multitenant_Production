@@ -7,7 +7,10 @@
    name that says nothing (HMAC). Both keys come from one secret, and that is
    locked twice: by the PIN (PBKDF2), and by a key of this browser's that no
    script can read out. A copy of the files alone is therefore of no use, and
-   the PIN is written nowhere. Passwords are never here.
+   the PIN is written nowhere, unless a face or a finger may stand for it: then
+   it is kept under a key that the phone gives out only after it has seen that
+   face or finger (a passkey with the extension PRF), and under the browser's
+   own key as well. Passwords are never here.
 
    door()            whose PIN this phone has: {owner, name}, or null
    set(pin, owner, name)  a PIN for them, or another one. What is kept stays
@@ -17,6 +20,13 @@
                      counted before it is made, and after the last wrong one
                      everything is gone. It fails where it cannot be counted
    lock()            the keys are forgotten until the next open()
+   faces()           whether this phone may be able to open by face or finger
+   faced()           whether it does
+   setFace(pin)      it does from now on, while it is open: "done", "no" where the
+                     person or the phone declined, "cannot" where the phone gives
+                     no key and never will. Another PIN keeps it
+   face()            asks for the face or finger: the PIN, or null
+   dropFace()        by PIN alone again
    forget()          the PIN and all that is kept are removed
    find(name)        what is kept under a name, or null; null while locked
    keep(name, text), drop(name), clear()
@@ -89,7 +99,7 @@
 
   /* ── The locks ──────────────────────────────────────────── */
 
-  function vault(store = database(), rounds = ROUNDS) {
+  function vault(store = database(), rounds = ROUNDS, web = root) {
     const crypto = root.crypto;
     let keys = null; // while it is open: {secret, owner, words, names}
 
@@ -136,15 +146,146 @@
       return record ? { owner: record.owner, name: record.name } : null;
     };
 
+    /* ── By face or finger ── */
+
+    const PRF = { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: code.encode("face") };
+    let asking = null; // the phone's window that is open now
+
+    async function faces() {
+      const Passkey = web.PublicKeyCredential;
+      if (!Passkey || !web.navigator?.credentials) return false;
+      try {
+        // Safari may say no to the first question and yes in the list: one yes is enough,
+        // since setFace finds out for certain.
+        const can = await Passkey.getClientCapabilities?.();
+        if (can?.["extension:prf"] === false) return false;
+        return Boolean(can?.userVerifyingPlatformAuthenticator || (await Passkey.isUserVerifyingPlatformAuthenticatorAvailable()));
+      } catch {
+        return false;
+      }
+    }
+
+    /* The secret of a passkey, given out after the phone has seen its owner. */
+    async function secretOf(id, salt) {
+      asking?.abort();
+      const mine = (asking = new AbortController());
+      try {
+        const got = await web.navigator.credentials.get({ signal: mine.signal, publicKey: {
+          challenge: random(32), userVerification: "required", timeout: 60000,
+          allowCredentials: [{ type: "public-key", id, transports: ["internal"] }],
+          extensions: { prf: { eval: { first: salt } } },
+        } });
+        const first = got.getClientExtensionResults().prf?.results?.first;
+        return first ? new Uint8Array(first) : null;
+      } finally {
+        if (asking === mine) asking = null;
+      }
+    }
+
+    /* The PIN under the passkey's secret and the browser's key; and that secret
+       under the vault's, so that another PIN can take the old one's place. */
+    async function faceOf({ id, salt }, secret, pin, device, held) {
+      const whole = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(PRF, whole, { name: AES, length: 256 }, false, ["encrypt"]);
+      const inner = await lockWith(key, code.encode(pin));
+      return { id, salt, iv: inner.iv, outer: await lockWith(device, inner.bytes), own: await lockWith(held.words, secret) };
+    }
+
+    /* The phone may take a passkey that is of no more use off its list. */
+    function unknown(id) {
+      const text = btoa(String.fromCharCode(...id)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      try {
+        web.PublicKeyCredential?.signalUnknownCredential?.({ rpId: web.location.hostname, credentialId: text })?.catch(() => {});
+      } catch { /* an older phone: it stays on the list, and opens nothing */ }
+    }
+
+    const faced = async () => Boolean((await store.get("door", "pin"))?.face);
+
+    async function setFace(pin) {
+      const held = keys;
+      if (!held) return "no";
+      const salt = random(32);
+      let id = null;
+      try {
+        const made = await web.navigator.credentials.create({ publicKey: {
+          challenge: random(32), timeout: 60000,
+          rp: { name: "Financee Go" },
+          // One for each phone: the same id would take the place of another phone's.
+          user: { id: random(16), name: (await store.get("door", "pin")).name || "Financee Go", displayName: "Financee Go" },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "required", userVerification: "required" },
+          extensions: { prf: { eval: { first: salt } } },
+        } });
+        id = new Uint8Array(made.rawId);
+        const prf = made.getClientExtensionResults().prf;
+        const now = prf?.results?.first;
+        // Some phones give it only when they are asked a second time.
+        const secret = now ? new Uint8Array(now) : prf?.enabled ? await secretOf(id, salt) : null;
+        if (!secret) {
+          unknown(id);
+          return "cannot";
+        }
+        const record = await store.get("door", "pin");
+        if (!record || keys !== held) throw new Error("locked meanwhile");
+        const face = await faceOf({ id, salt }, secret, pin, record.device, held);
+        await store.put("door", "pin", { ...record, face });
+        if (record.face) unknown(record.face.id);
+        return "done";
+      } catch (error) {
+        if (id) unknown(id);
+        return error?.name === "NotSupportedError" ? "cannot" : "no";
+      }
+    }
+
+    async function face() {
+      const kept = (await store.get("door", "pin"))?.face;
+      if (!kept) return null;
+      let secret;
+      try {
+        secret = await secretOf(kept.id, kept.salt);
+      } catch {
+        return null; // not they, or not now
+      }
+      if (!secret) return null;
+      // Read again: another window may have changed the PIN meanwhile.
+      const record = await store.get("door", "pin");
+      if (!record?.face) return null;
+      try {
+        const whole = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey(PRF, whole, { name: AES, length: 256 }, false, ["decrypt"]);
+        const inner = await unlock(record.device, record.face.outer);
+        return decode.decode(await unlock(key, { iv: record.face.iv, bytes: inner }));
+      } catch {
+        await dropFace(); // it will never open
+        return null;
+      }
+    }
+
+    async function dropFace() {
+      const record = await store.get("door", "pin");
+      if (!record?.face) return;
+      const { face: old, ...rest } = record;
+      await store.put("door", "pin", rest);
+      unknown(old.id);
+    }
+
     async function set(pin, owner, name) {
       try {
+        const before = await store.get("door", "pin");
         const held = keys && keys.owner === owner ? keys : await keysOf(random(32), owner);
         if (held !== keys) await store.clear("kept");
         const salt = random(16);
         const device = await crypto.subtle.generateKey({ name: AES, length: 256 }, false, ["encrypt", "decrypt"]);
         const inner = await lockWith(await pinKey(pin, salt, rounds), held.secret);
         const outer = await lockWith(device, inner.bytes);
-        await store.put("door", "pin", { owner, name, salt, rounds, device, iv: inner.iv, outer, wrong: 0 });
+        const record = { owner, name, salt, rounds, device, iv: inner.iv, outer, wrong: 0 };
+        if (before?.face && held === keys) {
+          try {
+            record.face = await faceOf(before.face, await unlock(held.words, before.face.own), pin, device, held);
+          } catch { /* by PIN alone then */ }
+        }
+        await store.put("door", "pin", record);
+        if (before?.face && !record.face) unknown(before.face.id);
         keys = held;
         root.navigator?.storage?.persist?.().catch(() => {}); // not to be cleared away when the phone is short of room
         return true;
@@ -154,6 +295,7 @@
     }
 
     async function open(pin) {
+      asking?.abort(); // they typed it
       const record = await store.get("door", "pin");
       if (!record) return 0;
       if (record.wrong >= TRIES) {
@@ -179,7 +321,10 @@
 
     async function forget() {
       keys = null;
+      asking?.abort();
+      const old = await store.get("door", "pin").catch(() => null);
       await store.remove("door", "pin");
+      if (old?.face) unknown(old.face.id);
       await store.clear("kept");
     }
 
@@ -219,7 +364,7 @@
       get: () => { try { return root.localStorage.getItem(name) === "1"; } catch { return false; } },
       set: (on) => { try { on ? root.localStorage.setItem(name, "1") : root.localStorage.removeItem(name); } catch { /* kept nowhere */ } },
     });
-    const api = { door, set, open, lock, forget, find, keep, drop, clear };
+    const api = { door, set, open, lock, forget, find, keep, drop, clear, faces, faced, setFace, face, dropFace };
     Object.defineProperty(api, "leaving", flag("financee-go-leaving"));
     Object.defineProperty(api, "declined", flag("financee-go-no-pin"));
     return api;
