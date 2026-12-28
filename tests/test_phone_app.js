@@ -543,7 +543,9 @@ test("a Detailed Ledger's files are the website's own", async () => {
       // The website's arrows come out of a PDF as other signs, so the app writes none.
       const readable = (text) => text.replace("  →  ", "  –  ").replace(/^[•↑↓⬆⬇↩↪⇄] +/, "");
       const signs = JSON.stringify(ours).match(/[\u2190-\u2bff]/);
-      assert.deepStrictEqual(ours, site.map((call) => (call[0] === "text" && typeof call[1] === "string" ? ["text", readable(call[1]), ...call.slice(2)] : call)), `${from}, ${details}`);
+      // Nor is it the same second when the second of the two is made.
+      const written = (calls, as) => calls.map((call) => (call[0] === "text" && typeof call[1] === "string" ? ["text", untimed(as(call[1])), ...call.slice(2)] : call));
+      assert.deepStrictEqual(written(ours, (text) => text), written(site, readable), `${from}, ${details}`);
       assert.strictEqual(signs, null);
       assert.strictEqual(app.jspdf, before, "the library is put back");
       page.run("downloadLedger2CSV()");
