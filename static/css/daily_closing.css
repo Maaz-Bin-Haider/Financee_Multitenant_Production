@@ -144,7 +144,7 @@
   .dc-table, .dc-table tbody { display: block; }
   .dc-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border-color); }
   .dc-table tr:last-child { border-bottom: 0; }
-  .dc-table td { padding: 0; border: 0; }
+  .dc .dc-table td { padding: 0; border: 0; }  /* over the line dark mode draws under every cell */
   .dc-table td[colspan] { grid-column: 1 / -1; font-weight: 600; }
   .dc-table td:nth-child(2):not(.dc-num, .dc-party), .dc-changes td:nth-child(3):not(.dc-num) { text-align: end; }
   .dc-table .dc-num { text-align: start; }

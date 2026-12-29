@@ -449,7 +449,7 @@ checks = {
     # styles and script; the new side panel has its link and Team Activity its name.
     "337 serial UI source files match the saving screens baseline":
         len(serial_ui_paths) == 337
-        and files_hash(serial_ui_paths) == "328378b0265b42f2d285a298bf031b8597cdb500e4ee4a07c06824d1eea1e0c7",
+        and files_hash(serial_ui_paths) == "aa3f52908e1c39c05ccfd2f4759047bbabac759af78cb93fb95dc3674567ad37",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
