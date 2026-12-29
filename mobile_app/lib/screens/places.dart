@@ -6,6 +6,7 @@ import '../reports.dart' show Report;
 import '../session.dart';
 import '../unsaved.dart' show Doc;
 import 'activity.dart';
+import 'closing.dart';
 import 'confirm.dart';
 import 'draft.dart';
 import 'equity.dart';
@@ -63,6 +64,7 @@ enum Place {
   receipt(Group.daily, Phrase('Receive Money'), Icons.south_west),
   payment(Group.daily, Phrase('Pay Money'), Icons.north_east),
   contra(Group.daily, Phrase('Transfer Money'), Icons.swap_horiz),
+  dailyClosing(Group.daily, Phrase('Daily Closing'), Icons.point_of_sale_outlined, 'daily_closing'),
   listSale(Group.lists, Phrase('Sales Invoices'), Icons.receipt_long_outlined, 'list_sale'),
   listPurchase(Group.lists, Phrase('Purchase Bills'), Icons.receipt_outlined, 'list_purchase'),
   listAllocations(Group.lists, Phrase('Allocations'), Icons.rule, 'list_allocations'),
@@ -198,6 +200,7 @@ Widget pageOf(Desk desk, Place place) => switch (place) {
   Place.invoicePdf => SettingPage(desk: desk, doc: Doc.invoicePdf),
   Place.ownerEquity => EquityPage(desk: desk),
   Place.monthClose => MonthsPage(desk: desk),
+  Place.dailyClosing => ClosingPage(desk: desk),
   Place.activity => ActivityPage(desk: desk),
   Place.pending => PendingPage(desk: desk),
   Place.locations => LocationsPage(desk: desk),

@@ -422,6 +422,16 @@ After each phase: tests, a look at every new screen (light, dark, right to left)
 
 **Known and left alone**, because it belongs to the website: saved names shown without protection on several website screens, which could run as code there. The app draws text only as text, so it is not affected. I can correct the website separately if you want.
 
+## 12a. The Daily Closing (29 December 2026, asked for by the owner)
+
+The website and the app got it together. It stands under All, Daily work, for whoever has the right `view_daily_closing`.
+
+- **What a person sees.** The day, with a step back and forward; how it stands (not closed, closed by whom and when, or changed after closing); net sales, profit, what cash should be there, what is short or extra; what is different since the closing, each entry opened by a tap; the cash drawer; a box to count the cash, for whoever has `close_daily_cash`; sales and profit; the end of the day; and the days of the month. Profit and balances come only to people who may see them on the website.
+- **Closing.** The app says what is short or extra while it is typed, asks once, sends it with a key, and asks the server what became of it when no answer comes. Nothing in the accounts changes. It needs the internet; the last seven days and the month can be looked at without.
+- **Its files.** The PDF and the CSV are made by the website's own script (`static/js/daily_closing.js`), so they are the same.
+
+Proved: `mobile_app/test/closing_test.dart`, the cases taken from the website's script, the page in five languages with small and large letters (`layout_test.dart`), `test_mobile_rare_jobs_http.py` in the three kinds of company, and the built app in Chrome at phone size, light, dark and in Urdu. Not proved: a real phone.
+
 ## 13. A PIN, and looking without internet
 
 Asked for by the owner on 24 December 2026: the app must be very fast, must show ledgers, stock and everything else without internet and refuse only saving, and must open with a PIN in place of the user name and password.

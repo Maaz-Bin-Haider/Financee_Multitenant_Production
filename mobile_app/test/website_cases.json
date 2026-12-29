@@ -7492,6 +7492,3194 @@
    }
   }
  ],
+ "closings": [
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "open",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "profit": {
+     "cost": "260500.00",
+     "gross": "44500.00",
+     "expenses": "45250.00",
+     "profit": "-750.00"
+    },
+    "balances": {
+     "banks": "1056500.00",
+     "customers": "4664261.00",
+     "vendors": "5858900.00",
+     "stock": "1530779.07"
+    },
+    "closing": null,
+    "changes": [],
+    "moved": [],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "This day is not closed yet",
+    "text": "",
+    "tone": ""
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales and profit",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cost of the goods sold",
+       -26050000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -4525000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Profit of the day",
+       -75000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       105650000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Customers owe you",
+       466426100,
+       false,
+       false,
+       ""
+      ],
+      [
+       "You owe vendors",
+       585890000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Stock at cost",
+       153077907,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [],
+   "gap": null
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "open",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "0.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "balances": {
+     "banks": "-20.00"
+    },
+    "closing": null,
+    "changes": [],
+    "moved": [],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "This day is not closed yet",
+    "text": "",
+    "tone": ""
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       -2000,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [],
+   "gap": null
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "open",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "balances": {},
+    "closing": null,
+    "changes": [],
+    "moved": [],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "This day is not closed yet",
+    "text": "",
+    "tone": ""
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [],
+   "gap": null
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "closed",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "profit": {
+     "cost": "260500.00",
+     "gross": "44500.00",
+     "expenses": "45250.00",
+     "profit": "-750.00"
+    },
+    "balances": {
+     "banks": "1056500.00",
+     "customers": "4664261.00",
+     "vendors": "5858900.00",
+     "stock": "1530779.07"
+    },
+    "closing": {
+     "by": "sara",
+     "at": "2026-12-22T21:20:33.5+05:00",
+     "note": "One note was torn",
+     "counted": "135000.00",
+     "expected": "135504.50",
+     "difference": "-504.50",
+     "difference_now": "-504.50"
+    },
+    "changes": [],
+    "moved": [],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "",
+    "text": "",
+    "tone": "good"
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Counted cash",
+       13500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Cash short",
+       50450,
+       false,
+       true,
+       "bad"
+      ],
+      [
+       "Note: One note was torn",
+       null,
+       false,
+       false,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales and profit",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cost of the goods sold",
+       -26050000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -4525000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Profit of the day",
+       -75000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       105650000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Customers owe you",
+       466426100,
+       false,
+       false,
+       ""
+      ],
+      [
+       "You owe vendors",
+       585890000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Stock at cost",
+       153077907,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [],
+   "gap": {
+    "name": "Cash short",
+    "cents": 50450,
+    "tone": "bad"
+   }
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "closed",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "profit": {
+     "cost": "260500.00",
+     "gross": "44500.00",
+     "expenses": "45250.00",
+     "profit": "-750.00"
+    },
+    "balances": {
+     "banks": "1056500.00",
+     "customers": "4664261.00",
+     "vendors": "5858900.00",
+     "stock": "1530779.07"
+    },
+    "closing": {
+     "by": "sara",
+     "at": "2026-12-22T21:20:33.5+05:00",
+     "note": "",
+     "counted": "135504.50",
+     "expected": "135504.50",
+     "difference": "0.00",
+     "difference_now": "0.00"
+    },
+    "changes": [],
+    "moved": [],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "",
+    "text": "",
+    "tone": "good"
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Counted cash",
+       13550450,
+       false,
+       false,
+       ""
+      ],
+      [
+       "The cash is right",
+       null,
+       false,
+       true,
+       "good"
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales and profit",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cost of the goods sold",
+       -26050000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -4525000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Profit of the day",
+       -75000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       105650000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Customers owe you",
+       466426100,
+       false,
+       false,
+       ""
+      ],
+      [
+       "You owe vendors",
+       585890000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Stock at cost",
+       153077907,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [],
+   "gap": {
+    "name": "The cash is right",
+    "cents": 0,
+    "tone": "good"
+   }
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "changed",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "profit": {
+     "cost": "260500.00",
+     "gross": "44500.00",
+     "expenses": "45250.00",
+     "profit": "-750.00"
+    },
+    "balances": {
+     "banks": "1056500.00",
+     "customers": "4664261.00",
+     "vendors": "5858900.00",
+     "stock": "1530779.07"
+    },
+    "closing": {
+     "by": null,
+     "at": "2026-12-22T21:20:33.5+05:00",
+     "note": "",
+     "counted": "136000.00",
+     "expected": "135504.50",
+     "difference": "-504.50",
+     "difference_now": "495.50"
+    },
+    "changes": [
+     {
+      "change": "added",
+      "kind": "payment",
+      "number": 31,
+      "what": null,
+      "party": "TEA HOUSE",
+      "before": null,
+      "now": "3500.00",
+      "url": "/open/"
+     },
+     {
+      "change": "changed",
+      "kind": "sale",
+      "number": 12,
+      "what": null,
+      "party": "AHMED MOBILES",
+      "before": "100.00",
+      "now": "90.50",
+      "url": "/open/"
+     },
+     {
+      "change": "deleted",
+      "kind": "contra",
+      "number": 4,
+      "what": null,
+      "party": null,
+      "before": "71500.00",
+      "now": null,
+      "url": "/open/"
+     },
+     {
+      "change": "added",
+      "kind": "expense",
+      "number": null,
+      "what": "Rent put right",
+      "party": "",
+      "before": null,
+      "now": "5.00",
+      "url": null
+     },
+     {
+      "change": "added",
+      "kind": "opening_cash",
+      "number": null,
+      "what": null,
+      "party": null,
+      "before": null,
+      "now": "1.00",
+      "url": null
+     }
+    ],
+    "moved": [
+     {
+      "figure": "opening",
+      "before": "000.00",
+      "now": "-050.25"
+     },
+     {
+      "figure": "expected",
+      "before": "100.00",
+      "now": "-150.25"
+     },
+     {
+      "figure": "sales",
+      "before": "200.00",
+      "now": "-250.25"
+     },
+     {
+      "figure": "cost",
+      "before": "300.00",
+      "now": "-350.25"
+     },
+     {
+      "figure": "expenses",
+      "before": "400.00",
+      "now": "-450.25"
+     },
+     {
+      "figure": "profit",
+      "before": "500.00",
+      "now": "-550.25"
+     }
+    ],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "Changed after closing",
+    "text": "5 entries of this day were saved, changed or deleted after it was closed.",
+    "tone": "warn"
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Counted cash",
+       13600000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Cash extra",
+       49550,
+       false,
+       true,
+       "warn"
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales and profit",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cost of the goods sold",
+       -26050000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -4525000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Profit of the day",
+       -75000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       105650000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Customers owe you",
+       466426100,
+       false,
+       false,
+       ""
+      ],
+      [
+       "You owe vendors",
+       585890000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Stock at cost",
+       153077907,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [
+    [
+     "Cash in the morning",
+     0,
+     -5025
+    ],
+    [
+     "Cash should be",
+     10000,
+     -15025
+    ],
+    [
+     "Net sales",
+     20000,
+     -25025
+    ],
+    [
+     "Cost of the goods sold",
+     30000,
+     -35025
+    ],
+    [
+     "Expenses",
+     40000,
+     -45025
+    ],
+    [
+     "Profit of the day",
+     50000,
+     -55025
+    ],
+    [
+     "Short or extra",
+     -50450,
+     49550
+    ]
+   ],
+   "gap": {
+    "name": "Cash extra",
+    "cents": 49550,
+    "tone": "warn"
+   }
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "changed",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "profit": {
+     "cost": "260500.00",
+     "gross": "44500.00",
+     "expenses": "45250.00",
+     "profit": "-750.00"
+    },
+    "balances": {
+     "banks": "1056500.00",
+     "customers": "4664261.00",
+     "vendors": "5858900.00",
+     "stock": "1530779.07"
+    },
+    "closing": {
+     "by": "sara",
+     "at": "2026-12-22T21:20:33.5+05:00",
+     "note": "",
+     "counted": "135000.00",
+     "expected": "135504.50",
+     "difference": "-504.50",
+     "difference_now": "-504.50"
+    },
+    "changes": [
+     {
+      "change": "changed",
+      "kind": "sale",
+      "number": 12,
+      "what": null,
+      "party": "AHMED MOBILES",
+      "before": "100.00",
+      "now": "90.50",
+      "url": "/open/"
+     }
+    ],
+    "moved": [],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "Changed after closing",
+    "text": "One entry of this day was saved, changed or deleted after it was closed.",
+    "tone": "warn"
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Counted cash",
+       13500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Cash short",
+       50450,
+       false,
+       true,
+       "bad"
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales and profit",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cost of the goods sold",
+       -26050000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -4525000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Profit of the day",
+       -75000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       105650000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Customers owe you",
+       466426100,
+       false,
+       false,
+       ""
+      ],
+      [
+       "You owe vendors",
+       585890000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Stock at cost",
+       153077907,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [],
+   "gap": {
+    "name": "Cash short",
+    "cents": 50450,
+    "tone": "bad"
+   }
+  },
+  {
+   "answer": {
+    "date": "2026-12-22",
+    "today": "2026-12-22",
+    "state": "earlier",
+    "may_close": true,
+    "cash": {
+     "opening": "95000.00",
+     "in": [
+      {
+       "kind": "sales",
+       "amount": "1000.50"
+      },
+      {
+       "kind": "customers",
+       "amount": "2000.50"
+      },
+      {
+       "kind": "vendors",
+       "amount": "3000.50"
+      },
+      {
+       "kind": "expenses",
+       "amount": "4000.50"
+      },
+      {
+       "kind": "banks",
+       "amount": "5000.50"
+      },
+      {
+       "kind": "owner",
+       "amount": "6000.50"
+      },
+      {
+       "kind": "purchase_returns",
+       "amount": "7000.50"
+      },
+      {
+       "kind": "opening",
+       "amount": "8000.50"
+      },
+      {
+       "kind": "unheard",
+       "amount": "9000.50"
+      }
+     ],
+     "out": [
+      {
+       "kind": "vendors",
+       "amount": "100.00"
+      },
+      {
+       "kind": "customers",
+       "amount": "200.00"
+      },
+      {
+       "kind": "expenses",
+       "amount": "300.00"
+      },
+      {
+       "kind": "purchases",
+       "amount": "400.00"
+      },
+      {
+       "kind": "banks",
+       "amount": "500.00"
+      },
+      {
+       "kind": "owner",
+       "amount": "600.00"
+      },
+      {
+       "kind": "sale_returns",
+       "amount": "700.00"
+      },
+      {
+       "kind": "opening",
+       "amount": "800.00"
+      },
+      {
+       "kind": "unheard",
+       "amount": "900.00"
+      }
+     ],
+     "total_in": "45004.50",
+     "total_out": "4500.00",
+     "expected": "135504.50"
+    },
+    "sales": {
+     "invoices": 7,
+     "cash": "219500.00",
+     "into_bank": "20000.00",
+     "credit": "87000.00",
+     "returns": "1500.00",
+     "net": "305000.00"
+    },
+    "profit": {
+     "cost": "260500.00",
+     "gross": "44500.00",
+     "expenses": "45250.00",
+     "profit": "-750.00"
+    },
+    "balances": {
+     "banks": "1056500.00",
+     "customers": "4664261.00",
+     "vendors": "5858900.00",
+     "stock": "1530779.07"
+    },
+    "closing": {
+     "by": "sara",
+     "at": "2026-12-22T21:20:33.5+05:00",
+     "note": "",
+     "counted": "135000.00",
+     "expected": "135504.50",
+     "difference": "-504.50",
+     "difference_now": "-504.50"
+    },
+    "changes": [],
+    "moved": [
+     {
+      "figure": "opening",
+      "before": "94000.00",
+      "now": "95000.00"
+     }
+    ],
+    "earlier_counts": []
+   },
+   "standing": {
+    "title": "The cash in the morning has changed since this day was closed",
+    "text": "An entry of an earlier day was saved, changed or deleted.",
+    "tone": "info"
+   },
+   "parts": [
+    {
+     "key": "cash",
+     "title": "Cash drawer",
+     "lines": [
+      [
+       "Cash in the morning",
+       9500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Money in",
+       4500450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cash sales",
+       100050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from customers",
+       200050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Received from vendors",
+       300050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses given back",
+       400050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken out of the bank",
+       500050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put in by the owner",
+       600050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back by vendors",
+       700050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       800050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       900050,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Money out",
+       -450000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Paid to vendors",
+       -10000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Paid to customers",
+       -20000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -30000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash purchases",
+       -40000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Put into the bank",
+       -50000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Taken by the owner",
+       -60000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Given back for returns",
+       -70000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Opening cash",
+       -80000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Other",
+       -90000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Cash should be",
+       13550450,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Counted cash",
+       13500000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Cash short",
+       50450,
+       false,
+       true,
+       "bad"
+      ]
+     ]
+    },
+    {
+     "key": "sales",
+     "title": "Sales and profit",
+     "lines": [
+      [
+       "Cash sales",
+       21950000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Of this, paid into the bank",
+       2000000,
+       true,
+       false,
+       ""
+      ],
+      [
+       "Credit sales",
+       8700000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Returns",
+       -150000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Net sales",
+       30500000,
+       false,
+       true,
+       ""
+      ],
+      [
+       "Cost of the goods sold",
+       -26050000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Expenses",
+       -4525000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Profit of the day",
+       -75000,
+       false,
+       true,
+       ""
+      ]
+     ]
+    },
+    {
+     "key": "balances",
+     "title": "At the end of the day",
+     "lines": [
+      [
+       "In the banks",
+       105650000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Customers owe you",
+       466426100,
+       false,
+       false,
+       ""
+      ],
+      [
+       "You owe vendors",
+       585890000,
+       false,
+       false,
+       ""
+      ],
+      [
+       "Stock at cost",
+       153077907,
+       false,
+       false,
+       ""
+      ]
+     ]
+    }
+   ],
+   "moved": [
+    [
+     "Cash in the morning",
+     9400000,
+     9500000
+    ]
+   ],
+   "gap": {
+    "name": "Cash short",
+    "cents": 50450,
+    "tone": "bad"
+   }
+  }
+ ],
  "activity": {
   "carried": {
    "company": "Sample Mobile Traders",
@@ -8215,6 +11403,11 @@
     "month_close",
     "1 period close action",
     "2 period close actions"
+   ],
+   [
+    "daily_closing",
+    "1 daily closing",
+    "2 daily closings"
    ],
    [
     "run",

@@ -59,6 +59,7 @@ const _kinds = {
   'opening_cash': (Phrase('opening cash action'), Phrase('opening cash actions')),
   'owner_equity': (Phrase('equity action'), Phrase('equity actions')),
   'month_close': (Phrase('period close action'), Phrase('period close actions')),
+  'daily_closing': (Phrase('daily closing'), Phrase('daily closings')),
   'run': (Phrase('report run'), Phrase('report runs')),
   'export': (Phrase('download'), Phrase('downloads')),
 };
@@ -119,6 +120,7 @@ const _things = {
   'Receipt': Phrase('Receipt'),
   'Contra': Phrase('Contra Entry'),
   'Month Close': Phrase('Month Close'),
+  'Daily Closing': Phrase('Daily Closing'),
   'Signed in': Phrase('Signed in'),
   'Signed out': Phrase('Signed out'),
   'Failed sign-in': Phrase('Failed sign-in'),

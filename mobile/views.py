@@ -37,6 +37,7 @@ SCRIPTS = {
     # The files of a report's table, and those of a Detailed Ledger.
     "table": ("locale_pdf", "locale_ui"),
     "ledger": ("locale_pdf", "detailed_ledger2"),
+    "closing": ("locale_pdf", "daily_closing"),
 }
 
 

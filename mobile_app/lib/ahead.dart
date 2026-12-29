@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'amounts.dart';
 import 'api.dart';
 import 'board.dart' show Pace;
+import 'closing.dart' show closingOf, closingsOf;
 import 'desk.dart';
 import 'figures.dart';
 import 'finder.dart' show Names;
@@ -216,6 +217,10 @@ class Ahead extends ChangeNotifier {
       if (has('list_allocations')) reading('/invoice-allocations/', query: const {'status': 'outstanding'}),
       if (has('pending')) reading('/draft/pending/', send: const {}),
       if (has('month_close')) reading('/month-close/api/overview/'),
+      if (has('daily_closing')) ...[
+        closingsOf(today),
+        for (var back = 0; back < 7; back++) closingOf(addDays(today, -back)),
+      ],
       if (has('opening_cash')) reading(Doc.openingCash.open),
       if (has('owner_equity')) ...[
         reading(Doc.ownerEquity.history, query: const {'limit': '100000'}),

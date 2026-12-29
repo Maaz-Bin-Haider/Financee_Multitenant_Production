@@ -261,6 +261,7 @@ class DayBox extends StatelessWidget {
     required this.pick,
     this.first,
     this.ahead = false,
+    this.narrow = false,
   });
 
   final String label;
@@ -271,6 +272,9 @@ class DayBox extends StatelessWidget {
   /// The earliest one it can be.
   final String? first;
   final bool ahead;
+
+  /// Something stands beside it: the month is written short.
+  final bool narrow;
 
   Future<void> _choose(BuildContext context) async {
     final last = ahead ? DateTime(2100) : DateTime.parse(today), now = DateTime.parse(day);
@@ -296,10 +300,10 @@ class DayBox extends StatelessWidget {
           prefixIcon: const Icon(Icons.calendar_today_outlined),
           suffixIcon: const Icon(Icons.expand_more),
         ),
-        child: Text(
-          day == today ? '${tr('Today')} · ${fullDay(day)}' : fullDay(day),
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        child: Text(switch (day == today) {
+          true => '${tr('Today')} · ${narrow ? dayAndMonth(day) : fullDay(day)}',
+          false => narrow ? datedDay(day) : fullDay(day),
+        }, style: Theme.of(context).textTheme.bodyLarge),
       ),
     ),
   );

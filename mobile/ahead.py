@@ -36,6 +36,7 @@ GETS = frozenset(
        "stock_locations:report_stock", "stock_locations:report_transfers", "landed_cost:report_data",
        "owner_equity:get_owner_equity", "owner_equity:get_equity_accounts", "opening_stock:obe_status",
        "set_opening:get_opening_cash", "month_close:get_overview", "attachments:metadata", "items:stock_kept",
+       "daily_closing:day", "daily_closing:days",
        # These two open one by its name on a GET, and change it on a POST.
        "parties:update_party", "items:update_item"])
 # And these are asked by a POST, with what they are of in it.

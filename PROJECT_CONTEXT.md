@@ -431,6 +431,7 @@ Financee is a multitenant accounting and inventory system for multiple companies
 - Opening stock: `opening_stock`
 - Owner equity: `owner_equity`
 - Month close: `month_close`
+- Daily Closing (one day's cash, sales and profit, and the cash that was counted): `daily_closing`
 - Landed cost (expenses linked to stock): `landed_cost`
 - Stock locations (where each serial is, and transfers between locations): `stock_locations`
 - Authentication: `authentication`
@@ -571,6 +572,17 @@ One entry in the side panel of both looks (`invoices` app, `/invoices-and-bills/
 **Tests.** `tests/suite/test_invoice_lists_http.py`, `tests/suite/_invoice_lists.py` (called by the report modules of the companies that enter items by quantity) and `node tests/test_invoice_lists.js`. The url names are `invoices:sale_page` and `invoices:purchase_page`: the earlier side panel lights Sales and Purchases by the names `sales` and `purchasing`.
 
 A tab's address is a page of its own under the shared header (`{% invoices_header %}`, `static/css/invoices.css`). Colour a tab's words on the elements inside the link: dark mode paints every link blue, and only the open tab may look chosen.
+
+### Daily Closing: one day, and the cash that was counted
+
+`/daily-closing/` (`daily_closing` app, `tenancy/sql/add_daily_closing.sql`), built on the owner's word of 2026-12-28 for the website and the phone app. It shows one day: the cash drawer from the morning to what should be in it at night, the sales and the profit of the day, and what the company has and owes when the day ends. Whoever may close writes the cash they counted; the page says what is short or extra, and keeps who counted it and when. Under it stand the days of the month.
+
+- **It never posts and never locks.** A closing writes one row in `daily_closings` and nothing else: no journal entry, no correction for what is short. The owner chose that entries of a closed day stay allowed, with a clear warning (2026-12-28). A closing keeps the figures and the entries of its day; an entry saved, changed or deleted later is found by comparing those with what is there now (`daily_closing_changes`), so nothing had to be added to any save. Such a day says "Changed after closing", lists each entry with before and now, and names the figures it moved. A day whose own entries are the same but whose morning cash is not says so more quietly. A day may be counted again; every count stays.
+- **The figures are those of the other reports.** Cash follows the Cash Ledger, sales, cost and expenses follow the Income Statement (`auto_serial_income_statement`), so the days of a month add up to it; balances follow the Company Position of that day. A return is therefore taken off the day it came back, not the day of the sale as on the Dashboard: "Sales today" there and "Net sales" here differ by today's returns, and "Profit today" also by the expenses. The Month-End Close entry is left out.
+- **Who sees what.** `auth.view_daily_closing` opens it, `auth.close_daily_cash` closes; both are seeded by `daily_closing/apps.py` after `migrate` and given to nobody. Profit, the balances and the worth of the stock are sent only to people who may open the reports they come from (`_shown` in `daily_closing/views.py`), so a cashier can count the cash and see no profit. The `view_only_users` group only looks. The company switch is `daily_closing`: off in the default plan of a new company, on in every company that existed before it, as with every new switch.
+- **Closing.** The page sends the cash that should be there as it showed it; if that has changed meanwhile the server refuses (`ALC01`) and the page shows the day as it is. One press counts once (`@save_once`; `DAILY_CLOSING` in `mobile/saving.py` for the phone). Team Activity records it as `daily_closing`: the patch adds that word to `activity_events_kind_check`, the only thing it changes of what existed.
+- **One script for both.** `static/js/daily_closing.js` words the page and makes the PDF (one page) and the CSV; the phone app has the same script make its files (`file`, `list`) and words its own page in `mobile_app/lib/closing.dart`, held to the script by the cases in `mobile_app/test/website_cases.json`. Times are the server's, wherever they are read.
+- **Tests.** `tests/suite/test_daily_closing.py` (every figure against the reports, late entries of every kind), `test_daily_closing_http.py` (rights, one press, refusals, switch, Team Activity), `node tests/test_daily_closing.js`, and for the phone `test_mobile_rare_jobs_http.py` and `mobile_app/test/closing_test.dart`.
 
 ### Landed cost: expenses linked to stock
 
@@ -909,7 +921,7 @@ follows its own switch. The **new-company default plan** is
 | PDF generation (`pdf_export`) | `documents` (sale, purchase, both returns, draft proforma and history), `reports` (every report, owner equity, month close, pending drafts, dashboard; includes the Monthly Reports Print button), `invoice_notes` (notes and ready texts on the sale invoice PDF) | on |
 | Sales Reports (`sales_reports`) | the 8 tabs | **off** |
 | Draft Invoices (`draft_invoices`) | `drafts`, `confirm`, `returns`, `pending_report`, `dashboard_card` | **off** |
-| Opening Stock, Opening Cash, Owner Equity, Month-End Close (`opening_stock`, `opening_cash`, `owner_equity`, `month_close`) | — | **off** |
+| Opening Stock, Opening Cash, Owner Equity, Month-End Close, Daily Closing (`opening_stock`, `opening_cash`, `owner_equity`, `month_close`, `daily_closing`) | — | **off** |
 | CSV / Excel export (`excel_export`), Document attachments (`attachments`) | — | **off** |
 
 Sub key names follow the URLs; admin labels follow the UI button text (note

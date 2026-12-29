@@ -474,6 +474,24 @@ test("the files of the owner's entries and of the closed months are the website'
   }
 });
 
+test("the files of the Daily Closing are made by the website's own script", async () => {
+  const site = require("../static/js/daily_closing.js"), script = fs.readFileSync(path.join(__dirname, "../static/js/daily_closing.js"), "utf8");
+  for (const { answer } of caseBook.closings) {
+    const { phone, root } = browser(), drawn = [], made = [], filename = `daily_closing_${answer.date}`;
+    root.document.addEventListener = () => {};
+    new Function("window", "module", "document", script)(root, undefined, root.document);
+    root.jspdf = { jsPDF: function () { return ink(drawn); } };
+    root.Blob = root.File = class { constructor(parts, name) { this.name = name; made.push(parts[0]); } };
+    await phone.pdf(DESIGN, JSON.stringify({ filename: `${filename}.pdf`, company: "Blue Star", drawn: ["FinanceeDailyClosing", "file", [answer, "Blue Star"]] }));
+    const same = [];
+    site.pdf(function () { return ink(same); }, site.statement(answer), "Blue Star");
+    assert.ok(drawn.length >= 3 && drawn.some(([text]) => text === "Blue Star"));
+    assert.deepStrictEqual(drawn, same);
+    await phone.csv([], JSON.stringify({ filename: `${filename}.csv`, made: ["FinanceeDailyClosing", "list", [answer]] }));
+    assert.strictEqual(made.at(-1), `\ufeff${site.csv(site.sheet(answer))}`);
+  }
+});
+
 test("a list of stock is drawn as the website's stock reports are", () => {
   const { FinanceeReportTable } = besidePhone("report_table.js", []);
   const html = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");

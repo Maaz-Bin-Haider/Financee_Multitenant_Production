@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'activity_test.dart' show office;
 import 'book_shop.dart';
+import 'closing_test.dart' show closings;
 import 'draft_shop.dart' hide listed;
 import 'fakes.dart';
 import 'figure_shop.dart';
@@ -31,6 +32,7 @@ Map<String, Object?> everything(Language tongue, Stock stock) => {
   ...company(),
   ...moneyShop(),
   ...office(),
+  ...closings(n: 5),
   for (final one in ((websiteCases['sales'] as List).cast<Json>()))
     sales('${one['report']}'.replaceAll('_', '-')): one['answer'],
   start: {

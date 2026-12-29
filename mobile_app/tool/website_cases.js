@@ -208,6 +208,7 @@ async function cases() {
     sales: await salesReports(),
     monthly: monthlyReports(),
     logs: await logs(),
+    closings: closings(),
     activity: await activity(),
     invoices: invoices(),
     numbers,
@@ -452,6 +453,36 @@ async function logs() {
     found.push({ ...one, today: TODAY, name, csv, pdf: { title: drawn.find(([call]) => call === "text")[1], head: rows.head[0], figures: Object.keys(columnStyles).map(Number), rows: rows.body, sums: sums.body } });
   }
   return found;
+}
+
+/* The Daily Closing: what its page says of a day, but the hour of a closing, which the app writes its own way. */
+function closings() {
+  const { parts, moved, standing, gap } = require(path.join(ROOT, "static", "js", "daily_closing.js"));
+  const entry = (change, kind, number, party, before, now, what = null) => ({ change, kind, number, what, party, before, now, url: number && kind !== "expense" ? "/open/" : null });
+  const open = { date: TODAY, today: TODAY, state: "open", may_close: true,
+    cash: { opening: "95000.00", in: ["sales", "customers", "vendors", "expenses", "banks", "owner", "purchase_returns", "opening", "unheard"].map((kind, n) => ({ kind, amount: `${n + 1}000.50` })),
+      out: ["vendors", "customers", "expenses", "purchases", "banks", "owner", "sale_returns", "opening", "unheard"].map((kind, n) => ({ kind, amount: `${n + 1}00.00` })),
+      total_in: "45004.50", total_out: "4500.00", expected: "135504.50" },
+    sales: { invoices: 7, cash: "219500.00", into_bank: "20000.00", credit: "87000.00", returns: "1500.00", net: "305000.00" },
+    profit: { cost: "260500.00", gross: "44500.00", expenses: "45250.00", profit: "-750.00" },
+    balances: { banks: "1056500.00", customers: "4664261.00", vendors: "5858900.00", stock: "1530779.07" }, closing: null, changes: [], moved: [], earlier_counts: [] };
+  const closing = (counted, difference_now, more = {}) => ({ by: "sara", at: `${TODAY}T21:20:33.5+05:00`, note: "", counted, expected: "135504.50", difference: "-504.50", difference_now, ...more });
+  const { profit, ...few } = open;
+  const late = [entry("added", "payment", 31, "TEA HOUSE", null, "3500.00"), entry("changed", "sale", 12, "AHMED MOBILES", "100.00", "90.50"),
+    entry("deleted", "contra", 4, null, "71500.00", null), entry("added", "expense", null, "", null, "5.00", "Rent put right"), entry("added", "opening_cash", null, null, null, "1.00")];
+  return [open, { ...few, sales: { ...open.sales, into_bank: "0.00" }, balances: { banks: "-20.00" } }, { ...few, balances: {} },
+    { ...open, state: "closed", closing: closing("135000.00", "-504.50", { note: "One note was torn" }) }, { ...open, state: "closed", closing: closing("135504.50", "0.00", { difference: "0.00" }) },
+    { ...open, state: "changed", closing: closing("136000.00", "495.50", { by: null }), changes: late,
+      moved: ["opening", "expected", "sales", "cost", "expenses", "profit"].map((figure, n) => ({ figure, before: `${n}00.00`, now: `-${n}50.25` })) },
+    { ...open, state: "changed", closing: closing("135000.00", "-504.50"), changes: late.slice(1, 2) },
+    { ...open, state: "earlier", closing: closing("135000.00", "-504.50"), moved: [{ figure: "opening", before: "94000.00", now: "95000.00" }] },
+  ].map((answer) => {
+    const { title, text, tone } = standing(answer);
+    return { answer, standing: { title: answer.state === "closed" ? "" : title, text: answer.state === "closed" ? "" : text.replace(/ ?Closed( by \w+)? \u00b7 .*$/, ""), tone },
+      parts: parts(answer).map((part) => ({ key: part.key, title: part.title,
+        lines: part.lines.filter((line) => !line.filed).map((line) => [line.name, line.cents, !!line.under, !!line.sum, line.tone || ""]) })),
+      moved: moved(answer), gap: answer.closing && gap(cents(answer.closing.difference_now)) };
+  });
 }
 
 /* What the Team Activity page says, the squares it draws and its files. */

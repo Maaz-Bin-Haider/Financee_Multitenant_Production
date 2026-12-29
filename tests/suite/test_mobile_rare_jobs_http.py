@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The jobs done once in a while, in the phone app and on the website (mobile/saving.py): opening cash, the owner's
-withdrawals and capital, closing a month, and what the PDF of a sale prints. And Team Activity, which only reads.
+withdrawals and capital, closing a day and a month, and what the PDF of a sale prints. And Team Activity, which only
+reads.
 
 * the same answers, journal lines, balances and Team Activity, for each kind of company;
 * one press of Save counts once, and what somebody else changed meanwhile is not written over;
@@ -18,6 +19,7 @@ from _mobile_twins import (
 CASH, SET_CASH = "/set-opening/api/opening-cash/", "/set-opening/api/opening-cash/set/"
 EQUITY, ADD, DELETE = "/owner-equity/api/transactions/", "/owner-equity/api/add/", "/owner-equity/api/delete/"
 OVERVIEW, CLOSE, REVERSE = "/month-close/api/overview/", "/month-close/api/close/", "/month-close/api/reverse/"
+DAY, DAYS, COUNT = "/daily-closing/api/day/", "/daily-closing/api/days/", "/daily-closing/api/close/"
 SETTINGS, SAVE_SETTINGS, SCREEN = "/settings/", "/settings/invoice-pdf/", "/mobile/api/screen/invoice_pdf/"
 JOURNALS = "SELECT count(*) FROM journalentries"
 OF_EACH = "SELECT count(*) FROM activity_events WHERE kind = '{}'"
@@ -25,6 +27,14 @@ OF_EACH = "SELECT count(*) FROM activity_events WHERE kind = '{}'"
 
 def without_hours(told):
     return [{name: value for name, value in row.items() if name != "closed_at"} for row in told]
+
+
+def without_who(told):
+    """A day or its month without who counted and when: each company has an owner of its own."""
+    if isinstance(told, list):
+        return [without_who(one) for one in told]
+    return {name: without_who(value) for name, value in told.items() if name not in ("at", "by")} \
+        if isinstance(told, dict) else told
 
 
 def who_may(twins, what, right, look, save, body, count):
@@ -165,6 +175,55 @@ def month_close(twins):
     who_may(twins, "closing a month", "can_close_period", OVERVIEW, CLOSE, {"year": 2025, "month": 12}, JOURNALS)
 
 
+def daily_closing(twins):
+    kind, app = twins.kind, twins.app.owner
+    on = "2025-12-06"
+
+    def same_day(name):
+        seen = [[without_who(twin.owner.get(path, date=on).json()) for path in (DAY, DAYS)] for twin in twins.both]
+        chk(f"{kind}: closing a day: {name}: the same day and the same month", seen[0] == seen[1], seen)
+        return seen[1][0]
+
+    def close(name, saved, counted, expected=None, day=on):
+        body = {"date": day, "counted": counted, "expected": expected or same_day(name)["cash"]["expected"], "note": "Till"}
+        return twins.save(f"closing a day: {name}", COUNT, body, saved=saved, opens=False)
+
+    twins.buy(twins.line(PHONE, 1, 700, "RJ-9"), date="2025-12-06")
+    chk(f"{kind}: closing a day: not closed yet", same_day("before")["state"] == "open")
+    _, told = close("the first count", True, "120.50")
+    chk(f"{kind}: closing a day: it is known by the day", told["id"] == 20251206, told)
+    chk(f"{kind}: closing a day: what was counted stands in it", same_day("counted")["closing"]["counted"] == "120.50")
+    close("counted again", True, "0")
+    chk(f"{kind}: closing a day: the count before is kept", len(same_day("counted twice")["earlier_counts"]) == 1)
+    for name, counted, more in (("nothing counted", "", {}), ("no number", "abc", {}), ("below nought", "-1", {}),
+                                ("a day to come", "1", {"expected": "0.00", "day": "2099-01-01"}),
+                                ("over a figure that is not that any more", "1", {"expected": "0.01"})):
+        close(name, False, counted, **more)
+    yield
+    counts_once(twins, "daily_closing", OF_EACH.format("daily_closing"), 20251207, COUNT,
+                *({"date": day, "counted": "5", "expected": app.get(DAY, date=day).json()["cash"]["expected"], "note": ""}
+                  for day in ("2025-12-07", "2025-12-08")))
+    company, t = twins.app.company, twins.app.t
+    for name, rights, groups, looks, closes in (
+            ("no right to it", (), (), False, False), ("the right to look", ("view_daily_closing",), (), True, False),
+            ("both rights", ("view_daily_closing", "close_daily_cash"), (), True, True),
+            ("both, in the group that may only look", ("view_daily_closing", "close_daily_cash"), ("view_only_users",), True, False)):
+        person, plain = Person(company, *rights, in_app=True, groups=groups), Person(company, *rights, groups=groups)
+        seen = person.get(DAY, date=on)
+        chk(f"{kind}: closing a day: somebody with {name} {'sees it' if looks else 'does not'}",
+            (seen.status_code == 200) == looks and seen.content == plain.get(DAY, date=on).content, seen.content)
+        chk(f"{kind}: closing a day: and nothing of the profit or the balances", not looks
+            or not ({"profit"} & set(seen.json())) and seen.json()["balances"] == {}, seen.content)
+        before = t.one(OF_EACH.format("daily_closing"))
+        said = person.post(COUNT, {"date": on, "counted": "7", "expected": same_expected(app, on), "note": ""}, key=str(uuid4()))
+        chk(f"{kind}: closing a day: and {'can' if closes else 'cannot'} close it", (b'"entry"' in said.content) == closes
+            == (t.one(OF_EACH.format("daily_closing")) == before + 1), said.content)
+
+
+def same_expected(app, day):
+    return app.get(DAY, date=day).json()["cash"]["expected"]
+
+
 def invoice_pdf(twins):
     kind, app = twins.kind, twins.app.owner
 
@@ -254,7 +313,7 @@ def team_activity(twins):
     chk(f"{kind}: Team Activity: nobody of another company can be asked about",
         app.get("/activity/api/year/", user=twins.site.owner.user.pk).status_code == 400)
     done = app.get("/activity/api/day/", user=who, date=today).json()
-    chk(f"{kind}: Team Activity: what was saved in the app stands in it", {"opening_cash", "owner_equity", "month_close"}
+    chk(f"{kind}: Team Activity: what was saved in the app stands in it", {"opening_cash", "owner_equity", "month_close", "daily_closing"}
         <= {event["kind"] for event in done["work"]} and not any("AS-" in event["label"] for event in done["work"]), done)
     before = company.disabled_features
     Company.objects.filter(pk=company.pk).update(disabled_features=with_phone_app(["team_activity"], True))
@@ -264,7 +323,7 @@ def team_activity(twins):
 
 
 def run(twins):
-    jobs = [job(twins) for job in (invoice_pdf, opening_cash, owner_equity, month_close)]
+    jobs = [job(twins) for job in (invoice_pdf, opening_cash, owner_equity, month_close, daily_closing)]
     for job in jobs:  # the same in both companies
         next(job)
     for job in jobs:  # and what is done in one of them alone

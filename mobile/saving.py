@@ -115,6 +115,8 @@ OPENING_CASH = Kind("opening_cash", "opening_cash", called="journal_id", reader=
 OWNER_EQUITY = Kind("owner_equity", "owner_equity_transactions", "txn_id", within="result")
 # A month is closed once, and opened again once, whoever asks: the database refuses the second.
 MONTH_CLOSE = Kind("month_close", known=lambda sent: int(sent["year"]) * 100 + int(sent["month"]))
+# Every count of a day is kept, the last one stands: there is nothing of it to open or to change.
+DAILY_CLOSING = Kind("daily_closing", known=lambda sent: int(sent["date"].replace("-", "")))
 # The page sends the version it opened, and the website itself refuses an old one.
 INVOICE_PDF = Kind("invoice_pdf", known=lambda sent: 1)
 
@@ -150,6 +152,7 @@ KINDS = {
     "owner_equity:delete_owner_equity": replace(OWNER_EQUITY, within=""),
     "month_close:close_month": MONTH_CLOSE,
     "month_close:reverse_month": MONTH_CLOSE,
+    "daily_closing:close": DAILY_CLOSING,
     "user_settings:invoice_pdf": INVOICE_PDF,
 }
 READERS = {kind.reader: kind for kind in KINDS.values() if kind.reader}
