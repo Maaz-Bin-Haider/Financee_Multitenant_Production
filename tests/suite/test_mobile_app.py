@@ -214,6 +214,7 @@ IN_THE_APP = {
     "parties/": "party", "items/": "item", "payments/": "payment", "receipts/": "receipt", "contra/": "contra",
     "purchase/": "purchase", "sale/": "sale", "purchaseReturn/": "purchase_return", "saleReturn/": "sale_return",
     "set-opening/": "opening_cash", "owner-equity/": "owner_equity", "month-close/": "month_close",
+    "daily-closing/": "daily_closing",
     "opening-stock/": "opening_stock", "stock-locations/": "stock_locations",
     "attachments/<str:document_type>/": "files of a document",
     "invoice-allocations/": "list_allocations", "invoices-and-bills/sales/": "list_sale",

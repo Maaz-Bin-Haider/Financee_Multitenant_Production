@@ -445,9 +445,11 @@ checks = {
     # under templates/admin/ or is static/js/admin_panel.js, financee_admin.css is written
     # anew, and the admin's Home, activity and base templates are redrawn. No page of a
     # company, no report and no PDF changed.
-    "334 serial UI source files match the saving screens baseline":
-        len(serial_ui_paths) == 334
-        and files_hash(serial_ui_paths) == "b8154d368521020ffe8c2000c501aebf49aaebefcc89ce9d69a7bd280915bbe0",
+    # Re-pinned 2026-12-29 for the Daily Closing (334 -> 337): three new files, its page,
+    # styles and script; the new side panel has its link and Team Activity its name.
+    "337 serial UI source files match the saving screens baseline":
+        len(serial_ui_paths) == 337
+        and files_hash(serial_ui_paths) == "328378b0265b42f2d285a298bf031b8597cdb500e4ee4a07c06824d1eea1e0c7",
     # Re-pinned 2026-09-16 for the dashboard receivables fix (tenant schema
     # version 7). These baselines exist to catch ACCIDENTAL drift in serial
     # behaviour; this change was deliberate and reviewed, so the pins move with
@@ -557,9 +559,11 @@ checks = {
     # reads, tenancy/sql/add_invoice_lists.sql. No existing tenant SQL file changed.
     # Re-pinned 2026-12-23 for the phone app: one new file with one table,
     # tenancy/sql/add_mobile_requests.sql. No existing tenant SQL file changed.
-    "32 tenant SQL files match the reviewed December corrections baseline":
-        len(serial_sql_paths) == 32
-        and files_hash(serial_sql_paths) == "4d5527958ecfd1380a56cd32b8cbe23db768fa0d8afaa04512d64609c686ba20",
+    # Re-pinned 2026-12-29 for the Daily Closing: one new file with one table,
+    # tenancy/sql/add_daily_closing.sql. No existing tenant SQL file changed.
+    "33 tenant SQL files match the reviewed December corrections baseline":
+        len(serial_sql_paths) == 33
+        and files_hash(serial_sql_paths) == "60dfbf856d6b6b114b9bb5d2e664a5b9e444c296bc1cab168cee1001a556a646",
     "party account safeguards are installed on startup and provisioning":
         'SQL_DIR / "fix_party_account_links.sql",' in families.split("bootstrap_paths=(", 1)[1]
         and "for sql_path in definition.bootstrap_paths" in read("tenancy/provisioning.py")
@@ -673,6 +677,21 @@ checks = {
         and re.findall(r"(?im)^\s*((?:CREATE|ALTER|DROP|INSERT|UPDATE|DELETE|TRUNCATE)\b.*)",
                        read("tenancy/sql/add_mobile_requests.sql"))
         == ["CREATE TABLE IF NOT EXISTS mobile_requests ("],
+    # Closing a day writes one row of its own table and nothing else. The one thing
+    # that exists and changes is the list of names Team Activity accepts.
+    "daily closing SQL follows the phone app on startup and provisioning and posts nothing":
+        'SQL_DIR / "add_daily_closing.sql",' in families.split("bootstrap_paths=(", 1)[1]
+        and '"add_daily_closing.sql",' in families.split("rollout_files=(", 1)[1].split("bootstrap_paths=(", 1)[0]
+        and entrypoint.index("tenancy/sql/add_mobile_requests.sql")
+        < entrypoint.index("tenancy/sql/add_daily_closing.sql")
+        < entrypoint.index("tenancy/sql/tenant_indexes.sql")
+        and {line.split("(")[0].strip() for line in re.findall(
+            r"(?im)^\s*((?:CREATE|ALTER|DROP|INSERT|UPDATE|DELETE|TRUNCATE)\b.*)", read("tenancy/sql/add_daily_closing.sql"))
+            if not line.startswith("CREATE OR REPLACE FUNCTION daily_closing_")}
+        == {"CREATE TABLE IF NOT EXISTS daily_closings", "INSERT INTO daily_closings",
+            "CREATE INDEX IF NOT EXISTS daily_closings_day ON daily_closings",
+            "ALTER TABLE activity_events DROP CONSTRAINT activity_events_kind_check;",
+            "ALTER TABLE activity_events ADD CONSTRAINT activity_events_kind_check CHECK"},
     # The serial gate lets only stored functions differ between the bootstrap
     # tenant (hardening) and a provisioned one (template), so the draft invoice
     # patch must stay byte-identical in all three places.

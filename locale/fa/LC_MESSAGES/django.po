@@ -7682,3 +7682,51 @@ msgstr "این گوشی چیزی برای نمایش بدون اینترنت ن�
 
 msgid "Kept on the phone to view without internet"
 msgstr "نگه‌داشته‌شده در گوشی برای دیدن بدون اینترنت"
+
+msgid "The cash and the sales of one day"
+msgstr "نقد و فروش یک روز"
+
+msgid "The day before"
+msgstr "روز پیش"
+
+msgid "The day after"
+msgstr "روز بعد"
+
+msgid "Count the money in the drawer and write it here. Closing the day changes nothing in the accounts."
+msgstr "پول صندوق را بشمارید و اینجا بنویسید. بستن روز چیزی را در حساب‌ها تغییر نمی‌دهد."
+
+msgid "Closed by"
+msgstr "بسته‌شده توسط"
+
+msgid "You do not have permission to close the day."
+msgstr "اجازهٔ بستن روز را ندارید."
+
+msgid "Something is missing. Open the page again and try once more."
+msgstr "چیزی کم است. صفحه را دوباره باز کنید و بار دیگر بکوشید."
+
+msgid "A day that has not come yet cannot be closed."
+msgstr "روزی که هنوز نرسیده بسته نمی‌شود."
+
+msgid "Enter the cash you counted."
+msgstr "نقد شمرده‌شده را وارد کنید."
+
+msgid "An entry was saved after you opened this page. Look at the figures again, then close the day."
+msgstr "پس از باز کردن این صفحه ثبتی ذخیره شد. رقم‌ها را دوباره ببینید، سپس روز را ببندید."
+
+msgid "Daily Closing"
+msgstr "بستن روزانه"
+
+msgid "Count the cash"
+msgstr "شمارش نقد"
+
+msgid "Counted cash"
+msgstr "نقد شمرده‌شده"
+
+msgid "Close the day"
+msgstr "بستن روز"
+
+msgid "Cash should be"
+msgstr "نقد باید باشد"
+
+msgid "Short or extra"
+msgstr "کسری یا اضافه"

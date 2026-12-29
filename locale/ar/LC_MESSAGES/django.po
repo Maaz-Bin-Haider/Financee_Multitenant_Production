@@ -7682,3 +7682,51 @@ msgstr "لا يحتفظ هذا الهاتف بشيء لعرضه دون إنتر�
 
 msgid "Kept on the phone to view without internet"
 msgstr "محفوظ على الهاتف للعرض دون إنترنت"
+
+msgid "The cash and the sales of one day"
+msgstr "نقد يوم واحد ومبيعاته"
+
+msgid "The day before"
+msgstr "اليوم السابق"
+
+msgid "The day after"
+msgstr "اليوم التالي"
+
+msgid "Count the money in the drawer and write it here. Closing the day changes nothing in the accounts."
+msgstr "عدّ المال في الدرج واكتبه هنا. إقفال اليوم لا يغيّر شيئًا في الحسابات."
+
+msgid "Closed by"
+msgstr "أقفله"
+
+msgid "You do not have permission to close the day."
+msgstr "ليست لديك صلاحية إقفال اليوم."
+
+msgid "Something is missing. Open the page again and try once more."
+msgstr "هناك شيء ناقص. افتح الصفحة من جديد وحاول مرة أخرى."
+
+msgid "A day that has not come yet cannot be closed."
+msgstr "لا يمكن إقفال يوم لم يأتِ بعد."
+
+msgid "Enter the cash you counted."
+msgstr "أدخل النقد الذي عددته."
+
+msgid "An entry was saved after you opened this page. Look at the figures again, then close the day."
+msgstr "حُفظ قيد بعد أن فتحت هذه الصفحة. راجع الأرقام مجددًا ثم أقفل اليوم."
+
+msgid "Daily Closing"
+msgstr "الإقفال اليومي"
+
+msgid "Count the cash"
+msgstr "عدّ النقد"
+
+msgid "Counted cash"
+msgstr "النقد المعدود"
+
+msgid "Close the day"
+msgstr "إقفال اليوم"
+
+msgid "Cash should be"
+msgstr "النقد المفترض"
+
+msgid "Short or extra"
+msgstr "نقص أو زيادة"

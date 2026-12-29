@@ -1,0 +1,85 @@
+{% extends 'base/base.html' %}
+{% load static i18n %}
+
+{% block title %}{% translate "Daily Closing" %}{% endblock title %}
+
+{% block SeperateCssFile %}
+<link rel="stylesheet" href="{% static 'css/daily_closing.css' %}">
+{% endblock SeperateCssFile %}
+
+{% block body %}
+
+<div class="dc" id="dc"{% if may_close %} data-may-close{% endif %}>
+  <header class="dc-head">
+    <span class="dc-stamp"><i class="fa-solid fa-cash-register" aria-hidden="true"></i></span>
+    <div class="dc-name">
+      <h2>{% translate "Daily Closing" %}</h2>
+      <p>{% translate "The cash and the sales of one day" %}</p>
+    </div>
+    <div class="dc-day" role="group" aria-label="{% translate "Day" %}">
+      <button type="button" class="dc-step" id="dcBefore" aria-label="{% translate "The day before" %}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <input type="date" id="dcDate" aria-label="{% translate "Day" %}">
+      <button type="button" class="dc-step" id="dcAfter" aria-label="{% translate "The day after" %}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      <button type="button" class="dc-today" id="dcToday">{% translate "Today" %}</button>
+    </div>
+    <div class="dc-files">
+      {% if features.pdf_export.subs.reports %}
+      <button type="button" id="dcPdf" class="dc-file"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</button>
+      {% endif %}
+      {% if features.excel_export.enabled %}
+      <button type="button" id="dcCsv" class="dc-file dc-csv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> CSV</button>
+      {% endif %}
+    </div>
+  </header>
+
+  <div id="dcTrouble" class="dc-note dc-bad" role="alert" hidden></div>
+  <div id="dcReport" aria-live="polite" aria-busy="true"><p class="dc-wait">{% translate "Loading…" %}</p></div>
+  <div class="dc-parts" id="dcParts" hidden>
+    <div class="dc-pile">
+      <div id="dcCash"></div>
+      {% if may_close %}
+      <form class="dc-card dc-count" id="dcCount" hidden>
+        <h3 id="dcCountTitle">{% translate "Count the cash" %}</h3>
+        <p class="dc-about">{% translate "Count the money in the drawer and write it here. Closing the day changes nothing in the accounts." %}</p>
+        <div class="dc-fields">
+          <label class="dc-field">
+            <span>{% translate "Counted cash" %}</span>
+            <input type="number" id="dcCounted" inputmode="decimal" min="0" step="0.01" required autocomplete="off">
+          </label>
+          <output class="dc-gap" id="dcGap" for="dcCounted"></output>
+          <label class="dc-field dc-wide">
+            <span>{% translate "Note" %}</span>
+            <input type="text" id="dcNote" maxlength="{{ note_length }}" autocomplete="off">
+          </label>
+          <button type="submit" class="dc-close" data-save><i class="fa-solid fa-lock" aria-hidden="true"></i> <span id="dcCloseText">{% translate "Close the day" %}</span></button>
+        </div>
+      </form>
+      {% endif %}
+      <div id="dcCounts"></div>
+    </div>
+    <div class="dc-pile" id="dcOthers"></div>
+  </div>
+
+  <section class="dc-card">
+    <h3 id="dcMonth"></h3>
+    <div class="dc-scroll">
+      <table class="dc-table">
+        <thead><tr>
+          <th>{% translate "Date" %}</th><th>{% translate "Status" %}</th>
+          <th class="dc-num">{% translate "Cash should be" %}</th><th class="dc-num">{% translate "Counted cash" %}</th>
+          <th class="dc-num">{% translate "Short or extra" %}</th><th>{% translate "Closed by" %}</th>
+        </tr></thead>
+        <tbody id="dcDays"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+{{ request.tenant_company.name|json_script:"dc-company" }}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="{% static 'js/save_once.js' %}"></script>
+<script src="{% static 'js/daily_closing.js' %}"></script>
+
+{% endblock body %}

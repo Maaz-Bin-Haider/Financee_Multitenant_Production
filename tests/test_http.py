@@ -27,6 +27,7 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "financee.settings")
 django.setup()
 
+from django.conf import settings
 from django.test import Client
 from django.contrib.auth import get_user_model
 from tenancy.models import Company, Membership
@@ -122,6 +123,8 @@ GETS = [
     "/payments/payment/", "/payments/get-old-payments/", "/receipts/receipt/", "/receipts/get-old-receipts/",
     "/contra/contra/", "/contra/get-old-contras/",
 ]
+if "daily_closing" in settings.INSTALLED_APPS:
+    GETS += ["/daily-closing/", "/daily-closing/api/day/", "/daily-closing/api/days/"]
 for p in GETS:
     hit("get", p)
 

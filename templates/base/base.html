@@ -238,6 +238,11 @@
             {% endif %}
             </details>
             {% endif %}
+            {% if perms.auth.view_daily_closing and features.daily_closing.enabled %}
+            <a href="{% url 'daily_closing:page' %}" class="{% if request.resolver_match.app_name == 'daily_closing' %}active{% endif %}">
+                <i class="fa-solid fa-cash-register"></i> {% translate "Daily Closing" %}
+            </a>
+            {% endif %}
             {% if perms.auth.can_close_period and features.month_close.enabled %}
             <a href="{% url 'month_close:month_close' %}" class="{% if request.resolver_match.url_name == 'month_close' %}active{% endif %}">
                 <i class="fa-solid fa-calendar-check"></i> {% translate "Month-End Close" %}

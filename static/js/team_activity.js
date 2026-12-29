@@ -99,6 +99,7 @@ var financeeGettext = typeof gettext === "function" ? gettext : function (messag
     draft_return: [financeeGettext("draft return"), financeeGettext("draft returns")], party: [financeeGettext("party"), financeeGettext("parties")],
     item: [financeeGettext("item"), financeeGettext("items")], opening_stock: [financeeGettext("opening stock action"), financeeGettext("opening stock actions")],
     opening_cash: [financeeGettext("opening cash action"), financeeGettext("opening cash actions")], owner_equity: [financeeGettext("equity action"), financeeGettext("equity actions")], month_close: [financeeGettext("period close action"), financeeGettext("period close actions")],
+    daily_closing: [financeeGettext("daily closing"), financeeGettext("daily closings")],
     run: [financeeGettext("report run"), financeeGettext("report runs")], export: [financeeGettext("download"), financeeGettext("downloads")],
   };
 

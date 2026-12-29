@@ -7682,3 +7682,51 @@ msgstr "یہ فون انٹرنیٹ کے بغیر دکھانے کے لیے کچھ
 
 msgid "Kept on the phone to view without internet"
 msgstr "انٹرنیٹ کے بغیر دیکھنے کے لیے فون پر رکھا گیا"
+
+msgid "The cash and the sales of one day"
+msgstr "ایک دن کا نقد اور فروخت"
+
+msgid "The day before"
+msgstr "پچھلا دن"
+
+msgid "The day after"
+msgstr "اگلا دن"
+
+msgid "Count the money in the drawer and write it here. Closing the day changes nothing in the accounts."
+msgstr "گلّے کی رقم گن کر یہاں لکھیں۔ دن بند کرنے سے کھاتوں میں کچھ نہیں بدلتا۔"
+
+msgid "Closed by"
+msgstr "کس نے بند کیا"
+
+msgid "You do not have permission to close the day."
+msgstr "آپ کو دن بند کرنے کی اجازت نہیں۔"
+
+msgid "Something is missing. Open the page again and try once more."
+msgstr "کچھ رہ گیا ہے۔ صفحہ دوبارہ کھول کر پھر کوشش کریں۔"
+
+msgid "A day that has not come yet cannot be closed."
+msgstr "جو دن ابھی نہیں آیا وہ بند نہیں ہو سکتا۔"
+
+msgid "Enter the cash you counted."
+msgstr "گنا ہوا نقد لکھیں۔"
+
+msgid "An entry was saved after you opened this page. Look at the figures again, then close the day."
+msgstr "یہ صفحہ کھولنے کے بعد ایک اندراج محفوظ ہوا۔ اعداد دوبارہ دیکھیں، پھر دن بند کریں۔"
+
+msgid "Daily Closing"
+msgstr "دن کا اختتام"
+
+msgid "Count the cash"
+msgstr "نقد گنیں"
+
+msgid "Counted cash"
+msgstr "گنا ہوا نقد"
+
+msgid "Close the day"
+msgstr "دن بند کریں"
+
+msgid "Cash should be"
+msgstr "نقد ہونا چاہیے"
+
+msgid "Short or extra"
+msgstr "کم یا زیادہ"

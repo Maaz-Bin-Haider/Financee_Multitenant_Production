@@ -8,7 +8,7 @@ from tenancy.models import Membership, PROVISIONING_READY
 
 logger = logging.getLogger(__name__)
 ACTIONS = frozenset(('create','update','delete','convert','cancel','release','run','export','sign_in','sign_out','sign_in_failed'))
-KINDS = frozenset(('sale','purchase','sale_return','purchase_return','payment','receipt','contra','draft','draft_return','party','item','opening_stock','opening_cash','owner_equity','month_close','report','session'))
+KINDS = frozenset(('sale','purchase','sale_return','purchase_return','payment','receipt','contra','draft','draft_return','party','item','opening_stock','opening_cash','owner_equity','month_close','daily_closing','report','session'))
 SESSION_ACTIONS = ('sign_in','sign_out','sign_in_failed')
 
 

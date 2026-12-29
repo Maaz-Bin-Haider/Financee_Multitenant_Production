@@ -104,6 +104,11 @@ if "activity" in settings.INSTALLED_APPS:
     EXPECTED_DEFAULT_OFF.add("team_activity")
     EXPECTED_GROUPS.add("team_activity")
 
+HAS_DAILY_CLOSING = "daily_closing" in settings.INSTALLED_APPS
+if HAS_DAILY_CLOSING:
+    EXPECTED_DEFAULT_OFF.add("daily_closing")
+    EXPECTED_GROUPS.add("daily_closing")
+
 
 def chk(name, ok, detail=""):
     if LOOK["new"]:
@@ -518,6 +523,8 @@ def check_default_registry():
     }
     if "activity" in settings.INSTALLED_APPS:
         expected.update({"/activity/":"team_activity", "/activity/api/team/":"team_activity", "/activity/record/":None})
+    if HAS_DAILY_CLOSING:
+        expected.update({"/daily-closing/": "daily_closing", "/daily-closing/api/close/": "daily_closing"})
     wrong = {path: (feature_for_path(path), want)
              for path, want in expected.items() if feature_for_path(path) != want}
     chk("defaults: module, dashboard, draft and shared-picker paths resolve", not wrong, wrong)
@@ -528,7 +535,8 @@ def check_default_registry():
             "payments", "receipts", "contra", "items", "parties",
             "accounts_reports", "stock_reports", "monthly_reports", "pdf_export")
     addons = ("sales_reports", "draft_invoices", "opening_stock", "opening_cash",
-              "owner_equity", "month_close", "excel_export", "attachments")
+              "owner_equity", "month_close", "excel_export", "attachments",
+              *(["daily_closing"] if HAS_DAILY_CLOSING else []))
     chk("defaults: the plan keeps the core modules and reports on",
         all(fmap[group]["enabled"] for group in core),
         [group for group in core if not fmap[group]["enabled"]])
@@ -837,7 +845,7 @@ def check_http_defaults(company):
     chk("plan: Monthly Reports opens on the Income Statement",
         'href="/accountsReports/monthly-income/"' in html)
     for path in ("/sales-reports/", "/owner-equity/", "/month-close/", "/opening-stock/",
-                 "/set-opening/", "/draft/"):
+                 "/set-opening/", "/draft/", *(["/daily-closing/"] if HAS_DAILY_CLOSING else [])):
         resp = client.get(path)
         chk(f"plan: GET {path} redirects home", redirects(resp, "/home"),
             f"{resp.status_code} {resp.get('Location')}")

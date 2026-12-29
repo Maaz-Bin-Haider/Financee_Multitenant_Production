@@ -5488,3 +5488,219 @@ msgstr "واؤچر"
 
 msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
 msgstr "حتمی لاگت انتظامی جائزے کا عدد ہے۔ انوینٹری اکاؤنٹ اور فروخت شدہ مال کی لاگت خرید لاگت پر ہی رہتے ہیں۔"
+
+msgid "Cash sales"
+msgstr "نقد فروخت"
+
+msgid "Received from customers"
+msgstr "گاہکوں سے وصول"
+
+msgid "Received from vendors"
+msgstr "فراہم کنندگان سے وصول"
+
+msgid "Expenses given back"
+msgstr "واپس ملے اخراجات"
+
+msgid "Taken out of the bank"
+msgstr "بینک سے نکالا"
+
+msgid "Put in by the owner"
+msgstr "مالک نے ڈالا"
+
+msgid "Given back by vendors"
+msgstr "فراہم کنندگان نے واپس کیا"
+
+msgid "Opening cash"
+msgstr "ابتدائی نقد"
+
+msgid "Paid to vendors"
+msgstr "فراہم کنندگان کو ادا"
+
+msgid "Paid to customers"
+msgstr "گاہکوں کو ادا"
+
+msgid "Cash purchases"
+msgstr "نقد خریداری"
+
+msgid "Put into the bank"
+msgstr "بینک میں جمع"
+
+msgid "Taken by the owner"
+msgstr "مالک نے نکالا"
+
+msgid "Given back for returns"
+msgstr "واپسیوں پر واپس دیا"
+
+msgid "Opening Stock"
+msgstr "ابتدائی اسٹاک"
+
+msgid "Opening Cash"
+msgstr "ابتدائی نقد"
+
+msgid "Owner Equity"
+msgstr "مالک کا سرمایہ"
+
+msgid "Added later"
+msgstr "بعد میں شامل"
+
+msgid "Changed"
+msgstr "تبدیل ہوا"
+
+msgid "Taken off this day"
+msgstr "اس دن سے ہٹا"
+
+msgid "Cash in the morning"
+msgstr "صبح کا نقد"
+
+msgid "Cash should be"
+msgstr "نقد ہونا چاہیے"
+
+msgid "Net sales"
+msgstr "خالص فروخت"
+
+msgid "Cost of the goods sold"
+msgstr "فروخت شدہ مال کی لاگت"
+
+msgid "Profit of the day"
+msgstr "دن کا منافع"
+
+msgid "Short or extra"
+msgstr "کم یا زیادہ"
+
+msgid "Not closed"
+msgstr "بند نہیں"
+
+msgid "Closed"
+msgstr "بند"
+
+msgid "Changed after closing"
+msgstr "بند کرنے کے بعد تبدیل"
+
+msgid "Morning cash changed"
+msgstr "صبح کا نقد بدل گیا"
+
+msgid "The cash is right"
+msgstr "نقد درست ہے"
+
+msgid "Cash short"
+msgstr "نقد کم"
+
+msgid "Cash extra"
+msgstr "نقد زیادہ"
+
+#, python-format
+msgid "Closed by %(name)s"
+msgstr "%(name)s نے بند کیا"
+
+msgid "Other entry"
+msgstr "دیگر اندراج"
+
+msgid "Other"
+msgstr "دیگر"
+
+msgid "Cash drawer"
+msgstr "گلّہ"
+
+msgid "Sales and profit"
+msgstr "فروخت اور منافع"
+
+msgid "Of this, paid into the bank"
+msgstr "اس میں سے بینک میں آیا"
+
+msgid "Credit sales"
+msgstr "ادھار فروخت"
+
+msgid "In the banks"
+msgstr "بینکوں میں"
+
+msgid "Customers owe you"
+msgstr "گاہکوں کے ذمے"
+
+msgid "You owe vendors"
+msgstr "فراہم کنندگان کو دینا ہے"
+
+msgid "Stock at cost"
+msgstr "اسٹاک لاگت پر"
+
+msgid "At the end of the day"
+msgstr "دن کے اختتام پر"
+
+msgid "This day is not closed yet"
+msgstr "یہ دن ابھی بند نہیں ہوا"
+
+msgid "The cash in the morning has changed since this day was closed"
+msgstr "یہ دن بند ہونے کے بعد صبح کا نقد بدل گیا ہے"
+
+msgid "An entry of an earlier day was saved, changed or deleted."
+msgstr "کسی پہلے دن کا اندراج محفوظ، تبدیل یا حذف ہوا۔"
+
+msgid "One entry of this day was saved, changed or deleted after it was closed."
+msgstr "بند ہونے کے بعد اس دن کا ایک اندراج محفوظ، تبدیل یا حذف ہوا۔"
+
+#, python-format
+msgid "%(count)s entries of this day were saved, changed or deleted after it was closed."
+msgstr "بند ہونے کے بعد اس دن کے %(count)s اندراج محفوظ، تبدیل یا حذف ہوئے۔"
+
+msgid "Counted cash"
+msgstr "گنا ہوا نقد"
+
+msgid "At closing"
+msgstr "بند کرتے وقت"
+
+msgid "Now"
+msgstr "اب"
+
+msgid "Daily Closing"
+msgstr "دن کا اختتام"
+
+#, python-format
+msgid "Invoices: %(count)s"
+msgstr "انوائسز: %(count)s"
+
+msgid "After costs and expenses"
+msgstr "لاگت اور اخراجات کے بعد"
+
+msgid "In the drawer when the day ends"
+msgstr "دن ختم ہونے پر گلّے میں"
+
+#, python-format
+msgid "Counted: %(amount)s"
+msgstr "گنا: %(amount)s"
+
+msgid "Not counted yet"
+msgstr "ابھی گنا نہیں"
+
+msgid "What is different now"
+msgstr "اب کیا مختلف ہے"
+
+msgid "Earlier counts of this day"
+msgstr "اس دن کی پہلی گنتیاں"
+
+msgid "Count again"
+msgstr "دوبارہ گنیں"
+
+msgid "Count the cash"
+msgstr "نقد گنیں"
+
+msgid "Save the new count"
+msgstr "نئی گنتی محفوظ کریں"
+
+msgid "Close the day"
+msgstr "دن بند کریں"
+
+msgid "No entries in this month"
+msgstr "اس مہینے میں کوئی اندراج نہیں"
+
+#, python-format
+msgid "Close %(day)s?"
+msgstr "%(day)s بند کریں؟"
+
+#, python-format
+msgid "%(day)s is closed"
+msgstr "%(day)s بند ہو گیا"
+
+msgid "daily closing"
+msgstr "دن کا اختتام"
+
+msgid "daily closings"
+msgstr "دنوں کے اختتام"

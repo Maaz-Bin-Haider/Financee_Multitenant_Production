@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'user_settings',
     'invoice_pdf',
     'invoices',
+    'daily_closing',
     'mobile',
 ]
 

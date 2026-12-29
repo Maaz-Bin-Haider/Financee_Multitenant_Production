@@ -99,6 +99,7 @@ jobs:
       - run: node tests/test_document_screens.js
       - run: node tests/test_older_history.js
       - run: node tests/test_report_periods.js
+      - run: node tests/test_daily_closing.js
       - run: node tests/test_report_screens.js
       - run: node tests/test_dashboard_pages.js
       - run: node tests/test_side_panel.js

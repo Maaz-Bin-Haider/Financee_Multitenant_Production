@@ -66,6 +66,11 @@
                 <i class="fi fi-phone" aria-hidden="true"></i> {% translate "Items" %}
             </a>
             {% endif %}
+            {% if perms.auth.view_daily_closing and features.daily_closing.enabled %}
+            <a href="{% url 'daily_closing:page' %}" class="{% if request.resolver_match.app_name == 'daily_closing' %}active{% endif %}">
+                <i class="fi fi-cash" aria-hidden="true"></i> {% translate "Daily Closing" %}
+            </a>
+            {% endif %}
             <span class="nav-sep" role="separator"></span>
             {% if features.sale_returns.enabled or features.purchase_returns.enabled %}
             <details class="nav-group" data-nav-group="returns">

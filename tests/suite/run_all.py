@@ -65,6 +65,8 @@ MODULES = [
     "test_opening.py",
     "test_owner_equity.py",
     "test_month_close.py",
+    "test_daily_closing.py",
+    "test_daily_closing_http.py",
     "test_reports.py",
     "test_report_figures.py",
     "test_report_rows.py",

@@ -558,6 +558,8 @@ PAGES = [
     "/set-opening/", "/owner-equity/", "/month-close/", "/opening-stock/",
     "/sales-reports/",
 ]
+if "daily_closing" in settings.INSTALLED_APPS:
+    PAGES += ["/daily-closing/", "/daily-closing/api/day/", "/daily-closing/api/days/"]
 JSON_APIS = [
     "/home/api/dash/sales/today/", "/home/api/dash/sales/chart/", "/home/api/dash/stock/kpi/",
     "/home/api/dash/stock/low/", "/home/api/dash/stock/fast/", "/home/api/dash/stock/stale/",

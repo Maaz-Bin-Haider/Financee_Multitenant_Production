@@ -69,6 +69,8 @@ PAGES = {
     'opening_cash': Target(gettext_noop('Opening Cash'), '/set-opening/', ('can_set_or_update_opening',)),
     'owner_equity': Target(gettext_noop('Owner Equity'), '/owner-equity/', ('can_manage_owner_equity',)),
     'month_close': Target(gettext_noop('Month-End Close'), '/month-close/', ('can_close_period',)),
+    'daily_closing': Target(gettext_noop('Daily Closing'), '/daily-closing/', ('view_daily_closing',),
+                            words='day end close cash count drawer today'),
     'team_activity': Target(gettext_noop('Team Activity'),'/activity/',('view_team_activity',),feature='team_activity',words='team contributions work history'),
     'email': Target(gettext_noop('Report Email'), '/report-email/', ('send_reports', 'can_view_sale_wise_profit'),
                     feature='report_email', words='mail schedule recipients'),

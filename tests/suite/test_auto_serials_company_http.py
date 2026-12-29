@@ -238,7 +238,7 @@ def run(t, other_schema):
 
     # ── Every switched-on screen and report opens ────────────────────────
     pages = ("/home/", "/items/items-dash/", "/parties/parties-dash/", "/payments/payment/", "/receipts/receipt/",
-             "/contra/contra/", "/set-opening/", "/owner-equity/", "/month-close/", "/opening-stock/",
+             "/contra/contra/", "/set-opening/", "/owner-equity/", "/month-close/", "/daily-closing/", "/opening-stock/",
              "/purchase/purchasing/", "/sale/sales/", "/sales-reports/", R + "stock-summary/", R + "trial-balance/",
              R + "detailed-ledger/", R + "detailed-ledger2/", R + "cash-ledger/", R + "accounts-receivable/",
              R + "accounts-payable/", R + "bank-accounts/", R + "stock-worth-report/", R + "item-history/",

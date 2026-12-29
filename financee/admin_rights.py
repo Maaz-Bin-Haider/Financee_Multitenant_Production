@@ -50,6 +50,12 @@ SECTIONS = (
     ("Phone", "", (
         (PHONE, "Can use the phone app", "The company needs its own phone app switch as well.", ""),
     )),
+    ("Daily closing", "The cash and the sales of a day. Profit, balances and stock worth show only to people who may "
+                      "open those reports.", (
+        ("view_daily_closing", "See the daily closing", "", "daily_closing"),
+        ("close_daily_cash", "Count the cash and close the day", "Needs See the daily closing as well.",
+         "daily_closing"),
+    )),
     ("Accounts reports", "Each report also needs the first tick.", (
         (ACCOUNTS, "Open Accounts Reports", "Also shows the cash balance on the Dashboard.", "accounts_reports"),
         ("view_detailed_ledger", "Party ledgers", "", "accounts_reports.detailed_ledger"),
@@ -169,12 +175,12 @@ PRESETS = (
      _documents(("Receipts", "Payments", "Contra entries", "Parties"), "See", "Add", "Change")
      | _documents(EVERY_DOCUMENT, "See")
      | _section("Accounts reports") | _section("Profit and sales reports") | _section("Stock reports")
-     | _section("Dashboard") | {"view_pending_drafts_report"}),
+     | _section("Dashboard") | {"view_pending_drafts_report", "view_daily_closing"}),
     ("look", "Only look",
      "Sees every document and every report. Adds, changes and deletes nothing.",
      _documents(EVERY_DOCUMENT, "See")
      | _section("Accounts reports") | _section("Profit and sales reports") | _section("Stock reports")
-     | _section("Dashboard") | {"view_pending_drafts_report", "view_stock_transfer"}),
+     | _section("Dashboard") | {"view_pending_drafts_report", "view_stock_transfer", "view_daily_closing"}),
     ("nothing", "Nothing", "Takes every tick away, except the phone app.", set()),
 )
 

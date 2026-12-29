@@ -6,8 +6,8 @@ Per-company feature flags, controlled from the admin panel.
 Every module has a switch: the core modules (Dashboard and its widgets,
 Sales, Purchases, both returns, Payments, Receipts, Contra, Items, Parties),
 every report group and sub-report, the add-on modules (Draft Invoices and its
-screens, Opening Stock, Opening Cash, Owner Equity, Month-End Close), PDF
-generation, CSV/Excel export and document attachments. Disabled features
+screens, Opening Stock, Opening Cash, Owner Equity, Month-End Close, Daily
+Closing), PDF generation, CSV/Excel export and document attachments. Disabled features
 disappear from the tenant UI (sidebar links, dashboard widgets, in-page report
 buttons, PDF/export buttons, attachment widget) and their URLs are blocked by
 ``TenantSchemaMiddleware``.
@@ -134,6 +134,7 @@ FEATURE_GROUPS = {
     "opening_cash": {"label": "Opening Cash (Set Opening)", "subs": {}},
     "owner_equity": {"label": "Owner Equity", "subs": {}},
     "month_close": {"label": "Month-End Close", "subs": {}},
+    "daily_closing": {"label": "Daily Closing", "subs": {}},
     "spotlight": {"label": "Spotlight Search", "subs": {}},
     "team_activity": {"label": "Team Activity", "subs": {}},
     "report_email": {"label": "Report Email", "subs": {}},
@@ -158,7 +159,8 @@ FEATURE_CATEGORIES = (
     )),
     ("Reports", ("accounts_reports", "stock_reports", "monthly_reports", "sales_reports")),
     ("Add-on modules", (
-        "draft_invoices", "opening_stock", "opening_cash", "owner_equity", "month_close", "report_email", "spotlight", "team_activity",
+        "draft_invoices", "opening_stock", "opening_cash", "owner_equity", "month_close", "daily_closing",
+        "report_email", "spotlight", "team_activity",
     )),
     ("Export & documents", ("pdf_export", "excel_export", "attachments")),
 )
@@ -181,6 +183,7 @@ DEFAULT_DISABLED_FEATURES = frozenset({
     "opening_cash",
     "owner_equity",
     "month_close",
+    "daily_closing",
     "excel_export",
     "attachments",
     "report_email",
@@ -353,6 +356,7 @@ FEATURE_PATH_PREFIXES = (
     ("/set-opening/", "opening_cash"),
     ("/owner-equity/", "owner_equity"),
     ("/month-close/", "month_close"),
+    ("/daily-closing/", "daily_closing"),
     ("/draft/save/", "draft_invoices.drafts"),
     ("/draft/delete/", "draft_invoices.drafts"),
     ("/draft/release/", "draft_invoices.drafts"),

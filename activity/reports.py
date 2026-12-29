@@ -14,7 +14,8 @@ REPORTS.update({'sales_reports:api_'+key:(PAGES[key],False) for key in (
  'summary','product_profitability','customer_profitability','sales_by_product','sales_by_customer','sale_wise','trend','invoice_register')})
 REPORTS.update({'draft:pending_report':(PAGES['pending'],False),
  'owner_equity:get_owner_equity':(PAGES['owner_equity'],False),
- 'month_close:get_overview':(PAGES['month_close'],False),'month_close:preview':(PAGES['month_close'],False)})
+ 'month_close:get_overview':(PAGES['month_close'],False),'month_close:preview':(PAGES['month_close'],False),
+ 'daily_closing:day':(PAGES['daily_closing'],False)})
 EXPORT_SOURCES = dict(REPORTS)
 for name,kind in {'sale:get_sale':'sale','sale:get_sale_summary':'sale',
  'purchase:get_purchase':'purchase','purchase:get_purchase_summary':'purchase',

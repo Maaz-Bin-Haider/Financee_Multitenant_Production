@@ -5488,3 +5488,219 @@ msgstr "السند"
 
 msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
 msgstr "التكلفة النهائية رقم إداري. يبقى حساب المخزون وتكلفة البضاعة المباعة بتكلفة الشراء."
+
+msgid "Cash sales"
+msgstr "المبيعات النقدية"
+
+msgid "Received from customers"
+msgstr "المقبوض من العملاء"
+
+msgid "Received from vendors"
+msgstr "المقبوض من الموردين"
+
+msgid "Expenses given back"
+msgstr "مصروفات مستردة"
+
+msgid "Taken out of the bank"
+msgstr "المسحوب من البنك"
+
+msgid "Put in by the owner"
+msgstr "ما أضافه المالك"
+
+msgid "Given back by vendors"
+msgstr "ما ردّه الموردون"
+
+msgid "Opening cash"
+msgstr "النقد الافتتاحي"
+
+msgid "Paid to vendors"
+msgstr "المدفوع للموردين"
+
+msgid "Paid to customers"
+msgstr "المدفوع للعملاء"
+
+msgid "Cash purchases"
+msgstr "المشتريات النقدية"
+
+msgid "Put into the bank"
+msgstr "المودع في البنك"
+
+msgid "Taken by the owner"
+msgstr "ما سحبه المالك"
+
+msgid "Given back for returns"
+msgstr "المردود عن المرتجعات"
+
+msgid "Opening Stock"
+msgstr "المخزون الافتتاحي"
+
+msgid "Opening Cash"
+msgstr "النقد الافتتاحي"
+
+msgid "Owner Equity"
+msgstr "حقوق الملكية"
+
+msgid "Added later"
+msgstr "أُضيف لاحقًا"
+
+msgid "Changed"
+msgstr "تغيّر"
+
+msgid "Taken off this day"
+msgstr "أُزيل من هذا اليوم"
+
+msgid "Cash in the morning"
+msgstr "النقد صباحًا"
+
+msgid "Cash should be"
+msgstr "النقد المفترض"
+
+msgid "Net sales"
+msgstr "صافي المبيعات"
+
+msgid "Cost of the goods sold"
+msgstr "تكلفة البضاعة المباعة"
+
+msgid "Profit of the day"
+msgstr "ربح اليوم"
+
+msgid "Short or extra"
+msgstr "نقص أو زيادة"
+
+msgid "Not closed"
+msgstr "غير مقفل"
+
+msgid "Closed"
+msgstr "مقفل"
+
+msgid "Changed after closing"
+msgstr "تغيّر بعد الإقفال"
+
+msgid "Morning cash changed"
+msgstr "تغيّر نقد الصباح"
+
+msgid "The cash is right"
+msgstr "النقد صحيح"
+
+msgid "Cash short"
+msgstr "نقص في النقد"
+
+msgid "Cash extra"
+msgstr "زيادة في النقد"
+
+#, python-format
+msgid "Closed by %(name)s"
+msgstr "أقفله %(name)s"
+
+msgid "Other entry"
+msgstr "قيد آخر"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Cash drawer"
+msgstr "درج النقد"
+
+msgid "Sales and profit"
+msgstr "المبيعات والربح"
+
+msgid "Of this, paid into the bank"
+msgstr "منها مدفوع إلى البنك"
+
+msgid "Credit sales"
+msgstr "المبيعات الآجلة"
+
+msgid "In the banks"
+msgstr "في البنوك"
+
+msgid "Customers owe you"
+msgstr "مستحق لك على العملاء"
+
+msgid "You owe vendors"
+msgstr "مستحق عليك للموردين"
+
+msgid "Stock at cost"
+msgstr "المخزون بالتكلفة"
+
+msgid "At the end of the day"
+msgstr "في نهاية اليوم"
+
+msgid "This day is not closed yet"
+msgstr "لم يُقفل هذا اليوم بعد"
+
+msgid "The cash in the morning has changed since this day was closed"
+msgstr "تغيّر نقد الصباح منذ إقفال هذا اليوم"
+
+msgid "An entry of an earlier day was saved, changed or deleted."
+msgstr "حُفظ قيد ليوم سابق أو عُدّل أو حُذف."
+
+msgid "One entry of this day was saved, changed or deleted after it was closed."
+msgstr "حُفظ قيد واحد لهذا اليوم أو عُدّل أو حُذف بعد إقفاله."
+
+#, python-format
+msgid "%(count)s entries of this day were saved, changed or deleted after it was closed."
+msgstr "حُفظت قيود لهذا اليوم أو عُدّلت أو حُذفت بعد إقفاله، وعددها %(count)s."
+
+msgid "Counted cash"
+msgstr "النقد المعدود"
+
+msgid "At closing"
+msgstr "عند الإقفال"
+
+msgid "Now"
+msgstr "الآن"
+
+msgid "Daily Closing"
+msgstr "الإقفال اليومي"
+
+#, python-format
+msgid "Invoices: %(count)s"
+msgstr "الفواتير: %(count)s"
+
+msgid "After costs and expenses"
+msgstr "بعد التكلفة والمصروفات"
+
+msgid "In the drawer when the day ends"
+msgstr "في الدرج عند انتهاء اليوم"
+
+#, python-format
+msgid "Counted: %(amount)s"
+msgstr "المعدود: %(amount)s"
+
+msgid "Not counted yet"
+msgstr "لم يُعدّ بعد"
+
+msgid "What is different now"
+msgstr "ما اختلف الآن"
+
+msgid "Earlier counts of this day"
+msgstr "مرات العد السابقة لهذا اليوم"
+
+msgid "Count again"
+msgstr "العد مجددًا"
+
+msgid "Count the cash"
+msgstr "عدّ النقد"
+
+msgid "Save the new count"
+msgstr "حفظ العد الجديد"
+
+msgid "Close the day"
+msgstr "إقفال اليوم"
+
+msgid "No entries in this month"
+msgstr "لا قيود في هذا الشهر"
+
+#, python-format
+msgid "Close %(day)s?"
+msgstr "إقفال %(day)s؟"
+
+#, python-format
+msgid "%(day)s is closed"
+msgstr "أُقفل %(day)s"
+
+msgid "daily closing"
+msgstr "إقفال يومي"
+
+msgid "daily closings"
+msgstr "إقفالات يومية"

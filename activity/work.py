@@ -76,6 +76,7 @@ EXTRAS = {
     'owner_equity:delete_owner_equity': ('owner_equity','delete','txn_id'),
     'month_close:close_month': ('month_close','create',None),
     'month_close:reverse_month': ('month_close','delete',None),
+    'daily_closing:close': ('daily_closing','create',None),
 }
 
 
@@ -91,6 +92,8 @@ def observe_extra(request,payload,result):
     if kind == 'month_close':
         # These are validated by the successful source operation, not actor inputs.
         label += f" · {int(payload['year']):04d}-{int(payload['month']):02d}"
+    if kind == 'daily_closing':
+        label += f" · {result['date']}"
     record(request,action,kind,ident,label)
 
 

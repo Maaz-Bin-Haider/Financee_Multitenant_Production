@@ -5488,3 +5488,219 @@ msgstr "سند"
 
 msgid "Final cost is a management figure. The Inventory account and cost of goods sold stay at purchase cost."
 msgstr "هزینهٔ نهایی یک رقم مدیریتی است. حساب موجودی و بهای تمام‌شدهٔ کالای فروخته‌شده بر پایهٔ هزینهٔ خرید می‌مانند."
+
+msgid "Cash sales"
+msgstr "فروش نقدی"
+
+msgid "Received from customers"
+msgstr "دریافتی از مشتریان"
+
+msgid "Received from vendors"
+msgstr "دریافتی از تأمین‌کنندگان"
+
+msgid "Expenses given back"
+msgstr "هزینه‌های بازگشتی"
+
+msgid "Taken out of the bank"
+msgstr "برداشت از بانک"
+
+msgid "Put in by the owner"
+msgstr "واریز مالک"
+
+msgid "Given back by vendors"
+msgstr "بازگشتی از تأمین‌کنندگان"
+
+msgid "Opening cash"
+msgstr "وجه نقد اول دوره"
+
+msgid "Paid to vendors"
+msgstr "پرداختی به تأمین‌کنندگان"
+
+msgid "Paid to customers"
+msgstr "پرداختی به مشتریان"
+
+msgid "Cash purchases"
+msgstr "خرید نقدی"
+
+msgid "Put into the bank"
+msgstr "واریز به بانک"
+
+msgid "Taken by the owner"
+msgstr "برداشت مالک"
+
+msgid "Given back for returns"
+msgstr "بازپرداخت برگشتی‌ها"
+
+msgid "Opening Stock"
+msgstr "موجودی اول دوره"
+
+msgid "Opening Cash"
+msgstr "وجه نقد اول دوره"
+
+msgid "Owner Equity"
+msgstr "حقوق مالکانه"
+
+msgid "Added later"
+msgstr "بعداً افزوده شد"
+
+msgid "Changed"
+msgstr "تغییر کرد"
+
+msgid "Taken off this day"
+msgstr "از این روز برداشته شد"
+
+msgid "Cash in the morning"
+msgstr "نقد صبح"
+
+msgid "Cash should be"
+msgstr "نقد باید باشد"
+
+msgid "Net sales"
+msgstr "فروش خالص"
+
+msgid "Cost of the goods sold"
+msgstr "بهای کالای فروش‌رفته"
+
+msgid "Profit of the day"
+msgstr "سود روز"
+
+msgid "Short or extra"
+msgstr "کسری یا اضافه"
+
+msgid "Not closed"
+msgstr "بسته نشده"
+
+msgid "Closed"
+msgstr "بسته"
+
+msgid "Changed after closing"
+msgstr "پس از بستن تغییر کرد"
+
+msgid "Morning cash changed"
+msgstr "نقد صبح تغییر کرد"
+
+msgid "The cash is right"
+msgstr "نقد درست است"
+
+msgid "Cash short"
+msgstr "کسری نقد"
+
+msgid "Cash extra"
+msgstr "اضافهٔ نقد"
+
+#, python-format
+msgid "Closed by %(name)s"
+msgstr "بسته‌شده توسط %(name)s"
+
+msgid "Other entry"
+msgstr "ثبت دیگر"
+
+msgid "Other"
+msgstr "سایر"
+
+msgid "Cash drawer"
+msgstr "صندوق"
+
+msgid "Sales and profit"
+msgstr "فروش و سود"
+
+msgid "Of this, paid into the bank"
+msgstr "از این، واریز به بانک"
+
+msgid "Credit sales"
+msgstr "فروش نسیه"
+
+msgid "In the banks"
+msgstr "در بانک‌ها"
+
+msgid "Customers owe you"
+msgstr "بدهی مشتریان به شما"
+
+msgid "You owe vendors"
+msgstr "بدهی شما به تأمین‌کنندگان"
+
+msgid "Stock at cost"
+msgstr "موجودی به بهای خرید"
+
+msgid "At the end of the day"
+msgstr "در پایان روز"
+
+msgid "This day is not closed yet"
+msgstr "این روز هنوز بسته نشده است"
+
+msgid "The cash in the morning has changed since this day was closed"
+msgstr "پس از بستن این روز، نقد صبح تغییر کرده است"
+
+msgid "An entry of an earlier day was saved, changed or deleted."
+msgstr "ثبتی از روزی پیش‌تر ذخیره، تغییر یا حذف شد."
+
+msgid "One entry of this day was saved, changed or deleted after it was closed."
+msgstr "پس از بستن این روز، یک ثبت آن ذخیره، تغییر یا حذف شد."
+
+#, python-format
+msgid "%(count)s entries of this day were saved, changed or deleted after it was closed."
+msgstr "پس از بستن این روز، %(count)s ثبت آن ذخیره، تغییر یا حذف شد."
+
+msgid "Counted cash"
+msgstr "نقد شمرده‌شده"
+
+msgid "At closing"
+msgstr "هنگام بستن"
+
+msgid "Now"
+msgstr "اکنون"
+
+msgid "Daily Closing"
+msgstr "بستن روزانه"
+
+#, python-format
+msgid "Invoices: %(count)s"
+msgstr "فاکتورها: %(count)s"
+
+msgid "After costs and expenses"
+msgstr "پس از بها و هزینه‌ها"
+
+msgid "In the drawer when the day ends"
+msgstr "در صندوق هنگام پایان روز"
+
+#, python-format
+msgid "Counted: %(amount)s"
+msgstr "شمرده‌شده: %(amount)s"
+
+msgid "Not counted yet"
+msgstr "هنوز شمرده نشده"
+
+msgid "What is different now"
+msgstr "اکنون چه فرق کرده"
+
+msgid "Earlier counts of this day"
+msgstr "شمارش‌های پیشین این روز"
+
+msgid "Count again"
+msgstr "شمارش دوباره"
+
+msgid "Count the cash"
+msgstr "شمارش نقد"
+
+msgid "Save the new count"
+msgstr "ذخیرهٔ شمارش تازه"
+
+msgid "Close the day"
+msgstr "بستن روز"
+
+msgid "No entries in this month"
+msgstr "ثبتی در این ماه نیست"
+
+#, python-format
+msgid "Close %(day)s?"
+msgstr "بستن %(day)s؟"
+
+#, python-format
+msgid "%(day)s is closed"
+msgstr "%(day)s بسته شد"
+
+msgid "daily closing"
+msgstr "بستن روزانه"
+
+msgid "daily closings"
+msgstr "بستن‌های روزانه"

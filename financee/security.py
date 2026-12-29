@@ -25,6 +25,7 @@ PROTECTED_PREFIX_PERMS = (
     ("/opening-stock/", ("auth.view_opening_stock",)),
     ("/owner-equity/", ("auth.can_manage_owner_equity",)),
     ("/month-close/", ("auth.can_close_period",)),
+    ("/daily-closing/", ("auth.view_daily_closing",)),
     ("/set-opening/", ("auth.can_set_or_update_opening",)),
 )
 

@@ -215,7 +215,7 @@ def run(t, other_schema):
 
     # ── Every screen and report of the company opens ─────────────────────
     pages = ("/home/", "/items/items-dash/", "/parties/parties-dash/", "/payments/payment/", "/receipts/receipt/",
-             "/contra/contra/", "/set-opening/", "/owner-equity/", "/month-close/", "/opening-stock/",
+             "/contra/contra/", "/set-opening/", "/owner-equity/", "/month-close/", "/daily-closing/", "/opening-stock/",
              PURCHASE, SALE, "/saleReturn/create-sale-return/", "/purchaseReturn/create-purchase-return/",
              "/sales-reports/", R + "stock-summary/", R + "stock-report/", R + "trial-balance/",
              R + "detailed-ledger/", R + "detailed-ledger2/", R + "cash-ledger/", R + "accounts-receivable/",
